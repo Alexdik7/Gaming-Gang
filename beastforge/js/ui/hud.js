@@ -5,6 +5,7 @@ import { CREATURES, PATH_COLORS } from '../data/creatures.js';
 import { HEROES } from '../data/heroes.js';
 import { POWERS } from '../data/powers.js';
 import { megaDef } from '../data/megas.js';
+import { FUSIONS, FUSE } from '../data/fusions.js';
 import { punch, shake, ring, flyTo } from './anim.js';
 import { MOD_NAMES } from '../data/waves.js';
 import { ENEMIES, BOSSES, ELEMENT_NAMES, ELEMENT_COLORS } from '../data/enemies.js';
@@ -24,12 +25,13 @@ export class Hud {
   constructor(game) {
     this.g = game; this.w = game.world; this.P = game.P;
     $('hud').classList.remove('hidden'); $('menu').innerHTML = '';
-    $('panel').classList.add('hidden'); $('bossBar').classList.add('hidden'); $('toasts').innerHTML = ''; $('banner').innerHTML = ''; $('bubbles').innerHTML = '';
+    $('panel').classList.add('hidden'); $('fusebook').classList.add('hidden'); $('bossBar').classList.add('hidden'); $('toasts').innerHTML = ''; $('banner').innerHTML = ''; $('bubbles').innerHTML = '';
     this.last = {}; this.abT = 0;
     $('bPause').onclick = () => this.pause();
     $('bPlay').onclick = () => this.playBtn();
     $('bAuto').onclick = () => { const S = this.g.settings(); S.autoWave = !S.autoWave; saveProfile(this.P); this.g.app.audio.play('click'); this.last.auto = null; if (S.autoWave && !this.w.waveRunning() && !this.w.over) this.playBtn(); };
     $('bCancel').onclick = () => this.g.cancelPlace();
+    $('bFuse').onclick = () => this.fuseBook();
     $('bPow').onclick = () => { $('powbar').classList.toggle('hidden'); this.g.app.audio.play('click'); this.updPowers(); };
     $('powbar').classList.add('hidden'); this.updPowers();
     $('bEarly').onclick = () => this.early();
@@ -89,6 +91,8 @@ export class Hud {
   // ───────── jedes Bild ─────────
   update(dt) {
     const w = this.w;
+    if ((this.fbT = (this.fbT || 0) - dt) <= 0) {   // Fusionsbuch-Zähler: wie viele Fusionen gerade möglich sind
+      this.fbT = 0.5; const n = this.fuseReady(); if (n !== this.last.fuseN) { this.last.fuseN = n; const el = $('hFuseN'); el.textContent = n; el.classList.toggle('hidden', !n); $('bFuse').classList.toggle('ready', n > 0); if (n > (this.last.fuseN0 || 0)) punch($('bFuse'), 1.3, 300); this.last.fuseN0 = n; } }
     const coins = Math.floor(w.coins);
     if (w.players > 1) { const mc = Math.floor(w.wallet[1 - this.g.me] || 0); if (mc !== this.last.mate) { this.last.mate = mc; const el = $('hMate'); if (el) el.textContent = '◈ ' + fmt(mc); }
       const mo = 1 - this.g.me, mn = w.towers.reduce((a, t) => a + ((t.owner || 0) === mo && !t.hero ? 1 : 0), 0), off = !this.g.net;
@@ -139,6 +143,32 @@ export class Hud {
   early() { if (this.w.waveRunning() && this.g.cmd('startWave').ok) this.g.app.audio.play('click'); }
   cycleSpeed() { if (this.g.net && !this.g.net.host) { this.tip('Das Tempo bestimmt der Gastgeber', 1.5); return; } this.g.speed = this.g.speed >= 3 ? 1 : this.g.speed + 1; this.g.app.audio.play('click'); }
   // Kräfte-Leiste: Vorrat aus dem Profil, Tippen = einsetzen (Ziel-Kräfte: danach auf die Karte tippen)
+  // ───────── Fusionsbuch: alle Rezepte, was gerade möglich ist, was fehlt ─────────
+  fuseStatus(f) {
+    const w = this.w, mine = t => w.mine(t) && !t.hero, A = w.towers.filter(t => mine(t) && t.cid === f.a), B = w.towers.filter(t => mine(t) && t.cid === f.b);
+    const inShop = c => w.loadout.includes(c);
+    if (!inShop(f.a) || !inShop(f.b)) return { k: 0, txt: '🔒 ' + [f.a, f.b].filter(c => !inShop(c)).map(c => CREATURES[c].name).join(' + ') + ' noch nicht freigeschaltet' };
+    if (!A.length || !B.length) return { k: 1, txt: 'Fehlt auf dem Feld: ' + [!A.length && f.a, !B.length && f.b].filter(Boolean).map(c => CREATURES[c].name).join(' + ') };
+    let best = null; for (const t of A) { const o = w.fuseOptions(t).find(x => x.f.id === f.id); if (o && (!best || (o.ok && !best.ok))) best = { ...o, t }; }
+    if (best?.ok) return { k: 3, txt: '✓ Jetzt möglich – antippen', t: best.t };
+    return { k: 2, txt: best?.why || 'Fast bereit', t: best?.t };
+  }
+  fuseReady() { return FUSIONS.reduce((n, f) => n + (this.fuseStatus(f).k === 3 ? 1 : 0), 0); }
+  fuseBook(close) {
+    const box = $('fusebook'), open = !box.classList.contains('hidden');
+    if (close || open) { box.classList.add('hidden'); if (this.fbPaused) { this.g.paused = false; this.fbPaused = false; } return; }
+    this.g.app.audio.play('click'); $('powbar').classList.add('hidden');
+    if (!this.g.net && !this.g.paused) { this.g.paused = true; this.fbPaused = true; }   // allein: Spiel ruht, solange das Buch offen ist
+    const rows = FUSIONS.map(f => ({ f, st: this.fuseStatus(f) })).sort((a, b) => b.st.k - a.st.k);
+    const pic = (id, o) => `<img src="${portrait(id, o)}" alt="">`;
+    box.innerHTML = `<div class="fbh"><b>⚭ Fusionsbuch</b><small>Stelle beide Kreaturen nebeneinander (max. ${FUSE.range} Felder), erwecke beide (Form 1) und tippe im Upgrade-Fenster auf Fusion.</small><button class="ibtn" id="fbX">✕</button></div>
+      <div class="fbl">${rows.map(({ f, st }) => `<button class="fbr k${st.k}" data-f="${f.id}" style="--fc:${f.color}">
+        <span class="fbp">${pic(f.a, { stage: 1 })}<i>+</i>${pic(f.b, { stage: 1 })}<i>→</i>${pic(f.id, { stage: 0 })}</span>
+        <span class="fbt"><b>${esc(f.name)}</b> <small>${esc(CREATURES[f.a].name)} + ${esc(CREATURES[f.b].name)} · ◈ ${fmt(f.cost)}</small><small class="fbd">${esc(f.desc)}</small><em>${esc(st.txt)}</em></span></button>`).join('')}</div>`;
+    $('fbX').onclick = () => this.fuseBook(true);
+    box.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { const r = rows.find(x => x.f.id === el.dataset.f); if (r?.st.t) { this.fuseBook(true); this.g.select(r.st.t); setTimeout(() => { const fb = document.querySelector('#panel [data-fuse]'); if (fb) { fb.scrollIntoView({ block: 'center', behavior: 'smooth' }); punch(fb, 1.08, 400); } }, 120); } });
+    box.classList.remove('hidden');
+  }
   updPowers() {
     const P = this.P, tot = POWERS.reduce((a, p) => a + (P.powers[p.id] || 0), 0);
     $('hPowN').textContent = tot; $('bPow').classList.toggle('empty', !tot);
@@ -202,25 +232,33 @@ export class Hud {
     this.g.app.audio.play(e.step >= 2 ? 'tier5' : 'upgrade');
     if (e.step >= 1) this.toast('syn', `🔥 COMBO ×${e.n}!`, `+◈${fmt(e.coins)}${BAL.combo.cdr[e.step] ? ` · Fähigkeiten −${BAL.combo.cdr[e.step]} s` : ''}`);
   }
+  // Fähigkeiten-Leiste: gleiche Fähigkeit (Kreatur/Held + Platz) = ein Knopf mit Zähler; Tippen löst die nächste bereite aus.
+  // Keine Obergrenze – die Leiste scrollt seitlich, wenn sie voll ist.
   updAbilities() {
-    const list = [];
-    for (const t of this.w.towers) if (this.w.mine(t)) for (const a of this.w.abilityInfo(t)) if (a.ready) list.push({ t, a });
-    const key = list.map(x => x.t.id + x.a.slot).join(',');
-    const box = $('abilities');
+    const groups = new Map();
+    for (const t of this.w.towers) if (this.w.mine(t)) for (const a of this.w.abilityInfo(t)) if (a.ready) {
+      const k = (a.id || t.cid) + ':' + a.slot; if (!groups.has(k)) groups.set(k, { k, a, ts: [] }); groups.get(k).ts.push(t);
+    }
+    const list = [...groups.values()], key = list.map(g => g.k + g.ts.map(t => t.id).join('.')).join(',');
+    const box = $('abilities'), cdOf = (t, slot) => slot === 'ab' ? t.abCd : t.ultCd;
     if (key !== this.last.abKey) {
-      this.last.abKey = key;
-      box.innerHTML = list.slice(0, 8).map(({ t, a }) => `<button class="ab ${a.slot === 'ult' ? 'ult' : ''}" data-id="${t.id}" data-slot="${a.slot}" title="${esc(a.name)}"><img src="${this.icon(t)}" alt=""><span class="cd"></span><small>${esc(a.name.split(' ')[0])}</small></button>`).join('');
+      this.last.abKey = key; this.abGroups = groups;
+      box.innerHTML = list.map(({ k, a, ts }) => `<button class="ab ${a.slot === 'ult' ? 'ult' : ''}" data-k="${k}" data-slot="${a.slot}" title="${esc(a.name)}"><img src="${this.icon(ts[0])}" alt=""><span class="cd"></span>${ts.length > 1 ? `<b class="abn">×${ts.length}</b>` : ''}<small>${esc(a.name.split(' ')[0])}</small></button>`).join('');
+      box.classList.toggle('many', list.length > 6);
       box.querySelectorAll('.ab').forEach(el => el.onclick = () => {
-        const r = this.g.cmd('useAbility', +el.dataset.id, el.dataset.slot);
+        const g = this.abGroups.get(el.dataset.k); if (!g) return;
+        const t = g.ts.filter(t => this.w.tower(t.id)).sort((p, q) => cdOf(p, g.a.slot) - cdOf(q, g.a.slot))[0]; if (!t) return;
+        const r = this.g.cmd('useAbility', t.id, g.a.slot);
         if (!r.ok) this.err(r.why); else this.coachEvent('ability');
       });
     }
     box.querySelectorAll('.ab').forEach(el => {
-      const t = this.w.tower(+el.dataset.id); if (!t) return;
-      const info = this.w.abilityInfo(t).find(a => a.slot === el.dataset.slot); if (!info) return;
-      const cd = el.dataset.slot === 'ab' ? t.abCd : t.ultCd, cdr = t.hero ? this.w.heroCdr(t) : 0;
-      const p = cd > 0 ? cd / (info.cd * (1 - cdr)) * 100 : 0;
+      const g = this.abGroups?.get(el.dataset.k); if (!g) return;
+      const slot = g.a.slot, ts = g.ts.filter(t => this.w.tower(t.id)); if (!ts.length) return;
+      const t = ts.reduce((p, q) => cdOf(q, slot) < cdOf(p, slot) ? q : p), cd = cdOf(t, slot), cdr = t.hero ? this.w.heroCdr(t) : 0;
+      const p = cd > 0 ? cd / (g.a.cd * (1 - cdr)) * 100 : 0, nRdy = ts.filter(o => cdOf(o, slot) <= 0).length;
       el.querySelector('.cd').style.setProperty('--p', p + '%'); el.querySelector('.cd').textContent = cd > 0 ? Math.ceil(cd) : '';
+      const n = el.querySelector('.abn'); if (n) n.textContent = (ts.length > 1 && nRdy ? nRdy + '/' : '×') + ts.length;
       const rdy = cd <= 0; if (rdy && el.dataset.r === '0') ring(el, el.classList.contains('ult') ? '#ffd257' : '#5fe6ff'); el.dataset.r = rdy ? '1' : '0';   // Bereit-Moment: Ring
       el.classList.toggle('ready', rdy);
     });
