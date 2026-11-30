@@ -6,7 +6,7 @@ import { buildGlb, gearOn } from './assets.js';
 import { CREATURES } from '../data/creatures.js';
 import '../data/fusions.js';
 import { apexLayer, megaLayer } from './megaforms.js';
-import { turtle as turtleX, mantis as mantisX, phoenix as phoenixX, naga, monk, voidcat, kappa, kirin, komainu, tanuki, usagi, kodama, koi, hotaru, kumo } from './beasts.js';
+import { turtle as turtleX, mantis as mantisX, phoenix as phoenixX, naga, monk, voidcat, kappa, kirin, komainu, tanuki, usagi, kodama, koi, hotaru, kumo, itachi, akabeko, daruma, baku, tsuru, namazu } from './beasts.js';
 
 const PI = Math.PI;
 const S = () => geo.sphere(12), C = () => geo.cone(12), Y = () => geo.cyl(12), B = () => geo.box(), CP = () => geo.caps();
@@ -612,7 +612,7 @@ function mika(o) {
   return { root, tick, height: 1.1 };
 }
 
-const BUILDERS = { kitsune: fox, tiger, turtle: turtleX, deer, raven, kairo, dragonwolf, mantis: mantisX, phoenix: phoenixX, naga, monk, voidcat, kappa, kirin, komainu, tanuki, usagi, kodama, koi, hotaru, kumo, golem, raizen, mika, hana: kairo, goro: raizen, yoru: mika, sora: kairo, ren: raizen, akane: mika, tetsu: raizen, nami: kairo, kuro: mika };
+const BUILDERS = { kitsune: fox, tiger, turtle: turtleX, deer, raven, kairo, dragonwolf, mantis: mantisX, phoenix: phoenixX, naga, monk, voidcat, kappa, kirin, komainu, tanuki, usagi, kodama, koi, hotaru, kumo, itachi, akabeko, daruma, baku, tsuru, namazu, golem, raizen, mika, hana: kairo, goro: raizen, yoru: mika, sora: kairo, ren: raizen, akane: mika, tetsu: raizen, nami: kairo, kuro: mika, mei: kairo, jin: kairo, hanabi: mika };
 // Fusion: Körper von A (Stufe 3, etwas größer) + Kristallkrone, Halo und kreisende Splitter in der Farbe von B
 function fusionModel(def, o) {
   const A = CREATURES[def.parents[0]], B = CREATURES[def.parents[1]];
@@ -647,7 +647,7 @@ export function buildModel(id, o = {}) {
   else if (apex) m = apexLayer(m, fd);
   return m;
 }
-function baseModel(id, o = {}) { const fd = CREATURES[id]; if (fd?.fusion) return fusionModel(fd, o); const g = buildGlb(id, o); if (g) return g; const m = (BUILDERS[id] || fox)(o); optimize(m.root); return ['turtle', 'mantis', 'phoenix', 'naga', 'monk', 'voidcat', 'kappa', 'kirin', 'komainu', 'tanuki', 'usagi', 'kodama', 'koi', 'hotaru', 'kumo'].includes(id) && o.tiers ? gearOn(m, o.tiers, id) : m; }
+function baseModel(id, o = {}) { const fd = CREATURES[id]; if (fd?.fusion) return fusionModel(fd, o); const g = buildGlb(id, o); if (g) return g; const m = (BUILDERS[id] || fox)(o); optimize(m.root); return ['turtle', 'mantis', 'phoenix', 'naga', 'monk', 'voidcat', 'kappa', 'kirin', 'komainu', 'tanuki', 'usagi', 'kodama', 'koi', 'hotaru', 'kumo', 'itachi', 'akabeko', 'daruma', 'baku', 'tsuru', 'namazu'].includes(id) && o.tiers ? gearOn(m, o.tiers, id) : m; }
 
 // ───────────────────────── GEGNER (verschmolzen für Instancing) ─────────────────────────
 const sp = () => geo.sphere(12), cn = () => geo.cone(8), bx = () => geo.box(), cy = () => geo.cyl(8), cap = () => geo.caps();

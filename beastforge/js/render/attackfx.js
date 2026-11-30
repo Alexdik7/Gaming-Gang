@@ -26,6 +26,12 @@ export const AFX = {
   koi:        { base: 0xff9a5a, p: [0x5fd6ff, 0x3fb4d8, 0xffd257], gather: 'swirl', sig: 'splash' },
   hotaru:     { base: 0xe8ff6a, p: [0xfff27a, 0xffd257, 0x9ff6ff], gather: 'spark' },
   kumo:       { base: 0xb07bff, p: [0xe8e0f0, 0x8aff6a, 0x9a6aff], gather: 'smoke' },
+  itachi:     { base: 0xd8fff0, p: [0xffffff, 0x9fe8d0, 0x9af070], gather: 'swirl' },
+  akabeko:    { base: 0xff6a3a, p: [0xff4a10, 0xffd257, 0xff9ab0], gather: 'flame', sig: 'foxfire' },
+  daruma:     { base: 0xff5a2a, p: [0xff7a3a, 0xffd257, 0xffffff], gather: 'flame', sig: 'quake' },
+  baku:       { base: 0xb89aff, p: [0x6a4aff, 0x9fb4ff, 0xffb8f0], gather: 'star' },
+  tsuru:      { base: 0xfff6e0, p: [0xffffff, 0xffb8c8, 0x9fe8ff], gather: 'glint' },
+  namazu:     { base: 0x8a9ad8, p: [0xc8a060, 0x8a6a4a, 0x5fd6ff], gather: 'dust', sig: 'quake' },
 };
 const ELEM = { fire: 0xff7a2f, ice: 0x9fe8ff, lightning: 0xffe14d, earth: 0xc8a060, spirit: 0x7df3ff, shadow: 0xb07bff, light: 0xfff2a8, astral: 0x9fb4ff, phys: 0xe8eef8 };
 

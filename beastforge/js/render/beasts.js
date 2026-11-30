@@ -863,3 +863,261 @@ export function kumo(o = {}) {
   };
   return { root, tick, height: [0.55, 0.65, 0.75][st] };
 }
+
+// ═══════════════════════ v0.61: sechs weitere Kreaturen ═══════════════════════
+const arc = (R, tube, ang) => new THREE.TorusGeometry(R, tube, 6, 16, ang);
+const lit = (c, k = 0.35) => toon(c, { emissive: c, emissiveIntensity: k });
+
+// ───── KAMAITACHI: Wiesel mit Sichelschwanz · 1 zwei Sicheln + Halstuch · 2 Trio im Wirbel ─────
+const ITPAL = [
+  { fur: 0xc8a070, fur2: 0x8a6238, belly: 0xfff4e0, blade: 0xe8f4ff, scarf: 0x3fb48a },
+  { fur: 0xe8eef8, fur2: 0xa8b4cc, belly: 0xffffff, blade: 0xdff4ff, scarf: 0x5a7ad8 },
+  { fur: 0x2a2a56, fur2: 0x18183a, belly: 0x9fb4ff, blade: 0xffe9a0, scarf: 0xffd257 },
+];
+export function itachi(o = {}) {
+  const st = o.stage || 0, pal = ITPAL[skinOf(o.skin)], k = [0.9, 1, 1.08][st];
+  const root = new THREE.Group(), mF = toon(pal.fur), mF2 = toon(pal.fur2), mB = toon(pal.belly), mK = lit(pal.blade, 0.45);
+  add(root, Y(10), toon(0xbfe8d8, { emissive: 0x6ac8a8, emissiveIntensity: 0.2 }), { p: [0, 0.03, 0], s: [0.2, 0.06, 0.2], ol: 0.01 });
+  const body = grp(root, [0, 0.06, 0], [0.25, 0, 0]);
+  add(body, S(14), mF, { p: [0, 0.2 * k, 0], s: [0.085 * k, 0.2 * k, 0.085 * k], ol: 0.01 });
+  add(body, S(12), mB, { p: [0, 0.2 * k, 0.04 * k], s: [0.06 * k, 0.17 * k, 0.055 * k], ol: false });
+  for (const sd of [-1, 1]) add(body, S(8), mF2, { p: [sd * 0.06 * k, 0.03, 0.02], s: [0.04, 0.035, 0.065], ol: 0.005 });
+  const arms = []; for (const sd of [-1, 1]) { const A = grp(body, [sd * 0.08 * k, 0.3 * k, 0.03], [-0.6, 0, sd * 0.3]); add(A, S(8), mF2, { p: [0, -0.045, 0], s: [0.026, 0.06, 0.026], ol: 0.005 }); A.userData.sd = sd; arms.push(A); }
+  if (st >= 1) add(body, geo.torus(0.22), toon(pal.scarf), { p: [0, 0.35 * k, 0], r: [PI / 2, 0, 0], s: [0.07 * k, 0.07 * k, 0.14], ol: 0.004 });
+  const scarf = st >= 1 ? grp(body, [0, 0.35 * k, -0.07 * k]) : null; if (scarf) add(scarf, B(), toon(pal.scarf), { p: [0, 0, -0.07], s: [0.05, 0.012, 0.14], ol: 0.004 });
+  const head = grp(body, [0, 0.43 * k, 0.03], [-0.25, 0, 0]), hs = 0.075 * k;
+  add(head, S(14), mF, { s: [hs, hs * 0.85, hs * 1.15], ol: 0.01 });
+  add(head, S(10), mB, { p: [0, -hs * 0.25, hs * 0.8], s: [hs * 0.5, hs * 0.38, hs * 0.5], ol: 0.004 });
+  add(head, S(6), toon(0x2a1a14), { p: [0, -hs * 0.12, hs * 1.28], s: hs * 0.13, ol: false });
+  for (const sd of [-1, 1]) { eye(head, [sd * hs * 0.5, hs * 0.15, hs * 0.85], hs * 0.24, 0x2a6a4a, sd); add(head, S(8), mF2, { p: [sd * hs * 0.65, hs * 0.7, -hs * 0.1], s: [hs * 0.3, hs * 0.3, hs * 0.14], ol: 0.004 }); add(head, S(8), mF2, { p: [sd * hs * 0.5, hs * 0.2, hs * 0.72], s: [hs * 0.36, hs * 0.26, hs * 0.2], ol: false }); }
+  // Sichelschwänze
+  const tails = []; const nT = st >= 1 ? 2 : 1;
+  for (let i = 0; i < nT; i++) { const sd = nT > 1 ? (i ? 1 : -1) : 0; const T = grp(body, [sd * 0.04, 0.08 * k, -0.07 * k], [-1.1, sd * 0.5, 0]);
+    for (let j = 0; j < 3; j++) add(T, S(8), j % 2 ? mF2 : mF, { p: [0, j * 0.05 * k, 0], s: [0.035 * k, 0.04 * k, 0.035 * k], ol: 0.005 });
+    add(T, arc(0.11 * k, 0.014, PI * 0.95), mK, { p: [0, 0.2 * k, 0.06 * k], r: [0, PI / 2, 0.3], ol: 0.004 }); T.userData.sd = sd || 1; tails.push(T); }
+  // Trio: zwei kleine Windwiesel kreisen im Wirbel
+  const minis = [], ringW = st === 2 ? add(root, geo.torus(0.03), glow(0xdffff0, 0.45), { p: [0, 0.28, 0], r: [PI / 2, 0, 0], s: 0.36, ol: false }) : null;
+  if (st === 2) for (let i = 0; i < 2; i++) { const M = grp(root); add(M, S(10), mF, { s: [0.04, 0.04, 0.085], ol: 0.005 }); add(M, S(8), mF, { p: [0, 0.015, 0.08], s: 0.036, ol: 0.004 }); add(M, arc(0.05, 0.008, PI * 0.9), mK, { p: [0, 0.03, -0.1], r: [0, PI / 2, 0.4], ol: false }); add(M, S(8), i ? toon(0x7be07a) : toon(0xff9a4a), { p: [0, 0.045, 0.02], s: [0.025, 0.012, 0.03], ol: false }); minis.push(M); }
+  anim(body, head, ...arms, ...tails, ...minis, ...(scarf ? [scarf] : []), ...(ringW ? [ringW] : []));
+  const tick = (t, dt, s) => {
+    const a = s.atk || 0;
+    body.position.y = 0.06 + Math.abs(Math.sin(t * 3.4)) * 0.012; body.rotation.x = 0.25 + a * 0.35; body.rotation.y = Math.sin(t * 1.7) * 0.12;
+    head.rotation.y = Math.sin(t * 2.3) * 0.25 * (1 - a); head.rotation.x = -0.25 - a * 0.3;
+    tails.forEach((T, i) => { T.rotation.x = -1.1 + Math.sin(t * 3 + i) * 0.15 + a * 1.9; T.rotation.z = Math.sin(t * 2.4 + i * 2) * 0.3; });
+    arms.forEach(A => { A.rotation.x = -0.6 - a * 1.2 + Math.sin(t * 3 + A.userData.sd) * 0.08; });
+    if (scarf) scarf.rotation.x = Math.sin(t * 5) * 0.25 - 0.2;
+    if (ringW) { ringW.rotation.z = t * 4; ringW.position.y = 0.28 + Math.sin(t * 2) * 0.03; }
+    minis.forEach((M, i) => { const q = t * 2.6 + i * PI; M.position.set(Math.cos(q) * 0.34, 0.3 + Math.sin(q * 2) * 0.06, Math.sin(q) * 0.34); M.rotation.y = -q; });
+  };
+  return { root, tick, height: [0.62, 0.7, 0.78][st] };
+}
+
+// ───── AKABEKO: rote Kuh mit Wackelkopf · 1 Goldhörner + Glocke · 2 Gozu-Stier mit Flammenmähne ─────
+const AKPAL = [
+  { red: 0xd8342c, dark: 0x8a1a18, mark: 0x1a1414, white: 0xfff4e0, horn: 0xf0e8d8, gold: 0xffd257 },
+  { red: 0xe8ecf8, dark: 0x8a96b0, mark: 0x3a4a8a, white: 0xffffff, horn: 0xc8d8ff, gold: 0x9fe8ff },
+  { red: 0x2a2458, dark: 0x16123a, mark: 0xffd257, white: 0x9fb4ff, horn: 0xffe9a0, gold: 0xffd257 },
+];
+export function akabeko(o = {}) {
+  const st = o.stage || 0, pal = AKPAL[skinOf(o.skin)], k = [0.85, 1, 1.15][st];
+  const root = new THREE.Group(), mR = toon(pal.red), mD = toon(pal.dark), mM = toon(pal.mark), mW = toon(pal.white), mH = st >= 1 ? lit(pal.gold, 0.3) : toon(pal.horn);
+  add(root, Y(10), toon(0xa08a68), { p: [0, 0.03, 0], s: [0.23, 0.06, 0.23], ol: 0.01 });
+  const body = grp(root, [0, 0.06, 0]);
+  add(body, S(16), mR, { p: [0, 0.22 * k, -0.02], s: [0.14 * k, 0.13 * k, 0.2 * k], ol: 0.011 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(body, Y(8), sz > 0 ? mR : mD, { p: [sx * 0.08 * k, 0.07 * k, sz * 0.11 * k - 0.02], s: [0.04 * k, 0.14 * k, 0.04 * k], ol: 0.006 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(body, Y(8), mM, { p: [sx * 0.08 * k, 0.012, sz * 0.11 * k - 0.02], s: [0.043 * k, 0.03, 0.043 * k], ol: false });
+  // Glückskreise auf den Flanken
+  for (const sx of [-1, 1]) for (let i = 0; i < (st ? 3 : 2); i++) { add(body, S(8), mM, { p: [sx * 0.135 * k, 0.24 * k, (i - (st ? 1 : 0.5)) * 0.1 * k - 0.02], s: [0.012, 0.04 * k, 0.04 * k], ol: false }); add(body, S(8), st ? lit(pal.gold, 0.25) : mW, { p: [sx * 0.14 * k, 0.24 * k, (i - (st ? 1 : 0.5)) * 0.1 * k - 0.02], s: [0.012, 0.026 * k, 0.026 * k], ol: false }); }
+  if (st === 2) { add(body, B(), toon(0x6a2aa8), { p: [0, 0.33 * k, -0.03], s: [0.2 * k, 0.03, 0.2 * k], ol: 0.005 }); for (const sx of [-1, 1]) add(body, B(), lit(pal.gold, 0.3), { p: [sx * 0.1 * k, 0.325 * k, -0.03], s: [0.015, 0.035, 0.21 * k], ol: false }); }
+  const tail = grp(body, [0, 0.27 * k, -0.2 * k], [0.5, 0, 0]); add(tail, Y(6), mD, { p: [0, -0.06, 0], s: [0.012, 0.13, 0.012], ol: 0.004 }); add(tail, S(8), mM, { p: [0, -0.13, 0], s: 0.025, ol: 0.004 });
+  // Wackelkopf an eigenem Gelenk
+  const neck = grp(body, [0, 0.27 * k, 0.15 * k]), head = grp(neck, [0, 0.02, 0.06 * k]), hs = 0.1 * k;
+  add(head, S(14), mR, { s: [hs, hs * 0.95, hs * 1.1], ol: 0.011 });
+  add(head, S(12), mW, { p: [0, -hs * 0.3, hs * 0.75], s: [hs * 0.68, hs * 0.5, hs * 0.5], ol: 0.005 });
+  for (const sd of [-1, 1]) { add(head, S(6), mM, { p: [sd * hs * 0.25, -hs * 0.3, hs * 1.2], s: hs * 0.09, ol: false }); eye(head, [sd * hs * 0.5, hs * 0.2, hs * 0.82], hs * 0.25, 0x2a1a14, sd, st === 2);
+    add(head, S(8), mR, { p: [sd * hs * 1.0, hs * 0.35, -hs * 0.1], r: [0, 0, sd * 0.5], s: [hs * 0.34, hs * 0.16, hs * 0.2], ol: 0.004 });
+    add(head, C(8), mH, { p: [sd * hs * 0.62, hs * (0.95 + st * 0.12), 0], r: [0, 0, -sd * (0.55 - st * 0.1)], s: [hs * 0.2, hs * (0.55 + st * 0.3), hs * 0.2], ol: 0.005 }); }
+  if (st >= 1) { add(neck, geo.torus(0.18), toon(0x3a2a6a), { p: [0, -0.02, 0], r: [PI / 2 - 0.5, 0, 0], s: [0.09 * k, 0.09 * k, 0.16], ol: 0.004 }); add(neck, S(8), lit(pal.gold, 0.4), { p: [0, -0.1 * k, 0.07 * k], s: 0.032 * k, ol: 0.004 }); }
+  if (st === 2) add(head, geo.torus(0.2), lit(pal.gold, 0.4), { p: [0, -hs * 0.5, hs * 1.15], r: [0.3, 0, 0], s: hs * 0.24, ol: false });
+  const mane = []; if (st === 2) for (let i = 0; i < 6; i++) { const m = add(body, C(6), lit(i % 2 ? 0xff7a2a : 0xffd257, 0.7), { p: [0, 0.36 * k, 0.12 * k - i * 0.055 * k], r: [-0.5, 0, 0], s: [0.035, 0.11, 0.035], ol: false }); m.userData.keep = true; mane.push(m); }
+  const puffs = []; for (let i = 0; i < 2; i++) puffs.push(add(head, S(8), glow(0xffffff, 0.5), { p: [(i ? 1 : -1) * hs * 0.25, -hs * 0.3, hs * 1.4], s: 0.001, ol: false }));
+  anim(body, neck, head, tail, ...mane, ...puffs);
+  const tick = (t, dt, s) => {
+    const a = s.atk || 0;
+    body.position.y = 0.06 + Math.sin(t * 2) * 0.004; body.rotation.x = -a * 0.12;
+    head.rotation.x = Math.sin(t * 3.2) * 0.16 + a * 0.35; head.rotation.z = Math.sin(t * 2.1) * 0.08; head.position.z = 0.06 * k + a * 0.05;
+    tail.rotation.z = Math.sin(t * 2.6) * 0.5;
+    mane.forEach((m, i) => { m.scale.y = 0.11 * (1 + Math.sin(t * 9 + i * 1.3) * 0.25 + a * 0.5); });
+    puffs.forEach((p, i) => { const f = (t * 1.4 + i * 0.5) % 1; p.scale.setScalar(0.001 + (a > 0.1 ? 0.035 : 0.012) * f * (1 - f) * 4); p.position.z = hs * (1.4 + f * 0.8); });
+  };
+  return { root, tick, height: [0.56, 0.66, 0.8][st] };
+}
+
+// ───── DARUMA: Stehaufmännchen · 1 ein Auge ausgemalt + Goldzeichen · 2 beide Augen, Seil, Rauch ─────
+const DAPAL = [
+  { red: 0xd8342c, dark: 0x9a1c1a, face: 0xfff0d8, gold: 0xffd257, brow: 0x1a1414 },
+  { red: 0xe8ecf8, dark: 0xa0acc8, face: 0xffffff, gold: 0x9fe8ff, brow: 0x3a4a8a },
+  { red: 0x2a2458, dark: 0x16123a, face: 0xc8d0ff, gold: 0xffd257, brow: 0x0c0a20 },
+];
+export function daruma(o = {}) {
+  const st = o.stage || 0, pal = DAPAL[skinOf(o.skin)], k = [0.85, 1, 1.18][st];
+  const root = new THREE.Group(), mR = toon(pal.red), mD = toon(pal.dark), mF = toon(pal.face), mG = lit(pal.gold, 0.3), mB = toon(pal.brow);
+  add(root, Y(10), toon(0x8a7a60), { p: [0, 0.03, 0], s: [0.22, 0.06, 0.22], ol: 0.01 });
+  const body = grp(root, [0, 0.06, 0]), R = 0.2 * k;
+  add(body, S(18), mR, { p: [0, R * 0.92, 0], s: [R, R * 1.02, R * 0.96], ol: 0.012 });
+  add(body, S(14), mD, { p: [0, R * 0.25, 0], s: [R * 0.8, R * 0.3, R * 0.78], ol: false });
+  // Gesichtsfeld
+  add(body, S(14), mF, { p: [0, R * 1.16, R * 0.56], s: [R * 0.74, R * 0.56, R * 0.48], ol: 0.006 });
+  const eyes = [];
+  for (const sd of [-1, 1]) { const E = grp(body, [sd * R * 0.26, R * 1.22, R * 0.96]); add(E, S(10), flat(0xffffff), { s: [R * 0.17, R * 0.19, R * 0.06], ol: 0.004 });
+    const open = st === 2 || (st === 1 && sd > 0); if (open) { add(E, S(8), flat(0x10101a), { p: [0, 0, R * 0.04], s: [R * 0.09, R * 0.11, R * 0.04], ol: false }); add(E, S(6), flat(0xffffff), { p: [R * 0.03, R * 0.04, R * 0.07], s: R * 0.03, ol: false }); } eyes.push(E);
+    add(body, arc(R * 0.24, R * 0.045, PI * 0.8), mB, { p: [sd * R * 0.28, R * 1.38, R * 0.86], r: [0.3, 0, sd > 0 ? 0.25 : PI * 0.2 + 0.4], ol: false });          // Brauen (Kranich)
+    add(body, arc(R * 0.2, R * 0.04, PI * 0.9), mB, { p: [sd * R * 0.2, R * 0.98, R * 0.93], r: [0.2, 0, sd > 0 ? PI + 0.5 : PI + 1.0], ol: false }); }                // Bart (Schildkröte)
+  add(body, S(8), toon(0xc86a5a), { p: [0, R * 1.1, R * 1.0], s: [R * 0.07, R * 0.06, R * 0.05], ol: false });
+  // Bauchzeichen
+  add(body, B(), mG, { p: [0, R * 0.55, R * 0.92], r: [-0.25, 0, 0], s: [R * 0.08, R * 0.4, 0.012], ol: false });
+  if (st >= 1) { for (const sd of [-1, 1]) add(body, B(), mG, { p: [sd * R * 0.2, R * 0.55, R * 0.88], r: [-0.25, 0, sd * 0.5], s: [R * 0.06, R * 0.3, 0.012], ol: false }); for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) add(body, B(), mG, { p: [sd * R * (0.72 + i * 0.07), R * (0.75 + i * 0.22), R * (0.55 - i * 0.12)], r: [0, sd * 0.9, sd * 0.5], s: [R * 0.05, R * 0.26, 0.012], ol: false }); }
+  if (st === 2) { add(body, geo.torus(0.1), toon(0xe8d8a8), { p: [0, R * 0.42, 0], r: [PI / 2, 0, 0], s: [R * 0.95, R * 0.93, 0.22], ol: 0.005 }); for (let i = 0; i < 4; i++) { const q = i / 4 * PI * 2 + 0.4; add(body, B(), flat(0xffffff), { p: [Math.cos(q) * R * 0.98, R * 0.3, Math.sin(q) * R * 0.96], r: [0, -q, 0], s: [0.012, 0.08, 0.04], ol: false }); } add(body, Y(10), toon(0x2a2a30), { p: [0, R * 1.98, 0], s: [R * 0.22, R * 0.1, R * 0.22], ol: 0.005 }); }
+  const smoke = []; if (st === 2) for (let i = 0; i < 4; i++) smoke.push(add(root, S(8), toon(0xd8d8e0, { transparent: true, opacity: 0.7 }), { s: 0.03, ol: false }));
+  anim(body, ...eyes, ...smoke);
+  let wob = 0;
+  const tick = (t, dt, s) => {
+    const a = s.atk || 0; wob = Math.max(wob * (1 - dt * 2.2), a);
+    // Stehauf: kippt beim Schuss zurück und pendelt aus
+    body.rotation.x = -a * 0.45 + Math.sin(t * 7) * wob * 0.22 + Math.sin(t * 1.3) * 0.03; body.rotation.z = Math.sin(t * 1.7) * 0.05 + Math.cos(t * 6) * wob * 0.1;
+    body.scale.y = 1 + a * 0.06;
+    smoke.forEach((p, i) => { const f = (t * 0.5 + i * 0.25) % 1; p.position.set(Math.sin(i * 3 + t) * 0.03, 0.06 + R * 2.05 + f * 0.3, 0); p.scale.setScalar((0.02 + f * 0.06) * Math.min(1, (1 - f) * 3)); });
+  };
+  return { root, tick, height: [0.42, 0.5, 0.62][st] };
+}
+
+// ───── BAKU: Traumfresser mit Rüssel · 1 Stoßzähne, Wolkenmähne, Stirnmond · 2 auf Traumwolke, Sterne ─────
+const BKPAL = [
+  { hide: 0x8272c8, hide2: 0x4a3c8a, belly: 0xe8dcff, cloud: 0xffffff, moon: 0xffe9a0, star: 0xffb8f0 },
+  { hide: 0xc8d4f0, hide2: 0x8a9ac8, belly: 0xffffff, cloud: 0xdff4ff, moon: 0xffffff, star: 0x9fe8ff },
+  { hide: 0x1e1a48, hide2: 0x100e2c, belly: 0x9fb4ff, cloud: 0x6a5aff, moon: 0xffd257, star: 0xffd257 },
+];
+export function baku(o = {}) {
+  const st = o.stage || 0, pal = BKPAL[skinOf(o.skin)], k = [0.85, 1, 1.1][st];
+  const root = new THREE.Group(), mH = toon(pal.hide), mH2 = toon(pal.hide2), mB = toon(pal.belly), mC = toon(pal.cloud, { emissive: pal.cloud, emissiveIntensity: 0.15 });
+  add(root, Y(10), toon(0x8a7ac8, { emissive: 0x4a3a9a, emissiveIntensity: 0.25 }), { p: [0, 0.03, 0], s: [0.22, 0.06, 0.22], ol: 0.01 });
+  const body = grp(root, [0, st === 2 ? 0.16 : 0.06, 0]);
+  add(body, S(16), mH, { p: [0, 0.2 * k, -0.03], s: [0.14 * k, 0.13 * k, 0.18 * k], ol: 0.011 });
+  add(body, S(12), mB, { p: [0, 0.14 * k, -0.02], s: [0.11 * k, 0.08 * k, 0.15 * k], ol: false });
+  for (let i = 0; i < 3; i++) add(body, S(8), mH2, { p: [0, 0.31 * k - Math.abs(i - 1) * 0.012, (i - 1) * 0.09 * k - 0.03], s: [0.1 * k, 0.02, 0.025 * k], ol: false });   // Tigerstreifen
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { add(body, Y(8), mH2, { p: [sx * 0.08 * k, 0.06 * k, sz * 0.1 * k - 0.03], s: [0.042 * k, 0.12 * k, 0.042 * k], ol: 0.006 }); add(body, S(8), mB, { p: [sx * 0.08 * k, 0.012, sz * 0.1 * k - 0.01], s: [0.045 * k, 0.02, 0.05 * k], ol: false }); }
+  const tail = grp(body, [0, 0.24 * k, -0.2 * k], [0.7, 0, 0]); add(tail, Y(6), mH2, { p: [0, -0.04, 0], s: [0.012, 0.08, 0.012], ol: 0.004 }); add(tail, S(8), mC, { p: [0, -0.09, 0], s: 0.03, ol: 0.004 });
+  const head = grp(body, [0, 0.3 * k, 0.15 * k]), hs = 0.105 * k;
+  add(head, S(14), mH, { s: [hs, hs * 0.95, hs], ol: 0.011 });
+  for (const sd of [-1, 1]) { eye(head, [sd * hs * 0.5, hs * 0.12, hs * 0.78], hs * 0.24, 0x9a6aff, sd, st === 2); add(head, S(10), mH2, { p: [sd * hs * 0.95, hs * 0.45, -hs * 0.2], r: [0, 0, sd * 0.4], s: [hs * 0.32, hs * 0.42, hs * 0.12], ol: 0.005 }); add(head, S(8), toon(0xffb8d0), { p: [sd * hs * 0.66, -hs * 0.18, hs * 0.72], s: [hs * 0.16, hs * 0.1, hs * 0.05], ol: false }); }
+  // Rüssel aus Gliedern
+  const trunk = []; let par = grp(head, [0, -hs * 0.15, hs * 0.85], [0.9, 0, 0]);
+  for (let i = 0; i < 4; i++) { add(par, S(8), i % 2 ? mH2 : mH, { p: [0, hs * 0.2, 0], s: [hs * (0.3 - i * 0.04), hs * 0.26, hs * (0.3 - i * 0.04)], ol: 0.005 }); trunk.push(par); if (i < 3) par = grp(par, [0, hs * 0.38, 0], [0.35, 0, 0]); }
+  if (st >= 1) { for (const sd of [-1, 1]) add(head, C(6), toon(0xfff4e0), { p: [sd * hs * 0.38, -hs * 0.45, hs * 0.85], r: [1.9, 0, sd * 0.3], s: [hs * 0.1, hs * 0.5, hs * 0.1], ol: 0.004 });
+    add(head, new THREE.TorusGeometry(1, 0.22, 6, 14, PI * 1.2), lit(pal.moon, 0.6), { p: [0, hs * 0.55, hs * 0.82], r: [0, 0, PI * 0.4], s: hs * 0.2, ol: false });
+    for (let i = 0; i < 5; i++) add(body, S(10), mC, { p: [(i % 2 ? 1 : -1) * 0.03, 0.33 * k - i * 0.006, 0.12 * k - i * 0.065 * k], s: 0.05 * k - i * 0.004, ol: 0.005 }); }
+  const cloud = st === 2 ? grp(root, [0, 0.1, 0]) : null; if (cloud) for (let i = 0; i < 7; i++) { const q = i / 7 * PI * 2; add(cloud, S(10), mC, { p: [Math.cos(q) * 0.18, Math.sin(i * 2) * 0.015, Math.sin(q) * 0.2], s: [0.09, 0.06, 0.09], ol: 0.006 }); }
+  const stars = []; for (let i = 0; i < [2, 3, 6][st]; i++) stars.push(add(root, geo.oct(), glow(i % 2 ? pal.star : pal.moon, 0.9), { s: [0.018, 0.028, 0.018], ol: false }));
+  anim(body, head, tail, ...trunk, ...stars, ...(cloud ? [cloud] : []));
+  const y0 = body.position.y;
+  const tick = (t, dt, s) => {
+    const a = s.atk || 0;
+    body.position.y = y0 + Math.sin(t * 1.6) * (st === 2 ? 0.02 : 0.006); if (cloud) { cloud.position.y = 0.1 + Math.sin(t * 1.6) * 0.02; cloud.rotation.y = t * 0.3; }
+    head.rotation.z = Math.sin(t * 1.1) * 0.1; head.rotation.x = -a * 0.3;
+    trunk.forEach((g, i) => { g.rotation.x = (i ? 0.35 : 0.9) + Math.sin(t * 2 + i * 0.8) * 0.12 - a * (i ? 0.75 : 1.1); g.rotation.z = Math.sin(t * 1.4 + i) * 0.1; });
+    tail.rotation.z = Math.sin(t * 2.4) * 0.4;
+    stars.forEach((x, i) => { const q = -t * 0.8 + i * PI * 2 / stars.length; x.position.set(Math.cos(q) * 0.3, y0 + 0.42 * k + Math.sin(t * 1.7 + i) * 0.08, Math.sin(q) * 0.3); x.rotation.y = t * 2; });
+  };
+  return { root, tick, height: [0.52, 0.62, 0.8][st] };
+}
+
+// ───── TSURU: Kranich · 1 rote Krone, schwarze Schwingen · 2 Senbazuru mit Papierkranich-Schleppe ─────
+const TSPAL = [
+  { w: 0xffffff, b: 0x1e1e2a, red: 0xe83a3a, beak: 0xe8c860, leg: 0x3a3a44, paper: [0xffffff, 0xffb8c8, 0xffe9a0, 0x9fe8ff] },
+  { w: 0xdfe8ff, b: 0x3a4a8a, red: 0x9fb4ff, beak: 0xc8d8ff, leg: 0x4a5a8a, paper: [0xffffff, 0xc8d8ff, 0x9fe8ff, 0xdff4ff] },
+  { w: 0x2a2a5e, b: 0x0e0e26, red: 0xffd257, beak: 0xffe9a0, leg: 0x16163a, paper: [0xffd257, 0x9fb4ff, 0xffe9a0, 0xb89aff] },
+];
+export function tsuru(o = {}) {
+  const st = o.stage || 0, pal = TSPAL[skinOf(o.skin)], k = [0.85, 1, 1.1][st];
+  const root = new THREE.Group(), mW = toon(pal.w), mB = toon(pal.b), mR = lit(pal.red, 0.35), mL = toon(pal.leg);
+  add(root, Y(10), toon(0xdff4ff, { emissive: 0x9fe8ff, emissiveIntensity: 0.2 }), { p: [0, 0.03, 0], s: [0.2, 0.06, 0.2], ol: 0.01 });
+  const body = grp(root, [0, 0.06, 0]);
+  const legs = []; for (const sd of [-1, 1]) { const L = grp(body, [sd * 0.035 * k, 0.3 * k, -0.01]); add(L, Y(6), mL, { p: [0, -0.15 * k, 0], s: [0.01, 0.3 * k, 0.01], ol: 0.004 }); add(L, S(6), mL, { p: [0, -0.15 * k, 0], s: 0.016, ol: false }); add(L, B(), mL, { p: [0, -0.295 * k, 0.025], s: [0.035, 0.008, 0.06], ol: 0.003 }); L.userData.sd = sd; legs.push(L); }
+  const torso = grp(body, [0, 0.36 * k, 0], [-0.25, 0, 0]);
+  add(torso, S(14), mW, { s: [0.085 * k, 0.085 * k, 0.14 * k], ol: 0.01 });
+  for (let i = -1; i <= 1; i++) add(torso, S(8), mB, { p: [i * 0.03, 0.01, -0.15 * k], r: [-0.5, i * 0.3, 0], s: [0.025, 0.02, 0.09 * k], ol: 0.005 });   // schwarze Schwanzfedern
+  // Flügel: drei Federreihen je Seite
+  const wings = []; for (const sd of [-1, 1]) { const W = grp(torso, [sd * 0.07 * k, 0.03, 0], [0, 0, 0]); const n = 3 + st;
+    for (let i = 0; i < n; i++) add(W, S(8), i >= n - (st ? 2 : 1) ? mB : mW, { p: [sd * (0.03 + i * 0.04) * k, 0, -0.02 - i * 0.012], r: [0, sd * (0.2 + i * 0.12), 0], s: [0.03 * k, 0.01, (0.11 - i * 0.008) * k], ol: 0.005 }); W.userData.sd = sd; wings.push(W); }
+  // S-Hals aus Gliedern
+  const neck = []; let par = grp(torso, [0, 0.04, 0.1 * k], [0.6, 0, 0]);
+  for (let i = 0; i < 4; i++) { add(par, Y(6), i === 1 || i === 2 ? mB : mW, { p: [0, 0.04 * k, 0], s: [0.017 * k, 0.085 * k, 0.017 * k], ol: 0.005 }); neck.push(par); if (i < 3) par = grp(par, [0, 0.075 * k, 0], [[-0.5, -0.45, 0.25][i], 0, 0]); }
+  const head = grp(par, [0, 0.09 * k, 0], [0.45, 0, 0]), hs = 0.04 * k;
+  add(head, S(12), mW, { s: [hs, hs, hs * 1.15], ol: 0.008 });
+  add(head, S(8), mR, { p: [0, hs * 0.75, -hs * 0.1], s: [hs * (0.6 + st * 0.12), hs * (0.3 + st * 0.12), hs * 0.75], ol: 0.003 });
+  add(head, C(6), toon(pal.beak), { p: [0, -hs * 0.1, hs * 2.2], r: [PI / 2, 0, 0], s: [hs * 0.26, hs * 2.4, hs * 0.26], ol: 0.004 });
+  for (const sd of [-1, 1]) eye(head, [sd * hs * 0.7, hs * 0.15, hs * 0.6], hs * 0.3, 0x2a1a14, sd, st === 2);
+  const halo = st === 2 ? add(root, geo.torus(0.03), lit(0xffe9a0, 0.8), { p: [0, 0.52, -0.14], r: [0, 0, 0], s: 0.2, ol: false }) : null; if (halo) halo.userData.keep = true;
+  const paper = []; for (let i = 0; i < [0, 3, 9][st]; i++) { const P = grp(root); const m = toon(pal.paper[i % 4], { emissive: pal.paper[i % 4], emissiveIntensity: 0.25 }); add(P, B(), m, { r: [0, 0, 0.5], s: [0.05, 0.004, 0.022], ol: false }); add(P, B(), m, { r: [0, 0, -0.5], s: [0.05, 0.004, 0.022], ol: false }); add(P, B(), m, { p: [0, 0.008, 0.02], r: [0.5, 0, 0], s: [0.008, 0.006, 0.05], ol: false }); paper.push(P); }
+  anim(body, torso, head, ...legs, ...wings, ...neck, ...paper, ...(halo ? [halo] : []));
+  const tick = (t, dt, s) => {
+    const a = s.atk || 0;
+    body.position.y = 0.06 + Math.sin(t * 1.5) * 0.006 + a * 0.03; torso.rotation.x = -0.25 - a * 0.2;
+    wings.forEach(W => { const sd = W.userData.sd; W.rotation.z = sd * (-1.15 + (st === 2 ? 0.75 : 0) + a * 1.4 + Math.sin(t * 1.8) * 0.05); W.rotation.y = sd * (0.9 - (st === 2 ? 0.6 : 0) - a * 0.8); });
+    neck.forEach((g, i) => { g.rotation.x = [0.6, -0.5, -0.45, 0.25][i] + Math.sin(t * 1.3 + i * 0.7) * 0.06 + (i === 0 ? -a * 0.5 : a * 0.3); });
+    head.rotation.y = Math.sin(t * 0.9) * 0.3 * (1 - a);
+    legs.forEach(L => { L.rotation.x = L.userData.sd > 0 ? Math.max(0, Math.sin(t * 0.6)) * 0.25 : 0; });
+    if (halo) halo.rotation.z = t * 0.4;
+    paper.forEach((P, i) => { const q = t * (0.9 + (i % 3) * 0.15) + i * PI * 2 / paper.length, r = 0.26 + (i % 3) * 0.07; P.position.set(Math.cos(q) * r, 0.3 + (i % 4) * 0.12 + Math.sin(t * 2 + i) * 0.04, Math.sin(q) * r); P.rotation.y = -q; P.rotation.z = Math.sin(t * 6 + i) * 0.3; });
+  };
+  return { root, tick, height: [0.72, 0.84, 0.94][st] };
+}
+
+// ───── NAMAZU: Erdbeben-Wels · 1 Steinplatten, lange Barteln · 2 Ōnamazu mit Schlussstein und Insel ─────
+const NZPAL = [
+  { skin: 0x5a6aa8, skin2: 0x3a4478, belly: 0xf0e8d0, lip: 0xc8b8a0, stone: 0x8a8274 },
+  { skin: 0xc8d8f0, skin2: 0x8a9ac8, belly: 0xffffff, lip: 0xdfe8ff, stone: 0xa8b4cc },
+  { skin: 0x1e1a48, skin2: 0x100e2c, belly: 0x9fb4ff, lip: 0x6a5aff, stone: 0x3a3a6a },
+];
+export function namazu(o = {}) {
+  const st = o.stage || 0, pal = NZPAL[skinOf(o.skin)], k = [0.85, 1, 1.15][st];
+  const root = new THREE.Group(), mS = toon(pal.skin), mS2 = toon(pal.skin2), mB = toon(pal.belly), mL = toon(pal.lip), mK = toon(pal.stone);
+  add(root, Y(12), toon(0x5ab8e8, { emissive: 0x2a6aa8, emissiveIntensity: 0.25 }), { p: [0, 0.03, 0], s: [0.24, 0.06, 0.24], ol: 0.01 });
+  const body = grp(root, [0, 0.07, 0]);
+  add(body, S(16), mS, { p: [0, 0.1 * k, 0.02], s: [0.17 * k, 0.1 * k, 0.19 * k], ol: 0.011 });
+  add(body, S(12), mB, { p: [0, 0.06 * k, 0.04], s: [0.15 * k, 0.06 * k, 0.17 * k], ol: false });
+  // breiter Kopf mit Maul
+  const head = grp(body, [0, 0.1 * k, 0.15 * k]), hs = 0.13 * k;
+  add(head, S(14), mS, { s: [hs * 1.15, hs * 0.72, hs], ol: 0.011 });
+  const jaw = grp(head, [0, -hs * 0.25, hs * 0.2]); add(jaw, S(12), mL, { p: [0, 0, hs * 0.45], s: [hs * 1.0, hs * 0.2, hs * 0.6], ol: 0.005 });
+  add(head, S(10), toon(0x6a2a3a), { p: [0, -hs * 0.12, hs * 0.72], s: [hs * 0.8, hs * 0.1, hs * 0.3], ol: false });
+  for (const sd of [-1, 1]) eye(head, [sd * hs * 0.62, hs * 0.5, hs * 0.5], hs * 0.2, 0xffd257, sd, st === 2);
+  const barb = []; for (const sd of [-1, 1]) for (let j = 0; j < (st >= 1 ? 2 : 1); j++) { const W = grp(head, [sd * hs * (0.75 - j * 0.3), -hs * 0.1, hs * (0.75 + j * 0.15)], [0, sd * (0.9 - j * 0.4), 0]); let q = W;
+    for (let i = 0; i < (st === 2 ? 4 : 3); i++) { add(q, Y(5), mS2, { p: [0, 0, 0.022], r: [PI / 2, 0, 0], s: [0.011 - i * 0.002, 0.045, 0.011 - i * 0.002], ol: 0.003 }); q = grp(q, [0, 0, 0.042]); q.userData.b = 1; barb.push(q); } }
+  // Rückenflosse + Schwanz
+  for (let i = 0; i < 3; i++) add(body, C(4), mS2, { p: [0, 0.2 * k - i * 0.01, -0.02 - i * 0.07 * k], r: [-0.5, 0, 0], s: [0.012, 0.07 * k, 0.05 * k], ol: 0.004 });
+  const tail = grp(body, [0, 0.1 * k, -0.14 * k], [-0.5, 0, 0]); add(tail, S(10), mS, { p: [0, 0.01, -0.07 * k], s: [0.09 * k, 0.07 * k, 0.11 * k], ol: 0.008 });
+  const tail2 = grp(tail, [0, 0.03, -0.15 * k], [-0.7, 0, 0]); add(tail2, S(10), mS, { p: [0, 0, -0.05 * k], s: [0.05 * k, 0.045 * k, 0.08 * k], ol: 0.007 });
+  add(tail2, S(8), mS2, { p: [0, 0.01, -0.13 * k], s: [0.11 * k, 0.012, 0.07 * k], ol: 0.005 });
+  for (const sd of [-1, 1]) add(body, S(8), mS2, { p: [sd * 0.17 * k, 0.05 * k, 0.05], r: [0, sd * 0.5, sd * 0.4], s: [0.07 * k, 0.012, 0.05 * k], ol: 0.004 });
+  if (st === 1) for (let i = 0; i < 4; i++) add(body, D(), mK, { p: [(i % 2 ? 0.05 : -0.05) * k, 0.19 * k, 0.06 - i * 0.05 * k], r: [i, i * 2, 0], s: [0.05 * k, 0.03, 0.05 * k], ol: 0.005 });
+  if (st === 2) { // Schlussstein mit Seil + Insel
+    const isle = grp(body, [0, 0.19 * k, -0.02]);
+    add(isle, S(12), toon(0x6a9a4a), { s: [0.13 * k, 0.045, 0.13 * k], ol: 0.007 });
+    add(isle, B(), mK, { p: [0.02, 0.09, 0.03], r: [0, 0.3, 0.05], s: [0.075, 0.13, 0.065], ol: 0.007 });
+    add(isle, geo.torus(0.1), toon(0xe8d8a8), { p: [0.02, 0.1, 0.03], r: [PI / 2, 0, 0], s: [0.055, 0.05, 0.15], ol: 0.004 });
+    for (let i = 0; i < 3; i++) add(isle, B(), flat(0xffffff), { p: [0.02 + (i - 1) * 0.03, 0.075, 0.068], s: [0.012, 0.035, 0.004], ol: false });
+    for (const [x, z, h] of [[-0.07, -0.03, 0.09], [-0.04, 0.06, 0.06], [0.08, -0.05, 0.07]]) { add(isle, Y(5), toon(0x6a4a2a), { p: [x, 0.04, z], s: [0.008, 0.05, 0.008], ol: false }); add(isle, C(6), toon(0x2f7a46), { p: [x, 0.06 + h / 2, z], s: [0.03, h, 0.03], ol: 0.004 }); }
+  }
+  const drops = []; for (let i = 0; i < 4; i++) drops.push(add(root, S(6), glow(0x9fe8ff, 0.7), { s: 0.012, ol: false }));
+  anim(body, head, jaw, tail, tail2, ...barb, ...drops);
+  const tick = (t, dt, s) => {
+    const a = s.atk || 0;
+    body.position.y = 0.07 + Math.sin(t * 1.4) * 0.005 - a * 0.015; body.rotation.y = Math.sin(t * 0.9) * 0.08;
+    jaw.rotation.x = 0.08 + Math.max(0, Math.sin(t * 1.1)) * 0.12 + a * 0.3;
+    tail.rotation.x = -0.5 - Math.sin(t * 1.8) * 0.12 + a * 0.9; tail2.rotation.x = -0.7 + Math.sin(t * 1.8 + 1) * 0.2 + a * 0.9; tail.rotation.y = Math.sin(t * 1.2) * 0.3;
+    barb.forEach((q, i) => { q.rotation.y = Math.sin(t * 2 + i * 0.9) * 0.25; q.rotation.x = Math.cos(t * 1.6 + i) * 0.15 - a * 0.2; });
+    drops.forEach((d, i) => { const f = (t * 0.7 + i * 0.25) % 1, q = i * 1.9; d.position.set(Math.cos(q) * 0.2, 0.08 + Math.sin(f * PI) * 0.12, Math.sin(q) * 0.2); d.scale.setScalar(0.012 * (1 - f) + 0.004); });
+  };
+  return { root, tick, height: [0.34, 0.42, 0.62][st] };
+}

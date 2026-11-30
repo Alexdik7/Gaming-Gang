@@ -761,6 +761,71 @@ export class GameView {
         for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; this.bolts.add([{ x: tx, y: 0.1, z: tz }, { x: tx + Math.cos(a) * R, y: 0.1, z: tz + Math.sin(a) * R }], 0xf0e8ff, 0.015, 0.9); }
         P.burst(tx, 0.5, tz, [0x8aff6a, 0xb07bff], 30, 3, 0.15, 0.8); this.stage.addShake(0.25); break;
       }
+      // ───── v0.61 ─────
+      case 'sickles': {   // Kamaitachi: Wirbel aus Sichelbögen, jeder Gegner dreimal geschnitten
+        for (let i = 0; i < 10; i++) this.after(i * 0.04, () => this.arcs.add(tx, 0.3 + (i % 3) * 0.2, tz, i * 1.3, i % 2 ? 0xffffff : 0xbfe8d8, ev.r * (0.4 + (i % 4) * 0.2), 0.2, 0.35, i % 2 ? 1 : -1));
+        (ev.targets || []).forEach((p, i) => { const [x, z] = this.toW(p.x, p.y); for (let k = 0; k < 3; k++) this.after(0.1 + k * 0.12 + i * 0.01, () => { this.arcs.add(x, 0.5, z, Math.random() * PI * 2, k === 2 ? 0xffffff : 0xd8fff0, 0.5, 0.12, 0.6, k % 2 ? 1 : -1); if (k === 2) this.flashes.add(x, 0.5, z, 0xffffff, 0.8, 0.15); }); });
+        this.rings.add(tx, 0.07, tz, 0.3, ev.r, 0xbfe8d8, 0.6); this.stage.addShake(0.35); break;
+      }
+      case 'charge': {   // Akabeko: Feuerwalze breitet sich aus, Hufstaub
+        for (let i = 0; i < 3; i++) this.after(i * 0.1, () => { this.rings.add(tx, 0.06, tz, 0.3, ev.r * (0.5 + i * 0.25), i % 2 ? 0xffd257 : 0xff5a2a, 0.6); });
+        for (let i = 0; i < 16; i++) this.after(i * 0.02, () => { const a = i / 16 * PI * 2, r = ev.r * (0.4 + Math.random() * 0.6); this.pillars.add(tx + Math.cos(a) * r, tz + Math.sin(a) * r, 0.12, 1.1, i % 2 ? 0xff7a2a : 0xffd257, 0.5); });
+        P.burst(tx, 0.2, tz, [0xc8a060, 0x8a7a68, 0xff7a2a], 60, 5, 0.2, 0.8, { up: 0.8, flat: true }); this.flashes.add(tx, 0.6, tz, 0xff7a2a, 3, 0.3); this.stage.addShake(0.7); break;
+      }
+      case 'sevenfalls': {   // Daruma: sieben Glutkugeln fallen nacheinander vom Himmel
+        (ev.targets || []).forEach((p, i) => this.after(i * 0.13, () => { const [x, z] = this.toW(p.x, p.y); this.bolts.add([{ x: x - 0.6, y: 6, z: z - 0.3 }, { x, y: 0.3, z }], 0xff7a3a, 0.1, 0.18);
+          this.after(0.12, () => { this.flashes.add(x, 0.6, z, 0xffd257, 2.4, 0.3); this.rings.add(x, 0.07, z, 0.2, 1.4, 0xff5a2a, 0.5); this.rings.add(x, 0.05, z, 0.2, 1.2, 0xffd257, 0.4, { disc: true, alpha: 0.4 }); P.burst(x, 0.4, z, [0xff7a3a, 0xffd257, 0x5a5a60], 36, 4.5, 0.2, 0.8, { up: 1.4 }); this.stage.addShake(0.3); }); }));
+        break;
+      }
+      case 'dreamfx': {   // Baku: Traumnebel legt sich über alles, „Z“ über den Schlafenden
+        this.rings.add(tx, 0.05, tz, 0.3, ev.r, 0x6a4aff, 1.2, { disc: true, alpha: 0.3 }); this.rings.add(tx, 0.07, tz, 0.3, ev.r, 0xb89aff, 0.9); this.darken = 1.2;
+        for (let i = 0; i < 40; i++) { const a = Math.random() * PI * 2, r = Math.random() * ev.r; P.spawn(tx + Math.cos(a) * r, 0.2 + Math.random() * 0.4, tz + Math.sin(a) * r, 0, 0.5, 0, [0xb89aff, 0x9fb4ff, 0xffb8f0][i % 3], 0.14, 1.4, { drag: 1, grow: 0.5 }); }
+        (ev.targets || []).forEach((p, i) => this.after(0.2 + i * 0.03, () => { const [x, z] = this.toW(p.x, p.y); this.floaters.add(x, 1.1, z, '💤', '', 0.9); P.spawn(x, 0.8, z, (tx - x) * 0.9, 0.6, (tz - z) * 0.9, 0xffb8f0, 0.1, 1.0); }));
+        break;
+      }
+      case 'cranes': {   // Tsuru: Papierkraniche ziehen über die Karte, Licht regnet herab
+        this.flashSky = 0.3; const cols = [0xffffff, 0xffb8c8, 0xffe9a0, 0x9fe8ff];
+        for (let i = 0; i < 46; i++) this.after(i * 0.02, () => { const z = tz + (Math.random() - 0.5) * 9, y = 1.6 + Math.random() * 1.6; this.sparks.add(tx - 9 + Math.random() * 2, y, z, 11 + Math.random() * 4, Math.sin(i) * 0.6, 0, cols[i % 4], 1.3, 0.12); });
+        (ev.targets || []).forEach((p, i) => this.after(0.3 + i * 0.015, () => { const [x, z] = this.toW(p.x, p.y); this.pillars.add(x, z, 0.08, 1.6, 0xfff6e0, 0.35); this.flashes.add(x, 0.6, z, 0xffffff, 0.9, 0.2); }));
+        this.floaters.add(tx, 1.6, tz, '+' + ev.lives + ' ❤', 'big', 1.2); this.rings.add(tx, 0.07, tz, 0.2, 2, 0xffb8c8, 0.8); break;
+      }
+      case 'quakefx': {   // Namazu: Risse laufen über die Karte, alles wackelt
+        for (let i = 0; i < 4; i++) this.after(i * 0.12, () => this.rings.add(tx, 0.06, tz, 0.4, 3 + i * 3, i % 2 ? 0x8a6a4a : 0xc8a060, 0.8, { alpha: 0.7 }));
+        for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2 + 0.3, pts = [{ x: tx, y: 0.08, z: tz }]; for (let j = 1; j < 5; j++) pts.push({ x: tx + Math.cos(a + Math.sin(i + j) * 0.4) * j * 1.5, y: 0.08, z: tz + Math.sin(a + Math.sin(i + j) * 0.4) * j * 1.5 }); this.bolts.add(pts, 0x3a2a1a, 0.05, 1.0); }
+        (ev.targets || []).forEach((p, i) => this.after(0.1 + i * 0.012, () => { const [x, z] = this.toW(p.x, p.y); this.pillars.add(x, z, 0.1, 0.5, 0x8a6a4a, 0.4); P.burst(x, 0.15, z, [0x8a6a4a, 0xc8a060], 7, 2.4, 0.1, 0.5, { grav: 8, up: 2.2 }); }));
+        this.stage.addShake(1.1); break;
+      }
+      case 'rhythm': {   // Mei: Schallringe im Takt, Noten über den Kreaturen
+        for (let i = 0; i < 4; i++) this.after(i * 0.16, () => { this.rings.add(tx, 0.4, tz, 0.3, ev.r, i % 2 ? 0xffffff : 0xff7a5a, 0.5, { alpha: 0.75 }); this.stage.addShake(0.12); });
+        for (const o of this.world.towers) if (Math.hypot(o.x - ev.tower.x, o.y - ev.tower.y) <= ev.r) { const [x, z] = this.toW(o.x, o.y); this.floaters.add(x, 1.2, z, '♪', '', 0.8); this.rings.add(x, 0.06, z, 0.1, 0.5, 0xff7a5a, 0.6); }
+        break;
+      }
+      case 'festival': {   // Mei: Schreinfest – Laternenfarben über der ganzen Karte, Paukenschläge
+        this.flashSky = 0.35; const cols = [0xff7a5a, 0xffd257, 0xff7ad8, 0x7df3ff];
+        for (let i = 0; i < 6; i++) this.after(i * 0.14, () => { this.rings.add(tx, 0.4, tz, 0.4, 4 + i * 2.5, cols[i % 4], 0.7, { alpha: 0.7 }); this.stage.addShake(0.2); });
+        for (const o of this.world.towers) { const [x, z] = this.toW(o.x, o.y); this.after(Math.random() * 0.5, () => { this.floaters.add(x, 1.2, z, '♪', '', 0.8); this.pillars.add(x, z, 0.1, 1.2, cols[Math.floor(Math.random() * 4)], 0.5); }); }
+        for (let i = 0; i < 60; i++) P.spawn(tx + (Math.random() - 0.5) * 12, 3 + Math.random() * 2, tz + (Math.random() - 0.5) * 8, 0, -1.2, 0, cols[i % 4], 0.09, 1.6, { drag: 0.4 }); break;
+      }
+      case 'hawkdive': { const [x, z] = this.toW(ev.x, ev.y);   // Jin: der Falke stößt herab
+        this.bolts.add([{ x: tx, y: 2.2, z: tz }, { x: (tx + x) / 2, y: 3.4, z: (tz + z) / 2 }, { x, y: 0.5, z }], 0xe8d8b8, 0.05, 0.25);
+        this.after(0.15, () => { for (let k = 0; k < 3; k++) this.arcs.add(x, 0.6, z, k * 2.1, k ? 0xc8a070 : 0xffffff, 0.7, 0.2, 0.4, 1); this.flashes.add(x, 0.6, z, 0xffffff, 1.8, 0.25); P.burst(x, 0.6, z, [0xe8d8b8, 0x8a6238, 0xffffff], 26, 3.5, 0.14, 0.7, { up: 1 }); this.rings.add(x, 0.07, z, 0.2, 1.0, 0xffd257, 0.8); this.stage.addShake(0.5); }); break; }
+      case 'skyhunt': {   // Jin: sechs Sturzflüge nacheinander
+        this.darken = 0.6; (ev.targets || []).forEach((p, i) => this.after(i * 0.14, () => { const [x, z] = this.toW(p.x, p.y); this.bolts.add([{ x: x - 2.5, y: 5, z: z - 1 }, { x, y: 0.5, z }], 0xffe9a0, 0.06, 0.2); this.after(0.08, () => { for (let k = 0; k < 2; k++) this.arcs.add(x, 0.6, z, k * PI / 2 + i, k ? 0xffd257 : 0xffffff, 0.8, 0.2, 0.4, k ? 1 : -1); this.flashes.add(x, 0.6, z, 0xffffff, 1.6, 0.2); P.burst(x, 0.6, z, [0xe8d8b8, 0xffd257], 16, 3, 0.12, 0.6, { up: 1 }); this.stage.addShake(0.25); }); }));
+        break;
+      }
+      case 'rockets': {   // Hanabi: acht Raketen steigen auf und platzen bunt am Ziel
+        const cols = [0xff7ad8, 0x7df3ff, 0xffd257, 0x9af070, 0xff7a3a];
+        (ev.targets || []).forEach((p, i) => this.after(i * 0.07, () => { const [x, z] = this.toW(p.x, p.y), c = cols[i % 5]; this.bolts.add([{ x: tx, y: 1, z: tz }, { x: (tx + x) / 2, y: 3.5, z: (tz + z) / 2 }, { x, y: 0.6, z }], c, 0.04, 0.22);
+          this.after(0.16, () => { this.flashes.add(x, 0.7, z, c, 1.6, 0.25); this.rings.add(x, 0.07, z, 0.2, 1.2, c, 0.5); for (let k = 0; k < 14; k++) { const a = k / 14 * PI * 2; this.sparks.add(x, 0.7, z, Math.cos(a) * 4, 2 + Math.sin(a * 3), Math.sin(a) * 4, k % 2 ? 0xffffff : c, 0.5, 0.08, 4); } }); }));
+        this.stage.addShake(0.4); break;
+      }
+      case 'finale': {   // Hanabi: der ganze Himmel voller Feuerwerk
+        const cols = [0xff7ad8, 0x7df3ff, 0xffd257, 0x9af070, 0xff7a3a]; this.darken = 1.6;
+        for (let i = 0; i < 14; i++) this.after(i * 0.11, () => { const x = tx + (Math.random() - 0.5) * 13, z = tz + (Math.random() - 0.5) * 8, y = 2.4 + Math.random() * 1.6, c = cols[i % 5]; this.flashes.add(x, y, z, c, 2.4, 0.4);
+          for (let k = 0; k < 22; k++) { const a = k / 22 * PI * 2, b = (k % 3 - 1) * 0.6; this.sparks.add(x, y, z, Math.cos(a) * 3.5 * Math.cos(b), Math.sin(b) * 3.5 + 1, Math.sin(a) * 3.5 * Math.cos(b), k % 3 ? c : 0xffffff, 0.9, 0.09, 3); } });
+        (ev.targets || []).forEach((p, i) => this.after(0.3 + i * 0.03, () => { const [x, z] = this.toW(p.x, p.y), c = cols[i % 5]; this.pillars.add(x, z, 0.1, 1.4, c, 0.4); P.burst(x, 0.5, z, [c, 0xffffff], 12, 3, 0.12, 0.6, { up: 1.4 }); }));
+        this.flashSky = 0.4; this.stage.addShake(0.9); break;
+      }
       case 'guardbite': { const [x, z] = this.toW(ev.x, ev.y); for (let k = 0; k < 2; k++) this.arcs.add(x, 0.6 - k * 0.2, z, Math.atan2(z - tz, x - tx) + (k ? PI : 0), 0xffd257, 0.6, 0.25, 0.2, k ? -1 : 1); this.flashes.add(x, 0.6, z, 0xffffff, 1.8, 0.25); P.burst(x, 0.5, z, [0xd8c8a8, 0xffd257, 0xffffff], 30, 3, 0.18, 0.6); this.stage.addShake(0.6); break; }
       case 'volley': { const [x, z] = this.toW(ev.x, ev.y); for (let i = 0; i < 24; i++) this.after(i * 0.025, () => { const ox = (Math.random() - 0.5) * 3.4, oz = (Math.random() - 0.5) * 3.4; this.sparks.add(x + ox - 1, 4, z + oz - 0.5, 5, -20, 2.5, 0xf0e0c0, 0.2, 0.06); this.after(0.18, () => P.burst(x + ox, 0.1, z + oz, [0xd8c8a0, 0xffffff], 5, 1.5, 0.1, 0.3, { flat: true })); }); break; }
       case 'skyshot': { this.runGhost(this.ghostFox, 'path', 1.0, 0x8fe0a0); this.flashSky = 0.4; this.stage.addShake(0.8); break; }

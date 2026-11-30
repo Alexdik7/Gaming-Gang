@@ -1197,6 +1197,81 @@ export class World {
         for (const e of ts) { this.damage(e, s.dmg * 5, 'shadow', t); if (!e.alive) continue; e.stunT = Math.max(e.stunT, e.boss ? 1 : 3); e.burnDps = Math.max(e.burnDps, s.dmg * 3 + s.burn.dps * 3); e.burnT = Math.max(e.burnT, 5); e.burnSrc = t; e.burnType = 'shadow'; }
         break;
       }
+      // ───── v0.61: neue Kreaturen und Helden ─────
+      case 'sickles': {   // Kamaitachi: Sichelsturm – drei Schnitte, Panzer zählt nicht
+        const R = s.range + 1.6, ts = this.enemies.filter(e => e.alive && Math.hypot(e.x - t.x, e.y - t.y) < R); if (!ts.length) { ok = false; break; }
+        this.emit({ t: 'ability', id: 'sickles', tower: t, r: R, targets: ts.slice(0, 30).map(e => ({ x: e.x, y: e.y })) });
+        for (const e of ts) for (let k = 0; k < 3 && e.alive; k++) this.damage(e, s.dmg * 4, 'phys', t, { big: k === 2, ignoreRes: true });
+        break;
+      }
+      case 'charge': {   // Akabeko: Feuerstampede
+        const R = 3.6, ts = this.enemies.filter(e => e.alive && Math.hypot(e.x - t.x, e.y - t.y) < R); if (!ts.length) { ok = false; break; }
+        this.emit({ t: 'ability', id: 'charge', tower: t, r: R });
+        for (const e of ts) { this.damage(e, s.dmg * 14, 'fire', t, { big: true }); if (!e.alive) continue; e.burnDps = Math.max(e.burnDps, s.dmg * 2 + s.burn.dps * 2); e.burnT = Math.max(e.burnT, 5); e.burnSrc = t; e.burnType = 'fire'; if (!e.heavy && !e.boss) this.knock(e, 2); else e.stunT = Math.max(e.stunT, 0.6); }
+        break;
+      }
+      case 'sevenfalls': {   // Daruma: sieben Glutkugeln auf die sieben Stärksten
+        const ts = this.enemies.filter(e => e.alive).sort((a, b) => b.hp - a.hp || a.id - b.id).slice(0, 7); if (!ts.length) { ok = false; break; }
+        const pts = ts.map(e => ({ x: e.x, y: e.y })); this.emit({ t: 'ability', id: 'sevenfalls', tower: t, targets: pts });
+        for (const p of pts) for (const e of this.enemies) if (e.alive && Math.hypot(e.x - p.x, e.y - p.y) < 1.4) { this.damage(e, s.dmg * 7, 'fire', t, { big: true }); if (e.alive && !e.boss) e.stunT = Math.max(e.stunT, 1); }
+        break;
+      }
+      case 'dreamfx': {   // Baku: Traumfraß – Schlaf + eigener Schub
+        const R = 4, ts = this.enemies.filter(e => e.alive && Math.hypot(e.x - t.x, e.y - t.y) < R); if (!ts.length) { ok = false; break; }
+        this.emit({ t: 'ability', id: 'dreamfx', tower: t, r: R, targets: ts.slice(0, 30).map(e => ({ x: e.x, y: e.y })) });
+        for (const e of ts) { this.damage(e, s.dmg * 6, 'astral', t); if (!e.alive) continue; e.stunT = Math.max(e.stunT, e.boss ? 1 : 4); e.vuln = Math.max(e.vuln, 0.15); e.vulnT = Math.max(e.vulnT, 6); }
+        t.buffs.push({ id: 'dream', t: 10, fx: { mul: { dmg: 1.6 } } }); this.dirty = true; break;
+      }
+      case 'cranes': {   // Tsuru: Tausend Kraniche – Leben + Licht über die ganze Karte
+        const al = this.enemies.filter(e => e.alive);
+        this.emit({ t: 'ability', id: 'cranes', tower: t, targets: al.slice(0, 50).map(e => ({ x: e.x, y: e.y })), lives: 8 });
+        if (!this.mods.soulburn) this.lives = Math.min(this.maxLives, this.lives + 8);
+        for (const e of al) { e.revealT = Math.max(e.revealT || 0, 8); this.damage(e, s.dmg * 3, 'light', t, { big: true }); }
+        this.dirty = true; break;
+      }
+      case 'quakefx': {   // Namazu: Großes Beben – alle Bodengegner
+        const al = this.enemies.filter(e => e.alive && !e.flying && !e.hover); if (!al.length) { ok = false; break; }
+        this.emit({ t: 'ability', id: 'quakefx', tower: t, targets: al.slice(0, 50).map(e => ({ x: e.x, y: e.y })) });
+        for (const e of al) { this.damage(e, s.dmg * 8, 'earth', t, { big: true }); if (e.alive) e.stunT = Math.max(e.stunT, e.boss ? 0.5 : 2); }
+        break;
+      }
+      case 'rhythm': {   // Mei: Rhythmus – Tempo für Kreaturen in der Nähe
+        const A = HEROES[t.cid].abilities.rhythm, R = 4; this.emit({ t: 'ability', id: 'rhythm', tower: t, r: R }); this.say(t, 'ability');
+        for (const o of this.towers) if (Math.hypot(o.x - t.x, o.y - t.y) <= R) o.buffs.push({ id: 'rhythm', t: A.dur, fx: { mul: { rate: 1.35 } } });
+        this.dirty = true; break;
+      }
+      case 'festival': {   // Mei: Schreinfest – alle Kreaturen stärker, alle Gegner taumeln
+        const A = HEROES[t.cid].abilities.festival; this.emit({ t: 'ability', id: 'festival', tower: t }); this.say(t, 'ult');
+        for (const o of this.towers) o.buffs.push({ id: 'festival', t: A.dur, fx: { mul: { rate: 1.4, dmg: 1.25 } } });
+        for (const e of this.enemies) if (e.alive) { this.damage(e, s.dmg * A.mul, 'phys', t, { big: true }); if (e.alive) e.stunT = Math.max(e.stunT, e.boss ? 0.4 : 1.5); }
+        this.dirty = true; break;
+      }
+      case 'hawkdive': {   // Jin: Sturzflug auf den Stärksten in der Nähe
+        const A = HEROES[t.cid].abilities.hawkdive; let best = null; for (const e of this.enemies) if (e.alive && Math.hypot(e.x - t.x, e.y - t.y) <= s.range + 2 && (!best || e.hp > best.hp)) best = e;
+        if (!best) { ok = false; break; }
+        this.emit({ t: 'ability', id: 'hawkdive', tower: t, x: best.x, y: best.y }); this.say(t, 'ability');
+        best.vuln = Math.max(best.vuln, 0.3); best.vulnT = Math.max(best.vulnT, 8); this.damage(best, s.dmg * A.mul, 'phys', t, { big: true, ignoreRes: true });
+        break;
+      }
+      case 'skyhunt': {   // Jin: Himmelsjagd – die sechs Stärksten der Karte
+        const A = HEROES[t.cid].abilities.skyhunt, ts = this.enemies.filter(e => e.alive).sort((a, b) => b.hp - a.hp || a.id - b.id).slice(0, 6); if (!ts.length) { ok = false; break; }
+        this.emit({ t: 'ability', id: 'skyhunt', tower: t, targets: ts.map(e => ({ x: e.x, y: e.y })) }); this.say(t, 'ult');
+        for (const e of ts) this.damage(e, s.dmg * A.mul, 'phys', t, { big: true, ignoreRes: true });
+        break;
+      }
+      case 'rockets': {   // Hanabi: acht Raketen auf verschiedene Gegner
+        const A = HEROES[t.cid].abilities.rockets, al = this.enemies.filter(e => e.alive); if (!al.length) { ok = false; break; }
+        const pts = []; for (let i = 0; i < 8; i++) { const e = al[Math.floor(i * al.length / 8) % al.length]; pts.push({ x: e.x, y: e.y }); }
+        this.emit({ t: 'ability', id: 'rockets', tower: t, targets: pts }); this.say(t, 'ability');
+        for (const p of pts) for (const e of this.enemies) if (e.alive && Math.hypot(e.x - p.x, e.y - p.y) < 1.2) this.damage(e, s.dmg * A.mul, 'fire', t, { big: true });
+        break;
+      }
+      case 'finale': {   // Hanabi: Großes Finale – ganze Karte
+        const A = HEROES[t.cid].abilities.finale, al = this.enemies.filter(e => e.alive); if (!al.length) { ok = false; break; }
+        this.emit({ t: 'ability', id: 'finale', tower: t, targets: al.slice(0, 40).map(e => ({ x: e.x, y: e.y })) }); this.say(t, 'ult');
+        for (const e of al) { this.damage(e, s.dmg * A.mul, 'fire', t, { big: true }); if (!e.alive) continue; e.burnDps = Math.max(e.burnDps, s.dmg * 1.5); e.burnT = Math.max(e.burnT, 5); e.burnSrc = t; e.burnType = 'fire'; if (!e.boss) e.stunT = Math.max(e.stunT, 1); }
+        break;
+      }
       case 'volley': {   // Sora: Pfeilregen auf die dichteste Gruppe
         let best = null, bn = 0;
         for (const e of this.enemies) { if (!e.alive) continue; let n = 0; for (const o of this.enemies) if (o.alive && Math.hypot(o.x - e.x, o.y - e.y) < 2.2) n++; if (n > bn) { bn = n; best = e; } }

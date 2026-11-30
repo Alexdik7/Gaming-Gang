@@ -8,8 +8,8 @@ const side = (c, k) => [c.x + c.dz * k, c.z - c.dx * k];   // seitlich neben der
 
 export const POSE = {
   kitsune: 'sway', tiger: 'rear', turtle: 'slam', deer: 'bow', raven: 'peck', dragonwolf: 'rear', mantis: 'peck', golem: 'slam', neko: 'hop', phoenix: 'hop',
-  naga: 'coil', monk: 'spin', voidcat: 'sway', kappa: 'bow', kirin: 'rear', komainu: 'peck', tanuki: 'spin', usagi: 'hop', kodama: 'sway', koi: 'hop', hotaru: 'sway', kumo: 'coil',
-  kairo: 'spin', raizen: 'rear', mika: 'sway', hana: 'spin', goro: 'slam', yoru: 'sway', sora: 'bow', ren: 'coil', akane: 'sway', tetsu: 'peck', nami: 'spin', kuro: 'sway',
+  naga: 'coil', monk: 'spin', voidcat: 'sway', kappa: 'bow', kirin: 'rear', komainu: 'peck', tanuki: 'spin', usagi: 'hop', kodama: 'sway', koi: 'hop', hotaru: 'sway', kumo: 'coil', itachi: 'spin', akabeko: 'rear', daruma: 'slam', baku: 'sway', tsuru: 'bow', namazu: 'slam',
+  kairo: 'spin', raizen: 'rear', mika: 'sway', hana: 'spin', goro: 'slam', yoru: 'sway', sora: 'bow', ren: 'coil', akane: 'sway', tetsu: 'peck', nami: 'spin', kuro: 'sway', mei: 'slam', jin: 'bow', hanabi: 'hop',
 };
 
 export const REL = {
@@ -57,6 +57,18 @@ export const REL = {
   hotaru(V, c) { V.flashes.add(c.x, c.h + 0.55, c.z, c.col, 0.2 * c.pw, 0.09, { k: 0.7 }); if (R() < 0.5) V.parts.spawn(c.x + (R() - 0.5) * 0.5, c.h + 0.4 + R() * 0.4, c.z + (R() - 0.5) * 0.5, 0, 0.5, 0, 0xf4ff8a, 0.05, 0.4); },
   // Fadenwurf: Seidenfäden schnellen nach vorn
   kumo(V, c) { for (const k of [-0.25, 0, 0.25]) { const a = c.rot + k; V.bolts.add([{ x: c.mx, y: c.my, z: c.mz }, { x: c.mx + Math.sin(a) * 0.7, y: c.my + 0.1, z: c.mz + Math.cos(a) * 0.7 }], 0xf0e8ff, 0.012, 0.12); } },
+  // Sichelschnitt: drei schnelle Windbögen + Luftzug nach hinten
+  itachi(V, c) { for (let i = 0; i < 3; i++) V.after(i * 0.03, () => V.arcs.add(c.mx, c.my + (i - 1) * 0.1, c.mz, c.rot + (i - 1) * 0.7, i === 1 ? 0xffffff : c.col, 0.36 * c.pw, 0.1, 0.5, i % 2 ? 1 : -1)); V.sparks.fan(c.x, c.h + 0.3, c.z, -c.dx, -c.dz, [0xffffff, 0xd8fff0], 3, 3, 0.6, { len: 0.06, life: 0.14 }); },
+  // Schnauben: zwei Dampfstöße aus den Nüstern + Hufscharren
+  akabeko(V, c) { for (const k of [-0.1, 0.1]) { const [x, z] = side(c, k); V.parts.spawn(x + c.dx * 0.35, c.my, z + c.dz * 0.35, c.dx * 2.2, 0.3, c.dz * 2.2, 0xffffff, 0.12 * c.pw, 0.35, { drag: 2.5, grow: 1.4 }); } V.parts.burst(c.x - c.dx * 0.2, c.h + 0.08, c.z - c.dz * 0.2, [0xc8a060, 0x8a7a68], 3, 1.2, 0.07, 0.35, { up: 0.8 }); },
+  // Kanonenschlag: Mündungsblitz, Rauchring, der Daruma wackelt zurück
+  daruma(V, c) { V.flashes.add(c.mx, c.my + 0.15, c.mz, 0xffd257, 0.35 * c.pw, 0.1, { k: 0.8 }); V.rings.add(c.mx, c.my + 0.15, c.mz, 0.06, 0.4, 0xf0e8d8, 0.3, { alpha: 0.55 }); V.parts.burst(c.mx, c.my + 0.2, c.mz, [0x6a6a70, 0xf0e8d8], 4, 1, 0.12, 0.6, { up: 1.2, grow: 0.8 }); },
+  // Traumblase: schillernde Blasen steigen aus dem Rüssel, ein „Z“ schwebt hoch
+  baku(V, c) { for (let i = 0; i < 3; i++) V.parts.spawn(c.mx + (R() - 0.5) * 0.15, c.my, c.mz + (R() - 0.5) * 0.15, c.dx * 0.6, 0.5 + i * 0.25, c.dz * 0.6, [0xb89aff, 0x9fe8ff, 0xffb8f0][i], 0.07 + i * 0.02, 0.6, { drag: 1.2, grow: 0.4 }); if (R() < 0.25) V.floaters.add(c.x, c.h + 1.0, c.z, 'z', '', 0.6); },
+  // Federpfeil: Flügel schlagen auf, weiße Federn fallen
+  tsuru(V, c) { for (const k of [-0.45, 0.45]) { const [x, z] = side(c, k); V.sparks.add(x, c.h + 0.75, z, (x - c.x) * 3, 1.2, (z - c.z) * 3, 0xffffff, 0.18, 0.06); V.parts.spawn(x, c.h + 0.7, z, 0, -0.2, 0, 0xffffff, 0.06, 0.7, { drag: 2, grav: 1 }); } V.flashes.add(c.mx, c.my, c.mz, 0xfff6e0, 0.18, 0.08, { k: 0.8 }); },
+  // Schwanzschlag: Schlammspritzer + zwei Bebenringe am Boden
+  namazu(V, c) { for (let i = 0; i < 2; i++) V.after(i * 0.07, () => V.rings.add(c.x, c.h + 0.04, c.z, 0.2, (0.8 + i * 0.5) * c.pw, i ? 0x8a6a4a : c.col, 0.35, { alpha: 0.6 })); V.parts.burst(c.x - c.dx * 0.3, c.h + 0.1, c.z - c.dz * 0.3, [0x8a6a4a, 0x5fd6ff], 6, 2, 0.08, 0.5, { grav: 8, up: 2.2 }); },
   // ───── Helden ─────
   kairo(V, c) { V.arcs.add(c.mx, c.my, c.mz, c.rot, 0xffffff, 0.35, 0.12, 0.3, 1); V.parts.spawn(c.x - c.dx * 0.2, c.h + 0.4, c.z - c.dz * 0.2, 0, 0.3, 0, 0x2a2a3a, 0.16, 0.3, { grow: 1 }); },
   raizen(V, c) { V.bolts.add([{ x: c.x, y: c.h + 1.9, z: c.z }, { x: c.x + (R() - 0.5) * 0.2, y: c.h + 1.2, z: c.z }, { x: c.mx, y: c.my, z: c.mz }], 0xfff27a, 0.05, 0.12); V.rings.add(c.x, c.h + 0.05, c.z, 0.1, 0.5, 0xffe14d, 0.18, { alpha: 0.7 }); },
@@ -70,6 +82,12 @@ export const REL = {
   tetsu(V, c) { V.arcs.add(c.mx, c.my, c.mz, c.rot, 0xe8eef8, 0.55, 0.13, 0.25, 1); V.sparks.fan(c.mx, c.my, c.mz, c.dx, c.dz, [0xffa040, 0xffffff], 4, 4, 0.8, { len: 0.03, life: 0.18, up: 0.8, grav: 6 }); },
   nami(V, c) { V.rings.add(c.x, c.h + 0.3, c.z, 0.15, 0.5, 0x9fe8ff, 0.22, { alpha: 0.6 }); V.parts.burst(c.mx, c.my, c.mz, [0x5fd6ff, 0xffffff], 4, 1.6, 0.06, 0.35, { grav: 5, up: 1.4 }); },
   kuro(V, c) { for (let i = 0; i < 2; i++) { const [x, z] = side(c, i ? 0.35 : -0.35); V.parts.spawn(x, c.h + 0.7, z, (c.mx - x) * 4, 0, (c.mz - z) * 4, 0x7df3ff, 0.09, 0.22); } V.flashes.add(c.mx, c.my, c.mz, 0x7df3ff, 0.2, 0.1, { k: 0.8 }); },
+  // Mei: Trommelschlag – zwei Schallringe + Schlägelfunken
+  mei(V, c) { for (let i = 0; i < 2; i++) V.after(i * 0.08, () => V.rings.add(c.x, c.h + 0.35, c.z, 0.15, 0.7 + i * 0.5, i ? 0xffffff : c.col, 0.28, { alpha: 0.7 })); V.sparks.fan(c.mx, c.my, c.mz, c.dx, c.dz, [0xffd257, 0xffffff], 3, 3, 1.2, { len: 0.04, life: 0.15, up: 0.8 }); },
+  // Jin: der Falke stößt von der Faust ab
+  jin(V, c) { V.sparks.fan(c.mx, c.my + 0.2, c.mz, c.dx, c.dz, [0xc8a070, 0xffffff], 4, 5, 0.25, { len: 0.08, life: 0.14 }); V.parts.spawn(c.mx, c.my + 0.2, c.mz, -c.dx, 0.2, -c.dz, 0xe8d8b8, 0.06, 0.5, { drag: 2, grav: 1.5 }); },
+  // Hanabi: Zündfunken an der Rakete + bunter Rauch
+  hanabi(V, c) { V.sparks.fan(c.mx, c.my, c.mz, -c.dx, -c.dz, [0xffd257, 0xff7ad8, 0x7df3ff], 5, 2.5, 0.9, { len: 0.04, life: 0.2, up: 0.6 }); V.parts.spawn(c.mx, c.my, c.mz, -c.dx * 0.5, 0.5, -c.dz * 0.5, 0xf0e8d8, 0.12, 0.4, { grow: 1 }); },
 };
 
 export const HIT = {
@@ -95,6 +113,12 @@ export const HIT = {
   koi(V, c) { V.pillars.add(c.x, c.z, 0.07, 0.8, 0x5fd6ff, 0.2); V.parts.burst(c.x, c.y + 0.3, c.z, [0xffffff, 0x9fe8ff], 4, 1.4, 0.06, 0.35, { grav: 6, up: 1.5 }); },
   hotaru(V, c) { V.sparks.add(c.x, c.y, c.z, (R() - 0.5) * 2, 2, (R() - 0.5) * 2, 0xf4ff8a, 0.18, 0.03); },
   kumo(V, c) { for (let i = 0; i < 3; i++) { const a = i / 3 * PI + R(); V.bolts.add([{ x: c.x - Math.cos(a) * 0.35, y: 0.08, z: c.z - Math.sin(a) * 0.35 }, { x: c.x + Math.cos(a) * 0.35, y: 0.08, z: c.z + Math.sin(a) * 0.35 }], 0xf0e8ff, 0.012, 0.35); } },
+  itachi(V, c) { for (const f of [-1, 1]) V.arcs.add(c.x, c.y, c.z, R() * PI * 2, f > 0 ? 0xffffff : 0xd8fff0, 0.26, 0.08, 0.5, f); },
+  akabeko(V, c) { V.parts.spawn(c.x, c.y, c.z, c.dx, 0.6, c.dz, 0xffffff, 0.14, 0.3, { grow: 1.2 }); V.parts.spawn(c.x, c.y, c.z, 0, 0.9, 0, 0xff6a3a, 0.09, 0.3, { grow: -0.4 }); },
+  daruma(V, c) { V.flashes.add(c.x, c.y, c.z, 0xffd257, 0.5, 0.12, { k: 0.8 }); V.rings.add(c.x, 0.06, c.z, 0.1, 0.8, 0xff7a3a, 0.3, { alpha: 0.7 }); V.parts.burst(c.x, c.y, c.z, [0xff7a3a, 0xffd257, 0x6a6a70], 6, 2.6, 0.1, 0.45, { up: 1.5 }); },
+  baku(V, c) { V.rings.add(c.x, c.y, c.z, 0.04, 0.3, 0xb89aff, 0.25, { alpha: 0.6 }); V.parts.spawn(c.x, c.y + 0.2, c.z, 0, 0.6, 0, 0x9fb4ff, 0.08, 0.5, { grow: 0.5 }); },
+  tsuru(V, c) { V.sparks.fan(c.x, c.y, c.z, c.dx, c.dz, [0xffffff, 0xfff2c8], 3, 4, 0.4, { len: 0.06, life: 0.14 }); V.flashes.add(c.x, c.y, c.z, 0xffffff, 0.22, 0.08, { k: 0.9 }); },
+  namazu(V, c) { V.pillars.add(c.x, c.z, 0.05, 0.3, 0x8a6a4a, 0.25); V.parts.burst(c.x, 0.15, c.z, [0x8a6a4a, 0xc8a060], 3, 1.2, 0.07, 0.4, { grav: 7, up: 1.6 }); },
   kairo(V, c) { V.arcs.add(c.x, c.y, c.z, R() * PI * 2, 0xffffff, 0.3, 0.1, 0.6, 1); },
   raizen(V, c) { V.bolts.add([{ x: c.x, y: c.y + 1.5, z: c.z }, { x: c.x + (R() - 0.5) * 0.2, y: c.y + 0.7, z: c.z }, { x: c.x, y: c.y, z: c.z }], 0xfff27a, 0.04, 0.1); },
   mika(V, c) { V.rings.add(c.x, c.y, c.z, 0.05, 0.3, 0xff9ac8, 0.2, { alpha: 0.7 }); V.parts.spawn(c.x, c.y, c.z, 0, 1, 0, 0xffc8dc, 0.07, 0.4); },
@@ -107,4 +131,7 @@ export const HIT = {
   tetsu(V, c) { V.arcs.add(c.x, c.y, c.z, Math.atan2(c.dx, c.dz), 0xe8eef8, 0.45, 0.12, 0.3, 1); V.sparks.fan(c.x, c.y, c.z, c.dx, c.dz, [0xffa040, 0xffffff], 3, 4, 0.9, { len: 0.03, life: 0.16, grav: 6, up: 0.8 }); },
   nami(V, c) { V.parts.burst(c.x, c.y, c.z, [0x5fd6ff, 0xffffff], 4, 1.6, 0.06, 0.35, { grav: 6, up: 1.6 }); },
   kuro(V, c) { V.parts.spawn(c.x, c.y, c.z, 0, 1.8, 0, 0xdff8ff, 0.1, 0.4, { grow: -0.4 }); V.rings.add(c.x, c.y, c.z, 0.04, 0.26, 0x7df3ff, 0.16, { alpha: 0.7 }); },
+  mei(V, c) { V.rings.add(c.x, c.y, c.z, 0.05, 0.32, 0xff7a5a, 0.18, { alpha: 0.7 }); },
+  jin(V, c) { for (let i = 0; i < 3; i++) V.arcs.add(c.x, c.y + (i - 1) * 0.08, c.z, Math.atan2(c.dx, c.dz) + 0.4, i === 1 ? 0xffffff : 0xc8a070, 0.24, 0.07, 0.3, 1); },
+  hanabi(V, c) { const col = [0xff7ad8, 0x7df3ff, 0xffd257, 0x9af070][Math.floor(R() * 4)]; for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; V.sparks.add(c.x, c.y + 0.2, c.z, Math.cos(a) * 3, 1.5 + Math.sin(a * 2), Math.sin(a) * 3, i % 2 ? 0xffffff : col, 0.22, 0.05, 4); } V.flashes.add(c.x, c.y + 0.2, c.z, col, 0.35, 0.1, { k: 0.8 }); },
 };
