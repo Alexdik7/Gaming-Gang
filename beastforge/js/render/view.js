@@ -4,6 +4,7 @@ import { MapView, HEIGHT } from './mapview.js';
 import { Ambient } from './ambient.js';
 import { afxFor } from './attackfx.js';
 import { megaDef } from '../data/megas.js';
+import { REL, HIT, POSE } from './signatures.js';
 const MEGA_COL = [0xff6a2a, 0x5fe6ff, 0xb07bff];
 import { Particles, Rings, Bolts, Pillars, Projectiles, Floaters, Flashes, Sparks, Arcs, projStyle } from './fx.js';
 import { RAFT_TOP } from './mapview.js';
@@ -127,7 +128,7 @@ export class GameView {
   // Angriffs-Bewegung je Kampfstil: Ausholen → Zuschlagen → Nachfedern (auf der Zwischengruppe `pose`)
   atkPose(v, t) {
     const P = v.pose, st = t.s?.atk || 'proj', D = Math.min(0.42, Math.max(0.16, 0.85 / Math.max(0.5, t.s?.rate || 1))), u = Math.min(1, v.at / D);
-    let lean = 0, fwd = 0, lift = 0, sy = 1, sxz = 1, twist = 0;
+    let lean = 0, fwd = 0, lift = 0, sy = 1, sxz = 1, twist = 0, roll = 0;
     if (u < 1) {
       const ant = u < 0.22 ? u / 0.22 : Math.max(0, 1 - (u - 0.22) / 0.12);            // Ausholen
       const hit = u < 0.22 ? 0 : u < 0.34 ? (u - 0.22) / 0.12 : Math.pow(1 - (u - 0.34) / 0.66, 2); // Schlag + Abklingen
@@ -140,12 +141,22 @@ export class GameView {
       } else if (st === 'breath') { lean = -0.24 * ant + 0.2 * hit; fwd = -0.04 * ant + 0.06 * hit; sy = 1 + 0.04 * ant - 0.04 * hit; sxz = 1 + 0.05 * hit; }
       else if (st === 'slash') { fwd = 0.2 * hit - 0.02 * ant; twist = v.flip * (-0.35 * ant + 0.5 * hit); lean = 0.12 * hit; sy = 1 - 0.05 * ant; }
       sy += 0; lean += wob * 0.06;
+      switch (POSE[v.fx?.key]) {   // eigene Körperbewegung je Kreatur (signatures.js)
+        case 'hop': lift += 0.16 * Math.sin(Math.min(1, u / 0.6) * Math.PI); sy += 0.08 * hit; break;
+        case 'spin': twist += (u < 0.6 ? (1 - Math.pow(1 - u / 0.6, 3)) : 1) * Math.PI * 2 * v.flip; break;
+        case 'rear': lean += -0.32 * ant + 0.22 * hit; lift += 0.06 * ant; break;
+        case 'sway': roll = v.flip * (0.16 * ant - 0.1 * hit + wob * 0.08); break;
+        case 'slam': lift += 0.1 * ant; sy += -0.14 * hit; sxz += 0.1 * hit; break;
+        case 'peck': fwd += 0.14 * hit - 0.05 * ant; lean += 0.3 * hit; break;
+        case 'coil': sy += -0.14 * ant + 0.16 * hit; sxz += 0.08 * ant - 0.06 * hit; fwd += 0.08 * hit; break;
+        case 'bow': lean += 0.34 * hit - 0.08 * ant; sy += -0.05 * hit; break;
+      }
     } else if (v.chg > 0) {   // Vorbereitung: zurücklehnen, ducken, Spannung aufbauen (Auslösen = Schlag oben)
       const c = v.chg * v.chg, pu = st === 'pulse' ? 1.6 : 1;
       lean = (st === 'slash' ? 0.05 : -0.13) * c; sy = 1 - 0.07 * c * pu; sxz = 1 + 0.035 * c * pu; twist = st === 'slash' ? -v.flip * 0.3 * c : 0;
       if (v.chg > 0.85) { const j = Math.sin(this.t * 70) * 0.012; sxz += j; }   // kurzes Zittern kurz vor dem Schuss
     }
-    P.rotation.set(lean, v.rot + twist, 0);
+    P.rotation.set(lean, v.rot + twist, roll);
     P.position.set(Math.sin(v.rot) * fwd, lift, Math.cos(v.rot) * fwd);
     P.scale.set(sxz, sy, sxz);
   }
@@ -193,6 +204,7 @@ export class GameView {
     this.flashes.add(mx, my, mz, F.col, 0.38 * pw, 0.11, { k: 0.85 });
     if (this.crowd) return;
     this.sparks.fan(mx, my, mz, dx, dz, F.accent ? [F.col, F.accent, 0xffffff] : [F.col, 0xffffff], 3 + Math.round(pw * 2), 3.2, 0.45, { len: 0.03, life: 0.16 });
+    const sig = REL[F.key]; if (sig) { sig(this, { x, h, z, mx, my, mz, dx, dz, col: F.col, acc: F.accent, pw, top: F.top, rot: v.rot }); return; }
     if (F.sig === 'thunder') { this.rings.add(x, h + 0.05, z, 0.1, 0.55 + 0.25 * pw, F.col, 0.22, { alpha: 0.8 }); if (F.top >= 3) this.bolts.add([{ x, y: h + 1.6, z }, { x: x + (Math.random() - 0.5) * 0.2, y: h + 0.8, z }, { x, y: h + 0.2, z }], 0xfff6c0, 0.05, 0.12); }
     else if (F.sig === 'splash') this.parts.burst(mx, my, mz, [F.col, 0xffffff], 6, 1.6, 0.06, 0.4, { grav: 5, up: 1.4 });
     else if (F.sig === 'foxfire' && F.top >= 3) for (let i = 0; i < 2; i++) { const a = v.rot + (i ? 0.8 : -0.8); this.parts.spawn(x + Math.sin(a) * 0.35, h + 0.6, z + Math.cos(a) * 0.35, dx * 2.5, 0.3, dz * 2.5, F.col, 0.12, 0.35, { drag: 1.5, grow: -0.8 }); }
@@ -381,7 +393,9 @@ export class GameView {
         if (ev.crit) P.burst(x, y, z, [col, 0xffffff], 4, 1.6, 0.08, 0.22);
         if (settings.dmgNums && (ev.crit || ev.big || ev.dmg >= 25 || (this.numCount++ % 4 === 0))) this.floaters.add(x, y + 0.3, z, Math.round(ev.dmg), ev.crit ? 'crit' : ev.big ? 'big' : '', ev.crit ? 0.95 : 0.7);
         if (ev.crit && ev.dmg > 60) this.stage.addShake(0.08);
-        if (!many && this.fxBudget-- > 0 && this.stage.quality > 0) switch (ev.type) {   // Einschlag je Element (Budget je Bild)
+        const hs = ev.by && HIT[CREATURES[ev.by]?.fusion ? CREATURES[ev.by].parents[0] : ev.by];
+        if (hs && !many && this.fxBudget-- > 0 && this.stage.quality > 0) hs(this, { x, y, z, dx, dz, crit: ev.crit, big: ev.big });   // eigener Einschlag der Kreatur
+        else if (!many && this.fxBudget-- > 0 && this.stage.quality > 0) switch (ev.type) {   // Einschlag je Element (Budget je Bild)
           case 'fire': P.burst(x, y, z, [0xff7a2f, 0xffd27a, 0xff4a10], 4, 1.2, 0.07, 0.35, { up: 2, grav: -1 }); break;
           case 'lightning': if (Math.random() < 0.5) this.bolts.add([{ x: x + (Math.random() - 0.5) * 0.25, y: y + 0.8, z }, { x, y, z }], 0xfff27a, 0.03, 0.09); break;
           case 'ice': this.rings.add(x, 0.05, z, 0.05, 0.38, 0x9fe8ff, 0.25, { alpha: 0.6 }); P.burst(x, y, z, [0xffffff, 0x9fe8ff], 4, 1.4, 0.05, 0.35, { grav: 5, up: 1.5 }); break;

@@ -848,3 +848,10 @@ test('v0.57 Urform: 4. Stufe für 21 Kreaturen, Ultimate Urkraft, Fusionen bleib
   const low = mkWorld(defaultProfile(), { hooks: { level: () => 30 } }).w; low.coins = 1e7; const u2 = low.place('tiger', ...low.suggestSpot('tiger', 3)).tower; low.evolve(u2.id); low.evolve(u2.id); assert.equal(low.evolve(u2.id).ok, false, 'braucht Lv 35');
   const tf = FUSIONS.find(f => f.id === 'thunderwolf'); assert.ok(!CREATURES.thunderwolf.baseFx.includes(CREATURES.dragonwolf.forms.find(x => x.apex).fx), 'Fusion ohne Urform-Bonus'); assert.ok(tf);
 });
+
+test('v0.58 Signaturen: jede Kreatur und jeder Held hat Auslöse-Effekt, Einschlag und Pose', async () => {
+  const { REL, HIT, POSE } = await import('../js/render/signatures.js'); const { HEROES } = await import('../js/data/heroes.js');
+  for (const id of [...Object.keys(CREATURES), ...Object.keys(HEROES)]) assert.ok(typeof REL[id] === 'function' && typeof HIT[id] === 'function' && POSE[id], id);
+  const { w } = mkWorld(); w.coins = 1e6; const t = w.place('kitsune', ...w.suggestSpot('kitsune', 3)).tower; const e = w.spawn('golem'); w.events.length = 0;
+  w.damage(e, 5, 'fire', t); assert.equal(w.events.find(x => x.t === 'hit').by, 'kitsune');
+});

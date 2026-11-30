@@ -42,6 +42,7 @@ export function afxFor(t) {
   return {
     col: top ? mix(base.base, base.p[dom], Math.min(1, top / 3)) : base.base,
     accent: tiers[sec] > 0 ? base.p[sec] : null,                       // Kreuzpfad-Akzent
+    key: AFX[t.cid] || !def?.fusion ? t.cid : def.parents[0],   // Signatur-Schlüssel (Fusion → Körper A)
     gather: base.gather, sig: base.sig, power: 1 + top * 0.18 + (t.ascended ? 0.6 : 0) + (t.stage || 0) * 0.08, top, dom,
   };
 }
