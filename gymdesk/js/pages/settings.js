@@ -8,6 +8,11 @@ import { INTERVAL_TXT } from './contractview.js';
 import * as auth from '../core/auth.js';
 import * as db from '../core/db.js';
 import { BRAND } from '../core/brand.js';
+import { slideInk } from '../core/fx.js';
+
+/** Merkt sich die letzte Tab-Position, damit die Markierung von dort herübergleitet. */
+let lastInk = /** @type {{x:number,w:number}|null} */ (null);
+let lastIdx = 0;
 
 const TABS = [['gym', 'Gym-Daten'], ['plans', 'Mitgliedschaften'], ['addons', 'Leistungen & Preise'], ['legal', 'Vertragstexte'], ['mail', 'E-Mail'], ['security', 'Sicherheit & Daten']];
 
@@ -16,9 +21,15 @@ export async function render(ctx) {
   const tab = ctx.query.tab || 'gym';
   const s = await getSettings();
   const content = await (/** @type {Record<string, (s:any, r:()=>void)=>Promise<any>>} */ ({ gym: gymTab, plans: plansTab, addons: addonsTab, legal: legalTab, mail: mailTab, security: securityTab }))[tab]?.(s, ctx.refresh) ?? h('div');
-  return h('div', { class: 'page' }, pageHead('Einstellungen', 'Alles, was sich für dein Gym ändern lässt – ohne Code.', null, 'Dein Setup'),
-    h('div', { class: 'tabs', role: 'tablist' }, TABS.map(([k, l]) => h('a', { role: 'tab', class: ['tab', tab === k && 'on'], 'aria-selected': String(tab === k), href: '#/einstellungen?tab=' + k }, l))),
-    content);
+  const idx = TABS.findIndex((t) => t[0] === tab);
+  const dir = idx > lastIdx ? 'from-right' : idx < lastIdx ? 'from-left' : '';
+  lastIdx = idx;
+  const ink = h('span', { class: 'tab-ink', 'aria-hidden': 'true' });
+  const bar = h('div', { class: 'tabs', role: 'tablist' }, TABS.map(([k, l]) => h('a', { role: 'tab', class: ['tab', tab === k && 'on'], 'aria-selected': String(tab === k), href: '#/einstellungen?tab=' + k }, l)), ink);
+  const place = (/** @type {number} */ n) => { if (bar.isConnected) lastInk = slideInk(bar, ink, '.tab.on', 'x', lastInk) || lastInk; else if (n < 30) requestAnimationFrame(() => place(n + 1)); };
+  requestAnimationFrame(() => place(0));
+  return h('div', { class: 'page keep-head' }, pageHead('Einstellungen', 'Alles, was sich für dein Gym ändern lässt – ohne Code.', null, 'Dein Setup'),
+    bar, h('div', { class: ['tab-panel', dir] }, content));
 }
 
 /** @param {any} s */

@@ -140,6 +140,7 @@ function editor(o, d, rows, isNew) {
     replace(countBox, icon('users', 22), h('div', null, h('b', null, `Dieses Angebot wird an ${list.length} ${list.length === 1 ? 'Mitglied' : 'Mitglieder'} gesendet.`),
       without > 0 ? h('small', null, `${without} weitere passen, haben aber keine Werbe-Einwilligung.`) : null));
     countBox.classList.toggle('zero', !list.length);
+    if (countBox.dataset.n !== String(list.length)) { countBox.dataset.n = String(list.length); countBox.classList.remove('bump'); countBox.offsetWidth; countBox.classList.add('bump'); }
     const keep = previewSel.value;
     replace(previewSel, list.map((r) => h('option', { value: r.m.id, selected: r.m.id === keep }, `Vorschau für ${r.m.firstName} ${r.m.lastName}`)));
     if (!list.length) replace(previewSel, h('option', null, 'Vorschau mit Beispiel-Mitglied'));

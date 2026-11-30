@@ -6,6 +6,7 @@ import { calc, endDate, planLabel } from '../core/pricing.js';
 import { loadAll, getDraft, saveDraft, dropDraft, completeSignup, applicableConsents } from '../services/data.js';
 import { setGuard, go } from '../app.js';
 import { signaturePad } from './signature.js';
+import { confetti } from '../core/fx.js';
 import { contractView, PAY, INTERVAL_TXT } from './contractview.js';
 
 const STEPS = ['Persönliche Daten', 'Mitgliedschaft', 'Zusatzleistungen', 'Zahlung', 'Einverständnisse', 'Zusammenfassung', 'Unterschrift', 'Abschluss', 'Bestätigung'];
@@ -47,7 +48,10 @@ export async function render() {
         : h('p', { class: 'muted small' }, 'Noch keine Mitgliedschaft gewählt.'));
   }
 
+  let shown = -1;
   function draw() {
+    const dir = shown < 0 || shown === step ? '' : step > shown ? 'from-right' : 'from-left';
+    shown = step;
     pad?.destroy(); pad = null;
     const body = h('form', { class: 'step-body', novalidate: true, onsubmit: (/** @type {Event} */ e) => { e.preventDefault(); next(); } }, STEP_VIEWS[step]());
     const showAside = step >= 1 && step <= 4;
@@ -55,7 +59,7 @@ export async function render() {
     replace(root,
       h('div', { class: 'signup-top' }, h('h1', null, h('span', { class: 'brush' }, step === 8 ? 'Geschafft!' : 'Neue Anmeldung')), step < 8 ? h('span', { class: 'step-count' }, h('b', null, `Runde ${step + 1}`), ' / 9') : null),
       stepper(),
-      h('div', { class: ['signup-grid', showAside && 'with-aside'] }, h('div', { class: 'card step-card' }, step < 8 ? h('span', { class: 'kicker' }, `Runde ${step + 1}`) : null, h('h2', { class: 'step-title' }, STEPS[step]), body), showAside ? aside : null),
+      h('div', { class: ['signup-grid', showAside && 'with-aside'] }, h('div', { class: ['card step-card', dir] }, step < 8 ? h('span', { class: 'kicker' }, `Runde ${step + 1}`) : null, h('h2', { class: 'step-title' }, STEPS[step]), body), showAside ? aside : null),
       step < 7 ? h('div', { class: 'step-foot' },
         step > 0 ? h('button', { class: 'btn big', type: 'button', onclick: back }, icon('chevL', 22), 'Zurück') : h('span'),
         h('button', { class: 'btn primary big', type: 'button', onclick: next }, step === 5 ? 'Weiter zur Unterschrift' : step === 6 ? 'Weiter zum Abschluss' : 'Weiter', icon('chevR', 22))) : null);
@@ -258,7 +262,7 @@ export async function render() {
     btn?.setAttribute('disabled', ''); if (btn) btn.textContent = 'Wird gespeichert …';
     try {
       done = await completeSignup(all, d);
-      dirty = false; step = 8; draw();
+      dirty = false; step = 8; draw(); confetti();
     } catch (e) {
       const errs = /** @type {any} */ (e).errors || {};
       const first = Object.keys(errs)[0] || '';

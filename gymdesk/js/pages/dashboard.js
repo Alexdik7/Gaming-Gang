@@ -4,6 +4,7 @@ import { h, icon, pageHead, card, fmtDate, fmtDateTime, fmtEUR, badge, empty, ro
 const greeting = () => { const hr = new Date().getHours(); return hr < 11 ? 'Guten Morgen, Champ!' : hr < 17 ? 'Ab in den Ring!' : 'Starker Abend!'; };
 import { loadAll, memberRows, offerState } from '../services/data.js';
 import { planLabel } from '../core/pricing.js';
+import { countUp } from '../core/fx.js';
 
 export async function render() {
   const d = await loadAll();
@@ -15,9 +16,9 @@ export async function render() {
   const offers = d.offers.filter((o) => ['entwurf', 'geplant'].includes(offerState(o)));
   const monthly = active.reduce((s, r) => s + (r.c?.price.monthly || 0), 0);
 
-  /** @param {string} label @param {any} value @param {string} href @param {any} ic @param {string} tone @param {string} [sub] */
-  const kpi = (label, value, href, ic, tone, sub) => h('a', { class: ['kpi', tone], href },
-    h('span', { class: 'kpi-ico' }, icon(ic, 22)), h('span', { class: 'kpi-val' }, String(value)), h('span', { class: 'kpi-lbl' }, label),
+  /** @param {string} label @param {any} value @param {string} href @param {any} ic @param {string} tone @param {string} [sub] @param {boolean} [money] */
+  const kpi = (label, value, href, ic, tone, sub, money = false) => h('a', { class: ['kpi', tone], href },
+    h('span', { class: 'kpi-ico' }, icon(ic, 22)), typeof value === 'number' ? countUp(h('span', { class: 'kpi-val' }), value, money ? fmtEUR : undefined) : h('span', { class: 'kpi-val' }, String(value)), h('span', { class: 'kpi-lbl' }, label),
     sub ? h('span', { class: 'kpi-sub' }, sub) : null, h('span', { class: 'kpi-go' }, icon('chevR', 18)));
 
   const recent = [...d.contracts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6);
@@ -32,7 +33,7 @@ export async function render() {
       kpi('Neu (30 Tage)', fresh.length, '#/mitglieder?f=neu', 'userPlus', 'green'),
       kpi('Laufen aus', expiring.length, '#/mitglieder?f=auslaufend', 'clock', 'amber', `in den nächsten ${d.settings.expiringDays} Tagen`),
       kpi('Offene Angebote', offers.length, '#/angebote', 'mail', 'violet', 'Entwurf oder geplant'),
-      kpi('Monatl. Beiträge', fmtEUR(monthly), '#/mitglieder?f=aktiv', 'trend', 'slate', 'Schätzung aktiver Verträge')),
+      kpi('Monatl. Beiträge', monthly, '#/mitglieder?f=aktiv', 'trend', 'slate', 'Schätzung aktiver Verträge', true)),
     h('div', { class: 'grid-2' },
       card('Kürzlich abgeschlossene Anmeldungen', recent.length ? h('ul', { class: 'list' }, recent.map((c) =>
         h('li', null, h('a', { class: 'list-row', href: '#/formulare/' + c.id },

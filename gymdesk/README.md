@@ -1,7 +1,9 @@
 # West Center Boxing – Mitgliederverwaltung (GymDesk)
 
 Gestaltet nach dem Logo von **West Center Boxing Wiesbaden**: Schwarz, Logo-Rot und Off-White, Ringseile als Trenner, Überschriften in Bebas Neue, Akzente in Permanent Marker (beide frei lizenziert, lokal in `fonts/`). Die Anmeldung zählt in „Runden“.
-Produktvideo: `media/WestCenterBoxing-App-Demo.mp4` (2:12 Min.).
+Produktvideo: `media/WestCenterBoxing-App-Demo.mp4` (2:12 Min.). Umbau-Film mit Live-Aufnahme: `media/WestCenterBoxing-Umbau.mp4` (2:27 Min.), als Seite unter `film/?film=umbau`.
+
+**v1.2 Bewegung:** gleitende Markierung in Seitenleiste, Tab-Leiste und Einstellungs-Tabs (`js/core/fx.js` → `slideInk`), gestaffelter Seitenaufbau, hochzählende Kennzahlen (`countUp`), Ripple auf Buttons, Runden-Wechsel mit Richtung, Konfetti beim Abschluss. Alle Regeln im Block „BEWEGUNG“ am Ende von `styles.css`; bei iOS „Bewegung reduzieren“ sind sie aus.
 
 Web-App für das iPad an der Theke: Mitglieder digital anmelden und unterschreiben lassen, Mitglieder und Verträge verwalten, Angebote personalisiert per E-Mail vorbereiten.
 

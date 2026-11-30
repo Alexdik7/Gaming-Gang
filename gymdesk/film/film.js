@@ -305,6 +305,8 @@ const CH = [];
 const add = (act, label, dur, enter, steps) => CH.push({ act, label, dur, enter, steps });
 const A1 = 'Akt 1 · Bauen', A2 = 'Akt 2 · Bedienen';
 
+const UMBAU = new URLSearchParams(location.search).get('film') === 'umbau';
+if (UMBAU) umbauChapters(); else {
 add(1, 'Making-of', 7, () => { setMock(V.doc()); camTo('wide', true); }, () => [
   at(0, () => titleCard(true, 'Ein Making-of', 'GymDesk', 'Eine kleine Claude-Figur baut eine Mitgliederverwaltung fürs Gym')),
   at(3.6, () => titleCard(false)), fig(4.2, 'think'),
@@ -430,6 +432,66 @@ add(2, 'Ende', 9, () => setMock(V.dash(false)), () => [
   close(3, true, 'happy', 'Jetzt bist du dran!<small style="margin-top:6px">Ab aufs iPad damit.</small>'), at(3.2, confetti),
   at(6.2, () => { closeShot(false); titleCard(true, 'GymDesk', 'Bereit für die erste Anmeldung', 'Zum Home-Bildschirm hinzufügen und loslegen'); })]);
 
+}
+
+/* ================= Film 2: „Der Umbau“ (?film=umbau) ================= */
+function umbauChapters() {
+  const img = (n, id = '', cls = '') => `<img src="umbau/${n}.jpg" id="${id}" class="u-shot ${cls}" alt="">`;
+  const wipeView = (a, b) => `<div class="u-wipe">${img(a)}${img(b, 'u-after')}<div class="u-div" id="u-div"><span>◀ ▶</span></div><span class="u-tag l">Vorher</span><span class="u-tag r" id="u-tag-r">Nachher</span></div>`;
+  const wipe = (t, d) => ({ t, d, f: (p) => { const k = ease(p) * 100, a = q('#u-after'), dv = q('#u-div'), tg = q('#u-tag-r'); if (!a) return; a.style.clipPath = `inset(0 0 0 ${100 - k}%)`; dv.style.left = (100 - k) + '%'; tg.style.opacity = k > 12 ? 1 : 0; if (Math.random() < .2) sfx.key(); } });
+  const logoView = () => `<div class="u-board"><img src="../assets/logo-light.png" class="u-logo pop" alt="">
+    <div class="u-right"><div class="u-h pop">Aus dem Logo gelesen</div>
+      <div class="u-sw">${[['#111114', 'Schwarz', '#fff'], ['#d0161e', 'Logo-Rot', '#fff'], ['#f4f1ec', 'Off-White', '#111']].map(([c, n, t]) => `<div class="u-chip pop" style="background:${c};color:${t}"><b>${n}</b><small>${c}</small></div>`).join('')}</div>
+      <div class="u-font pop" style="font-family:'Bebas Neue';font-size:64px;letter-spacing:.03em">WEST CENTER BOXING<small>Bebas Neue · Überschriften & Zahlen</small></div>
+      <div class="u-font pop" style="font-family:'Permanent Marker';font-size:44px;color:#d0161e">Willkommen im Team!<small style="font-family:-apple-system,sans-serif">Permanent Marker · Pinsel-Akzente</small></div>
+      <div class="u-ropes pop"><i></i><i></i><i></i></div></div></div>`;
+  const variants = () => `<div class="u-var"><div class="u-vbox pop" style="background:#f4f1ec"><img src="../assets/logo-light.png" alt=""><span style="color:#111">für hellen Grund</span></div>
+    <div class="u-arrow pop">➜</div><div class="u-vbox pop" style="background:#111114"><img src="../assets/logo-dark.png" alt=""><span>für die schwarze Seitenleiste</span></div>
+    <div class="u-arrow pop">➜</div><div class="u-vbox pop u-icon" style="background:#2a2a31"><img src="../icon-512.png" alt=""><span>App-Icon</span></div></div>`;
+  const NAVS = ['Dashboard', 'Neue Anmeldung', 'Mitglieder', 'Formulare', 'Angebote', 'Einstellungen'], TABSU = ['Gym-Daten', 'Mitgliedschaften', 'Leistungen & Preise', 'Vertragstexte', 'E-Mail'];
+  const motion = () => `<div class="u-app"><aside class="u-side"><img src="../assets/logo-dark.png" alt=""><div class="u-nav"><span class="u-glow" id="u-glow"></span>${NAVS.map((n, i) => `<div class="u-n" id="un${i}">${n}</div>`).join('')}</div></aside>
+    <main class="u-main"><span class="u-kick">Dein Setup</span><h1 class="u-h1"><span id="u-brush">Einstellungen</span></h1>
+      <div class="u-tabs"><span class="u-ink" id="u-ink"></span>${TABSU.map((n, i) => `<div class="u-t" id="ut${i}">${n}</div>`).join('')}</div>
+      <div class="u-kpis">${[['Aktive Mitglieder', 'uk1', 1], ['Neu (30 Tage)', 'uk2', 0], ['Monatl. Beiträge', 'uk3', 0]].map(([l, id, d]) => `<div class="u-kpi ${d ? 'dark' : ''} pop"><b id="${id}">0</b><span>${l}</span></div>`).join('')}</div>
+      <div class="u-row"><div class="u-btn" id="u-btn">＋ Neue Anmeldung<i id="u-rip"></i></div><div class="u-card pop" id="u-card">Runde <b id="u-round">1</b> / 9<div class="u-bar"><i id="u-fill"></i></div></div></div></main></div>`;
+  const glowTo = (t, i) => at(t, () => { const e = q('#un' + i), g = q('#u-glow'); if (!e) return; qa('.u-n').forEach((x) => x.classList.remove('on')); e.classList.add('on'); g.style.opacity = 1; g.style.transform = `translateY(${e.offsetTop}px)`; g.style.height = e.offsetHeight + 'px'; sfx.tap(); });
+  const inkTo = (t, i) => at(t, () => { const e = q('#ut' + i), g = q('#u-ink'); if (!e) return; qa('.u-t').forEach((x) => x.classList.remove('on')); e.classList.add('on'); g.style.opacity = 1; g.style.transform = `translateX(${e.offsetLeft}px)`; g.style.width = e.offsetWidth + 'px'; sfx.tap(); });
+  const U1 = 'Der Umbau';
+
+  add(1, 'Auftrag', 7.5, () => { setMock(img('before-dash', '', 'full')); camTo('wide', true); }, () => [
+    at(0, () => titleCard(true, 'Making-of · Teil 2', 'Der Umbau', 'Aus der Gym-App wird West Center Boxing')), at(3.4, () => titleCard(false)),
+    cap(3.8, 'Die App läuft – aber sie sieht noch aus wie jede andere. Das Studio hat ein eigenes Logo.'), fig(4, 'think')]);
+  add(1, 'Das Logo lesen', 10, () => setMock(logoView()), () => [
+    close(0, true, '', '<small>Neue Post vom Studio …</small>Ein Logo!<br>Daraus wird das Design.'), cap(.3, 'Schritt 1: Das Logo genau ansehen.'),
+    close(3, false), shot(3.1, 'screen'), ...seq(3.5, '.u-board .pop', .45),
+    cap(4, 'Drei Farben, eine kräftige Sport-Schrift, ein Pinselstrich und die Ringseile: Das ist die Formensprache.')]);
+  add(1, 'Logo freistellen', 7.5, () => setMock(variants()), () => [
+    fig(0, 'typing'), cap(.3, 'Das Logo wird freigestellt: eine Variante für hellen, eine für dunklen Grund, dazu das App-Icon.'), ...seq(.6, '.u-var .pop', .55), fig(4, '')]);
+  add(1, 'Farben & Schrift', 9.5, () => setMock(wipeView('before-dash', 'after-dash')), () => [
+    ...code(0, 'styles.css', `:root {\n  --ink:     #111114;   /* Schwarz aus dem Logo */\n  --primary: #d0161e;   /* Logo-Rot */\n  --bg:      #f4f1ec;   /* warmes Off-White */\n  --display: "Bebas Neue";\n  --marker:  "Permanent Marker";\n}`, 2.8), cap(.3, 'Schritt 2: Farben und Schriften werden an einer einzigen Stelle umgestellt.'),
+    away(3.3), wipe(4, 3.2), cap(4.2, 'Vorher – nachher: schwarze Seitenleiste mit Logo, rote Akzente, Zahlen wie auf einem Kampfplakat.')]);
+  add(1, 'Runden statt Schritte', 9, () => setMock(wipeView('before-signup', 'after-signup')), () => [
+    ...code(0, 'js/pages/signup.js', `h('span', { class: 'kicker' }, \`Runde \${step + 1}\`),\nh('h2', { class: 'step-title' }, STEPS[step]),\n// Erfolgsseite: Handschuhe + "Willkommen im Team!"`, 2.4), cap(.3, 'Schritt 3: Die Anmeldung spricht jetzt die Sprache des Studios.'),
+    away(2.9), wipe(3.5, 3.2), cap(3.8, 'Aus „Schritt 2 von 9“ wird „Runde 2 / 9“. Die Preisübersicht steht schwarz-rot daneben.')]);
+  add(1, 'Bewegung', 13, () => setMock(motion()), () => [
+    ...code(0, 'js/core/fx.js', `export function slideInk(bar, ink, active) {\n  const a = bar.querySelector(active);\n  ink.style.transform = \`translateX(\${a.offsetLeft}px)\`;\n  ink.style.width = a.offsetWidth + 'px';\n}\n// + countUp(), ripple, confetti()`, 2.8), cap(.3, 'Schritt 4: Bewegung. Die App soll sich lebendig anfühlen, ohne zu zappeln.'),
+    away(3.2), glowTo(3.3, 0), inkTo(3.3, 0), ...seq(3.5, '.u-main .pop', .2), at(3.4, () => q('#u-brush').classList.add('on')),
+    count(3.8, '#uk1', 0, 7, 1.1), count(4, '#uk2', 0, 2, 1), count(4.2, '#uk3', 0, 450.82, 1.3, euro),
+    cap(4, 'Die rote Markierung gleitet zum gewählten Menüpunkt, Zahlen zählen hoch.'),
+    glowTo(5.2, 2), glowTo(6.1, 4), glowTo(7, 5),
+    cap(7.4, 'Tabs: Der Pinselstrich wandert mit, der Inhalt schiebt sich aus der passenden Richtung herein.'),
+    inkTo(7.8, 1), inkTo(8.7, 3), inkTo(9.6, 2),
+    at(10.3, () => { const r = q('#u-rip'); r.classList.remove('go'); r.offsetWidth; r.classList.add('go'); sfx.tap(); }),
+    ...[2, 3, 4].map((n, i) => at(10.6 + i * .6, () => { q('#u-round').textContent = n; q('#u-fill').style.width = n * 11 + '%'; sfx.key(); })),
+    cap(10.4, 'Knöpfe reagieren auf den Finger, Runden wechseln mit Schwung. Wer es ruhig mag: iOS „Bewegung reduzieren“ schaltet alles ab.')]);
+  add(1, 'Prüfen', 8, () => setMock(V.checks()), () => [
+    fig(0, 'typing'), cap(.3, 'Zum Schluss wie immer: prüfen.'),
+    ...term(.3, '#chk', ['$ tsc --checkJs', '✓ 0 Typfehler', '$ node tools/e2e.cjs', '✓ Anmeldung in 9 Runden mit Unterschrift', '✓ Formular schreibgeschützt + Prüfsumme gültig', '✓ Mock-Versand im Postausgang', '✓ Mitgliedsdaten liegen verschlüsselt in IndexedDB', '✓ Kein horizontales Scrollen am Handy', '✓ Keine Konsolenfehler'], .45),
+    at(4.6, () => { q('#chk').insertAdjacentHTML('beforeend', '<span class="badge" style="background:#d0161e">28 / 28 Tests bestanden · Design + Animationen</span>'); sfx.chime(); }), fig(4.6, ''),
+    shot(5.4, 'wide'), fig(5.6, 'cheer'), at(5.6, confetti), cap(5.6, 'Umbau fertig. Und so sieht die echte App jetzt aus:')]);
+  void U1;
+}
+
 /* ---------- Abspielen ---------- */
 let ci = 0, t = 0, playing = false, acts = [], last = performance.now();
 function startCh(i) {
@@ -442,7 +504,7 @@ function startCh(i) {
   ch.enter();
   acts = ch.steps();
   acts = acts.flat().map((a) => ({ ...a, done: false }));
-  $('#cap-chapter').textContent = (ch.act === 1 ? A1 : A2) + ' · ' + ch.label;
+  $('#cap-chapter').textContent = (UMBAU ? 'Der Umbau' : ch.act === 1 ? A1 : A2) + ' · ' + ch.label;
   $('#cap-chapter').classList.add('on');
   document.querySelectorAll('#timeline span').forEach((s, k) => { s.classList.toggle('done', k < ci); s.querySelector('i').style.width = k < ci ? '100%' : '0'; });
   $('#b-act1').classList.toggle('on', ch.act === 1); $('#b-act2').classList.toggle('on', ch.act === 2);

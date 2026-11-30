@@ -5,6 +5,16 @@ import * as db from './core/db.js';
 import * as auth from './core/auth.js';
 import { getSettings, maintenance } from './services/data.js';
 import { BRAND } from './core/brand.js';
+import { initFx, slideInk } from './core/fx.js';
+
+/** Gleitende Markierung in Seitenleiste und Tab-Leiste nachführen. */
+function moveGlow() {
+  for (const [bar, ink] of [['.side nav', '.nav-glow'], ['.tabbar', '.tab-glow']]) {
+    const b = /** @type {HTMLElement|null} */ (document.querySelector(bar)), i = /** @type {HTMLElement|null} */ (document.querySelector(ink));
+    if (b && i) { if (b.querySelector('.active')) slideInk(b, i, '.active', 'y'); else i.style.opacity = '0'; }
+  }
+}
+addEventListener('resize', moveGlow);
 
 const NAV = /** @type {const} */ ([
   ['dashboard', 'Dashboard', 'grid'], ['anmeldung', 'Neue Anmeldung', 'userPlus'], ['mitglieder', 'Mitglieder', 'users'],
@@ -57,16 +67,19 @@ async function render() {
   const r = parse();
   const id = ++renderId;
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', /** @type {HTMLElement} */ (a).dataset.nav === r.page));
+  moveGlow();
   const m = /** @type {HTMLElement} */ (main);
-  replace(m, loading());
+  const spin = setTimeout(() => { if (id === renderId) replace(m, loading()); }, 180); // Ladeanzeige nur, wenn es wirklich dauert
   try {
     const mod = await (PAGES[r.page] || PAGES.dashboard)();
     const node = await mod.render({ ...r, refresh: render });
+    clearTimeout(spin);
     if (id !== renderId) return;
     replace(m, node);
     m.focus({ preventScroll: true });
     scrollTo(0, 0);
   } catch (e) {
+    clearTimeout(spin);
     console.error('Seitenfehler', /** @type {Error} */ (e).message);
     replace(m, h('div', { class: 'empty' }, h('h3', null, 'Da ist etwas schiefgelaufen.'), h('p', null, 'Bitte Seite neu laden. Deine Daten sind gespeichert.'),
       h('button', { class: 'btn', onclick: () => location.reload() }, 'Neu laden')));
@@ -80,11 +93,11 @@ function shell(s) {
     h('img', { class: 'brand-mini', src: BRAND.gloves, alt: '' }),
     h('span', { class: 'brand-sub' }, 'Mitgliederverwaltung'));
   const links = NAV.map(([k, l, i]) => h('a', { href: '#/' + k, class: 'nav-link', dataset: { nav: k } }, icon(i, 22), h('span', { class: 'lbl' }, l)));
-  const side = h('aside', { class: 'side' }, brand, h('nav', { 'aria-label': 'Hauptnavigation' }, links),
+  const side = h('aside', { class: 'side' }, brand, h('nav', { 'aria-label': 'Hauptnavigation' }, h('span', { class: 'nav-glow', 'aria-hidden': 'true' }), links),
     h('div', { class: 'side-foot' },
       h('a', { class: 'nav-link small', href: 'film/' }, icon('film', 20), h('span', { class: 'lbl' }, 'Making-of')),
       h('button', { class: 'nav-link small', onclick: () => auth.lock() }, icon('lock', 20), h('span', { class: 'lbl' }, 'Sperren'))));
-  const tabs = h('nav', { class: 'tabbar', 'aria-label': 'Navigation' },
+  const tabs = h('nav', { class: 'tabbar', 'aria-label': 'Navigation' }, h('span', { class: 'tab-glow', 'aria-hidden': 'true' }),
     NAV.map(([k, l, i]) => h('a', { href: '#/' + k, dataset: { nav: k } }, icon(i, 22), h('span', null, l.replace('Neue ', '').replace('Einstellungen', 'Setup')))));
   main = h('main', { class: 'main', tabindex: '-1' });
   replace(root, h('div', { class: 'shell' }, side, main, tabs));
@@ -158,6 +171,7 @@ async function start() {
 }
 
 addEventListener('hashchange', onHash);
+initFx();
 
 (async () => {
   if (!window.crypto?.subtle || !window.indexedDB) {

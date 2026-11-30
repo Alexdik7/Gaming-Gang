@@ -497,3 +497,135 @@ h1 { font-size: 46px; }
 .toast { background: var(--ink); border-left: 5px solid #4ade80; }
 .toast.err { background: var(--ink); border-left-color: var(--primary); } .toast.err .ico { color: #ff4b51; }
 .toast.info { border-left-color: #93c5fd; }
+
+/* =====================================================================
+   BEWEGUNG (v1.2) – gleitende Markierungen, weiche Wechsel, Mikro-Animationen
+   ===================================================================== */
+:root { --spring: cubic-bezier(.3, 1.45, .45, 1); --ease: cubic-bezier(.2, .8, .2, 1); }
+
+/* Seitenleiste: rote Markierung gleitet zum aktiven Punkt */
+.side nav { position: relative; }
+.nav-glow { position: absolute; left: 0; top: 0; z-index: 0; opacity: 0; border-radius: 8px; pointer-events: none; background: linear-gradient(100deg, var(--primary), #e5262d); box-shadow: 0 6px 18px rgba(208, 22, 30, .4); clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%); transition: transform .42s var(--spring), height .3s, width .3s, opacity .25s; }
+.nav-glow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%); background-size: 250% 100%; animation: sheen 3.6s ease-in-out infinite; }
+@keyframes sheen { 0%, 60% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+.side nav .nav-link { z-index: 1; transition: color .25s, background .2s, transform .2s var(--spring); }
+.side nav .nav-link.active { background: none; box-shadow: none; clip-path: none; }
+.side nav .nav-link:not(.active):hover { transform: translateX(4px); }
+.side nav .nav-link .ico { transition: transform .35s var(--spring); }
+.side nav .nav-link.active .ico { transform: scale(1.18) rotate(-6deg); }
+.brand-logo { transition: transform .5s var(--spring); } .brand:hover .brand-logo { transform: scale(1.04) rotate(-2deg); }
+@media (max-width: 1100px) { .nav-glow { clip-path: none; } .side nav .nav-link:not(.active):hover { transform: none; } }
+.tabbar { position: fixed; }
+.tab-glow { display: none; }
+@media (max-width: 700px) {
+  .tab-glow { display: block; position: absolute; left: 0; top: 0; opacity: 0; border-radius: 10px; background: var(--primary); transition: transform .38s var(--spring), width .3s, opacity .2s; z-index: 0; }
+  .tabbar a { position: relative; z-index: 1; transition: color .2s; } .tabbar a.active { background: none; }
+  .tabbar a.active .ico { animation: hop .4s var(--spring); }
+}
+@keyframes hop { 40% { transform: translateY(-5px) scale(1.15); } }
+
+/* Seiten bauen sich gestaffelt auf */
+.page { animation: none; }
+.page > * { animation: rise .5s var(--ease) both; }
+.page > *:nth-child(1) { animation-delay: 0s; } .page > *:nth-child(2) { animation-delay: .05s; } .page > *:nth-child(3) { animation-delay: .1s; }
+.page > *:nth-child(4) { animation-delay: .15s; } .page > *:nth-child(5) { animation-delay: .2s; } .page > *:nth-child(n+6) { animation-delay: .25s; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.page.keep-head > .page-head, .page.keep-head > .tabs { animation: none; }
+.brush::after { transform-origin: 0 50%; animation: stroke .6s .15s var(--ease) both; }
+@keyframes stroke { from { transform: scaleX(0); opacity: 0; } }
+.kicker { animation: scribble .5s .1s var(--spring) both; }
+@keyframes scribble { from { opacity: 0; transform: rotate(-8deg) translateY(8px) scale(.9); } }
+.ropes i { transform-origin: 0 50%; animation: rope .7s var(--ease) both; } .ropes i:nth-child(2) { animation-delay: .08s; transform-origin: 100% 50%; } .ropes i:nth-child(3) { animation-delay: .16s; }
+@keyframes rope { from { transform: scaleX(0); } }
+
+/* Kennzahlen, Listen, Tabellen */
+.kpis .kpi { animation: pop-in .55s var(--spring) both; }
+.kpis .kpi:nth-child(2) { animation-delay: .07s; } .kpis .kpi:nth-child(3) { animation-delay: .14s; } .kpis .kpi:nth-child(4) { animation-delay: .21s; } .kpis .kpi:nth-child(5) { animation-delay: .28s; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(22px) scale(.92); } }
+.kpi { transition: transform .3s var(--spring), box-shadow .3s; overflow: hidden; }
+.kpi:hover { transform: translateY(-5px) rotate(-.5deg); box-shadow: 0 16px 34px rgba(20, 20, 23, .16); }
+.kpi::before { transition: width .3s var(--ease); } .kpi:hover::before { width: 10px; }
+.kpi-ico { transition: transform .4s var(--spring); } .kpi:hover .kpi-ico { transform: rotate(-10deg) scale(1.12); }
+.kpi-go { transition: transform .3s var(--spring); } .kpi:hover .kpi-go { transform: translateX(5px); }
+.list li, .rtable tbody tr, .timeline li { animation: row-in .45s var(--ease) both; }
+.list li:nth-child(2), .rtable tbody tr:nth-child(2), .timeline li:nth-child(2) { animation-delay: .04s; } .list li:nth-child(3), .rtable tbody tr:nth-child(3), .timeline li:nth-child(3) { animation-delay: .08s; }
+.list li:nth-child(4), .rtable tbody tr:nth-child(4) { animation-delay: .12s; } .list li:nth-child(5), .rtable tbody tr:nth-child(5) { animation-delay: .16s; }
+.list li:nth-child(6), .rtable tbody tr:nth-child(6) { animation-delay: .2s; } .list li:nth-child(n+7), .rtable tbody tr:nth-child(n+7) { animation-delay: .24s; }
+@keyframes row-in { from { opacity: 0; transform: translateX(-14px); } }
+.list-row { transition: background .2s, padding-left .25s var(--ease); border-radius: 8px; }
+a.list-row:hover, button.list-row:hover { background: #faf3f1; padding-left: 12px; }
+.list-row .ico:last-child { transition: transform .25s var(--spring); } .list-row:hover .ico:last-child { transform: translateX(4px); }
+.table tbody tr { transition: background .2s, box-shadow .2s; } .table tbody tr:hover { box-shadow: inset 5px 0 0 var(--primary); }
+.avatar { transition: transform .3s var(--spring); } tr:hover .avatar, .list-row:hover .avatar { transform: scale(1.12) rotate(-6deg); }
+.badge { animation: pop-in .4s var(--spring) both; }
+.card { transition: box-shadow .3s, transform .3s var(--ease); }
+.grid-2 > .card:hover { box-shadow: 0 10px 28px rgba(20, 20, 23, .1); }
+
+/* Tabs: Markierung gleitet, Inhalt schiebt sich aus der passenden Richtung herein */
+.tabs { position: relative; }
+.tab { transition: color .25s, transform .2s var(--spring); border-bottom-color: transparent !important; } .tab:hover { color: var(--text); transform: translateY(-2px); }
+.tab.on { color: var(--primary); }
+.tab-ink { position: absolute; left: 0; top: 0; height: 5px; width: 0; opacity: 0; background: url(assets/brush.svg) center / 100% 100% no-repeat; transition: transform .45s var(--spring), width .35s var(--ease), opacity .2s; pointer-events: none; }
+.tab-panel { display: flex; flex-direction: column; gap: 20px; }
+.tab-panel > * { animation: rise .45s var(--ease) both; }
+.tab-panel.from-right > * { animation-name: in-right; } .tab-panel.from-left > * { animation-name: in-left; }
+.tab-panel > *:nth-child(2) { animation-delay: .06s; } .tab-panel > *:nth-child(3) { animation-delay: .12s; } .tab-panel > *:nth-child(n+4) { animation-delay: .18s; }
+@keyframes in-right { from { opacity: 0; transform: translateX(46px); } }
+@keyframes in-left { from { opacity: 0; transform: translateX(-46px); } }
+.chip { transition: background .2s, color .2s, border-color .2s, transform .2s var(--spring); position: relative; overflow: hidden; }
+.chip:hover { transform: translateY(-2px); } .chip.on { animation: chip-on .35s var(--spring); }
+@keyframes chip-on { 40% { transform: scale(1.1); } }
+
+/* Buttons: Ripple + Glanz */
+.btn, .choice, .seg button { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); animation: ripple .6s ease-out forwards; pointer-events: none; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+.btn.primary::after, .btn.success::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent); transform: skewX(-20deg); transition: left .6s var(--ease); pointer-events: none; }
+.btn.primary:hover::after, .btn.success:hover::after { left: 120%; }
+.btn .ico { transition: transform .3s var(--spring); } .btn:hover .ico { transform: scale(1.15); }
+.btn.big.primary .ico:last-child { animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateX(4px); } }
+.icon-btn { transition: background .2s, transform .2s var(--spring); } .icon-btn:hover { transform: scale(1.12); }
+
+/* Anmeldung: Runden wechseln mit Schwung */
+.step-card.from-right { animation: in-right .45s var(--ease) both; } .step-card.from-left { animation: in-left .45s var(--ease) both; }
+.stepper li.now::before { animation: fill .5s var(--ease) both; transform-origin: 0 50%; }
+@keyframes fill { from { transform: skewX(-18deg) scaleX(0); } to { transform: skewX(-18deg) scaleX(1); } }
+.step-body .field, .step-body .choice, .step-body .consent, .sum-sec { animation: rise .4s var(--ease) both; }
+.step-body .choice:nth-child(2), .step-body .consent:nth-child(2), .sum-sec:nth-child(2) { animation-delay: .05s; } .step-body .choice:nth-child(3), .step-body .consent:nth-child(3), .sum-sec:nth-child(3) { animation-delay: .1s; }
+.step-body .choice:nth-child(4), .step-body .consent:nth-child(4), .sum-sec:nth-child(4) { animation-delay: .15s; } .step-body .choice:nth-child(n+5), .step-body .consent:nth-child(n+5), .sum-sec:nth-child(n+5) { animation-delay: .2s; }
+.choice { transition: border-color .2s, background .2s, transform .25s var(--spring), box-shadow .25s; }
+.choice:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20, 20, 23, .1); }
+.choice.on { animation: punch .4s var(--spring); }
+@keyframes punch { 35% { transform: scale(1.035) rotate(-.6deg); } }
+.choice-check { transition: background .2s, border-color .2s, transform .35s var(--spring); } .choice.on .choice-check { transform: scale(1.18) rotate(-8deg); }
+.seg button { transition: background .2s, color .2s, border-color .2s, transform .2s var(--spring); } .seg button.on { animation: chip-on .35s var(--spring); }
+input[type=checkbox] { transition: background .2s, border-color .2s, transform .2s var(--spring); } input[type=checkbox]:checked { animation: chip-on .35s var(--spring); }
+input[type=checkbox]:checked::after { animation: tick .3s .05s var(--spring) both; }
+@keyframes tick { from { transform: rotate(45deg) translate(-1px, -1px) scale(0); } }
+.field.invalid input, .field.invalid select, .consent.invalid { animation: shake .4s; }
+@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.aside-price b { display: inline-block; transition: transform .3s var(--spring); }
+.sum-aside { animation: in-right .5s .1s var(--ease) both; }
+.sig-wrap { transition: border-color .3s, box-shadow .3s; } .sig-wrap.signed { box-shadow: 0 0 0 4px rgba(208, 22, 30, .1); }
+.sig-preview img { animation: pop-in .5s var(--spring) both; }
+.success-box > * { animation: rise .5s var(--ease) both; } .success-box > *:nth-child(2) { animation-delay: .15s; } .success-box > *:nth-child(3) { animation-delay: .25s; } .success-box > *:nth-child(n+4) { animation-delay: .4s; }
+.success-gloves { animation: drop .7s var(--spring) both, swing 1.4s .7s ease-in-out infinite alternate !important; }
+@keyframes drop { from { opacity: 0; transform: translateY(-80px) rotate(-20deg); } }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
+.confetti i { position: absolute; top: -30px; border-radius: 2px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* Angebote, Dialoge, Login */
+.count-box.bump b { display: inline-block; animation: chip-on .4s var(--spring); }
+.mail { transition: box-shadow .3s; } .mail:hover { box-shadow: 0 12px 30px rgba(20, 20, 23, .12); }
+.modal { animation: modal-in .4s var(--spring) both; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(30px) scale(.94); } }
+.auth-brand img { animation: drop .8s var(--spring) both; }
+.auth-card { animation: modal-in .6s .1s var(--spring) both; }
+.auth::before { animation: rope-l 1s var(--ease) both; } .auth::after { animation: rope-r 1s .1s var(--ease) both; }
+@keyframes rope-l { from { transform: translateX(-100%); } } @keyframes rope-r { from { transform: translateX(100%); } }
+.empty-ico { animation: swing 1.6s ease-in-out infinite alternate; transform-origin: 50% 0; }
+input:not([type=checkbox]), select, textarea { transition: border-color .2s, box-shadow .25s, transform .2s; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
