@@ -18,6 +18,15 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+// Farbabstimmung (v0.59): Sättigung, warme Lichter/kühle Schatten, Rand-Abdunklung – ein billiger Durchgang nach dem Bloom
+const GRADE = { uniforms: { tDiffuse: { value: null }, uSat: { value: 1.08 }, uWarm: { value: new THREE.Color(1.04, 1.0, 0.94) }, uCool: { value: new THREE.Color(0.94, 0.98, 1.06) }, uVig: { value: 0.28 }, uCon: { value: 1.05 } },
+  vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uSat; uniform vec3 uWarm; uniform vec3 uCool; uniform float uVig; uniform float uCon; varying vec2 vU;
+    void main(){ vec4 t = texture2D(tDiffuse, vU); vec3 c = t.rgb; float l = dot(c, vec3(0.299, 0.587, 0.114));
+      c = mix(vec3(l), c, uSat); c *= mix(uCool, uWarm, smoothstep(0.15, 0.75, l)); c = (c - 0.5) * uCon + 0.5;
+      vec2 d = vU - 0.5; c *= 1.0 - uVig * smoothstep(0.25, 0.85, dot(d, d) * 2.2);
+      gl_FragColor = vec4(max(c, 0.0), t.a); }` };
 
 export class Stage {
   constructor(canvas) {
@@ -39,6 +48,7 @@ export class Stage {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.82);
     this.composer.addPass(this.bloom);
+    this.grade = new ShaderPass(GRADE); this.composer.addPass(this.grade);
     this.composer.addPass(new OutputPass());
     this.quality = 2; this.shake = 0; this.shakeDir = new THREE.Vector2(); this.camBase = new THREE.Vector3(); this.camLook = new THREE.Vector3();
     this.insets = { top: 60, bottom: 0, left: 0, right: 0 }; this.mode = 'game'; this.zoomPunch = 0; this.focus = null;
@@ -48,10 +58,13 @@ export class Stage {
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
     canvas.addEventListener('webglcontextrestored', () => { this.lost = false; });
   }
+  // Stimmung je Karte: { sat, warm: 0xRRGGBB, cool: 0xRRGGBB, vig }
+  setGrade(g = {}) { const u = this.grade.uniforms; u.uSat.value = g.sat ?? 1.08; u.uWarm.value.set(g.warm ?? 0xfffaf0).multiplyScalar(1.04); u.uCool.value.set(g.cool ?? 0xf0f6ff); u.uVig.value = g.vig ?? 0.28; u.uCon.value = g.con ?? 1.05; }
   setQuality(q) {
     this.quality = q;
     this.renderer.shadowMap.enabled = q >= 1;
     this.sun.castShadow = q >= 1;
+    this.grade.enabled = q >= 2;   // Farbabstimmung nur in der höchsten Stufe (ein Vollbild-Durchgang weniger auf schwachen Geräten)
     this.resize();
   }
   resize() {

@@ -39,6 +39,7 @@ export class GameView {
     this.buildEnemyPools(); this.buildHelpers();
     this.petalT = 0; this.sky = world.map.theme.sky ?? 0xbfe6dc; this.ash = !!world.map.theme.ash; this.snow = !!world.map.theme.snow;
     this.stage.hemi.color.setHex(this.ash ? 0xffd8c0 : 0xdff4ff);
+    this.stage.setGrade(world.map.theme.grade);   // Farbstimmung der Karte
   }
   toW(x, y) { return [x - this.map.W / 2, y - this.map.H / 2]; }
   hAt(cx, cy) { return this.map.heightAt(cx, cy); }
@@ -840,6 +841,6 @@ export class GameView {
   screenPos(x, y, h = 1) { const [wx, wz] = this.toW(x, y); const v = new THREE.Vector3(wx, h, wz).project(this.stage.camera); return [(v.x * 0.5 + 0.5) * this.stage.w, (-v.y * 0.5 + 0.5) * this.stage.h]; }
   dispose() {
     this.scene.remove(this.root); this.floaters.clear();
-    this.stage.scene.background.setHex(0xbfe6dc); this.stage.hemi.color.setHex(0xdff4ff);
+    this.stage.scene.background.setHex(0xbfe6dc); this.stage.hemi.color.setHex(0xdff4ff); this.stage.setGrade();
   }
 }

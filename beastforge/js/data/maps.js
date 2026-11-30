@@ -56,7 +56,7 @@ export const MAPS = {
       [21, 8, 21, 10, 'S'],
     ],
     cells: [[0, 6, 'T'], [5, 6, 'T'], [5, 0, 'T'], [13, 12, 'T'], [20, 12, 'T'], [21, 12, 'T'], [21, 0, 'T'], [11, 0, 'T'], [4, 9, 'R'], [19, 6, 'R']],
-    theme: { grass: 0x8fbf5a, grass2: 0xa0d06a, dirt: 0xc8a47a, cliff: 0x6a4a3a, high: 0x8a5a4a, water: 0x3fb4d8, fog: 0xd8c8b8, sky: 0xf0dcc8, blossom: 0xffb8d0, roof: true },
+    theme: { grass: 0x8fbf5a, grass2: 0xa0d06a, dirt: 0xc8a47a, cliff: 0x6a4a3a, high: 0x8a5a4a, water: 0x3fb4d8, fog: 0xd8c8b8, sky: 0xf0dcc8, blossom: 0xffb8d0, roof: true, grade: { sat: 1.1, warm: 0xfff0d8, cool: 0xf6ecf0, vig: 0.3 } },
     music: 'forest',
   },
   glut: {
@@ -79,7 +79,7 @@ export const MAPS = {
       { a: [12.95, 2.3], b: [12.95, 5.7], w: 2.0, h: 1.5, period: 18 },
       { a: [8.6, 11.5], b: [16.4, 11.5], w: 2.0, h: 1.5, period: 24, off: 0.25 },
     ],
-    theme: { grass: 0x5e4c48, grass2: 0x6e5650, grass3: 0x8a5a40, dirt: 0x9a7a62, cliff: 0x2e2224, high: 0x4a3c3e, water: 0x3fb4d8, fog: 0x7a4234, sky: 0x9a5a44,
+    theme: { grass: 0x5e4c48, grass2: 0x6e5650, grass3: 0x8a5a40, dirt: 0x9a7a62, cliff: 0x2e2224, high: 0x4a3c3e, water: 0x3fb4d8, fog: 0x7a4234, sky: 0x9a5a44, grade: { sat: 1.15, warm: 0xffecd4, cool: 0xf6e8ea, vig: 0.26, con: 1.03 },
       blossom: 0xff8a3a, ground: 0x3e302e, ash: true, dead: true, rock: 0x5a5058 },
     music: 'crater',
     // Glutkrater-Wellen: Eisenkeiler werden zu Schildträgern, ab Welle 3 kommen Feuerdämonen dazu
@@ -103,7 +103,7 @@ export const MAPS = {
     ],
     cells: [[0, 0, 'T'], [1, 0, 'T'], [0, 10, 'T'], [1, 12, 'T'], [6, 4, 'T'], [11, 0, 'T'], [12, 0, 'T'], [20, 0, 'T'], [21, 1, 'T'], [15, 12, 'T'], [21, 12, 'T'],
       [2, 3, 'R'], [10, 3, 'R'], [19, 6, 'R'], [6, 12, 'R']],
-    theme: { grass: 0xe6eef8, grass2: 0xd2e2f2, dirt: 0x9aaec4, cliff: 0x5e7088, high: 0xbcd0e6, water: 0x8ad4f0, fog: 0xc8dcf0, sky: 0xd4e6f8, blossom: 0xbfe8ff, snow: true, rock: 0x8a9ab0, ground: 0xdde6f0 },
+    theme: { grass: 0xe6eef8, grass2: 0xd2e2f2, dirt: 0x9aaec4, cliff: 0x5e7088, high: 0xbcd0e6, water: 0x8ad4f0, fog: 0xc8dcf0, sky: 0xd4e6f8, blossom: 0xbfe8ff, snow: true, rock: 0x8a9ab0, ground: 0xdde6f0, grade: { sat: 1.05, warm: 0xf4faff, cool: 0xe4f0ff, vig: 0.24 } },
     music: 'forest',
     // Frosttempel: der Boss ist Hyōga, der Frostwolf (statt Vharox); Irrlichter kommen als Eisgeister öfter
     mix(w, groups) {
@@ -126,7 +126,7 @@ export const MAPS = {
     ],
     cells: [[3, 0, 'T'], [5, 12, 'T'], [2, 4, 'T'], [13, 0, 'T'], [8, 11, 'T'], [16, 11, 'T'], [21, 2, 'T'], [3, 7, 'R'], [12, 10, 'R'], [19, 7, 'R']],
     gust: { every: 20, dur: 4, back: 0.4, fly: 1.15 },
-    theme: { grass: 0x8fd86a, grass2: 0xa8e47a, dirt: 0xd8c49a, cliff: 0x9a8a7a, high: 0xc8d8a0, water: 0x9ae0ff, fog: 0x9cc8ec, sky: 0x8cc0ec, blossom: 0xffd8ec, isles: true, bridge: 0xb08850 },
+    theme: { grass: 0x8fd86a, grass2: 0xa8e47a, dirt: 0xd8c49a, cliff: 0x9a8a7a, high: 0xc8d8a0, water: 0x9ae0ff, fog: 0x9cc8ec, sky: 0x8cc0ec, blossom: 0xffd8ec, isles: true, bridge: 0xb08850, grade: { sat: 1.16, warm: 0xfffcf0, cool: 0xecf6ff, vig: 0.2 } },
     music: 'forest',
     // Himmelsinseln: Boss ist Fūjin, die Sturmeule; ab Welle 4 kommen zusätzlich Irrlichter (Fliegende)
     mix(w, groups) {

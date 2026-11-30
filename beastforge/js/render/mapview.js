@@ -77,7 +77,7 @@ export class MapView {
     const fm = new THREE.InstancedMesh(geo.sphere(6), toon(0xffffff), fl.length);
     fl.forEach(([x, z, c], i) => { M.compose(new THREE.Vector3(x, 0.05, z), new THREE.Quaternion(), new THREE.Vector3(0.035, 0.02, 0.035)); fm.setMatrixAt(i, M); fm.setColorAt(i, new THREE.Color(c)); });
     this.root.add(fm);
-    this.buildWater(cells.water); this.buildLava(cells.lava); this.buildRafts();
+    this.buildWater(cells.water); this.buildLava(cells.lava); this.buildRafts(); this.buildEdges(cells.path); this.buildCloudShade();
     this.buildTrees(cells, rnd, th);
     // Felsen (räumbar)
     map.grid.forEach((row, y) => [...row].forEach((ch, x) => {
@@ -118,17 +118,34 @@ export class MapView {
 
   buildWater(list) {
     if (!list.length) return;
+    // Wasser v2 (v0.59): Tiefenverlauf zur Mitte, wandernde Lichtnetze, Glitzern und Schaum am Ufer (aEdge = welche Seite ans Land grenzt)
+    const base = new THREE.Color(this.map.theme.water || 0x3fb4d8);
     this.waterMat = new THREE.ShaderMaterial({
-      transparent: true, uniforms: { uT: { value: 0 }, uA: { value: new THREE.Color(0x2aa6e6) }, uB: { value: new THREE.Color(0xc4f8ff) } },
-      vertexShader: VS,
-      fragmentShader: `uniform float uT; uniform vec3 uA; uniform vec3 uB; varying vec3 vW;
-        void main(){ float w = sin(vW.x*3.1+uT*1.3)*sin(vW.z*2.7-uT*1.1) + sin((vW.x+vW.z)*5.0+uT*2.0)*0.5;
-          float s = smoothstep(0.75, 1.0, w); vec3 c = mix(uA, uB, 0.3 + w*0.12) + s*0.4;
-          gl_FragColor = vec4(c, 0.94); }`,
+      transparent: true, uniforms: { uT: { value: 0 }, uA: { value: base.clone().multiplyScalar(0.7) }, uB: { value: base.clone().lerp(new THREE.Color(0xdffcff), 0.18) }, uIce: { value: this.map.theme.snow ? 1 : 0 } },
+      vertexShader: 'attribute vec4 aEdge; varying vec3 vW; varying vec2 vU; varying vec4 vE; void main(){ vU = uv; vE = aEdge; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `uniform float uT; uniform vec3 uA; uniform vec3 uB; uniform float uIce; varying vec3 vW; varying vec2 vU; varying vec4 vE;
+        float net(vec2 p, float t){ vec2 q = p; q.x += sin(p.y*1.7 + t*0.9)*0.35; q.y += cos(p.x*1.3 - t*0.7)*0.35; float a = abs(sin(q.x*3.1 + t*0.6)) * abs(sin(q.y*2.9 - t*0.5)); return smoothstep(0.86, 1.0, 1.0 - a); }
+        void main(){
+          float t = uT * (1.0 - uIce * 0.8);
+          float w = sin(vW.x*2.1 + t*1.1) * sin(vW.z*1.9 - t*0.9) * 0.5 + 0.5;
+          vec3 c = mix(uA, uB, 0.25 + w * 0.3);
+          c += net(vW.xz * 1.6, t) * 0.16 + net(vW.xz * 2.7 + 3.0, -t * 1.3) * 0.08;                     // Lichtnetze
+          float sp = smoothstep(0.985, 1.0, sin(vW.x*17.0 + t*2.3) * sin(vW.z*19.0 - t*1.7)); c += sp * 0.6;  // Glitzern
+          // Uferschaum: Abstand zu jeder Landkante, mit wandernder Wellenlinie
+          float wob = sin((vW.x + vW.z) * 6.0 + t * 2.0) * 0.035 + sin(vW.x * 11.0 - t * 1.4) * 0.02;
+          float d = 9.0;
+          if (vE.x > 0.5) d = min(d, vU.x); if (vE.y > 0.5) d = min(d, 1.0 - vU.x); if (vE.z > 0.5) d = min(d, 1.0 - vU.y); if (vE.w > 0.5) d = min(d, vU.y);   // uv.y = 1 liegt im Norden
+          float foam = 1.0 - smoothstep(0.07 + wob, 0.16 + wob, d);
+          float ring = (1.0 - smoothstep(0.0, 0.03, abs(d - 0.27 - wob * 2.0 - fract(t * 0.25) * 0.12))) * (1.0 - fract(t * 0.25)) * step(d, 1.0);
+          c = mix(c, vec3(1.0), clamp(foam * 0.85 + ring * 0.35, 0.0, 1.0));
+          c = mix(c, uA * 0.75, smoothstep(0.0, 0.5, min(d, 0.5)) * 0.18 * step(d, 8.0));                   // zur Mitte hin tiefer
+          gl_FragColor = vec4(c, 0.95); }`,
     });
     const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-PI / 2);
-    const m = new THREE.InstancedMesh(g, this.waterMat, list.length), M = new THREE.Matrix4();
-    list.forEach(([x, y], i) => { M.makeTranslation(this.wx(x), -0.12, this.wz(y)); m.setMatrixAt(i, M); });
+    const m = new THREE.InstancedMesh(g, this.waterMat, list.length), M = new THREE.Matrix4(), ed = new Float32Array(list.length * 4);
+    const land = (x, y) => { const ch = this.map.grid[y]?.[x]; return ch !== undefined && ch !== '~' ? 1 : 0; };
+    list.forEach(([x, y], i) => { M.makeTranslation(this.wx(x), -0.12, this.wz(y)); m.setMatrixAt(i, M); ed.set([land(x - 1, y), land(x + 1, y), land(x, y - 1), land(x, y + 1)], i * 4); });
+    g.setAttribute('aEdge', new THREE.InstancedBufferAttribute(ed, 4));
     this.root.add(m);
     // Seerosen
     const pads = this.map.theme.snow ? [] : list.filter(([x, y]) => (x * 7 + y * 3) % 4 === 0);
@@ -138,6 +155,31 @@ export class MapView {
     }
   }
 
+  // Weiche Kante am Weg (v0.59): schmaler dunkler Verlauf entlang jeder Grenze Weg ↔ Wiese – der Weg wirkt eingelassen
+  buildEdges(paths) {
+    const list = []; const grid = this.map.grid, isLand = ch => ch !== undefined && ch !== '#' && ch !== 'B' && ch !== '~' && ch !== 'L' && ch !== 'V';
+    for (const [x, y] of paths) for (const [dx, dy, rot] of [[-1, 0, PI / 2], [1, 0, -PI / 2], [0, -1, 0], [0, 1, PI]]) if (isLand(grid[y + dy]?.[x + dx])) list.push([x, y, dx, dy, rot]);
+    if (!list.length) return;
+    const g = new THREE.PlaneGeometry(1, 0.36); g.rotateX(-PI / 2); g.translate(0, 0, -0.32);   // Streifen an der „oberen“ Kante der Kachel
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'varying vec2 vU; void main(){ float a = smoothstep(0.0, 1.0, vU.y); gl_FragColor = vec4(0.16, 0.1, 0.05, a * a * 0.5); }' });
+    const m = new THREE.InstancedMesh(g, mat, list.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P3 = new THREE.Vector3(), S3 = new THREE.Vector3(1, 1, 1);
+    list.forEach(([x, y, dx, dy, rot], i) => { Q.setFromAxisAngle(UP, rot); M.compose(P3.set(this.wx(x), HEIGHT['#'] + 0.008, this.wz(y)), Q, S3); m.setMatrixAt(i, M); });
+    m.renderOrder = 1; this.root.add(m);
+  }
+  // Ziehende Wolkenschatten (v0.59): eine einzige Fläche knapp über dem Boden, rein im Shader
+  buildCloudShade() {
+    const th = this.map.theme; if (th.isles) return;   // über den Wolken gibt es keine
+    this.cloudMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uK: { value: th.snow ? 0.1 : 0.16 } },
+      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `uniform float uT; uniform float uK; varying vec3 vW;
+        float blob(vec2 p){ return sin(p.x) * sin(p.y) * 0.5 + 0.5; }
+        void main(){ vec2 p = vW.xz * 0.22 + vec2(uT * 0.035, uT * 0.018);
+          float n = blob(p * 1.0) * 0.55 + blob(p * 2.3 + 1.7) * 0.3 + blob(p * 4.1 - 2.2) * 0.15;
+          gl_FragColor = vec4(0.05, 0.08, 0.16, smoothstep(0.5, 0.78, n) * uK); }` });
+    const g = new THREE.PlaneGeometry(this.W + 8, this.H + 8); g.rotateX(-PI / 2);
+    const m = new THREE.Mesh(g, this.cloudMat); m.position.y = 0.03; m.renderOrder = 2; this.root.add(m);
+  }
   buildLava(list) {
     if (!list.length) return;
     this.lavaMat = new THREE.ShaderMaterial({
@@ -268,6 +310,7 @@ export class MapView {
   update(dt, livesFrac = 1) {
     this.t += dt;
     if (this.waterMat) this.waterMat.uniforms.uT.value = this.t;
+    if (this.cloudMat) this.cloudMat.uniforms.uT.value = this.t;
     if (this.lavaMat) { this.lavaMat.uniforms.uT.value = this.t; this.lavaLight.intensity = 1.4 + Math.sin(this.t * 2.3) * 0.3; }
     if (this.raftG) for (const [r, g] of this.raftG) { const p = raftPos(r, this.wt ?? this.t); g.position.set(p.x - this.W / 2, Math.sin(this.t * 1.7 + r.period) * 0.012, p.y - this.H / 2); g.rotation.z = Math.sin(this.t * 1.1 + r.period) * 0.012; }
     if (this.heart) {

@@ -5,7 +5,10 @@ Läuft im Browser und als iPhone-Web-App („Zum Home-Bildschirm“). Alles (Mod
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/beastforge/ · Dev-Menü: `…/beastforge/?dev`
 
-## Stand: v0.58.0 – Paket 2: eigene Attackenanimationen
+## Stand: v0.59.0 – Paket 3: Grafik
+**0.59:** **Wasser v2** (`mapview.buildWater`): eigener Shader mit Tiefenverlauf, zwei wandernden Lichtnetzen, Glitzern und **Uferschaum** samt auslaufender Wellenlinie (Instanz-Attribut `aEdge` = welche Seite ans Land grenzt; uv.y = 1 liegt im Norden), Farbe aus `theme.water`, im Schnee fast still (`uIce`). **Weg-Kanten** (`buildEdges`): dunkler Verlaufsstreifen an jeder Grenze Weg ↔ Wiese. **Wolkenschatten** (`buildCloudShade`): eine Shader-Fläche knapp über dem Boden, nicht auf den Himmelsinseln. **Farbabstimmung** (`stage.grade`, `ShaderPass` nach dem Bloom): Sättigung, warme Lichter/kühle Schatten, Kontrast, Rand-Abdunklung; je Karte über `theme.grade` → `stage.setGrade` (Glut warm, Frost kühl); nur in Qualitätsstufe 2.
+
+## Stand davor: v0.58.0 – Paket 2: eigene Attackenanimationen
 **0.58:** Neue Datei `render/signatures.js` (in sw.js) mit drei Tabellen für alle 22 Kreaturen und 12 Helden: **`REL[cid]`** = Effekt beim Auslösen an der Kreatur (z. B. Tiger: Blitz aus dem Himmel + Schallring, Mantis: gekreuzte Klingenbögen, Kodama: Wurzeln im Kreis, Jorōgumo: Seidenfäden), **`HIT[cid]`** = eigener Einschlag am Gegner (ersetzt den Element-Einschlag; Ereignis `hit` trägt dafür `by` = Kreatur-Id), **`POSE[cid]`** = Körperbewegung zusätzlich zur Grundpose (`hop`, `spin`, `rear`, `sway`, `slam`, `peck`, `coil`, `bow` in `view.atkPose`). Fusionen nutzen die Signatur von Körper A (`afxFor().key`). Alles innerhalb des bestehenden Effekt-Budgets (`fxBudget`, kein Effekt im Massenmodus).
 
 ## Stand davor: v0.57.0 – Paket 1: echte Mega-Gestalten + vierte Entwicklungsstufe
