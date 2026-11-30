@@ -5,7 +5,10 @@ Läuft im Browser und als iPhone-Web-App („Zum Home-Bildschirm“). Alles (Mod
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/beastforge/ · Dev-Menü: `…/beastforge/?dev`
 
-## Stand: v0.59.0 – Paket 3: Grafik
+## Stand: v0.60.0 – Paket 4: Spielhilfe + Balance-Runde
+**0.60:** **Spielhilfe** `ui/guide.js` (`GUIDE()`/`guideHtml()`, in sw.js): 12 aufklappbare Abschnitte (Pfade, Entwicklungen/Urform, Mega, Fusionen, Ahnenform, Combo, Reaktionen, Bosse, Rudel/Synergien, Kräfte, Koop, Akademie/Turm/Events); Zahlen kommen aus `BAL`. Erreichbar im Pause-Menü (❓ Spielhilfe) und in den Optionen. **Balance-Werkzeug** `tools/dpscheck.mjs [level] [stufe]`: Schaden je ausgegebener Münze für jede Kreatur (eine Kreatur, bester Pfad, 60 s gegen einen dichten Strom) relativ zum Median. Danach Grundschaden angehoben für klare Ausreißer nach unten: Rabe 5→6, Mantis 2,6→3,2, Windmönch 3→3,8, Leerenkatze 9→11, Komainu 16→21, Tanuki 5→6,5, Hotaru 1,6→2,1. Standard-Bot unverändert (Normal Lv 15: 8/8, Schwer Lv 30: 4/4). Hinweis: Das Werkzeug bevorzugt Flächenschaden; Einzelziel-Spezialisten (Rabe, Komainu) und Unterstützer liegen dort naturgemäß niedrig.
+
+## Stand davor: v0.59.0 – Paket 3: Grafik
 **0.59:** **Wasser v2** (`mapview.buildWater`): eigener Shader mit Tiefenverlauf, zwei wandernden Lichtnetzen, Glitzern und **Uferschaum** samt auslaufender Wellenlinie (Instanz-Attribut `aEdge` = welche Seite ans Land grenzt; uv.y = 1 liegt im Norden), Farbe aus `theme.water`, im Schnee fast still (`uIce`). **Weg-Kanten** (`buildEdges`): dunkler Verlaufsstreifen an jeder Grenze Weg ↔ Wiese. **Wolkenschatten** (`buildCloudShade`): eine Shader-Fläche knapp über dem Boden, nicht auf den Himmelsinseln. **Farbabstimmung** (`stage.grade`, `ShaderPass` nach dem Bloom): Sättigung, warme Lichter/kühle Schatten, Kontrast, Rand-Abdunklung; je Karte über `theme.grade` → `stage.setGrade` (Glut warm, Frost kühl); nur in Qualitätsstufe 2.
 
 ## Stand davor: v0.58.0 – Paket 2: eigene Attackenanimationen

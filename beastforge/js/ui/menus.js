@@ -21,6 +21,7 @@ import { CHALLENGES, CH, chUnlocked } from '../data/challenges.js';
 import { QUESTS, ensureDaily, dailyChallenge, questProgress, DAILY_XP, dayKey } from '../data/daily.js';
 import { FUSIONS, FUSE } from '../data/fusions.js';
 import { FLOORS, FLOOR, TOWER_LVL, towerBest, floorOpen } from '../data/tower.js';
+import { guideHtml } from './guide.js';
 import { SCHOOLS, ACADEMY, ACADEMY_BY_ID, shinobiPoints, canLearn, learn, resetAcademy, TRIALS, TRIAL, TRIAL_NEED, TRIAL_SP, SPECS, SPEC, SPEC_COST, SECRETS, SECRET, SECRET_COST, trialOpen, hasSeal, secretFound, chooseSpec, canLearnSecret, learnSecret } from '../data/academy.js';
 
 const $ = id => document.getElementById(id);
@@ -548,6 +549,7 @@ export class Menus {
   }
   s_settings() {
     this.render(`<div class="scr">${this.hdr('Optionen')}${this.settingsBody()}
+      <div class="box"><div class="wlabel">❓ Spielhilfe</div>${guideHtml()}</div>
       <div class="box"><small style="color:var(--mut)">Beastforge v${VERSION} · eigene IP, alle Modelle, Klänge und Musik werden im Spiel erzeugt.<br>Spielstand wird automatisch gespeichert (nach jeder Welle).</small></div>
       <button class="btn danger" id="reset">Spielstand löschen</button><a class="btn" href="../" style="text-align:center;color:inherit;text-decoration:none">← Gaming Gang</a></div>`, m => {
       this.bindSettings(m);

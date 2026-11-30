@@ -836,3 +836,14 @@ canvas#gl, #boot, #hud, #floaters, #bubbles, #flash, #menu, #modal, .world, #wip
 .fbt em { font-style: normal; font-weight: 800; font-size: 12px; margin-top: 2px; color: #ff9a8a; }
 .fbr.k3 { border-color: #5aff8a; background: rgba(40,90,60,.45); } .fbr.k3 em { color: #7aff9a; }
 .fbr.k2 em { color: #ffd257; } .fbr.k0 { opacity: .55; } .fbr.k0 em { color: var(--mut); }
+/* Spielhilfe (v0.60) */
+.guide { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.guide details { border-radius: 12px; background: rgba(16,12,36,.6); border: 1px solid var(--line); overflow: hidden; }
+.guide summary { list-style: none; cursor: pointer; padding: 9px 12px; font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary span { width: 26px; text-align: center; font-size: 18px; }
+.guide summary::after { content: '▾'; margin-left: auto; color: var(--mut); transition: transform .15s; }
+.guide details[open] summary::after { transform: rotate(180deg); }
+.guide p { margin: 0; padding: 0 12px 11px 46px; font-size: 13px; line-height: 1.45; color: #e0d8f4; }
+.guide p b { color: #ffd257; }
+.mbox.gbox { width: min(560px, 92vw); max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }

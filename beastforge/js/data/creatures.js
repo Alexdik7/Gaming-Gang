@@ -206,7 +206,7 @@ export const CREATURES = {
     id: 'raven', name: 'Schattenrabe', role: 'Tarnung / Kritisch', elements: ['shadow'],
     color: '#9a7bff', cost: 350, place: ['ground', 'high'], model: 'raven',
     lore: 'Kein Feind bleibt vor dem Schattenraben verborgen. Er sieht durch Nebel, Tarnung und Lügen.',
-    base: { dmg: 5, rate: 1.5, range: 3.4, proj: 'feather', speed: 18, camo: true, dmgType: 'shadow', 'crit.ch': 0.15, 'crit.mult': 2.5 },
+    base: { dmg: 6, rate: 1.5, range: 3.4, proj: 'feather', speed: 18, camo: true, dmgType: 'shadow', 'crit.ch': 0.15, 'crit.mult': 2.5 },
     forms: [
       { id: 'raven', stage: 0, lvl: 1, cost: 0, name: 'Schattenrabe', desc: 'Erkennt Getarnte, trifft oft kritisch.' },
       { id: 'masked', stage: 1, lvl: 10, cost: 450, name: 'Maskenrabe', desc: 'Weiße Kampfmaske. Präziser.', fx: { mul: { dmg: 1.25 }, add: { 'crit.ch': 0.05 } } },
@@ -293,7 +293,7 @@ CREATURES.mantis = {
   id: 'mantis', name: 'Mantisklinge', role: 'Extremes Tempo / Nahkampf', elements: ['phys', 'shadow'],
   color: '#7af07a', cost: 400, place: ['ground', 'high'], model: 'mantis',
   lore: 'Die Mantisklingen trainieren tausend Jahre lang nur einen einzigen Schnitt – und führen ihn dann tausendmal pro Minute aus.',
-  base: { atk: 'slash', dmg: 2.6, rate: 4, range: 1.45, dmgType: 'phys', cleave: 1 },
+  base: { atk: 'slash', dmg: 3.2, rate: 4, range: 1.45, dmgType: 'phys', cleave: 1 },
   forms: [
     { id: 'blade', stage: 0, lvl: 1, cost: 0, name: 'Mantisklinge', desc: 'Rasend schnelle Hiebe, trifft auch einen Nachbarn.' },
     { id: 'queen', stage: 1, lvl: 10, cost: 450, name: 'Sichelmeisterin', desc: 'Vier Sicheln, präziser.', fx: { mul: { dmg: 1.3, rate: 1.1 } } },
@@ -508,7 +508,7 @@ CREATURES.monk = {
   id: 'monk', name: 'Windmönch', role: 'Durchschlag / Rückstoß', elements: ['phys', 'light'],
   color: '#8fe0ff', cost: 600, place: ['ground', 'high'], model: 'monk',
   lore: 'Ein Äffchen, das im Bergkloster das Atmen lernte – so ruhig, dass der Wind ihm gehorcht. Seine Windklingen schneiden durch ganze Reihen.',
-  base: { proj: 'windblade', dmg: 3, rate: 1.0, range: 3.0, speed: 16, pierce: 4, knock: 0.25, dmgType: 'phys' },
+  base: { proj: 'windblade', dmg: 3.8, rate: 1.0, range: 3.0, speed: 16, pierce: 4, knock: 0.25, dmgType: 'phys' },
   forms: [
     { id: 'novice', stage: 0, lvl: 1, cost: 0, name: 'Windäffchen', desc: 'Wirft Windklingen, die 4 Gegner durchschneiden und zurückstoßen.' },
     { id: 'monk', stage: 1, lvl: 10, cost: 750, name: 'Windmönch', desc: 'Sitzt auf einer Wolke, Stab mit Windring. Stärkerer Rückstoß.', fx: { mul: { dmg: 1.3 }, add: { pierce: 2, knock: 0.1, range: 0.2 } } },
@@ -551,7 +551,7 @@ CREATURES.voidcat = {
   id: 'voidcat', name: 'Leerenkatze', role: 'Astral / Fläche', elements: ['astral', 'shadow'],
   color: '#9a6aff', cost: 750, place: ['ground', 'high'], model: 'voidcat',
   lore: 'Sie kam durch einen Riss zwischen den Sternen. Ihr Fell ist ein Stück Nachthimmel, und ihr Astralschaden kennt keine Widerstände.',
-  base: { proj: 'voidorb', dmg: 9, rate: 0.75, range: 3.4, speed: 10, aoe: 0.6, dmgType: 'astral' },
+  base: { proj: 'voidorb', dmg: 11, rate: 0.75, range: 3.4, speed: 10, aoe: 0.6, dmgType: 'astral' },
   forms: [
     { id: 'kitten', stage: 0, lvl: 1, cost: 0, name: 'Schattenkätzchen', desc: 'Leerenkugeln mit kleinem Flächenschaden. Astral ignoriert Widerstände.' },
     { id: 'void', stage: 1, lvl: 10, cost: 800, name: 'Leerenkatze', desc: 'Zwei Schweife und ein Sichelmond. Größere Einschläge, kritische Treffer.', fx: { mul: { dmg: 1.35 }, add: { aoe: 0.2, 'crit.ch': 0.1, range: 0.2 } } },
@@ -680,7 +680,7 @@ CREATURES.komainu = {
   id: 'komainu', name: 'Komainu', role: 'Bossjäger / Nahkampf', elements: ['earth', 'phys'],
   color: '#e8b04a', cost: 650, place: ['ground', 'high'], model: 'komainu',
   lore: 'Ein steinerner Löwenhund, der seit tausend Jahren vor dem Schrein wacht. Kleine Gegner langweilen ihn. Große Gegner – die beißt er.',
-  base: { atk: 'slash', dmg: 16, rate: 0.9, range: 1.5, dmgType: 'phys', bossMul: 1.6, pierceArmor: 0.2 },
+  base: { atk: 'slash', dmg: 21, rate: 0.9, range: 1.5, dmgType: 'phys', bossMul: 1.6, pierceArmor: 0.2 },
   forms: [
     { id: 'pup', stage: 0, lvl: 1, cost: 0, name: 'Komainu-Welpe', desc: 'Kräftige Bisse, +60 % Schaden gegen Bosse und Mini-Bosse.' },
     { id: 'guard', stage: 1, lvl: 10, cost: 700, name: 'Tempelwächter', desc: 'Lockige Steinmähne. Mehr Schaden, durchdringt Panzer.', fx: { mul: { dmg: 1.4 }, add: { pierceArmor: 0.2, range: 0.1 } } },
@@ -728,7 +728,7 @@ CREATURES.tanuki = {
   id: 'tanuki', name: 'Tanuki', role: 'Täuschung / Gold', elements: ['earth', 'spirit'],
   color: '#c8904a', cost: 450, place: ['ground', 'high'], model: 'tanuki',
   lore: 'Ein runder Marderhund mit einem Blatt auf dem Kopf. Er verwandelt sich in Teekessel, Statuen – und manchmal in Ärger für alle Gegner.',
-  base: { proj: 'leaf', dmg: 5, rate: 1.2, range: 2.9, speed: 12, dmgType: 'earth', 'stun.ch': 0.04, 'stun.dur': 0.5 },
+  base: { proj: 'leaf', dmg: 6.5, rate: 1.2, range: 2.9, speed: 12, dmgType: 'earth', 'stun.ch': 0.04, 'stun.dur': 0.5 },
   forms: [
     { id: 'pup', stage: 0, lvl: 1, cost: 0, name: 'Tanuki-Welpe', desc: 'Wirft Zauberblätter, die manchmal kurz verwirren.' },
     { id: 'trick', stage: 1, lvl: 10, cost: 550, name: 'Gaukler-Tanuki', desc: 'Strohhut und Sake-Flasche. Mehr Blätter.', fx: { mul: { dmg: 1.3 }, add: { shots: 1, spread: 0.25 } } },
@@ -845,7 +845,7 @@ CREATURES.hotaru = {
   id: 'hotaru', name: 'Hotaru', role: 'Licht / Schwarm', elements: ['light', 'spirit'],
   color: '#e8ff6a', cost: 400, place: ['ground', 'high', 'water'], model: 'hotaru',
   lore: 'Ein Schwarm Glühwürmchen um eine Papierlaterne. Allein ist jedes winzig – zusammen erleuchten sie die Nacht und jedes Versteck.',
-  base: { proj: 'firefly', dmg: 1.6, rate: 4.0, range: 2.7, speed: 12, dmgType: 'light', camo: true, homing: true, mark: 0.05 },
+  base: { proj: 'firefly', dmg: 2.1, rate: 4.0, range: 2.7, speed: 12, dmgType: 'light', camo: true, homing: true, mark: 0.05 },
   forms: [
     { id: 'swarm', stage: 0, lvl: 1, cost: 0, name: 'Glühschwarm', desc: 'Sehr schnelle Lichtfunken, sieht Getarnte, Getroffene nehmen +5 % Schaden.' },
     { id: 'lantern', stage: 1, lvl: 10, cost: 500, name: 'Laternenschwarm', desc: 'Größere Laterne, mehr Glühwürmchen.', fx: { mul: { dmg: 1.3 }, add: { shots: 1, spread: 0.3 } } },

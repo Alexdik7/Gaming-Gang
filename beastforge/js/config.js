@@ -1,5 +1,5 @@
 // BEASTFORGE – alle Balance-Regler an EINEM Ort. Keine Zahlen in der Logik verstreuen.
-export const VERSION = '0.59.0';
+export const VERSION = '0.60.0';
 
 export const BAL = {
   tick: 1 / 60,               // fester Simulationsschritt (s)

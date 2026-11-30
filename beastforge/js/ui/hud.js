@@ -5,6 +5,7 @@ import { CREATURES, PATH_COLORS } from '../data/creatures.js';
 import { HEROES } from '../data/heroes.js';
 import { POWERS } from '../data/powers.js';
 import { megaDef } from '../data/megas.js';
+import { guideHtml } from './guide.js';
 import { FUSIONS, FUSE } from '../data/fusions.js';
 import { punch, shake, ring, flyTo } from './anim.js';
 import { MOD_NAMES } from '../data/waves.js';
@@ -434,10 +435,11 @@ export class Hud {
   pause() {
     const g = this.g; g.paused = true; const m = $('modal'); m.classList.remove('hidden'); const co = g.net && !g.net.gone;
     m.innerHTML = `<div class="mbox"><h3>Pause</h3><p>${esc(this.w.map.name)} · ${esc(this.w.diff.name)} · Welle ${this.w.wave}</p>
-      <button class="btn pri" data-r>▶ Weiter</button><button class="btn" data-s>⚙ Optionen</button><button class="btn danger" data-q>Aufgeben</button>
+      <button class="btn pri" data-r>▶ Weiter</button><button class="btn" data-h>❓ Spielhilfe</button><button class="btn" data-s>⚙ Optionen</button><button class="btn danger" data-q>Aufgeben</button>
       <p style="font-size:12px">${co ? (g.net.host ? '🤝 Koop: dein Mitspieler wartet, solange du pausierst.' : '🤝 Koop: das Spiel läuft beim Gastgeber weiter.') + ' Aufgeben beendet den Koop.' : 'Charakter- und Konto-XP sind bereits gespeichert.'}</p></div>`;
     m.querySelector('[data-r]').onclick = () => { m.classList.add('hidden'); g.paused = false; };
     m.querySelector('[data-s]').onclick = () => { m.classList.add('hidden'); g.app.menus.settingsModal(() => this.pause()); };
+    m.querySelector('[data-h]').onclick = () => { m.innerHTML = `<div class="mbox gbox"><h3>❓ Spielhilfe</h3>${guideHtml()}<button class="btn pri" data-b>← Zurück</button></div>`; m.querySelector('[data-b]').onclick = () => this.pause(); };
     m.querySelector('[data-q]').onclick = () => { m.classList.add('hidden'); g.paused = false; if (g.net) { g.net.close(); g.net = null; } this.w.lives = 0; this.w.over = true; this.w.won = false; };
   }
 
