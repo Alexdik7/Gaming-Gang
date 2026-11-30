@@ -11,14 +11,13 @@ import { getEmailService, varsFor, buildEmail } from './email.js';
 const uid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
 
-const PH = (/** @type {string} */ t) => `[Platzhalter] Hier wird später ${t} des Gyms eingefügt.`;
+const PH = (/** @type {string} */ t) => `Mustertext – hier wird vor dem Start ${t} des Gyms eingefügt.`;
 
 export function defaultSettings() {
   return {
     id: 'gym', name: 'West Center Boxing', logo: null, street: '', zip: '', city: 'Wiesbaden',
-    phone: '+49 000 0000000', email: 'info@example.com', website: 'https://example.com',
-    hours: 'Mo–Fr 06:00–23:00\nSa–So 08:00–20:00',
-    legal: { agb: PH('die AGB'), datenschutz: PH('die Datenschutzerklärung'), hausordnung: PH('die Hausordnung'),
+    phone: '', email: '', website: '', hours: '',
+    legal: { agb: PH('die AGB'), datenschutz: PH('die Datenschutzerklärung'), hausordnung: 'Mustertext – wird vor dem Start durch die Hausordnung des Gyms ersetzt.\n\n1. Training nur in sauberen Hallenschuhen und mit Bandagen.\n2. Sparring nur mit Mundschutz, Kopfschutz und Freigabe durch den Trainer.\n3. Handschuhe und Geräte nach dem Training zurückräumen.\n4. Respekt im Ring und daneben.',
       sepa: PH('der Text des SEPA-Lastschriftmandats'), werbung: PH('der Einwilligungstext für Werbung per E-Mail'),
       kontakt: PH('der Einwilligungstext zur Kontaktaufnahme per E-Mail'), sonstiges: PH('sonstige Vereinbarungen') },
     consents: [
@@ -29,7 +28,7 @@ export function defaultSettings() {
       { key: 'kontakt', label: 'Das Gym darf mich zu meiner Mitgliedschaft per E-Mail kontaktieren.', text: 'kontakt', required: false },
       { key: 'werbung', label: 'Ich möchte Angebote und Neuigkeiten per E-Mail erhalten (jederzeit widerrufbar).', text: 'werbung', required: false },
     ],
-    autoLockMin: 15, expiringDays: 60, mail: { mode: 'mock', fromName: 'West Center Boxing', from: 'angebote@example.com', endpoint: '' },
+    autoLockMin: 15, expiringDays: 60, mail: { mode: 'mock', fromName: 'West Center Boxing', from: '', endpoint: '' },
   };
 }
 

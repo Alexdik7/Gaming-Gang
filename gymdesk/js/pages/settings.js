@@ -28,7 +28,7 @@ export async function render(ctx) {
   const bar = h('div', { class: 'tabs', role: 'tablist' }, TABS.map(([k, l]) => h('a', { role: 'tab', class: ['tab', tab === k && 'on'], 'aria-selected': String(tab === k), href: '#/einstellungen?tab=' + k }, l)), ink);
   const place = (/** @type {number} */ n) => { if (bar.isConnected) lastInk = slideInk(bar, ink, '.tab.on', 'x', lastInk) || lastInk; else if (n < 30) requestAnimationFrame(() => place(n + 1)); };
   requestAnimationFrame(() => place(0));
-  return h('div', { class: 'page keep-head' }, pageHead('Einstellungen', 'Alles, was sich für dein Gym ändern lässt – ohne Code.', null, 'Dein Setup'),
+  return h('div', { class: 'page keep-head' }, pageHead('Einstellungen', 'Tarife, Preise, Texte und Logo – alles hier selbst ändern.', null, 'Dein Setup'),
     bar, h('div', { class: ['tab-panel', dir] }, content));
 }
 
@@ -49,8 +49,8 @@ async function gymTab(s) {
     h('div', { class: 'field wide logo-row' }, logoImg, h('div', null, h('label', { class: 'btn', for: 'logo-in' }, icon('upload', 18), 'Logo hochladen'), file,
       v.logo ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { v.logo = null; replace(logoImg, h('img', { src: BRAND.logoDark, alt: 'Logo' })); } }, 'Standard-Logo') : null)),
     F('name', 'Name des Gyms', { required: true }), F('website', 'Website', { type: 'url' }),
-    F('street', 'Straße und Hausnummer'), F('zip', 'PLZ', { inputmode: 'numeric' }), F('city', 'Ort'), F('phone', 'Telefon', { type: 'tel' }), F('email', 'E-Mail', { type: 'email' }),
-    F('hours', 'Öffnungszeiten', { type: 'textarea', rows: 3, wide: true }),
+    F('street', 'Straße und Hausnummer'), F('zip', 'PLZ', { inputmode: 'numeric' }), F('city', 'Ort'), F('phone', 'Telefon', { type: 'tel', placeholder: 'z. B. 0611 1234567' }), F('email', 'E-Mail', { type: 'email', placeholder: 'z. B. info@dein-gym.de' }),
+    F('hours', 'Trainingszeiten', { type: 'textarea', rows: 3, wide: true, placeholder: 'z. B. Mo–Fr 16–22 Uhr, Sa 10–14 Uhr', hint: 'Die erste Zeile sieht das neue Mitglied nach der Anmeldung.' }),
     F('expiringDays', '„Läuft aus“ ab Restlaufzeit (Tage)', { inputmode: 'numeric' }), F('autoLockMin', 'Automatische Sperre nach (Minuten)', { inputmode: 'numeric' }));
   return card('Gym-Daten', h('div', null, form, h('div', { class: 'form-foot' }, h('button', { class: 'btn primary big', onclick: async () => {
     const e = validate(v, { name: ['required'], email: ['email'], phone: ['phone'], zip: ['zip'], expiringDays: [(x) => (/^\d{1,3}$/.test(String(x)) ? null : 'Bitte Zahl eingeben.')], autoLockMin: [(x) => (/^\d{1,3}$/.test(String(x)) && +x >= 1 ? null : 'Mindestens 1 Minute.')] });
@@ -95,18 +95,20 @@ async function plansTab(_s, refresh) {
     /** @param {string} n @param {string} l @param {any} [o] */
     const F = (n, l, o = {}) => field({ name: n, label: l, value: v[n], onInput: (x) => { v[n] = x; }, ...o });
     const auto = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox', checked: !!v.autoRenew }));
+    const feat = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox', checked: !!v.featured }));
     const form = h('div', { class: 'form-grid' }, F('name', 'Name', { required: true, placeholder: 'z. B. Premium' }), F('category', 'Kategorie (für Filter)', { placeholder: 'Basic / Premium / Flex' }),
       F('price', 'Preis (€)', { required: true, inputmode: 'decimal' }), F('interval', 'Zahlungsintervall', { type: 'select', options: Object.keys(INTERVALS).map((k) => [k, k]) }),
       F('termMonths', 'Laufzeit (Monate)', { required: true, inputmode: 'numeric' }), F('minTermMonths', 'Mindestlaufzeit (Monate)', { inputmode: 'numeric' }),
       F('noticeWeeks', 'Kündigungsfrist (Wochen)', { inputmode: 'numeric' }), F('setupFee', 'Anmeldegebühr einmalig (€)', { inputmode: 'decimal' }),
-      F('description', 'Beschreibung', { type: 'textarea', rows: 2, wide: true }),
+      F('description', 'Das bekommt das Mitglied (eine Zeile je Punkt)', { type: 'textarea', rows: 3, wide: true }),
+      h('label', { class: 'check-row wide' }, feat, h('span', null, h('b', null, 'Als Empfehlung markieren'), h('small', null, 'Zeigt in der Anmeldung das Schild „Beliebt“.'))),
       h('label', { class: 'check-row wide' }, auto, h('span', null, h('b', null, 'Verlängert sich automatisch (Flex)'), h('small', null, 'Vertrag läuft monatlich weiter statt auszulaufen.'))));
     const num = (/** @type {any} */ x) => (/^\d{1,3}$/.test(String(x)) ? null : 'Bitte ganze Zahl eingeben.');
     const md = modal({ title: p ? 'Mitgliedschaft bearbeiten' : 'Neue Mitgliedschaft', wide: true, body: [form, h('p', { class: 'muted small' }, 'Änderungen gelten nur für neue Anmeldungen. Bestehende Verträge behalten ihre Konditionen.')],
       actions: [h('button', { class: 'btn', onclick: () => md.close() }, 'Abbrechen'), h('button', { class: 'btn primary', onclick: async () => {
         const e = validate(v, { name: ['required'], price: ['required', 'money'], setupFee: ['money'], termMonths: ['required', num], minTermMonths: [num], noticeWeeks: [num] });
         if (Object.keys(e).length) { showErrors(form, e); return; }
-        await savePlan({ ...v, price: parseMoney(v.price), setupFee: parseMoney(v.setupFee), termMonths: +v.termMonths, minTermMonths: +v.minTermMonths || +v.termMonths, noticeWeeks: +v.noticeWeeks || 0, autoRenew: auto.checked, sort: v.sort ?? 99 });
+        await savePlan({ ...v, price: parseMoney(v.price), setupFee: parseMoney(v.setupFee), termMonths: +v.termMonths, minTermMonths: +v.minTermMonths || +v.termMonths, noticeWeeks: +v.noticeWeeks || 0, autoRenew: auto.checked, featured: feat.checked, sort: v.sort ?? 99 });
         md.close(); toast('Mitgliedschaft gespeichert.'); refresh();
       } }, 'Speichern')] });
   };
@@ -148,9 +150,9 @@ async function legalTab(s) {
 async function mailTab(s) {
   const v = { ...s.mail };
   return card('E-Mail-Versand', h('div', null,
-    h('div', { class: 'notice ok' }, icon('shield', 22), h('span', null, h('b', null, 'Aktiv: Testversand (Mock). '), 'Mails werden vollständig erzeugt und im Postausgang gespeichert, aber nicht verschickt.')),
+    h('div', { class: 'notice ok' }, icon('shield', 22), h('span', null, h('b', null, 'Testbetrieb: '), 'E-Mails werden fertig geschrieben und im Postausgang gezeigt, aber noch nicht verschickt.')),
     h('div', { class: 'form-grid' }, field({ name: 'fromName', label: 'Absendername', value: v.fromName, onInput: (x) => { v.fromName = x; } }), field({ name: 'from', label: 'Absenderadresse', type: 'email', value: v.from, onInput: (x) => { v.from = x; } })),
-    h('p', { class: 'muted' }, 'Echter Versand (SMTP, Resend, SendGrid, Amazon SES …) braucht ein kleines Backend, das die Zugangsdaten sicher verwahrt. Die App ist dafür vorbereitet (EmailService → HttpApiProvider), siehe docs/ARCHITEKTUR.md.'),
+    h('p', { class: 'muted' }, 'Für den echten Versand richten wir einmalig den Mail-Anschluss für dein Gym ein – sprich uns an.'),
     h('div', { class: 'form-foot' }, h('button', { class: 'btn primary big', onclick: async () => { await saveSettings({ ...s, mail: { ...v, mode: 'mock' } }); toast('Gespeichert.'); } }, 'Speichern'))));
 }
 
@@ -176,11 +178,11 @@ async function securityTab(s) {
       catch (x) { showErrors(form, { old: /** @type {Error} */ (x).message }); }
     } }, 'Passwort ändern')))),
     card('Datenschutz & Sicherheit', h('ul', { class: 'tick-list' }, [
-      'Alle Daten liegen verschlüsselt (AES-256-GCM) nur auf diesem Gerät.',
-      'Das Passwort wird nie gespeichert – nur ein daraus abgeleiteter Schlüssel (PBKDF2, 310.000 Runden).',
-      `Automatische Sperre nach ${s.autoLockMin} Minuten ohne Bedienung; nach 5 Fehlversuchen Wartezeit.`,
-      'IBANs erscheinen nur maskiert und werden nicht protokolliert.',
-      'Strenge Content-Security-Policy: keine fremden Skripte, keine Tracker.',
+      'Alle Daten liegen verschlüsselt nur auf diesem iPad.',
+      'Dein Passwort wird nirgends gespeichert – ohne Passwort kommt niemand an die Daten.',
+      `Die App sperrt sich nach ${s.autoLockMin} Minuten ohne Bedienung von selbst.`,
+      'Kontonummern (IBAN) werden nur verdeckt angezeigt.',
+      'Keine Werbung, keine Tracker, keine fremden Server.',
     ].map((t) => h('li', null, icon('check', 18), h('span', null, t)))),
     h('button', { class: 'btn', onclick: () => auth.lock() }, icon('lock', 18), 'Jetzt sperren')),
     card('Sicherung', h('div', null, h('p', { class: 'muted' }, 'Die Sicherung bleibt verschlüsselt und lässt sich nur mit deinem Passwort öffnen. Bitte regelmäßig sichern – wird Safari-Websitedaten gelöscht, sind sonst alle Daten weg.'),

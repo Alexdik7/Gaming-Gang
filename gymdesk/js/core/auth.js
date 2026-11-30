@@ -27,6 +27,21 @@ export async function setup(pw) {
   raw.fill(0);
 }
 
+/** Prüft das Passwort (mit derselben Bremse wie beim Entsperren), ohne etwas zu ändern. @param {string} pw */
+export async function verify(pw) {
+  const a = await db.get('meta', 'auth');
+  const wait = a.lockUntil - Date.now();
+  if (wait > 0) throw new Error(`Zu viele Fehlversuche. Bitte ${Math.ceil(wait / 1000)} Sekunden warten.`);
+  try { (await decryptBytes(await keyFromPassword(pw, a.salt, a.iter), a.wrapped)).fill(0); }
+  catch {
+    a.fails++;
+    if (a.fails >= 5) a.lockUntil = Date.now() + Math.min(15 * 60000, 30000 * 2 ** (a.fails - 5));
+    await db.put('meta', a);
+    throw new Error('Das Passwort ist nicht richtig.');
+  }
+  if (a.fails) { a.fails = 0; a.lockUntil = 0; await db.put('meta', a); }
+}
+
 /** @param {string} pw */
 export async function unlock(pw) {
   const a = await db.get('meta', 'auth');

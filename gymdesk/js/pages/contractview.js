@@ -35,11 +35,11 @@ export function contractView(s, o = {}) {
       h('div', null, h('span', null, 'Monatlicher Preis'), h('b', { class: 'big-num' }, fmtEUR(s.price.monthly))),
       ms.interval !== 'monatlich' ? h('div', null, h('span', null, `Zahlbetrag je ${per}`), h('b', null, fmtEUR(s.price.intervalAmount))) : null,
       h('div', null, h('span', null, 'Einmalige Gebühren'), h('b', null, fmtEUR(s.price.once))),
-      h('div', null, h('span', null, ms.autoRenew ? 'Gesamt erster Monat' : `Gesamt über ${ms.termMonths} Monate`), h('b', null, fmtEUR(s.price.total))))),
+      h('div', null, h('span', null, ms.autoRenew ? 'Erster Monat gesamt' : `Gesamt über ${ms.termMonths} Monate`), h('b', null, fmtEUR(s.price.total))))),
     sec('Zahlung', 3, dl(/** @type {[string, any][]} */ ([['Zahlungsart', PAY[s.payment.method]],
       s.payment.method === 'sepa' ? ['Kontoinhaber', s.payment.holder] : ['Hinweis', s.payment.note || null],
       s.payment.method === 'sepa' ? ['IBAN', o.showIban ? fmtIban(s.payment.iban) : maskIban(s.payment.iban)] : ['', null]].filter((r) => r[0])))),
     sec('Einverständnisse', 4, h('ul', { class: 'consent-sum' }, s.consents.map((/** @type {any} */ c) =>
-      h('li', { class: c.given ? 'yes' : 'no' }, icon(c.given ? 'check' : 'x', 18), h('span', null, c.label, c.required ? h('small', null, ' (Pflicht)') : null))))),
+      h('li', { class: c.given ? 'yes' : 'no' }, c.given ? icon('check', 18) : h('span', { class: 'dash', 'aria-hidden': 'true' }, '–'), h('span', null, c.label, h('small', null, c.given ? (c.required ? ' (Pflicht)' : '') : ' (nicht gewünscht)')))))),
     o.signature !== undefined ? sec('Unterschrift', 6, o.signature ? h('figure', { class: 'sig-preview' }, h('img', { src: o.signature, alt: 'Unterschrift' })) : h('p', { class: 'muted' }, 'Noch nicht unterschrieben.')) : null);
 }

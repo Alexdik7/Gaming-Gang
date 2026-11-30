@@ -7,22 +7,22 @@ import { today, daysUntil } from './ui.js';
 
 /** @type {Record<string, Rule>} */
 export const R = {
-  required: (v) => (v == null || String(v).trim() === '' ? 'Pflichtfeld – bitte ausfüllen.' : null),
+  required: (v) => (v == null || String(v).trim() === '' ? 'Hier fehlt noch etwas.' : null),
   name: (v) => (!v || /^[\p{L}][\p{L} .'\-]{0,59}$/u.test(String(v).trim()) ? null : 'Bitte nur Buchstaben, Leerzeichen, Punkt oder Bindestrich.'),
   email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim()) ? null : 'Bitte eine gültige E-Mail-Adresse eingeben, z. B. name@beispiel.de.'),
   phone: (v) => (!v || (/^\+?[0-9 ()/-]{6,20}$/.test(String(v).trim()) && String(v).replace(/\D/g, '').length >= 6) ? null : 'Bitte eine gültige Telefonnummer eingeben, z. B. 0151 1234567.'),
   zip: (v) => (!v || /^\d{5}$/.test(String(v).trim()) ? null : 'Die Postleitzahl hat 5 Ziffern.'),
   houseNo: (v) => (!v || /^\d{1,4}\s?[a-zA-Z]?(\s?[-/]\s?\d{0,4}[a-zA-Z]?)?$/.test(String(v).trim()) ? null : 'Bitte eine gültige Hausnummer eingeben, z. B. 12 oder 12a.'),
-  date: (v) => (!v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v))) ? null : 'Bitte ein gültiges Datum wählen.'),
+  date: (v) => (!v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v))) ? null : 'Bitte gib das Datum so ein: TT.MM.JJJJ.'),
   birthDate: (v) => {
     if (!v) return null;
     const age = ageOf(v);
-    if (isNaN(age)) return 'Bitte ein gültiges Datum wählen.';
-    if (age < 14) return 'Mitglieder müssen mindestens 14 Jahre alt sein.';
+    if (isNaN(age)) return 'Bitte gib das Datum so ein: TT.MM.JJJJ.';
+    if (age < 14) return 'Für die Mitgliedschaft musst du mindestens 14 Jahre alt sein.';
     if (age > 110) return 'Bitte das Geburtsdatum prüfen.';
     return null;
   },
-  iban: (v) => (!v || ibanValid(v) ? null : 'Diese IBAN ist ungültig. Bitte Ziffern prüfen (Prüfsumme stimmt nicht).'),
+  iban: (v) => (!v || ibanValid(v) ? null : 'Die IBAN stimmt so noch nicht – bitte vergleiche sie Zeichen für Zeichen.'),
   money: (v) => (v === '' || v == null || (/^\d+([.,]\d{1,2})?$/.test(String(v).trim())) ? null : 'Bitte einen Betrag wie 29,90 eingeben.'),
 };
 
@@ -83,15 +83,15 @@ export const personalSchema = {
 
 /** @param {{allowPast?:boolean}} [o] */
 export const membershipSchema = (o = {}) => ({
-  planId: [(/** @type {any} */ v) => (v ? null : 'Bitte eine Mitgliedschaft auswählen.')],
+  planId: [(/** @type {any} */ v) => (v ? null : 'Bitte tippe die Mitgliedschaft an, die zu dir passt.')],
   start: ['required', 'date', (/** @type {any} */ v) => (!o.allowPast && v && daysUntil(v) < -30 ? 'Der Vertragsbeginn darf höchstens 30 Tage zurückliegen.' : null),
     (/** @type {any} */ v) => (v && daysUntil(v) > 365 ? 'Der Vertragsbeginn liegt zu weit in der Zukunft.' : null)],
 });
 
 export const paymentSchema = {
   method: ['required'],
-  holder: [(/** @type {any} */ v, /** @type {any} */ a) => (a.method === 'sepa' && !String(v || '').trim() ? 'Bitte den Kontoinhaber angeben.' : null), 'name'],
-  iban: [(/** @type {any} */ v, /** @type {any} */ a) => (a.method === 'sepa' && !String(v || '').trim() ? 'Für SEPA-Lastschrift wird eine IBAN benötigt.' : null), 'iban'],
+  holder: [(/** @type {any} */ v, /** @type {any} */ a) => (a.method === 'sepa' && !String(v || '').trim() ? 'Wem gehört das Konto?' : null), 'name'],
+  iban: [(/** @type {any} */ v, /** @type {any} */ a) => (a.method === 'sepa' && !String(v || '').trim() ? 'Für die Lastschrift brauchen wir deine IBAN.' : null), 'iban'],
 };
 
 export { today };

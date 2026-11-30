@@ -1,6 +1,6 @@
 // @ts-check
 /* Angebote: Übersicht, Editor mit Empfängerauswahl, Personalisierung, Vorschau und (Mock-)Versand. */
-import { h, icon, pageHead, card, badge, fmtDate, fmtDateTime, empty, field, showErrors, toast, confirmDialog, modal, replace, debounce } from '../core/ui.js';
+import { h, icon, pageHead, card, badge, plural, fmtDate, fmtDateTime, empty, field, showErrors, toast, confirmDialog, modal, replace, debounce } from '../core/ui.js';
 import { loadAll, memberRows, offerState, newOffer, saveOffer, deleteOffer, resolveRecipients, sendOffer, getOfferMails, termKey } from '../services/data.js';
 import { validate, R } from '../core/validate.js';
 import { planLabel } from '../core/pricing.js';
@@ -13,14 +13,14 @@ export async function render(ctx) {
   const d = await loadAll();
   const rows = memberRows(d);
   if (ctx.params[0]) {
-    const o = ctx.params[0] === 'neu' ? template(ctx.query.vorlage) : await db.get('offers', ctx.params[0]);
+    const o = ctx.params[0] === 'neu' ? template(ctx.query.vorlage, ctx.query.mitglied) : await db.get('offers', ctx.params[0]);
     if (!o) return empty('Angebot nicht gefunden', '', h('a', { class: 'btn', href: '#/angebote' }, 'Zur Übersicht'));
     return o.status === 'versendet' ? sentView(o, d, rows) : editor(o, d, rows, ctx.params[0] === 'neu');
   }
   const list = [...d.offers].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return h('div', { class: 'page' },
     pageHead('Angebote', 'Angebote erstellen und personalisiert per E-Mail versenden', h('a', { class: 'btn primary big', href: '#/angebote/neu' }, icon('plus', 22), 'Neues Angebot'), 'Volltreffer per Mail'),
-    d.settings.mail.mode !== 'live' ? h('div', { class: 'notice' }, icon('shield', 22), h('span', null, h('b', null, 'Testmodus: '), 'Es werden keine echten E-Mails verschickt. Fertige Mails landen im Postausgang des Angebots.')) : null,
+    d.settings.mail.mode !== 'live' ? h('div', { class: 'notice' }, icon('shield', 22), h('span', null, h('b', null, 'Testbetrieb: '), 'E-Mails werden fertig geschrieben und im Postausgang gezeigt, aber noch nicht verschickt.')) : null,
     h('div', { class: 'card flush' }, list.length ? h('table', { class: 'table rtable' },
       h('thead', null, h('tr', null, ['Angebot', 'Erstellt', 'Gültig bis', 'Empfänger', 'Status', 'Versand', ''].map((t) => h('th', null, t)))),
       h('tbody', null, list.map((o) => {
@@ -35,11 +35,13 @@ export async function render(ctx) {
       }))) : empty('Noch keine Angebote', 'Erstelle dein erstes Angebot.', h('a', { class: 'btn primary', href: '#/angebote/neu' }, 'Neues Angebot'))));
 }
 
-/** @param {string} [kind] */
-function template(kind) {
+/** @param {string} [kind] @param {string} [memberId] Angebot nur für dieses Mitglied */
+function template(kind, memberId) {
   const o = newOffer();
+  if (memberId) { o.audience.mode = 'single'; o.audience.memberIds = [memberId]; }
   if (kind === 'verlaengerung') Object.assign(o, { name: 'Verlängerungsangebot', subject: '{{vorname}}, deine Mitgliedschaft läuft bald aus', headline: 'Jetzt verlängern und sparen',
     discount: '10 %', audience: { ...o.audience, filter: { planIds: [], terms: [], statuses: ['auslaufend'], maxDaysLeft: '60' } } });
+  if (kind === 'verlaengerung') o.headline = 'Bleib im Ring, {{vorname}}!';
   return o;
 }
 
@@ -53,7 +55,7 @@ function mailPreview(mail) {
       String(mail.body || '').split(/\n{2,}/).map((p) => h('p', null, p.split('\n').map((l, i) => [i ? h('br') : null, l]))),
       mail.facts.length ? h('dl', { class: 'mail-facts' }, mail.facts.map((/** @type {any} */ f) => [h('dt', null, f[0]), h('dd', null, f[1])])) : null,
       mail.cta ? h('span', { class: 'mail-cta' }, mail.cta) : null,
-      h('p', { class: 'mail-foot' }, 'Du erhältst diese Mail, weil du der Kontaktaufnahme zu Werbezwecken zugestimmt hast. [Platzhalter: Abmeldelink]')));
+      h('p', { class: 'mail-foot' }, 'Du erhältst diese Mail, weil du Angeboten per E-Mail zugestimmt hast. Abmelden kannst du dich jederzeit bei uns im Studio.')));
 }
 
 /** @param {any} o @param {any} d @param {import('../services/data.js').Row[]} rows @param {boolean} isNew */
@@ -138,7 +140,7 @@ function editor(o, d, rows, isNew) {
     const list = recipients();
     const without = a.marketingOnly ? resolveRecipients({ ...o, audience: { ...a, marketingOnly: false } }, rows).length - list.length : 0;
     replace(countBox, icon('users', 22), h('div', null, h('b', null, `Dieses Angebot wird an ${list.length} ${list.length === 1 ? 'Mitglied' : 'Mitglieder'} gesendet.`),
-      without > 0 ? h('small', null, `${without} weitere passen, haben aber keine Werbe-Einwilligung.`) : null));
+      without > 0 ? h('small', null, without === 1 ? '1 weiteres Mitglied passt, hat aber keine Werbe-Einwilligung.' : `${without} weitere Mitglieder passen, haben aber keine Werbe-Einwilligung.`) : null));
     countBox.classList.toggle('zero', !list.length);
     if (countBox.dataset.n !== String(list.length)) { countBox.dataset.n = String(list.length); countBox.classList.remove('bump'); countBox.offsetWidth; countBox.classList.add('bump'); }
     const keep = previewSel.value;
@@ -168,7 +170,7 @@ function editor(o, d, rows, isNew) {
       h('p', { class: 'muted small' }, list.slice(0, 8).map((r) => `${r.m.firstName} ${r.m.lastName}`).join(', ') + (list.length > 8 ? ` und ${list.length - 8} weitere` : '')),
       d.settings.mail.mode !== 'live' ? h('p', { class: 'notice' }, 'Testmodus: Es wird nichts wirklich verschickt.') : null) });
     if (!ok) return;
-    try { await sendOffer(o); dirty = false; toast(`Angebot an ${list.length} Mitglieder versendet (Test).`); location.hash = '#/angebote/' + o.id; }
+    try { await sendOffer(o); dirty = false; toast(`Angebot an ${plural(list.length, 'Mitglied', 'Mitglieder')} versendet (Testbetrieb).`); location.hash = '#/angebote/' + o.id; }
     catch (e) { toast(/** @type {Error} */ (e).message, 'err'); }
   }
   function schedule() {
@@ -202,7 +204,7 @@ async function sentView(o, d, _rows) {
   const mails = await getOfferMails(o.id);
   return h('div', { class: 'page' },
     h('a', { class: 'back', href: '#/angebote' }, icon('chevL', 18), 'Angebote'),
-    pageHead(o.name, `Versendet am ${fmtDateTime(o.sentAt)} an ${o.recipientCount} Mitglieder · nicht mehr bearbeitbar`, badge('versendet')),
+    pageHead(o.name, `Versendet am ${fmtDateTime(o.sentAt)} an ${plural(o.recipientCount, 'Mitglied', 'Mitglieder')} · nicht mehr bearbeitbar`, badge('versendet')),
     h('div', { class: 'grid-2' },
       card('Details', h('dl', { class: 'dl' }, [['Betreff', o.subject], ['Überschrift', o.headline], ['Gültig', `${fmtDate(o.validFrom)} – ${fmtDate(o.validUntil)}`], ['Preis', o.price || '–'], ['Rabatt', o.discount || '–'], ['Gutschein', o.coupon || '–'], ['Versandweg', mails[0]?.provider === 'mock' ? 'Testversand (Mock) – nichts verschickt' : 'E-Mail']]
         .map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))),

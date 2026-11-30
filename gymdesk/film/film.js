@@ -305,8 +305,9 @@ const CH = [];
 const add = (act, label, dur, enter, steps) => CH.push({ act, label, dur, enter, steps });
 const A1 = 'Akt 1 · Bauen', A2 = 'Akt 2 · Bedienen';
 
-const UMBAU = new URLSearchParams(location.search).get('film') === 'umbau';
-if (UMBAU) umbauChapters(); else {
+const FILM_ID = new URLSearchParams(location.search).get('film');
+const UMBAU = FILM_ID === 'umbau', KUNDE = FILM_ID === 'kunde';
+if (UMBAU) umbauChapters(); else if (KUNDE) kundeChapters(); else {
 add(1, 'Making-of', 7, () => { setMock(V.doc()); camTo('wide', true); }, () => [
   at(0, () => titleCard(true, 'Ein Making-of', 'GymDesk', 'Eine kleine Claude-Figur baut eine Mitgliederverwaltung fürs Gym')),
   at(3.6, () => titleCard(false)), fig(4.2, 'think'),
@@ -492,6 +493,63 @@ function umbauChapters() {
   void U1;
 }
 
+/* ================= Film 3: „Anmelden in 4 Minuten“ (?film=kunde) – erzählt für das Studio, ohne Technik ================= */
+function kundeChapters() {
+  const img = (n, id = '', cls = '') => `<img src="kunde/${n}.jpg" id="${id}" class="u-shot ${cls}" alt="">`;
+  const wipeView = (a, b, la, lb) => `<div class="u-wipe">${img(a)}${img(b, 'u-after')}<div class="u-div" id="u-div"><span>◀ ▶</span></div><span class="u-tag l">${la}</span><span class="u-tag r" id="u-tag-r">${lb}</span></div>`;
+  const wipe = (t, d) => ({ t, d, f: (p) => { const k = ease(p) * 100, a = q('#u-after'), dv = q('#u-div'), tg = q('#u-tag-r'); if (!a) return; a.style.clipPath = `inset(0 0 0 ${100 - k}%)`; dv.style.left = (100 - k) + '%'; tg.style.opacity = k > 12 ? 1 : 0; if (Math.random() < .2) sfx.key(); } });
+  const paper = () => `<div class="k-desk">
+    <div class="k-paper pop"><h4>Aufnahmeantrag</h4>
+      ${[['Name', 'Mustermann, M.?'], ['Geburtsdatum', '12.8.9?'], ['Straße', 'Dotzh… Str. 1?'], ['Telefon', '0171 39… ?'], ['IBAN', 'DE89 37?4 0044 …'], ['Tarif', 'Champ? Starter?']].map(([l, v]) => `<div class="k-row"><span>${l}</span><i>${v}</i></div>`).join('')}
+      <div class="k-sig"><span>Unterschrift</span><b></b></div><em class="k-stain"></em></div>
+    <div class="k-note pop" style="left:770px;top:70px;transform:rotate(3deg)">Wer kann<br>das lesen?</div>
+    <div class="k-note pop" style="left:960px;top:250px;transform:rotate(-4deg)">Alles noch<br>abtippen …</div>
+    <div class="k-note pop" style="left:760px;top:420px;transform:rotate(2deg)">Unterschrift<br>vergessen!</div>
+    <div class="k-note pop" style="left:970px;top:560px;transform:rotate(-2deg)">Wo ist der<br>Vertrag von 2023?</div></div>`;
+  const rounds = () => `<div class="k-rounds"><div class="k-strip" id="k-strip">${['plans', 'extras', 'consent', 'sign'].map((n) => `<img src="kunde/${n}.jpg" class="k-shot" alt="">`).join('')}</div>
+    <div class="k-watch"><small>Zeit</small><b id="k-time">0:00</b></div>
+    <div class="k-dots">${['Tarif', 'Extras', 'Einverständnis', 'Unterschrift'].map((n, i) => `<span id="kd${i}" class="${i ? '' : 'on'}">${n}</span>`).join('')}</div></div>`;
+  const slideTo = (t, i) => at(t, () => { const s = q('#k-strip'); if (!s) return; s.style.transform = `translateX(${-i * 1280}px)`; qa('.k-dots span').forEach((e, k) => e.classList.toggle('on', k === i)); sfx.tap(); });
+  const benefits = () => `<div class="k-ben"><span class="k-kick">Für das Team an der Theke</span><h2>Was euer Studio davon hat</h2><div class="k-cards">
+    <div class="k-card pop"><b>0<small> Zettel</small></b><span>Kein Abtippen mehr</span><p>Das Mitglied gibt seine Daten selbst ein. Nichts wird doppelt erfasst.</p></div>
+    <div class="k-card dark pop"><b><span id="kb2">0</span><small> %</small></b><span>Lesbar und vollständig</span><p>Ohne Pflichtangaben und Unterschrift lässt sich nichts abschließen.</p></div>
+    <div class="k-card pop"><b>2<small> Tipps</small></b><span>Bis zum Verlängerungsangebot</span><p>Die App zeigt, wessen Vertrag bald ausläuft.</p></div></div></div>`;
+  const safe = () => `<div class="k-safe"><div class="k-shield pop"><svg viewBox="0 0 24 24" width="170" height="170"><path d="M12 2.5l8.5 3.2v6.2c0 4.8-3.6 8.7-8.5 9.6-4.9-.9-8.5-4.8-8.5-9.6V5.7z" fill="#d0161e"/><path d="M8 12.2l3 3 5.2-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="k-safe-list"><h2 class="pop">Eure Daten bleiben bei euch</h2>
+      ${['Gespeichert nur auf eurem iPad – verschlüsselt', 'Geschützt mit Passwort, sperrt sich von selbst', 'Funktioniert auch ohne Internet', 'Im Kundenmodus sieht das Mitglied nur die eigene Anmeldung'].map((t) => `<div class="k-li pop"><i>✓</i>${t}</div>`).join('')}</div></div>`;
+  const mmss = (v) => `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`;
+
+  add(1, 'Für euer Studio', 6.5, () => { setMock(img('dash', '', 'full')); camTo('wide', true); }, () => [
+    at(0, () => titleCard(true, 'Für West Center Boxing', 'Anmelden in 4 Minuten', 'Vom Papierformular zum iPad – Runde für Runde')), at(3.4, () => titleCard(false)),
+    cap(3.8, 'Ein neues Mitglied steht an der Theke. Wie läuft die Anmeldung heute?'), fig(4, 'think')]);
+  add(1, 'Heute', 9.5, () => setMock(paper()), () => [
+    shot(0, 'screen'), ...seq(.5, '.k-desk .pop', .75), fig(.5, 'think'),
+    cap(.3, 'Heute: ein Papierformular. Handschrift entziffern, alles abtippen, abheften.'),
+    cap(5.2, 'Das kostet Zeit an der Theke. Und irgendwann fehlt eine Unterschrift.')]);
+  add(1, 'Die Idee', 6.5, () => setMock(img('welcome', '', 'full')), () => [
+    close(0, true, '', '<small>Claude hat eine Idee …</small>Das Mitglied meldet<br>sich selbst an!'),
+    cap(.3, 'Die Idee: Das neue Mitglied meldet sich selbst an. Auf dem iPad, im Look eures Studios.'), close(5.4, false), fig(5.4, '')]);
+  add(1, 'iPad übergeben', 9.5, () => setMock(wipeView('team', 'welcome', 'Ansicht fürs Team', 'Ansicht fürs Mitglied')), () => [
+    shot(0, 'screen'), cap(.3, 'Das Team tippt auf „iPad übergeben“ …'), wipe(2.4, 2.8),
+    cap(3.4, '… und das Menü verschwindet. Das Mitglied sieht nur die eigene Anmeldung, keine fremden Daten.')]);
+  add(1, 'Runde für Runde', 13.5, () => setMock(rounds()), () => [
+    count(.4, '#k-time', 0, 240, 12.4, mmss),
+    cap(.3, 'Neun kurze Runden. Die Tarife zeigen zuerst, was man bekommt.'),
+    slideTo(3.4, 1), cap(3.5, 'Extras antippen – der Preis rechnet sofort mit.'),
+    slideTo(6.6, 2), cap(6.7, 'Einverständnisse einzeln und in klaren Worten.'),
+    slideTo(9.8, 3), cap(9.9, 'Unterschrift mit dem Finger. Nach rund vier Minuten ist alles erledigt.')]);
+  add(1, 'Für das Studio', 10.5, () => setMock(benefits()), () => [
+    ...seq(.6, '.k-card', .5), count(1.2, '#kb2', 0, 100, 1.4, (v) => String(Math.round(v))),
+    cap(.3, 'Was euer Studio davon hat:'), cap(2.4, 'Kein Abtippen. Jeder Vertrag ist vollständig, lesbar und sofort auffindbar.'),
+    cap(6.4, 'Und die App zeigt von selbst, wessen Vertrag bald ausläuft.')]);
+  add(1, 'Sicher', 8, () => setMock(safe()), () => [
+    ...seq(.4, '.k-safe .pop', .55), at(.4, () => sfx.pop()),
+    cap(.3, 'Alle Daten bleiben verschlüsselt auf eurem iPad – auch ohne Internet.')]);
+  add(1, 'Ring frei', 7.5, () => setMock(img('success', '', 'full')), () => [
+    shot(0, 'wide'), close(.2, true, 'happy', 'Ring frei!<small style="margin-top:6px">Willkommen im Team.</small>'), at(.4, () => sfx.chime()),
+    close(3, false), fig(3.2, 'cheer'), at(3.2, confetti), cap(3.3, 'Und so sieht das in der echten App aus:')]);
+}
+
 /* ---------- Abspielen ---------- */
 let ci = 0, t = 0, playing = false, acts = [], last = performance.now();
 function startCh(i) {
@@ -504,7 +562,7 @@ function startCh(i) {
   ch.enter();
   acts = ch.steps();
   acts = acts.flat().map((a) => ({ ...a, done: false }));
-  $('#cap-chapter').textContent = (UMBAU ? 'Der Umbau' : ch.act === 1 ? A1 : A2) + ' · ' + ch.label;
+  $('#cap-chapter').textContent = (KUNDE ? ch.label : (UMBAU ? 'Der Umbau' : ch.act === 1 ? A1 : A2) + ' · ' + ch.label);
   $('#cap-chapter').classList.add('on');
   document.querySelectorAll('#timeline span').forEach((s, k) => { s.classList.toggle('done', k < ci); s.querySelector('i').style.width = k < ci ? '100%' : '0'; });
   $('#b-act1').classList.toggle('on', ch.act === 1); $('#b-act2').classList.toggle('on', ch.act === 2);

@@ -14,8 +14,12 @@ const LINKS = ['memberId', 'contractId', 'offerId'];
 /** @type {Promise<IDBDatabase>|null} */ let dbp = null;
 /** @type {CryptoKey|null} */ let KEY = null;
 
+/** Entschlüsselte Tabellen, damit nicht jeder Seitenwechsel alles neu entschlüsselt. Wird bei Sperre und jeder Änderung geleert. */
+const memo = new Map();
+let ver = 0;
+
 /** @param {CryptoKey|null} k */
-export function setKey(k) { KEY = k; }
+export function setKey(k) { KEY = k; memo.clear(); ver++; }
 export const hasKey = () => !!KEY;
 
 export function open() {
@@ -59,9 +63,14 @@ export async function get(store, id) {
 }
 /** @param {string} store @returns {Promise<any[]>} */
 export async function all(store) {
-  const db = await open();
-  const rows = await req(db.transaction(store).objectStore(store).getAll());
-  return Promise.all(rows.map((r) => unseal(store, r)));
+  let rows = memo.get(store);
+  if (!rows) {
+    const v = ver, db = await open();
+    const raw = await req(db.transaction(store).objectStore(store).getAll());
+    rows = await Promise.all(raw.map((r) => unseal(store, r)));
+    if (v === ver && store !== 'meta') memo.set(store, rows);
+  }
+  return structuredClone(rows); // Kopie: Seiten dürfen sortieren und verändern
 }
 /** Datensätze über Fremdschlüssel @param {string} store @param {string} link @param {string} id */
 export async function by(store, link, id) {
@@ -84,7 +93,9 @@ export async function putMany(items, deletes = []) {
   const tx = db.transaction(names, 'readwrite');
   for (const [s, row] of sealed) tx.objectStore(s).put(row);
   for (const [s, id] of deletes) tx.objectStore(s).delete(id);
+  ver++; for (const n of names) memo.delete(n);
   await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
+  ver++; for (const n of names) memo.delete(n);
 }
 /** @param {string} store @param {string} id */
 export const del = (store, id) => putMany([], [[store, id]]);
@@ -109,12 +120,14 @@ export async function restore(data) {
     for (const r of data.stores[s] || []) os.put(JSON.parse(JSON.stringify(r), (_k, v) => (v && v.$b ? fromB64(v.$b) : v)));
   }
   await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  ver++; memo.clear();
 }
 export async function wipe() {
   const db = await open();
   const tx = db.transaction(STORES, 'readwrite');
   for (const s of STORES) tx.objectStore(s).clear();
   await new Promise((res) => { tx.oncomplete = res; });
+  ver++; memo.clear();
 }
 /** Fortlaufender Zähler (z. B. Mitgliedsnummer) @param {string} name */
 export async function nextNumber(name) {

@@ -54,7 +54,7 @@ export function buildEmail(offer, vars, settings, to) {
 ${body.split(/\n{2,}/).map((p) => `<p style="line-height:1.55;margin:0 0 14px">${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}
 ${facts.length ? `<table style="margin:12px 0;border-collapse:collapse">${facts.map((f) => `<tr><td style="padding:4px 16px 4px 0;color:#6b7280">${esc(f?.[0])}</td><td style="padding:4px 0;font-weight:bold">${esc(f?.[1])}</td></tr>`).join('')}</table>` : ''}
 ${offer.cta ? `<p style="margin:22px 0 0"><a href="${esc(/^https?:\/\//.test(offer.ctaUrl || '') ? offer.ctaUrl : '#')}" style="background:#d0161e;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;text-transform:uppercase;letter-spacing:1px">${esc(offer.cta)}</a></p>` : ''}
-</td></tr><tr><td style="padding:16px 28px;background:#f9fafb;color:#6b7280;font-size:12px">${esc(settings.name)} · ${esc(settings.street || '')} ${esc(settings.zip || '')} ${esc(settings.city || '')}<br>Du erhältst diese Mail, weil du der Kontaktaufnahme zu Werbezwecken zugestimmt hast. [Platzhalter: Abmeldelink]</td></tr>
+</td></tr><tr><td style="padding:16px 28px;background:#f9fafb;color:#6b7280;font-size:12px">${esc(settings.name)} · ${esc(settings.street || '')} ${esc(settings.zip || '')} ${esc(settings.city || '')}<br>Du erhältst diese Mail, weil du Angeboten per E-Mail zugestimmt hast. Abmelden kannst du dich jederzeit bei uns im Studio.</td></tr>
 </table></td></tr></table></body></html>`;
   return { to, subject, text, html, headline, body, facts };
 }

@@ -288,3 +288,38 @@ body.rec #viewport { inset: 0; }
 #u-rip.go { animation: urip .7s ease-out; } @keyframes urip { from { transform: scale(0); opacity: .45; } to { transform: scale(1); opacity: 0; } }
 .u-card { flex: 1; background: #fff; border-top: 5px solid #111114; border-radius: 12px; padding: 12px 20px; font: 400 30px "Bebas Neue", sans-serif; letter-spacing: .06em; color: #6d6a70; } .u-card b { color: #d0161e; font-weight: 400; }
 .u-bar { height: 9px; background: #e2dbd1; border-radius: 3px; margin-top: 6px; overflow: hidden; } .u-bar i { display: block; height: 100%; width: 11%; background: #d0161e; transition: width .5s cubic-bezier(.2,.8,.2,1) !important; }
+
+/* ======== Film 3 „Anmelden in 4 Minuten“ (für das Studio) ======== */
+.k-desk { position: absolute; inset: 0; background: linear-gradient(#8a5a3c, #6c432c); overflow: hidden; }
+.k-paper { position: absolute; left: 150px; top: 60px; width: 540px; height: 690px; background: #fffdf6; border-radius: 4px; box-shadow: 0 30px 60px rgba(0,0,0,.4); padding: 34px 40px; transform: rotate(-3deg); }
+.k-paper.pop { transform: rotate(-9deg) translateY(40px); } .k-paper.pop.show { transform: rotate(-3deg); }
+.k-paper h4 { margin: 0 0 22px; font: 700 30px Georgia, serif; border-bottom: 3px solid #222; padding-bottom: 10px; }
+.k-row { display: flex; align-items: flex-end; gap: 14px; border-bottom: 1.5px solid #b9b3a4; height: 62px; padding-bottom: 6px; }
+.k-row span { font: 13px -apple-system, sans-serif; color: #777; width: 110px; flex: none; text-transform: uppercase; letter-spacing: .06em; }
+.k-row i { font: 400 30px "Permanent Marker", cursive; color: #1d3a8a; transform: rotate(-3deg) skewX(-14deg); white-space: nowrap; opacity: .85; filter: blur(.5px); letter-spacing: -.02em; }
+.k-row:nth-child(odd) i { transform: rotate(2deg) skewX(-20deg) scaleX(.9); }
+.k-sig { margin-top: 46px; display: flex; align-items: flex-end; gap: 14px; } .k-sig span { font: 13px -apple-system, sans-serif; color: #777; text-transform: uppercase; letter-spacing: .06em; width: 110px; }
+.k-sig b { flex: 1; border-bottom: 2px solid #222; height: 40px; }
+.k-stain { position: absolute; right: 50px; bottom: 120px; width: 120px; height: 120px; border-radius: 50%; border: 9px solid rgba(120, 70, 30, .28); box-shadow: inset 0 0 0 6px rgba(120,70,30,.08); }
+.k-note { position: absolute; width: 220px; padding: 22px 20px; background: #fff6b8; color: #5b4a20; font: 400 28px/1.2 "Permanent Marker", cursive; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.k-note:nth-of-type(3) { background: #ffd0c9; } .k-note:nth-of-type(5) { background: #cfe9ff; }
+.k-rounds { position: absolute; inset: 0; overflow: hidden; background: #f4f1ec; }
+.k-strip { display: flex; width: 5120px; height: 800px; transition: transform .8s cubic-bezier(.65,0,.35,1) !important; }
+.k-shot { width: 1280px; height: 800px; object-fit: cover; object-position: 0 0; flex: none; }
+.k-watch { position: absolute; right: 26px; top: 22px; background: #111114; color: #fff; border-radius: 14px; padding: 10px 20px 8px; border-left: 6px solid #d0161e; box-shadow: 0 12px 30px rgba(0,0,0,.35); text-align: center; }
+.k-watch small { display: block; font: 400 16px "Bebas Neue", sans-serif; letter-spacing: .14em; color: #a7a3ab; } .k-watch b { font: 400 54px/1 "Bebas Neue", sans-serif; letter-spacing: .04em; color: #ff3b42; font-variant-numeric: tabular-nums; }
+.k-rounds::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: linear-gradient(transparent, #f4f1ec 45%); }
+.k-dots { z-index: 2; position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 10px; background: rgba(17,17,20,.9); padding: 10px 14px; border-radius: 40px; }
+.k-dots span { font: 400 21px "Bebas Neue", sans-serif; letter-spacing: .06em; color: #a7a3ab; padding: 6px 16px; border-radius: 30px; } .k-dots span.on { background: #d0161e; color: #fff; }
+.k-ben { position: absolute; inset: 0; background: #f4f1ec; padding: 60px 70px; display: flex; flex-direction: column; gap: 10px; }
+.k-kick { font: 400 30px "Permanent Marker", cursive; color: #d0161e; transform: rotate(-2deg); align-self: flex-start; }
+.k-ben h2 { margin: 0 0 26px; font: 400 84px/1 "Bebas Neue", sans-serif; letter-spacing: .02em; }
+.k-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; flex: 1; }
+.k-card { background: #fff; border-radius: 18px; padding: 34px 30px; border-top: 8px solid #d0161e; box-shadow: 0 10px 30px rgba(20,20,23,.1); display: flex; flex-direction: column; gap: 10px; }
+.k-card b { font: 400 130px/.9 "Bebas Neue", sans-serif; color: #d0161e; } .k-card b small { font-size: 46px; color: #111114; }
+.k-card > span { font: 400 36px/1.05 "Bebas Neue", sans-serif; letter-spacing: .03em; } .k-card p { margin: 0; font-size: 22px; line-height: 1.4; color: #5a5760; }
+.k-card.dark { background: #111114; color: #fff; } .k-card.dark b { color: #ff3b42; } .k-card.dark b small { color: #fff; } .k-card.dark p { color: #c9c5cc; }
+.k-safe { position: absolute; inset: 0; background: radial-gradient(700px 420px at 24% 46%, rgba(208,22,30,.35), transparent 70%), #111114; color: #fff; display: grid; grid-template-columns: 420px 1fr; align-items: center; padding: 0 70px; gap: 30px; }
+.k-shield { display: grid; place-items: center; } .k-shield svg { width: 300px; height: 300px; filter: drop-shadow(0 20px 40px rgba(208,22,30,.5)); }
+.k-safe-list { display: flex; flex-direction: column; gap: 18px; } .k-safe-list h2 { margin: 0 0 10px; font: 400 76px/1 "Bebas Neue", sans-serif; letter-spacing: .02em; }
+.k-li { display: flex; gap: 16px; align-items: center; font-size: 29px; font-weight: 600; } .k-li i { width: 44px; height: 44px; border-radius: 50%; background: #d0161e; display: grid; place-items: center; font-style: normal; flex: none; }

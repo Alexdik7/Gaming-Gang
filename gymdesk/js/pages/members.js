@@ -1,6 +1,6 @@
 // @ts-check
 /* Mitgliederliste (Suche, Filter, Sortierung) und Kundenmaske. */
-import { h, icon, pageHead, card, badge, fmtDate, fmtDateTime, fmtEUR, dl, empty, modal, field, showErrors, toast, confirmDialog, replace } from '../core/ui.js';
+import { h, icon, pageHead, card, badge, plural, fmtDate, fmtDateTime, fmtEUR, dl, empty, modal, field, showErrors, toast, confirmDialog, replace } from '../core/ui.js';
 import { loadAll, memberRows, getMemberDetail, updateMember, setMemberActive, setContractStatus, revokeMarketing, CONTRACT_STATUS } from '../services/data.js';
 import { planLabel } from '../core/pricing.js';
 import { fmtIban, maskIban } from '../core/validate.js';
@@ -19,7 +19,10 @@ export async function render(ctx) {
 
   const body = h('div');
   const count = h('span', { class: 'muted' });
-  function apply() {
+  const PAGE = 60;
+  let limit = PAGE, firstPaint = true;
+  /** @param {boolean} [keep] */
+  function apply(keep = false) {
     const q = st.q.trim().toLowerCase();
     let list = rows.filter((r) => {
       if (st.f === 'aktiv' && !['aktiv', 'auslaufend'].includes(r.state)) return false;
@@ -37,24 +40,26 @@ export async function render(ctx) {
       nr: (a, b) => a.m.memberNo.localeCompare(b.m.memberNo),
     });
     list.sort(S[st.sort]);
-    count.textContent = `${list.length} von ${rows.length} Mitgliedern`;
-    replace(body, list.length ? table(list) : empty('Keine Treffer', st.q ? `Niemand passt zu „${st.q}“.` : 'Für diesen Filter gibt es keine Mitglieder.'));
+    count.textContent = rows.length ? `${list.length} von ${plural(rows.length, 'Mitglied', 'Mitgliedern')}` : 'Noch keine Mitglieder';
+    body.classList.toggle('live', !firstPaint); firstPaint = false; // nur der erste Aufbau ist animiert, Tippen/Filtern nicht
+    if (!keep) limit = PAGE;
+    replace(body, !rows.length ? empty('Noch keine Mitglieder', 'Dein erstes Mitglied ist nur 9 Runden entfernt.', h('a', { class: 'btn primary', href: '#/anmeldung' }, 'Erste Anmeldung starten'))
+      : list.length ? [table(list.slice(0, limit)), list.length > limit ? h('button', { class: 'btn ghost block more-btn', type: 'button', onclick: () => { limit += PAGE; apply(true); } }, `Weitere anzeigen (${list.length - limit})`) : null] : empty('Keine Treffer', st.q ? `Niemand passt zu „${st.q}“.` : 'Für diesen Filter gibt es keine Mitglieder.'));
     history.replaceState(null, '', `#/mitglieder${st.f !== 'alle' || st.q ? '?' + new URLSearchParams({ ...(st.f !== 'alle' ? { f: st.f } : {}), ...(st.q ? { q: st.q } : {}) }) : ''}`);
   }
 
   /** @param {import('../services/data.js').Row[]} list */
   function table(list) {
     return h('table', { class: 'table rtable' },
-      h('thead', null, h('tr', null, ['Name', 'Kontakt', 'Mitgliedschaft', 'Beginn', 'Ende', 'Status', 'Nr.', ''].map((t) => h('th', null, t)))),
+      h('thead', null, h('tr', null, ['Name', 'Kontakt', 'Mitgliedschaft', 'Status', ''].map((t) => h('th', null, t)))),
       h('tbody', null, list.map((r) => h('tr', { tabindex: '0', onclick: (/** @type {Event} */ e) => { if (!/** @type {HTMLElement} */ (e.target).closest('button')) location.hash = '#/mitglieder/' + r.m.id; },
         onkeydown: (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Enter') location.hash = '#/mitglieder/' + r.m.id; } },
-        h('td', { 'data-label': 'Name', class: 'td-name' }, h('span', { class: 'avatar' }, (r.m.firstName[0] || '') + (r.m.lastName[0] || '')), h('b', null, `${r.m.firstName} ${r.m.lastName}`)),
-        h('td', { 'data-label': 'Kontakt' }, h('div', { class: 'stack' }, h('span', null, r.m.email), h('small', { class: 'muted' }, r.m.phone))),
-        h('td', { 'data-label': 'Mitgliedschaft' }, r.c ? planLabel(r.c.membership) : '–'),
-        h('td', { 'data-label': 'Beginn' }, fmtDate(r.c?.start)),
-        h('td', { 'data-label': 'Ende' }, r.c ? (r.c.membership.autoRenew ? 'monatlich' : fmtDate(r.c.end)) : '–'),
-        h('td', { 'data-label': 'Status' }, badge(r.state)),
-        h('td', { 'data-label': 'Nr.' }, h('code', null, r.m.memberNo)),
+        h('td', { 'data-label': 'Name', class: 'td-name' }, h('div', { class: 'name-cell' }, h('span', { class: 'avatar' }, (r.m.firstName[0] || '') + (r.m.lastName[0] || '')),
+          h('span', { class: 'stack' }, h('b', null, `${r.m.firstName} ${r.m.lastName}`), h('small', { class: 'muted' }, r.m.memberNo)))),
+        h('td', { 'data-label': 'Kontakt' }, h('div', { class: 'stack' }, h('span', { class: 'clip' }, r.m.email), h('small', { class: 'muted' }, r.m.phone))),
+        h('td', { 'data-label': 'Mitgliedschaft' }, h('div', { class: 'stack' }, h('span', null, r.c ? planLabel(r.c.membership) : '–'),
+          h('small', { class: 'muted' }, r.c ? (r.c.membership.autoRenew ? 'läuft monatlich weiter' : `bis ${fmtDate(r.c.end)}`) : ''))),
+        h('td', { 'data-label': 'Status' }, h('div', { class: 'stack start' }, badge(r.state), r.state === 'auslaufend' ? h('small', { class: 'muted' }, `noch ${r.daysLeft} Tage`) : null)),
         h('td', { class: 'td-act' },
           h('button', { class: 'icon-btn', title: 'Bearbeiten', 'aria-label': 'Bearbeiten', onclick: () => editMember(r.m, ctx.refresh) }, icon('pen', 20)),
           h('a', { class: 'icon-btn', href: '#/mitglieder/' + r.m.id, 'aria-label': 'Öffnen' }, icon('chevR', 20)))))));
@@ -102,7 +107,8 @@ async function profile(id, refresh) {
   const row = memberRows(d).find((r) => r.m.id === id);
   const m = x.m, c = x.contracts[0];
   const sig = c && x.sigs.find((s) => s.id === c.signatureId);
-  const cons = c ? x.consents.filter((k) => k.contractId === c.id) : [];
+  const order = d.settings.consents.map((/** @type {any} */ k) => k.key);
+  const cons = c ? x.consents.filter((k) => k.contractId === c.id).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : [];
   const marketing = cons.find((k) => k.key === 'werbung');
 
   const ibanEl = h('span', { class: 'mono' }, c?.payment.iban ? maskIban(c.payment.iban) : '–');
@@ -124,8 +130,10 @@ async function profile(id, refresh) {
     h('a', { class: 'back', href: '#/mitglieder' }, icon('chevL', 18), 'Mitglieder'),
     h('header', { class: 'profile-head card' },
       h('span', { class: 'avatar xl' }, (m.firstName[0] || '') + (m.lastName[0] || '')),
-      h('div', { class: 'grow' }, h('h1', null, `${m.firstName} ${m.lastName}`), h('p', { class: 'muted' }, h('code', null, m.memberNo), ' · Mitglied seit ', fmtDate(m.createdAt)), row ? badge(row.state) : null),
+      h('div', { class: 'grow' }, h('h1', null, `${m.firstName} ${m.lastName}`), h('p', { class: 'muted' }, h('code', null, m.memberNo), ' · Mitglied seit ', fmtDate(m.createdAt)), row ? badge(row.state) : null,
+        row?.state === 'auslaufend' ? h('span', { class: 'pill amber gapl' }, `endet in ${plural(row.daysLeft ?? 0, 'Tag', 'Tagen')}`) : null),
       h('div', { class: 'head-actions' },
+        row && ['auslaufend', 'gekuendigt', 'abgelaufen'].includes(row.state) ? h('a', { class: 'btn primary big', href: `#/angebote/neu?vorlage=verlaengerung&mitglied=${m.id}` }, icon('mail', 20), row.state === 'auslaufend' ? 'Verlängerung anbieten' : 'Comeback anbieten') : null,
         h('button', { class: 'btn big', onclick: () => editMember(m, refresh) }, icon('pen', 20), 'Bearbeiten'),
         h('button', { class: ['btn big', m.active && 'danger-ghost'], onclick: async () => {
           if (await confirmDialog({ title: m.active ? 'Mitglied deaktivieren?' : 'Mitglied reaktivieren?', text: m.active ? 'Das Mitglied erscheint als „Deaktiviert“ und erhält keine Angebote mehr. Alle Daten bleiben erhalten.' : 'Das Mitglied wird wieder aktiv geführt.', ok: m.active ? 'Deaktivieren' : 'Reaktivieren', danger: m.active })) {

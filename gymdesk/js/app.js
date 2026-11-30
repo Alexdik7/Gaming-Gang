@@ -5,7 +5,7 @@ import * as db from './core/db.js';
 import * as auth from './core/auth.js';
 import { getSettings, maintenance } from './services/data.js';
 import { BRAND } from './core/brand.js';
-import { initFx, slideInk } from './core/fx.js';
+import { initFx, slideInk, transition } from './core/fx.js';
 
 /** Gleitende Markierung in Seitenleiste und Tab-Leiste nachführen. */
 function moveGlow() {
@@ -40,6 +40,10 @@ export function setGuard(fn) { guard = fn; }
 /** @param {string} hash */
 export function go(hash) { location.hash = hash; }
 
+/** Kundenmodus: Das iPad liegt beim neuen Mitglied – Menü weg, kein Weg zu anderen Daten. @param {boolean} on */
+export function setKiosk(on) { document.body.classList.toggle('handover', on); if (!on) moveGlow(); }
+export const isKiosk = () => document.body.classList.contains('handover');
+
 addEventListener('beforeunload', (e) => { if (guard?.()) { e.preventDefault(); e.returnValue = ''; } });
 
 function parse() {
@@ -52,9 +56,14 @@ function parse() {
 async function onHash() {
   if (ignore) { ignore = false; return; }
   if (!db.hasKey()) return;
+  if (isKiosk() && parse().page !== 'anmeldung') { // im Kundenmodus führt kein Weg aus der Anmeldung
+    ignore = true; location.hash = current || '#/anmeldung';
+    toast('Bitte gib das iPad kurz an unser Team zurück.', 'info');
+    return;
+  }
   const msg = guard?.();
   if (msg && location.hash !== current) {
-    const leave = await confirmDialog({ title: 'Formular verlassen?', text: msg, ok: 'Verlassen', cancel: 'Weiter ausfüllen', danger: true });
+    const leave = await confirmDialog({ title: 'Anmeldung verlassen?', text: msg, ok: 'Verlassen', cancel: 'Weiter ausfüllen', danger: true });
     if (!leave) { ignore = true; location.hash = current; return; }
   }
   guard = null;
@@ -62,22 +71,32 @@ async function onHash() {
   await render();
 }
 
-async function render() {
+let lastPage = '', lastDepth = 0;
+
+/** @param {boolean} [soft] true = gleiche Seite nach einer Aktion auffrischen: Scrollposition bleibt, nichts baut sich neu auf */
+async function render(soft = false) {
   if (!main) shell(await getSettings());
   const r = parse();
   const id = ++renderId;
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', /** @type {HTMLElement} */ (a).dataset.nav === r.page));
   moveGlow();
-  const m = /** @type {HTMLElement} */ (main);
-  const spin = setTimeout(() => { if (id === renderId) replace(m, loading()); }, 180); // Ladeanzeige nur, wenn es wirklich dauert
+  const m = /** @type {HTMLElement} */ (main), y = scrollY;
+  const spin = soft ? 0 : setTimeout(() => { if (id === renderId) replace(m, loading()); }, 220); // Ladeanzeige nur, wenn es wirklich dauert
   try {
     const mod = await (PAGES[r.page] || PAGES.dashboard)();
-    const node = await mod.render({ ...r, refresh: render });
+    const node = await mod.render({ ...r, refresh: () => render(true) });
     clearTimeout(spin);
     if (id !== renderId) return;
-    replace(m, node);
-    m.focus({ preventScroll: true });
-    scrollTo(0, 0);
+    // Richtung: tiefer (Liste → Detail) schiebt nach links, zurück nach rechts, anderer Bereich blendet über.
+    const depth = r.params.length;
+    const kind = r.page !== lastPage ? 'fade' : depth > lastDepth ? 'fwd' : depth < lastDepth ? 'back' : '';
+    lastPage = r.page; lastDepth = depth;
+    const swap = () => {
+      m.classList.toggle('soft', soft);
+      replace(m, node);
+      if (soft) scrollTo(0, y); else { m.focus({ preventScroll: true }); scrollTo(0, 0); }
+    };
+    if (soft || !kind) swap(); else transition(swap, /** @type {'fade'|'fwd'|'back'} */ (kind));
   } catch (e) {
     clearTimeout(spin);
     console.error('Seitenfehler', /** @type {Error} */ (e).message);
@@ -136,16 +155,17 @@ function setupScreen() {
   h('p', { class: 'auth-lead' }, 'Zugang einrichten'),
   h('p', { class: 'muted' }, 'Alle Daten werden verschlüsselt nur auf diesem Gerät gespeichert. Das Passwort schützt den Zugang – es kann nicht wiederhergestellt werden.'),
   h('div', { class: 'field' }, h('label', { for: 'su-name' }, 'Name des Gyms'), name),
-  h('div', { class: 'field' }, h('label', { for: 'su-pw' }, 'Passwort (mind. 8 Zeichen, Buchstaben + Ziffern)'), pw),
+  h('div', { class: 'field' }, h('label', { for: 'su-pw' }, 'Passwort'), pw, h('p', { class: 'hint' }, 'Mindestens 8 Zeichen, Buchstaben und Ziffern.')),
   h('div', { class: 'field' }, h('label', { for: 'su-pw2' }, 'Passwort wiederholen'), pw2),
-  h('label', { class: 'check-row' }, demo, h('span', null, h('b', null, 'Testdaten laden'), h('small', null, '10 Testmitglieder, Mitgliedschaften, Leistungen und Angebote zum Ausprobieren'))),
+  h('label', { class: 'check-row' }, demo, h('span', null, h('b', null, 'Mit Beispieldaten starten'), h('small', null, '10 Beispiel-Mitglieder, Tarife und Angebote zum Ausprobieren – nichts davon ist echt'))),
   err, btn);
   replace(root, h('div', { class: 'auth' }, form));
   /** @type {HTMLElement} */ (pw).focus();
 }
 
 async function lockScreen() {
-  main = null;
+  main = null; lastPage = '';
+  document.body.classList.remove('handover');
   const pub = await db.get('meta', 'public');
   const err = h('p', { class: 'err', role: 'alert' });
   const pw = /** @type {HTMLInputElement} */ (h('input', { id: 'lk-pw', type: 'password', autocomplete: 'current-password' }));
@@ -155,11 +175,13 @@ async function lockScreen() {
     btn.setAttribute('disabled', ''); err.textContent = '';
     try { await auth.unlock(pw.value); start(); }
     catch (x) { err.textContent = /** @type {Error} */ (x).message; pw.value = ''; pw.focus(); btn.removeAttribute('disabled'); }
-  } }, brandBox(pub), h('div', { class: 'field' }, h('label', { for: 'lk-pw' }, 'Passwort'), pw), err, btn,
+  } }, brandBox(pub), h('h2', null, hello()), h('div', { class: 'field' }, h('label', { for: 'lk-pw' }, 'Passwort'), pw), err, btn,
   h('p', { class: 'muted small' }, 'Nach Inaktivität sperrt sich die App automatisch.'));
   replace(root, h('div', { class: 'auth' }, form));
   pw.focus();
 }
+
+const hello = () => { const hr = new Date().getHours(); return hr < 11 ? 'Guten Morgen, Team!' : hr < 17 ? 'Hallo, Team!' : 'Guten Abend, Team!'; };
 
 async function start() {
   const s = await getSettings();

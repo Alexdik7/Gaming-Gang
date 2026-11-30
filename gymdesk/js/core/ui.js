@@ -186,11 +186,15 @@ export function badge(key) {
 }
 
 /* ---------- Toast & Dialoge ---------- */
+/** „1 Mitglied“ / „3 Mitglieder“ @param {number} n @param {string} one @param {string} many */
+export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
 /** @param {string} msg @param {'ok'|'err'|'info'} [kind] */
 export function toast(msg, kind = 'ok') {
   let box = document.getElementById('toasts');
   if (!box) { box = h('div', { id: 'toasts', 'aria-live': 'polite' }); document.body.appendChild(box); }
-  const t = h('div', { class: ['toast', kind] }, icon(kind === 'err' ? 'alert' : kind === 'info' ? 'info' : 'check', 20), h('span', null, msg));
+  for (const old of box.children) if (/** @type {HTMLElement} */ (old).dataset.msg === msg) old.remove(); // gleicher Hinweis: nicht stapeln
+  const t = h('div', { class: ['toast', kind], dataset: { msg } }, icon(kind === 'err' ? 'alert' : kind === 'info' ? 'info' : 'check', 20), h('span', null, msg));
   box.appendChild(t);
   while (box.children.length > 3) box.firstChild?.remove();
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 3200);
@@ -201,7 +205,14 @@ export function toast(msg, kind = 'ok') {
  * @param {{title:string, body:any, actions?:any, wide?:boolean, onClose?:()=>void}} o
  */
 export function modal(o) {
-  const close = () => { back.remove(); document.removeEventListener('keydown', esc); o.onClose?.(); };
+  let closed = false;
+  const close = () => {
+    if (closed) return; closed = true;
+    document.removeEventListener('keydown', esc); o.onClose?.();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { back.remove(); return; }
+    back.classList.add('closing'); /** @type {any} */ (back).inert = true; // blendet aus, zweiter Tipp wirkungslos
+    setTimeout(() => back.remove(), 170);
+  };
   const esc = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Escape') close(); };
   const back = h('div', { class: 'modal-back', onclick: (/** @type {Event} */ e) => { if (e.target === back) close(); } },
     h('div', { class: ['modal', o.wide && 'wide'], role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title },

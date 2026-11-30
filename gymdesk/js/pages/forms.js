@@ -1,6 +1,6 @@
 // @ts-check
 /* Abgeschlossene Formulare: Liste + schreibgeschützte Originalansicht mit Prüfsumme. */
-import { h, icon, pageHead, badge, fmtDate, fmtDateTime, empty, card, replace } from '../core/ui.js';
+import { h, icon, pageHead, badge, plural, fmtDate, fmtDateTime, empty, card, replace } from '../core/ui.js';
 import { loadAll, contractState, getContractDetail } from '../services/data.js';
 import { planLabel } from '../core/pricing.js';
 import { contractView } from './contractview.js';
@@ -23,7 +23,7 @@ export async function render(ctx) {
       : empty('Keine Formulare', q ? 'Keine Treffer.' : 'Abgeschlossene Anmeldungen erscheinen hier automatisch.'));
   };
   draw('');
-  return h('div', { class: 'page' }, pageHead('Abgeschlossene Formulare', `${list.length} vollständig abgeschlossene Anmeldungen · schreibgeschützt`, null, 'Sicher verwahrt'),
+  return h('div', { class: 'page' }, pageHead('Abgeschlossene Formulare', `${plural(list.length, 'abgeschlossene Anmeldung', 'abgeschlossene Anmeldungen')} · sicher verwahrt und nicht mehr veränderbar`, null, 'Sicher verwahrt'),
     h('div', { class: 'toolbar' }, h('div', { class: 'search' }, icon('search', 20), h('input', { type: 'search', class: 'search-in', placeholder: 'Name oder Vertragsnummer', 'aria-label': 'Formulare suchen',
       oninput: (/** @type {Event} */ e) => draw(/** @type {HTMLInputElement} */ (e.target).value) }))),
     h('div', { class: 'card flush' }, body));
@@ -41,7 +41,7 @@ async function detail(id) {
     pageHead(`Anmeldeformular ${c.contractNo}`, `${m ? m.firstName + ' ' + m.lastName : ''} · abgeschlossen am ${fmtDateTime(c.createdAt)}`,
       [h('a', { class: 'btn big no-print', href: '#/mitglieder/' + c.memberId }, 'Zum Mitglied'), h('button', { class: 'btn big no-print', onclick: () => print() }, icon('print', 20), 'Drucken / PDF')]),
     h('div', { class: ['notice', x.intact ? 'ok' : 'warn'] }, icon(x.intact ? 'shield' : 'alert', 22),
-      h('span', null, x.intact ? h('span', null, h('b', null, 'Original unverändert. '), 'Dieses Formular ist schreibgeschützt; die Prüfsumme (SHA-256) stimmt mit dem Stand bei Vertragsabschluss überein.')
+      h('span', null, x.intact ? h('span', null, h('b', null, 'Original unverändert. '), 'Dieses Formular ist genau so gespeichert, wie es unterschrieben wurde. Eine digitale Prüfsumme belegt das.')
         : h('span', null, h('b', null, 'Achtung: '), 'Die Prüfsumme stimmt nicht. Das Formular wurde nachträglich verändert.'))),
     card('', contractView(snap, { signature: sig?.dataUrl || null, showIban: false, meta: [['Vertragsnummer', h('code', null, c.contractNo)], ['Mitgliedsnummer', h('code', null, m?.memberNo || '–')],
       ['Abgeschlossen', fmtDateTime(c.createdAt)], ['Mitgliedschaft', planLabel(c.membership)], ['Prüfsumme', h('code', { class: 'hash' }, c.hash.slice(0, 16) + '…')]] })),

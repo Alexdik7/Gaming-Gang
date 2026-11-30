@@ -20,7 +20,7 @@ const ok = (c, m) => { if (!c) throw new Error('FEHLER: ' + m); console.log('✓
   ok((await page.locator('.rtable tbody tr').count()) >= 1, 'Kachel "Laufen aus" führt zu gefilterter Liste');
   await page.goto(URL + '#/mitglieder'); await page.waitForSelector('.rtable tbody tr');
   ok(await page.locator('.rtable tbody tr').count() === 10, '10 Testmitglieder');
-  await page.fill('.search-in', 'musterfrau'); ok(await page.locator('.rtable tbody tr').count() === 1, 'Suche nach Nachname');
+  await page.fill('.search-in', 'demir'); ok(await page.locator('.rtable tbody tr').count() === 1, 'Suche nach Nachname');
   await page.fill('.search-in', 'M-00004'); ok(await page.locator('.rtable tbody tr').count() === 1, 'Suche nach Mitgliedsnummer');
   await page.fill('.search-in', ''); await shot('02-mitglieder');
   // Anmeldung
@@ -37,10 +37,12 @@ const ok = (c, m) => { if (!c) throw new Error('FEHLER: ' + m); console.log('✓
   await fill('zip', '12345'); await fill('email', 'neo.testkunde@example.com');
   await shot('03-anmeldung-daten');
   await page.click('.step-foot .btn.primary');
-  await page.click('.choice:has-text("Premium – 12 Monate")');
+  await page.click('.choice:has-text("Champ – 12 Monate")');
+  ok((await page.textContent('.choice.featured')).includes('Beliebt'), 'Empfohlener Tarif ist markiert');
   await shot('04-mitgliedschaft');
   await page.click('.step-foot .btn.primary');
-  await page.click('.choice:has-text("Getränke-Flat")'); await page.click('.choice:has-text("Sauna")');
+  ok(await page.locator('.choice.included').count() === 1, 'Im Tarif enthaltene Kurse werden nicht doppelt angeboten');
+  await page.click('.choice:has-text("Getränke-Flat")'); await page.click('.choice:has-text("Leih-Ausrüstung")');
   ok((await page.textContent('.aside-price b')).includes('67,70'), 'Preis automatisch berechnet (49,90 + 9,90 + 7,90 = 67,70 €)');
   await shot('05-leistungen');
   await page.click('.step-foot .btn.primary');
@@ -92,6 +94,20 @@ const ok = (c, m) => { if (!c) throw new Error('FEHLER: ' + m); console.log('✓
   for (const t of ['gym', 'plans', 'addons', 'legal', 'mail', 'security']) { await page.goto(URL + '#/einstellungen?tab=' + t); await page.waitForSelector('.tabs'); }
   ok(true, 'Alle Einstellungs-Tabs laden');
   await page.goto(URL + '#/einstellungen?tab=plans'); await page.waitForSelector('.list'); await shot('13-einstellungen');
+  // Kundenmodus: Menü weg, kein Weg zu anderen Daten, zurück nur mit Passwort
+  await page.goto(URL + '#/anmeldung'); await page.waitForSelector('.hand-btn');
+  await page.click('.hand-btn'); await page.waitForSelector('.welcome');
+  ok(await page.evaluate(() => document.body.classList.contains('handover')) && !(await page.locator('.side').isVisible()), 'Kundenmodus blendet das Menü aus');
+  await page.evaluate(() => { location.hash = '#/mitglieder'; }); await page.waitForTimeout(400);
+  ok(page.url().endsWith('#/anmeldung') && await page.locator('.rtable').count() === 0, 'Im Kundenmodus kommt man nicht zur Mitgliederliste');
+  await page.click('.go-btn'); await page.waitForSelector('[name=firstName]');
+  await page.click('button:has-text("Team")'); await page.fill('.modal input[type=password]', 'falsch999'); await page.click('.modal-foot .btn.primary');
+  await page.waitForFunction(() => document.querySelector('.modal .err')?.textContent?.includes('nicht richtig'), null, { timeout: 8000 });
+  ok(await page.evaluate(() => document.body.classList.contains('handover')), 'Falsches Passwort beendet den Kundenmodus nicht');
+  await page.fill('.modal input[type=password]', 'Test1234'); await page.click('.modal-foot .btn.primary');
+  await page.waitForFunction(() => !document.body.classList.contains('handover'), null, { timeout: 8000 });
+  ok(await page.locator('.side').isVisible(), 'Team-Passwort beendet den Kundenmodus');
+  await page.waitForTimeout(300);
   // Entwurf + Verlassen-Schutz
   await page.goto(URL + '#/anmeldung'); await page.waitForSelector('.step-card');
   await fill('firstName', 'Entwurf'); await page.waitForTimeout(800);

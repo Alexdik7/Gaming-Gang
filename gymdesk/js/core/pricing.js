@@ -18,7 +18,7 @@ export function calc(plan, addons) {
   return {
     planMonthly: r2(planMonthly), addMonthly: r2(addMonthly), monthly, once: r2(once),
     intervalAmount: r2(plan.price + addMonthly * months), interval: plan.interval,
-    total: r2(monthly * term + once),
+    total: r2((planMonthly + addMonthly) * term + once),
   };
 }
 

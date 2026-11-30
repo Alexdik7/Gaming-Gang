@@ -3,6 +3,8 @@
 Gestaltet nach dem Logo von **West Center Boxing Wiesbaden**: Schwarz, Logo-Rot und Off-White, Ringseile als Trenner, Überschriften in Bebas Neue, Akzente in Permanent Marker (beide frei lizenziert, lokal in `fonts/`). Die Anmeldung zählt in „Runden“.
 Produktvideo: `media/WestCenterBoxing-App-Demo.mp4` (2:12 Min.). Umbau-Film mit Live-Aufnahme: `media/WestCenterBoxing-Umbau.mp4` (2:27 Min.), als Seite unter `film/?film=umbau`.
 
+**v1.3 Kundenorientiert und flüssiger:** Kundenmodus in der Anmeldung („iPad übergeben“: Menü ausgeblendet, Willkommensseite, zurück nur mit dem App-Passwort), Tarifkarten mit Vorteilen und „Beliebt“-Schild, im Tarif enthaltene Extras („Schon dabei“), aufgeschlüsselter Preis, freundlichere Texte und Meldungen, Geburtsdatum als TT.MM.JJJJ, „Heute zu tun“ im Dashboard, Mitgliederliste mit 5 Spalten, Beispieldaten für ein Boxstudio. Bewegung: weiche Seitenwechsel (View Transitions mit Rückfall), ein Zeitmaß (`--t-*`, `--e-*`), nur noch transform/opacity, Druck-Rückmeldung statt Hover, Dialoge blenden aus, entschlüsselte Daten bleiben bis zur Sperre im Speicher. Film für das Studio: `media/WestCenterBoxing-Anmeldung.mp4` (2:45 Min.), als Seite `film/?film=kunde`. Test: 34 Prüfungen.
+
 **v1.2 Bewegung:** gleitende Markierung in Seitenleiste, Tab-Leiste und Einstellungs-Tabs (`js/core/fx.js` → `slideInk`), gestaffelter Seitenaufbau, hochzählende Kennzahlen (`countUp`), Ripple auf Buttons, Runden-Wechsel mit Richtung, Konfetti beim Abschluss. Alle Regeln im Block „BEWEGUNG“ am Ende von `styles.css`; bei iOS „Bewegung reduzieren“ sind sie aus.
 
 Web-App für das iPad an der Theke: Mitglieder digital anmelden und unterschreiben lassen, Mitglieder und Verträge verwalten, Angebote personalisiert per E-Mail vorbereiten.
