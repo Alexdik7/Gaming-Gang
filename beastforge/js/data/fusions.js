@@ -68,7 +68,7 @@ export const fusionsWith = cid => FUSIONS.filter(f => f.a === cid || f.b === cid
 
 for (const f of FUSIONS) {
   const A = CREATURES[f.a], B = CREATURES[f.b];
-  const top = A.forms.filter(x => x.stage <= 3 && (!x.branch || x.branch === 'spirit'));
+  const top = A.forms.filter(x => !x.apex && x.stage <= 3 && (!x.branch || x.branch === 'spirit'));
   const def = {
     id: f.id, fusion: true, parents: [f.a, f.b], name: f.name, role: f.role, elements: f.elements, color: f.color, cost: A.cost + B.cost,
     place: [...new Set([...A.place, ...B.place])], model: A.model, modelStage: 3,

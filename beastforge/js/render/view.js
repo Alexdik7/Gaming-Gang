@@ -95,7 +95,7 @@ export class GameView {
   towerKey(t) {   // (Besitzer ändert sich nie → kein Teil des Schlüssels)
  return t.cid + (t.ascended ? 'A' : '') + (t.mega != null ? 'M' + t.mega : '') + '|' + (t.hero ? 'h' + (t.hlvl >= 20 ? 2 : t.hlvl >= 15 ? 1 : 0) : t.stage + ':' + t.tiers.join('') + ':' + (this.opts.branch?.(t.cid) || '') + (this.opts.skin?.(t.cid) || '')); }
   makeTower(t) {
-    const m = buildModel(t.cid, { stage: t.stage, tiers: t.tiers, branch: this.opts.branch?.(t.cid), skin: this.opts.skin?.(t.cid), hlvl: t.hlvl });
+    const m = buildModel(t.cid, { stage: t.stage, tiers: t.tiers, branch: this.opts.branch?.(t.cid), skin: this.opts.skin?.(t.cid), hlvl: t.hlvl, mega: t.mega });
     const g = new THREE.Group(), pose = new THREE.Group(); pose.rotation.order = 'YXZ'; pose.add(m.root); g.add(pose); g.scale.setScalar(TOWER_SCALE * (t.ascended ? 1.45 : 1));
     if (t.ascended) { // Ahnenform: goldene Aura, Runenring, Lichtsäule
       const aura = new THREE.Group(); g.add(aura);
@@ -105,9 +105,10 @@ export class GameView {
       const tick0 = m.tick; m.tick = (tt, dt, s) => { tick0(tt, dt, s); aura.rotation.y = tt * 0.6; col.material.opacity = 0.09 + Math.sin(tt * 2.2) * 0.04; };
     }
     let spirit = null;
-    if (t.mega != null) {   // Mega-Form: riesiger leuchtender Geist der Kreatur hinter ihr (bewegt sich mit, schlägt beim Angriff mit aus)
+    if (t.mega != null) g.add(mk(geo.torus(0.035), glow(MEGA_COL[t.mega], 0.6), { r: [PI / 2, 0, 0], s: 0.6, p: [0, 0.04, 0], ol: false }));   // Mega-Gestalt kommt aus megaforms.js; der frühere Geist-Doppelgänger entfällt
+    if (false) {   // (alt) riesiger leuchtender Geist der Kreatur hinter ihr (bewegt sich mit, schlägt beim Angriff mit aus)
       const sm = buildModel(t.cid, { stage: t.stage, tiers: t.tiers, branch: this.opts.branch?.(t.cid), hlvl: 1 }), col = MEGA_COL[t.mega];
-      const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false });
       sm.root.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = false; } });
       spirit = { m: sm, mat, g: new THREE.Group() }; spirit.g.add(sm.root); spirit.g.position.set(0, 0.12, -0.32); spirit.g.scale.setScalar(2.1); pose.add(spirit.g);
       g.add(mk(geo.torus(0.035), glow(col, 0.9), { r: [PI / 2, 0, 0], s: 0.6, p: [0, 0.04, 0], ol: false }));
@@ -216,7 +217,7 @@ export class GameView {
       if (t.raft != null) { const [x, z] = this.toW(t.x, t.y); v.g.position.set(x, RAFT_TOP, z); }
       const dis = t.disabledT > 0;
       v.m.tick(this.t, dt, { atk: v.atk, dis, cannon: v.rot, hlvl: t.hlvl });
-      if (v.spirit) { const S = v.spirit; S.m.tick?.(this.t, dt, { atk: v.atk }); S.g.position.y = 0.12 + Math.sin(this.t * 1.6) * 0.05; S.g.scale.setScalar(2.1 + v.atk * 0.35 + v.chg * 0.15); S.mat.opacity = 0.32 + 0.1 * Math.sin(this.t * 2.4) + v.atk * 0.3; }
+      if (v.spirit) { const S = v.spirit; S.m.tick?.(this.t, dt, { atk: v.atk }); S.g.position.y = 0.12 + Math.sin(this.t * 1.6) * 0.05; S.g.scale.setScalar(2.1 + v.atk * 0.35 + v.chg * 0.15); S.mat.opacity = 0.16 + 0.06 * Math.sin(this.t * 2.4) + v.atk * 0.3; }
       if (dis && Math.random() < dt * 14) { const [x, z] = this.toW(t.x, t.y); this.parts.spawn(x + (Math.random() - 0.5) * 0.4, 0.4, z + (Math.random() - 0.5) * 0.4, 0, 0.8, 0, Math.random() < 0.5 ? (t.disCol || 0xff6a20) : (t.disCol ? 0xffffff : 0x3a3030), 0.22, 0.6, { drag: 1 }); }
     }
     for (const [id, v] of this.towers) if (!alive.has(id)) { this.root.remove(v.g); this.towers.delete(id); }
@@ -705,6 +706,7 @@ export class GameView {
       case 'ancestral': { this.darken = 1.8; this.pillars.add(tx, tz, 0.8, 9, 0xffd257, 1.2); ev.targets.forEach((p, i) => this.after(i * 0.02, () => { const [x, z] = this.toW(p.x, p.y); this.pillars.add(x, z, 0.3, 5, i % 2 ? 0xffd257 : 0xff9af0, 0.7); this.flashes.add(x, 0.6, z, 0xffffff, 1, 0.3); })); this.flashSky = 0.8; this.stage.addShake(1.2); break; }
       case 'flood': { for (let i = 0; i < 3; i++) this.after(i * 0.1, () => this.rings.add(tx, 0.1, tz, 0.3, ev.r * (0.6 + i * 0.2), i ? 0x7ad8ff : 0xdff8ff, 0.6)); this.rings.add(tx, 0.05, tz, 0.3, ev.r, 0x3a9ad8, 0.9, { disc: true, alpha: 0.4 }); for (let i = 0; i < 100; i++) { const a = Math.random() * PI * 2, r = Math.random() * ev.r; P.spawn(tx + Math.cos(a) * r, 0.15, tz + Math.sin(a) * r, Math.cos(a) * 2.5, 1.5 + Math.random() * 1.5, Math.sin(a) * 2.5, i % 2 ? 0x9fe8ff : 0xffffff, 0.14, 0.8, { grav: 6 }); } this.stage.addShake(0.5); break; }
       case 'radiance': { this.pillars.add(tx, tz, 0.5, 6, 0xffe27a, 1.0); this.flashes.add(tx, 1, tz, 0xfff2a8, 2.6, 0.35); this.rings.add(tx, 0.06, tz, 0.3, ev.r, 0xffd257, 0.9); for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2; this.sparks.add(tx, 0.6, tz, Math.cos(a) * 9, 2, Math.sin(a) * 9, 0xfff2a8, 0.35, 0.05); } for (const o of this.world.towers) if (Math.hypot(o.x - ev.tower.x, o.y - ev.tower.y) <= ev.r) { const [x, z] = this.toW(o.x, o.y); this.pillars.add(x, z, 0.25, 1.6, 0xffd257, 0.8); } this.flashSky = 0.3; break; }
+      case 'apex': { const c = new THREE.Color(CREATURES[t.cid]?.color || '#ffd257').getHex(), v = this.towers.get(t.id); if (v) v.evoT = 0.5; this.darken = 0.7; this.pillars.add(tx, tz, 0.6, 8, c, 1.2); this.pillars.add(tx, tz, 0.3, 8, 0xffffff, 0.9, 0.08); this.flashes.add(tx, 1, tz, 0xffffff, 3.5, 0.4); for (let i = 0; i < 3; i++) this.after(i * 0.1, () => this.rings.add(tx, 0.07 + i * 0.05, tz, 0.3, 2.2 + i * 0.8, i ? 0xffd257 : c, 0.7)); P.burst(tx, 0.8, tz, [c, 0xffd257, 0xffffff], 80, 5, 0.22, 1.0, { up: 1.4 }); this.floaters.add(tx, 2.2, tz, '✦ ' + (ev.name || 'URKRAFT').toUpperCase(), 'crit', 1.0); this.stage.addShake(0.6); break; }
       case 'pyre': { for (let i = 0; i < 3; i++) this.after(i * 0.08, () => this.rings.add(tx, 0.08, tz, 0.3, ev.r * (0.6 + i * 0.2), i ? 0xff6a3a : 0xffd257, 0.6)); this.rings.add(tx, 0.05, tz, 0.3, ev.r, 0xff4a10, 0.8, { disc: true, alpha: 0.4 }); for (let i = 0; i < 36; i++) { const a = i / 36 * PI * 2; P.spawn(tx + Math.cos(a) * ev.r * 0.9, 0.2, tz + Math.sin(a) * ev.r * 0.9, 0, 2.5, 0, i % 2 ? 0xff6a3a : 0xffd257, 0.14, 0.8); } this.stage.addShake(0.35); break; }
       case 'inferno': { this.flashSky = 0.5; this.darken = 0.6; (ev.targets || []).forEach((p, i) => this.after(i * 0.02, () => { const [x, z] = this.toW(p.x, p.y); this.pillars.add(x, z, 0.25, 2.5, 0xff6a3a, 0.6); P.burst(x, 0.4, z, [0xff6a3a, 0xffd257, 0xff3a10], 16, 3, 0.18, 0.7, { up: 1.5 }); })); this.stage.addShake(0.9); break; }
       case 'forge': { this.pillars.add(tx, tz, 0.4, 3, 0xffa040, 0.7); P.burst(tx, 0.8, tz, [0xffa040, 0xffd257, 0xffffff], 50, 4, 0.12, 0.8, { up: 1.4 }); for (const o of this.world.towers) if (Math.hypot(o.x - ev.tower.x, o.y - ev.tower.y) <= ev.r) { const [x, z] = this.toW(o.x, o.y); this.rings.add(x, 0.06, z, 0.1, 0.55, 0xffa040, 0.7); this.sparks.add(x, 0.6, z, 0, 3, 0, 0xffd257, 0.4, 0.05); } this.stage.addShake(0.3); break; }

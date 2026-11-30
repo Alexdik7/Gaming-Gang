@@ -524,7 +524,7 @@ test('Kräfte: Bombe, Zeitstopp, Münzen, Leben, Rausch, Sofort-Kreatur', async 
 test('Truhen, Wochen-Event, Kosmetik', async () => {
   const ev = await import('../js/data/events.js');
   const P = defaultProfile(); assert.equal(P.chests, 1);
-  const E = ev.ensureEvent(P, new Date(2026, 10, 25)); assert.equal(E.week, '2026-11-23'); assert.equal(ev.weekKey(new Date(2026, 10, 29)), '2026-11-23'); assert.equal(ev.weekKey(new Date(2026, 10, 30)), '2026-11-30');
+  const E = ev.ensureEvent(P, new Date(2026, 10, 25)); assert.equal(E.week, '2026-11-23'); assert.equal(ev.weekKey(new Date(2026, 10, 29)), '2026-11-23'); assert.equal(ev.weekKey(new Date(2026, 10, 30)), '2026-11-30'); E.week = ev.weekKey();   // ab hier zählt die echte Woche (Test darf nicht vom Datum abhängen)
   const d = ev.EVENTS.find(x => x.id === E.id);
   assert.equal(ev.claimEvent(P, 0), 0, 'noch nicht erreicht');
   P.stats[d.stat] = (P.stats[d.stat] || 0) + d.goals[2];
@@ -833,4 +833,18 @@ test('Koop endlos: Wellen ohne Ende, beide Welten bleiben gleich', () => {
   for (const w of [a, b]) { w.god = true; w.wave = 99; w.doneWave = 99; assert.ok(w.startWave().ok); for (let i = 0; i < 600; i++) w.step(1 / 60); }
   assert.ok(a.peekWave() && a.waveDef(250).groups.length > 0, 'auch Welle 250 existiert');
   assert.equal(a.enemies.length, b.enemies.length); assert.equal(Math.round(a.wallet[0]), Math.round(b.wallet[0]));
+});
+
+test('v0.57 Urform: 4. Stufe für 21 Kreaturen, Ultimate Urkraft, Fusionen bleiben unverändert', async () => {
+  const { APEX_LVL } = await import('../js/data/creatures.js'); const { maxStage } = await import('../js/meta/progression.js'); const { FUSIONS } = await import('../js/data/fusions.js');
+  const ids = Object.keys(CREATURES).filter(c => c !== 'kitsune'); assert.equal(ids.length, 21);
+  for (const cid of ids) { const f = CREATURES[cid].forms.find(x => x.apex); assert.ok(f && f.stage === 3 && f.lvl === APEX_LVL && f.cost > 0, cid); assert.equal(maxStage(cid, APEX_LVL - 1), 2); assert.equal(maxStage(cid, APEX_LVL), 3); assert.equal(CREATURES[cid].ultimate.id, 'apex'); }
+  const { w } = mkWorld(defaultProfile(), { hooks: { level: () => 40 } }); w.coins = 1e7; w.god = true;
+  const t = w.place('tiger', ...w.suggestSpot('tiger', 3)).tower; for (let i = 0; i < 3; i++) assert.ok(w.evolve(t.id).ok, 'Entwicklung ' + (i + 1));
+  assert.equal(t.stage, 3); assert.equal(w.evolve(t.id).ok, false);
+  const d0 = t.s.dmg, r0 = t.s.range; t.abCd = 20; const u = w.useAbility(t.id, 'ult'); assert.ok(u.ok, u.why); w.refresh();
+  assert.ok(Math.abs(t.s.dmg / d0 - 2) < 1e-6 && Math.abs(t.s.range - r0 - 1) < 1e-6 && t.abCd === 0, 'Urkraft ' + [t.s.dmg / d0, t.s.range - r0, t.abCd]);
+  for (let i = 0; i < 60 * 11; i++) w.step(1 / 60); assert.ok(Math.abs(t.s.dmg - d0) < 1e-6, 'endet nach 10 s');
+  const low = mkWorld(defaultProfile(), { hooks: { level: () => 30 } }).w; low.coins = 1e7; const u2 = low.place('tiger', ...low.suggestSpot('tiger', 3)).tower; low.evolve(u2.id); low.evolve(u2.id); assert.equal(low.evolve(u2.id).ok, false, 'braucht Lv 35');
+  const tf = FUSIONS.find(f => f.id === 'thunderwolf'); assert.ok(!CREATURES.thunderwolf.baseFx.includes(CREATURES.dragonwolf.forms.find(x => x.apex).fx), 'Fusion ohne Urform-Bonus'); assert.ok(tf);
 });

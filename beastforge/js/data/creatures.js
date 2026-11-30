@@ -898,3 +898,35 @@ CREATURES.kumo = {
   passives: { 20: { name: 'Feine Fäden', desc: '+10 % Schaden', fx: { mul: { dmg: 1.1 } } }, 40: { name: 'Lange Beine', desc: '+0,2 Reichweite', fx: { add: { range: 0.2 } } }, 50: { name: 'Fadenmeisterin', desc: 'Meister: +10 % Schaden', fx: { mul: { dmg: 1.1 } } } },
   mastery: { title: 'Netzweberin', skins: [{ name: 'Mondspinne', pal: 'moon' }, { name: 'Sternenspinne', pal: 'star' }] },
 };
+
+// ═══════════════════════ v0.57: vierte Entwicklungsstufe (Urform) für alle Kreaturen außer Kitsune ═══════════════════════
+// Ab Charakter-Lv 35. Im Modell eine eigene Schicht (render/megaforms.js → apexLayer). Schaltet die Ultimate „Urkraft“ frei.
+export const APEX_LVL = 35;
+const APEX = {
+  tiger:      ['Raijin-Bestie', 'Donnertrommeln im Rücken: Blitze springen auf 2 weitere Gegner.', { mul: { dmg: 1.6 }, add: { 'chain.n': 2 } }, 'Himmelsdonner'],
+  turtle:     ['Weltenschildkröte', 'Trägt einen Berg auf dem Panzer. Größere Beben.', { mul: { dmg: 1.7 }, add: { range: 0.3 } }, 'Weltenbeben'],
+  deer:       ['Ahnenhirsch', 'Geweih aus Licht. Die Aura wird deutlich stärker.', { mul: { dmg: 1.5 }, add: { 'support.rate': 0.06, 'support.dmg': 0.06 } }, 'Ahnensegen'],
+  raven:      ['Yatagarasu', 'Die dreibeinige Sonnenkrähe. Mehr kritische Treffer.', { mul: { dmg: 1.6 }, add: { 'crit.ch': 0.1 } }, 'Sonnenfinsternis'],
+  dragonwolf: ['Ōkami-Drache', 'Halb Wolf, halb Himmelsdrache. Breiterer, weiterer Atem.', { mul: { dmg: 1.6 }, add: { cone: 0.2, range: 0.3 } }, 'Drachenheulen'],
+  mantis:     ['Klingenkaiserin', 'Sensen aus Mondstahl. Trifft einen Gegner mehr.', { mul: { dmg: 1.6 }, add: { cleave: 1 } }, 'Tausend Sensen'],
+  golem:      ['Urgebirge', 'Ein wandelndes Gebirge. Betäubt öfter.', { mul: { dmg: 1.7 }, add: { 'stun.ch': 0.08 } }, 'Bergsturz'],
+  neko:       ['Glücksgöttin', 'Goldene Katze der sieben Glücksgötter. Viel mehr Münzen.', { mul: { dmg: 1.5 }, add: { income: 150, lucky: 4 } }, 'Goldenes Zeitalter'],
+  phoenix:    ['Ewiger Phönix', 'Flammen in allen Farben. Stärkerer Brand.', { mul: { dmg: 1.6 }, add: { 'burn.dps': 6 } }, 'Ewige Flamme'],
+  naga:       ['Schlangenkaiserin', 'Neun Schlangenköpfe als Krone. Stärkeres Gift.', { mul: { dmg: 1.6 }, add: { 'burn.dps': 5 } }, 'Giftiger Thron'],
+  monk:       ['Windheiliger', 'Schwebt auf einem Wirbelsturm. Klingen durchbohren 3 Gegner mehr.', { mul: { dmg: 1.6 }, add: { pierce: 3 } }, 'Himmelsatem'],
+  voidcat:    ['Weltenverschlingerin', 'Ein Sternenhimmel im Fell. Größere Einschläge.', { mul: { dmg: 1.6 }, add: { aoe: 0.4 } }, 'Ereignishorizont'],
+  kappa:      ['Flusskönig', 'Krone aus Wasser. Eine Blase mehr, größere Fläche.', { mul: { dmg: 1.6 }, add: { aoe: 0.3, shots: 1 } }, 'Königsflut'],
+  kirin:      ['Sternenkirin', 'Hufe hinterlassen Sternbilder. Ketten springen 2 Gegner weiter.', { mul: { dmg: 1.6 }, add: { 'chain.n': 2 } }, 'Sternenlauf'],
+  komainu:    ['Shishi-Gott', 'Der göttliche Löwenhund. Zermalmt Bosse.', { mul: { dmg: 1.7, bossMul: 1.3 } }, 'Göttergebrüll'],
+  tanuki:     ['Tanuki-Daimyō', 'Fürst aller Gestaltwandler. Ein Blatt mehr, verwirrt öfter.', { mul: { dmg: 1.6 }, add: { shots: 1, 'stun.ch': 0.05 } }, 'Fürstliche Täuschung'],
+  usagi:      ['Tsukuyomi-Hase', 'Bote des Mondgottes. Mehr kritische Treffer.', { mul: { dmg: 1.7 }, add: { 'crit.ch': 0.1 } }, 'Vollmondnacht'],
+  kodama:     ['Weltenbaum-Geist', 'Ein Geist so alt wie der Wald. Stärkere Aura, heilt mehr.', { mul: { dmg: 1.6 }, add: { 'support.dmg': 0.08, lifeRegen: 2 } }, 'Erwachen des Waldes'],
+  koi:        ['Ryū, Himmelsdrache', 'Der Koi ist ganz zum Drachen geworden. Strahlen durchbohren 4 Gegner mehr.', { mul: { dmg: 1.7 }, add: { pierce: 4 } }, 'Drachenaufstieg'],
+  hotaru:     ['Sternenmeer-Schwarm', 'So viele Lichter wie Sterne. Ein Funke mehr.', { mul: { dmg: 1.6 }, add: { shots: 1, mark: 0.05 } }, 'Sternennacht'],
+  kumo:       ['Tsuchigumo-Kaiserin', 'Die Erdspinne der Legenden. Größere Netze, stärkeres Gift.', { mul: { dmg: 1.6 }, add: { aoe: 0.4, 'burn.dps': 4 } }, 'Kaiserliches Netz'],
+};
+for (const id in APEX) {
+  const d = CREATURES[id], [name, desc, fx, ult] = APEX[id], last = d.forms[d.forms.length - 1];
+  d.forms.push({ id: 'apex', stage: 3, lvl: APEX_LVL, cost: Math.round(last.cost * 1.8 / 100) * 100, name, desc: 'Urform. ' + desc, fx, apex: true });
+  d.ultimate = { id: 'apex', name: ult, stage: 3, cd: 75, dur: 10, desc: 'Urkraft: 10 s lang Schaden ×2, Tempo ×1,5 und +1 Reichweite. Die Fähigkeit ist sofort wieder bereit.' };
+}

@@ -5,7 +5,11 @@ Läuft im Browser und als iPhone-Web-App („Zum Home-Bildschirm“). Alles (Mod
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/beastforge/ · Dev-Menü: `…/beastforge/?dev`
 
-## Stand: v0.56.0 – Fusionsbuch im Spiel, Koop endlos
+## Stand: v0.57.0 – Paket 1: echte Mega-Gestalten + vierte Entwicklungsstufe
+**0.57:** Neue Datei `render/megaforms.js` (in sw.js): Schichten über dem Grundmodell, ausgerichtet an den echten Maßen (`wrap` → Höhe `H`, Rückseite `zB`, Breite `W`). **`megaLayer(m, art, def)`**: A Zorn = vier Hornklingen + Flammenkrone + Glutbrocken, B Bann = Kristallflügel + Kreiselringe + drei Schilde, C Klinge = sechs Schwerter als Schwingen (stoßen beim Angriff vor) + Kamm + Klingenring; Körper ×1,22–1,28. Der frühere Geist-Doppelgänger entfällt; Teile sind feste Toon-Materialien (Leucht-Materialien überstrahlten im Bloom). **`apexLayer`**: Urform = Sonnenrad im Rücken, Runenring, drei Perlen. `buildModel(id, { mega, stage })` → `baseModel` + Schicht (Mega ersetzt die Urform-Schicht); `MAX_ST` = höchste Stufe des Grundkörpers. Porträts mit `mega` (HUD-Symbol, Codex).
+**Vierte Stufe „Urform“** für 21 Kreaturen (alle außer Kitsune, die schon 5 hat): Tabelle `APEX` in creatures.js → Form `apex` (Stufe 3, Charakter-Lv `APEX_LVL` 35, Kosten = Stufe 3 × 1,8, eigener Name + Bonus) und Ultimate `apex` „Urkraft“ (10 s Schaden ×2, Tempo ×1,5, +1 Reichweite, Fähigkeit sofort bereit; eigener Name je Kreatur). Fusionen übernehmen den Urform-Bonus nicht (`!x.apex`). Fähigkeiten-Knöpfe gruppieren jetzt je Kreaturenart. Test-Fix: Wochen-Event-Test hing am echten Datum.
+
+## Stand davor: v0.56.0 – Fusionsbuch im Spiel, Koop endlos
 **0.56:** **Fusionsbuch** im Run: Knopf `#bFuse` (⚭, Zähler = gerade mögliche Fusionen, pulsiert) öffnet `#fusebook` (`hud.fuseBook`/`fuseStatus`/`fuseReady`): alle 18 Rezepte mit Bildern A + B → Ergebnis, Preis, Beschreibung und Status (✓ jetzt möglich / Grund aus `world.fuseOptions` / fehlt auf dem Feld / noch nicht freigeschaltet), mögliche zuerst; Antippen wählt die Kreatur und scrollt zum Fusions-Knopf. Allein pausiert das Spiel, solange das Buch offen ist (Koop nicht). **Koop endlos:** Schwierigkeit „♾ Endlos“ immer wählbar (`menus.s_coop`), Wellen ohne Ende bis zur Niederlage; e2e `coop` spielt jetzt endlos.
 
 ## Stand davor: v0.55.0 – 6 Kreaturen, 4 Helden, 6 Fusionen, Fähigkeiten-Leiste ohne Grenze

@@ -1106,6 +1106,10 @@ export class World {
         best.vuln = Math.max(best.vuln, 0.35); best.vulnT = Math.max(best.vulnT, 10);
         this.damage(best, s.dmg * 30, 'phys', t, { big: true }); break;
       }
+      case 'apex': {   // Urform-Ultimate: Urkraft
+        t.buffs.push({ id: 'apex', t: info.dur || 10, fx: { mul: { dmg: 2, rate: 1.5 }, add: { range: 1 } } }); t.abCd = 0;
+        this.emit({ t: 'ability', id: 'apex', tower: t, name: info.name }); this.dirty = true; break;
+      }
       // ───── v0.55: neue Helden ─────
       case 'pyre': {   // Akane: Flammenkreis
         const A = HEROES[t.cid].abilities.pyre, ts = this.enemies.filter(e => e.alive && Math.hypot(e.x - t.x, e.y - t.y) < 3); if (!ts.length) { ok = false; break; }
