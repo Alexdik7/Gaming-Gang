@@ -1,7 +1,7 @@
 // Prozedurale 3D-Modelle (eigene Designs, keine Fremd-Assets). Jedes Modell blickt nach +z, Ursprung am Boden.
 // buildModel(id, {stage, branch, tiers, skin}) → { root, tick(t, dt, st) }   st = { atk 0..1, dis, hlvl }
 import * as THREE from 'three';
-import { toon, glow, flat, mk, geo, merge, optimize, anim } from './toon.js';
+import { toon, glow, flat, mk, geo, merge, optimize, anim, bakeStatic } from './toon.js';
 import { buildGlb, gearOn } from './assets.js';
 import { CREATURES } from '../data/creatures.js';
 import '../data/fusions.js';
@@ -645,7 +645,7 @@ export function buildModel(id, o = {}) {
   let m = baseModel(id, apex ? { ...o, stage: top } : o);
   if (o.mega != null && fd) m = megaLayer(m, o.mega, fd);   // Mega ersetzt die Urform-Schicht (sonst überladen)
   else if (apex) m = apexLayer(m, fd);
-  return m;
+  return bakeStatic(m);   // starre Teile je Material verschmelzen: deutlich weniger Zeichenaufrufe
 }
 function baseModel(id, o = {}) { const fd = CREATURES[id]; if (fd?.fusion) return fusionModel(fd, o); const g = buildGlb(id, o); if (g) return g; const m = (BUILDERS[id] || fox)(o); optimize(m.root); return ['turtle', 'mantis', 'phoenix', 'naga', 'monk', 'voidcat', 'kappa', 'kirin', 'komainu', 'tanuki', 'usagi', 'kodama', 'koi', 'hotaru', 'kumo', 'itachi', 'akabeko', 'daruma', 'baku', 'tsuru', 'namazu'].includes(id) && o.tiers ? gearOn(m, o.tiers, id) : m; }
 
