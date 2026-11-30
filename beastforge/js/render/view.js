@@ -4,6 +4,7 @@ import { MapView, HEIGHT } from './mapview.js';
 import { Ambient } from './ambient.js';
 import { afxFor } from './attackfx.js';
 import { megaDef } from '../data/megas.js';
+import { REL, HIT, POSE } from './signatures.js';
 const MEGA_COL = [0xff6a2a, 0x5fe6ff, 0xb07bff];
 import { Particles, Rings, Bolts, Pillars, Projectiles, Floaters, Flashes, Sparks, Arcs, projStyle } from './fx.js';
 import { RAFT_TOP } from './mapview.js';
@@ -38,6 +39,7 @@ export class GameView {
     this.buildEnemyPools(); this.buildHelpers();
     this.petalT = 0; this.sky = world.map.theme.sky ?? 0xbfe6dc; this.ash = !!world.map.theme.ash; this.snow = !!world.map.theme.snow;
     this.stage.hemi.color.setHex(this.ash ? 0xffd8c0 : 0xdff4ff);
+    this.stage.setGrade(world.map.theme.grade);   // Farbstimmung der Karte
   }
   toW(x, y) { return [x - this.map.W / 2, y - this.map.H / 2]; }
   hAt(cx, cy) { return this.map.heightAt(cx, cy); }
@@ -95,7 +97,7 @@ export class GameView {
   towerKey(t) {   // (Besitzer ändert sich nie → kein Teil des Schlüssels)
  return t.cid + (t.ascended ? 'A' : '') + (t.mega != null ? 'M' + t.mega : '') + '|' + (t.hero ? 'h' + (t.hlvl >= 20 ? 2 : t.hlvl >= 15 ? 1 : 0) : t.stage + ':' + t.tiers.join('') + ':' + (this.opts.branch?.(t.cid) || '') + (this.opts.skin?.(t.cid) || '')); }
   makeTower(t) {
-    const m = buildModel(t.cid, { stage: t.stage, tiers: t.tiers, branch: this.opts.branch?.(t.cid), skin: this.opts.skin?.(t.cid), hlvl: t.hlvl });
+    const m = buildModel(t.cid, { stage: t.stage, tiers: t.tiers, branch: this.opts.branch?.(t.cid), skin: this.opts.skin?.(t.cid), hlvl: t.hlvl, mega: t.mega });
     const g = new THREE.Group(), pose = new THREE.Group(); pose.rotation.order = 'YXZ'; pose.add(m.root); g.add(pose); g.scale.setScalar(TOWER_SCALE * (t.ascended ? 1.45 : 1));
     if (t.ascended) { // Ahnenform: goldene Aura, Runenring, Lichtsäule
       const aura = new THREE.Group(); g.add(aura);
@@ -105,9 +107,10 @@ export class GameView {
       const tick0 = m.tick; m.tick = (tt, dt, s) => { tick0(tt, dt, s); aura.rotation.y = tt * 0.6; col.material.opacity = 0.09 + Math.sin(tt * 2.2) * 0.04; };
     }
     let spirit = null;
-    if (t.mega != null) {   // Mega-Form: riesiger leuchtender Geist der Kreatur hinter ihr (bewegt sich mit, schlägt beim Angriff mit aus)
+    if (t.mega != null) g.add(mk(geo.torus(0.035), glow(MEGA_COL[t.mega], 0.6), { r: [PI / 2, 0, 0], s: 0.6, p: [0, 0.04, 0], ol: false }));   // Mega-Gestalt kommt aus megaforms.js; der frühere Geist-Doppelgänger entfällt
+    if (false) {   // (alt) riesiger leuchtender Geist der Kreatur hinter ihr (bewegt sich mit, schlägt beim Angriff mit aus)
       const sm = buildModel(t.cid, { stage: t.stage, tiers: t.tiers, branch: this.opts.branch?.(t.cid), hlvl: 1 }), col = MEGA_COL[t.mega];
-      const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false });
       sm.root.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = false; } });
       spirit = { m: sm, mat, g: new THREE.Group() }; spirit.g.add(sm.root); spirit.g.position.set(0, 0.12, -0.32); spirit.g.scale.setScalar(2.1); pose.add(spirit.g);
       g.add(mk(geo.torus(0.035), glow(col, 0.9), { r: [PI / 2, 0, 0], s: 0.6, p: [0, 0.04, 0], ol: false }));
@@ -126,7 +129,7 @@ export class GameView {
   // Angriffs-Bewegung je Kampfstil: Ausholen → Zuschlagen → Nachfedern (auf der Zwischengruppe `pose`)
   atkPose(v, t) {
     const P = v.pose, st = t.s?.atk || 'proj', D = Math.min(0.42, Math.max(0.16, 0.85 / Math.max(0.5, t.s?.rate || 1))), u = Math.min(1, v.at / D);
-    let lean = 0, fwd = 0, lift = 0, sy = 1, sxz = 1, twist = 0;
+    let lean = 0, fwd = 0, lift = 0, sy = 1, sxz = 1, twist = 0, roll = 0;
     if (u < 1) {
       const ant = u < 0.22 ? u / 0.22 : Math.max(0, 1 - (u - 0.22) / 0.12);            // Ausholen
       const hit = u < 0.22 ? 0 : u < 0.34 ? (u - 0.22) / 0.12 : Math.pow(1 - (u - 0.34) / 0.66, 2); // Schlag + Abklingen
@@ -139,12 +142,22 @@ export class GameView {
       } else if (st === 'breath') { lean = -0.24 * ant + 0.2 * hit; fwd = -0.04 * ant + 0.06 * hit; sy = 1 + 0.04 * ant - 0.04 * hit; sxz = 1 + 0.05 * hit; }
       else if (st === 'slash') { fwd = 0.2 * hit - 0.02 * ant; twist = v.flip * (-0.35 * ant + 0.5 * hit); lean = 0.12 * hit; sy = 1 - 0.05 * ant; }
       sy += 0; lean += wob * 0.06;
+      switch (POSE[v.fx?.key]) {   // eigene Körperbewegung je Kreatur (signatures.js)
+        case 'hop': lift += 0.16 * Math.sin(Math.min(1, u / 0.6) * Math.PI); sy += 0.08 * hit; break;
+        case 'spin': twist += (u < 0.6 ? (1 - Math.pow(1 - u / 0.6, 3)) : 1) * Math.PI * 2 * v.flip; break;
+        case 'rear': lean += -0.32 * ant + 0.22 * hit; lift += 0.06 * ant; break;
+        case 'sway': roll = v.flip * (0.16 * ant - 0.1 * hit + wob * 0.08); break;
+        case 'slam': lift += 0.1 * ant; sy += -0.14 * hit; sxz += 0.1 * hit; break;
+        case 'peck': fwd += 0.14 * hit - 0.05 * ant; lean += 0.3 * hit; break;
+        case 'coil': sy += -0.14 * ant + 0.16 * hit; sxz += 0.08 * ant - 0.06 * hit; fwd += 0.08 * hit; break;
+        case 'bow': lean += 0.34 * hit - 0.08 * ant; sy += -0.05 * hit; break;
+      }
     } else if (v.chg > 0) {   // Vorbereitung: zurücklehnen, ducken, Spannung aufbauen (Auslösen = Schlag oben)
       const c = v.chg * v.chg, pu = st === 'pulse' ? 1.6 : 1;
       lean = (st === 'slash' ? 0.05 : -0.13) * c; sy = 1 - 0.07 * c * pu; sxz = 1 + 0.035 * c * pu; twist = st === 'slash' ? -v.flip * 0.3 * c : 0;
       if (v.chg > 0.85) { const j = Math.sin(this.t * 70) * 0.012; sxz += j; }   // kurzes Zittern kurz vor dem Schuss
     }
-    P.rotation.set(lean, v.rot + twist, 0);
+    P.rotation.set(lean, v.rot + twist, roll);
     P.position.set(Math.sin(v.rot) * fwd, lift, Math.cos(v.rot) * fwd);
     P.scale.set(sxz, sy, sxz);
   }
@@ -192,6 +205,7 @@ export class GameView {
     this.flashes.add(mx, my, mz, F.col, 0.38 * pw, 0.11, { k: 0.85 });
     if (this.crowd) return;
     this.sparks.fan(mx, my, mz, dx, dz, F.accent ? [F.col, F.accent, 0xffffff] : [F.col, 0xffffff], 3 + Math.round(pw * 2), 3.2, 0.45, { len: 0.03, life: 0.16 });
+    const sig = REL[F.key]; if (sig) { sig(this, { x, h, z, mx, my, mz, dx, dz, col: F.col, acc: F.accent, pw, top: F.top, rot: v.rot }); return; }
     if (F.sig === 'thunder') { this.rings.add(x, h + 0.05, z, 0.1, 0.55 + 0.25 * pw, F.col, 0.22, { alpha: 0.8 }); if (F.top >= 3) this.bolts.add([{ x, y: h + 1.6, z }, { x: x + (Math.random() - 0.5) * 0.2, y: h + 0.8, z }, { x, y: h + 0.2, z }], 0xfff6c0, 0.05, 0.12); }
     else if (F.sig === 'splash') this.parts.burst(mx, my, mz, [F.col, 0xffffff], 6, 1.6, 0.06, 0.4, { grav: 5, up: 1.4 });
     else if (F.sig === 'foxfire' && F.top >= 3) for (let i = 0; i < 2; i++) { const a = v.rot + (i ? 0.8 : -0.8); this.parts.spawn(x + Math.sin(a) * 0.35, h + 0.6, z + Math.cos(a) * 0.35, dx * 2.5, 0.3, dz * 2.5, F.col, 0.12, 0.35, { drag: 1.5, grow: -0.8 }); }
@@ -216,7 +230,7 @@ export class GameView {
       if (t.raft != null) { const [x, z] = this.toW(t.x, t.y); v.g.position.set(x, RAFT_TOP, z); }
       const dis = t.disabledT > 0;
       v.m.tick(this.t, dt, { atk: v.atk, dis, cannon: v.rot, hlvl: t.hlvl });
-      if (v.spirit) { const S = v.spirit; S.m.tick?.(this.t, dt, { atk: v.atk }); S.g.position.y = 0.12 + Math.sin(this.t * 1.6) * 0.05; S.g.scale.setScalar(2.1 + v.atk * 0.35 + v.chg * 0.15); S.mat.opacity = 0.32 + 0.1 * Math.sin(this.t * 2.4) + v.atk * 0.3; }
+      if (v.spirit) { const S = v.spirit; S.m.tick?.(this.t, dt, { atk: v.atk }); S.g.position.y = 0.12 + Math.sin(this.t * 1.6) * 0.05; S.g.scale.setScalar(2.1 + v.atk * 0.35 + v.chg * 0.15); S.mat.opacity = 0.16 + 0.06 * Math.sin(this.t * 2.4) + v.atk * 0.3; }
       if (dis && Math.random() < dt * 14) { const [x, z] = this.toW(t.x, t.y); this.parts.spawn(x + (Math.random() - 0.5) * 0.4, 0.4, z + (Math.random() - 0.5) * 0.4, 0, 0.8, 0, Math.random() < 0.5 ? (t.disCol || 0xff6a20) : (t.disCol ? 0xffffff : 0x3a3030), 0.22, 0.6, { drag: 1 }); }
     }
     for (const [id, v] of this.towers) if (!alive.has(id)) { this.root.remove(v.g); this.towers.delete(id); }
@@ -380,7 +394,9 @@ export class GameView {
         if (ev.crit) P.burst(x, y, z, [col, 0xffffff], 4, 1.6, 0.08, 0.22);
         if (settings.dmgNums && (ev.crit || ev.big || ev.dmg >= 25 || (this.numCount++ % 4 === 0))) this.floaters.add(x, y + 0.3, z, Math.round(ev.dmg), ev.crit ? 'crit' : ev.big ? 'big' : '', ev.crit ? 0.95 : 0.7);
         if (ev.crit && ev.dmg > 60) this.stage.addShake(0.08);
-        if (!many && this.fxBudget-- > 0 && this.stage.quality > 0) switch (ev.type) {   // Einschlag je Element (Budget je Bild)
+        const hs = ev.by && HIT[CREATURES[ev.by]?.fusion ? CREATURES[ev.by].parents[0] : ev.by];
+        if (hs && !many && this.fxBudget-- > 0 && this.stage.quality > 0) hs(this, { x, y, z, dx, dz, crit: ev.crit, big: ev.big });   // eigener Einschlag der Kreatur
+        else if (!many && this.fxBudget-- > 0 && this.stage.quality > 0) switch (ev.type) {   // Einschlag je Element (Budget je Bild)
           case 'fire': P.burst(x, y, z, [0xff7a2f, 0xffd27a, 0xff4a10], 4, 1.2, 0.07, 0.35, { up: 2, grav: -1 }); break;
           case 'lightning': if (Math.random() < 0.5) this.bolts.add([{ x: x + (Math.random() - 0.5) * 0.25, y: y + 0.8, z }, { x, y, z }], 0xfff27a, 0.03, 0.09); break;
           case 'ice': this.rings.add(x, 0.05, z, 0.05, 0.38, 0x9fe8ff, 0.25, { alpha: 0.6 }); P.burst(x, y, z, [0xffffff, 0x9fe8ff], 4, 1.4, 0.05, 0.35, { grav: 5, up: 1.5 }); break;
@@ -705,6 +721,7 @@ export class GameView {
       case 'ancestral': { this.darken = 1.8; this.pillars.add(tx, tz, 0.8, 9, 0xffd257, 1.2); ev.targets.forEach((p, i) => this.after(i * 0.02, () => { const [x, z] = this.toW(p.x, p.y); this.pillars.add(x, z, 0.3, 5, i % 2 ? 0xffd257 : 0xff9af0, 0.7); this.flashes.add(x, 0.6, z, 0xffffff, 1, 0.3); })); this.flashSky = 0.8; this.stage.addShake(1.2); break; }
       case 'flood': { for (let i = 0; i < 3; i++) this.after(i * 0.1, () => this.rings.add(tx, 0.1, tz, 0.3, ev.r * (0.6 + i * 0.2), i ? 0x7ad8ff : 0xdff8ff, 0.6)); this.rings.add(tx, 0.05, tz, 0.3, ev.r, 0x3a9ad8, 0.9, { disc: true, alpha: 0.4 }); for (let i = 0; i < 100; i++) { const a = Math.random() * PI * 2, r = Math.random() * ev.r; P.spawn(tx + Math.cos(a) * r, 0.15, tz + Math.sin(a) * r, Math.cos(a) * 2.5, 1.5 + Math.random() * 1.5, Math.sin(a) * 2.5, i % 2 ? 0x9fe8ff : 0xffffff, 0.14, 0.8, { grav: 6 }); } this.stage.addShake(0.5); break; }
       case 'radiance': { this.pillars.add(tx, tz, 0.5, 6, 0xffe27a, 1.0); this.flashes.add(tx, 1, tz, 0xfff2a8, 2.6, 0.35); this.rings.add(tx, 0.06, tz, 0.3, ev.r, 0xffd257, 0.9); for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2; this.sparks.add(tx, 0.6, tz, Math.cos(a) * 9, 2, Math.sin(a) * 9, 0xfff2a8, 0.35, 0.05); } for (const o of this.world.towers) if (Math.hypot(o.x - ev.tower.x, o.y - ev.tower.y) <= ev.r) { const [x, z] = this.toW(o.x, o.y); this.pillars.add(x, z, 0.25, 1.6, 0xffd257, 0.8); } this.flashSky = 0.3; break; }
+      case 'apex': { const c = new THREE.Color(CREATURES[t.cid]?.color || '#ffd257').getHex(), v = this.towers.get(t.id); if (v) v.evoT = 0.5; this.darken = 0.7; this.pillars.add(tx, tz, 0.6, 8, c, 1.2); this.pillars.add(tx, tz, 0.3, 8, 0xffffff, 0.9, 0.08); this.flashes.add(tx, 1, tz, 0xffffff, 3.5, 0.4); for (let i = 0; i < 3; i++) this.after(i * 0.1, () => this.rings.add(tx, 0.07 + i * 0.05, tz, 0.3, 2.2 + i * 0.8, i ? 0xffd257 : c, 0.7)); P.burst(tx, 0.8, tz, [c, 0xffd257, 0xffffff], 80, 5, 0.22, 1.0, { up: 1.4 }); this.floaters.add(tx, 2.2, tz, '✦ ' + (ev.name || 'URKRAFT').toUpperCase(), 'crit', 1.0); this.stage.addShake(0.6); break; }
       case 'pyre': { for (let i = 0; i < 3; i++) this.after(i * 0.08, () => this.rings.add(tx, 0.08, tz, 0.3, ev.r * (0.6 + i * 0.2), i ? 0xff6a3a : 0xffd257, 0.6)); this.rings.add(tx, 0.05, tz, 0.3, ev.r, 0xff4a10, 0.8, { disc: true, alpha: 0.4 }); for (let i = 0; i < 36; i++) { const a = i / 36 * PI * 2; P.spawn(tx + Math.cos(a) * ev.r * 0.9, 0.2, tz + Math.sin(a) * ev.r * 0.9, 0, 2.5, 0, i % 2 ? 0xff6a3a : 0xffd257, 0.14, 0.8); } this.stage.addShake(0.35); break; }
       case 'inferno': { this.flashSky = 0.5; this.darken = 0.6; (ev.targets || []).forEach((p, i) => this.after(i * 0.02, () => { const [x, z] = this.toW(p.x, p.y); this.pillars.add(x, z, 0.25, 2.5, 0xff6a3a, 0.6); P.burst(x, 0.4, z, [0xff6a3a, 0xffd257, 0xff3a10], 16, 3, 0.18, 0.7, { up: 1.5 }); })); this.stage.addShake(0.9); break; }
       case 'forge': { this.pillars.add(tx, tz, 0.4, 3, 0xffa040, 0.7); P.burst(tx, 0.8, tz, [0xffa040, 0xffd257, 0xffffff], 50, 4, 0.12, 0.8, { up: 1.4 }); for (const o of this.world.towers) if (Math.hypot(o.x - ev.tower.x, o.y - ev.tower.y) <= ev.r) { const [x, z] = this.toW(o.x, o.y); this.rings.add(x, 0.06, z, 0.1, 0.55, 0xffa040, 0.7); this.sparks.add(x, 0.6, z, 0, 3, 0, 0xffd257, 0.4, 0.05); } this.stage.addShake(0.3); break; }
@@ -743,6 +760,71 @@ export class GameView {
         const R = ev.r; for (let i = 0; i < 4; i++) this.after(i * 0.08, () => this.rings.add(tx, 0.08, tz, 0.2, R * (0.35 + i * 0.22), 0xf0e8ff, 0.9, { alpha: 0.75 }));
         for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; this.bolts.add([{ x: tx, y: 0.1, z: tz }, { x: tx + Math.cos(a) * R, y: 0.1, z: tz + Math.sin(a) * R }], 0xf0e8ff, 0.015, 0.9); }
         P.burst(tx, 0.5, tz, [0x8aff6a, 0xb07bff], 30, 3, 0.15, 0.8); this.stage.addShake(0.25); break;
+      }
+      // ───── v0.61 ─────
+      case 'sickles': {   // Kamaitachi: Wirbel aus Sichelbögen, jeder Gegner dreimal geschnitten
+        for (let i = 0; i < 10; i++) this.after(i * 0.04, () => this.arcs.add(tx, 0.3 + (i % 3) * 0.2, tz, i * 1.3, i % 2 ? 0xffffff : 0xbfe8d8, ev.r * (0.4 + (i % 4) * 0.2), 0.2, 0.35, i % 2 ? 1 : -1));
+        (ev.targets || []).forEach((p, i) => { const [x, z] = this.toW(p.x, p.y); for (let k = 0; k < 3; k++) this.after(0.1 + k * 0.12 + i * 0.01, () => { this.arcs.add(x, 0.5, z, Math.random() * PI * 2, k === 2 ? 0xffffff : 0xd8fff0, 0.5, 0.12, 0.6, k % 2 ? 1 : -1); if (k === 2) this.flashes.add(x, 0.5, z, 0xffffff, 0.8, 0.15); }); });
+        this.rings.add(tx, 0.07, tz, 0.3, ev.r, 0xbfe8d8, 0.6); this.stage.addShake(0.35); break;
+      }
+      case 'charge': {   // Akabeko: Feuerwalze breitet sich aus, Hufstaub
+        for (let i = 0; i < 3; i++) this.after(i * 0.1, () => { this.rings.add(tx, 0.06, tz, 0.3, ev.r * (0.5 + i * 0.25), i % 2 ? 0xffd257 : 0xff5a2a, 0.6); });
+        for (let i = 0; i < 16; i++) this.after(i * 0.02, () => { const a = i / 16 * PI * 2, r = ev.r * (0.4 + Math.random() * 0.6); this.pillars.add(tx + Math.cos(a) * r, tz + Math.sin(a) * r, 0.12, 1.1, i % 2 ? 0xff7a2a : 0xffd257, 0.5); });
+        P.burst(tx, 0.2, tz, [0xc8a060, 0x8a7a68, 0xff7a2a], 60, 5, 0.2, 0.8, { up: 0.8, flat: true }); this.flashes.add(tx, 0.6, tz, 0xff7a2a, 3, 0.3); this.stage.addShake(0.7); break;
+      }
+      case 'sevenfalls': {   // Daruma: sieben Glutkugeln fallen nacheinander vom Himmel
+        (ev.targets || []).forEach((p, i) => this.after(i * 0.13, () => { const [x, z] = this.toW(p.x, p.y); this.bolts.add([{ x: x - 0.6, y: 6, z: z - 0.3 }, { x, y: 0.3, z }], 0xff7a3a, 0.1, 0.18);
+          this.after(0.12, () => { this.flashes.add(x, 0.6, z, 0xffd257, 2.4, 0.3); this.rings.add(x, 0.07, z, 0.2, 1.4, 0xff5a2a, 0.5); this.rings.add(x, 0.05, z, 0.2, 1.2, 0xffd257, 0.4, { disc: true, alpha: 0.4 }); P.burst(x, 0.4, z, [0xff7a3a, 0xffd257, 0x5a5a60], 36, 4.5, 0.2, 0.8, { up: 1.4 }); this.stage.addShake(0.3); }); }));
+        break;
+      }
+      case 'dreamfx': {   // Baku: Traumnebel legt sich über alles, „Z“ über den Schlafenden
+        this.rings.add(tx, 0.05, tz, 0.3, ev.r, 0x6a4aff, 1.2, { disc: true, alpha: 0.3 }); this.rings.add(tx, 0.07, tz, 0.3, ev.r, 0xb89aff, 0.9); this.darken = 1.2;
+        for (let i = 0; i < 40; i++) { const a = Math.random() * PI * 2, r = Math.random() * ev.r; P.spawn(tx + Math.cos(a) * r, 0.2 + Math.random() * 0.4, tz + Math.sin(a) * r, 0, 0.5, 0, [0xb89aff, 0x9fb4ff, 0xffb8f0][i % 3], 0.14, 1.4, { drag: 1, grow: 0.5 }); }
+        (ev.targets || []).forEach((p, i) => this.after(0.2 + i * 0.03, () => { const [x, z] = this.toW(p.x, p.y); this.floaters.add(x, 1.1, z, '💤', '', 0.9); P.spawn(x, 0.8, z, (tx - x) * 0.9, 0.6, (tz - z) * 0.9, 0xffb8f0, 0.1, 1.0); }));
+        break;
+      }
+      case 'cranes': {   // Tsuru: Papierkraniche ziehen über die Karte, Licht regnet herab
+        this.flashSky = 0.3; const cols = [0xffffff, 0xffb8c8, 0xffe9a0, 0x9fe8ff];
+        for (let i = 0; i < 46; i++) this.after(i * 0.02, () => { const z = tz + (Math.random() - 0.5) * 9, y = 1.6 + Math.random() * 1.6; this.sparks.add(tx - 9 + Math.random() * 2, y, z, 11 + Math.random() * 4, Math.sin(i) * 0.6, 0, cols[i % 4], 1.3, 0.12); });
+        (ev.targets || []).forEach((p, i) => this.after(0.3 + i * 0.015, () => { const [x, z] = this.toW(p.x, p.y); this.pillars.add(x, z, 0.08, 1.6, 0xfff6e0, 0.35); this.flashes.add(x, 0.6, z, 0xffffff, 0.9, 0.2); }));
+        this.floaters.add(tx, 1.6, tz, '+' + ev.lives + ' ❤', 'big', 1.2); this.rings.add(tx, 0.07, tz, 0.2, 2, 0xffb8c8, 0.8); break;
+      }
+      case 'quakefx': {   // Namazu: Risse laufen über die Karte, alles wackelt
+        for (let i = 0; i < 4; i++) this.after(i * 0.12, () => this.rings.add(tx, 0.06, tz, 0.4, 3 + i * 3, i % 2 ? 0x8a6a4a : 0xc8a060, 0.8, { alpha: 0.7 }));
+        for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2 + 0.3, pts = [{ x: tx, y: 0.08, z: tz }]; for (let j = 1; j < 5; j++) pts.push({ x: tx + Math.cos(a + Math.sin(i + j) * 0.4) * j * 1.5, y: 0.08, z: tz + Math.sin(a + Math.sin(i + j) * 0.4) * j * 1.5 }); this.bolts.add(pts, 0x3a2a1a, 0.05, 1.0); }
+        (ev.targets || []).forEach((p, i) => this.after(0.1 + i * 0.012, () => { const [x, z] = this.toW(p.x, p.y); this.pillars.add(x, z, 0.1, 0.5, 0x8a6a4a, 0.4); P.burst(x, 0.15, z, [0x8a6a4a, 0xc8a060], 7, 2.4, 0.1, 0.5, { grav: 8, up: 2.2 }); }));
+        this.stage.addShake(1.1); break;
+      }
+      case 'rhythm': {   // Mei: Schallringe im Takt, Noten über den Kreaturen
+        for (let i = 0; i < 4; i++) this.after(i * 0.16, () => { this.rings.add(tx, 0.4, tz, 0.3, ev.r, i % 2 ? 0xffffff : 0xff7a5a, 0.5, { alpha: 0.75 }); this.stage.addShake(0.12); });
+        for (const o of this.world.towers) if (Math.hypot(o.x - ev.tower.x, o.y - ev.tower.y) <= ev.r) { const [x, z] = this.toW(o.x, o.y); this.floaters.add(x, 1.2, z, '♪', '', 0.8); this.rings.add(x, 0.06, z, 0.1, 0.5, 0xff7a5a, 0.6); }
+        break;
+      }
+      case 'festival': {   // Mei: Schreinfest – Laternenfarben über der ganzen Karte, Paukenschläge
+        this.flashSky = 0.35; const cols = [0xff7a5a, 0xffd257, 0xff7ad8, 0x7df3ff];
+        for (let i = 0; i < 6; i++) this.after(i * 0.14, () => { this.rings.add(tx, 0.4, tz, 0.4, 4 + i * 2.5, cols[i % 4], 0.7, { alpha: 0.7 }); this.stage.addShake(0.2); });
+        for (const o of this.world.towers) { const [x, z] = this.toW(o.x, o.y); this.after(Math.random() * 0.5, () => { this.floaters.add(x, 1.2, z, '♪', '', 0.8); this.pillars.add(x, z, 0.1, 1.2, cols[Math.floor(Math.random() * 4)], 0.5); }); }
+        for (let i = 0; i < 60; i++) P.spawn(tx + (Math.random() - 0.5) * 12, 3 + Math.random() * 2, tz + (Math.random() - 0.5) * 8, 0, -1.2, 0, cols[i % 4], 0.09, 1.6, { drag: 0.4 }); break;
+      }
+      case 'hawkdive': { const [x, z] = this.toW(ev.x, ev.y);   // Jin: der Falke stößt herab
+        this.bolts.add([{ x: tx, y: 2.2, z: tz }, { x: (tx + x) / 2, y: 3.4, z: (tz + z) / 2 }, { x, y: 0.5, z }], 0xe8d8b8, 0.05, 0.25);
+        this.after(0.15, () => { for (let k = 0; k < 3; k++) this.arcs.add(x, 0.6, z, k * 2.1, k ? 0xc8a070 : 0xffffff, 0.7, 0.2, 0.4, 1); this.flashes.add(x, 0.6, z, 0xffffff, 1.8, 0.25); P.burst(x, 0.6, z, [0xe8d8b8, 0x8a6238, 0xffffff], 26, 3.5, 0.14, 0.7, { up: 1 }); this.rings.add(x, 0.07, z, 0.2, 1.0, 0xffd257, 0.8); this.stage.addShake(0.5); }); break; }
+      case 'skyhunt': {   // Jin: sechs Sturzflüge nacheinander
+        this.darken = 0.6; (ev.targets || []).forEach((p, i) => this.after(i * 0.14, () => { const [x, z] = this.toW(p.x, p.y); this.bolts.add([{ x: x - 2.5, y: 5, z: z - 1 }, { x, y: 0.5, z }], 0xffe9a0, 0.06, 0.2); this.after(0.08, () => { for (let k = 0; k < 2; k++) this.arcs.add(x, 0.6, z, k * PI / 2 + i, k ? 0xffd257 : 0xffffff, 0.8, 0.2, 0.4, k ? 1 : -1); this.flashes.add(x, 0.6, z, 0xffffff, 1.6, 0.2); P.burst(x, 0.6, z, [0xe8d8b8, 0xffd257], 16, 3, 0.12, 0.6, { up: 1 }); this.stage.addShake(0.25); }); }));
+        break;
+      }
+      case 'rockets': {   // Hanabi: acht Raketen steigen auf und platzen bunt am Ziel
+        const cols = [0xff7ad8, 0x7df3ff, 0xffd257, 0x9af070, 0xff7a3a];
+        (ev.targets || []).forEach((p, i) => this.after(i * 0.07, () => { const [x, z] = this.toW(p.x, p.y), c = cols[i % 5]; this.bolts.add([{ x: tx, y: 1, z: tz }, { x: (tx + x) / 2, y: 3.5, z: (tz + z) / 2 }, { x, y: 0.6, z }], c, 0.04, 0.22);
+          this.after(0.16, () => { this.flashes.add(x, 0.7, z, c, 1.6, 0.25); this.rings.add(x, 0.07, z, 0.2, 1.2, c, 0.5); for (let k = 0; k < 14; k++) { const a = k / 14 * PI * 2; this.sparks.add(x, 0.7, z, Math.cos(a) * 4, 2 + Math.sin(a * 3), Math.sin(a) * 4, k % 2 ? 0xffffff : c, 0.5, 0.08, 4); } }); }));
+        this.stage.addShake(0.4); break;
+      }
+      case 'finale': {   // Hanabi: der ganze Himmel voller Feuerwerk
+        const cols = [0xff7ad8, 0x7df3ff, 0xffd257, 0x9af070, 0xff7a3a]; this.darken = 1.6;
+        for (let i = 0; i < 14; i++) this.after(i * 0.11, () => { const x = tx + (Math.random() - 0.5) * 13, z = tz + (Math.random() - 0.5) * 8, y = 2.4 + Math.random() * 1.6, c = cols[i % 5]; this.flashes.add(x, y, z, c, 2.4, 0.4);
+          for (let k = 0; k < 22; k++) { const a = k / 22 * PI * 2, b = (k % 3 - 1) * 0.6; this.sparks.add(x, y, z, Math.cos(a) * 3.5 * Math.cos(b), Math.sin(b) * 3.5 + 1, Math.sin(a) * 3.5 * Math.cos(b), k % 3 ? c : 0xffffff, 0.9, 0.09, 3); } });
+        (ev.targets || []).forEach((p, i) => this.after(0.3 + i * 0.03, () => { const [x, z] = this.toW(p.x, p.y), c = cols[i % 5]; this.pillars.add(x, z, 0.1, 1.4, c, 0.4); P.burst(x, 0.5, z, [c, 0xffffff], 12, 3, 0.12, 0.6, { up: 1.4 }); }));
+        this.flashSky = 0.4; this.stage.addShake(0.9); break;
       }
       case 'guardbite': { const [x, z] = this.toW(ev.x, ev.y); for (let k = 0; k < 2; k++) this.arcs.add(x, 0.6 - k * 0.2, z, Math.atan2(z - tz, x - tx) + (k ? PI : 0), 0xffd257, 0.6, 0.25, 0.2, k ? -1 : 1); this.flashes.add(x, 0.6, z, 0xffffff, 1.8, 0.25); P.burst(x, 0.5, z, [0xd8c8a8, 0xffd257, 0xffffff], 30, 3, 0.18, 0.6); this.stage.addShake(0.6); break; }
       case 'volley': { const [x, z] = this.toW(ev.x, ev.y); for (let i = 0; i < 24; i++) this.after(i * 0.025, () => { const ox = (Math.random() - 0.5) * 3.4, oz = (Math.random() - 0.5) * 3.4; this.sparks.add(x + ox - 1, 4, z + oz - 0.5, 5, -20, 2.5, 0xf0e0c0, 0.2, 0.06); this.after(0.18, () => P.burst(x + ox, 0.1, z + oz, [0xd8c8a0, 0xffffff], 5, 1.5, 0.1, 0.3, { flat: true })); }); break; }
@@ -824,6 +906,6 @@ export class GameView {
   screenPos(x, y, h = 1) { const [wx, wz] = this.toW(x, y); const v = new THREE.Vector3(wx, h, wz).project(this.stage.camera); return [(v.x * 0.5 + 0.5) * this.stage.w, (-v.y * 0.5 + 0.5) * this.stage.h]; }
   dispose() {
     this.scene.remove(this.root); this.floaters.clear();
-    this.stage.scene.background.setHex(0xbfe6dc); this.stage.hemi.color.setHex(0xdff4ff);
+    this.stage.scene.background.setHex(0xbfe6dc); this.stage.hemi.color.setHex(0xdff4ff); this.stage.setGrade();
   }
 }

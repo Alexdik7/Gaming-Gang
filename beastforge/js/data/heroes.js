@@ -323,3 +323,83 @@ HEROES.kuro = {
     win: ['Ruht in Frieden.'], ascend: ['Die Ahnen tragen mich.'], master: ['Alle Seelen kennen meinen Namen.'],
   },
 };
+
+// ═══════════════════════ v0.61: drei weitere Helden ═══════════════════════
+HEROES.mei = {
+  id: 'mei', name: 'Mei', title: 'Taiko-Trommlerin', model: 'mei', color: '#ff7a5a',
+  personality: 'Laut, herzlich, kann nicht stillstehen. Zählt alles in Takten.',
+  lore: 'Mei schlägt die große Trommel des Schreinfests. Ihr Rhythmus macht müde Beine schnell – und Dämonen schwindelig.',
+  place: ['ground', 'high'],
+  base: { atk: 'pulse', dmg: 7, rate: 0.9, range: 2.0, dmgType: 'phys', 'support.range': 2.6, 'support.rate': 0.08 },
+  milestones: LV([
+    { lvl: 1,  name: 'Trommelschlag', desc: 'Schallwellen treffen alles ringsum. Kreaturen in der Nähe +8 % Tempo.' },
+    { lvl: 3,  name: 'Fester Takt', desc: 'Aura +6 % Tempo, 10 % Betäubung.', fx: { add: { 'support.rate': 0.06, 'stun.ch': 0.1, 'stun.dur': 0.5 } } },
+    { lvl: 5,  name: 'Rhythmus', desc: 'Fähigkeit: Kreaturen in der Nähe greifen 12 s viel schneller an.', ability: 'rhythm' },
+    { lvl: 7,  name: 'Donnerschlag', desc: '+0,4 Reichweite, Tempo ×1,2.', fx: { add: { range: 0.4 }, mul: { rate: 1.2 } } },
+    { lvl: 10, name: 'Schreinfest', desc: 'Ultimate: Die ganze Karte feiert – alle Kreaturen schneller und stärker, alle Gegner taumeln.', ultimate: 'festival' },
+    { lvl: 12, name: 'Weiter Klang', desc: 'Aura größer, +8 % Schaden.', fx: { add: { 'support.range': 0.8, 'support.dmg': 0.08 } } },
+    { lvl: 15, name: 'Aufstieg', desc: 'Festgewand: Schaden ×1,3, Aura +5 % Tempo.', fx: { mul: { dmg: 1.3 }, add: { 'support.rate': 0.05 } }, form: 1 },
+    { lvl: 20, name: 'Meisterform', desc: 'Stimme des Donners: Schaden ×1,6, Abklingzeiten −30 %.', fx: { mul: { dmg: 1.6 } }, form: 2, cdr: 0.3 },
+  ]),
+  abilities: {
+    rhythm: { name: 'Rhythmus', cd: 40, dur: 12, desc: 'Kreaturen im Umkreis 4: Tempo ×1,35 (12 s).' },
+    festival: { name: 'Schreinfest', cd: 90, dur: 12, mul: 5, desc: 'Alle Kreaturen: Tempo ×1,4 und Schaden ×1,25 (12 s). Alle Gegner: Schaden ×5 und 1,5 s betäubt.' },
+  },
+  lines: {
+    place: ['Eins, zwei – los!', 'Hört ihr den Takt?', 'Don! Don! Don!'], level: ['Schneller!', 'Lauter!'], boss: ['Der Große kriegt den Paukenschlag!'],
+    ability: ['Im Takt bleiben!', 'Rhythmus!'], ult: ['SCHREINFEST! Alle zusammen!'], leak: ['Aus dem Takt gekommen…'],
+    win: ['Was für ein Fest!'], ascend: ['Mein Herz schlägt wie die Trommel!'], master: ['Der Donner hält meinen Takt.'],
+  },
+};
+HEROES.jin = {
+  id: 'jin', name: 'Jin', title: 'Falkner', model: 'jin', color: '#c8a070',
+  personality: 'Geduldig, wachsam, spricht wenig – der Falke redet für ihn.',
+  lore: 'Jin und sein Falke Hayate jagen seit ihrer Kindheit gemeinsam. Was der eine sieht, trifft der andere.',
+  place: ['ground', 'high'],
+  base: { proj: 'feather', dmg: 16, rate: 0.8, range: 3.8, speed: 22, dmgType: 'phys', camo: true, homing: true, 'crit.ch': 0.15, bossMul: 1.3 },
+  milestones: LV([
+    { lvl: 1,  name: 'Falkenstoß', desc: 'Der Falke trifft einzelne Gegner hart und weit. Sieht Getarnte.' },
+    { lvl: 3,  name: 'Scharfe Krallen', desc: '+10 % Krit, Panzerbrechen 30 %.', fx: { add: { 'crit.ch': 0.1, pierceArmor: 0.3 } } },
+    { lvl: 5,  name: 'Sturzflug', desc: 'Fähigkeit: Hayate stürzt auf den stärksten Gegner und macht ihn verwundbar.', ability: 'hawkdive' },
+    { lvl: 7,  name: 'Jagdfieber', desc: 'Tempo ×1,3, +0,4 Reichweite.', fx: { mul: { rate: 1.3 }, add: { range: 0.4 } } },
+    { lvl: 10, name: 'Himmelsjagd', desc: 'Ultimate: Der Falke schlägt nacheinander die sechs stärksten Gegner der Karte.', ultimate: 'skyhunt' },
+    { lvl: 12, name: 'Beutezeichen', desc: 'Getroffene +12 % Schaden, Bosse ×1,3.', fx: { add: { mark: 0.12 }, mul: { bossMul: 1.3 } } },
+    { lvl: 15, name: 'Aufstieg', desc: 'Federmantel: Schaden ×1,3, Krit ×2,5.', fx: { mul: { dmg: 1.3 }, set: { 'crit.mult': 2.5 } }, form: 1 },
+    { lvl: 20, name: 'Meisterform', desc: 'Herr der Lüfte: Schaden ×1,7, Abklingzeiten −30 %.', fx: { mul: { dmg: 1.7 } }, form: 2, cdr: 0.3 },
+  ]),
+  abilities: {
+    hawkdive: { name: 'Sturzflug', cd: 30, mul: 25, desc: 'Stärkster Gegner in Reichweite +2: Schaden ×25, 8 s lang +30 % verwundbar.' },
+    skyhunt: { name: 'Himmelsjagd', cd: 80, mul: 30, desc: 'Die 6 stärksten Gegner der Karte: je Schaden ×30.' },
+  },
+  lines: {
+    place: ['Hayate, wach auf.', 'Wir sehen alles.', 'Gute Sicht heute.'], level: ['Schärfer.', 'Gut gemacht, Hayate.'], boss: ['Große Beute.'],
+    ability: ['Hayate – jetzt!', 'Sturzflug!'], ult: ['Die Jagd ist eröffnet.'], leak: ['Einer ist entkommen.'],
+    win: ['Zurück auf die Faust, Hayate.'], ascend: ['Wir fliegen höher.'], master: ['Kein Himmel ist uns zu weit.'],
+  },
+};
+HEROES.hanabi = {
+  id: 'hanabi', name: 'Hanabi', title: 'Feuerwerkerin', model: 'hanabi', color: '#ff7ad8',
+  personality: 'Übermütig, bunt, lacht über jeden Knall – je lauter, desto besser.',
+  lore: 'Hanabi baut die Raketen für das Sommerfest. Seit die Dämonen kamen, zielt sie nicht mehr in den Himmel.',
+  place: ['ground', 'high'],
+  base: { proj: 'bomb', dmg: 7, rate: 0.9, range: 3.3, speed: 13, aoe: 0.8, dmgType: 'fire', 'burn.dps': 2, 'burn.dur': 2, homing: true },
+  milestones: LV([
+    { lvl: 1,  name: 'Knallfrosch', desc: 'Raketen explodieren in der Fläche und setzen in Brand.' },
+    { lvl: 3,  name: 'Bunte Mischung', desc: 'Fläche +0,3, +3 Brand/s.', fx: { add: { aoe: 0.3, 'burn.dps': 3 } } },
+    { lvl: 5,  name: 'Raketensalve', desc: 'Fähigkeit: Acht Raketen jagen auf verschiedene Gegner.', ability: 'rockets' },
+    { lvl: 7,  name: 'Doppelzünder', desc: '+1 Rakete, Tempo ×1,15.', fx: { add: { shots: 1, spread: 0.3 }, mul: { rate: 1.15 } } },
+    { lvl: 10, name: 'Großes Finale', desc: 'Ultimate: Der ganze Himmel explodiert – jeder Gegner nimmt Schaden, brennt und ist geblendet.', ultimate: 'finale' },
+    { lvl: 12, name: 'Blendgranate', desc: '12 % Betäubung, +0,4 Reichweite.', fx: { add: { 'stun.ch': 0.12, 'stun.dur': 0.6, range: 0.4 } } },
+    { lvl: 15, name: 'Aufstieg', desc: 'Festkimono: Schaden ×1,3, Fläche +0,3.', fx: { mul: { dmg: 1.3 }, add: { aoe: 0.3 } }, form: 1 },
+    { lvl: 20, name: 'Meisterform', desc: 'Königin des Feuerwerks: Schaden ×1,6, Abklingzeiten −30 %.', fx: { mul: { dmg: 1.6 } }, form: 2, cdr: 0.3 },
+  ]),
+  abilities: {
+    rockets: { name: 'Raketensalve', cd: 32, mul: 7, desc: '8 Raketen auf verschiedene Gegner: je Schaden ×7 in der Fläche.' },
+    finale: { name: 'Großes Finale', cd: 85, mul: 10, desc: 'Jeder Gegner: Schaden ×10, 5 s Brand, 1 s geblendet.' },
+  },
+  lines: {
+    place: ['Wer will ein Feuerwerk?', 'Zündschnur ist dran!', 'Hihi – gleich knallt’s!'], level: ['Mehr Pulver!', 'Bunter!'], boss: ['Für dich nehm ich die Große!'],
+    ability: ['Salve!', 'Und – Feuer!'], ult: ['GROSSES FINALE!'], leak: ['Blindgänger…'],
+    win: ['Ooooh! Aaaah!'], ascend: ['Ich leuchte!'], master: ['Der ganze Himmel gehört mir.'],
+  },
+};

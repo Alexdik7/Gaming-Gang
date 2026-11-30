@@ -549,6 +549,46 @@ const HEROES3D = {
     const souls = []; for (let i = 0; i < (form ? 5 : 3); i++) { const s = mk(geo.sphere(8), glow(i % 2 ? 0x7df3ff : 0xdff8ff, 0.8), { s: [0.04, 0.06, 0.04], ol: false }); R.root.add(s); souls.push(s); }
     anim.push(t => { lan.position.set(0.26, 0.42 + Math.sin(t * 2) * 0.03, 0.12); souls.forEach((s, i) => { const q = -t * 0.8 + i * PI * 2 / souls.length; s.position.set(Math.cos(q) * 0.34, 0.5 + Math.sin(t * 1.8 + i) * 0.12, Math.sin(q) * 0.34); }); });
   } }),
+  // Mei: Trommlerin in Rot-Weiß, Stirnband, große Taiko vor sich, zwei Schlägel
+  mei: o => hero('kk_ninja', o, { tint: [0xd8483a, 0.6], em: 0x200806, col: 0xff7a5a, atk: 'slash', build(R, head, hb, form, anim) {
+    R.attach(hb, mk(geo.torus(0.16), toon(0xffffff), { r: [PI / 2, 0, 0], s: [0.15, 0.15, 0.5], ol: 0.004 }), head.clone().add(new THREE.Vector3(0, 0.2, 0)));
+    for (const sd of [-1, 1]) R.attach(hb, mk(geo.sphere(8), toon(0x2a1a14), { s: [0.05, 0.05, 0.05], ol: 0.004 }), head.clone().add(new THREE.Vector3(sd * 0.1, 0.3, -0.04)));
+    const drum = new THREE.Group(); drum.add(mk(geo.cyl(14), toon(0xa8322a), { r: [PI / 2, 0, 0], s: [0.15, 0.16, 0.15], ol: 0.006 }));
+    for (const sz of [-1, 1]) { drum.add(mk(geo.cyl(14), toon(0xfff0d8), { p: [0, 0, sz * 0.082], r: [PI / 2, 0, 0], s: [0.14, 0.01, 0.14], ol: 0.004 })); drum.add(mk(geo.torus(0.07), toon(0x2a2a30), { p: [0, 0, sz * 0.075], s: 0.145, ol: false })); }
+    const tomoe = mk(geo.torus(0.3), toon(0x2a2a30), { p: [0, 0, 0.09], s: 0.05, ol: false }); drum.add(tomoe);
+    for (const sd of [-1, 1]) drum.add(mk(geo.box(), toon(0x6a4a2a), { p: [sd * 0.1, -0.16, 0], r: [0, 0, sd * 0.3], s: [0.025, 0.22, 0.03], ol: 0.004 }));
+    drum.position.set(0, 0.3, 0.26); R.root.add(drum);
+    const waves = []; for (let i = 0; i < (form ? 3 : 2); i++) { const w = mk(geo.torus(0.03), glow(i % 2 ? 0xffffff : 0xff9a7a, 0.6), { s: 0.1, ol: false }); R.root.add(w); waves.push(w); }
+    const minis = []; if (form) for (let i = 0; i < 4; i++) { const d = mk(geo.cyl(10), toon(0xa8322a, { emissive: 0xff7a5a, emissiveIntensity: 0.3 }), { r: [PI / 2, 0, 0], s: [0.05, 0.03, 0.05], ol: 0.004 }); d.userData.keep = true; R.root.add(d); minis.push(d); }
+    anim.push(t => { drum.scale.setScalar(1 + Math.max(0, Math.sin(t * 6)) * 0.03); waves.forEach((w, i) => { const f = (t * 1.2 + i / waves.length) % 1; w.position.set(0, 0.3, 0.36 + f * 0.3); w.scale.setScalar(0.08 + f * 0.16); });
+      minis.forEach((d, i) => { const q = t * 0.9 + i * PI / 2; d.position.set(Math.cos(q) * 0.36, 0.75 + Math.sin(t * 2 + i) * 0.04, Math.sin(q) * 0.36 - 0.05); d.rotation.y = -q; }); });
+  } }),
+  // Jin: Falkner in Erdtönen, Strohhut, Lederhandschuh, Falke Hayate kreist über ihm
+  jin: o => hero('kk_ninja', o, { tint: [0x7a5a3a, 0.7], em: 0x140c04, col: 0xc8a070, atk: 'throw', build(R, head, hb, form, anim) {
+    R.attach(hb, mk(geo.cone(14), toon(0xe8d090), { s: [0.24, 0.09, 0.24], ol: 0.005 }), head.clone().add(new THREE.Vector3(0, 0.3, 0)));
+    R.attach(hb, mk(geo.box(), toon(0x3a8a5a), { s: [0.012, 0.16, 0.012], ol: 0.003 }), head.clone().add(new THREE.Vector3(0.12, 0.2, 0.1)));
+    const hawk = new THREE.Group(), bm = toon(0x8a6238), wm = toon(0xf0e0c0);
+    hawk.add(mk(geo.sphere(10), bm, { s: [0.045, 0.045, 0.085], ol: 0.005 })); hawk.add(mk(geo.sphere(8), wm, { p: [0, -0.015, 0.02], s: [0.035, 0.03, 0.06], ol: false }));
+    hawk.add(mk(geo.sphere(8), bm, { p: [0, 0.02, 0.085], s: 0.036, ol: 0.004 })); hawk.add(mk(geo.cone(5), toon(0xffd257), { p: [0, 0.01, 0.125], r: [PI / 2 + 0.4, 0, 0], s: [0.012, 0.035, 0.012], ol: false }));
+    hawk.add(mk(geo.box(), bm, { p: [0, 0, -0.1], s: [0.05, 0.008, 0.07], ol: 0.003 }));
+    const wings = []; for (const sd of [-1, 1]) { const W = new THREE.Group(); W.position.set(sd * 0.035, 0.015, 0); for (let i = 0; i < 3; i++) W.add(mk(geo.sphere(8), i === 2 ? toon(0x3a2a1a) : bm, { p: [sd * (0.04 + i * 0.045), 0, -0.01 * i], s: [0.035, 0.008, 0.055 - i * 0.008], ol: 0.004 })); W.userData.anim = true; W.userData.sd = sd; hawk.add(W); wings.push(W); }
+    hawk.userData.anim = true; R.root.add(hawk);
+    const fea = []; if (form) for (let i = 0; i < 4; i++) { const f = mk(geo.sphere(6), glow(0xffe9a0, 0.8), { s: [0.012, 0.004, 0.04], ol: false }); R.root.add(f); fea.push(f); }
+    anim.push(t => { const q = t * 1.5; hawk.position.set(Math.cos(q) * 0.3, 0.95 + Math.sin(t * 2.2) * 0.05, Math.sin(q) * 0.3); hawk.rotation.y = -q; hawk.rotation.z = -0.3;
+      wings.forEach(W => { W.rotation.z = W.userData.sd * Math.sin(t * 9) * 0.6; });
+      fea.forEach((f, i) => { const p = q - 0.35 * (i + 1); f.position.set(Math.cos(p) * 0.3, 0.95 - i * 0.02, Math.sin(p) * 0.3); f.rotation.y = -p; }); });
+  } }),
+  // Hanabi: Feuerwerkerin in Pink-Türkis, Haarknoten, große Rakete auf dem Rücken, Funkenkranz
+  hanabi: o => hero('kk_mage', o, { tint: [0xd84a9a, 0.6], em: 0x200414, col: 0xff7ad8, atk: 'cast', build(R, head, hb, form, anim) {
+    for (const sd of [-1, 1]) { R.attach(hb, mk(geo.sphere(10), toon(0x2a1a3a), { s: 0.06, ol: 0.004 }), head.clone().add(new THREE.Vector3(sd * 0.11, 0.3, -0.02))); R.attach(hb, mk(geo.cyl(6), toon(0xffd257, { emissive: 0xa07010, emissiveIntensity: 0.4 }), { r: [0, 0, sd * 0.9], s: [0.008, 0.1, 0.008], ol: false }), head.clone().add(new THREE.Vector3(sd * 0.11, 0.33, -0.02))); }
+    const rk = new THREE.Group(); rk.add(mk(geo.cyl(10), toon(0x3fb4d8), { s: [0.045, 0.3, 0.045], ol: 0.005 })); rk.add(mk(geo.cone(10), toon(0xd8342c), { p: [0, 0.2, 0], s: [0.055, 0.1, 0.055], ol: 0.005 }));
+    rk.add(mk(geo.cyl(10), toon(0xffd257), { p: [0, 0.05, 0], s: [0.047, 0.03, 0.047], ol: false })); rk.add(mk(geo.cyl(5), toon(0x8a6a3a), { p: [0, -0.26, 0], s: [0.008, 0.24, 0.008], ol: 0.003 }));
+    rk.position.set(-0.2, 0.62, -0.12); rk.rotation.z = 0.5; rk.scale.setScalar(1.25); R.root.add(rk);
+    const fuse = mk(geo.sphere(6), glow(0xffe9a0, 0.95), { s: 0.02, ol: false }); R.root.add(fuse);
+    const COL = [0xff7ad8, 0x7df3ff, 0xffd257, 0x9af070, 0xff7a3a], sp = []; for (let i = 0; i < (form ? 10 : 6); i++) { const s = mk(geo.oct(), glow(COL[i % 5], 0.9), { s: 0.018, ol: false }); R.root.add(s); sp.push(s); }
+    anim.push(t => { fuse.position.set(-0.02 + Math.sin(t * 20) * 0.004, 0.3, -0.12); fuse.scale.setScalar(0.018 + Math.abs(Math.sin(t * 14)) * 0.012);
+      sp.forEach((s, i) => { const f = (t * 0.6 + i / sp.length) % 1, q = i * 2.4 + Math.floor(t * 0.6 + i / sp.length) * 1.7, r = 0.12 + f * 0.3; s.position.set(Math.cos(q) * r, 0.95 + Math.sin(f * PI) * 0.18 - f * 0.1, Math.sin(q) * r); s.scale.setScalar(0.022 * (1 - f) + 0.004); }); });
+  } }),
   // Yoru: Magierin in Nachtblau mit Mondsichel über dem Kopf und kreisenden Sternen
   yoru: o => hero('kk_mage', o, { tint: [0x3a4a9a, 0.55], em: 0x0a0a20, col: 0x9fb4ff, atk: 'cast', build(R, head, hb, form, anim) {
     const moon = mk(new THREE.TorusGeometry(1, 0.16, 8, 24, PI * 1.3), glow(0xe8ecff, 0.9), { r: [0, 0, PI * 0.35], s: 0.09, ol: false });
@@ -583,7 +623,7 @@ function neko(o) {
 }
 
 export const GLB_CREATURES = { kitsune, deer, raven, dragonwolf, golem, tiger, neko, ...HEROES3D };
-const SRC = { kitsune: 'fox', deer: 'stag', raven: 'owl', dragonwolf: 'husky', golem: 'rockling', tiger: 'cat', neko: 'cat', kairo: 'kk_ninja', raizen: 'kk_raizen', mika: 'kk_mage', hana: 'kk_ninja', goro: 'kk_raizen', yoru: 'kk_mage', sora: 'kk_ninja', ren: 'kk_raizen', akane: 'kk_mage', tetsu: 'kk_raizen', nami: 'kk_ninja', kuro: 'kk_mage' };
+const SRC = { kitsune: 'fox', deer: 'stag', raven: 'owl', dragonwolf: 'husky', golem: 'rockling', tiger: 'cat', neko: 'cat', kairo: 'kk_ninja', raizen: 'kk_raizen', mika: 'kk_mage', hana: 'kk_ninja', goro: 'kk_raizen', yoru: 'kk_mage', sora: 'kk_ninja', ren: 'kk_raizen', akane: 'kk_mage', tetsu: 'kk_raizen', nami: 'kk_ninja', kuro: 'kk_mage', mei: 'kk_ninja', jin: 'kk_ninja', hanabi: 'kk_mage' };
 export function buildGlb(id, o) { if (!(ready && GLB_CREATURES[id] && ASSETS[SRC[id]])) return null; try { return GLB_CREATURES[id](o); } catch (e) { console.warn(e.message); return null; } }
 
 // ───────── Bosse / Mini-Bosse ─────────

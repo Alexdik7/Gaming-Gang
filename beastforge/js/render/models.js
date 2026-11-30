@@ -5,7 +5,8 @@ import { toon, glow, flat, mk, geo, merge, optimize, anim } from './toon.js';
 import { buildGlb, gearOn } from './assets.js';
 import { CREATURES } from '../data/creatures.js';
 import '../data/fusions.js';
-import { turtle as turtleX, mantis as mantisX, phoenix as phoenixX, naga, monk, voidcat, kappa, kirin, komainu, tanuki, usagi, kodama, koi, hotaru, kumo } from './beasts.js';
+import { apexLayer, megaLayer } from './megaforms.js';
+import { turtle as turtleX, mantis as mantisX, phoenix as phoenixX, naga, monk, voidcat, kappa, kirin, komainu, tanuki, usagi, kodama, koi, hotaru, kumo, itachi, akabeko, daruma, baku, tsuru, namazu } from './beasts.js';
 
 const PI = Math.PI;
 const S = () => geo.sphere(12), C = () => geo.cone(12), Y = () => geo.cyl(12), B = () => geo.box(), CP = () => geo.caps();
@@ -611,11 +612,11 @@ function mika(o) {
   return { root, tick, height: 1.1 };
 }
 
-const BUILDERS = { kitsune: fox, tiger, turtle: turtleX, deer, raven, kairo, dragonwolf, mantis: mantisX, phoenix: phoenixX, naga, monk, voidcat, kappa, kirin, komainu, tanuki, usagi, kodama, koi, hotaru, kumo, golem, raizen, mika, hana: kairo, goro: raizen, yoru: mika, sora: kairo, ren: raizen, akane: mika, tetsu: raizen, nami: kairo, kuro: mika };
+const BUILDERS = { kitsune: fox, tiger, turtle: turtleX, deer, raven, kairo, dragonwolf, mantis: mantisX, phoenix: phoenixX, naga, monk, voidcat, kappa, kirin, komainu, tanuki, usagi, kodama, koi, hotaru, kumo, itachi, akabeko, daruma, baku, tsuru, namazu, golem, raizen, mika, hana: kairo, goro: raizen, yoru: mika, sora: kairo, ren: raizen, akane: mika, tetsu: raizen, nami: kairo, kuro: mika, mei: kairo, jin: kairo, hanabi: mika };
 // Fusion: Körper von A (Stufe 3, etwas größer) + Kristallkrone, Halo und kreisende Splitter in der Farbe von B
 function fusionModel(def, o) {
   const A = CREATURES[def.parents[0]], B = CREATURES[def.parents[1]];
-  const inner = buildModel(def.parents[0], { ...o, stage: Math.min(3, Math.max(...A.forms.map(f => f.stage))), skin: null });
+  const inner = buildModel(def.parents[0], { ...o, stage: Math.min(3, Math.max(...A.forms.filter(f => !f.apex).map(f => f.stage))), skin: null });
   const root = new THREE.Group(), body = new THREE.Group(); body.add(inner.root); body.scale.setScalar(1.14); root.add(body);
   const cA = new THREE.Color(def.color).getHex(), cB = new THREE.Color(B.color).getHex();
   // Körper leicht in Fusionsfarbe glühen lassen
@@ -637,7 +638,16 @@ function fusionModel(def, o) {
     halo.scale.setScalar(1 + Math.sin(t * 3) * 0.06 + (st?.atk || 0) * 0.15); halo2.rotation.z = t * 0.5;
   } };
 }
-export function buildModel(id, o = {}) { const fd = CREATURES[id]; if (fd?.fusion) return fusionModel(fd, o); const g = buildGlb(id, o); if (g) return g; const m = (BUILDERS[id] || fox)(o); optimize(m.root); return ['turtle', 'mantis', 'phoenix', 'naga', 'monk', 'voidcat', 'kappa', 'kirin', 'komainu', 'tanuki', 'usagi', 'kodama', 'koi', 'hotaru', 'kumo'].includes(id) && o.tiers ? gearOn(m, o.tiers, id) : m; }
+// Höchste Stufe, die der Grundkörper selbst darstellt; darüber liegt die Urform-Schicht (megaforms.js)
+const MAX_ST = { kitsune: 4 };
+export function buildModel(id, o = {}) {
+  const fd = CREATURES[id], top = MAX_ST[id] ?? 2, apex = fd && !fd.fusion && (o.stage || 0) > top;
+  let m = baseModel(id, apex ? { ...o, stage: top } : o);
+  if (o.mega != null && fd) m = megaLayer(m, o.mega, fd);   // Mega ersetzt die Urform-Schicht (sonst überladen)
+  else if (apex) m = apexLayer(m, fd);
+  return m;
+}
+function baseModel(id, o = {}) { const fd = CREATURES[id]; if (fd?.fusion) return fusionModel(fd, o); const g = buildGlb(id, o); if (g) return g; const m = (BUILDERS[id] || fox)(o); optimize(m.root); return ['turtle', 'mantis', 'phoenix', 'naga', 'monk', 'voidcat', 'kappa', 'kirin', 'komainu', 'tanuki', 'usagi', 'kodama', 'koi', 'hotaru', 'kumo', 'itachi', 'akabeko', 'daruma', 'baku', 'tsuru', 'namazu'].includes(id) && o.tiers ? gearOn(m, o.tiers, id) : m; }
 
 // ───────────────────────── GEGNER (verschmolzen für Instancing) ─────────────────────────
 const sp = () => geo.sphere(12), cn = () => geo.cone(8), bx = () => geo.box(), cy = () => geo.cyl(8), cap = () => geo.caps();

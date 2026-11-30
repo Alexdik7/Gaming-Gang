@@ -524,7 +524,7 @@ test('Kräfte: Bombe, Zeitstopp, Münzen, Leben, Rausch, Sofort-Kreatur', async 
 test('Truhen, Wochen-Event, Kosmetik', async () => {
   const ev = await import('../js/data/events.js');
   const P = defaultProfile(); assert.equal(P.chests, 1);
-  const E = ev.ensureEvent(P, new Date(2026, 10, 25)); assert.equal(E.week, '2026-11-23'); assert.equal(ev.weekKey(new Date(2026, 10, 29)), '2026-11-23'); assert.equal(ev.weekKey(new Date(2026, 10, 30)), '2026-11-30');
+  const E = ev.ensureEvent(P, new Date(2026, 10, 25)); assert.equal(E.week, '2026-11-23'); assert.equal(ev.weekKey(new Date(2026, 10, 29)), '2026-11-23'); assert.equal(ev.weekKey(new Date(2026, 10, 30)), '2026-11-30'); E.week = ev.weekKey();   // ab hier zählt die echte Woche (Test darf nicht vom Datum abhängen)
   const d = ev.EVENTS.find(x => x.id === E.id);
   assert.equal(ev.claimEvent(P, 0), 0, 'noch nicht erreicht');
   P.stats[d.stat] = (P.stats[d.stat] || 0) + d.goals[2];
@@ -823,7 +823,7 @@ test('v0.55: 6 neue Kreaturen, 4 Helden, 6 Fusionen – setzen, aufwerten, Fähi
     for (const slot of ['ab', 'ult']) { const u = w.useAbility(h.id, slot); assert.ok(u.ok, hid + ' ' + slot + ': ' + u.why); }
     for (let i = 0; i < 60; i++) w.step(1 / 60);
   }
-  assert.equal(FUSIONS.length, 18);
+  assert.ok(FUSIONS.length >= 18);
   for (const f of FUSIONS.slice(12)) assert.ok(CREATURES[f.a] && CREATURES[f.b] && CREATURES[f.id].fusion, f.id);
 });
 
@@ -833,4 +833,59 @@ test('Koop endlos: Wellen ohne Ende, beide Welten bleiben gleich', () => {
   for (const w of [a, b]) { w.god = true; w.wave = 99; w.doneWave = 99; assert.ok(w.startWave().ok); for (let i = 0; i < 600; i++) w.step(1 / 60); }
   assert.ok(a.peekWave() && a.waveDef(250).groups.length > 0, 'auch Welle 250 existiert');
   assert.equal(a.enemies.length, b.enemies.length); assert.equal(Math.round(a.wallet[0]), Math.round(b.wallet[0]));
+});
+
+test('v0.57 Urform: 4. Stufe für alle Kreaturen außer Kitsune, Ultimate Urkraft, Fusionen bleiben unverändert', async () => {
+  const { APEX_LVL } = await import('../js/data/creatures.js'); const { maxStage } = await import('../js/meta/progression.js'); const { FUSIONS } = await import('../js/data/fusions.js');
+  const ids = Object.keys(CREATURES).filter(c => c !== 'kitsune'); assert.equal(ids.length, 27);
+  for (const cid of ids) { const f = CREATURES[cid].forms.find(x => x.apex); assert.ok(f && f.stage === 3 && f.lvl === APEX_LVL && f.cost > 0, cid); assert.equal(maxStage(cid, APEX_LVL - 1), 2); assert.equal(maxStage(cid, APEX_LVL), 3); assert.equal(CREATURES[cid].ultimate.id, 'apex'); }
+  const { w } = mkWorld(defaultProfile(), { hooks: { level: () => 40 } }); w.coins = 1e7; w.god = true;
+  const t = w.place('tiger', ...w.suggestSpot('tiger', 3)).tower; for (let i = 0; i < 3; i++) assert.ok(w.evolve(t.id).ok, 'Entwicklung ' + (i + 1));
+  assert.equal(t.stage, 3); assert.equal(w.evolve(t.id).ok, false);
+  const d0 = t.s.dmg, r0 = t.s.range; t.abCd = 20; const u = w.useAbility(t.id, 'ult'); assert.ok(u.ok, u.why); w.refresh();
+  assert.ok(Math.abs(t.s.dmg / d0 - 2) < 1e-6 && Math.abs(t.s.range - r0 - 1) < 1e-6 && t.abCd === 0, 'Urkraft ' + [t.s.dmg / d0, t.s.range - r0, t.abCd]);
+  for (let i = 0; i < 60 * 11; i++) w.step(1 / 60); assert.ok(Math.abs(t.s.dmg - d0) < 1e-6, 'endet nach 10 s');
+  const low = mkWorld(defaultProfile(), { hooks: { level: () => 30 } }).w; low.coins = 1e7; const u2 = low.place('tiger', ...low.suggestSpot('tiger', 3)).tower; low.evolve(u2.id); low.evolve(u2.id); assert.equal(low.evolve(u2.id).ok, false, 'braucht Lv 35');
+  const tf = FUSIONS.find(f => f.id === 'thunderwolf'); assert.ok(!CREATURES.thunderwolf.baseFx.includes(CREATURES.dragonwolf.forms.find(x => x.apex).fx), 'Fusion ohne Urform-Bonus'); assert.ok(tf);
+});
+
+test('v0.58 Signaturen: jede Kreatur und jeder Held hat Auslöse-Effekt, Einschlag und Pose', async () => {
+  const { REL, HIT, POSE } = await import('../js/render/signatures.js'); const { HEROES } = await import('../js/data/heroes.js');
+  for (const id of [...Object.keys(CREATURES), ...Object.keys(HEROES)]) assert.ok(typeof REL[id] === 'function' && typeof HIT[id] === 'function' && POSE[id], id);
+  const { w } = mkWorld(); w.coins = 1e6; const t = w.place('kitsune', ...w.suggestSpot('kitsune', 3)).tower; const e = w.spawn('golem'); w.events.length = 0;
+  w.damage(e, 5, 'fire', t); assert.equal(w.events.find(x => x.t === 'hit').by, 'kitsune');
+});
+
+test('v0.61: 6 Kreaturen, 3 Helden, 8 Fusionen – setzen, aufwerten, Fähigkeiten wirken', async () => {
+  const { HEROES } = await import('../js/data/heroes.js'); const { FUSIONS } = await import('../js/data/fusions.js'); const { ACCOUNT_REWARDS, SYNERGIES } = await import('../js/data/meta.js'); const { megaDef } = await import('../js/data/megas.js');
+  const setup = (w, t) => { for (let i = 0; i < 8; i++) { const e = w.spawn('golem', [], 0); e.hp = e.maxHp = 1e6; e.d = 4 + i * 0.3; e.speed = 0; } w.step(1 / 60); const e0 = w.enemies[0]; t.x = e0.x + 0.6; t.y = e0.y; };
+  for (const cid of ['itachi', 'akabeko', 'daruma', 'baku', 'tsuru', 'namazu']) {
+    assert.ok(ACCOUNT_REWARDS.some(r => r.id === cid), cid + ' wird freigeschaltet');
+    assert.ok(SYNERGIES.some(x => x.a === cid || x.b === cid), cid + ' hat eine Synergie');
+    for (const p of [0, 1, 2]) {
+      const { w } = mkWorld(defaultProfile(), { hooks: { level: () => 30 } }); w.coins = 1e7; w.god = true;
+      const r = w.place(cid, ...w.suggestSpot(cid, 3)); assert.ok(r.ok, cid + ': ' + r.why); const t = r.tower;
+      for (let i = 0; i < 5; i++) assert.ok(w.upgrade(t.id, p).ok, cid + ' Pfad ' + p);
+      t.stage = 2; w.dirty = true; w.refresh(); assert.ok(t.s.dmg > 0 && Number.isFinite(t.s.rate), cid);
+      setup(w, t); const hp0 = w.enemies.reduce((a, e) => a + e.hp, 0);
+      if (p === 0) { const lives0 = (w.lives -= 20, w.lives); const u = w.useAbility(t.id, 'ab'); assert.ok(u.ok, cid + ' Fähigkeit: ' + u.why); if (cid === 'tsuru') assert.equal(w.lives, lives0 + 8, 'Kraniche heilen'); if (cid === 'baku') assert.ok(w.enemies.every(e => e.stunT >= 3.9), 'Schlaf'); }
+      for (let i = 0; i < 240; i++) w.step(1 / 60);
+      assert.ok(w.enemies.reduce((a, e) => a + e.hp, 0) < hp0, cid + ' Pfad ' + p + ' macht Schaden');
+    }
+  }
+  for (const hid of ['mei', 'jin', 'hanabi']) {
+    assert.ok(HEROES[hid] && ACCOUNT_REWARDS.some(r => r.id === hid), hid);
+    const { w } = mkWorld(defaultProfile(), { hero: hid }); w.coins = 1e7; w.god = true;
+    const h = w.place(hid, ...w.suggestSpot(hid, 3)).tower; h.hlvl = 20; const o = w.place('kitsune', h.x + 0.9, h.y).tower || w.place('kitsune', ...w.suggestSpot('kitsune', 3)).tower; w.dirty = true; w.refresh();
+    setup(w, h); w.dirty = true; w.refresh(); const hp0 = w.enemies.reduce((a, e) => a + e.hp, 0), rate0 = o?.s.rate;
+    for (const slot of ['ab', 'ult']) { const u = w.useAbility(h.id, slot); assert.ok(u.ok, hid + ' ' + slot + ': ' + u.why); }
+    w.refresh(); if (hid === 'mei' && o) assert.ok(o.s.rate > rate0 * 1.39, 'Schreinfest beschleunigt alle');
+    assert.ok(w.enemies.reduce((a, e) => a + e.hp, 0) < hp0, hid + ' Ultimate trifft');
+    for (let i = 0; i < 60; i++) w.step(1 / 60);
+  }
+  assert.equal(FUSIONS.length, 26);
+  for (const f of FUSIONS.slice(18)) { assert.ok(CREATURES[f.a] && CREATURES[f.b] && CREATURES[f.id].fusion, f.id); assert.ok(!megaDef(f.id, 0).name.startsWith('Mega-'), f.id + ' hat Mega-Namen'); assert.equal(CREATURES[f.id].paths.length, 3); }
+  const { w } = mkWorld(defaultProfile(), { hooks: { level: () => 30 } }); w.coins = 1e7; w.god = true;
+  const a = w.place('daruma', ...w.suggestSpot('daruma', 3)).tower; const b = w.place('phoenix', a.x + 0.8, a.y + 0.5).tower || w.place('phoenix', a.x - 0.8, a.y - 0.5).tower;
+  if (b) { a.stage = b.stage = 2; const fi = w.fuseInfo ? w.fuseInfo(a.id) : null; assert.ok(fi !== undefined); }
 });

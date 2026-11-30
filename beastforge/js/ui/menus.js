@@ -21,6 +21,7 @@ import { CHALLENGES, CH, chUnlocked } from '../data/challenges.js';
 import { QUESTS, ensureDaily, dailyChallenge, questProgress, DAILY_XP, dayKey } from '../data/daily.js';
 import { FUSIONS, FUSE } from '../data/fusions.js';
 import { FLOORS, FLOOR, TOWER_LVL, towerBest, floorOpen } from '../data/tower.js';
+import { guideHtml } from './guide.js';
 import { SCHOOLS, ACADEMY, ACADEMY_BY_ID, shinobiPoints, canLearn, learn, resetAcademy, TRIALS, TRIAL, TRIAL_NEED, TRIAL_SP, SPECS, SPEC, SPEC_COST, SECRETS, SECRET, SECRET_COST, trialOpen, hasSeal, secretFound, chooseSpec, canLearnSecret, learnSecret } from '../data/academy.js';
 
 const $ = id => document.getElementById(id);
@@ -493,7 +494,7 @@ export class Menus {
       const seen = codexSeen(P, x.key);
       let pic = '';
       if (x.tab === 'c' || x.tab === 'f') pic = pimg(x.id, { stage: x.tab === 'c' ? 0 : undefined }, !seen);
-      else if (x.tab === 'm') pic = `<span class="cxmega" style="--cx:${x.color}">${pimg(x.id, { stage: 2 }, !seen)}</span>`;
+      else if (x.tab === 'm') pic = `<span class="cxmega" style="--cx:${x.color}">${pimg(x.id, { stage: 3, mega: x.mp }, !seen)}</span>`;
       else if (x.tab === 'h') pic = pimg(x.id, { hlvl: 1 }, !seen);
       else if (x.tab === 'r') pic = `<span class="cxdots">${dots(x.parts)}</span>`;
       else if (x.tab === 's') pic = `<span class="cxpair">${x.parents.map(p => pimg(p, CREATURES[p] ? { stage: 0 } : { hlvl: 1 }, !seen)).join('')}</span>`;
@@ -548,6 +549,7 @@ export class Menus {
   }
   s_settings() {
     this.render(`<div class="scr">${this.hdr('Optionen')}${this.settingsBody()}
+      <div class="box"><div class="wlabel">❓ Spielhilfe</div>${guideHtml()}</div>
       <div class="box"><small style="color:var(--mut)">Beastforge v${VERSION} · eigene IP, alle Modelle, Klänge und Musik werden im Spiel erzeugt.<br>Spielstand wird automatisch gespeichert (nach jeder Welle).</small></div>
       <button class="btn danger" id="reset">Spielstand löschen</button><a class="btn" href="../" style="text-align:center;color:inherit;text-decoration:none">← Gaming Gang</a></div>`, m => {
       this.bindSettings(m);

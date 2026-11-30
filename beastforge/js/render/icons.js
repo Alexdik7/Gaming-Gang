@@ -26,7 +26,7 @@ function frame(m, angle = 0.6, close = 1) {
 }
 // key: z. B. 'kitsune:3:spirit' – gibt eine data-URL zurück
 export function portrait(id, o = {}) {
-  const key = id + ':' + (o.stage || 0) + ':' + (o.branch || '') + ':' + (o.skin || '') + ':' + (o.hlvl || 0) + ':' + (o.tiers || '');
+  const key = id + ':' + (o.stage || 0) + ':' + (o.branch || '') + ':' + (o.skin || '') + ':' + (o.hlvl || 0) + ':' + (o.tiers || '') + ':' + (o.mega ?? '');
   if (cache.has(key)) return cache.get(key);
   setup();
   const m = buildModel(id, o);

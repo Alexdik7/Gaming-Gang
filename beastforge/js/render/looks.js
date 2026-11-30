@@ -165,6 +165,36 @@ export const KIT = {
     [[['eyes', 0x8aff6a]], [['orbs', 0x8aff6a, 2]], [['flames', 0x8aff6a, 6]], [['orbs', 0x8aff6a, 4], ['flames', 0x3fd06a, 10]], [['halo', 0x8aff6a, 2], ['crown', 0x8aff6a, 9], ['pillar', 0x3fd06a]]],
     [[['orbs', 0x9a6aff, 2]], [['spikes', 0x6a2aa8, 4]], [['orbs', 0x9a6aff, 4]], [['horns', 0x9a6aff, 1.3]], [['crown', 0x9a6aff, 9], ['hole', 0x9a6aff], ['pillar', 0x6a2aa8]]],
   ] },
+  itachi: { cols: [0xe8f4ff, 0x9fe8d0, 0x9af070], head: [0, 0.6, 0.12], paths: [
+    [[['claws', 0xe8f4ff]], [['shards', 0xe8f4ff, 2]], [['eyes', 0xff5a5a], ['shards', 0xffffff, 4]], [['blades', 0xe8f4ff, 3]], [['blades', 0xffffff, 5], ['crown', 0xe8f4ff, 9], ['pillar', 0xe8f4ff]]],
+    [[['ring', 0x9fe8d0]], [['leaves', 0x9fe8d0, 3]], [['ring', 0x9fe8d0, 1.6], ['leaves', 0xdffff0, 5]], [['wings', 0x9fe8d0, 1.2]], [['wings', 0xdffff0, 1.6], ['halo', 0x9fe8d0, 1.5], ['pillar', 0x9fe8d0]]],
+    [[['eyes', 0x9af070]], [['collar', 0x3fb48a]], [['orbs', 0x9af070, 2]], [['gem', 0x9af070], ['orbs', 0x9af070, 4]], [['halo', 0x9af070, 1.6], ['crown', 0x9af070, 9], ['pillar', 0x9af070]]],
+  ] },
+  akabeko: { cols: [0xff6a2a, 0xc8a060, 0xffd257], head: [0, 0.5, 0.26], paths: [
+    [[['eyes', 0xff6a2a]], [['flames', 0xff6a2a, 5]], [['flames', 0xff6a2a, 9]], [['ring', 0xff6a2a, 2], ['flames', 0xff3a10, 14]], [['wings', 0xff6a2a, 1.5], ['crown', 0xff5a2a, 9], ['pillar', 0xff6a2a]]],
+    [[['horns', 0xf4f0ea, 1.1]], [['collar', 0x6a4a2a]], [['rocks', 0x8a7a68, 3]], [['horns', 0xffd257, 1.6], ['spikes', 0x8a7a68, 4]], [['stones', 0xc8a060, 6], ['crown', 0xc8a060, 9], ['pillar', 0xc8a060]]],
+    [[['gem', 0xffd257]], [['lanterns', 0xd8342c, 1]], [['clover', 0x7be07a]], [['shield', 0xffd257], ['lanterns', 0xd8342c, 3]], [['torii', 0xd8342c, 1.5], ['halo', 0xffd257, 1.6], ['pillar', 0xffd257]]],
+  ] },
+  daruma: { cols: [0xff7a3a, 0xffd257, 0xe8eef8], head: [0, 0.4, 0.1], paths: [
+    [[['ring', 0xff7a3a]], [['flames', 0xff7a3a, 5]], [['flames', 0xff7a3a, 9], ['eyes', 0xff5a2a]], [['cannon', 0xff7a3a, 1.2]], [['cannon', 0xff7a3a, 1.6], ['crown', 0xff5a2a, 9], ['pillar', 0xff7a3a]]],
+    [[['crates', 0xffd257]], [['muzzle', 0xffd257]], [['twin', 0xffd257]], [['drums', 0xffd257, 6]], [['drums', 0xffd257, 8], ['halo', 0xffd257, 1.6], ['pillar', 0xffd257]]],
+    [[['stones', 0xe8eef8, 3]], [['eyes', 0xffffff]], [['cannon', 0xe8eef8]], [['shield', 0xe8eef8], ['spikes', 0x8a8a94, 4]], [['crown', 0xe8eef8, 9], ['stones', 0xe8eef8, 6], ['pillar', 0xe8eef8]]],
+  ] },
+  baku: { cols: [0x6a4aff, 0x9fb4ff, 0xffb8f0], head: [0, 0.48, 0.26], paths: [
+    [[['eyes', 0x6a4aff]], [['orbs', 0x6a4aff, 2]], [['hole', 0x6a4aff]], [['horns', 0x6a4aff, 1.3], ['orbs', 0x6a4aff, 4]], [['wings', 0x6a4aff, 1.5], ['crown', 0x6a4aff, 9], ['pillar', 0x6a4aff]]],
+    [[['ring', 0x9fb4ff]], [['cloud', 0x9fb4ff]], [['ring', 0x9fb4ff, 1.6], ['shards', 0x9fb4ff, 3]], [['shield', 0x9fb4ff]], [['halo', 0x9fb4ff, 1.8], ['cloud', 0xdfe8ff, 1.4], ['pillar', 0x9fb4ff]]],
+    [[['gem', 0xffb8f0]], [['shards', 0xffb8f0, 3]], [['lanterns', 0xffb8f0, 2]], [['shards', 0xffb8f0, 6]], [['halo', 0xffb8f0, 1.6], ['crown', 0xffb8f0, 9], ['pillar', 0xffb8f0]]],
+  ] },
+  tsuru: { cols: [0xfff6e0, 0xffb8c8, 0x9fe8ff], head: [0, 0.8, 0.2], paths: [
+    [[['eyes', 0xffd257]], [['shards', 0xfff6e0, 2]], [['gem', 0xffd257], ['shards', 0xfff6e0, 4]], [['blades', 0xfff6e0, 3]], [['halo', 0xffd257, 1.8], ['crown', 0xfff6e0, 9], ['pillar', 0xfff6e0]]],
+    [[['leaves', 0xffb8c8, 2]], [['leaves', 0xffb8c8, 4]], [['orbs', 0xffb8c8, 3]], [['leaves', 0xffffff, 7]], [['wings', 0xffb8c8, 1.6], ['crown', 0xffb8c8, 9], ['pillar', 0xffb8c8]]],
+    [[['ring', 0x9fe8ff]], [['collar', 0xd8342c]], [['shield', 0x9fe8ff]], [['lanterns', 0xff9ab0, 2]], [['torii', 0xd8342c, 1.4], ['halo', 0x9fe8ff, 1.8], ['pillar', 0x9fe8ff]]],
+  ] },
+  namazu: { cols: [0xc8a060, 0x8a6a4a, 0x5fd6ff], head: [0, 0.26, 0.3], paths: [
+    [[['rocks', 0x8a7a68, 2]], [['stones', 0xc8a060, 3]], [['rocks', 0x8a7a68, 4], ['eyes', 0xffb43a]], [['spikes', 0x8a7a68, 5]], [['stones', 0xc8a060, 7], ['crown', 0xc8a060, 9], ['pillar', 0xc8a060]]],
+    [[['ring', 0x8a6a4a]], [['roots', 0x6a4a2a, 5]], [['ring', 0x8a6a4a, 1.8]], [['roots', 0x6a4a2a, 9], ['hole', 0x8a6a4a]], [['shield', 0x8a6a4a], ['crown', 0xc8a060, 9], ['pillar', 0x8a6a4a]]],
+    [[['orbs', 0x5fd6ff, 2]], [['ring', 0x5fd6ff, 1.4]], [['cannon', 0x5fd6ff]], [['orbs', 0x5fd6ff, 4], ['shards', 0x9fe8ff, 4]], [['cannon', 0x5fd6ff, 1.5], ['halo', 0x5fd6ff, 1.8], ['pillar', 0x5fd6ff]]],
+  ] },
   komainu: { cols: [0xffd257, 0xff7a3d, 0xd8342c], head: [0, 0.72, 0.06], paths: [
     [[['claws', 0xf4f0ea]], [['collar', 0xd8342c]], [['spikes', 0x8a7a68, 4]], [['horns', 0xffd257, 1.4]], [['crown', 0xffd257, 9], ['eyes', 0xff5a2a], ['pillar', 0xffd257]]],
     [[['eyes', 0xff7a3d]], [['ring', 0xff7a3d]], [['flames', 0xff7a3d, 8]], [['ring', 0xff7a3d, 2], ['flames', 0xff3a10, 14]], [['wings', 0xff7a3d, 1.5], ['crown', 0xff5a2a, 9], ['pillar', 0xff7a3d]]],

@@ -206,7 +206,7 @@ export const CREATURES = {
     id: 'raven', name: 'Schattenrabe', role: 'Tarnung / Kritisch', elements: ['shadow'],
     color: '#9a7bff', cost: 350, place: ['ground', 'high'], model: 'raven',
     lore: 'Kein Feind bleibt vor dem Schattenraben verborgen. Er sieht durch Nebel, Tarnung und Lügen.',
-    base: { dmg: 5, rate: 1.5, range: 3.4, proj: 'feather', speed: 18, camo: true, dmgType: 'shadow', 'crit.ch': 0.15, 'crit.mult': 2.5 },
+    base: { dmg: 6, rate: 1.5, range: 3.4, proj: 'feather', speed: 18, camo: true, dmgType: 'shadow', 'crit.ch': 0.15, 'crit.mult': 2.5 },
     forms: [
       { id: 'raven', stage: 0, lvl: 1, cost: 0, name: 'Schattenrabe', desc: 'Erkennt Getarnte, trifft oft kritisch.' },
       { id: 'masked', stage: 1, lvl: 10, cost: 450, name: 'Maskenrabe', desc: 'Weiße Kampfmaske. Präziser.', fx: { mul: { dmg: 1.25 }, add: { 'crit.ch': 0.05 } } },
@@ -293,7 +293,7 @@ CREATURES.mantis = {
   id: 'mantis', name: 'Mantisklinge', role: 'Extremes Tempo / Nahkampf', elements: ['phys', 'shadow'],
   color: '#7af07a', cost: 400, place: ['ground', 'high'], model: 'mantis',
   lore: 'Die Mantisklingen trainieren tausend Jahre lang nur einen einzigen Schnitt – und führen ihn dann tausendmal pro Minute aus.',
-  base: { atk: 'slash', dmg: 2.6, rate: 4, range: 1.45, dmgType: 'phys', cleave: 1 },
+  base: { atk: 'slash', dmg: 3.2, rate: 4, range: 1.45, dmgType: 'phys', cleave: 1 },
   forms: [
     { id: 'blade', stage: 0, lvl: 1, cost: 0, name: 'Mantisklinge', desc: 'Rasend schnelle Hiebe, trifft auch einen Nachbarn.' },
     { id: 'queen', stage: 1, lvl: 10, cost: 450, name: 'Sichelmeisterin', desc: 'Vier Sicheln, präziser.', fx: { mul: { dmg: 1.3, rate: 1.1 } } },
@@ -508,7 +508,7 @@ CREATURES.monk = {
   id: 'monk', name: 'Windmönch', role: 'Durchschlag / Rückstoß', elements: ['phys', 'light'],
   color: '#8fe0ff', cost: 600, place: ['ground', 'high'], model: 'monk',
   lore: 'Ein Äffchen, das im Bergkloster das Atmen lernte – so ruhig, dass der Wind ihm gehorcht. Seine Windklingen schneiden durch ganze Reihen.',
-  base: { proj: 'windblade', dmg: 3, rate: 1.0, range: 3.0, speed: 16, pierce: 4, knock: 0.25, dmgType: 'phys' },
+  base: { proj: 'windblade', dmg: 3.8, rate: 1.0, range: 3.0, speed: 16, pierce: 4, knock: 0.25, dmgType: 'phys' },
   forms: [
     { id: 'novice', stage: 0, lvl: 1, cost: 0, name: 'Windäffchen', desc: 'Wirft Windklingen, die 4 Gegner durchschneiden und zurückstoßen.' },
     { id: 'monk', stage: 1, lvl: 10, cost: 750, name: 'Windmönch', desc: 'Sitzt auf einer Wolke, Stab mit Windring. Stärkerer Rückstoß.', fx: { mul: { dmg: 1.3 }, add: { pierce: 2, knock: 0.1, range: 0.2 } } },
@@ -551,7 +551,7 @@ CREATURES.voidcat = {
   id: 'voidcat', name: 'Leerenkatze', role: 'Astral / Fläche', elements: ['astral', 'shadow'],
   color: '#9a6aff', cost: 750, place: ['ground', 'high'], model: 'voidcat',
   lore: 'Sie kam durch einen Riss zwischen den Sternen. Ihr Fell ist ein Stück Nachthimmel, und ihr Astralschaden kennt keine Widerstände.',
-  base: { proj: 'voidorb', dmg: 9, rate: 0.75, range: 3.4, speed: 10, aoe: 0.6, dmgType: 'astral' },
+  base: { proj: 'voidorb', dmg: 11, rate: 0.75, range: 3.4, speed: 10, aoe: 0.6, dmgType: 'astral' },
   forms: [
     { id: 'kitten', stage: 0, lvl: 1, cost: 0, name: 'Schattenkätzchen', desc: 'Leerenkugeln mit kleinem Flächenschaden. Astral ignoriert Widerstände.' },
     { id: 'void', stage: 1, lvl: 10, cost: 800, name: 'Leerenkatze', desc: 'Zwei Schweife und ein Sichelmond. Größere Einschläge, kritische Treffer.', fx: { mul: { dmg: 1.35 }, add: { aoe: 0.2, 'crit.ch': 0.1, range: 0.2 } } },
@@ -680,7 +680,7 @@ CREATURES.komainu = {
   id: 'komainu', name: 'Komainu', role: 'Bossjäger / Nahkampf', elements: ['earth', 'phys'],
   color: '#e8b04a', cost: 650, place: ['ground', 'high'], model: 'komainu',
   lore: 'Ein steinerner Löwenhund, der seit tausend Jahren vor dem Schrein wacht. Kleine Gegner langweilen ihn. Große Gegner – die beißt er.',
-  base: { atk: 'slash', dmg: 16, rate: 0.9, range: 1.5, dmgType: 'phys', bossMul: 1.6, pierceArmor: 0.2 },
+  base: { atk: 'slash', dmg: 21, rate: 0.9, range: 1.5, dmgType: 'phys', bossMul: 1.6, pierceArmor: 0.2 },
   forms: [
     { id: 'pup', stage: 0, lvl: 1, cost: 0, name: 'Komainu-Welpe', desc: 'Kräftige Bisse, +60 % Schaden gegen Bosse und Mini-Bosse.' },
     { id: 'guard', stage: 1, lvl: 10, cost: 700, name: 'Tempelwächter', desc: 'Lockige Steinmähne. Mehr Schaden, durchdringt Panzer.', fx: { mul: { dmg: 1.4 }, add: { pierceArmor: 0.2, range: 0.1 } } },
@@ -728,7 +728,7 @@ CREATURES.tanuki = {
   id: 'tanuki', name: 'Tanuki', role: 'Täuschung / Gold', elements: ['earth', 'spirit'],
   color: '#c8904a', cost: 450, place: ['ground', 'high'], model: 'tanuki',
   lore: 'Ein runder Marderhund mit einem Blatt auf dem Kopf. Er verwandelt sich in Teekessel, Statuen – und manchmal in Ärger für alle Gegner.',
-  base: { proj: 'leaf', dmg: 5, rate: 1.2, range: 2.9, speed: 12, dmgType: 'earth', 'stun.ch': 0.04, 'stun.dur': 0.5 },
+  base: { proj: 'leaf', dmg: 6.5, rate: 1.2, range: 2.9, speed: 12, dmgType: 'earth', 'stun.ch': 0.04, 'stun.dur': 0.5 },
   forms: [
     { id: 'pup', stage: 0, lvl: 1, cost: 0, name: 'Tanuki-Welpe', desc: 'Wirft Zauberblätter, die manchmal kurz verwirren.' },
     { id: 'trick', stage: 1, lvl: 10, cost: 550, name: 'Gaukler-Tanuki', desc: 'Strohhut und Sake-Flasche. Mehr Blätter.', fx: { mul: { dmg: 1.3 }, add: { shots: 1, spread: 0.25 } } },
@@ -845,7 +845,7 @@ CREATURES.hotaru = {
   id: 'hotaru', name: 'Hotaru', role: 'Licht / Schwarm', elements: ['light', 'spirit'],
   color: '#e8ff6a', cost: 400, place: ['ground', 'high', 'water'], model: 'hotaru',
   lore: 'Ein Schwarm Glühwürmchen um eine Papierlaterne. Allein ist jedes winzig – zusammen erleuchten sie die Nacht und jedes Versteck.',
-  base: { proj: 'firefly', dmg: 1.6, rate: 4.0, range: 2.7, speed: 12, dmgType: 'light', camo: true, homing: true, mark: 0.05 },
+  base: { proj: 'firefly', dmg: 2.1, rate: 4.0, range: 2.7, speed: 12, dmgType: 'light', camo: true, homing: true, mark: 0.05 },
   forms: [
     { id: 'swarm', stage: 0, lvl: 1, cost: 0, name: 'Glühschwarm', desc: 'Sehr schnelle Lichtfunken, sieht Getarnte, Getroffene nehmen +5 % Schaden.' },
     { id: 'lantern', stage: 1, lvl: 10, cost: 500, name: 'Laternenschwarm', desc: 'Größere Laterne, mehr Glühwürmchen.', fx: { mul: { dmg: 1.3 }, add: { shots: 1, spread: 0.3 } } },
@@ -898,3 +898,218 @@ CREATURES.kumo = {
   passives: { 20: { name: 'Feine Fäden', desc: '+10 % Schaden', fx: { mul: { dmg: 1.1 } } }, 40: { name: 'Lange Beine', desc: '+0,2 Reichweite', fx: { add: { range: 0.2 } } }, 50: { name: 'Fadenmeisterin', desc: 'Meister: +10 % Schaden', fx: { mul: { dmg: 1.1 } } } },
   mastery: { title: 'Netzweberin', skins: [{ name: 'Mondspinne', pal: 'moon' }, { name: 'Sternenspinne', pal: 'star' }] },
 };
+
+// ═══════════════════════ v0.61: sechs weitere Kreaturen ═══════════════════════
+const PV = (a, b, c) => ({ 20: { name: a, desc: '+10 % Schaden', fx: { mul: { dmg: 1.1 } } }, 40: { name: b, desc: '+0,2 Reichweite', fx: { add: { range: 0.2 } } }, 50: { name: c, desc: 'Meister: +10 % Schaden', fx: { mul: { dmg: 1.1 } } } });
+// ───────── KAMAITACHI (Sichelwiesel: sehr schneller Nahkampf, Krits) ─────────
+CREATURES.itachi = {
+  id: 'itachi', name: 'Kamaitachi', role: 'Wind / schneller Nahkampf', elements: ['phys', 'spirit'],
+  color: '#bfe8d8', cost: 500, place: ['ground', 'high'], model: 'itachi',
+  lore: 'Ein Wiesel, das auf dem Wirbelwind reitet. Man spürt nur einen Luftzug – und merkt erst später, dass man geschnitten wurde.',
+  base: { atk: 'slash', dmg: 4.5, rate: 2.6, range: 1.5, dmgType: 'phys', cleave: 1, 'crit.ch': 0.15, flying: true },
+  forms: [
+    { id: 'kit', stage: 0, lvl: 1, cost: 0, name: 'Sichelwiesel', desc: 'Sehr schnelle Sichelhiebe, 15 % kritische Treffer.' },
+    { id: 'gale', stage: 1, lvl: 10, cost: 550, name: 'Sturmwiesel', desc: 'Zwei Sichelschwänze, Halstuch im Wind.', fx: { mul: { dmg: 1.35 }, add: { cleave: 1, range: 0.15 } } },
+    { id: 'trio', stage: 2, lvl: 25, cost: 2500, name: 'Kamaitachi-Trio', desc: 'Drei Wiesel in einem Wirbel: stoßen, schneiden, heilen. Sieht Getarnte.', fx: { mul: { dmg: 1.6, rate: 1.2 }, add: { 'crit.ch': 0.1 }, set: { camo: true } } },
+  ],
+  paths: [
+    { id: 'sickle', name: 'Sichel', icon: '🌙', tiers: T5([
+      ['Scharfe Sichel', 190, '+2 Schaden', { add: { dmg: 2 } }], ['Doppelschnitt', 450, 'Tempo ×1,25', { mul: { rate: 1.25 } }],
+      ['Blutmond', 1100, '+15 % Krit, Krit ×2,5', { add: { 'crit.ch': 0.15 }, set: { 'crit.mult': 2.5 } }], ['Windsense', 2600, 'Schaden ×2,3', { mul: { dmg: 2.3 } }],
+      ['Tausend Schnitte', 6900, 'Schaden ×2,4, Tempo ×1,4', { mul: { dmg: 2.4, rate: 1.4 } }]]) },
+    { id: 'gust', name: 'Wirbelwind', icon: '🌀', tiers: T5([
+      ['Luftzug', 210, '+0,3 Reichweite', { add: { range: 0.3 } }], ['Windstoß', 480, 'Hiebe stoßen zurück', { add: { knock: 0.15 } }],
+      ['Wirbel', 1150, 'Trifft 2 Gegner mehr', { add: { cleave: 2 } }], ['Sturmtanz', 2700, 'Verlangsamt 25 %, +0,3 Reichweite', { add: { 'slow.pct': 0.25, 'slow.dur': 1, range: 0.3 } }],
+      ['Taifunsichel', 7000, 'Trifft 3 Gegner mehr, Schaden ×2', { add: { cleave: 3 }, mul: { dmg: 2 } }]]) },
+    { id: 'salve', name: 'Heilsalbe', icon: '🍃', tiers: T5([
+      ['Wachsam', 240, 'Sieht Getarnte', { set: { camo: true } }], ['Panzerschnitt', 560, 'Durchdringt 40 % Panzer', { add: { pierceArmor: 0.4 } }],
+      ['Wundsalbe', 1300, '+1 Leben je Welle', { add: { lifeRegen: 1 } }], ['Schwachstelle', 3000, 'Getroffene +12 % Schaden', { add: { mark: 0.12 } }],
+      ['Drei Brüder', 7200, 'Schaden ×1,8, +2 Leben je Welle, Bosse ×1,5', { mul: { dmg: 1.8, bossMul: 1.5 }, add: { lifeRegen: 2 } }]]) },
+  ],
+  ability: { id: 'sickles', name: 'Sichelsturm', lvl: 8, stage: 1, cd: 35, desc: 'Ein Wirbel aus Sicheln: jeder Gegner in der Nähe wird dreimal geschnitten (Panzer zählt nicht).' },
+  passives: PV('Scharfer Wind', 'Langer Sprung', 'Windmeister'),
+  mastery: { title: 'Sichelwind', skins: [{ name: 'Mondwiesel', pal: 'moon' }, { name: 'Sternenwiesel', pal: 'star' }] },
+};
+// ───────── AKABEKO (rote Glückskuh: Feueratem-Kegel, Rückstoß) ─────────
+CREATURES.akabeko = {
+  id: 'akabeko', name: 'Akabeko', role: 'Feuer / Kegel / Rückstoß', elements: ['fire', 'earth'],
+  color: '#e8463a', cost: 600, place: ['ground'], model: 'akabeko',
+  lore: 'Die rote Kuh mit dem Wackelkopf beschützte einst ein ganzes Dorf vor der Seuche. Wer sie reizt, bekommt heißen Dampf ins Gesicht.',
+  base: { atk: 'breath', dmg: 4.5, rate: 1.7, range: 2.0, dmgType: 'fire', cone: 0.9, 'burn.dps': 2, 'burn.dur': 2, knock: 0.2, flying: false },
+  forms: [
+    { id: 'calf', stage: 0, lvl: 1, cost: 0, name: 'Rotkalb', desc: 'Schnaubt heißen Dampf in einem breiten Kegel: Brand und Rückstoß. Trifft keine Flieger.' },
+    { id: 'bull', stage: 1, lvl: 10, cost: 650, name: 'Akabeko', desc: 'Goldene Hörner, Glücksmuster auf dem Fell.', fx: { mul: { dmg: 1.35 }, add: { 'burn.dps': 2, range: 0.2 } } },
+    { id: 'gozu', stage: 2, lvl: 25, cost: 2800, name: 'Gozu-Stier', desc: 'Ein Stier mit Flammenmähne und Schmuckdecke. Der Dampf trifft jetzt auch Flieger.', fx: { mul: { dmg: 1.7 }, add: { cone: 0.2, range: 0.2 }, set: { flying: true } } },
+  ],
+  paths: [
+    { id: 'steam', name: 'Glutdampf', icon: '♨', tiers: T5([
+      ['Heißer Dampf', 220, '+2 Schaden', { add: { dmg: 2 } }], ['Zunder', 500, '+3 Brand/s', { add: { 'burn.dps': 3 } }],
+      ['Dauerdampf', 1200, 'Tempo ×1,4', { mul: { rate: 1.4 } }], ['Glutatem', 2800, 'Schaden ×2,2, Brand ×2', { mul: { dmg: 2.2, 'burn.dps': 2 } }],
+      ['Vulkanschnauben', 7200, 'Schaden ×2,5, Brand ×2', { mul: { dmg: 2.5, 'burn.dps': 2 } }]]) },
+    { id: 'horn', name: 'Hornstoß', icon: '🐂', tiers: T5([
+      ['Harte Hörner', 230, 'Stärkerer Rückstoß', { add: { knock: 0.15 } }], ['Breite Schultern', 520, 'Kegel breiter', { add: { cone: 0.25 } }],
+      ['Stampfen', 1250, '12 % Betäubung', { add: { 'stun.ch': 0.12, 'stun.dur': 0.7 } }], ['Rammbock', 2900, 'Bosse ×1,6, Panzerbrechen 40 %', { mul: { bossMul: 1.6 }, add: { pierceArmor: 0.4 } }],
+      ['Erdstier', 7300, 'Schaden ×2,2, längere Betäubung', { mul: { dmg: 2.2 }, add: { 'stun.dur': 0.6 } }]]) },
+    { id: 'charm', name: 'Glücksbringer', icon: '🧧', tiers: T5([
+      ['Wackelkopf', 250, '+0,3 Reichweite', { add: { range: 0.3 } }], ['Dorfwächter', 580, 'Aura: Nachbarn vor Lähmung geschützt', { add: { 'support.range': 2.4 }, set: { 'support.protect': true } }],
+      ['Schutzzauber', 1350, '+1 Leben je Welle', { add: { lifeRegen: 1 } }], ['Glückskuh', 3100, 'Aura: +10 % Schaden', { add: { 'support.dmg': 0.1 } }],
+      ['Heilige Kuh', 7400, 'Aura +12 % Schaden, +2 Leben je Welle, Schaden ×1,5', { add: { 'support.dmg': 0.12, lifeRegen: 2 }, mul: { dmg: 1.5 } }]]) },
+  ],
+  ability: { id: 'charge', name: 'Feuerstampede', lvl: 8, stage: 1, cd: 45, desc: 'Akabeko stürmt los: alle Gegner in der Nähe nehmen schweren Schaden, brennen und werden weit zurückgeschleudert.' },
+  passives: PV('Dicke Haut', 'Weiter Dampf', 'Dorfheilige'),
+  mastery: { title: 'Dorfbeschützer', skins: [{ name: 'Mondstier', pal: 'moon' }, { name: 'Sternenstier', pal: 'star' }] },
+};
+// ───────── DARUMA (Stehauf-Artillerie: große Reichweite, Flächenschaden) ─────────
+CREATURES.daruma = {
+  id: 'daruma', name: 'Daruma', role: 'Artillerie / Fläche', elements: ['fire', 'phys'],
+  color: '#d8342c', cost: 700, place: ['ground', 'high'], model: 'daruma',
+  lore: 'Siebenmal fallen, achtmal aufstehen. Wer dem Daruma einen Wunsch anvertraut, bekommt ihn – als Kanonenkugel zurück.',
+  base: { proj: 'bomb', dmg: 15, rate: 0.5, range: 4.4, speed: 10, aoe: 1.0, dmgType: 'fire', flying: false, homing: true },
+  forms: [
+    { id: 'small', stage: 0, lvl: 1, cost: 0, name: 'Daruma', desc: 'Schleudert Glutkugeln sehr weit; großer Flächenschaden, aber langsam. Trifft keine Flieger.' },
+    { id: 'wish', stage: 1, lvl: 10, cost: 750, name: 'Wunsch-Daruma', desc: 'Ein Auge ist ausgemalt: Der Wunsch ist ausgesprochen. Goldene Zeichen.', fx: { mul: { dmg: 1.4 }, add: { aoe: 0.2, range: 0.3 } } },
+    { id: 'great', stage: 2, lvl: 25, cost: 3200, name: 'Großer Daruma', desc: 'Beide Augen offen, Rauchfahnen aus den Brauen. Riesige Einschläge.', fx: { mul: { dmg: 1.8 }, add: { aoe: 0.3, range: 0.3 } } },
+  ],
+  paths: [
+    { id: 'shell', name: 'Glutkugel', icon: '💣', tiers: T5([
+      ['Schwere Kugel', 260, '+6 Schaden', { add: { dmg: 6 } }], ['Großer Knall', 600, 'Fläche +0,3', { add: { aoe: 0.3 } }],
+      ['Brandsatz', 1400, 'Brand 6/s', { add: { 'burn.dps': 6, 'burn.dur': 3 } }], ['Donnerkugel', 3200, 'Schaden ×2,4', { mul: { dmg: 2.4 } }],
+      ['Weltenkugel', 7800, 'Schaden ×2,6, Fläche +0,5', { mul: { dmg: 2.6 }, add: { aoe: 0.5 } }]]) },
+    { id: 'drum', name: 'Schnellfeuer', icon: '🥁', tiers: T5([
+      ['Flinke Hände', 240, 'Tempo ×1,25', { mul: { rate: 1.25 } }], ['Weitwurf', 540, '+0,6 Reichweite', { add: { range: 0.6 } }],
+      ['Doppelwurf', 1300, '+1 Kugel', { add: { shots: 1, spread: 0.35 } }], ['Trommelfeuer', 3000, 'Tempo ×1,5', { mul: { rate: 1.5 } }],
+      ['Kugelhagel', 7400, '+2 Kugeln, Schaden ×1,6', { add: { shots: 2 }, mul: { dmg: 1.6 } }]]) },
+    { id: 'stand', name: 'Stehauf', icon: '👁', tiers: T5([
+      ['Erschütterung', 260, '10 % Betäubung', { add: { 'stun.ch': 0.1, 'stun.dur': 0.6 } }], ['Offenes Auge', 600, 'Sieht Getarnte, trifft Flieger', { set: { camo: true, flying: true } }],
+      ['Mörserkopf', 1450, 'Zusätzlicher Mörser auf den stärksten Gegner', { set: { 'mortar.dmg': 40, 'mortar.rate': 0.3, 'mortar.aoe': 1.2, 'mortar.range': 6 } }], ['Panzerknacker', 3300, 'Bosse ×1,7, Panzerbrechen 50 %', { mul: { bossMul: 1.7 }, add: { pierceArmor: 0.5 } }],
+      ['Achtmal aufstehen', 7600, 'Mörser ×3, längere Betäubung', { mul: { 'mortar.dmg': 3 }, add: { 'stun.dur': 0.6, 'mortar.stun': 1 } }]]) },
+  ],
+  ability: { id: 'sevenfalls', name: 'Siebenmal fallen', lvl: 8, stage: 1, cd: 50, desc: 'Sieben riesige Glutkugeln stürzen auf die sieben stärksten Gegner der Karte.' },
+  passives: PV('Fester Stand', 'Weiter Wurf', 'Wunschmeister'),
+  mastery: { title: 'Stehaufmann', skins: [{ name: 'Monddaruma', pal: 'moon' }, { name: 'Sternendaruma', pal: 'star' }] },
+};
+// ───────── BAKU (Traumfresser: Schlaf, Verwundbarkeit) ─────────
+CREATURES.baku = {
+  id: 'baku', name: 'Baku', role: 'Astral / Schlaf / Schwächen', elements: ['astral', 'spirit'],
+  color: '#b89aff', cost: 650, place: ['ground', 'high'], model: 'baku',
+  lore: 'Der Traumfresser hat einen Rüssel wie ein Tapir und frisst Albträume. Gegner, die er ansieht, werden sehr, sehr müde.',
+  base: { proj: 'astral', dmg: 6, rate: 1.1, range: 3.0, speed: 12, dmgType: 'astral', homing: true, 'slow.pct': 0.2, 'slow.dur': 1.2, mark: 0.08, 'stun.ch': 0.08, 'stun.dur': 0.9 },
+  forms: [
+    { id: 'tapir', stage: 0, lvl: 1, cost: 0, name: 'Traumtapir', desc: 'Traumblasen machen müde (langsam), manchmal schläft der Gegner ein; Getroffene nehmen +8 % Schaden.' },
+    { id: 'eater', stage: 1, lvl: 10, cost: 700, name: 'Baku', desc: 'Stoßzähne, Wolkenmähne, ein Mond auf der Stirn.', fx: { mul: { dmg: 1.35 }, add: { 'stun.ch': 0.04, mark: 0.04 } } },
+    { id: 'lord', stage: 2, lvl: 25, cost: 3000, name: 'Traumfürst', desc: 'Schwebt auf einer Traumwolke, Sterne im Fell. Sieht Getarnte.', fx: { mul: { dmg: 1.7 }, add: { range: 0.4, aoe: 0.5 }, set: { camo: true } } },
+  ],
+  paths: [
+    { id: 'night', name: 'Albtraum', icon: '🌑', tiers: T5([
+      ['Böser Traum', 230, '+3 Schaden', { add: { dmg: 3 } }], ['Nachtmahr', 520, 'Tempo ×1,25', { mul: { rate: 1.25 } }],
+      ['Traumsplitter', 1250, 'Fläche +0,7', { add: { aoe: 0.7 } }], ['Albtraumfürst', 2900, 'Schaden ×2,4', { mul: { dmg: 2.4 } }],
+      ['Ewige Nacht', 7300, 'Schaden ×2,6, +1 Blase', { mul: { dmg: 2.6 }, add: { shots: 1, spread: 0.3 } }]]) },
+    { id: 'sleep', name: 'Schlaf', icon: '💤', tiers: T5([
+      ['Gähnen', 240, '+15 % Verlangsamung', { add: { 'slow.pct': 0.15 } }], ['Schlaflied', 540, '+6 % Schlaf-Chance', { add: { 'stun.ch': 0.06 } }],
+      ['Tiefschlaf', 1300, 'Schlaf dauert länger', { add: { 'stun.dur': 0.8 } }], ['Traumnebel', 3000, 'Fläche +0,6, Verlangsamung länger', { add: { aoe: 0.6, 'slow.dur': 1.5 } }],
+      ['Hundertjähriger Schlaf', 7400, '+10 % Schlaf-Chance, Schaden ×1,8', { add: { 'stun.ch': 0.1 }, mul: { dmg: 1.8 } }]]) },
+    { id: 'feast', name: 'Traumfraß', icon: '✨', tiers: T5([
+      ['Appetit', 260, 'Getroffene +6 % Schaden', { add: { mark: 0.06 } }], ['Traumsicht', 600, 'Sieht Getarnte, +0,4 Reichweite', { set: { camo: true }, add: { range: 0.4 } }],
+      ['Süße Träume', 1400, 'Aura: +8 % Tempo', { add: { 'support.range': 2.4, 'support.rate': 0.08 } }], ['Festmahl', 3200, 'Getroffene +12 % Schaden', { add: { mark: 0.12 } }],
+      ['Traumweber', 7500, 'Aura +10 % Tempo, +10 % Schaden', { add: { 'support.rate': 0.1, 'support.dmg': 0.1 } }]]) },
+  ],
+  ability: { id: 'dreamfx', name: 'Traumfraß', lvl: 8, stage: 1, cd: 50, desc: 'Alle Gegner in der Nähe schlafen 4 s ein (Bosse 1 s). Baku frisst ihre Träume: 10 s lang Schaden ×1,6.' },
+  passives: PV('Guter Schlaf', 'Langer Rüssel', 'Traumhüter'),
+  mastery: { title: 'Traumfresser', skins: [{ name: 'Mondbaku', pal: 'moon' }, { name: 'Sternenbaku', pal: 'star' }] },
+};
+// ───────── TSURU (Kranich: Scharfschütze mit Licht, heilt Leben) ─────────
+CREATURES.tsuru = {
+  id: 'tsuru', name: 'Tsuru', role: 'Licht / Scharfschütze / Heilung', elements: ['light', 'ice'],
+  color: '#f4f8ff', cost: 750, place: ['ground', 'high', 'water'], model: 'tsuru',
+  lore: 'Der Kranich lebt tausend Jahre. Wer tausend Papierkraniche faltet, dem erfüllt er einen Wunsch – meistens den nach Ruhe vor Dämonen.',
+  base: { proj: 'crane', dmg: 22, rate: 0.5, range: 4.8, speed: 20, pierce: 2, dmgType: 'light', camo: true, homing: true, 'crit.ch': 0.15 },
+  forms: [
+    { id: 'chick', stage: 0, lvl: 1, cost: 0, name: 'Jungkranich', desc: 'Federpfeile aus Licht: sehr weite Reichweite, hoher Einzelschaden, sieht Getarnte.' },
+    { id: 'crane', stage: 1, lvl: 10, cost: 800, name: 'Tsuru', desc: 'Rote Krone, schwarze Schwungfedern.', fx: { mul: { dmg: 1.4 }, add: { range: 0.3, 'crit.ch': 0.05 } } },
+    { id: 'senba', stage: 2, lvl: 25, cost: 3400, name: 'Senbazuru', desc: 'Tausend Papierkraniche folgen ihm wie eine Schleppe.', fx: { mul: { dmg: 1.8 }, add: { pierce: 2, range: 0.4 } } },
+  ],
+  paths: [
+    { id: 'quill', name: 'Federpfeil', icon: '🪶', tiers: T5([
+      ['Spitze Feder', 280, '+8 Schaden', { add: { dmg: 8 } }], ['Weitblick', 640, '+0,6 Reichweite', { add: { range: 0.6 } }],
+      ['Herzschuss', 1500, '+20 % Krit, Krit ×3', { add: { 'crit.ch': 0.2 }, set: { 'crit.mult': 3 } }], ['Himmelspfeil', 3400, 'Schaden ×2,5, Bosse ×1,5', { mul: { dmg: 2.5, bossMul: 1.5 } }],
+      ['Tausendjahrpfeil', 8000, 'Schaden ×2,8', { mul: { dmg: 2.8 } }]]) },
+    { id: 'fold', name: 'Papierkranich', icon: '📜', tiers: T5([
+      ['Faltkunst', 260, 'Tempo ×1,25', { mul: { rate: 1.25 } }], ['Zwei Kraniche', 600, '+1 Pfeil', { add: { shots: 1, spread: 0.12 } }],
+      ['Kranichschwarm', 1400, '+3 Durchschlag', { add: { pierce: 3 } }], ['Origami-Sturm', 3200, '+2 Pfeile', { add: { shots: 2 } }],
+      ['Senbazuru', 7600, 'Tempo ×1,6, Schaden ×1,6', { mul: { rate: 1.6, dmg: 1.6 } }]]) },
+    { id: 'grace', name: 'Langes Leben', icon: '❤', tiers: T5([
+      ['Segen', 280, '+1 Leben je Welle', { add: { lifeRegen: 1 } }], ['Winterfeder', 620, '25 % Verlangsamung', { add: { 'slow.pct': 0.25, 'slow.dur': 1.2 } }],
+      ['Schutzflügel', 1450, 'Aura: +8 % Schaden, Nachbarn sehen Getarnte', { add: { 'support.range': 2.6, 'support.dmg': 0.08 }, set: { 'support.camo': true } }], ['Tausend Jahre', 3300, '+2 Leben je Welle', { add: { lifeRegen: 2 } }],
+      ['Unsterblicher Kranich', 7700, '+3 Leben je Welle, Aura +10 % Schaden', { add: { lifeRegen: 3, 'support.dmg': 0.1 } }]]) },
+  ],
+  ability: { id: 'cranes', name: 'Tausend Kraniche', lvl: 8, stage: 1, cd: 60, desc: 'Ein Schwarm Papierkraniche fliegt über die Karte: +8 Leben, jeder Gegner nimmt Lichtschaden und wird enttarnt.' },
+  passives: PV('Scharfes Auge', 'Weite Schwingen', 'Tausendjähriger'),
+  mastery: { title: 'Wunscherfüller', skins: [{ name: 'Mondkranich', pal: 'moon' }, { name: 'Sternenkranich', pal: 'star' }] },
+};
+// ───────── NAMAZU (Erdbeben-Wels: Bebenwellen, Betäubung, liebt Wasser) ─────────
+CREATURES.namazu = {
+  id: 'namazu', name: 'Namazu', role: 'Erde / Beben / Wasser', elements: ['earth', 'ice'],
+  color: '#6a7ab8', cost: 600, place: ['ground', 'water'], model: 'namazu',
+  lore: 'Unter den Inseln schläft ein riesiger Wels. Wenn er mit dem Schwanz schlägt, bebt die Erde – der kleine hier übt noch.',
+  base: { atk: 'pulse', dmg: 10, rate: 0.5, range: 1.9, dmgType: 'earth', flying: false, camo: true, 'stun.ch': 0.12, 'stun.dur': 0.6, 'slow.pct': 0.15, 'slow.dur': 0.8, water: 0.35 },
+  forms: [
+    { id: 'whisker', stage: 0, lvl: 1, cost: 0, name: 'Bartwels', desc: 'Schwanzschläge lassen den Boden beben: trifft alles ringsum, betäubt manchmal. Im Wasser +35 % Tempo. Keine Flieger.' },
+    { id: 'quake', stage: 1, lvl: 10, cost: 650, name: 'Bebenwels', desc: 'Lange Barteln, Steinplatten auf dem Rücken.', fx: { mul: { dmg: 1.4 }, add: { range: 0.2, 'stun.ch': 0.04 } } },
+    { id: 'island', stage: 2, lvl: 25, cost: 2900, name: 'Ōnamazu', desc: 'Der große Wels trägt den Schlussstein Kaname-ishi und ein Stück Insel auf dem Rücken.', fx: { mul: { dmg: 1.8 }, add: { range: 0.3, 'stun.dur': 0.3 } } },
+  ],
+  paths: [
+    { id: 'tremor', name: 'Beben', icon: '🌋', tiers: T5([
+      ['Schwanzschlag', 220, '+5 Schaden', { add: { dmg: 5 } }], ['Nachbeben', 500, 'Tempo ×1,3', { mul: { rate: 1.3 } }],
+      ['Erdspalte', 1200, '+0,4 Reichweite', { add: { range: 0.4 } }], ['Großes Beben', 2800, 'Schaden ×2,4', { mul: { dmg: 2.4 } }],
+      ['Weltenbeben', 7200, 'Schaden ×2,6, Tempo ×1,3', { mul: { dmg: 2.6, rate: 1.3 } }]]) },
+    { id: 'mud', name: 'Schlamm', icon: '🟤', tiers: T5([
+      ['Schlammloch', 230, '+15 % Verlangsamung', { add: { 'slow.pct': 0.15 } }], ['Zäher Schlamm', 520, 'Verlangsamung länger', { add: { 'slow.dur': 1.2 } }],
+      ['Treibsand', 1250, '+8 % Betäubung', { add: { 'stun.ch': 0.08 } }], ['Sumpf', 2900, '+20 % Verlangsamung, Getroffene +10 % Schaden', { add: { 'slow.pct': 0.2, mark: 0.1 } }],
+      ['Bodenloser Schlund', 7300, 'Betäubung länger, Schaden ×1,8', { add: { 'stun.dur': 0.8 }, mul: { dmg: 1.8 } }]]) },
+    { id: 'tide', name: 'Flutwelle', icon: '🌊', tiers: T5([
+      ['Schwall', 240, 'Rückstoß', { add: { knock: 0.2 } }], ['Wasserfreund', 560, 'Im Wasser noch +25 % Tempo', { add: { water: 0.25 } }],
+      ['Flutmörser', 1350, 'Schleudert Wasserbomben weit', { set: { 'mortar.dmg': 30, 'mortar.rate': 0.35, 'mortar.aoe': 1.2, 'mortar.range': 5 } }], ['Springflut', 3100, 'Stärkerer Rückstoß, Mörser ×2', { add: { knock: 0.2 }, mul: { 'mortar.dmg': 2 } }],
+      ['Tsunamiwels', 7400, 'Mörser ×2,5 und betäubt', { mul: { 'mortar.dmg': 2.5 }, add: { 'mortar.stun': 1 } }]]) },
+  ],
+  ability: { id: 'quakefx', name: 'Großes Beben', lvl: 8, stage: 1, cd: 55, desc: 'Die ganze Karte bebt: jeder Gegner am Boden nimmt Schaden und ist 2 s betäubt (Bosse 0,5 s).' },
+  passives: PV('Dicke Haut', 'Lange Barteln', 'Bebenmeister'),
+  mastery: { title: 'Inselträger', skins: [{ name: 'Mondwels', pal: 'moon' }, { name: 'Sternenwels', pal: 'star' }] },
+};
+
+// ═══════════════════════ v0.57: vierte Entwicklungsstufe (Urform) für alle Kreaturen außer Kitsune ═══════════════════════
+// Ab Charakter-Lv 35. Im Modell eine eigene Schicht (render/megaforms.js → apexLayer). Schaltet die Ultimate „Urkraft“ frei.
+export const APEX_LVL = 35;
+const APEX = {
+  tiger:      ['Raijin-Bestie', 'Donnertrommeln im Rücken: Blitze springen auf 2 weitere Gegner.', { mul: { dmg: 1.6 }, add: { 'chain.n': 2 } }, 'Himmelsdonner'],
+  turtle:     ['Weltenschildkröte', 'Trägt einen Berg auf dem Panzer. Größere Beben.', { mul: { dmg: 1.7 }, add: { range: 0.3 } }, 'Weltenbeben'],
+  deer:       ['Ahnenhirsch', 'Geweih aus Licht. Die Aura wird deutlich stärker.', { mul: { dmg: 1.5 }, add: { 'support.rate': 0.06, 'support.dmg': 0.06 } }, 'Ahnensegen'],
+  raven:      ['Yatagarasu', 'Die dreibeinige Sonnenkrähe. Mehr kritische Treffer.', { mul: { dmg: 1.6 }, add: { 'crit.ch': 0.1 } }, 'Sonnenfinsternis'],
+  dragonwolf: ['Ōkami-Drache', 'Halb Wolf, halb Himmelsdrache. Breiterer, weiterer Atem.', { mul: { dmg: 1.6 }, add: { cone: 0.2, range: 0.3 } }, 'Drachenheulen'],
+  mantis:     ['Klingenkaiserin', 'Sensen aus Mondstahl. Trifft einen Gegner mehr.', { mul: { dmg: 1.6 }, add: { cleave: 1 } }, 'Tausend Sensen'],
+  golem:      ['Urgebirge', 'Ein wandelndes Gebirge. Betäubt öfter.', { mul: { dmg: 1.7 }, add: { 'stun.ch': 0.08 } }, 'Bergsturz'],
+  neko:       ['Glücksgöttin', 'Goldene Katze der sieben Glücksgötter. Viel mehr Münzen.', { mul: { dmg: 1.5 }, add: { income: 150, lucky: 4 } }, 'Goldenes Zeitalter'],
+  phoenix:    ['Ewiger Phönix', 'Flammen in allen Farben. Stärkerer Brand.', { mul: { dmg: 1.6 }, add: { 'burn.dps': 6 } }, 'Ewige Flamme'],
+  naga:       ['Schlangenkaiserin', 'Neun Schlangenköpfe als Krone. Stärkeres Gift.', { mul: { dmg: 1.6 }, add: { 'burn.dps': 5 } }, 'Giftiger Thron'],
+  monk:       ['Windheiliger', 'Schwebt auf einem Wirbelsturm. Klingen durchbohren 3 Gegner mehr.', { mul: { dmg: 1.6 }, add: { pierce: 3 } }, 'Himmelsatem'],
+  voidcat:    ['Weltenverschlingerin', 'Ein Sternenhimmel im Fell. Größere Einschläge.', { mul: { dmg: 1.6 }, add: { aoe: 0.4 } }, 'Ereignishorizont'],
+  kappa:      ['Flusskönig', 'Krone aus Wasser. Eine Blase mehr, größere Fläche.', { mul: { dmg: 1.6 }, add: { aoe: 0.3, shots: 1 } }, 'Königsflut'],
+  kirin:      ['Sternenkirin', 'Hufe hinterlassen Sternbilder. Ketten springen 2 Gegner weiter.', { mul: { dmg: 1.6 }, add: { 'chain.n': 2 } }, 'Sternenlauf'],
+  komainu:    ['Shishi-Gott', 'Der göttliche Löwenhund. Zermalmt Bosse.', { mul: { dmg: 1.7, bossMul: 1.3 } }, 'Göttergebrüll'],
+  tanuki:     ['Tanuki-Daimyō', 'Fürst aller Gestaltwandler. Ein Blatt mehr, verwirrt öfter.', { mul: { dmg: 1.6 }, add: { shots: 1, 'stun.ch': 0.05 } }, 'Fürstliche Täuschung'],
+  usagi:      ['Tsukuyomi-Hase', 'Bote des Mondgottes. Mehr kritische Treffer.', { mul: { dmg: 1.7 }, add: { 'crit.ch': 0.1 } }, 'Vollmondnacht'],
+  kodama:     ['Weltenbaum-Geist', 'Ein Geist so alt wie der Wald. Stärkere Aura, heilt mehr.', { mul: { dmg: 1.6 }, add: { 'support.dmg': 0.08, lifeRegen: 2 } }, 'Erwachen des Waldes'],
+  koi:        ['Ryū, Himmelsdrache', 'Der Koi ist ganz zum Drachen geworden. Strahlen durchbohren 4 Gegner mehr.', { mul: { dmg: 1.7 }, add: { pierce: 4 } }, 'Drachenaufstieg'],
+  hotaru:     ['Sternenmeer-Schwarm', 'So viele Lichter wie Sterne. Ein Funke mehr.', { mul: { dmg: 1.6 }, add: { shots: 1, mark: 0.05 } }, 'Sternennacht'],
+  kumo:       ['Tsuchigumo-Kaiserin', 'Die Erdspinne der Legenden. Größere Netze, stärkeres Gift.', { mul: { dmg: 1.6 }, add: { aoe: 0.4, 'burn.dps': 4 } }, 'Kaiserliches Netz'],
+  itachi:     ['Shinatsuhiko-Wiesel', 'Bote des Windgottes. Mehr Krits, trifft 2 Gegner mehr.', { mul: { dmg: 1.6 }, add: { 'crit.ch': 0.1, cleave: 2 } }, 'Götterwind'],
+  akabeko:    ['Gozu-Tennō', 'Der Stiergott der Seuchenabwehr. Breiterer Kegel, stärkerer Brand.', { mul: { dmg: 1.6 }, add: { cone: 0.25, 'burn.dps': 6 } }, 'Stiergott-Zorn'],
+  daruma:     ['Bodhi-Daruma', 'Der erleuchtete Daruma. Größere Einschläge, eine Kugel mehr.', { mul: { dmg: 1.6 }, add: { aoe: 0.4, shots: 1 } }, 'Erleuchtung'],
+  baku:       ['Traumkaiser', 'Herrscher über alle Träume. Mehr Schlaf, Getroffene nehmen mehr Schaden.', { mul: { dmg: 1.6 }, add: { 'stun.ch': 0.06, mark: 0.08 } }, 'Kaisertraum'],
+  tsuru:      ['Himmelskranich', 'Reittier der Unsterblichen. Mehr Krits, 2 Durchschlag mehr.', { mul: { dmg: 1.7 }, add: { 'crit.ch': 0.1, pierce: 2 } }, 'Flug der Unsterblichen'],
+  namazu:     ['Weltenwels', 'Der Wels, auf dem die Inseln ruhen. Größere Beben, betäubt öfter.', { mul: { dmg: 1.7 }, add: { range: 0.4, 'stun.ch': 0.06 } }, 'Inselbeben'],
+};
+for (const id in APEX) {
+  const d = CREATURES[id], [name, desc, fx, ult] = APEX[id], last = d.forms[d.forms.length - 1];
+  d.forms.push({ id: 'apex', stage: 3, lvl: APEX_LVL, cost: Math.round(last.cost * 1.8 / 100) * 100, name, desc: 'Urform. ' + desc, fx, apex: true });
+  d.ultimate = { id: 'apex', name: ult, stage: 3, cd: 75, dur: 10, desc: 'Urkraft: 10 s lang Schaden ×2, Tempo ×1,5 und +1 Reichweite. Die Fähigkeit ist sofort wieder bereit.' };
+}
