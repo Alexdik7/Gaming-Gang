@@ -238,7 +238,8 @@ export class Hud {
   updAbilities() {
     const groups = new Map();
     for (const t of this.w.towers) if (this.w.mine(t)) for (const a of this.w.abilityInfo(t)) if (a.ready) {
-      const k = t.cid + ':' + (a.id || '') + ':' + a.slot;   // je Kreaturenart ein Knopf (Urkraft heißt bei jeder anders) if (!groups.has(k)) groups.set(k, { k, a, ts: [] }); groups.get(k).ts.push(t);
+      const k = t.cid + ':' + (a.id || '') + ':' + a.slot;   // je Kreaturenart ein Knopf (Urkraft heißt bei jeder anders)
+      if (!groups.has(k)) groups.set(k, { k, a, ts: [] }); groups.get(k).ts.push(t);
     }
     const list = [...groups.values()], key = list.map(g => g.k + g.ts.map(t => t.id).join('.')).join(',');
     const box = $('abilities'), cdOf = (t, slot) => slot === 'ab' ? t.abCd : t.ultCd;

@@ -16,6 +16,7 @@ export async function loadAssets(base = 'assets/models/') {
   const L = new GLTFLoader();
   await Promise.all(MODELS.map(async n => { try { ASSETS[n] = await L.loadAsync(base + n + '.glb'); } catch (e) { console.warn('Modell fehlt:', n, e?.message); } }));
   ready = Object.keys(ASSETS).length > 0;
+  for (const k in ASSETS) ASSETS[k].scene?.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; });   // geteilt: nie freigeben (disposeModel)
 }
 
 // ───────── Farben aus Textur lesen ─────────

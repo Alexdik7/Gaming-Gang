@@ -10,7 +10,7 @@ import { Particles, Rings, Bolts, Pillars, Projectiles, Floaters, Flashes, Spark
 import { RAFT_TOP } from './mapview.js';
 import { ENEMY_MODELS, bakeFrames, buildBig } from './assets.js';
 import { buildModel, ENEMY_GEO, ENEMY_GLOW, ENEMY_ALPHA, buildOni, buildDragon } from './models.js';
-import { enemyMat, enemyOutline, glow, toon, geo, lodGeo, mk } from './toon.js';
+import { enemyMat, enemyOutline, glow, toon, geo, lodGeo, mk, disposeModel } from './toon.js';
 import { ELEMENT_COLORS, ENEMIES } from '../data/enemies.js';
 import { CREATURES } from '../data/creatures.js';
 
@@ -94,6 +94,10 @@ export class GameView {
   }
 
   // ───────── Türme ─────────
+  towerLod(v, lod) {
+    if (!v.deco) { v.deco = { glow: [], ol: [] }; v.m.root.traverse(o => { if (!o.isMesh) return; if (o.material.userData?.outline) v.deco.ol.push(o); else if (o.material.blending === THREE.AdditiveBlending) v.deco.glow.push(o); }); }
+    v.deco.glow.forEach((o, i) => { o.visible = lod === 2 || (lod === 1 && i % 2 === 0); }); v.deco.ol.forEach(o => { o.visible = lod > 0; });
+  }
   towerKey(t) {   // (Besitzer ändert sich nie → kein Teil des Schlüssels)
  return t.cid + (t.ascended ? 'A' : '') + (t.mega != null ? 'M' + t.mega : '') + '|' + (t.hero ? 'h' + (t.hlvl >= 20 ? 2 : t.hlvl >= 15 ? 1 : 0) : t.stage + ':' + t.tiers.join('') + ':' + (this.opts.branch?.(t.cid) || '') + (this.opts.skin?.(t.cid) || '')); }
   makeTower(t) {
@@ -219,7 +223,7 @@ export class GameView {
       if (!v) { v = this.makeTower(t); this.towers.set(t.id, v); }
       const key = this.towerKey(t);
       if (v.evoT > 0) { v.evoT -= dt; v.m.root.rotation.y += dt * 14; const s = 1 + Math.sin(v.evoT * 30) * 0.06; v.m.root.scale.setScalar(s); }
-      else if (key !== v.key) { this.root.remove(v.g); const nv = this.makeTower(t); nv.born = 0.5; nv.atk = 0; nv.rot = v.rot; this.towers.set(t.id, nv); v = nv; }
+      else if (key !== v.key) { this.root.remove(v.g); disposeModel(v.g); const nv = this.makeTower(t); nv.born = 0.5; nv.atk = 0; nv.rot = v.rot; this.towers.set(t.id, nv); v = nv; }
       else v.m.root.rotation.y = 0;
       // drehen zum Ziel
       const target = PI / 2 - t.ang; let d = target - v.rot; d = Math.atan2(Math.sin(d), Math.cos(d)); v.rot += d * Math.min(1, dt * 12);
@@ -233,7 +237,10 @@ export class GameView {
       if (v.spirit) { const S = v.spirit; S.m.tick?.(this.t, dt, { atk: v.atk }); S.g.position.y = 0.12 + Math.sin(this.t * 1.6) * 0.05; S.g.scale.setScalar(2.1 + v.atk * 0.35 + v.chg * 0.15); S.mat.opacity = 0.16 + 0.06 * Math.sin(this.t * 2.4) + v.atk * 0.3; }
       if (dis && Math.random() < dt * 14) { const [x, z] = this.toW(t.x, t.y); this.parts.spawn(x + (Math.random() - 0.5) * 0.4, 0.4, z + (Math.random() - 0.5) * 0.4, 0, 0.8, 0, Math.random() < 0.5 ? (t.disCol || 0xff6a20) : (t.disCol ? 0xffffff : 0x3a3030), 0.22, 0.6, { drag: 1 }); }
     }
-    for (const [id, v] of this.towers) if (!alive.has(id)) { this.root.remove(v.g); this.towers.delete(id); }
+    for (const [id, v] of this.towers) if (!alive.has(id)) { this.root.remove(v.g); disposeModel(v.g); this.towers.delete(id); }
+    // Detailstufe der Kreaturen nach Anzahl: 2 = alles · 1 = halbes Glühen · 0 = kein Glühen, keine Umrisse (schwache Qualität: eine Stufe tiefer)
+    const nT = this.towers.size, lod = Math.max(0, (nT > 30 ? 0 : nT > 18 ? 1 : 2) - (this.stage.quality === 0 && nT > 8 ? 1 : 0));
+    for (const v of this.towers.values()) if (v.lod !== lod) { v.lod = lod; this.towerLod(v, lod); }
     // Orbs
     let n = 0;
     for (const t of this.world.towers) {
@@ -905,7 +912,7 @@ export class GameView {
   }
   screenPos(x, y, h = 1) { const [wx, wz] = this.toW(x, y); const v = new THREE.Vector3(wx, h, wz).project(this.stage.camera); return [(v.x * 0.5 + 0.5) * this.stage.w, (-v.y * 0.5 + 0.5) * this.stage.h]; }
   dispose() {
-    this.scene.remove(this.root); this.floaters.clear();
+    this.scene.remove(this.root); this.floaters.clear(); for (const v of this.towers.values()) disposeModel(v.g); this.towers.clear();
     this.stage.scene.background.setHex(0xbfe6dc); this.stage.hemi.color.setHex(0xdff4ff); this.stage.setGrade();
   }
 }

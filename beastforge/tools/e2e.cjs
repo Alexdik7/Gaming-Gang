@@ -138,7 +138,8 @@ const S = {
     await p.waitForTimeout(1600); await shot(p, 'r5_evolved');
     assert(await p.evaluate(() => BF.world.towers[0].stage) === 3, 'Evolution Stufe 3');
     await p.evaluate(() => { const w = BF.world; w.startWave(); for (let i = 0; i < 4; i++) w.spawn('wolf', [], i); w.spawn('oni', [], 3); });
-    await p.waitForTimeout(1200); await p.evaluate(() => { const w = BF.world; const t = w.towers[0]; w.useAbility(t.id, 'ult'); BF.game.select(null); });
+    await p.waitForTimeout(1200); assert(await p.evaluate(() => document.querySelectorAll('#abilities .ab').length) >= 1, 'Fähigkeiten-Knöpfe sichtbar');
+    await p.evaluate(() => { BF.game.select(null); document.querySelector('#abilities .ab.ult').click(); }); assert(await p.evaluate(() => BF.world.towers[0].ultCd > 0), 'Ultimate über den Knopf ausgelöst');
     await p.waitForTimeout(500); await shot(p, 'r6_ult');
     await p.evaluate(() => { const w = BF.world; w.spawn('vharox', [], 12); });
     await p.waitForTimeout(2500); await shot(p, 'r7_boss');

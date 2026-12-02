@@ -17,22 +17,23 @@ function patchRim(m) {
 }
 
 const cache = new Map();
+const CACHED = new WeakSet();   // geteilte Materialien aus toon()/glow()/flat()/outline() – nur diese dürfen verschmolzen werden
 export function toon(color, o = {}) {
   const key = 't' + color + JSON.stringify(o);
   if (cache.has(key)) return cache.get(key);
-  const m = patchRim(new THREE.MeshToonMaterial({ color, gradientMap: gradTex, ...o }));
+  const m = patchRim(new THREE.MeshToonMaterial({ color, gradientMap: gradTex, ...o })); CACHED.add(m);
   cache.set(key, m); return m;
 }
 export function glow(color, opacity = 1, o = {}) {
   const key = 'g' + color + opacity + JSON.stringify(o);
   if (cache.has(key)) return cache.get(key);
-  const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, ...o });
+  const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, ...o }); CACHED.add(m);
   cache.set(key, m); return m;
 }
 export function flat(color, o = {}) {
   const key = 'f' + color + JSON.stringify(o);
   if (cache.has(key)) return cache.get(key);
-  const m = new THREE.MeshBasicMaterial({ color, ...o }); cache.set(key, m); return m;
+  const m = new THREE.MeshBasicMaterial({ color, ...o }); CACHED.add(m); cache.set(key, m); return m;
 }
 
 // Umriss: Rückseiten entlang der Normalen aufblasen
@@ -51,7 +52,7 @@ function makeOutline(th, color = 0x1a1424) {
   return m;
 }
 const outl = new Map();
-export const outline = (th = 0.018, color) => { const k = th + ':' + color; if (!outl.has(k)) outl.set(k, makeOutline(th, color)); return outl.get(k); };
+export const outline = (th = 0.018, color) => { const k = th + ':' + color; if (!outl.has(k)) { const om = makeOutline(th, color); om.userData.outline = true; outl.set(k, om); CACHED.add(om); } return outl.get(k); };
 
 // Helfer: Mesh mit optionalem Umriss
 export function mk(geo, mat, o = {}) {
@@ -189,4 +190,55 @@ export function lodGeo(g, cells = 9) {
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (col) out.setAttribute('color', new THREE.BufferAttribute(col, 3)); if (nor) out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   out.setIndex(idx); return out;
+}
+
+// ───────── v0.62: Leistung ─────────
+// Alle Teile, die sich nie bewegen, je Material zu einem Netz verschmelzen. „Bewegt sich nie“ wird gemessen:
+// das Modell wird dreimal in verschiedenen Zuständen getickt; wessen Lage (relativ zur Wurzel) gleich bleibt, ist starr.
+// Ausgenommen: Skin-Netze, alles unter Knochen, `userData.keep`, fremde (nicht geteilte) Materialien, durchsichtige Nicht-Glüh-Teile.
+const _same = (a, b) => { for (let i = 0; i < 16; i++) if (Math.abs(a.elements[i] - b.elements[i]) > 1e-5) return false; return true; };
+export function bakeStatic(m) {
+  if (globalThis.__noBake) return m;
+  const root = m.root, meshes = [];
+  root.traverse(o => {
+    if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.userData.keep || !CACHED.has(o.material)) return;
+    const g = o.geometry; if (!g.attributes.normal || !g.attributes.position || g.attributes.skinIndex) return;
+    if (o.material.transparent && o.material.blending !== THREE.AdditiveBlending) return;
+    meshes.push(o);
+  });
+  if (meshes.length < 6) return m;
+  // drei Schnappschüsse der Welt-Matrizen aller Knoten
+  const snaps = [new Map(), new Map(), new Map()], hidden = new Set();
+  const snap = k => { root.updateMatrixWorld(true); root.traverse(o => { snaps[k].set(o, o.matrixWorld.clone()); if (!o.visible) hidden.add(o); }); };
+  try { m.tick?.(0.37, 0.016, { atk: 0, cannon: 0 }); snap(0); m.tick?.(1.93, 0.4, { atk: 0.6, dis: true, cannon: 1.1, hlvl: 20 }); snap(1); m.tick?.(3.31, 0.9, { atk: 1, fly: true, cannon: 2.3 }); snap(2); m.tick?.(0.3, 0.016, { atk: 0, cannon: 0 }); root.updateMatrixWorld(true); } catch (e) { return m; }
+  const inv = new THREE.Matrix4(), rel = (A, o, k) => new THREE.Matrix4().multiplyMatrices(inv.copy(snaps[k].get(A)).invert(), snaps[k].get(o));
+  // je Netz den obersten Vorfahren suchen, zu dem es starr steht
+  const home = new Map();
+  for (const o of meshes) {
+    if (hidden.has(o) || !snaps[0].has(o) || !snaps[2].has(o)) continue;
+    let best = null, R0 = null;
+    for (let A = o.parent; A; A = A === root ? null : A.parent) {
+      if (!snaps[0].has(A) || A.isMesh) break; if (hidden.has(A)) { best = null; break; }
+      const r0 = rel(A, o, 0); if (!_same(r0, rel(A, o, 1)) || !_same(r0, rel(A, o, 2))) break;
+      best = A; R0 = r0;
+    }
+    if (best) home.set(o, { A: best, M: R0 });
+  }
+  // Kinder (Umrisse) wandern mit ihrem Elternnetz; ein Netz mit nicht verschmelzbaren Nachkommen bleibt
+  for (const o of meshes) if (o.parent.isMesh) { const h = home.get(o.parent); if (h) home.set(o, { A: h.A, M: new THREE.Matrix4().multiplyMatrices(h.M, o.matrix) }); else home.delete(o); }
+  let ch = true; while (ch) { ch = false; for (const [o, h] of home) { let bad = false; o.traverse(d => { if (d !== o && home.get(d)?.A !== h.A) bad = true; }); if (o.parent.isMesh && !home.has(o.parent)) bad = true; if (bad) { home.delete(o); ch = true; } } }
+  const buckets = new Map(); let n = 0; const ids = new Map();
+  for (const [o, h] of home) { if (!ids.has(h.A)) ids.set(h.A, n++); const k = ids.get(h.A) + '|' + o.material.uuid + (o.castShadow ? 's' : '') + (o.receiveShadow ? 'r' : ''); if (!buckets.has(k)) buckets.set(k, { A: h.A, list: [] }); buckets.get(k).list.push([o, h.M]); }
+  for (const { A, list } of buckets.values()) {
+    if (list.length < 2) continue;
+    const f = list[0][0], mm = new THREE.Mesh(mergeList(list.map(([o, M]) => [o.geometry, M])), f.material); mm.castShadow = f.castShadow; mm.receiveShadow = f.receiveShadow; mm.renderOrder = f.renderOrder; mm.userData.keep = true;
+    for (const [o] of list) o.parent?.remove(o);
+    A.add(mm);
+  }
+  return m;
+}
+// Grafikspeicher eines Modells freigeben (nur eigene Geometrien; geteilte Bausteine und geladene Modelle bleiben)
+export function disposeModel(root) {
+  const shared = new Set(G.values());
+  root.traverse(o => { const g = o.geometry; if (g && !o.isInstancedMesh && !shared.has(g) && !g.userData.shared) g.dispose(); });
 }
