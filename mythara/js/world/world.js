@@ -77,17 +77,19 @@ export class World {
   }
   async warp(to, x, y, dir) { this.busy = true; sfx.whoosh(); await fadeTo(1, 0.22); this.load(to, x, y, dir); await fadeTo(0, 0.25); this.busy = false; this.G.autosave?.(); }
   async enter(b) { this.busy = true; this.p.dir = 'up'; sfx.ok(); await this.warp(b.to, b.tx, b.ty, 'up'); }
+  // Über einen Tresen hinweg ansprechen: steht hinter der Theke jemand, gilt das Gespräch ihm
+  overCounter(x, y, t) { if (t?.t !== 'counter' && t?.t !== 'table') return null; const [dx, dy] = DX[this.p.dir]; return this.npcAt(x + dx, y + dy) || null; }
   front() { const [dx, dy] = DX[this.p.dir]; return [this.p.x + dx, this.p.y + dy]; }
   hint() {
     hud.hint = null; if (this.busy || this.p.moving || top() !== this) return;
-    const [x, y] = this.front(), n = this.npcAt(x, y), t = this.thingAt(x, y);
+    const [x, y] = this.front(), t = this.thingAt(x, y), n = this.npcAt(x, y) || this.overCounter(x, y, t);
     if (n) hud.hint = n.beast ? 'Ansehen' : 'Sprechen'; else if (this.items.some(i => i.x === x && i.y === y)) hud.hint = 'Aufheben'; else if (t?.text) hud.hint = 'Lesen';
     else if (this.ch(x, y) === 'b') hud.hint = this.s.flags.schneiden ? 'Schneiden' : 'Ansehen';
     else if (this.ch(x, y) === 'r') hud.hint = this.s.flags.brecher ? 'Zerschlagen' : 'Ansehen';
     else if (this.ch(x, y) === '~' && !this.p.swim && this.s.flags.schwimmen && !this.solid(x, y, true) ) hud.hint = 'Wellenritt';
   }
   async interact() {
-    const [x, y] = this.front(), s = this.s, n = this.npcAt(x, y); this.busy = true; hud.hint = null;
+    const [x, y] = this.front(), s = this.s, n = this.npcAt(x, y) || this.overCounter(x, y, this.thingAt(x, y)); this.busy = true; hud.hint = null;
     if (n) { if (!n.beast) n.dir = OPP[this.p.dir]; await this.G.talk(n, this); }
     else { const it = this.items.find(i => i.x === x && i.y === y), t = this.thingAt(x, y);
       if (it) { s.flags[it.id] = true; this.items = this.items.filter(i => i !== it); await this.G.give(it.item, it.n); }

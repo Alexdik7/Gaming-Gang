@@ -41,6 +41,8 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 
 - v1.3 – Kampf-Hintergründe je Gebiet (`battle/bg.js`: `bgTheme(G)` aus Karte/Schwimmen → wiese, fels, glutfels, strand, see, halle, hoehle; Himmel nach Tageszeit mit Sonne/Mond/Wolken), Entwicklungs-Szene (`Evo`/`evoScene` in battle.js: Lichtstrahlen, Gestaltwechsel, Blitz, Funkenregen), Trainer setzen ab Entwicklungslevel + 1 die entwickelte Form ein (`grown(sp, lvl)` in mon.js, angewendet in `G.duel`).
 
+- v1.3.1 – Ansprechen über Tresen und Tische hinweg (`world.overCounter`): Wirte, Händler und Ratsleute hinter einer Theke reagieren auf A, der Hinweis „Sprechen“ erscheint.
+
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)
 - `js/art/` Pixel-Werkzeug `px.js`, Welt `tiles.js`, Menschen `actors.js`, Kreaturen `beasts.js`
