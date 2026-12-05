@@ -52,6 +52,7 @@ export class World {
     const p = this.p, s = this.s;
     if (pressed('menu')) return this.G.menu?.();
     if (pressed('select')) return this.G.gadget?.();
+    if (input.tap && hud.qRect) { const t = input.tap, r = hud.qRect; if (t.x > r.x && t.x < r.x + (hud.qT > 0 ? 136 : r.w) && t.y > r.y && t.y < r.y + (hud.qT > 0 ? 50 : r.h)) hud.qT = hud.qT > 0.4 ? 0.35 : 6; }
     if (pressed('a')) return this.interact();
     if (pressed('b') && !this.M.indoor && s.flags.reiten && !input.stick) return this.toggleRide();
     const d = ['up', 'down', 'left', 'right'].find(k => input.held[k]); if (!d) { p.run = false; p.steps = 0; return; }
