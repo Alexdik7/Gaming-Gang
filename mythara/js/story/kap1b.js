@@ -25,7 +25,7 @@ async function fight(G, n, W) {
   const s = G.state, t = n.trainer, key = 't:' + n.id;
   if (s.flags[key] || t.skip?.(s)) return say(t.after, { name: n.name });
   sfx.enc(); await say(t.pre, { name: n.name });
-  if (await G.duel({ ...t, name: n.name })) { s.flags[key] = true; await say(t.after, { name: n.name }); }
+  if (await G.duel({ ...t, name: n.name, look: n.look })) { s.flags[key] = true; await say(t.after, { name: n.name }); }
 }
 const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export async function step(G, W) {
@@ -33,7 +33,7 @@ export async function step(G, W) {
   for (const n of W.npcs) { if (!n.trainer || !n.sight || f['t:' + n.id] || n.trainer.skip?.(s)) continue; const [dx, dy] = DV[n.dir]; for (let i = 1; i <= n.sight; i++) if (n.x + dx * i === p.x && n.y + dy * i === p.y) { W.busy = true; toast('!'); await wait(0.35); await fight(G, n, W); W.busy = false; return; } }
   if (W.id === 'erlenpass' && f.pass === 'helix' && !f.bock && p.y <= 24 && p.y >= 20 && p.x <= 6) {
     f.bock = true; W.busy = true; E.shake = 0.8; sfx.strong(); await say(['Der Boden zittert noch von der Sprengung. Steine kollern den Hang herab –', 'Ein aufgeschreckter Gratbock stürmt auf dich zu!']);
-    await G.fight({ foes: [mkMon('gratbock', 10)], wild: true }); W.busy = false; return;
+    await G.fight({ foes: [mkMon('gratbock', 9)], wild: true }); W.busy = false; return;
   }
   if (W.id === 'erlenfurt' && !f.tovin2 && p.y === 17 && (p.x === 16 || p.x === 17)) { W.busy = true; await tovin2(G, W); W.busy = false; }
 }
@@ -83,7 +83,7 @@ async function jost(G, N, W) {
 async function tovin2(G, W) {
   const s = G.state, f = s.flags, N = { name: 'Tovin' }, pick = f.tovinPick || 'wellox';
   await say([`Tovin: ${s.name}! Zweiter! Ich steh schon seit gestern auf dieser Brücke.`, f.pass === 'helix' ? 'Tovin: Warst DU das mit dem Knall? Die ganze Stadt redet davon. Mann …' : f.pass === 'frei' ? 'Tovin: Jost hat geschworen, du wärst nie an ihm vorbeigekommen. Du wirst mir unheimlich.' : 'Tovin: Jost hat erzählt, du hast den Pass mit ihm freigeräumt. Typisch. Immer anständig.', 'Tovin: Ich hab mich bei Helix umgesehen. Die zahlen Kopfgeld für seltene Mythen – richtig viel. Ich überleg noch. Erst mal: Revanche!'], N);
-  const won = await G.duel({ name: 'Tovin', team: [['flatterik', 8], [pick, 10]], reward: 240, lose: 'Schon wieder?! Was fütterst du denen?' });
+  const won = await G.duel({ name: 'Tovin', look: 'tovin', team: [['flatterik', 7], [pick, 9]], reward: 240, lose: 'Schon wieder?! Was fütterst du denen?' });
   f.tovin2 = true; W.npcs = W.npcs.filter(x => x.id !== 'tovin2');
   return say(won ? ['Tovin: Okay. Okay! Du bist gut.', 'Tovin: Hör zu – nachts brüllt etwas am Außenposten. Die Gilde, Helix, die im Keller: Jeder erzählt was anderes. Ich geh fragen. Du auch, wetten?'] : ['Tovin: HA! Eins zu eins!', 'Tovin: Nachts brüllt etwas am Außenposten. Ich find raus, was. Vor dir.'], N);
 }
@@ -95,8 +95,8 @@ async function sela(G, N) {
   if (!f.sela1) { f.sela1 = true; await say(['Sela: Maelis’ Schützling. Sie hat geschrieben, dass du kommst.', f.falke === 'gilde' ? 'Sela: Und Idun hat mir den Ring geschickt. HX-14. Helix fängt Sturmfalken – jetzt können wir es beweisen. Das war dein Verdienst.' : f.falke === 'helix' ? 'Sela: Man erzählt, ein junger Sturmfalke sei für 800 Kronen an Helix gegangen. Ich frage nicht, von wem. Ich merke es mir nur.' : 'Sela: Jost meldet einen beringten Falken, der wieder fliegt. Jemand hat ihm geholfen und nichts dafür verlangt. Selten geworden.', 'Sela: Am Außenposten saugt Helix Äther aus dem Fluss. Seitdem kommt jede Nacht ein Sturmgroll vom Berg und wütet an den Rohren. Ich will, dass die Pumpe abgeschaltet wird.']); if (f.falke === 'gilde') await G.give('kraeutertee', 2, true); }
   if ((s.rep.gilde || 0) >= 3 && f.falke !== 'helix') { await say('Sela: Die Gilde kennt deinen Namen bereits. Ich prüfe niemanden, der sich schon bewiesen hat.', N); return open(G, 'gilde', 'sturmsiegel', 'Sela: Mit dem Sturmsiegel kommst du durchs Nordtor.'); }
   if (!await ask(f.falke === 'helix' ? 'Sela: Wer Mythen verkauft, bekommt von mir nichts geschenkt. Besteh meine Sturmprobe – die schwere. Bereit?' : 'Sela: Das Sturmsiegel bekommt nur, wer die Sturmprobe besteht. Bereit?', N)) return;
-  const team = [['wirbelin', 10], ['flatterik', 10], ['sturmfalke', 12]]; if (f.falke === 'helix') team.splice(2, 0, ['nachtkauz', 11]);
-  if (!await G.duel({ name: 'Windmeisterin Sela', team, reward: 400, lose: 'Der Wind hat sich gedreht. Gut.' })) return;
+  const team = [['wirbelin', 9], ['flatterik', 9], ['sturmfalke', 11]]; if (f.falke === 'helix') team.splice(2, 0, ['nachtkauz', 10]);
+  if (!await G.duel({ name: 'Windmeisterin Sela', look: 'sela', team, reward: 400, lose: 'Der Wind hat sich gedreht. Gut.' })) return;
   rep(G, 'gilde', 1); if (f.zugang) return say('Sela: Bestanden. Du hast deinen Weg schon – aber jetzt weiß ich, mit wem ich es zu tun habe.', N);
   return open(G, 'gilde', 'sturmsiegel', 'Sela: Bestanden. Trag das Sturmsiegel offen. Es öffnet dir das Nordtor – und ein paar Türen mehr.');
 }
@@ -107,7 +107,7 @@ async function vey(G, N) {
   if (!f.vey1) { f.vey1 = true; await say(['Vey: Ah. Brakk hat Sie angekündigt. Direktorin Vey, Station Erlenfurt.', f.falke === 'helix' ? 'Vey: Objekt 14 stammt von Ihnen, richtig? Ein Ausreißer aus unserer eigenen Zucht. Dass Sie ihn zurückgebracht haben, spricht für Sie.' : f.falke === 'gilde' ? 'Vey: Ein gewisser Ring ist bei der Gilde gelandet. Lästig. Aber ich bin Wissenschaftlerin, kein Racheengel.' : 'Vey: Uns fehlt ein beringter Jungvogel. Sie wissen nicht zufällig … Nein. Natürlich nicht.', 'Vey: Die Pumpe speichert Äther für Licht, Wärme, Heilstationen. Der Sturmgroll greift sie an, weil er es nicht besser weiß. Ich will ihn nicht töten – ich will, dass die Pumpe läuft.']); }
   if ((s.rep.helix || 0) >= 2) { await say('Vey: Das Konsortium führt Sie bereits als verlässlich. Ich brauche keinen weiteren Beweis.', N); return open(G, 'helix', 'helixpass', 'Vey: Mit dem Passierschein lassen die Wachen Sie in Ruhe.'); }
   if (!await ask('Vey: Ich gebe keine Passierscheine an Unbekannte. Ein Eignungstest gegen unsere Messkreaturen – einverstanden?', N)) return;
-  if (!await G.duel({ name: 'Direktorin Vey', team: [['funkmaus', 10], ['mooskiesel', 10], ['nachtkauz', 11]], reward: 450, lose: 'Bemerkenswert. Ich notiere: Eignung gegeben.' })) return;
+  if (!await G.duel({ name: 'Direktorin Vey', look: 'vey', team: [['funkmaus', 9], ['mooskiesel', 9], ['nachtkauz', 10]], reward: 450, lose: 'Bemerkenswert. Ich notiere: Eignung gegeben.' })) return;
   rep(G, 'helix', 1); if (f.zugang) return say('Vey: Eignung gegeben. Den Schein brauchen Sie offenbar nicht mehr – schade.', N);
   return open(G, 'helix', 'helixpass', 'Vey: Ihr Passierschein. Die Wachen am Außenposten werden Sie durchlassen.');
 }
@@ -119,7 +119,7 @@ async function soot(G, N) {
   if (s.bag.falkenring) { if (await ask('Soot: Moment. Der Ring an deinem Gürtel – HX-14? Gib ihn mir, und ganz Vaelis erfährt, dass Helix Sturmfalken züchtet.', N)) { delete s.bag.falkenring; f.ringAn = 'freie'; await say('Soot: Das hängt morgen an jeder Tür von hier bis Salzwacht.', N); rep(G, 'freie', 2); rep(G, 'helix', -1); } }
   if ((s.rep.freie || 0) >= 3) { await say('Soot: Okan bürgt für dich, und du hast gezeigt, auf wessen Seite du stehst.', N); return open(G, 'frei', 'tunnelkarte', 'Soot: Der Tunnel führt unter der Wache durch. Viel Spaß.'); }
   if (!await ask('Soot: Bei uns zählt kein Siegel und kein Schein. Nur, ob du kämpfen kannst. Zeig’s mir?', N)) return;
-  if (!await G.duel({ name: 'Soot', team: [['russling', 11], ['nachtkauz', 11]], reward: 300, lose: 'Ha! Du beißt ja.' })) return;
+  if (!await G.duel({ name: 'Soot', look: 'soot', team: [['russling', 10], ['nachtkauz', 10]], reward: 300, lose: 'Ha! Du beißt ja.' })) return;
   rep(G, 'freie', 1); if (f.zugang) return say('Soot: Du hast deinen Weg schon. Aber jetzt weiß ich, dass du ihn auch gehen kannst.', N);
   return open(G, 'frei', 'tunnelkarte', 'Soot: Die Karte zeigt einen Tunnel unter dem Nordtor. Die Wache sieht dich nicht mal.');
 }
@@ -134,7 +134,7 @@ async function finale(G, n, W) {
   const s = G.state, f = s.flags;
   await say(['Vor der Pumpe steht ein Sturmgroll. Sein Fell knistert, die Rohre unter seinen Hufen sind verbogen.', 'Er sieht nicht wütend aus. Er sieht aus wie ein Tier, das seit Wochen nicht geschlafen hat.']);
   if (!await ask('Dich ihm stellen?')) return;
-  const boss = mkMon('sturmgroll', f.falke === 'helix' ? 16 : 14);
+  const boss = mkMon('sturmgroll', f.falke === 'helix' ? 15 : 13);
   if (f.falke === 'helix') await say('Aus der Stadt gellt der Schrei eines gefangenen Falken herüber. Der Sturmgroll bäumt sich auf – er ist außer sich!');
   if (f.falke === 'frei') { sfx.cry(760); boss.hp = Math.floor(maxHp(boss) * 0.65); await say(['Ein Schatten stößt vom Himmel: der junge Sturmfalke! Er umkreist den Sturmgroll und ruft, hell und ruhig.', 'Der Sturmgroll senkt das Geweih ein Stück. Er ist immer noch gereizt – aber er hört zu.']); }
   if (f.falke === 'gilde') { await say('Hinter dir pfeift es: Idun! Sie wirft dir einen Beutel zu. „Von der Station – du wirst es brauchen!“'); await G.give('kraeutertee', 2, true); }

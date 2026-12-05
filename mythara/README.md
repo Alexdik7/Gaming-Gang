@@ -2,7 +2,7 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v0.3.0 (Kapitel 1 komplett)
+## Stand v0.4.0 (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
 - Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
@@ -15,6 +15,8 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 - Musik je Ort und Kampf (`audio/music.js`, im Menü abschaltbar), Team-Bildschirm mit Umsortieren (`ui/team.js`).
 
 - v0.3: Hochformat mit festem Bedienfeld unter dem Spielbild (`E.deck`, Steuerkreuz, A/B, START/SELECT; `buttons()` in engine.js, gezeichnet über `E.overlay`), Bildgröße über `appSize()` (iPhone-Web-App meldet sonst falsche Maße), Notch-Abstand `E.top`. START-Menü `ui/menu.js` (Mythen, Beutel mit Taschen, Karte, Sammelbuch, Hüterpass, Speichern, Optionen), SELECT = Hüterkompass (`G.gadget`). Vorspann `intro.js` mit Figurwahl und Namenseingabe.
+
+- v0.4: Kampf-Übergang aus der Oberwelt (`Trans` in battle.js: Streifen/Keile/Blende), Kampf-Intro (`this.in`: Silhouette bei Wilden, Trainer-Einlauf + VS, Siegelstein-Wurf `throwIn`), Effektformen je Attackenart (`shape`/`drawShape`: Flammen, Welle, Blätter, Blitz, Felsen, Strahl, Böen, Klauen, Pfeile bei Wertänderung). Balance: Schaden ×1.25 statt ×1.5, EP ×1.35, Gegner wählen nicht immer die beste Attacke (`aiMove`), Tovin 1 auf Lv 4, alle Trainer/Wildlevel −1, 3 Heiltränke von Maelis, Idun heilt.
 
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)

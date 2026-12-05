@@ -49,5 +49,5 @@ export const ITEMS = {
 };
 // Begegnungen: [Art, Gewicht, Level von, bis, nur 'night'/'day'?]
 export const WILD = { lindenpfad: [['pelzling', 34, 2, 4], ['flatterik', 28, 2, 4], ['mooskiesel', 16, 3, 5], ['funkmaus', 12, 3, 5, 'day'], ['nachtkauz', 22, 3, 5, 'night']],
-  erlenpass: [['gratbock', 30, 6, 9], ['wirbelin', 26, 6, 8], ['mooskiesel', 16, 6, 9], ['flatterik', 14, 6, 8], ['russling', 14, 7, 9, 'night'], ['funkmaus', 14, 6, 8, 'day']],
-  aue: [['quellmolch', 34, 8, 10], ['wirbelin', 24, 8, 10], ['pelzling', 20, 7, 9], ['nachtkauz', 22, 8, 11, 'night'], ['funkmaus', 22, 8, 10, 'day']] };
+  erlenpass: [['gratbock', 30, 5, 8], ['wirbelin', 26, 5, 7], ['mooskiesel', 16, 5, 8], ['flatterik', 14, 5, 7], ['russling', 14, 6, 8, 'night'], ['funkmaus', 14, 5, 7, 'day']],
+  aue: [['quellmolch', 34, 7, 9], ['wirbelin', 24, 7, 9], ['pelzling', 20, 7, 9], ['nachtkauz', 22, 8, 10, 'night'], ['funkmaus', 22, 7, 9, 'day']] };

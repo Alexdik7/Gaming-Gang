@@ -56,14 +56,14 @@ async function maelis(G, N) {
     }
     sfx.cry(SPECIES[f.starter].cry); sfx.get();
     await say([`${SPECIES[f.starter].name} springt dir in die Arme. Der Bund ist geschlossen!`, 'Maelis: Gut gewählt. Hier – Siegelsteine für neue Bünde, und mein Bericht.', 'Maelis: Bring ihn zur Hüterstation am Lindenpfad. Stallmeisterin Idun weiß, was zu tun ist.', 'Maelis: Und noch etwas: Händler Brakk ist im Dorf. Er ist freundlich. Sei es auch – aber unterschreib nichts.']);
-    await G.give('siegelstein', 5, true); await G.give('bericht', 1, true); return;
+    await G.give('siegelstein', 5, true); await G.give('heiltrank', 3, true); await G.give('bericht', 1, true); return;
   }
   return say(f.reiten ? ['Maelis: Idun hat den Bericht? Gut. Dann beginnt jetzt die eigentliche Arbeit.', 'Maelis: Was immer du unterwegs entscheidest – es wird Folgen haben. Für mehr Leute, als du denkst.'] : ['Maelis: Der Bericht muss zur Station. Folge dem Lindenpfad nach Norden.'], N);
 }
 async function tovin(G, N, W, n) {
   const s = G.state, f = s.flags, mine = SPECIES[f.starter], pick = { spross: 'glimmko', glimmko: 'wellox', wellox: 'spross' }[f.starter];
   await say([`Tovin: ${s.name}! Du hast ${mine.name} genommen? Dann nehm ich ${SPECIES[pick].name} – Maelis hat’s erlaubt!`, 'Tovin: Wir haben uns geschworen, zusammen bis zu den Sturminseln zu kommen. Aber erst zeig ich dir, wer von uns besser ist!']);
-  const won = await G.duel({ name: 'Tovin', look: 'tovin', team: [[pick, 5]], reward: 120, lose: 'Ha … Okay. Das war nur zum Aufwärmen!' });
+  const won = await G.duel({ name: 'Tovin', look: 'tovin', team: [[pick, 4]], reward: 120, lose: 'Ha … Okay. Das war nur zum Aufwärmen!' });
   f.tovin1 = true; f.tovinPick = pick;
   await say(won ? ['Tovin: Nicht schlecht. Wirklich nicht schlecht.', 'Tovin: Ich geh über den Hohlweg nach Süden – nein, warte, der ist verschüttet. Dann eben der Lindenpfad. Wer zuerst in Erlenfurt ist!'] : ['Tovin: Gewonnen! … Hey, mach nicht so ein Gesicht. Beim nächsten Mal bist du dran.', 'Tovin: Wer zuerst in Erlenfurt ist!'], N);
   if (W) W.npcs = W.npcs.filter(x => x !== n);
@@ -106,7 +106,7 @@ async function idun(G, N) {
     await G.give('pfeife', 1, true); rep(G, 'gilde', 1); return;
   }
   if (f.jost && !f.pass && !s.bag.seile) { await say(['Idun: Jost braucht Seile für den Pass? Nimm die hier, frisch geflochten.', 'Idun: Es dauert länger als Helix’ Krachmacher. Dafür steht der Berg danach noch.'], N); return G.give('seile', 1, true); }
-  return say(['Idun: Böe frisst am liebsten Lindenblüten. Bestich sie ruhig.'], N);
+  await say(['Idun: Böe frisst am liebsten Lindenblüten. Bestich sie ruhig.', 'Idun: Und deine Mythen sehen müde aus. Gib sie mir einen Moment.'], N); await fadeTo(1, 0.3); s.team.forEach(m => (m.hp = maxHp(m))); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Dein Team ist ausgeruht.');
 }
 async function shop(G, N) {
   const s = G.state, list = [['siegelstein', 60], ['heiltrank', 40], ['kraeutertee', 110]];

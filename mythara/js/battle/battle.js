@@ -1,6 +1,7 @@
 // Kampf: lebende Kreaturen, Effekt-Partikel je Typ, große Tipp-Kacheln. Ablauf als async-Kette.
 import { E, input, pressed, push, pop, tween, wait, easeOut, back, sfx, rnd, fadeTo } from '../engine.js';
 import { Beast } from '../art/beasts.js';
+import { actor } from '../art/actors.js';
 import { SPECIES, MOVES, TYPES, ITEMS, eff } from '../data/data.js';
 import { stat, maxHp, gainXp, mkMon } from '../data/mon.js';
 import { panel, label, font, wrap, COL, choose, say } from '../ui/ui.js';
@@ -13,7 +14,7 @@ class Battle {
   constructor(G, o, res) {
     this.G = G; this.o = o; this.res = res; this.modal = true; this.s = G.state; this.foes = o.foes; this.fi = 0; this.pi = this.s.team.findIndex(m => m.hp > 0);
     this.parts = []; this.text = ''; this.n = 0; this.mode = 'wait'; this.items = []; this.sel = 0; this.stg = { p: { atk: 0, def: 0, acc: 0 }, f: { atk: 0, def: 0, acc: 0 } };
-    this.a = { p: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, f: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 } }; this.flash = 0; this.orb = null; this.used = new Set([this.pi]);
+    this.a = { p: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, f: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 } }; this.flash = 0; this.orb = null; this.shapes = []; this.in = { bars: 1, dark: 0, tr: 0, pl: 0, vs: 0 }; this.used = new Set([this.pi]);
     this.setBeasts(); this.hp = { p: this.P.hp, f: this.F.hp }; this.xpK = this.xpFrac();
     this.run();
   }
@@ -23,12 +24,21 @@ class Battle {
   pos(side) { const h = E.LH - 150; return side === 'f' ? { x: E.LW * 0.70, y: h * 0.50 } : { x: E.LW * 0.30, y: h * 0.90 }; }
   // ---------------------------------------------------------------- Ablauf
   async run() {
-    const o = this.o, s = this.s; sfx.enc(); music.push(o.boss ? 'boss' : 'battle'); this.flash = 1; await tween(0.5, k => (this.flash = 1 - k));
-    tween(0.5, k => (this.a.f.in = k), easeOut); await wait(0.3);
-    if (o.boss) { sfx.cry(SPECIES[this.F.sp].cry); E.shake = 1; s.seen[this.F.sp] = 1; await this.msg(`${o.boss} bäumt sich auf!`); }
-    else if (!o.trainer) { sfx.cry(SPECIES[this.F.sp].cry); s.seen[this.F.sp] = 1; await this.msg(`Eine wilde Mythe erscheint: ${this.F.name}!`); }
-    else { await this.msg(`${o.trainer.name} fordert dich heraus!`); sfx.cry(SPECIES[this.F.sp].cry); await this.msg(`${o.trainer.name} schickt ${this.F.name}.`); }
-    await tween(0.4, k => (this.a.p.in = k), back); sfx.cry(SPECIES[this.P.sp].cry); await this.msg(`Los, ${this.P.name}!`, 0.5);
+    const o = this.o, s = this.s, I = this.in, F = this.F, cryF = () => sfx.cry(SPECIES[F.sp].cry); music.push(o.boss ? 'boss' : 'battle'); s.seen[F.sp] = 1;
+    fadeTo(0, 0.35); tween(0.9, k => (I.bars = 1 - k * 0.55));
+    if (o.trainer) {
+      // Trainer: beide Figuren laufen ein, VS-Einblendung, Wurf des Siegelsteins
+      tween(0.55, k => (I.pl = k), easeOut); await tween(0.55, k => (I.tr = k), easeOut); sfx.strong(); E.shake = 0.5; await tween(0.28, k => (I.vs = k), back); await this.msg(`${o.trainer.name} fordert dich heraus!`, 0.6); await tween(0.2, k => (I.vs = 1 - k)); I.vs = 0;
+      await this.throwIn('f'); tween(0.35, k => (I.tr = 1 + k)); cryF(); await this.msg(`${o.trainer.name} schickt ${F.name}.`, 0.4);
+    } else if (o.boss) {
+      I.dark = 1; await tween(0.9, k => (this.a.f.in = k), easeOut); for (let i = 0; i < 3; i++) { this.flash = 0.8; sfx.strong(); E.shake = 0.7; await tween(0.22, k => (this.flash = 0.8 * (1 - k))); await wait(0.12); }
+      cryF(); E.shake = 1.2; tween(0.4, k => (I.dark = 1 - k)); await this.hop('f'); await this.msg(`${o.boss} bäumt sich auf!`, 0.5); tween(0.4, k => (I.pl = k), easeOut);
+    } else {
+      // Wild: Schatten im Gras, dann zeigt sich die Mythe
+      I.dark = 1; for (let i = 0; i < 16; i++) { const p = this.pos('f'); this.parts.push({ x: p.x + rnd(-30, 30), y: p.y - rnd(0, 12), vx: rnd(-40, 40), vy: -rnd(30, 90), g: 200, l: rnd(0.4, 0.8), ml: 0.8, c: i % 2 ? '#63bd68' : '#9fe07a', s: 3 }); }
+      sfx.whoosh(); await tween(0.6, k => (this.a.f.in = k), easeOut); await wait(0.15); cryF(); tween(0.3, k => (I.dark = 1 - k)); await this.hop('f'); tween(0.4, k => (I.pl = k), easeOut); await this.msg(`Eine wilde Mythe erscheint: ${F.name}!`, 0.5);
+    }
+    this.text = `Los, ${this.P.name}!`; this.n = 99; await this.throwIn('p'); tween(0.35, k => (I.pl = 1 + k)); sfx.cry(SPECIES[this.P.sp].cry); tween(0.4, k => (I.bars = 0.45 * (1 - k))); await this.msg(`Los, ${this.P.name}!`, 0.4);
     let result = null;
     while (!result) {
       const act = await this.choose(); if (act.t === 'flee') { sfx.whoosh(); await this.msg('Du ziehst dich zurück.'); result = 'flee'; break; }
@@ -46,8 +56,16 @@ class Battle {
     if (result === 'lose') await this.msg('Dein ganzes Team ist erschöpft …');
     await fadeTo(1, 0.35); music.pop(); pop(this); await this.evolve(); if (result === 'lose') await this.G.onLose(); await fadeTo(0, 0.35); this.res(result);
   }
+  async hop(side) { const A = this.a[side]; await tween(0.32, k => (A.act = Math.sin(k * Math.PI) * 0.5)); A.act = 0; }
+  // Siegelstein fliegt im Bogen von der Figur zum Platz, Lichtblitz, Kreatur springt heraus
+  async throwIn(side) {
+    const p = this.pos(side), dir = side === 'p' ? -1 : 1, a = { x: p.x + dir * 34, y: p.y - 60 }, b = { x: p.x, y: p.y - 30 }; this.orb = { x: a.x, y: a.y, r: 0 }; sfx.whoosh();
+    await tween(0.38, k => { this.orb.x = a.x + (b.x - a.x) * k; this.orb.y = a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * 34; this.orb.r = k * 9; });
+    this.orb = null; this.flash = 0.5; tween(0.25, k => (this.flash = 0.5 * (1 - k))); sfx.get(); this.burst(b, ['#58d8e8', '#ffffff', '#f2c14e'], 22, 110); this.shapes.push({ kind: 'ring', x: b.x, y: b.y, k: 0, c: '#9fe8f4' }); const sh = this.shapes[this.shapes.length - 1]; tween(0.4, k => (sh.k = k)).then(() => (this.shapes = this.shapes.filter(x => x !== sh)));
+    await tween(0.4, k => (this.a[side].in = k), back);
+  }
   async evolve() { for (const m of this.s.team) if (m.evoTo && m.hp > 0) { const to = SPECIES[m.evoTo], old = m.name; m.sp = m.evoTo; m.name = to.name; delete m.evoTo; m.hp = Math.min(maxHp(m), m.hp + 20); await fadeTo(0, 0.3); sfx.get(); await say([`Nanu? ${old} verändert sich …`, `${old} hat sich zu ${to.name} entwickelt!`]); await fadeTo(1, 0.2); } }
-  aiMove() { const F = this.F, P = this.P; let best = F.moves[0], bs = -1; for (const id of F.moves) { const M = MOVES[id], sc = (M.p ? M.p * eff(M.t, SPECIES[P.sp].types) * (SPECIES[F.sp].types.includes(M.t) ? 1.5 : 1) : 18) * rnd(0.7, 1.3); if (sc > bs) { bs = sc; best = id; } } return best; }
+  aiMove() { const F = this.F, P = this.P; if (Math.random() < (this.o.trainer ? 0.35 : this.o.boss ? 0.25 : 0.7)) return F.moves[Math.floor(Math.random() * F.moves.length)]; let best = F.moves[0], bs = -1; for (const id of F.moves) { const M = MOVES[id], sc = (M.p ? M.p * eff(M.t, SPECIES[P.sp].types) * (SPECIES[F.sp].types.includes(M.t) ? 1.5 : 1) : 18) * rnd(0.7, 1.3); if (sc > bs) { bs = sc; best = id; } } return best; }
   async attack(side, id) {
     const me = side === 'p' ? this.P : this.F, he = side === 'p' ? this.F : this.P, o = side === 'p' ? 'f' : 'p', M = MOVES[id], A = this.a[side];
     if (me.hp <= 0) return; await this.msg(`${side === 'f' && !this.o.trainer && !this.o.boss ? 'Wildes ' : ''}${me.name} setzt ${M.n} ein!`, 0.25);
@@ -60,7 +78,7 @@ class Battle {
     }
     const phys = M.k === 'phys', at = stat(me, phys ? 1 : 3) * (phys ? STG(this.stg[side].atk) : 1), df = stat(he, phys ? 2 : 4) * (phys ? STG(this.stg[o].def) : 1);
     const e = eff(M.t, SPECIES[he.sp].types), stab = SPECIES[me.sp].types.includes(M.t) ? 1.5 : 1, crit = Math.random() < 1 / 14;
-    const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.5 * stab * e * (crit ? 1.5 : 1) * rnd(0.85, 1)));
+    const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * (crit ? 1.5 : 1) * rnd(0.85, 1)));
     await this.lunge(side, 1, () => this.fx(M.fx, o, side));
     he.hp = Math.max(0, he.hp - dmg); const big = e > 1 || crit; (big ? sfx.strong : sfx.hit)(); E.shake = big ? 0.8 : 0.4; this.pop = { side: o, n: dmg, k: 0, big }; tween(0.9, k => (this.pop.k = k)).then(() => (this.pop = null));
     const H = this.a[o]; tween(0.45, k => { H.hurt = (1 - k) * (Math.floor(k * 8) % 2 ? 0.2 : 0.9); H.x = Math.sin(k * 30) * 4 * (1 - k); }).then(() => { H.hurt = 0; H.x = 0; });
@@ -73,7 +91,7 @@ class Battle {
     const s = this.s;
     if (this.F.hp <= 0) {
       sfx.cry(SPECIES[this.F.sp].cry * 0.6); await tween(0.5, k => (this.a.f.faint = k)); await this.msg(`${this.F.name} ist besiegt!`, 0.4);
-      const xp = Math.floor(SPECIES[this.F.sp].b.reduce((a, b) => a + b, 0) / 6 * this.F.lvl / 4 * (this.o.trainer ? 1.5 : 1)), who = [...this.used].map(i => s.team[i]).filter(m => m && m.hp > 0);
+      const xp = Math.floor(SPECIES[this.F.sp].b.reduce((a, b) => a + b, 0) / 6 * this.F.lvl / 4 * (this.o.trainer ? 1.5 : 1) * 1.35), who = [...this.used].map(i => s.team[i]).filter(m => m && m.hp > 0);
       for (const m of who) { const amt = Math.max(1, Math.floor(xp / who.length)); await this.msg(`${m.name} erhält ${amt} Erfahrung.`, 0.3); const ev = gainXp(m, amt); if (m === this.P) await tween(0.5, k => (this.xpK = this.xpK + (this.xpFrac() - this.xpK) * k));
         for (const e of ev) { if (e.t === 'lvl') { sfx.get(); if (m === this.P) { this.hp.p = m.hp; this.xpK = this.xpFrac(); } await this.msg(`${m.name} erreicht Level ${e.lvl}!`); } if (e.t === 'learn') await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`); if (e.t === 'evo') m.evoTo = e.to; } }
       if (this.fi + 1 < this.foes.length) { this.fi++; this.bF = new Beast(SPECIES[this.F.sp]); this.hp.f = this.F.hp; this.a.f = { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }; this.stg.f = { atk: 0, def: 0, acc: 0 }; await this.msg(`${this.o.trainer.name} schickt ${this.F.name}.`, 0.3); sfx.cry(SPECIES[this.F.sp].cry); await tween(0.4, k => (this.a.f.in = k), easeOut); return 'next'; }
@@ -131,13 +149,38 @@ class Battle {
   endPick(v) { if (v === null) sfx.back(); this.mode = 'wait'; const r = this.pickRes; this.pickRes = null; r(v); }
   // ---------------------------------------------------------------- Effekte
   burst(p, cols, n, sp = 90) { for (let i = 0; i < n; i++) { const a = rnd(6.28), v = rnd(sp * 0.3, sp); this.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, g: 120, l: rnd(0.3, 0.7), ml: 0.7, c: cols[i % cols.length], s: rnd(2, 4) }); } }
+  shape(o, dur) { const sh = { k: 0, seed: Math.random() * 99, ...o }; this.shapes.push(sh); return tween(dur, k => (sh.k = k)).then(() => (this.shapes = this.shapes.filter(x => x !== sh))); }
   async fx(kind, target, from) {
-    const C = FXC[kind] || FXC.hit, t = this.pos(target), f = this.pos(from), T = { x: t.x, y: t.y - 36 }, Fp = { x: f.x, y: f.y - 36 };
-    if (kind === 'roar' || kind === 'buff' || kind === 'heal') { for (let i = 0; i < 18; i++) this.parts.push({ x: T.x + rnd(-24, 24), y: T.y + rnd(10, 34), vx: 0, vy: -rnd(30, 70), l: 0.6, ml: 0.6, c: C[i % C.length], s: 2 }); return wait(0.3); }
-    if (kind === 'hit' || kind === 'slash' || target === from) { this.slash = { x: T.x, y: T.y, k: 0, c: C[0], n: kind === 'slash' ? 3 : 1 }; tween(0.25, k => (this.slash.k = k)).then(() => (this.slash = null)); this.burst(T, C, 12, 70); return wait(0.12); }
-    // Geschoss-Strom vom Angreifer zum Ziel, dann Einschlag
-    for (let i = 0; i < 14; i++) { const d = i * 0.022, dur = 0.26; setTimeout(() => this.parts.push({ x: Fp.x + rnd(-6, 6), y: Fp.y + rnd(-6, 6), vx: (T.x - Fp.x) / dur + rnd(-20, 20), vy: (T.y - Fp.y) / dur + rnd(-20, 20), l: dur, ml: dur * 3, c: C[i % C.length], s: kind === 'rock' ? 5 : 3 }), d * 1000); }
-    await wait(0.3); this.burst(T, C, 22, 110); this.flash = 0.25; tween(0.2, k => (this.flash = 0.25 * (1 - k)));
+    const C = FXC[kind] || FXC.hit, t = this.pos(target), f = this.pos(from), T = { x: t.x, y: t.y - 36 }, Fp = { x: f.x, y: f.y - 36 }, self = target === from;
+    if (kind === 'roar') { for (let i = 0; i < 3; i++) setTimeout(() => this.shape({ kind: 'ring', x: Fp.x, y: Fp.y + 20, c: '#ffffff', big: 1 }, 0.4), i * 110); sfx.cry(200); E.shake = 0.3; await wait(0.45); this.shape({ kind: 'arrow', x: T.x, y: T.y, up: false, c: '#6a9cf0' }, 0.5); return wait(0.35); }
+    if (kind === 'buff' || kind === 'heal') { this.shape({ kind: 'arrow', x: T.x, y: T.y, up: true, c: C[0] }, 0.55); for (let i = 0; i < 20; i++) this.parts.push({ x: T.x + rnd(-26, 26), y: T.y + rnd(10, 36), vx: 0, vy: -rnd(30, 80), l: 0.7, ml: 0.7, c: C[i % C.length], s: 2 }); return wait(0.4); }
+    if (kind === 'dark' && self) { this.shape({ kind: 'dark', x: T.x, y: T.y }, 0.6); return wait(0.4); }
+    if (kind === 'hit') { this.shape({ kind: 'star', x: T.x, y: T.y, c: '#ffffff' }, 0.28); this.burst(T, C, 14, 80); return wait(0.1); }
+    if (kind === 'slash') { this.shape({ kind: 'claw', x: T.x, y: T.y, c: '#ffffff' }, 0.3); this.burst(T, C, 12, 70); return wait(0.12); }
+    if (kind === 'spark') { sfx.slash(); this.shape({ kind: 'bolt', x: T.x, y: T.y }, 0.42); this.flash = 0.45; tween(0.3, k => (this.flash = 0.45 * (1 - k))); await wait(0.16); this.burst(T, C, 24, 130); return wait(0.1); }
+    if (kind === 'rock') { this.shape({ kind: 'rocks', x: T.x, y: T.y }, 0.42); await wait(0.36); E.shake = 0.7; this.burst({ x: T.x, y: T.y + 24 }, C, 22, 100); return; }
+    if (kind === 'light') { sfx.heal(); this.shape({ kind: 'beam', x: T.x, y: T.y, fx: Fp.x, fy: Fp.y }, 0.45); await wait(0.22); this.shape({ kind: 'ring', x: T.x, y: T.y + 10, c: '#fff8d0', big: 1 }, 0.35); this.burst(T, C, 18, 90); return wait(0.1); }
+    if (kind === 'dark') { this.shape({ kind: 'dark', x: T.x, y: T.y }, 0.55); await wait(0.2); this.shape({ kind: 'claw', x: T.x, y: T.y, c: '#c8a8ff' }, 0.3); this.burst(T, C, 16, 80); return wait(0.12); }
+    if (kind === 'wind') { sfx.whoosh(); this.shape({ kind: 'gust', x: T.x, y: T.y, d: target === 'f' ? 1 : -1 }, 0.5); for (let i = 0; i < 16; i++) this.parts.push({ x: Fp.x + rnd(-10, 10), y: Fp.y + rnd(-20, 20), vx: (T.x - Fp.x) * 3.2 + rnd(-20, 20), vy: (T.y - Fp.y) * 3.2 + rnd(-30, 30), l: 0.32, ml: 0.6, c: C[i % C.length], s: 2 }); await wait(0.3); return; }
+    // Geschoss-Strom vom Angreifer zum Ziel, dann Einschlag mit eigener Form je Element
+    for (let i = 0; i < 16; i++) { const d = i * 0.02, dur = 0.26; setTimeout(() => this.parts.push({ x: Fp.x + rnd(-6, 6), y: Fp.y + rnd(-6, 6), vx: (T.x - Fp.x) / dur + rnd(-20, 20), vy: (T.y - Fp.y) / dur + rnd(-20, 20), l: dur, ml: dur * 3, c: C[i % C.length], s: 3 }), d * 1000); }
+    await wait(0.28); this.shape({ kind: kind === 'fire' ? 'flame' : kind === 'water' ? 'splash' : 'leaves', x: T.x, y: T.y }, 0.5); this.burst(T, C, 20, 110); this.flash = 0.2; tween(0.2, k => (this.flash = 0.2 * (1 - k))); await wait(0.18);
+  }
+  drawShape(c, s) {
+    const k = s.k, x = s.x, y = s.y, fade = 1 - k; c.save(); c.lineCap = 'round';
+    if (s.kind === 'ring') { c.strokeStyle = s.c; c.globalAlpha = fade; c.lineWidth = 3 * fade + 1; c.beginPath(); c.ellipse(x, y, (s.big ? 46 : 34) * k + 4, ((s.big ? 46 : 34) * k + 4) * 0.45, 0, 0, 7); c.stroke(); }
+    else if (s.kind === 'star') { c.fillStyle = s.c; c.globalAlpha = fade; c.translate(x, y); c.rotate(k); c.beginPath(); for (let i = 0; i < 16; i++) { const r = (i % 2 ? 8 : 26) * (0.4 + k), a = i / 16 * 6.283; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.fill(); }
+    else if (s.kind === 'claw') { c.strokeStyle = s.c; for (let i = 0; i < 3; i++) { const kk = Math.min(1, k * 1.6), x0 = x - 24 + i * 12, y0 = y - 26 + i * 2; c.globalAlpha = fade; c.lineWidth = 4 * fade + 1; c.beginPath(); c.moveTo(x0 + 26, y0); c.quadraticCurveTo(x0 + 10, y0 + 20 * kk, x0 + 26 - 34 * kk, y0 + 46 * kk); c.stroke(); } }
+    else if (s.kind === 'bolt') { if (Math.floor(k * 14) % 2 === 0) for (const [w, col] of [[5, 'rgba(242,210,74,.9)'], [2, '#ffffff']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); let px = x + Math.sin(s.seed) * 30; c.moveTo(px, 0); const n = 7; for (let i = 1; i <= n; i++) { const ty = (y + 20) * i / n; px = i === n ? x : x + Math.sin(s.seed * (i + 1) + Math.floor(k * 14)) * 16; c.lineTo(px, ty); } c.stroke(); } }
+    else if (s.kind === 'rocks') { for (let i = 0; i < 4; i++) { const kk = Math.min(1, k * 1.15 + i * 0.04), rx = x - 26 + i * 17, ry = y - 110 + (130 + (i % 2) * 8) * kk * kk; c.fillStyle = '#6a5438'; c.beginPath(); c.moveTo(rx - 8, ry); c.lineTo(rx - 3, ry - 9); c.lineTo(rx + 6, ry - 7); c.lineTo(rx + 9, ry + 2); c.lineTo(rx + 2, ry + 8); c.lineTo(rx - 6, ry + 6); c.fill(); c.fillStyle = '#b09060'; c.beginPath(); c.moveTo(rx - 5, ry - 1); c.lineTo(rx - 2, ry - 7); c.lineTo(rx + 4, ry - 5); c.lineTo(rx + 1, ry); c.fill(); } }
+    else if (s.kind === 'beam') { const w = Math.sin(k * Math.PI) * 14; c.globalAlpha = 0.85; for (const [ww, col] of [[w, 'rgba(255,232,144,.7)'], [w * 0.45, '#ffffff']]) { c.strokeStyle = col; c.lineWidth = ww + 0.5; c.beginPath(); c.moveTo(s.fx, s.fy); c.lineTo(x, y); c.stroke(); } }
+    else if (s.kind === 'dark') { c.fillStyle = `rgba(20,10,40,${Math.sin(k * Math.PI) * 0.55})`; c.fillRect(0, 0, E.LW, E.LH); c.globalAlpha = Math.sin(k * Math.PI); c.fillStyle = '#8060b8'; for (let i = 0; i < 6; i++) { const a = i + k * 3 + s.seed; c.beginPath(); c.arc(x + Math.cos(a) * 30 * (1 - k), y + Math.sin(a) * 22 * (1 - k), 4, 0, 7); c.fill(); } }
+    else if (s.kind === 'gust') { c.strokeStyle = '#e0f8ff'; for (let i = 0; i < 4; i++) { const kk = (k * 1.4 + i * 0.13) % 1, gx = x + s.d * (-50 + kk * 100); c.globalAlpha = Math.sin(kk * Math.PI) * 0.9; c.lineWidth = 3; c.beginPath(); c.arc(gx, y - 18 + i * 13, 16, s.d > 0 ? -1.1 : Math.PI - 1.1, s.d > 0 ? 1.1 : Math.PI + 1.1); c.stroke(); } }
+    else if (s.kind === 'flame') { for (let i = 0; i < 6; i++) { const fx = x - 25 + i * 10, h = (26 + (i * 37 % 3) * 12) * Math.sin(k * Math.PI), wob = Math.sin(E.t * 22 + i) * 3; for (const [sc, col] of [[1, '#e8401a'], [0.68, '#f09a2a'], [0.36, '#ffe060']]) { c.fillStyle = col; c.beginPath(); c.moveTo(fx - 7 * sc, y + 30); c.quadraticCurveTo(fx - 9 * sc, y + 30 - h * sc * 0.5, fx + wob, y + 30 - h * sc); c.quadraticCurveTo(fx + 9 * sc, y + 30 - h * sc * 0.5, fx + 7 * sc, y + 30); c.fill(); } } }
+    else if (s.kind === 'splash') { const h = Math.sin(k * Math.PI); c.fillStyle = 'rgba(58,156,240,.85)'; c.beginPath(); c.moveTo(x - 38, y + 32); c.quadraticCurveTo(x - 20, y + 32 - 70 * h, x, y + 32 - 20 * h); c.quadraticCurveTo(x + 20, y + 32 - 70 * h, x + 38, y + 32); c.fill(); c.fillStyle = 'rgba(232,248,255,.9)'; c.beginPath(); c.moveTo(x - 22, y + 32); c.quadraticCurveTo(x - 12, y + 32 - 40 * h, x, y + 32 - 10 * h); c.quadraticCurveTo(x + 12, y + 32 - 40 * h, x + 22, y + 32); c.fill(); c.strokeStyle = '#9ad4ff'; c.globalAlpha = fade; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y + 32, 44 * k + 6, (44 * k + 6) * 0.3, 0, 0, 7); c.stroke(); }
+    else if (s.kind === 'leaves') { for (let i = 0; i < 9; i++) { const a = i * 0.7 + k * 9, r = 34 * (1 - k) + 5, lx = x + Math.cos(a) * r, ly = y + Math.sin(a) * r * 0.7; c.save(); c.translate(lx, ly); c.rotate(a * 2); c.fillStyle = i % 3 ? '#63bd68' : '#b8f08a'; c.beginPath(); c.moveTo(-6, 0); c.quadraticCurveTo(0, -5, 6, 0); c.quadraticCurveTo(0, 5, -6, 0); c.fill(); c.restore(); } }
+    else if (s.kind === 'arrow') { c.fillStyle = s.c; for (let i = 0; i < 3; i++) { const ax = x - 18 + i * 18, off = ((k * 1.5 + i * 0.2) % 1) * 30, ay = s.up ? y + 26 - off : y - 20 + off, d = s.up ? -1 : 1; c.globalAlpha = Math.sin(Math.min(1, k * 1.2) * Math.PI); c.beginPath(); c.moveTo(ax, ay + d * 9); c.lineTo(ax - 7, ay); c.lineTo(ax - 3, ay); c.lineTo(ax - 3, ay - d * 9); c.lineTo(ax + 3, ay - d * 9); c.lineTo(ax + 3, ay); c.lineTo(ax + 7, ay); c.fill(); } }
+    c.restore();
   }
   // ---------------------------------------------------------------- Zeichnen
   drawWorld(c) {
@@ -149,14 +192,20 @@ class Battle {
     for (const side of ['f', 'p']) { const p = this.pos(side); c.fillStyle = night ? '#24503a' : '#63bd68'; c.beginPath(); c.ellipse(p.x, p.y, side === 'f' ? 46 : 58, side === 'f' ? 11 : 14, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(0,30,20,.25)'; c.beginPath(); c.ellipse(p.x, p.y + 1, side === 'f' ? 28 : 34, 5, 0, 0, 7); c.fill(); }
     for (const side of ['f', 'p']) {
       const A = this.a[side], p = this.pos(side), b = side === 'f' ? this.bF : this.bP; if (A.in <= 0 || A.faint >= 1) continue;
-      const dir = side === 'p' ? 1 : -1, img = b.render(E.t, { back: side === 'p', act: A.act, hurt: A.hurt });
+      const dir = side === 'p' ? 1 : -1, img = b.render(E.t, { back: side === 'p', act: A.act, hurt: A.hurt, dark: side === 'f' ? this.in.dark : 0 });
       const x = Math.round(p.x - 64 + A.x + dir * A.act * 16 + (1 - A.in) * dir * -90), y = Math.round(p.y - 110 + A.faint * 40 - dir * A.act * 6);
       c.globalAlpha = Math.min(1, A.in * 1.5) * (1 - A.faint); c.drawImage(img, x, y); c.globalAlpha = 1;
     }
     for (const q of this.parts) { c.globalAlpha = Math.min(1, q.l / q.ml * 2.5); c.fillStyle = q.c; c.fillRect(Math.round(q.x), Math.round(q.y), q.s | 0, q.s | 0); } c.globalAlpha = 1;
+    // Figuren im Intro: Gegner-Trainer rechts, eigene Figur links (Rückansicht)
+    { const I = this.in, pf = this.pos('f'), pp = this.pos('p'), tl = this.o.trainer?.look;
+      if (tl && I.tr > 0 && I.tr < 2) { const k = I.tr <= 1 ? I.tr : 2 - I.tr, a = actor(tl, 'left', 'idle', 0); c.globalAlpha = Math.min(1, k * 1.6); c.drawImage(a, Math.round(pf.x - 36 + (I.tr <= 1 ? (1 - k) * 80 : (1 - k) * 80 + 30)), Math.round(pf.y - 92), 72, 96); c.globalAlpha = 1; }
+      if (I.pl > 0 && I.pl < 2) { const k = I.pl <= 1 ? I.pl : 2 - I.pl, a = actor(this.s.look, 'up', I.pl > 1 ? 'walk' : 'idle', Math.floor(E.t * 8) % 4); c.globalAlpha = Math.min(1, k * 1.6); c.drawImage(a, Math.round(pp.x - 36 - (1 - k) * 90 - (I.pl > 1 ? 20 : 0)), Math.round(pp.y - 90), 72, 96); c.globalAlpha = 1; } }
+    for (const sh of this.shapes) this.drawShape(c, sh);
     if (this.slash) { const s = this.slash; c.strokeStyle = s.c; c.lineWidth = 3 * (1 - s.k) + 1; for (let i = 0; i < s.n; i++) { c.beginPath(); c.moveTo(s.x - 22 + i * 9, s.y - 20 + i * 3); c.lineTo(s.x - 22 + i * 9 + 40 * s.k, s.y - 20 + i * 3 + 40 * s.k); c.stroke(); } }
     if (this.orb) { const o = this.orb; c.save(); c.translate(Math.round(o.x), Math.round(o.y)); c.rotate(o.r); c.fillStyle = '#1a1626'; c.beginPath(); c.moveTo(0, -8); c.lineTo(7, 0); c.lineTo(0, 8); c.lineTo(-7, 0); c.fill(); c.fillStyle = '#58d8e8'; c.beginPath(); c.moveTo(0, -6); c.lineTo(5, 0); c.lineTo(0, 6); c.lineTo(-5, 0); c.fill(); c.fillStyle = '#e8fcff'; c.fillRect(-2, -3, 2, 3); c.restore(); }
     if (this.flash > 0) { c.fillStyle = `rgba(255,255,255,${this.flash})`; c.fillRect(0, 0, W, E.LH); }
+    const I = this.in; if (I.bars > 0) { c.fillStyle = '#05060c'; c.fillRect(0, 0, W, Math.round(34 * I.bars)); c.fillRect(0, Math.round(H - 20 * I.bars), W, Math.round(26 * I.bars)); }
   }
   plate(c, x, y, m, hp, own) {
     const w = 124, h = own ? 38 : 30, mx = maxHp(m), k = Math.max(0, hp / mx); panel(c, x, y, w, h, { r: 6 });
@@ -168,6 +217,7 @@ class Battle {
   }
   drawUI(c) {
     const W = E.LW, H = E.LH;
+    if (this.in.vs > 0) { const k = this.in.vs, y = (H - 150) * 0.42; c.globalAlpha = Math.min(1, k); c.fillStyle = 'rgba(5,6,12,.75)'; c.fillRect(0, y - 20, W, 40); c.fillStyle = COL.gold; c.fillRect(0, y - 20, W * k, 1.5); c.fillRect(W * (1 - k), y + 18.5, W * k, 1.5); c.save(); c.translate(W / 2, y); c.scale(2 - k, 2 - k); c.rotate(-0.08); label(c, 'VS', 0, -15, 26, COL.gold, 'center', 900); c.restore(); label(c, this.o.trainer.name, W - 10, y + 6, 8, COL.ink, 'right', 700); label(c, this.s.name, 10, y - 14, 8, COL.ink, 'left', 700); c.globalAlpha = 1; }
     if (this.a.f.in > 0.5) this.plate(c, 8, 8 + E.top, this.F, this.hp.f, false); if (this.a.p.in > 0.5) this.plate(c, W - 132, H - 150 - 62, this.P, this.hp.p, true);
     if (this.pop) { const p = this.pos(this.pop.side), k = this.pop.k; c.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4; label(c, '-' + this.pop.n, p.x, p.y - 70 - k * 26, this.pop.big ? 17 : 13, this.pop.big ? COL.gold : COL.ink, 'center', 800); c.globalAlpha = 1; }
     panel(c, 6, H - 144, W - 12, 54, { r: 6 }); c.font = font(9.5, 500); wrap(c, this.text.slice(0, Math.floor(this.n)), W - 34).slice(0, 3).forEach((l, i) => label(c, l, 16, H - 135 + i * 13, 9.5, COL.ink, 'left', 500));
@@ -175,4 +225,19 @@ class Battle {
     if (this.mode === 'menu') this.tiles().forEach((r, i) => { const it = this.items[i], on = i === this.sel; c.globalAlpha = it.off ? 0.4 : 1; panel(c, r.x, r.y, r.w, r.h, { r: 7, line: on ? 'rgba(255,255,255,.95)' : it.c + 'aa', top: on ? 'rgba(52,62,104,.98)' : 'rgba(30,36,64,.95)' }); c.fillStyle = it.c; c.beginPath(); c.roundRect(r.x + 4, r.y + 5, 3, r.h - 10, 1.5); c.fill(); label(c, it.l, r.x + 13, r.y + (it.sub ? 6 : 11), 10.5, COL.ink, 'left', 700); if (it.sub) label(c, it.sub, r.x + 13, r.y + 20, 7.5, COL.dim, 'left', 500); if (it.mark) label(c, it.mark, r.x + r.w - 10, r.y + 10, 10, it.mark === '▲' ? COL.green : COL.red, 'right', 800); c.globalAlpha = 1; });
   }
 }
-export const battle = (G, o) => new Promise(res => push(new Battle(G, o, res)));
+// Übergang aus der Oberwelt: zweimal Aufblitzen, dann schließt sich das Bild (wild: Streifen, Trainer: Keile, Boss: Blende)
+class Trans {
+  constructor(kind) { this.kind = kind; this.modal = true; this.fl = 0; this.k = 0; }
+  update() { }
+  drawUI(c) {
+    const W = E.LW, H = E.LH, k = this.k; if (this.fl > 0) { c.fillStyle = `rgba(255,255,255,${this.fl})`; c.fillRect(0, 0, W, H); } if (k <= 0) return; c.fillStyle = '#05060c';
+    if (this.kind === 'wild') { const n = 9, h = Math.ceil(H / n); for (let i = 0; i < n; i++) { const w = W * Math.min(1, k * 1.25 - (i % 3) * 0.08); if (w > 0) c.fillRect(i % 2 ? W - w : 0, i * h, w, h + 1); } }
+    else if (this.kind === 'trainer') { c.save(); c.translate(W / 2, H / 2); c.rotate(k * 1.6); const R = Math.hypot(W, H); for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, i * 1.047, i * 1.047 + 1.047 * Math.min(1, k * 1.05)); c.fill(); } c.restore(); c.strokeStyle = COL.gold; c.lineWidth = 2; c.globalAlpha = 1 - k; c.beginPath(); c.arc(W / 2, H / 2, 20 + k * 80, 0, 7); c.stroke(); c.globalAlpha = 1; }
+    else { const R = Math.hypot(W, H) / 2 * (1 - k); c.beginPath(); c.rect(0, 0, W, H); c.arc(W / 2, H / 2, Math.max(0, R), 0, 7, true); c.fill('evenodd'); }
+  }
+}
+async function transition(kind) {
+  const T = new Trans(kind); push(T); sfx.enc(); for (let i = 0; i < 2; i++) { await tween(0.09, k => (T.fl = k * 0.8)); await tween(0.11, k => (T.fl = 0.8 * (1 - k))); }
+  if (kind === 'boss') E.shake = 1; await tween(kind === 'wild' ? 0.5 : 0.65, k => (T.k = k)); E.fade = 1; E.fadeCol = '#05060c'; pop(T);
+}
+export const battle = async (G, o) => { await transition(o.boss ? 'boss' : o.trainer ? 'trainer' : 'wild'); return new Promise(res => push(new Battle(G, o, res))); };

@@ -71,6 +71,7 @@ export class Beast {
     }
     p.outline(INK);
     if (o.hurt > 0) { const d = p.d; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] += (255 - d[i]) * o.hurt; d[i + 1] += (255 - d[i + 1]) * o.hurt; d[i + 2] += (255 - d[i + 2]) * o.hurt; } }
+    if (o.dark > 0) { const d = p.d, k = 1 - o.dark; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] = 14 + (d[i] - 14) * k; d[i + 1] = 16 + (d[i + 1] - 16) * k; d[i + 2] = 34 + (d[i + 2] - 34) * k; } }
     this.cx.clearRect(0, 0, N, N); this.cx.putImageData(new ImageData(p.d, N, N), 0, 0);
     if (!back) return this.cv;
     this.fc ||= Object.assign(document.createElement('canvas'), { width: N, height: N }); const f = this.fc.getContext('2d'); f.setTransform(1, 0, 0, 1, 0, 0); f.clearRect(0, 0, N, N); f.setTransform(-1, 0, 0, 1, N, 0); f.drawImage(this.cv, 0, 0); return this.fc;
