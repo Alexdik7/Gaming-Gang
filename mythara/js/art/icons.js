@@ -21,9 +21,11 @@ const SHAPES = {
   shard(p, c) { const R = ramp(c); p.poly([[6, 1], [11, 5], [9, 14], [4, 9]], R, { t: 2 }); p.poly([[6, 1], [8, 7], [4, 9]], R, { t: 4 }); p.poly([[8, 7], [11, 5], [9, 14]], R, { t: 1 }); p.set(6, 4, W); p.set(12, 11, R[3]); p.set(13, 12, R[4]); },
   bird(p, c) { const R = ramp(c), B = ramp('#f4f8ff'); p.ell(8, 9, 5, 4, R); p.ell(6, 6, 3, 3, R); p.ell(7, 10, 3, 2, B, { flat: true }); p.rect(2, 6, 2, 1, ramp('#f2b632')[2]); p.set(5, 5, INK); p.rect(11, 8, 3, 1, R[1]); },
   band(p, c) { const R = ramp(c); p.ell(8, 9, 6, 3, R); p.poly([[8, 2], [12, 7], [5, 7]], R, { t: 3 }); p.line(8, 3, 9, 6, R[4]); p.rect(3, 9, 10, 1, R[4]); },
+  device(p, c) { const R = ramp(c), M = ramp('#5a6078'); p.line(11, 1, 9, 5, M[3]); p.set(11, 1, [255, 220, 80]); p.rect(3, 5, 10, 9, M[2]); p.rect(3, 5, 10, 1, M[4]); p.rect(3, 13, 10, 1, M[0]); p.rect(5, 7, 6, 3, R[3]); p.rect(5, 7, 6, 1, R[4]); p.set(5, 11, [240, 90, 90]); p.set(7, 11, [120, 220, 140]); p.rect(9, 11, 2, 1, M[4]); },
 };
 // Zuordnung: [Form, Farbe]
 const MAP = {
+  epteiler: ['device', '#58d8e8'],
   siegelstein: ['gem', '#58d8e8'], glanzsiegel: ['gem', '#f2c14e'], flutsiegel: ['gem', '#3a8ae8'], nachtsiegel: ['gem', '#8a5ad8'], blitzsiegel: ['gem', '#ff8a3a'], hegesiegel: ['gem', '#f08ab8'], echosiegel: ['gem', '#c86aff'], splittersiegel: ['gem', '#e8f0ff'],
   heiltrank: ['bottle', '#58d878'], kraeutertee: ['cup', '#8ac858'], aethertrank: ['bottle', '#b07ae8'],
   bericht: ['paper', '#3f8a5a'], helixpass: ['paper', '#7a4ab0'], tunnelkarte: ['paper', '#c83a3a'], logbuch: ['book', '#3a6ab8'], akte: ['book', '#7a4ab0'],

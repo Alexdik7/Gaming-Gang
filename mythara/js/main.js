@@ -12,7 +12,7 @@ import { MAPS } from './world/maps.js';
 import { mainMenu, gadget } from './ui/menu.js';
 import { intro } from './intro.js';
 
-const fresh = () => ({ v: 1, name: 'Kai', look: 'hero', map: 'home', x: 4, y: 5, dir: 'down', time: 9.5, flags: {}, rep: { gilde: 0, helix: 0, freie: 0 }, bag: {}, team: [], box: [], money: 300, play: 0, seen: {}, caught: {}, visited: {} });
+const fresh = () => ({ v: 1, name: 'Kai', look: 'hero', map: 'home', x: 4, y: 5, dir: 'down', time: 9.5, flags: {}, rep: { gilde: 0, helix: 0, freie: 0 }, bag: { epteiler: 1 }, team: [], box: [], money: 300, play: 0, seen: {}, caught: {}, visited: {} });
 const G = {
   state: null, world: null,
   species: id => SPECIES[id], item: id => ITEMS[id], lead() { return this.state.team.find(m => m.hp > 0) || this.state.team[0]; },
@@ -49,7 +49,7 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.4 – Die ganze Geschichte', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.5 – Die ganze Geschichte', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {
@@ -58,7 +58,8 @@ async function newGame() {
   await say(['Lindenhain, ein Dorf am Rand der Lindenmark.', 'Heute Nacht hat es wieder gewittert, obwohl kein Wölkchen am Himmel stand …']);
   G.world.busy = false; G.autosave();
 }
-function begin(s) { G.state = { ...fresh(), ...s }; G.world = new World(G); push(G.world); G.world.load(s.map, s.x, s.y, s.dir); fadeTo(0, 0.5); }
+function begin(s) { G.state = { ...fresh(), ...s }; G.state.bag.epteiler ||= 1; // EP-Teiler gibt es von Anfang an
+  G.world = new World(G); push(G.world); G.world.load(s.map, s.x, s.y, s.dir); fadeTo(0, 0.5); }
 // Titel: Dorf in der Abenddämmerung
 G.state = { ...fresh(), time: 19.3, map: 'lindenhain' }; G.world = new World(G); G.world.quiet = true; push(G.world); G.world.load('lindenhain', 8, 12, 'right'); G.world.busy = true; G.world.p.hidden = true;
 const q = new URLSearchParams(location.search);

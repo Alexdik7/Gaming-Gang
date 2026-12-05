@@ -90,6 +90,7 @@ export const ITEMS = {
   flossenband: { n: 'Flossenband', d: 'Feldkraft WELLENRITT: Deine Spitzen-Mythe trägt dich übers Wasser. Am Ufer A drücken.', key: 1 }, waechterflamme: { n: 'Wächterflamme', d: 'Eine Laterne mit lebendigem Feuer der Gilde. Für das Leuchtfeuer von Salzwacht.', key: 1 }, scheinwerfer: { n: 'Äther-Scheinwerfer', d: 'Helix-Technik. Hell wie der Tag – solange die Großpumpe läuft.', key: 1 }, gezeitensplitter: { n: 'Gezeitensplitter', d: 'Ein Stück vom Schrein der Gezeiteninsel. Es pocht im Takt der Brandung.', key: 1 },
   sturmpfeife: { n: 'Sturmpfeife', d: 'WINDREISE: Ein Gildenfalke trägt dich zu besuchten Orten. SELECT → Windreise.', key: 1 }, brechhorn: { n: 'Brechhorn', d: 'Feldkraft FELSBRECHER: Deine Mythe zertrümmert Felsbrocken. Davor A drücken.', key: 1 },
   akte: { n: 'Helix-Akte', d: 'Messreihen der Zentrale: Die Entnahme lässt den Äther schneller versiegen. Beweis.', key: 1 },
+  epteiler: { n: 'EP-Teiler', d: 'Ist er an, bekommen alle Mythen im Team, die nicht gekämpft haben, die Hälfte der EP. Zum Ein- und Ausschalten auswählen.', key: 1 },
   logbuch: { n: 'Logbuch der „Möwe“', d: 'Uhrzeit, Kurs und der Name des Helix-Kahns, der nachts Ätherschlacke verklappt hat.', key: 1 },
   jungvogel: { n: 'Verletzter Jungvogel', d: 'Ein junger Sturmfalke mit gebrochenem Flügel. Er braucht Hilfe.', key: 1 },
 };
