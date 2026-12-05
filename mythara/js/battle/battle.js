@@ -3,7 +3,7 @@ import { E, input, pressed, push, pop, tween, wait, easeOut, back, sfx, rnd, fad
 import { Beast } from '../art/beasts.js';
 import { actor } from '../art/actors.js';
 import { SPECIES, MOVES, TYPES, ITEMS, eff } from '../data/data.js';
-import { stat, maxHp, gainXp, mkMon } from '../data/mon.js';
+import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp } from '../data/mon.js';
 import { panel, label, font, wrap, COL, choose, say } from '../ui/ui.js';
 import { music } from '../audio/music.js';
 
@@ -68,7 +68,7 @@ class Battle {
   aiMove() { const F = this.F, P = this.P; if (Math.random() < (this.o.trainer ? 0.35 : this.o.boss ? 0.25 : 0.7)) return F.moves[Math.floor(Math.random() * F.moves.length)]; let best = F.moves[0], bs = -1; for (const id of F.moves) { const M = MOVES[id], sc = (M.p ? M.p * eff(M.t, SPECIES[P.sp].types) * (SPECIES[F.sp].types.includes(M.t) ? 1.5 : 1) : 18) * rnd(0.7, 1.3); if (sc > bs) { bs = sc; best = id; } } return best; }
   async attack(side, id) {
     const me = side === 'p' ? this.P : this.F, he = side === 'p' ? this.F : this.P, o = side === 'p' ? 'f' : 'p', M = MOVES[id], A = this.a[side];
-    if (me.hp <= 0) return; await this.msg(`${side === 'f' && !this.o.trainer && !this.o.boss ? 'Wildes ' : ''}${me.name} setzt ${M.n} ein!`, 0.25);
+    if (me.hp <= 0) return; if (side === 'p' && id !== 'ringen') useAp(me, id); await this.msg(`${side === 'f' && !this.o.trainer && !this.o.boss ? 'Wildes ' : ''}${me.name} setzt ${M.n} ein!`, 0.25);
     if (Math.random() * 100 > M.a * STG(this.stg[side].acc)) { await this.lunge(side, 0.5); return this.msg('Daneben!', 0.5); }
     if (M.k === 'stat') {
       await tween(0.3, k => (A.act = Math.sin(k * Math.PI) * 0.6)); A.act = 0; await this.fx(M.fx, M.e?.self || M.e?.heal ? side : o, side);
@@ -94,13 +94,15 @@ class Battle {
       const xp = Math.floor(SPECIES[this.F.sp].b.reduce((a, b) => a + b, 0) / 6 * this.F.lvl / 4 * (this.o.trainer ? 1.5 : 1) * 1.35), who = [...this.used].map(i => s.team[i]).filter(m => m && m.hp > 0);
       for (const m of who) { const amt = Math.max(1, Math.floor(xp / who.length)); await this.msg(`${m.name} erhält ${amt} Erfahrung.`, 0.3); const ev = gainXp(m, amt); if (m === this.P) await tween(0.5, k => (this.xpK = this.xpK + (this.xpFrac() - this.xpK) * k));
         for (const e of ev) { if (e.t === 'lvl') { sfx.get(); if (m === this.P) { this.hp.p = m.hp; this.xpK = this.xpFrac(); } await this.msg(`${m.name} erreicht Level ${e.lvl}!`); } if (e.t === 'learn') await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`); if (e.t === 'evo') m.evoTo = e.to; } }
-      if (this.fi + 1 < this.foes.length) { this.fi++; this.bF = new Beast(SPECIES[this.F.sp]); this.hp.f = this.F.hp; this.a.f = { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }; this.stg.f = { atk: 0, def: 0, acc: 0 }; await this.msg(`${this.o.trainer.name} schickt ${this.F.name}.`, 0.3); sfx.cry(SPECIES[this.F.sp].cry); await tween(0.4, k => (this.a.f.in = k), easeOut); return 'next'; }
+      if (this.fi + 1 < this.foes.length) { this.fi++; this.bF = new Beast(SPECIES[this.F.sp]); this.hp.f = this.F.hp; this.a.f = { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }; this.stg.f = { atk: 0, def: 0, acc: 0 }; await this.msg(`${this.o.trainer.name} will als Nächstes ${this.F.name} einsetzen.`, 0.4);
+        if (s.team.some((m, i) => m.hp > 0 && i !== this.pi)) { const i = await this.teamPick({ title: `${this.F.name} kommt – wechseln?`, cancel: 'B: mit ' + this.P.name + ' weiterkämpfen' }); if (i !== null && i !== this.pi) await this.swap(i); }
+        await this.throwIn('f'); sfx.cry(SPECIES[this.F.sp].cry); await this.msg(`${this.o.trainer.name} schickt ${this.F.name}.`, 0.3); return 'next'; }
       return 'win';
     }
     if (this.P.hp <= 0) {
       await tween(0.5, k => (this.a.p.faint = k)); await this.msg(`${this.P.name} kann nicht mehr …`, 0.4);
       const alive = s.team.map((m, i) => [m, i]).filter(([m]) => m.hp > 0); if (!alive.length) return 'lose';
-      const c = await choose(alive.map(([m]) => ({ label: `${m.name}  Lv ${m.lvl}`, right: `${Math.ceil(m.hp)}/${maxHp(m)}` })), { title: 'Wer kämpft weiter?', w: 190 }); await this.bring(alive[c][1]); return 'next';
+      const c = await this.teamPick({ title: 'Wer kämpft weiter?' }); await this.bring(c); return 'next';
     }
     return null;
   }
@@ -108,6 +110,7 @@ class Battle {
   async swap(i) { await this.msg(`${this.P.name}, komm zurück!`, 0.3); await tween(0.25, k => (this.a.p.in = 1 - k)); await this.bring(i); }
   async useItem(k) {
     const I = ITEMS[k], s = this.s; s.bag[k]--;
+    if (I.apfill) { this.P.ap = {}; sfx.heal(); this.shape({ kind: 'arrow', x: this.pos('p').x, y: this.pos('p').y - 36, up: true, c: '#b07ae8' }, 0.55); await wait(0.4); return this.msg(`Die AP von ${this.P.name} sind wieder voll.`, 0.4); }
     if (I.heal) { this.P.hp = Math.min(maxHp(this.P), this.P.hp + I.heal); sfx.heal(); this.burst(this.pos('p'), FXC.heal, 16); await this.hpTo('p'); return this.msg(`${this.P.name} wurde geheilt.`, 0.4); }
     // Siegelstein: Bogenwurf, Aufleuchten, dreimal Zittern
     this.text = `Du wirfst einen ${I.n}!`; this.n = 99;
@@ -123,27 +126,51 @@ class Battle {
   }
   // ---------------------------------------------------------------- Eingabe-Schritte
   msg(t, hold = 0) { this.text = t; this.n = 0; this.mode = 'msg'; this.hold = hold; return new Promise(r => (this.msgRes = r)); }
-  pick(items, cancel) { this.items = items; this.sel = 0; this.mode = 'menu'; this.cancel = cancel; return new Promise(r => (this.pickRes = r)); }
+  pick(items, cancel, sel = 0) { this.items = items; this.sel = sel; this.mode = 'menu'; this.cancel = cancel; return new Promise(r => (this.pickRes = r)); }
+  // Typvergleich: wie gut passt m gegen den Gegner? off = bester eigener Angriff, def = bester gegnerischer Typ gegen mich
+  match(m, foe = this.F) { const ft = SPECIES[foe.sp].types, mt = SPECIES[m.sp].types, off = Math.max(0, ...m.moves.filter(id => MOVES[id].p && ap(m, id) > 0).map(id => eff(MOVES[id].t, ft))), def = Math.max(...ft.map(t => eff(t, mt))); return { off, def, score: (off > 1) - (off < 1) + (def < 1) - (def > 1) }; }
   async choose() {
-    const s = this.s;
+    const s = this.s, wild = !(this.o.trainer || this.o.boss);
     for (;;) {
       this.text = `Was soll ${this.P.name} tun?`; this.n = 99;
-      const c = await this.pick([{ l: 'Kampf', c: '#f06a6a' }, { l: 'Beutel', c: '#f2c14e' }, { l: 'Team', c: '#6ad88a' }, { l: this.o.trainer || this.o.boss ? '—' : 'Flucht', c: '#58d8e8', off: !!(this.o.trainer || this.o.boss) }]);
-      if (c === 0) { const ms = this.P.moves, m = await this.pick(ms.map(id => { const M = MOVES[id], e = M.p ? eff(M.t, SPECIES[this.F.sp].types) : 1; return { l: M.n, c: TYPES[M.t].c, sub: `${TYPES[M.t].n}${M.p ? ' · ' + M.p : ''}`, mark: e > 1 ? '▲' : e < 1 ? '▼' : '' }; }), true); if (m !== null) return { t: 'move', id: ms[m] }; }
-      if (c === 1) { const ks = Object.keys(s.bag).filter(k => s.bag[k] > 0 && (ITEMS[k].heal || (ITEMS[k].ball && !this.o.trainer && !this.o.boss))); if (!ks.length) { await this.msg('Nichts Passendes im Beutel.', 0.5); continue; } const i = await choose(ks.map(k => ({ label: ITEMS[k].n, right: '×' + s.bag[k], desc: ITEMS[k].d })), { title: 'Beutel', cancel: true, w: 180 }); if (i !== null) return { t: 'item', k: ks[i] }; }
-      if (c === 2) { const L = s.team.map((m, i) => [m, i]).filter(([m, i]) => m.hp > 0 && i !== this.pi); if (!L.length) { await this.msg('Niemand sonst kann kämpfen.', 0.5); continue; } const i = await choose(L.map(([m]) => ({ label: `${m.name}  Lv ${m.lvl}`, right: `${Math.ceil(m.hp)}/${maxHp(m)}` })), { title: 'Wechseln zu …', cancel: true, w: 190 }); if (i !== null) return { t: 'switch', i: L[i][1] }; }
+      const nb = Object.keys(s.bag).filter(k => s.bag[k] > 0 && (ITEMS[k].heal || ITEMS[k].apfill || (ITEMS[k].ball && wild))), others = s.team.filter((m, i) => m.hp > 0 && i !== this.pi).length;
+      const c = await this.pick([{ kind: 'root', ic: 'fight', l: 'KAMPF', sub: 'Attacke wählen', c: '#f06a6a' }, { kind: 'root', ic: 'bag', l: 'BEUTEL', sub: nb.length ? nb.reduce((a, k) => a + s.bag[k], 0) + ' Teile' : 'leer', c: '#f2c14e' }, { kind: 'root', ic: 'team', l: 'MYTHEN', sub: others ? others + ' bereit' : 'allein', c: '#6ad88a' }, { kind: 'root', ic: 'run', l: 'FLUCHT', sub: wild ? 'Zurückziehen' : 'nicht möglich', c: '#58d8e8', off: !wild }], false, this.rootSel || 0);
+      this.rootSel = c;
+      if (c === 0) {
+        const ms = this.P.moves; if (!ms.some(id => ap(this.P, id) > 0)) { await this.msg(`${this.P.name} hat keine AP mehr und ringt verzweifelt!`, 0.5); return { t: 'move', id: 'ringen' }; }
+        const m = await this.pick(ms.map(id => { const M = MOVES[id], left = ap(this.P, id); return { kind: 'move', id, l: M.n, c: TYPES[M.t].c, type: TYPES[M.t].n, ap: left, apMax: apMax(id), e: M.p ? eff(M.t, SPECIES[this.F.sp].types) : null, off: left <= 0 }; }), true, Math.min(this.moveSel || 0, ms.length - 1));
+        if (m !== null) { this.moveSel = m; return { t: 'move', id: ms[m] }; }
+      }
+      if (c === 1) { if (!nb.length) { await this.msg('Nichts Passendes im Beutel.', 0.5); continue; } const i = await this.listPick({ title: 'Beutel', kind: 'bag', rows: nb.map(k => ({ k })), cancel: 'B: zurück' }); if (i !== null) return { t: 'item', k: nb[i] }; }
+      if (c === 2) { if (!others) { await this.msg('Niemand sonst kann kämpfen.', 0.5); continue; } const i = await this.teamPick({ title: 'Wechseln zu …', cancel: 'B: zurück' }); if (i !== null) return { t: 'switch', i }; }
       if (c === 3) return { t: 'flee' };
     }
   }
-  tiles() { const w = (E.LW - 18) / 2, y0 = E.LH - 84; return this.items.map((it, i) => ({ x: 6 + (i % 2) * (w + 6), y: y0 + Math.floor(i / 2) * 39, w, h: 34 })); }
+  // Team-Auswahl mit Typvergleich gegen den Gegner; gibt den Team-Index zurück (oder null)
+  async teamPick(o) { const L = this.s.team.map((m, i) => ({ m, i, off: m.hp <= 0 || (i === this.pi && this.P.hp > 0), cur: i === this.pi && this.P.hp > 0 })); const r = await this.listPick({ ...o, kind: 'team', rows: L, sel: Math.max(0, L.findIndex(x => !x.off)) }); return r === null ? null : L[r].i; }
+  listPick(o) { this.list = { sel: 0, ...o, k: 0 }; tween(0.18, k => this.list && (this.list.k = k), easeOut); this.mode = 'list'; return new Promise(r => (this.pickRes = r)); }
+  listGeo() { const L = this.list, rh = L.kind === 'team' ? 43 : 30, y0 = E.top + (L.kind === 'team' ? 62 : 36); return { rh, y0, rows: L.rows.map((_, i) => ({ x: 8, y: y0 + i * (rh + 3), w: E.LW - 16, h: rh })) }; }
+  tiles() {
+    const W = E.LW, y0 = E.LH - 84;
+    if (this.items[0]?.kind === 'root') { const w = (W - 20) / 3; return [{ x: 6, y: y0, w: W - 12, h: 38 }, ...[0, 1, 2].map(i => ({ x: 6 + i * (w + 4), y: y0 + 42, w, h: 38 }))]; }
+    const w = (W - 16) / 2; return this.items.map((it, i) => ({ x: 6 + (i % 2) * (w + 4), y: y0 + Math.floor(i / 2) * 42, w, h: 38 }));
+  }
+  // Steuerkreuz: nächste Kachel in der gedrückten Richtung
+  nav(R, sel, dx, dy) { const a = R[sel]; let best = sel, bd = 1e9; R.forEach((r, i) => { if (i === sel) return; const ex = r.x + r.w / 2 - (a.x + Math.min(a.w, r.w) / 2), ey = r.y + r.h / 2 - (a.y + a.h / 2); if (dx * ex + dy * ey <= 2) return; const d = Math.abs(ex) * (dx ? 1 : 2.5) + Math.abs(ey) * (dy ? 1 : 2.5); if (d < bd) { bd = d; best = i; } }); return best; }
   update(dt) {
     for (const q of this.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; q.l -= dt; } this.parts = this.parts.filter(q => q.l > 0);
     if (E.scenes[E.scenes.length - 1] !== this) return;
     if (this.mode === 'msg') { this.n += dt * 60; const done = this.n >= this.text.length; if (done) this.hold -= dt; if (done && (pressed('a') || pressed('b') || input.tap || (this.hold0 !== undefined && this.hold < -0.9))) { this.mode = 'wait'; const r = this.msgRes; this.msgRes = null; r(); } else if (!done && (pressed('a') || input.tap)) this.n = this.text.length; if (done && this.hold > -9 && this.hold < -1.1) { this.mode = 'wait'; const r = this.msgRes; this.msgRes = null; r?.(); } }
     else if (this.mode === 'menu') {
-      const n = this.items.length; if (pressed('right') || pressed('left')) { this.sel ^= 1; if (this.sel >= n) this.sel = n - 1; sfx.blip(); } if (pressed('down') || pressed('up')) { const k = this.sel ^ 2; if (k < n) this.sel = k; sfx.blip(); }
-      let go = pressed('a'); if (input.tap) { const i = this.tiles().findIndex(r => input.tap.x > r.x && input.tap.x < r.x + r.w && input.tap.y > r.y && input.tap.y < r.y + r.h); if (i >= 0) { this.sel = i; go = true; } else if (this.cancel) return this.endPick(null); }
+      const R = this.tiles(); for (const [k, dx, dy] of [['right', 1, 0], ['left', -1, 0], ['down', 0, 1], ['up', 0, -1]]) if (pressed(k)) { const n = this.nav(R, this.sel, dx, dy); if (n !== this.sel) { this.sel = n; sfx.blip(); } }
+      let go = pressed('a'); if (input.tap) { const i = R.findIndex(r => input.tap.x > r.x && input.tap.x < r.x + r.w && input.tap.y > r.y && input.tap.y < r.y + r.h); if (i >= 0) { this.sel = i; go = true; } else if (this.cancel && input.tap.y < E.LH - 150) return this.endPick(null); }
       if (go) { if (this.items[this.sel].off) sfx.bump(); else { sfx.ok(); this.endPick(this.sel); } } else if (pressed('b') && this.cancel) this.endPick(null);
+    }
+    else if (this.mode === 'list') {
+      const L = this.list, n = L.rows.length, g = this.listGeo(), done = v => { this.list = null; this.endPick(v); };
+      if (pressed('down')) { L.sel = (L.sel + 1) % n; sfx.blip(); } if (pressed('up')) { L.sel = (L.sel + n - 1) % n; sfx.blip(); }
+      let go = pressed('a'); if (input.tap) { const i = g.rows.findIndex(r => input.tap.y > r.y && input.tap.y < r.y + r.h); if (i >= 0) { if (i === L.sel) go = true; else { L.sel = i; sfx.blip(); } } else if (L.cancel && input.tap.y > g.y0 + n * (g.rh + 3) + 6) return done(null); }
+      if (go) { if (L.rows[L.sel].off) sfx.bump(); else { sfx.ok(); done(L.sel); } } else if (pressed('b') && L.cancel) done(null);
     }
   }
   endPick(v) { if (v === null) sfx.back(); this.mode = 'wait'; const r = this.pickRes; this.pickRes = null; r(v); }
@@ -207,24 +234,72 @@ class Battle {
     if (this.flash > 0) { c.fillStyle = `rgba(255,255,255,${this.flash})`; c.fillRect(0, 0, W, E.LH); }
     const I = this.in; if (I.bars > 0) { c.fillStyle = '#05060c'; c.fillRect(0, 0, W, Math.round(34 * I.bars)); c.fillRect(0, Math.round(H - 20 * I.bars), W, Math.round(26 * I.bars)); }
   }
+  pill(c, x, y, t, w = 27) { c.fillStyle = TYPES[t].c; c.beginPath(); c.roundRect(x, y, w, 8.5, 4.2); c.fill(); c.fillStyle = '#10141f'; c.font = font(5.6, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(TYPES[t].n.toUpperCase(), x + w / 2, y + 4.6); }
+  bar(c, x, y, w, h, k) { c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.roundRect(x, y, w, h, h / 2); c.fill(); if (k > 0) { const g = c.createLinearGradient(x, 0, x + w, 0), col = k > 0.5 ? ['#3fcf74', '#a4f5b4'] : k > 0.2 ? ['#f2b632', '#f8dc7a'] : ['#f05a5a', '#f8a0a0']; g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); c.fillStyle = g; c.beginPath(); c.roundRect(x + 1, y + 1, Math.max(h - 2, (w - 2) * k), h - 2, (h - 2) / 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x + 3, y + 1.5, Math.max(0, (w - 2) * k - 5), 1); } }
   plate(c, x, y, m, hp, own) {
-    const w = 124, h = own ? 38 : 30, mx = maxHp(m), k = Math.max(0, hp / mx); panel(c, x, y, w, h, { r: 6 });
-    label(c, m.name, x + 9, y + 5, 9.5, COL.ink, 'left', 700); label(c, 'Lv ' + m.lvl, x + w - 9, y + 6, 8, COL.gold, 'right', 700);
-    SPECIES[m.sp].types.forEach((t, i) => { c.fillStyle = TYPES[t].c; c.beginPath(); c.arc(x + 12 + i * 8, y + 22.5, 2.6, 0, 7); c.fill(); });
-    const bx = x + 28, bw = w - 38; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.roundRect(bx, y + 19, bw, 7, 3.5); c.fill();
-    if (k > 0) { const g = c.createLinearGradient(bx, 0, bx + bw, 0), col = k > 0.5 ? ['#4ad87a', '#9af0a8'] : k > 0.2 ? ['#f2b632', '#f8dc7a'] : ['#f05a5a', '#f8a0a0']; g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); c.fillStyle = g; c.beginPath(); c.roundRect(bx + 1, y + 20, Math.max(3, (bw - 2) * k), 5, 2.5); c.fill(); }
-    if (own) { label(c, `${Math.max(0, Math.ceil(hp))} / ${mx}`, x + w - 9, y + 27.5, 7.5, COL.dim, 'right'); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(x + 9, y + h - 4, w - 18, 1.5); c.fillStyle = COL.teal; c.fillRect(x + 9, y + h - 4, (w - 18) * this.xpK, 1.5); }
+    const w = 136, h = own ? 46 : 36, mx = maxHp(m), k = Math.max(0, hp / mx), S = SPECIES[m.sp], st = this.stg[own ? 'p' : 'f'];
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(x + 1, y + 2.5, w, h, 9); c.fill();
+    const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#2a335e'); g.addColorStop(1, '#141a36'); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h, 9); c.fill(); c.strokeStyle = own ? 'rgba(242,193,78,.9)' : 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = TYPES[S.types[0]].c; c.beginPath(); c.roundRect(x + 3, y + 5, 3, h - 10, 1.5); c.fill();
+    label(c, m.name, x + 11, y + 4.5, 10, COL.ink, 'left', 800); label(c, 'Lv ' + m.lvl, x + w - 9, y + 5.5, 8, COL.gold, 'right', 800);
+    if (!own && this.s.caught[m.sp] && !this.o.trainer) { c.fillStyle = COL.teal; c.beginPath(); c.moveTo(x + w - 34, y + 6); c.lineTo(x + w - 31, y + 10); c.lineTo(x + w - 34, y + 14); c.lineTo(x + w - 37, y + 10); c.fill(); }
+    S.types.forEach((t, i) => this.pill(c, x + 11 + i * 29, y + 17.5, t)); let sx2 = x + w - 9;
+    for (const [key, n] of [['atk', 'ANG'], ['def', 'VER'], ['acc', 'GEN']]) if (st[key]) { const txt = n + (st[key] > 0 ? '▲' : '▼'); label(c, txt, sx2, y + 18.5, 5.6, st[key] > 0 ? COL.green : COL.red, 'right', 800); sx2 -= 23; }
+    label(c, 'KP', x + 11, y + 28.5, 6, COL.gold, 'left', 800); this.bar(c, x + 24, y + 28.5, w - 33, 6.5, k);
+    if (own) { label(c, `${Math.max(0, Math.ceil(hp))} / ${mx}`, x + w - 9, y + 36.3, 7, COL.ink, 'right', 700); label(c, 'EP', x + 11, y + 37.2, 5.2, COL.teal, 'left', 800); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x + 24, y + 39.5, w - 78, 2); c.fillStyle = COL.teal; c.fillRect(x + 24, y + 39.5, (w - 78) * this.xpK, 2); }
+  }
+  icon(c, ic, x, y, col) {
+    c.save(); c.translate(x, y); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.4; c.lineCap = 'round'; c.lineJoin = 'round';
+    if (ic === 'fight') { c.beginPath(); c.moveTo(-7, 7); c.lineTo(6, -6); c.moveTo(7, 7); c.lineTo(-6, -6); c.stroke(); c.lineWidth = 1.6; c.beginPath(); c.moveTo(-8, 3); c.lineTo(-3, 8); c.moveTo(8, 3); c.lineTo(3, 8); c.stroke(); }
+    else if (ic === 'bag') { c.beginPath(); c.roundRect(-7, -3, 14, 11, 3); c.fill(); c.lineWidth = 1.8; c.beginPath(); c.arc(0, -3, 4, Math.PI, 0); c.stroke(); }
+    else if (ic === 'team') { c.beginPath(); c.arc(0, 3, 4.6, 0, 7); c.fill(); for (const [dx, dy] of [[-6, -2], [-2.2, -6], [2.2, -6], [6, -2]]) { c.beginPath(); c.arc(dx, dy, 2, 0, 7); c.fill(); } }
+    else { c.beginPath(); c.moveTo(-7, 0); c.lineTo(6, 0); c.moveTo(1, -5); c.lineTo(6, 0); c.lineTo(1, 5); c.stroke(); }
+    c.restore();
+  }
+  drawTile(c, r, it, on) {
+    const pulse = on ? 0.5 + Math.sin(E.t * 6) * 0.5 : 0; c.globalAlpha = it.off ? 0.42 : 1;
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(r.x + 1, r.y + 2.5, r.w, r.h, 9); c.fill();
+    const g = c.createLinearGradient(0, r.y, 0, r.y + r.h); g.addColorStop(0, on ? '#3a4680' : '#262e58'); g.addColorStop(1, on ? '#232c5c' : '#141a36'); c.fillStyle = g; c.beginPath(); c.roundRect(r.x, r.y, r.w, r.h, 9); c.fill();
+    c.save(); c.beginPath(); c.roundRect(r.x, r.y, r.w, r.h, 9); c.clip(); const tg = c.createLinearGradient(r.x, 0, r.x + r.w, 0); tg.addColorStop(0, it.c + (on ? '70' : '48')); tg.addColorStop(0.7, it.c + '00'); c.fillStyle = tg; c.fillRect(r.x, r.y, r.w, r.h); c.fillStyle = it.c; c.fillRect(r.x, r.y, 4, r.h); c.restore();
+    c.strokeStyle = on ? `rgba(255,255,255,${0.75 + pulse * 0.25})` : it.c + '99'; c.lineWidth = on ? 1.6 : 1; c.beginPath(); c.roundRect(r.x, r.y, r.w, r.h, 9); c.stroke(); c.lineWidth = 1;
+    if (it.kind === 'root') { const big = r.w > 140; this.icon(c, it.ic, r.x + (big ? 24 : 15), r.y + r.h / 2, '#fff'); label(c, it.l, r.x + (big ? 42 : 27), r.y + (big ? 7 : 8), big ? 13 : 8.5, COL.ink, 'left', 900); label(c, it.sub, r.x + (big ? 42 : 27), r.y + (big ? 23 : 20.5), big ? 7 : 6, 'rgba(255,255,255,.7)', 'left', 600); if (big) { c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); const ax = r.x + r.w - 16 + pulse * 2, ay = r.y + r.h / 2; c.moveTo(ax, ay - 5); c.lineTo(ax + 6, ay); c.lineTo(ax, ay + 5); c.fill(); } }
+    else { label(c, it.l, r.x + 10, r.y + 5, 10, COL.ink, 'left', 800); const low = it.ap / it.apMax; label(c, `AP ${it.ap}/${it.apMax}`, r.x + r.w - 7, r.y + 6.5, 6.6, it.ap <= 0 ? COL.red : low <= 0.25 ? COL.gold : 'rgba(255,255,255,.8)', 'right', 800);
+      c.fillStyle = it.c; c.beginPath(); c.roundRect(r.x + 10, r.y + 22.5, 30, 9, 4.5); c.fill(); c.fillStyle = '#10141f'; c.font = font(5.8, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(it.type.toUpperCase(), r.x + 25, r.y + 27.3);
+      const [txt, col] = it.e === null ? ['Status', COL.dim] : it.e > 1 ? ['▲ Sehr wirksam', COL.green] : it.e < 1 ? ['▼ Wenig wirksam', COL.red] : ['● Normal', 'rgba(255,255,255,.75)']; label(c, txt, r.x + r.w - 7, r.y + 23.5, 6.4, col, 'right', 800); }
+    c.globalAlpha = 1;
+  }
+  drawList(c) {
+    const L = this.list, W = E.LW, g = this.listGeo(), s = this.s; c.globalAlpha = L.k; c.fillStyle = 'rgba(8,10,24,.9)'; c.fillRect(0, 0, W, E.LH);
+    label(c, L.title, 12, 8 + E.top, 12, COL.gold, 'left', 800);
+    if (L.kind === 'team') { const F = this.F, y = E.top + 28; panel(c, 8, y, W - 16, 28, { r: 7, line: 'rgba(240,106,106,.7)' }); c.imageSmoothingEnabled = false; c.drawImage(thumb(F.sp), 10, y - 2, 32, 32); c.imageSmoothingEnabled = true; label(c, 'GEGNER', 46, y + 4, 5.4, COL.red, 'left', 800); label(c, `${F.name}  Lv ${F.lvl}`, 46, y + 11.5, 9, COL.ink, 'left', 800); SPECIES[F.sp].types.forEach((t, i) => this.pill(c, W - 44 - i * 29, y + 10, t)); }
+    g.rows.forEach((r, i) => { const row = L.rows[i], on = i === L.sel; c.globalAlpha = L.k * (row.off && !row.cur ? 0.45 : 1); panel(c, r.x, r.y + (1 - L.k) * (4 + i * 3), r.w, r.h, { r: 8, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.16)', top: on ? 'rgba(58,66,112,.98)' : 'rgba(30,36,64,.95)' });
+      if (L.kind === 'team') { const m = row.m, mx = maxHp(m), M = this.match(m); c.imageSmoothingEnabled = false; c.drawImage(thumb(m.sp), r.x + 1, r.y - 1, 44, 44); c.imageSmoothingEnabled = true;
+        label(c, m.name, r.x + 48, r.y + 4, 9.5, COL.ink, 'left', 800); label(c, 'Lv ' + m.lvl, r.x + 48 + c.measureText(m.name).width + 5, r.y + 5.5, 7, COL.gold, 'left', 700); SPECIES[m.sp].types.forEach((t, j) => this.pill(c, r.x + 48 + j * 29, r.y + 17, t));
+        this.bar(c, r.x + 48, r.y + 30, 62, 6, Math.max(0, m.hp / mx)); label(c, `${Math.max(0, Math.ceil(m.hp))}/${mx}`, r.x + 114, r.y + 29.2, 6.6, COL.dim, 'left', 700);
+        if (m.hp <= 0) label(c, 'ERSCHÖPFT', r.x + r.w - 8, r.y + 16, 7, COL.red, 'right', 800);
+        else { const [bt, bc] = M.score > 0 ? ['IM VORTEIL', COL.green] : M.score < 0 ? ['IM NACHTEIL', COL.red] : ['AUSGEGLICHEN', COL.dim]; c.font = font(6.2, 800); const bw = c.measureText(bt).width + 10; c.fillStyle = bc; c.globalAlpha *= 0.22; c.beginPath(); c.roundRect(r.x + r.w - bw - 6, r.y + 4, bw, 10, 5); c.fill(); c.globalAlpha = L.k; label(c, bt, r.x + r.w - 11, r.y + 6, 6.2, bc, 'right', 800);
+          label(c, `Angriff ${M.off > 1 ? '▲' : M.off < 1 ? '▼' : '●'}`, r.x + r.w - 8, r.y + 18.5, 6.4, M.off > 1 ? COL.green : M.off < 1 ? COL.red : COL.dim, 'right', 700); label(c, `Abwehr ${M.def < 1 ? '▲' : M.def > 1 ? '▼' : '●'}`, r.x + r.w - 8, r.y + 28.5, 6.4, M.def < 1 ? COL.green : M.def > 1 ? COL.red : COL.dim, 'right', 700); if (row.cur) label(c, 'IM KAMPF', r.x + 114, r.y + 6, 5.6, COL.teal, 'left', 800); } }
+      else { const I = ITEMS[row.k]; c.fillStyle = I.heal ? '#6ad88a' : I.apfill ? '#b07ae8' : '#58d8e8'; c.beginPath(); if (I.ball) { c.moveTo(r.x + 16, r.y + 8); c.lineTo(r.x + 22, r.y + 15); c.lineTo(r.x + 16, r.y + 22); c.lineTo(r.x + 10, r.y + 15); } else c.roundRect(r.x + 11, r.y + 8, 10, 14, 3); c.fill(); label(c, I.n, r.x + 30, r.y + 4.5, 9.5, COL.ink, 'left', 800); label(c, I.d, r.x + 30, r.y + 17.5, 6.4, COL.dim, 'left', 500); label(c, '×' + s.bag[row.k], r.x + r.w - 9, r.y + 9, 9, COL.gold, 'right', 800); } });
+    c.globalAlpha = L.k; const yb = g.y0 + L.rows.length * (g.rh + 3) + 6; if (L.kind === 'team') label(c, '▲ stark gegen den Gegner · ▼ schwach', W / 2, yb, 6.2, COL.dim, 'center', 500); label(c, (L.cancel ? L.cancel + ' · ' : '') + 'A / erneut tippen: wählen', W / 2, yb + (L.kind === 'team' ? 10 : 0), 6.2, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
   drawUI(c) {
     const W = E.LW, H = E.LH;
     if (this.in.vs > 0) { const k = this.in.vs, y = (H - 150) * 0.42; c.globalAlpha = Math.min(1, k); c.fillStyle = 'rgba(5,6,12,.75)'; c.fillRect(0, y - 20, W, 40); c.fillStyle = COL.gold; c.fillRect(0, y - 20, W * k, 1.5); c.fillRect(W * (1 - k), y + 18.5, W * k, 1.5); c.save(); c.translate(W / 2, y); c.scale(2 - k, 2 - k); c.rotate(-0.08); label(c, 'VS', 0, -15, 26, COL.gold, 'center', 900); c.restore(); label(c, this.o.trainer.name, W - 10, y + 6, 8, COL.ink, 'right', 700); label(c, this.s.name, 10, y - 14, 8, COL.ink, 'left', 700); c.globalAlpha = 1; }
-    if (this.a.f.in > 0.5) this.plate(c, 8, 8 + E.top, this.F, this.hp.f, false); if (this.a.p.in > 0.5) this.plate(c, W - 132, H - 150 - 62, this.P, this.hp.p, true);
+    if (this.a.f.in > 0.5) this.plate(c, 8, 8 + E.top, this.F, this.hp.f, false); if (this.a.p.in > 0.5) this.plate(c, W - 144, H - 150 - 54, this.P, this.hp.p, true);
     if (this.pop) { const p = this.pos(this.pop.side), k = this.pop.k; c.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4; label(c, '-' + this.pop.n, p.x, p.y - 70 - k * 26, this.pop.big ? 17 : 13, this.pop.big ? COL.gold : COL.ink, 'center', 800); c.globalAlpha = 1; }
-    panel(c, 6, H - 144, W - 12, 54, { r: 6 }); c.font = font(9.5, 500); wrap(c, this.text.slice(0, Math.floor(this.n)), W - 34).slice(0, 3).forEach((l, i) => label(c, l, 16, H - 135 + i * 13, 9.5, COL.ink, 'left', 500));
+    // Unterer Bereich: Textfeld (bei der Attackenwahl: Angaben zur Attacke) + Kacheln
+    const py = H - 144; c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(7, py + 2.5, W - 12, 54, 9); c.fill(); const pg = c.createLinearGradient(0, py, 0, py + 54); pg.addColorStop(0, '#222a52'); pg.addColorStop(1, '#10152c'); c.fillStyle = pg; c.beginPath(); c.roundRect(6, py, W - 12, 54, 9); c.fill(); c.strokeStyle = 'rgba(242,193,78,.75)'; c.stroke();
+    const it = this.mode === 'menu' ? this.items[this.sel] : null;
+    if (it?.kind === 'move') { const M = MOVES[it.id]; label(c, M.n, 16, py + 7, 10.5, COL.ink, 'left', 800); this.pill(c, 16, py + 23, M.t, 32); label(c, M.k === 'stat' ? 'Statusattacke' : (M.k === 'phys' ? 'Körperlich' : 'Speziell') + `  ·  Stärke ${M.p}  ·  Treffer ${M.a}%`, 53, py + 23.5, 6.8, COL.dim, 'left', 600);
+      const info = M.k === 'stat' ? (M.e?.heal ? 'Heilt einen Teil der eigenen KP.' : `${M.e.by > 0 ? 'Erhöht' : 'Senkt'} ${{ atk: 'den Angriff', def: 'die Verteidigung', acc: 'die Genauigkeit' }[M.e.stat]} ${M.e.self ? 'der eigenen Mythe' : 'des Gegners'}.`) : it.e > 1 ? `Sehr wirksam gegen ${this.F.name}!` : it.e < 1 ? `Wenig wirksam gegen ${this.F.name}.` : `Wirkt normal gegen ${this.F.name}.`; label(c, info, 16, py + 37, 7.6, it.e > 1 ? COL.green : it.e < 1 && it.e !== null ? COL.red : COL.ink, 'left', 700); label(c, `AP ${it.ap}/${it.apMax}`, W - 16, py + 8.5, 8, it.ap <= 0 ? COL.red : COL.gold, 'right', 800); }
+    else { c.font = font(9.5, 500); wrap(c, this.text.slice(0, Math.floor(this.n)), W - 34).slice(0, 3).forEach((l, i) => label(c, l, 16, py + 9 + i * 13, 9.5, COL.ink, 'left', 500)); }
     if (this.mode === 'msg' && this.n >= this.text.length) { c.fillStyle = COL.gold; const by = H - 100 + Math.sin(E.t * 6) * 1.5; c.beginPath(); c.moveTo(W - 24, by); c.lineTo(W - 16, by); c.lineTo(W - 20, by + 4.5); c.fill(); }
-    if (this.mode === 'menu') this.tiles().forEach((r, i) => { const it = this.items[i], on = i === this.sel; c.globalAlpha = it.off ? 0.4 : 1; panel(c, r.x, r.y, r.w, r.h, { r: 7, line: on ? 'rgba(255,255,255,.95)' : it.c + 'aa', top: on ? 'rgba(52,62,104,.98)' : 'rgba(30,36,64,.95)' }); c.fillStyle = it.c; c.beginPath(); c.roundRect(r.x + 4, r.y + 5, 3, r.h - 10, 1.5); c.fill(); label(c, it.l, r.x + 13, r.y + (it.sub ? 6 : 11), 10.5, COL.ink, 'left', 700); if (it.sub) label(c, it.sub, r.x + 13, r.y + 20, 7.5, COL.dim, 'left', 500); if (it.mark) label(c, it.mark, r.x + r.w - 10, r.y + 10, 10, it.mark === '▲' ? COL.green : COL.red, 'right', 800); c.globalAlpha = 1; });
+    if (this.mode === 'menu') { this.tiles().forEach((r, i) => this.drawTile(c, r, this.items[i], i === this.sel)); if (this.cancel) label(c, 'B: zurück', W - 10, py - 11, 6.2, 'rgba(255,255,255,.75)', 'right', 700); }
+    if (this.list) this.drawList(c);
   }
 }
+const THUMB = new Map();
+const thumb = id => { if (!THUMB.has(id)) { const b = new Beast(SPECIES[id]); b.seed = 0.4; const cv = document.createElement('canvas'); cv.width = cv.height = 128; cv.getContext('2d').drawImage(b.render(0.5), 0, 0); THUMB.set(id, cv); } return THUMB.get(id); };
 // Übergang aus der Oberwelt: zweimal Aufblitzen, dann schließt sich das Bild (wild: Streifen, Trainer: Keile, Boss: Blende)
 class Trans {
   constructor(kind) { this.kind = kind; this.modal = true; this.fl = 0; this.k = 0; }

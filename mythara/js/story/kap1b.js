@@ -2,11 +2,11 @@
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo } from '../engine.js';
 import { SPECIES } from '../data/data.js';
-import { mkMon, maxHp } from '../data/mon.js';
+import { mkMon, maxHp, restore } from '../data/mon.js';
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
 export const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ruf bei ${REP[k]} ${n > 0 ? '+' : ''}${n}`); };
-const heal = async G => { await fadeTo(1, 0.3); G.state.team.forEach(m => (m.hp = maxHp(m))); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); };
+const heal = async G => { await fadeTo(1, 0.3); G.state.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); };
 const reload = W => W.load(W.id, W.p.x, W.p.y, W.p.dir);
 
 export function goal(s) {
@@ -124,7 +124,7 @@ async function soot(G, N) {
   return open(G, 'frei', 'tunnelkarte', 'Soot: Die Karte zeigt einen Tunnel unter dem Nordtor. Die Wache sieht dich nicht mal.');
 }
 async function shop2(G, N) {
-  const s = G.state, list = [['siegelstein', 60], ['heiltrank', 40], ['kraeutertee', 110]], cheap = (s.rep.helix || 0) >= 2;
+  const s = G.state, list = [['siegelstein', 60], ['heiltrank', 40], ['kraeutertee', 110], ['aethertrank', 90]], cheap = (s.rep.helix || 0) >= 2;
   await say(cheap ? 'Rike: Helix-Kundschaft bekommt bei mir zehn Prozent. Anweisung von oben.' : 'Rike: Frisch vom Fluss und vom Berg. Was brauchst du?', N);
   for (;;) { const c = await choose([...list.map(([k, p]) => ({ label: G.item(k).n, right: Math.round(p * (cheap ? 0.9 : 1)) + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 170 });
     if (c === null || c === list.length) return; const [k, p0] = list[c], p = Math.round(p0 * (cheap ? 0.9 : 1)); if (s.money < p) { await say('Rike: Dafür reicht es nicht.', N); continue; } s.money -= p; s.bag[k] = (s.bag[k] || 0) + 1; sfx.get(); toast(`${G.item(k).n} gekauft`); }

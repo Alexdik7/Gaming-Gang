@@ -2,7 +2,7 @@
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { sfx, wait, fadeTo } from '../engine.js';
 import { SPECIES } from '../data/data.js';
-import { mkMon, maxHp } from '../data/mon.js';
+import { mkMon, maxHp, restore } from '../data/mon.js';
 import * as K2 from './kap1b.js';
 export const onMap = K2.onMap, step = K2.step;
 
@@ -26,7 +26,7 @@ export async function talk(G, n, W) {
     case 'mum':
       if (!f.intro) { f.intro = true; return say([`Guten Morgen, ${s.name}! Heute ist es so weit.`, 'Hüterin Maelis hat gesagt, sie vertraut dir eine eigene Mythe an. Deine Oma wäre stolz – sie war selbst Hüterin.', 'Seit der Sturmwächter im Norden verstummt ist, zieht das Wetter merkwürdig. Pass auf dich auf, ja?'], N); }
       await say(f.starter ? ['Du hast jetzt eine Verantwortung. Aber ich weiß, dass du das gut machst.', 'Ruh dich aus, wann immer du magst.'] : 'Maelis wartet im Hüterhaus – das große Haus mit dem grünen Dach.', N);
-      if (s.team.length) { await fadeTo(1, 0.3); s.team.forEach(m => (m.hp = maxHp(m))); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); }
+      if (s.team.length) { await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); }
       return;
     case 'maelis': return maelis(G, N);
     case 'elder': return say(f.starter ? ['Runa: Drei Wächter hielten einst das Wetter von Vaelis im Gleichgewicht.', 'Runa: Der Sturmwächter schlief in den Bergen über Erlenfurt. Seit er schweigt, kommen die Stürme ohne Warnung.', 'Runa: Gilde, Helix, die Freien – alle behaupten, sie wüssten warum. Hör dir alle an, Kind. Und glaub keinem sofort.'] : ['Runa: Ah, der große Tag! Maelis hat dich schon dreimal aus dem Fenster gesucht.'], N);
@@ -106,10 +106,10 @@ async function idun(G, N) {
     await G.give('pfeife', 1, true); rep(G, 'gilde', 1); return;
   }
   if (f.jost && !f.pass && !s.bag.seile) { await say(['Idun: Jost braucht Seile für den Pass? Nimm die hier, frisch geflochten.', 'Idun: Es dauert länger als Helix’ Krachmacher. Dafür steht der Berg danach noch.'], N); return G.give('seile', 1, true); }
-  await say(['Idun: Böe frisst am liebsten Lindenblüten. Bestich sie ruhig.', 'Idun: Und deine Mythen sehen müde aus. Gib sie mir einen Moment.'], N); await fadeTo(1, 0.3); s.team.forEach(m => (m.hp = maxHp(m))); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Dein Team ist ausgeruht.');
+  await say(['Idun: Böe frisst am liebsten Lindenblüten. Bestich sie ruhig.', 'Idun: Und deine Mythen sehen müde aus. Gib sie mir einen Moment.'], N); await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Dein Team ist ausgeruht.');
 }
 async function shop(G, N) {
-  const s = G.state, list = [['siegelstein', 60], ['heiltrank', 40], ['kraeutertee', 110]];
+  const s = G.state, list = [['siegelstein', 60], ['heiltrank', 40], ['kraeutertee', 110], ['aethertrank', 90]];
   await say('Edda: Willkommen! Was darf’s sein?', N);
   for (;;) { const c = await choose([...list.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 170 });
     if (c === null || c === list.length) return; const [k, p] = list[c]; if (s.money < p) { await say('Edda: Dafür reicht es leider nicht.', N); continue; } s.money -= p; s.bag[k] = (s.bag[k] || 0) + 1; sfx.get(); toast(`${G.item(k).n} gekauft`); }

@@ -1,5 +1,10 @@
 // Kreatur-Werte: Level, Erfahrung, Attacken
-import { SPECIES } from './data.js';
+import { SPECIES, MOVES } from './data.js';
+// AP = wie oft eine Attacke noch eingesetzt werden kann (füllt sich bei jeder Rast)
+export const apMax = id => { const M = MOVES[id]; return M.ap || (M.k === 'stat' ? 20 : M.p >= 70 ? 10 : M.p >= 55 ? 15 : 25); };
+export const ap = (m, id) => (m.ap ||= {})[id] ?? apMax(id);
+export const useAp = (m, id) => { (m.ap ||= {})[id] = Math.max(0, ap(m, id) - 1); };
+export const restore = m => { m.hp = maxHp(m); m.ap = {}; };
 export const stat = (m, i) => (i === 0 ? Math.floor(SPECIES[m.sp].b[0] * 2 * m.lvl / 100) + m.lvl + 10 : Math.floor(SPECIES[m.sp].b[i] * 2 * m.lvl / 100) + 5);
 export const maxHp = m => stat(m, 0);
 export const xpFor = l => l * l * l;

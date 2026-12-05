@@ -10,6 +10,7 @@ export const eff = (atk, defs) => defs.reduce((m, d) => m * (S[atk]?.includes(d)
 
 // Attacken: p Stärke, a Genauigkeit, k Art (phys/spez/stat), fx Effektbild, e Zusatz
 export const MOVES = {
+  ringen: { n: 'Ringen', t: 'normal', k: 'phys', p: 30, a: 100, fx: 'hit', ap: 99 },
   rempler: { n: 'Rempler', t: 'normal', k: 'phys', p: 40, a: 100, fx: 'hit' }, kratzer: { n: 'Kratzer', t: 'normal', k: 'phys', p: 40, a: 100, fx: 'slash' },
   knurren: { n: 'Knurren', t: 'normal', k: 'stat', p: 0, a: 100, fx: 'roar', e: { stat: 'atk', by: -1 } }, einigeln: { n: 'Einigeln', t: 'normal', k: 'stat', p: 0, a: 100, fx: 'buff', e: { stat: 'def', by: 1, self: true } },
   blattklinge: { n: 'Blattklinge', t: 'flora', k: 'phys', p: 45, a: 100, fx: 'leaf' }, saatregen: { n: 'Saatregen', t: 'flora', k: 'spez', p: 55, a: 95, fx: 'leaf' }, wurzelgriff: { n: 'Wurzelgriff', t: 'flora', k: 'spez', p: 70, a: 95, fx: 'leaf' },
@@ -43,7 +44,7 @@ export const SPECIES = {
   sturmgroll: sp('Sturmgroll', ['sturm', 'funke'], [92, 84, 72, 88, 74, 70], { plan: 'quad', main: '#5a6a98', belly: '#d8e0f8', accent: '#f2d24a', glow: '#fff8a0', ears: 'point', tail: 'thin', horn: 'antler', mane: true, size: 1.28 }, [[1, 'boe'], [1, 'zucken'], [1, 'knurren'], [12, 'blitznetz'], [18, 'wirbelwind']], { lore: 'Ein Gewittertier aus den Bergen. Friedlich – solange der Äther um es herum ruhig fließt.', cry: 150, rate: 0 }),
 };
 export const ITEMS = {
-  siegelstein: { n: 'Siegelstein', d: 'Ein Kristall, der einen Bund mit einer geschwächten wilden Mythe schließt.', ball: 1 }, heiltrank: { n: 'Heiltrank', d: 'Heilt 30 KP.', heal: 30 }, kraeutertee: { n: 'Kräutertee', d: 'Heilt 80 KP.', heal: 80 },
+  siegelstein: { n: 'Siegelstein', d: 'Ein Kristall, der einen Bund mit einer geschwächten wilden Mythe schließt.', ball: 1 }, heiltrank: { n: 'Heiltrank', d: 'Heilt 30 KP.', heal: 30 }, kraeutertee: { n: 'Kräutertee', d: 'Heilt 80 KP.', heal: 80 }, aethertrank: { n: 'Äthertrank', d: 'Füllt die AP aller Attacken einer Mythe wieder auf.', apfill: 1 },
   bericht: { n: 'Maelis’ Bericht', d: 'Versiegelte Messwerte für die Hüterstation.', key: 1 }, pfeife: { n: 'Windpfeife', d: 'Ruft deinen Windläufer. Im Freien B drücken.', key: 1 }, rankenklinge: { n: 'Rankenklinge', d: 'Feldkraft SCHNEIDEN: Deine Kreatur zerteilt Dornbüsche.', key: 1 }, seile: { n: 'Gildenseile', d: 'Feste Seile der Hüter-Gilde, um den Erdrutsch am Pass zu räumen.', key: 1 }, sprengsatz: { n: 'Helix-Sprengsatz', d: 'Räumt jeden Fels. Und alles, was daneben steht.', key: 1 }, falkenring: { n: 'Falkenring', d: 'Ein Beinring mit eingestanzter Nummer: HX-14.', key: 1 }, sturmsiegel: { n: 'Sturmsiegel', d: 'Abzeichen der Hüter von Erlenfurt. Öffnet Gildenposten.', key: 1 }, helixpass: { n: 'Helix-Passierschein', d: 'Erlaubt den Zutritt zu Anlagen des Konsortiums.', key: 1 }, tunnelkarte: { n: 'Tunnelkarte', d: 'Kohleskizze der Freien: ein Weg unter Erlenfurt hindurch.', key: 1 },
   jungvogel: { n: 'Verletzter Jungvogel', d: 'Ein junger Sturmfalke mit gebrochenem Flügel. Er braucht Hilfe.', key: 1 },
 };

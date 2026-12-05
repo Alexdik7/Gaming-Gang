@@ -3,7 +3,7 @@ import { E, start, push, pop, pressed, input, save, sfx, fadeTo, tween, easeOut,
 import { World } from './world/world.js';
 import { say, choose, ask, toast, label, panel, font, COL, drawControls } from './ui/ui.js';
 import { SPECIES, ITEMS, WILD } from './data/data.js';
-import { mkMon, maxHp } from './data/mon.js';
+import { mkMon, maxHp, restore } from './data/mon.js';
 import * as story from './story/story.js';
 import { battle } from './battle/battle.js';
 import { music } from './audio/music.js';
@@ -26,7 +26,7 @@ const G = {
     await battle(this, { foes: [mkMon(e[0], e[2] + Math.floor(Math.random() * (e[3] - e[2] + 1)))], wild: true }); this.autosave();
   },
   async duel(t) { const r = await battle(this, { foes: t.team.map(([sp, l]) => mkMon(sp, l)), trainer: t }); this.autosave(); return r === 'win'; },
-  async onLose() { const s = this.state; s.team.forEach(m => (m.hp = maxHp(m))); await fadeTo(1, 0.4); const r = s.respawn || { map: 'home', x: 4, y: 5 }; this.world.load(r.map, r.x, r.y, 'down'); await fadeTo(0, 0.4); await say(s.respawn ? 'Du wachst im Gasthof auf. Wirt Bodo hat dein Team gesund gepflegt.' : 'Du wachst zu Hause auf. Mama hat dein Team gesund gepflegt.'); },
+  async onLose() { const s = this.state; s.team.forEach(restore); await fadeTo(1, 0.4); const r = s.respawn || { map: 'home', x: 4, y: 5 }; this.world.load(r.map, r.x, r.y, 'down'); await fadeTo(0, 0.4); await say(s.respawn ? 'Du wachst im Gasthof auf. Wirt Bodo hat dein Team gesund gepflegt.' : 'Du wachst zu Hause auf. Mama hat dein Team gesund gepflegt.'); },
   async menu() { const W = this.world; W.busy = true; sfx.blip(); await mainMenu(this); W.busy = false; },
   async gadget() { const W = this.world; W.busy = true; sfx.blip(); await gadget(this); W.busy = false; },
 };

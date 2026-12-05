@@ -44,7 +44,7 @@ class Main extends Screen {
   }
 }
 // ---------------------------------------------------------------- Beutel mit Taschen
-const POCKETS = [['Heilung', k => ITEMS[k].heal], ['Siegelsteine', k => ITEMS[k].ball], ['Wichtiges', k => ITEMS[k].key]];
+const POCKETS = [['Heilung', k => ITEMS[k].heal || ITEMS[k].apfill], ['Siegelsteine', k => ITEMS[k].ball], ['Wichtiges', k => ITEMS[k].key]];
 class Bag extends Screen {
   constructor(G, res) { super(res); this.G = G; this.t = 0; this.i = 0; }
   list() { const b = this.G.state.bag; return Object.keys(b).filter(k => b[k] > 0 && ITEMS[k] && POCKETS[this.t][1](k)); }
@@ -54,7 +54,9 @@ class Bag extends Screen {
     if (pressed('a') && L.length) return this.use(L[this.i]); if (this.back()) this.close();
   }
   async use(k) {
-    const s = this.G.state, I = ITEMS[k]; if (!I.heal) { sfx.bump(); return toast(I.ball ? 'Siegelsteine wirfst du im Kampf.' : 'Das kannst du hier nicht benutzen.'); }
+    const s = this.G.state, I = ITEMS[k];
+    if (I.apfill) { const c = await choose(s.team.map(m => ({ label: `${m.name}  Lv ${m.lvl}` })), { title: `${I.n} für …`, cancel: true, w: 190 }); if (c === null) return; s.team[c].ap = {}; s.bag[k]--; sfx.heal(); toast(`AP von ${s.team[c].name} aufgefüllt`); this.i = Math.min(this.i, Math.max(0, this.list().length - 1)); return; }
+    if (!I.heal) { sfx.bump(); return toast(I.ball ? 'Siegelsteine wirfst du im Kampf.' : 'Das kannst du hier nicht benutzen.'); }
     const L = s.team.filter(m => m.hp > 0 && m.hp < maxHp(m)); if (!L.length) { sfx.bump(); return toast('Gerade braucht niemand Heilung.'); }
     const c = await choose(L.map(m => ({ label: `${m.name}  Lv ${m.lvl}`, right: `${Math.ceil(m.hp)}/${maxHp(m)}` })), { title: `${I.n} für …`, cancel: true, w: 190 }); if (c === null) return;
     L[c].hp = Math.min(maxHp(L[c]), L[c].hp + I.heal); s.bag[k]--; sfx.heal(); toast(`${L[c].name} wurde geheilt`); this.i = Math.min(this.i, Math.max(0, this.list().length - 1));
@@ -63,8 +65,8 @@ class Bag extends Screen {
     const W = E.LW, y0 = this.head(c, 'Beutel', '◀ ▶ Tasche wechseln'), L = this.list(), b = this.G.state.bag;
     POCKETS.forEach(([n], i) => { const w = (W - 20) / 3, x = 10 + i * w, on = i === this.t; c.fillStyle = on ? COL.gold : 'rgba(255,255,255,.08)'; c.beginPath(); c.roundRect(x + 2, y0, w - 4, 16, 8); c.fill(); label(c, n, x + w / 2, y0 + 4, 7.5, on ? '#2a1c08' : COL.dim, 'center', 800); });
     if (!L.length) label(c, 'Diese Tasche ist leer.', W / 2, y0 + 50, 8.5, COL.dim, 'center', 500);
-    L.forEach((k, i) => { const y = y0 + 26 + i * 22, on = i === this.i; panel(c, 10, y, W - 20, 19, { r: 6, line: on ? 'rgba(88,216,232,.9)' : 'rgba(255,255,255,.14)', top: on ? 'rgba(52,62,104,.98)' : 'rgba(30,36,64,.9)' }); c.fillStyle = ITEMS[k].heal ? '#6ad88a' : ITEMS[k].ball ? '#58d8e8' : '#f2c14e'; c.beginPath(); c.arc(21, y + 9.5, 4, 0, 7); c.fill(); label(c, ITEMS[k].n, 31, y + 5, 9, COL.ink, 'left', 700); if (!ITEMS[k].key) label(c, '×' + b[k], W - 18, y + 5.5, 8, COL.gold, 'right', 700); });
-    const k = L[this.i]; if (k) { c.font = font(8, 500); const ls = wrap(c, ITEMS[k].d + (ITEMS[k].heal ? '  (A: benutzen)' : ''), W - 40); panel(c, 10, E.LH - 26 - ls.length * 10.5 - 10, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, E.LH - 31 - ls.length * 10.5 + j * 10.5, 8, COL.dim, 'left', 500)); }
+    L.forEach((k, i) => { const y = y0 + 26 + i * 22, on = i === this.i; panel(c, 10, y, W - 20, 19, { r: 6, line: on ? 'rgba(88,216,232,.9)' : 'rgba(255,255,255,.14)', top: on ? 'rgba(52,62,104,.98)' : 'rgba(30,36,64,.9)' }); c.fillStyle = ITEMS[k].heal ? '#6ad88a' : ITEMS[k].apfill ? '#b07ae8' : ITEMS[k].ball ? '#58d8e8' : '#f2c14e'; c.beginPath(); c.arc(21, y + 9.5, 4, 0, 7); c.fill(); label(c, ITEMS[k].n, 31, y + 5, 9, COL.ink, 'left', 700); if (!ITEMS[k].key) label(c, '×' + b[k], W - 18, y + 5.5, 8, COL.gold, 'right', 700); });
+    const k = L[this.i]; if (k) { c.font = font(8, 500); const ls = wrap(c, ITEMS[k].d + (ITEMS[k].heal || ITEMS[k].apfill ? '  (A: benutzen)' : ''), W - 40); panel(c, 10, E.LH - 26 - ls.length * 10.5 - 10, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, E.LH - 31 - ls.length * 10.5 + j * 10.5, 8, COL.dim, 'left', 500)); }
     c.globalAlpha = 1;
   }
 }
