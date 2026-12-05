@@ -2,7 +2,7 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v0.2.0 (Kapitel 1 komplett)
+## Stand v0.3.0 (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
 - Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
@@ -13,6 +13,8 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
   - `zugang` gilde/helix/frei → drei Anführer (Sela, Vey, Soot); Zutritt per Ruf oder Duell; Helix-Schein erspart die Wachen.
   - `pumpe` aus/drossel/kaputt → Kapitel-Ende, Ruf, Ausgangslage für Kapitel 2 (Salzwacht).
 - Musik je Ort und Kampf (`audio/music.js`, im Menü abschaltbar), Team-Bildschirm mit Umsortieren (`ui/team.js`).
+
+- v0.3: Hochformat mit festem Bedienfeld unter dem Spielbild (`E.deck`, Steuerkreuz, A/B, START/SELECT; `buttons()` in engine.js, gezeichnet über `E.overlay`), Bildgröße über `appSize()` (iPhone-Web-App meldet sonst falsche Maße), Notch-Abstand `E.top`. START-Menü `ui/menu.js` (Mythen, Beutel mit Taschen, Karte, Sammelbuch, Hüterpass, Speichern, Optionen), SELECT = Hüterkompass (`G.gadget`). Vorspann `intro.js` mit Figurwahl und Namenseingabe.
 
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)

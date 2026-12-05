@@ -1,1 +1,1 @@
-{ "name": "Mythara", "short_name": "Mythara", "start_url": "./", "display": "fullscreen", "orientation": "portrait", "background_color": "#05060c", "theme_color": "#0b0e1c", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }
+{ "name": "Mythara", "short_name": "Mythara", "start_url": "./", "display": "standalone", "orientation": "portrait", "background_color": "#05060c", "theme_color": "#0b0e1c", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }

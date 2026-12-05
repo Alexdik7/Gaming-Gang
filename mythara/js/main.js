@@ -9,12 +9,14 @@ import { battle } from './battle/battle.js';
 import { music } from './audio/music.js';
 import { teamScreen } from './ui/team.js';
 import { MAPS } from './world/maps.js';
+import { mainMenu, gadget } from './ui/menu.js';
+import { intro } from './intro.js';
 
-const fresh = () => ({ v: 1, name: 'Kai', look: 'hero', map: 'home', x: 4, y: 5, dir: 'down', time: 9.5, flags: {}, rep: { gilde: 0, helix: 0, freie: 0 }, bag: {}, team: [], box: [], money: 300, play: 0, seen: {}, caught: {} });
+const fresh = () => ({ v: 1, name: 'Kai', look: 'hero', map: 'home', x: 4, y: 5, dir: 'down', time: 9.5, flags: {}, rep: { gilde: 0, helix: 0, freie: 0 }, bag: {}, team: [], box: [], money: 300, play: 0, seen: {}, caught: {}, visited: {} });
 const G = {
   state: null, world: null,
   species: id => SPECIES[id], item: id => ITEMS[id], lead() { return this.state.team.find(m => m.hp > 0) || this.state.team[0]; },
-  goal() { return story.goal(this.state); }, onMap(id) { story.onMap(this, id); music.play(this.world.quiet ? 'town' : MAPS[id].music || 'indoor'); }, onStep(W) { return story.step(this, W); },
+  goal() { return story.goal(this.state); }, onMap(id) { story.onMap(this, id); if (!this.world.quiet) (this.state.visited ||= {})[id] = 1; music.play(this.world.quiet ? 'town' : MAPS[id].music || 'indoor'); }, onStep(W) { return story.step(this, W); },
   async fight(o) { const r = await battle(this, o); this.autosave(); return r; }, talk(n, W) { return story.talk(this, n, W); },
   async give(k, n = 1, quiet) { const s = this.state; s.bag[k] = (s.bag[k] || 0) + n; sfx.get(); if (quiet) toast(`${n > 1 ? n + '× ' : ''}${ITEMS[k].n} erhalten`); else await say(`${s.name} findet ${n > 1 ? n + '× ' : ''}${ITEMS[k].n}!`); },
   autosave() { const s = this.state, p = this.world.p; s.x = p.x; s.y = p.y; s.dir = p.dir; save.store(s); },
@@ -25,19 +27,8 @@ const G = {
   },
   async duel(t) { const r = await battle(this, { foes: t.team.map(([sp, l]) => mkMon(sp, l)), trainer: t }); this.autosave(); return r === 'win'; },
   async onLose() { const s = this.state; s.team.forEach(m => (m.hp = maxHp(m))); await fadeTo(1, 0.4); const r = s.respawn || { map: 'home', x: 4, y: 5 }; this.world.load(r.map, r.x, r.y, 'down'); await fadeTo(0, 0.4); await say(s.respawn ? 'Du wachst im Gasthof auf. Wirt Bodo hat dein Team gesund gepflegt.' : 'Du wachst zu Hause auf. Mama hat dein Team gesund gepflegt.'); },
-  async menu() {
-    const s = this.state, W = this.world; W.busy = true; sfx.blip();
-    for (;;) {
-      const c = await choose([{ label: 'Team', right: s.team.length + '/6' }, { label: 'Beutel' }, { label: 'Ruf' }, { label: 'Speichern' }, { label: 'Musik', right: music.on ? 'an' : 'aus' }, { label: 'Zurück' }], { title: `${s.name}  ·  ${s.money} Kronen`, cancel: true, w: 150 });
-      if (c === null || c === 5) break;
-      if (c === 4) { music.toggle(); sfx.ok(); }
-      if (c === 0) { if (!s.team.length) await say('Du hast noch keine Mythe.'); else await teamScreen(this); }
-      if (c === 1) { const ks = Object.keys(s.bag).filter(k => s.bag[k] > 0); if (!ks.length) await say('Dein Beutel ist leer.'); else { const i = await choose(ks.map(k => ({ label: ITEMS[k].n, right: '×' + s.bag[k], desc: ITEMS[k].d })), { title: 'Beutel', cancel: true, w: 190 }); if (i !== null && ITEMS[ks[i]].heal) { const m = s.team.find(x => x.hp > 0 && x.hp < maxHp(x)); if (m) { m.hp = Math.min(maxHp(m), m.hp + ITEMS[ks[i]].heal); s.bag[ks[i]]--; sfx.heal(); toast(`${m.name} wurde geheilt`); } else await say('Gerade braucht niemand Heilung.'); } } }
-      if (c === 2) await say([`Dein Ruf in Vaelis:\n${Object.entries(story.REP).map(([k, n]) => `${n}: ${s.rep[k] > 0 ? '+' : ''}${s.rep[k] || 0}`).join('\n')}`, 'Wem du hilfst, der hilft dir später – und andere merken es sich auch.']);
-      if (c === 3) { this.autosave(); sfx.ok(); toast('Gespeichert'); }
-    }
-    W.busy = false;
-  },
+  async menu() { const W = this.world; W.busy = true; sfx.blip(); await mainMenu(this); W.busy = false; },
+  async gadget() { const W = this.world; W.busy = true; sfx.blip(); await gadget(this); W.busy = false; },
 };
 window.MY = G;
 
@@ -58,13 +49,12 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v0.2 – Kapitel 1', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v0.3 – Kapitel 1', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {
-  G.state = fresh(); G.world = new World(G); push(G.world); G.world.load('home', 4, 5, 'down'); G.world.busy = true; await fadeTo(0, 0.5);
-  const c = await choose([{ label: 'Junge', desc: 'Blauer Mantel, gelber Schal.' }, { label: 'Mädchen', desc: 'Roter Mantel, türkiser Schal.' }], { title: 'Wer bist du?', w: 130 });
-  G.state.look = c === 1 ? 'heroine' : 'hero'; G.state.name = c === 1 ? 'Mira' : 'Kai';
+  G.state = fresh(); music.play('indoor'); await intro(G.state);
+  G.world = new World(G); push(G.world); G.world.load('home', 4, 5, 'down'); G.world.busy = true; await fadeTo(0, 0.6);
   await say(['Lindenhain, ein Dorf am Rand der Lindenmark.', 'Heute Nacht hat es wieder gewittert, obwohl kein Wölkchen am Himmel stand …']);
   G.world.busy = false; G.autosave();
 }

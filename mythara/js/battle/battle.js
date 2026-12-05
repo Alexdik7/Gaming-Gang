@@ -168,7 +168,7 @@ class Battle {
   }
   drawUI(c) {
     const W = E.LW, H = E.LH;
-    if (this.a.f.in > 0.5) this.plate(c, 8, 26, this.F, this.hp.f, false); if (this.a.p.in > 0.5) this.plate(c, W - 132, H - 150 - 62, this.P, this.hp.p, true);
+    if (this.a.f.in > 0.5) this.plate(c, 8, 8 + E.top, this.F, this.hp.f, false); if (this.a.p.in > 0.5) this.plate(c, W - 132, H - 150 - 62, this.P, this.hp.p, true);
     if (this.pop) { const p = this.pos(this.pop.side), k = this.pop.k; c.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4; label(c, '-' + this.pop.n, p.x, p.y - 70 - k * 26, this.pop.big ? 17 : 13, this.pop.big ? COL.gold : COL.ink, 'center', 800); c.globalAlpha = 1; }
     panel(c, 6, H - 144, W - 12, 54, { r: 6 }); c.font = font(9.5, 500); wrap(c, this.text.slice(0, Math.floor(this.n)), W - 34).slice(0, 3).forEach((l, i) => label(c, l, 16, H - 135 + i * 13, 9.5, COL.ink, 'left', 500));
     if (this.mode === 'msg' && this.n >= this.text.length) { c.fillStyle = COL.gold; const by = H - 100 + Math.sin(E.t * 6) * 1.5; c.beginPath(); c.moveTo(W - 24, by); c.lineTo(W - 16, by); c.lineTo(W - 20, by + 4.5); c.fill(); }

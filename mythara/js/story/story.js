@@ -52,7 +52,7 @@ async function maelis(G, N) {
     const ids = ['spross', 'glimmko', 'wellox'];
     for (;;) {
       const c = await choose(ids.map(id => ({ label: `${SPECIES[id].name}  ·  ${{ spross: 'Flora', glimmko: 'Glut', wellox: 'Flut' }[id]}`, desc: SPECIES[id].lore })), { title: 'Wer soll dich begleiten?', w: 170 });
-      if (await ask(`${SPECIES[ids[c]].name} schaut dich erwartungsvoll an. Den Bund schließen?`)) { s.team.push(mkMon(ids[c], 5)); f.starter = ids[c]; break; }
+      if (await ask(`${SPECIES[ids[c]].name} schaut dich erwartungsvoll an. Den Bund schließen?`)) { s.team.push(mkMon(ids[c], 5)); f.starter = ids[c]; s.seen[ids[c]] = s.caught[ids[c]] = 1; break; }
     }
     sfx.cry(SPECIES[f.starter].cry); sfx.get();
     await say([`${SPECIES[f.starter].name} springt dir in die Arme. Der Bund ist geschlossen!`, 'Maelis: Gut gewählt. Hier – Siegelsteine für neue Bünde, und mein Bericht.', 'Maelis: Bring ihn zur Hüterstation am Lindenpfad. Stallmeisterin Idun weiß, was zu tun ist.', 'Maelis: Und noch etwas: Händler Brakk ist im Dorf. Er ist freundlich. Sei es auch – aber unterschreib nichts.']);

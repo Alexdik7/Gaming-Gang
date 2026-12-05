@@ -4,39 +4,50 @@ const cv = document.getElementById('game'), sx = cv.getContext('2d');
 export const world = document.createElement('canvas'), wx = world.getContext('2d');   // Pixel-Welt (logische Auflösung)
 export const lightC = document.createElement('canvas'), lx = lightC.getContext('2d'); // Licht (halbe Geräteauflösung, weich)
 
-export function resize() {
-  const dpr = Math.min(3, window.devicePixelRatio || 1), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
-  cv.width = w; cv.height = h; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
-  E.S = Math.max(1, Math.round(w / 248)); E.LW = Math.ceil(w / E.S); E.LH = Math.ceil(h / E.S);
-  world.width = E.LW; world.height = E.LH; lightC.width = Math.ceil(w / 3); lightC.height = Math.ceil(h / 3);
-  E.land = w > h;
+// Bildgröße: im iPhone-Web-App-Modus meldet innerWidth/innerHeight nach dem Start oft falsche Werte → dort die Bildschirmmaße nehmen
+const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0'; document.body.appendChild(probe);
+function appSize() {
+  let w = innerWidth, h = innerHeight; const alone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+  if (alone && /iPhone|iPad|iPod/.test(navigator.userAgent) && screen.width) { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), port = matchMedia('(orientation: portrait)').matches; w = port ? a : b; h = port ? b : a; }
+  return [w, h];
 }
-addEventListener('resize', resize); resize();
+export function resize() {
+  const [cw, ch] = appSize(), dpr = Math.min(3, window.devicePixelRatio || 1), w = Math.round(cw * dpr), h = Math.round(ch * dpr), cs = getComputedStyle(probe);
+  E.cssW = cw; E.cssH = ch; cv.width = w; cv.height = h; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  E.land = w > h; E.S = Math.max(1, Math.round(Math.min(w, h) / 248)); E.LW = Math.ceil(w / E.S); const full = Math.ceil(h / E.S);
+  E.top = Math.round((parseFloat(cs.paddingTop) || 0) * dpr / E.S); E.bot = Math.round((parseFloat(cs.paddingBottom) || 0) * dpr / E.S);
+  // Hochformat: unten ein festes Bedienfeld wie bei einem Handheld; die Spielfläche liegt darüber
+  E.deck = E.land ? 0 : 122 + E.bot; E.LH = full - E.deck; E.FH = full;
+  world.width = E.LW; world.height = E.LH; lightC.width = Math.ceil(w / 3); lightC.height = Math.ceil(E.LH * E.S / 3);
+}
+let rz = 0; const relayout = () => { resize(); clearTimeout(rz); rz = setTimeout(() => { resize(); setTimeout(resize, 600); }, 150); };
+for (const ev of ['resize', 'orientationchange', 'pageshow']) addEventListener(ev, relayout); document.addEventListener('visibilitychange', relayout); resize(); setTimeout(resize, 300); setTimeout(resize, 1200);
 
 // ---------------------------------------------------------------- Eingabe: Tasten + frei schwebender Stick + A/B/Menü
 export const input = { dir: null, held: {}, hit: {}, tap: null, stick: null, btn: {} };
-const KEY = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', KeyZ: 'a', Enter: 'a', Space: 'a', KeyX: 'b', Escape: 'b', KeyC: 'menu', ShiftLeft: 'b' };
+const KEY = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', KeyZ: 'a', Enter: 'a', Space: 'a', KeyX: 'b', Escape: 'b', KeyC: 'menu', ShiftLeft: 'b', KeyV: 'select', Tab: 'select' };
 const press = k => { if (!input.held[k]) input.hit[k] = true; input.held[k] = true; }, release = k => { input.held[k] = false; };
 addEventListener('keydown', e => { const k = KEY[e.code]; if (k) { press(k); e.preventDefault(); } audio.unlock(); });
 addEventListener('keyup', e => { const k = KEY[e.code]; if (k) release(k); });
 export const pressed = k => !!input.hit[k];
 // Knöpfe in logischen Koordinaten (werden von ui.js gezeichnet)
-export function buttons() { const w = E.LW, h = E.LH; return { a: { x: w - 34, y: h - 62, r: 19 }, b: { x: w - 74, y: h - 38, r: 15 }, menu: { x: w - 22, y: 22, r: 13 } }; }
+export function buttons() {
+  const w = E.LW, y = E.LH;
+  if (E.land) return { pad: { x: 58, y: y - 62, r: 34 }, a: { x: w - 42, y: y - 74, r: 20 }, b: { x: w - 90, y: y - 44, r: 17 }, menu: { x: w - 34, y: 18, r: 14, pill: 'START' }, select: { x: w - 84, y: 18, r: 14, pill: 'SELECT' } };
+  return { pad: { x: 56, y: y + 56, r: 38 }, a: { x: w - 36, y: y + 42, r: 21 }, b: { x: w - 84, y: y + 68, r: 18 }, menu: { x: w / 2 + 26, y: y + 106, r: 14, pill: 'START' }, select: { x: w / 2 - 26, y: y + 106, r: 14, pill: 'SELECT' } };
+}
 const P = new Map();
-const lp = e => ({ x: e.clientX * (cv.width / innerWidth) / E.S, y: e.clientY * (cv.height / innerHeight) / E.S });
+const lp = e => ({ x: e.clientX * (cv.width / E.cssW) / E.S, y: e.clientY * (cv.height / E.cssH) / E.S });
+const padDir = (s, p) => { const B = buttons().pad, dx = p.x - B.x, dy = p.y - B.y; input.stick = { x: dx, y: dy }; for (const k of ['up', 'down', 'left', 'right']) release(k); if (Math.hypot(dx, dy) > 7) press(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); };
 cv.addEventListener('pointerdown', e => {
   audio.unlock(); const p = lp(e), B = buttons();
-  for (const k of ['a', 'b', 'menu']) if (Math.hypot(p.x - B[k].x, p.y - B[k].y) < B[k].r + 8) { P.set(e.pointerId, { btn: k }); press(k); input.btn[k] = true; return; }
-  if (p.x < E.LW * 0.6 && p.y > E.LH * 0.42) { P.set(e.pointerId, { stick: true, ox: p.x, oy: p.y }); input.stick = { ox: p.x, oy: p.y, x: p.x, y: p.y }; return; }
+  for (const k of ['a', 'b', 'menu', 'select']) if (Math.hypot(p.x - B[k].x, p.y - B[k].y) < B[k].r + 7) { P.set(e.pointerId, { btn: k }); press(k); input.btn[k] = true; return; }
+  if (Math.hypot(p.x - B.pad.x, p.y - B.pad.y) < B.pad.r + 22) { P.set(e.pointerId, { stick: true }); padDir(null, p); return; }
+  if (p.y > E.LH && !E.land) return;
   P.set(e.pointerId, { tap: p }); input.tap = p;
 });
-cv.addEventListener('pointermove', e => {
-  const s = P.get(e.pointerId); if (!s?.stick) return; const p = lp(e), dx = p.x - s.ox, dy = p.y - s.oy, d = Math.hypot(dx, dy);
-  input.stick = { ox: s.ox, oy: s.oy, x: p.x, y: p.y };
-  for (const k of ['up', 'down', 'left', 'right']) release(k);
-  if (d > 7) { const k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); press(k); input.run = d > 30; } else input.run = false;
-});
-const up = e => { const s = P.get(e.pointerId); if (!s) return; P.delete(e.pointerId); if (s.btn) { release(s.btn); input.btn[s.btn] = false; } if (s.stick) { for (const k of ['up', 'down', 'left', 'right']) release(k); input.stick = null; input.run = false; } };
+cv.addEventListener('pointermove', e => { const s = P.get(e.pointerId); if (s?.stick) padDir(s, lp(e)); });
+const up = e => { const s = P.get(e.pointerId); if (!s) return; P.delete(e.pointerId); if (s.btn) { release(s.btn); input.btn[s.btn] = false; } if (s.stick) { for (const k of ['up', 'down', 'left', 'right']) release(k); input.stick = null; } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
 // ---------------------------------------------------------------- Szenen, Zeit, Tweens
@@ -63,10 +74,11 @@ function frame(now) {
   let ox = 0, oy = 0; if (E.shake > 0) { E.shake = Math.max(0, E.shake - dt * 3); ox = (Math.random() - .5) * E.shake * 8 * E.S; oy = (Math.random() - .5) * E.shake * 6 * E.S; }
   sx.setTransform(1, 0, 0, 1, 0, 0); sx.fillStyle = '#05060c'; sx.fillRect(0, 0, cv.width, cv.height);
   if (base) sx.drawImage(world, Math.round(ox), Math.round(oy), E.LW * E.S, E.LH * E.S);
-  if (base?.drawLight) { base.drawLight(lx, lightC.width, lightC.height); sx.imageSmoothingEnabled = true; sx.globalCompositeOperation = 'multiply'; sx.drawImage(lightC, 0, 0, cv.width, cv.height); sx.globalCompositeOperation = 'source-over'; if (base.drawGlow) { sx.globalCompositeOperation = 'lighter'; base.drawGlow(lx, lightC.width, lightC.height); sx.drawImage(lightC, 0, 0, cv.width, cv.height); sx.globalCompositeOperation = 'source-over'; } }
+  if (base?.drawLight) { base.drawLight(lx, lightC.width, lightC.height); sx.imageSmoothingEnabled = true; sx.globalCompositeOperation = 'multiply'; sx.drawImage(lightC, 0, 0, cv.width, E.LH * E.S); sx.globalCompositeOperation = 'source-over'; if (base.drawGlow) { sx.globalCompositeOperation = 'lighter'; base.drawGlow(lx, lightC.width, lightC.height); sx.drawImage(lightC, 0, 0, cv.width, E.LH * E.S); sx.globalCompositeOperation = 'source-over'; } }
   sx.setTransform(E.S, 0, 0, E.S, 0, 0); sx.imageSmoothingEnabled = true;
   for (let i = Math.max(0, E.scenes.indexOf(base)); i < E.scenes.length; i++) E.scenes[i].drawUI?.(sx);
   if (E.fade > 0) { sx.globalAlpha = Math.min(1, E.fade); sx.fillStyle = E.fadeCol; sx.fillRect(0, 0, E.LW, E.LH); sx.globalAlpha = 1; }
+  E.overlay?.(sx);
   input.hit = {}; input.tap = null;
   requestAnimationFrame(frame);
 }

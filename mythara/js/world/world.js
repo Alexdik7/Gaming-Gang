@@ -51,6 +51,7 @@ export class World {
   control() {
     const p = this.p, s = this.s;
     if (pressed('menu')) return this.G.menu?.();
+    if (pressed('select')) return this.G.gadget?.();
     if (pressed('a')) return this.interact();
     if (pressed('b') && !this.M.indoor && s.flags.reiten && !input.stick) return this.toggleRide();
     const d = ['up', 'down', 'left', 'right'].find(k => input.held[k]); if (!d) { p.run = false; p.steps = 0; return; }
@@ -58,7 +59,7 @@ export class World {
     const b = this.houseAt(nx, ny); if (b && d === 'up' && nx === b.x + b.door && ny === b.y + b.h - 1) return this.enter(b);
     const ex = (this.M.exits || []).find(e => ny === e.y && nx >= e.x && nx < e.x + (e.w || 1)); if (ex && (!ex.to || (ex.need && !s.flags[ex.need]))) { this.deny(ex.deny); return; }
     if (this.solid(nx, ny)) { if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }
-    p.run = !p.ride && (input.held.b || input.run); p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
+    p.run = !p.ride && !!input.held.b; p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
     if (p.run || p.ride) for (let i = 0; i < 2; i++) this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 20 + rnd(-8, 8), vy: -dy * 20 - rnd(4, 14), l: 0.35, ml: 0.35, c: this.ch(p.x, p.y) === '=' ? '#d9c39a' : '#bfe6a8', z: 2 });
     if ((p.steps + 1) % 2 === 0) sfx.step();
   }
@@ -209,10 +210,9 @@ export class World {
   drawUI(c) {
     if (this.p.hidden) return;
     const t = this.s.time, night = this.night(), hh = String(Math.floor(t)).padStart(2, '0'), mm = String(Math.floor(t % 1 * 6) * 10).padStart(2, '0');
-    panel(c, E.LW - 86, 12, 46, 20, { r: 10, line: 'rgba(255,255,255,.2)', top: 'rgba(20,26,48,.6)', bot: 'rgba(12,16,32,.6)' });
+    c.save(); c.translate(34, E.top - 2); panel(c, E.LW - 86, 12, 46, 20, { r: 10, line: 'rgba(255,255,255,.2)', top: 'rgba(20,26,48,.6)', bot: 'rgba(12,16,32,.6)' });
     c.fillStyle = night ? '#cfd8ff' : '#f2c14e'; c.beginPath(); c.arc(E.LW - 75, 22, 4, 0, 7); c.fill(); if (night) { c.fillStyle = 'rgba(16,22,44,1)'; c.beginPath(); c.arc(E.LW - 73, 20.5, 3.4, 0, 7); c.fill(); }
     label(c, `${hh}:${mm}`, E.LW - 66, 17.5, 8.5, COL.ink, 'left', 700);
-    hud.quest = this.G.goal?.() || null; drawHud(c);
-    if (top() === this) drawControls(c, { stickHint: !this.s.flags.moved });
+    c.restore(); hud.quest = this.G.goal?.() || null; drawHud(c);
   }
 }
