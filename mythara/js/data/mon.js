@@ -12,10 +12,10 @@ const STAR = new Map();
 export function specOf(m) { const S = SPECIES[m.sp]; if (!m.star) return S; if (!STAR.has(m.sp)) STAR.set(m.sp, { ...S, main: hueShift(S.main, 150, 0.04), accent: hueShift(S.accent, 150), belly: hueShift(S.belly || '#ffffff', 40, 0.02), glow: '#fff8a0', aura: '#fff8a0' }); return STAR.get(m.sp); }
 export const monName = m => m.name + (m.star ? ' ★' : '');
 // Fangchance (0..1) für einen normalen Wurf: P = ((3·max − 2·KP) · Rate · Bonus) / (3·max) / 255
-export const catchP = (m, bonus = 1) => { const S = SPECIES[m.sp], max = maxHp(m); return Math.min(1, ((3 * max - 2 * m.hp) * (S.cr ?? catchRate(S)) * bonus) / (3 * max) / 255); };
+export const catchP = (m, bonus = 1) => { const S = SPECIES[m.sp], max = maxHp(m), stB = m.status === 'schlaf' ? 2 : m.status ? 1.5 : 1; return Math.min(1, ((3 * max - 2 * m.hp) * (S.cr ?? catchRate(S)) * bonus * stB) / (3 * max) / 255); };
 // Gegner-Teams: ab Entwicklungslevel + 1 tritt die entwickelte Form an
 export const grown = (sp, lvl) => { let e; while ((e = SPECIES[sp].evo) && lvl > e[1]) sp = e[0]; return sp; };
-export const restore = m => { m.hp = maxHp(m); m.ap = {}; };
+export const restore = m => { m.hp = maxHp(m); m.ap = {}; delete m.status; delete m.sleep; };
 export const stat = (m, i) => (i === 0 ? Math.floor(SPECIES[m.sp].b[0] * 2 * m.lvl / 100) + m.lvl + 10 : Math.floor(SPECIES[m.sp].b[i] * 2 * m.lvl / 100) + 5);
 export const maxHp = m => stat(m, 0);
 export const xpFor = l => l * l * l;

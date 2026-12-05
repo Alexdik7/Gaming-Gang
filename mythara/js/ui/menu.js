@@ -46,7 +46,7 @@ class Main extends Screen {
   }
 }
 // ---------------------------------------------------------------- Beutel mit Taschen
-const POCKETS = [['Heilung', k => ITEMS[k].heal || ITEMS[k].apfill], ['Fangen', k => ITEMS[k].ball || ITEMS[k].bait], ['Wichtiges', k => ITEMS[k].key]];
+const POCKETS = [['Heilung', k => ITEMS[k].heal || ITEMS[k].apfill || ITEMS[k].cure], ['Fangen', k => ITEMS[k].ball || ITEMS[k].bait], ['Wichtiges', k => ITEMS[k].key]];
 class Bag extends Screen {
   constructor(G, res) { super(res); this.G = G; this.t = 0; this.i = 0; }
   list() { const b = this.G.state.bag; return Object.keys(b).filter(k => b[k] > 0 && ITEMS[k] && POCKETS[this.t][1](k)); }
@@ -58,6 +58,7 @@ class Bag extends Screen {
   async use(k) {
     const s = this.G.state, I = ITEMS[k];
     if (k === 'epteiler') { s.flags.epOff = !s.flags.epOff; sfx.ok(); return say(s.flags.epOff ? 'Der EP-Teiler ist jetzt AUS. Nur Mythen, die kämpfen, bekommen EP.' : 'Der EP-Teiler ist jetzt AN. Das ganze Team bekommt EP!'); }
+    if (I.cure) { const L = s.team.filter(m => m.status); if (!L.length) { sfx.bump(); return toast('Niemand im Team hat einen Zustand.'); } const c = await choose(L.map(m => ({ label: `${m.name}  Lv ${m.lvl}`, right: m.status })), { title: `${I.n} für …`, cancel: true, w: 190 }); if (c === null) return; delete L[c].status; delete L[c].sleep; s.bag[k]--; sfx.heal(); toast(`${L[c].name} ist wieder gesund`); this.i = Math.min(this.i, Math.max(0, this.list().length - 1)); return; }
     if (I.apfill) { const c = await choose(s.team.map(m => ({ label: `${m.name}  Lv ${m.lvl}` })), { title: `${I.n} für …`, cancel: true, w: 190 }); if (c === null) return; s.team[c].ap = {}; s.bag[k]--; sfx.heal(); toast(`AP von ${s.team[c].name} aufgefüllt`); this.i = Math.min(this.i, Math.max(0, this.list().length - 1)); return; }
     if (!I.heal) { sfx.bump(); return toast(I.ball || I.bait ? 'Das benutzt du im Kampf gegen wilde Mythen.' : 'Das kannst du hier nicht benutzen.'); }
     const L = s.team.filter(m => m.hp > 0 && m.hp < maxHp(m)); if (!L.length) { sfx.bump(); return toast('Gerade braucht niemand Heilung.'); }
@@ -69,7 +70,7 @@ class Bag extends Screen {
     POCKETS.forEach(([n], i) => { const w = (W - 20) / 3, x = 10 + i * w, on = i === this.t; c.fillStyle = on ? COL.gold : 'rgba(255,255,255,.08)'; c.beginPath(); c.roundRect(x + 2, y0, w - 4, 16, 8); c.fill(); label(c, n, x + w / 2, y0 + 4, 7.5, on ? '#2a1c08' : COL.dim, 'center', 800); });
     if (!L.length) label(c, 'Diese Tasche ist leer.', W / 2, y0 + 50, 8.5, COL.dim, 'center', 500);
     L.forEach((k, i) => { const y = y0 + 26 + i * 22, on = i === this.i; panel(c, 10, y, W - 20, 19, { r: 6, line: on ? 'rgba(88,216,232,.9)' : 'rgba(255,255,255,.14)', top: on ? 'rgba(52,62,104,.98)' : 'rgba(30,36,64,.9)' }); drawIcon(c, k, 13, y + 1.5, 16); label(c, ITEMS[k].n, 31, y + 5, 9, COL.ink, 'left', 700); if (!ITEMS[k].key) label(c, '×' + b[k], W - 18, y + 5.5, 8, COL.gold, 'right', 700); else if (k === 'epteiler') label(c, this.G.state.flags.epOff ? 'AUS' : 'AN', W - 18, y + 5.5, 8, this.G.state.flags.epOff ? COL.dim : COL.green, 'right', 800); });
-    const k = L[this.i]; if (k) { c.font = font(8, 500); const ls = wrap(c, ITEMS[k].d + (ITEMS[k].heal || ITEMS[k].apfill ? '  (A: benutzen)' : k === 'epteiler' ? '  (A: umschalten)' : ''), W - 40); panel(c, 10, E.LH - 26 - ls.length * 10.5 - 10, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, E.LH - 31 - ls.length * 10.5 + j * 10.5, 8, COL.dim, 'left', 500)); }
+    const k = L[this.i]; if (k) { c.font = font(8, 500); const ls = wrap(c, ITEMS[k].d + (ITEMS[k].heal || ITEMS[k].apfill || ITEMS[k].cure ? '  (A: benutzen)' : k === 'epteiler' ? '  (A: umschalten)' : ''), W - 40); panel(c, 10, E.LH - 26 - ls.length * 10.5 - 10, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, E.LH - 31 - ls.length * 10.5 + j * 10.5, 8, COL.dim, 'left', 500)); }
     c.globalAlpha = 1;
   }
 }

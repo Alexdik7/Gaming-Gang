@@ -2,6 +2,8 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
+
+**v1.7.0:** Mythen-Lager (Team → SELECT/Knopf „Lager“: greifen, tauschen, ablegen, freilassen; Mythen im Lager ruhen sich aus) in `ui/team.js` (`Box`). Zustände Brand/Gift/Starre/Schlaf: `STATUS` in data.js, `m.status`/`m.sleep`, Attacken mit `st: [zustand, chance]` oder `e.status`, `inflict`/`statusTick` in battle.js, neue Attacken Giftsporen/Schlaflied/Starrblick, Item Heilkraut (`cure`), Zustand erhöht die Fangchance (×1,5, Schlaf ×2 in `catchP`).
 ## Stand v1.6.0 (Geschichte komplett: 3 Kapitel, 4 Enden, 57 Mythen) (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).

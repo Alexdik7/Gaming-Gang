@@ -1,10 +1,56 @@
 // Team-Bildschirm: Karten mit lebenden Kreaturen, KP/EP, Attacken; Reihenfolge ändern
 import { E, input, pressed, push, pop, sfx, tween, easeOut } from '../engine.js';
 import { Beast } from '../art/beasts.js';
-import { SPECIES, MOVES, TYPES } from '../data/data.js';
-import { maxHp, specOf, monName } from '../data/mon.js';
-import { panel, label, font, wrap, COL } from './ui.js';
+import { SPECIES, MOVES, TYPES, STATUS } from '../data/data.js';
+import { maxHp, specOf, monName, restore } from '../data/mon.js';
+import { panel, label, font, wrap, COL, ask, toast } from './ui.js';
 
+const chip = (c, st, x, y) => { const S = STATUS[st]; c.fillStyle = S.c; c.beginPath(); c.roundRect(x, y, 19, 8, 4); c.fill(); label(c, S.k, x + 9.5, y + 1, 5.5, '#10141f', 'center', 800); };
+// Mythen-Lager: oben das Team (6 Plätze), darunter das Lager als Raster. A greift, A auf einem zweiten Platz tauscht/verschiebt, SELECT lässt frei.
+class Box {
+  constructor(G, res, team) { this.G = G; this.res = res; this.team = team; this.modal = true; this.i = 0; this.k = 0; this.grab = -1; this.busy = false; tween(0.2, k => (this.k = k), easeOut); }
+  get T() { return this.G.state.team; } get B() { return this.G.state.box; }
+  get n() { return 6 + Math.max(12, Math.ceil((this.B.length + 1) / 6) * 6); }
+  get(i) { return i < 6 ? this.T[i] : this.B[i - 6]; }
+  geo() { const W = E.LW, s = Math.floor((W - 16) / 6), x0 = (W - s * 6) / 2, yT = 30 + E.top, yB = yT + s + 22, rows = Math.max(1, Math.floor((E.LH - yB - 96) / s)); return { s, x0, yT, yB, rows }; }
+  cell(i) { const g = this.geo(); if (i < 6) return { x: g.x0 + i * g.s, y: g.yT, s: g.s }; const r = ((i - 6) / 6 | 0) - this.scroll(), cx = (i - 6) % 6; return r < 0 || r >= g.rows ? null : { x: g.x0 + cx * g.s, y: g.yB + r * g.s, s: g.s }; }
+  scroll() { const g = this.geo(), r = this.i < 6 ? 0 : (this.i - 6) / 6 | 0; this.sc = Math.max(Math.min(this.sc || 0, r), r - g.rows + 1, 0); return this.sc; }
+  move(a, b) {
+    const T = this.T, B = this.B, A = this.get(a), Z = this.get(b); if (!A || a === b) return sfx.back();
+    const inT = i => i < 6; let ok = true;
+    if (inT(a) === inT(b)) { const L = inT(a) ? T : B, ia = inT(a) ? a : a - 6, ib = inT(b) ? b : b - 6; if (Z) [L[ia], L[ib]] = [L[ib], L[ia]]; else { L.splice(ia, 1); L.push(A); } }
+    else if (inT(a)) { if (Z) { T[a] = Z; B[b - 6] = A; restore(A); } else if (T.length > 1) { T.splice(a, 1); B.push(A); restore(A); } else ok = false; }
+    else if (Z) { B[a - 6] = Z; T[b] = A; restore(Z); } else if (T.length < 6) { B.splice(a - 6, 1); T.push(A); } else ok = false;
+    if (!ok) { sfx.bump(); return toast('Mindestens ein Mythos muss im Team bleiben.'); }
+    if (!T.some(m => m.hp > 0)) restore(T[0]); sfx.get();
+  }
+  act() { if (this.grab < 0) { if (this.get(this.i)) { this.grab = this.i; sfx.ok(); } else sfx.bump(); } else { this.move(this.grab, this.i); this.grab = -1; } }
+  async free() { const m = this.get(this.i); if (!m || this.grab >= 0) return; if (this.i < 6) { sfx.bump(); return toast('Freilassen geht nur aus dem Lager.'); } this.busy = true; if (await ask(`${monName(m)} (Lv ${m.lvl}) wirklich in die Wildnis entlassen? Das lässt sich nicht rückgängig machen.`)) { this.B.splice(this.i - 6, 1); sfx.get(); toast(`Leb wohl, ${m.name}!`); } this.busy = false; }
+  update() {
+    if (this.busy) return; const n = this.n; let i = this.i;
+    if (pressed('right')) i = i % 6 === 5 ? i - 5 : i + 1; if (pressed('left')) i = i % 6 === 0 ? i + 5 : i - 1; if (pressed('down')) i = i + 6 < n ? i + 6 : i % 6; if (pressed('up')) i = i - 6 >= 0 ? i - 6 : i;
+    if (i !== this.i) { this.i = i; sfx.blip(); }
+    if (input.tap) { const t = input.tap; let hit = -1; for (let j = 0; j < n; j++) { const r = this.cell(j); if (r && t.x >= r.x && t.x < r.x + r.s && t.y >= r.y && t.y < r.y + r.s) hit = j; } if (hit >= 0) { if (hit === this.i || this.grab >= 0) { this.i = hit; this.act(); } else { this.i = hit; sfx.blip(); } } else if (t.y > E.LH - 26) return t.x > E.LW / 2 ? this.free() : this.close(); }
+    else if (pressed('select')) this.free(); else if (pressed('a')) this.act(); else if (pressed('b') || pressed('menu')) { if (this.grab >= 0) { this.grab = -1; sfx.back(); } else this.close(); }
+  }
+  close() { sfx.back(); pop(this); this.res(); }
+  drawUI(c) {
+    const W = E.LW, H = E.LH, g = this.geo(), sc = this.scroll(); c.fillStyle = '#0a0d1e'; c.globalAlpha = Math.min(1, this.k * 1.6); c.fillRect(0, 0, W, H); c.globalAlpha = this.k;
+    label(c, 'Mythen-Lager', 12, 8 + E.top, 13, COL.gold, 'left', 800); label(c, this.grab >= 0 ? 'Wähle den Zielplatz' : 'A: greifen · nochmal A: ablegen', W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500);
+    label(c, 'TEAM', g.x0 + 2, g.yT - 9, 6, COL.teal, 'left', 800); label(c, `LAGER  ${this.B.length}`, g.x0 + 2, g.yB - 9, 6, COL.teal, 'left', 800); const rowsAll = (this.n - 6) / 6; if (rowsAll > g.rows) label(c, `Reihe ${sc + 1}–${Math.min(rowsAll, sc + g.rows)} / ${rowsAll}`, W - g.x0 - 2, g.yB - 9, 6, COL.dim, 'right', 600);
+    for (let j = 0; j < this.n; j++) { const r = this.cell(j); if (!r) continue; const m = this.get(j), on = j === this.i;
+      panel(c, r.x + 1, r.y + 1, r.s - 2, r.s - 2, { r: 5, line: j === this.grab ? COL.teal : on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.14)', top: on ? 'rgba(52,62,104,.98)' : j < 6 ? 'rgba(34,42,76,.95)' : 'rgba(24,28,52,.95)' });
+      if (!m) continue; c.imageSmoothingEnabled = false; c.globalAlpha = this.k * (j === this.grab ? 0.5 : m.hp > 0 ? 1 : 0.4); c.drawImage(this.team.beast(m).render(on ? E.t : 0.5), r.x + 1, r.y - 1, r.s - 2, r.s - 2); c.globalAlpha = this.k; c.imageSmoothingEnabled = true;
+      label(c, '' + m.lvl, r.x + r.s - 4, r.y + r.s - 10, 5.5, m.star ? COL.gold : COL.ink, 'right', 800); if (m.star) label(c, '★', r.x + 4, r.y + 3, 6, COL.gold, 'left', 800); }
+    const m = this.get(this.i), y = g.yB + g.rows * g.s + 6; panel(c, 8, y, W - 16, H - y - 26, { r: 7 });
+    if (m) { const S = SPECIES[m.sp], mx = maxHp(m); label(c, monName(m), 16, y + 6, 10, m.star ? COL.gold : COL.ink, 'left', 700); label(c, 'Lv ' + m.lvl, W - 16, y + 7, 8, COL.gold, 'right', 700);
+      S.types.forEach((t, j) => { c.fillStyle = TYPES[t].c; c.beginPath(); c.roundRect(16 + j * 30, y + 20, 27, 8, 4); c.fill(); label(c, TYPES[t].n, 29.5 + j * 30, y + 21, 5.5, '#10141f', 'center', 800); }); if (m.status) chip(c, m.status, 16 + S.types.length * 30, y + 20);
+      label(c, `${Math.max(0, Math.ceil(m.hp))}/${mx} KP`, W - 16, y + 20, 7, COL.dim, 'right');
+      m.moves.forEach((id, j) => { const M = MOVES[id], x = 16 + (j % 2) * ((W - 32) / 2), yy = y + 33 + (j >> 1) * 11; c.fillStyle = TYPES[M.t].c; c.fillRect(x, yy + 1, 2.5, 7); label(c, M.n + (M.p ? '  ' + M.p : ''), x + 6, yy, 7.5, COL.ink, 'left', 600); }); }
+    else label(c, this.i < 6 ? 'Freier Platz im Team' : 'Freier Platz im Lager. Mythen im Lager ruhen sich aus und sind wieder fit.', 16, y + 8, 7, COL.dim, 'left', 500);
+    label(c, 'B: zurück', W / 4, H - 13, 6.5, COL.dim, 'center', 500); label(c, 'SELECT: freilassen', W * 0.75, H - 13, 6.5, this.i >= 6 && m ? COL.red : COL.dim, 'center', 600); c.globalAlpha = 1;
+  }
+}
 class Team {
   constructor(G, res) { this.G = G; this.res = res; this.modal = true; this.i = 0; this.k = 0; this.grab = -1; tween(0.2, k => (this.k = k), easeOut); this.beasts = new Map(); }
   get L() { return this.G.state.team; }
@@ -13,10 +59,11 @@ class Team {
   act() { const L = this.L; if (this.grab < 0) { this.grab = this.i; sfx.ok(); } else { if (this.grab !== this.i) { [L[this.grab], L[this.i]] = [L[this.i], L[this.grab]]; sfx.get(); } else sfx.back(); this.grab = -1; } }
   update() {
     const n = this.L.length; if (pressed('down')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('up')) { this.i = (this.i + n - 1) % n; sfx.blip(); }
-    if (input.tap) { const t = input.tap, r = this.rows().findIndex(r => t.y > r.y && t.y < r.y + r.h); if (r >= 0) { if (r === this.i || this.grab >= 0) { this.i = r; this.act(); } else { this.i = r; sfx.blip(); } } else if (t.y > E.LH - 26) return this.close(); }
-    else if (pressed('a')) this.act(); else if (pressed('b') || pressed('menu')) { if (this.grab >= 0) { this.grab = -1; sfx.back(); } else this.close(); }
+    if (input.tap) { const t = input.tap, r = this.rows().findIndex(r => t.y > r.y && t.y < r.y + r.h); if (r >= 0) { if (r === this.i || this.grab >= 0) { this.i = r; this.act(); } else { this.i = r; sfx.blip(); } } else if (t.y > E.LH - 26) return t.x > E.LW / 2 ? this.box() : this.close(); }
+    else if (pressed('select')) this.box(); else if (pressed('a')) this.act(); else if (pressed('b') || pressed('menu')) { if (this.grab >= 0) { this.grab = -1; sfx.back(); } else this.close(); }
   }
   close() { sfx.back(); pop(this); this.res(); }
+  async box() { sfx.ok(); this.grab = -1; await new Promise(res => push(new Box(this.G, res, this))); this.i = Math.min(this.i, this.L.length - 1); }
   drawUI(c) {
     const W = E.LW, H = E.LH; c.fillStyle = `rgba(8,10,24,${0.9 * this.k})`; c.fillRect(0, 0, W, H); c.globalAlpha = this.k;
     label(c, 'Dein Team', 12, 8 + E.top, 13, COL.gold, 'left', 800); label(c, this.grab >= 0 ? 'Wähle den Tauschplatz' : 'Antippen: auswählen · nochmal: verschieben', W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500);
@@ -27,10 +74,10 @@ class Team {
       S.types.forEach((t, j) => { c.fillStyle = TYPES[t].c; c.beginPath(); c.roundRect(r.x + 52 + j * 30, r.y + 18.5, 27, 8, 4); c.fill(); label(c, TYPES[t].n, r.x + 65.5 + j * 30, r.y + 19.5, 5.5, '#10141f', 'center', 800); });
       const bx = r.x + 52, bw = r.w - 62; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.roundRect(bx, r.y + 31, bw, 6, 3); c.fill(); if (k > 0) { c.fillStyle = k > 0.5 ? '#4ad87a' : k > 0.2 ? '#f2b632' : '#f05a5a'; c.beginPath(); c.roundRect(bx + 1, r.y + 32, Math.max(3, (bw - 2) * k), 4, 2); c.fill(); }
       label(c, `${Math.max(0, Math.ceil(m.hp))}/${mx} KP`, r.x + r.w - 9, r.y + 19, 7, COL.dim, 'right'); const a = m.lvl ** 3, b = (m.lvl + 1) ** 3; c.fillStyle = COL.teal; c.fillRect(bx, r.y + 40, bw * Math.max(0, Math.min(1, (m.xp - a) / (b - a))), 1.5);
-      if (i === 0) label(c, 'SPITZE', r.x + r.w - 40, r.y + 6.5, 5.5, COL.teal, 'right', 800);
+      if (i === 0) label(c, 'SPITZE', r.x + r.w - 40, r.y + 6.5, 5.5, COL.teal, 'right', 800); if (m.status) chip(c, m.status, r.x + 52 + S.types.length * 30, r.y + 18.5);
     });
     const m = this.L[this.i], y = 32 + E.top + this.L.length * 49 + 2; if (m && y + 80 < H) { panel(c, 8, y, W - 16, H - y - 34, { r: 7 }); c.font = font(7.5, 500); wrap(c, SPECIES[m.sp].lore, W - 36).slice(0, 2).forEach((l, j) => label(c, l, 16, y + 6 + j * 10, 7.5, COL.dim, 'left', 500)); m.moves.forEach((id, j) => { const M = MOVES[id], x = 16 + (j % 2) * ((W - 32) / 2), yy = y + 30 + (j >> 1) * 11; c.fillStyle = TYPES[M.t].c; c.fillRect(x, yy + 1, 2.5, 7); label(c, M.n + (M.p ? '  ' + M.p : ''), x + 6, yy, 7.5, COL.ink, 'left', 600); }); }
-    label(c, 'B: zurück', W / 2, H - 13, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'B: zurück', W / 4, H - 13, 6.5, COL.dim, 'center', 500); panel(c, W / 2 + 4, H - 21, W / 2 - 12, 17, { r: 6, line: 'rgba(88,216,232,.8)' }); label(c, `Lager (${this.G.state.box.length})  · SELECT`, W * 0.75 - 2, H - 16, 6.5, COL.teal, 'center', 700); c.globalAlpha = 1;
   }
 }
 export const teamScreen = G => new Promise(res => push(new Team(G, res)));

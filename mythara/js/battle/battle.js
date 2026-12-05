@@ -6,7 +6,7 @@ import { drawIcon, ballColor } from '../art/icons.js';
 import { moveFx, drawExtra } from './moves_fx.js';
 import { Vfx, RAMP } from './vfx.js';
 import { drawBg, bgTheme } from './bg.js';
-import { SPECIES, MOVES, TYPES, ITEMS, eff } from '../data/data.js';
+import { SPECIES, MOVES, TYPES, ITEMS, STATUS, eff } from '../data/data.js';
 import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp, catchRate, specOf, monName, catchP } from '../data/mon.js';
 import { nameEntry } from '../intro.js';
 import { panel, label, font, wrap, COL, choose, say, ask } from '../ui/ui.js';
@@ -48,7 +48,7 @@ class Battle {
     while (!result) {
       const act = await this.choose(); if (act.t === 'flee') { sfx.whoosh(); await this.msg('Du ziehst dich zurück.'); result = 'flee'; break; }
       const foeMove = this.aiMove(); const turnNow = this.turn;
-      const first = act.t !== 'move' || stat(this.P, 5) >= stat(this.F, 5);
+      const spd = m => stat(m, 5) * (m.status === 'starre' ? 0.5 : 1), first = act.t !== 'move' || spd(this.P) >= spd(this.F);
       const order = first ? ['p', 'f'] : ['f', 'p'];
       for (const side of order) {
         if (result) break;
@@ -56,6 +56,7 @@ class Battle {
         else if (this.F.hp > 0) { if (this.bait > 0 && Math.random() < 0.45) { await tween(0.3, k => (this.a.f.act = Math.sin(k * Math.PI) * 0.4)); this.a.f.act = 0; await this.msg(`${this.F.name} knabbert genüsslich an der Lockbeere.`, 0.4); } else await this.attack('f', foeMove); }
         if (!result) { const r = await this.checkFaint(); if (r === 'next') break; result = r; }
       }
+      if (!result) { await this.statusTick(); const r = await this.checkFaint(); if (r && r !== 'next') result = r; }
       this.turn = turnNow + 1; if (this.bait > 0 && --this.bait === 0 && !result) await this.msg(`${this.F.name} hat die Lockbeere aufgefressen.`, 0.3);
     }
     if (result === 'win' && o.trainer) { s.money += o.trainer.reward || 0; await this.msg(`${o.trainer.name}: ${o.trainer.lose || '…'}`); if (o.trainer.reward) await this.msg(`Du erhältst ${o.trainer.reward} Kronen.`); }
@@ -83,15 +84,19 @@ class Battle {
   aiMove() { const F = this.F, P = this.P; if (Math.random() < (this.o.trainer ? 0.35 : this.o.boss ? 0.25 : 0.7)) return F.moves[Math.floor(Math.random() * F.moves.length)]; let best = F.moves[0], bs = -1; for (const id of F.moves) { const M = MOVES[id], sc = (M.p ? M.p * eff(M.t, SPECIES[P.sp].types) * (SPECIES[F.sp].types.includes(M.t) ? 1.5 : 1) : 18) * rnd(0.7, 1.3); if (sc > bs) { bs = sc; best = id; } } return best; }
   async attack(side, id) {
     const me = side === 'p' ? this.P : this.F, he = side === 'p' ? this.F : this.P, o = side === 'p' ? 'f' : 'p', M = MOVES[id], A = this.a[side];
-    if (me.hp <= 0) return; if (side === 'p' && id !== 'ringen') useAp(me, id); await this.msg(`${side === 'f' && !this.o.trainer && !this.o.boss ? 'Wildes ' : ''}${me.name} setzt ${M.n} ein!`, 0.25);
+    if (me.hp <= 0) return;
+    if (me.status === 'schlaf') { if (--me.sleep > 0) { for (let i = 0; i < 3; i++) this.vfx.add({ kind: 'smoke', add: false, x: this.pos(side).x + 10 + i * 6, y: this.pos(side).y - 70 - i * 8, vx: 6, vy: -14, l: 0.9, s0: 3 + i, s1: 5 + i, a: 0.7, ramp: ['#d8e8ff'] }); return this.msg(`${me.name} schläft tief und fest.`, 0.45); } delete me.status; await this.msg(`${me.name} wacht auf!`, 0.35); }
+    if (me.status === 'starre' && Math.random() < 0.25) { tween(0.3, k => (A.x = Math.sin(k * 40) * 2)).then(() => (A.x = 0)); this.vfx.sparks(this.pos(side).x, this.pos(side).y - 36, 8, ['#fff8a0', '#f2d040'], 90); return this.msg(`${me.name} ist starr und kann sich nicht rühren!`, 0.45); }
+    if (side === 'p' && id !== 'ringen') useAp(me, id); await this.msg(`${side === 'f' && !this.o.trainer && !this.o.boss ? 'Wildes ' : ''}${me.name} setzt ${M.n} ein!`, 0.25);
     if (Math.random() * 100 > M.a * STG(this.stg[side].acc)) { await this.lunge(side, 0.5); return this.msg('Daneben!', 0.5); }
     if (M.k === 'stat') {
       if (await moveFx(this, id, side, o) === false) { await tween(0.3, k => (A.act = Math.sin(k * Math.PI) * 0.6)); A.act = 0; await this.fx(M.fx, M.e?.self || M.e?.heal ? side : o, side); }
+      if (M.e?.status) return this.inflict(he, o, M.e.status, true);
       if (M.e?.heal) { me.hp = Math.min(maxHp(me), me.hp + Math.floor(maxHp(me) * M.e.heal)); sfx.heal(); await this.hpTo(side); return this.msg(`${me.name} erholt sich.`, 0.5); }
       const tg = M.e.self ? side : o, st = this.stg[tg]; st[M.e.stat] = Math.max(-4, Math.min(4, st[M.e.stat] + M.e.by));
       return this.msg(`${{ atk: 'Angriff', def: 'Verteidigung', acc: 'Genauigkeit' }[M.e.stat]} von ${(M.e.self ? me : he).name} ${M.e.by > 0 ? 'steigt' : 'sinkt'}!`, 0.5);
     }
-    const phys = M.k === 'phys', at = stat(me, phys ? 1 : 3) * (phys ? STG(this.stg[side].atk) : 1), df = stat(he, phys ? 2 : 4) * (phys ? STG(this.stg[o].def) : 1);
+    const phys = M.k === 'phys', at = stat(me, phys ? 1 : 3) * (phys ? STG(this.stg[side].atk) * (me.status === 'brand' ? 0.7 : 1) : 1), df = stat(he, phys ? 2 : 4) * (phys ? STG(this.stg[o].def) : 1);
     const e = eff(M.t, SPECIES[he.sp].types), stab = SPECIES[me.sp].types.includes(M.t) ? 1.5 : 1, crit = Math.random() < 1 / 14;
     const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * (crit ? 1.5 : 1) * rnd(0.85, 1)));
     if (await moveFx(this, id, side, o) === false) await this.lunge(side, 1, () => this.fx(M.fx, o, side));
@@ -99,6 +104,18 @@ class Battle {
     const H = this.a[o]; tween(0.45, k => { H.hurt = (1 - k) * (Math.floor(k * 8) % 2 ? 0.2 : 0.9); H.x = Math.sin(k * 30) * 4 * (1 - k); }).then(() => { H.hurt = 0; H.x = 0; });
     await this.hpTo(o);
     if (crit) await this.msg('Volltreffer!', 0.4); if (e > 1) await this.msg('Das ist sehr wirksam!', 0.45); else if (e < 1) await this.msg('Das ist wenig wirksam …', 0.45);
+    if (M.st && he.hp > 0 && !he.status && Math.random() < M.st[1]) await this.inflict(he, o, M.st[0]);
+  }
+  // Zustand zufügen. Glut-Mythen brennen nicht, Funke-Mythen erstarren nicht, Flora-Mythen sind gegen Gift gefeit.
+  async inflict(m, side, st, say) {
+    const types = SPECIES[m.sp].types, immune = (st === 'brand' && types.includes('glut')) || (st === 'starre' && types.includes('funke')) || (st === 'gift' && types.includes('flora'));
+    if (m.status || immune) { if (say) await this.msg(immune ? `${m.name} ist dagegen gefeit.` : 'Es zeigt keine Wirkung.', 0.4); return; }
+    m.status = st; if (st === 'schlaf') m.sleep = 2 + Math.floor(Math.random() * 3); const p = this.pos(side); sfx.bump(); this.vfx.burst(p.x, p.y - 36, 16, [STATUS[st].c, '#ffffff'], 90, 5); this.vfx.ring(p.x, p.y - 36, STATUS[st].c, 30, 0.4, 0.9, 2);
+    await this.msg({ brand: `${m.name} fängt Feuer! Brand zehrt jede Runde an den KP.`, gift: `${m.name} wurde vergiftet!`, starre: `${m.name} erstarrt! Es wird langsamer und setzt manchmal aus.`, schlaf: `${m.name} schläft ein!` }[st], 0.45);
+  }
+  // Rundenende: Brand und Gift zehren
+  async statusTick() {
+    for (const side of ['p', 'f']) { const m = side === 'p' ? this.P : this.F; if (m.hp <= 0 || (m.status !== 'brand' && m.status !== 'gift')) continue; const d = Math.max(1, Math.floor(maxHp(m) / (m.status === 'gift' ? 8 : 12))), p = this.pos(side); m.hp = Math.max(0, m.hp - d); if (m.status === 'brand') { this.vfx.fire(p.x, p.y - 20, 8, { w: 14, size: 0.9 }); } else this.vfx.burst(p.x, p.y - 36, 10, ['#b45ce0', '#e0b0ff'], 60, 5); sfx.hit(); const H = this.a[side]; tween(0.3, k => (H.hurt = (1 - k) * 0.7)).then(() => (H.hurt = 0)); await this.hpTo(side); await this.msg(`${m.name} leidet unter ${STATUS[m.status].n === 'Gift' ? 'dem Gift' : 'dem Brand'}.`, 0.35); }
   }
   async lunge(side, amt, mid) { const A = this.a[side]; sfx.whoosh(); await tween(0.16, k => (A.act = k * amt), easeOut); const p = mid?.(); await tween(0.2, k => (A.act = (1 - k) * amt)); A.act = 0; await p; }
   hpTo(side) { const m = side === 'p' ? this.P : this.F, from = this.hp[side]; return tween(Math.min(0.8, 0.25 + Math.abs(from - m.hp) * 0.02), k => (this.hp[side] = from + (m.hp - from) * k)); }
@@ -127,6 +144,7 @@ class Battle {
   async swap(i) { await this.msg(`${this.P.name}, komm zurück!`, 0.3); await tween(0.25, k => (this.a.p.in = 1 - k)); await this.bring(i); }
   async useItem(k) {
     const I = ITEMS[k], s = this.s; s.bag[k]--;
+    if (I.cure) { if (!this.P.status) { s.bag[k]++; return this.msg(`${this.P.name} hat keinen Zustand, der kuriert werden müsste.`, 0.4); } delete this.P.status; delete this.P.sleep; sfx.heal(); this.vfx.burst(this.pos('p').x, this.pos('p').y - 36, 14, ['#7dffb0', '#ffffff'], 80, 5); return this.msg(`${this.P.name} ist wieder gesund.`, 0.4); }
     if (I.bait) { const a0 = this.pos('p'), b0 = this.pos('f'); this.orb = { x: a0.x, y: a0.y - 40, r: 0, c: '#f06a9a' }; sfx.whoosh(); await tween(0.45, k2 => { this.orb.x = a0.x + (b0.x - a0.x - 26) * k2; this.orb.y = a0.y - 40 + (b0.y - 6 - (a0.y - 40)) * k2 - Math.sin(k2 * Math.PI) * 40; this.orb.r = k2 * 8; }); this.orb = null; this.bait = 3; sfx.cry(SPECIES[this.F.sp].cry * 1.2); await this.hop('f'); for (let i = 0; i < 6; i++) this.vfx.add({ x: b0.x + rnd(-20, 20), y: b0.y - 60 - rnd(0, 20), vy: -30, l: 0.9, s0: 5, s1: 1, ramp: ['#ff9ac0', '#f06a9a'] }); return this.msg(`${this.F.name} schnuppert an der Lockbeere und ist abgelenkt!`, 0.5); }
     if (I.apfill) { this.P.ap = {}; sfx.heal(); this.shape({ kind: 'arrow', x: this.pos('p').x, y: this.pos('p').y - 36, up: true, c: '#b07ae8' }, 0.55); await wait(0.4); return this.msg(`Die AP von ${this.P.name} sind wieder voll.`, 0.4); }
     if (I.heal) { this.P.hp = Math.min(maxHp(this.P), this.P.hp + I.heal); sfx.heal(); this.burst(this.pos('p'), FXC.heal, 16); await this.hpTo('p'); return this.msg(`${this.P.name} wurde geheilt.`, 0.4); }
@@ -137,7 +155,7 @@ class Battle {
     if (this.streak >= 2) { this.note = { t: `Serie ×${this.streak}`, k: 0 }; tween(1.1, k2 => this.note && (this.note.k = k2)).then(() => (this.note = null)); }
     const bonus = I.ball * this.ballCond(I) * q.mult * (this.bait > 0 ? 1.5 : 1) * serie;
     await this.msg(`Du wirfst ein${/stein$/.test(I.n) ? 'en' : ''} ${I.n}!`, 0.3);
-    const max = maxHp(F), rate = S.cr ?? catchRate(S), A = ((3 * max - 2 * F.hp) * rate * bonus) / (3 * max), P = Math.min(1, A / 255), shakeP = Math.pow(P, 0.25); let shakes = 0, ok;
+    const P = catchP(F, bonus), shakeP = Math.pow(P, 0.25); let shakes = 0, ok;
     if (crit) { ok = Math.random() < Math.min(1, shakeP * 1.15); shakes = ok ? 1 : 0; } else { while (shakes < 4 && Math.random() < shakeP) shakes++; ok = shakes >= 4; }
     if (crit) { this.flash = 0.3; tween(0.3, k2 => (this.flash = 0.3 * (1 - k2))); sfx.get(); await this.msg('Kritischer Fang!', 0.5); }
     this.orb = { x: a.x, y: a.y - 40, r: 0, k: 1, c: col, crit }; sfx.whoosh();
@@ -153,7 +171,7 @@ class Battle {
     if (!before) { const rew = 60 + F.lvl * 12; s.money += rew; sfx.get(); await this.msg(`Neu im Sammelbuch: ${F.name}! Die Gilde zahlt dir ${rew} Kronen Finderlohn.`); }
     if (F.star) { (s.stars ||= {})[F.sp] = 1; await this.msg('Eine Sternform! Davon gibt es nur ganz wenige.'); }
     if (await ask(`Möchtest du ${F.name} einen Namen geben?`)) { const nm = await nameEntry(F.name, `Name für ${SPECIES[F.sp].name}`); if (nm && nm !== F.name) { F.name = nm; F.nick = true; } }
-    s.caught[F.sp] = 1; if (s.team.length < 6) s.team.push(F); else { s.box.push(F); await this.msg(`${F.name} wartet im Hüterhaus auf dich.`); }
+    s.caught[F.sp] = 1; if (s.team.length < 6) s.team.push(F); else { s.box.push(F); await this.msg(`Dein Team ist voll. ${F.name} wartet im Lager (Team → Lager).`); }
     return 'caught';
   }
   // ---------------------------------------------------------------- Eingabe-Schritte
@@ -165,7 +183,7 @@ class Battle {
     const s = this.s, wild = !(this.o.trainer || this.o.boss);
     for (;;) {
       this.text = `Was soll ${this.P.name} tun?`; this.n = 99;
-      const nb = Object.keys(s.bag).filter(k => s.bag[k] > 0 && (ITEMS[k].heal || ITEMS[k].apfill || ((ITEMS[k].ball || ITEMS[k].bait) && wild))), others = s.team.filter((m, i) => m.hp > 0 && i !== this.pi).length;
+      const nb = Object.keys(s.bag).filter(k => s.bag[k] > 0 && (ITEMS[k].heal || ITEMS[k].apfill || ITEMS[k].cure || ((ITEMS[k].ball || ITEMS[k].bait) && wild))), others = s.team.filter((m, i) => m.hp > 0 && i !== this.pi).length;
       const c = await this.pick([{ kind: 'root', ic: 'fight', l: 'KAMPF', sub: 'Attacke wählen', c: '#f06a6a' }, { kind: 'root', ic: 'bag', l: 'BEUTEL', sub: nb.length ? nb.reduce((a, k) => a + s.bag[k], 0) + ' Teile' : 'leer', c: '#f2c14e' }, { kind: 'root', ic: 'team', l: 'MYTHEN', sub: others ? others + ' bereit' : 'allein', c: '#6ad88a' }, { kind: 'root', ic: 'run', l: 'FLUCHT', sub: wild ? 'Zurückziehen' : 'nicht möglich', c: '#58d8e8', off: !wild }], false, this.rootSel || 0);
       this.rootSel = c;
       if (c === 0) {
@@ -273,7 +291,7 @@ class Battle {
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(x + 1, y + 2.5, w, h, 9); c.fill();
     const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#2a335e'); g.addColorStop(1, '#141a36'); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h, 9); c.fill(); c.strokeStyle = own ? 'rgba(242,193,78,.9)' : 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.stroke();
     c.fillStyle = TYPES[S.types[0]].c; c.beginPath(); c.roundRect(x + 3, y + 5, 3, h - 10, 1.5); c.fill();
-    label(c, monName(m), x + 11, y + 4.5, 10, m.star ? COL.gold : COL.ink, 'left', 800); label(c, 'Lv ' + m.lvl, x + w - 9, y + 5.5, 8, COL.gold, 'right', 800);
+    label(c, monName(m), x + 11, y + 4.5, 10, m.star ? COL.gold : COL.ink, 'left', 800); if (m.status) { const S2 = STATUS[m.status]; c.fillStyle = S2.c; c.beginPath(); c.roundRect(x + w - 50, y + 5.5, 17, 8.5, 4); c.fill(); c.fillStyle = '#10141f'; c.font = font(5.6, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(S2.k, x + w - 41.5, y + 10); } label(c, 'Lv ' + m.lvl, x + w - 9, y + 5.5, 8, COL.gold, 'right', 800);
     if (!own && this.s.caught[m.sp] && !this.o.trainer) { c.fillStyle = COL.teal; c.beginPath(); c.moveTo(x + w - 34, y + 6); c.lineTo(x + w - 31, y + 10); c.lineTo(x + w - 34, y + 14); c.lineTo(x + w - 37, y + 10); c.fill(); }
     { let px = x + 11; for (const t of S.types) px += this.pill(c, px, y + 17.5, t) + 3; } let sx2 = x + w - 9;
     for (const [key, n] of [['atk', 'ANG'], ['def', 'VER'], ['acc', 'GEN']]) if (st[key]) { const txt = n + (st[key] > 0 ? '▲' : '▼').repeat(Math.min(2, Math.abs(st[key]))); c.font = font(5.6, 800); const tw = c.measureText(txt).width + 8; c.fillStyle = 'rgba(12,16,32,.85)'; c.beginPath(); c.roundRect(sx2 - tw, y + h + 2, tw, 9, 4.5); c.fill(); label(c, txt, sx2 - 4, y + h + 3.6, 5.6, st[key] > 0 ? COL.green : COL.red, 'right', 800); sx2 -= tw + 3; }
