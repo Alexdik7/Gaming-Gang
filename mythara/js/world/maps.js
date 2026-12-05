@@ -306,7 +306,7 @@ MAPS.leuchtturm = { name: 'Leuchtturm', indoor: true, seed: 56, rows: room(7, 8,
 {
   const g = mk(34, 30); border(g, 'X', 'X'); R(g, 26, 22, 5, 4, '~'); R(g, 25, 23, 1, 2, 's'); R(g, 2, 24, 3, 3, 'P'); R(g, 28, 4, 3, 3, 'X');
   scatter(g, ',', 14, 29); scatter(g, 'r', 3, 77);
-  R(g, 16, 0, 2, 30, '='); R(g, 4, 9, 26, 2, '='); R(g, 4, 20, 25, 2, '='); R(g, 8, 8, 1, 1, '='); R(g, 24, 8, 1, 1, '='); R(g, 8, 19, 1, 1, '='); R(g, 27, 19, 1, 1, '='); R(g, 11, 22, 1, 6, '='); R(g, 8, 27, 4, 1, '='); R(g, 22, 15, 1, 5, '=');
+  R(g, 16, 0, 2, 30, '='); R(g, 4, 9, 26, 2, '='); R(g, 4, 20, 25, 2, '='); R(g, 8, 8, 1, 1, '='); R(g, 24, 8, 1, 1, '='); R(g, 8, 19, 1, 1, '='); R(g, 27, 19, 1, 1, '='); R(g, 11, 22, 1, 6, '='); R(g, 8, 27, 4, 1, '='); R(g, 22, 15, 1, 5, '='); R(g, 11, 28, 9, 2, '=');
   MAPS.glutheim = {
     name: 'Glutheim', sub: 'Stadt der Schmiede und Stollen', rows: done(g), seed: 87, music: 'city',
     houses: [
@@ -315,17 +315,18 @@ MAPS.leuchtturm = { name: 'Leuchtturm', indoor: true, seed: 56, rows: room(7, 8,
       { x: 5, y: 15, w: 6, h: 4, door: 3, roof: '#b84a3a', to: 'gh_gasthof', tx: 5, ty: 6, sign: true, kind: 'heal' },
       { x: 20, y: 11, w: 5, h: 4, door: 2, roof: '#6a5a58', wall: '#c8c0b8', to: 'krullhaus', tx: 4, ty: 6 },
       { x: 6, y: 23, w: 5, h: 4, door: 2, roof: '#c8983a', to: 'gh_markt', tx: 4, ty: 6, sign: true, kind: 'shop' },
+      { x: 13, y: 23, w: 8, h: 5, door: 4, roof: '#7a4ab0', wall: '#dcd8e8', to: 'zentrale', tx: 7, ty: 20, sign: true, need: 'rat', deny: 'Das Tor zur Helix-Zentrale ist verriegelt. Ohne Beschluss des Rats von Glutheim kommt hier niemand durch.' },
       { x: 24, y: 15, w: 6, h: 4, door: 3, roof: '#a83a2a', wall: '#d8c8b8', to: 'schmiede', tx: 5, ty: 6, sign: true },
     ],
-    things: [{ t: 'lamp', x: 15, y: 8 }, { t: 'lamp', x: 18, y: 12 }, { t: 'lamp', x: 15, y: 19 }, { t: 'lamp', x: 18, y: 23 }, { t: 'lamp', x: 10, y: 8 }, { t: 'lamp', x: 26, y: 19 },
-      { t: 'sign', x: 18, y: 3, text: 'GLUTHEIM\n„Der Berg gibt. Der Berg nimmt. Der Rat zählt nach.“' }, { t: 'sign', x: 18, y: 26, text: 'Süden: HELIX-ZENTRALE\nZutritt nur mit Beschluss des Rats von Glutheim.' }, { t: 'sign', x: 24, y: 23, text: 'HEISSE QUELLE\nSeit der Bohrung nur noch lauwarm.' }, { t: 'crate', x: 13, y: 24 }, { t: 'stump', x: 29, y: 12 }],
+    things: [{ t: 'lamp', x: 15, y: 8 }, { t: 'lamp', x: 18, y: 12 }, { t: 'lamp', x: 15, y: 19 }, { t: 'lamp', x: 22, y: 23 }, { t: 'lamp', x: 10, y: 8 }, { t: 'lamp', x: 26, y: 19 },
+      { t: 'sign', x: 18, y: 3, text: 'GLUTHEIM\n„Der Berg gibt. Der Berg nimmt. Der Rat zählt nach.“' }, { t: 'sign', x: 12, y: 27, text: 'HELIX-ZENTRALE\nZutritt nur mit Beschluss des Rats von Glutheim.' }, { t: 'sign', x: 24, y: 23, text: 'HEISSE QUELLE\nSeit der Bohrung nur noch lauwarm.' }, { t: 'crate', x: 13, y: 24 }, { t: 'stump', x: 29, y: 12 }],
     npcs: [
-      { id: 'gh_wache', look: 'helix', x: 15, y: 27, dir: 'right', name: 'Torwache' },
+      { id: 'gh_wache', look: 'helix', x: 15, y: 29, dir: 'up', name: 'Torwache' },
       { id: 'gh_kind', look: 'girl', x: 13, y: 12, dir: 'down', name: 'Mila', wander: 2 },
       { id: 'gh_alter', look: 'elder', x: 20, y: 21, dir: 'left', name: 'Alter Ruprecht' },
       { id: 'tovin_gh', look: 'tovin', x: 14, y: 21, dir: 'right', name: 'Tovin', show: s => s.flags.tovinAlly },
     ],
-    exits: [{ x: 16, y: 0, w: 2, to: 'hohlweg', tx: 12, ty: 42 }, { x: 16, y: 29, w: 2, to: null, deny: 'Das Tor zur Helix-Zentrale. Hier geht es weiter, sobald der Rat entschieden hat. (Kapitel 3 – Teil 2 folgt.)' }],
+    exits: [{ x: 16, y: 0, w: 2, to: 'hohlweg', tx: 12, ty: 42 }],
   };
 }
 MAPS.ratshaus = { name: 'Ratshaus', indoor: true, seed: 91, rows: room(11, 10, g => { R(g, 2, 3, 7, 4, 'c'); R(g, 0, 1, 11, 1, 'x'); }), back: { to: 'glutheim', x: 8, y: 8 },
@@ -346,3 +347,19 @@ MAPS.gh_gasthof = { name: 'Gasthof Zum Kessel', indoor: true, seed: 95, rows: ro
 MAPS.gh_markt = { name: 'Bergmarkt', indoor: true, seed: 96, rows: room(9, 8, g => R(g, 1, 3, 5, 1, 'x')), back: { to: 'glutheim', x: 8, y: 27 },
   things: [{ t: 'counter', x: 2, y: 2 }, { t: 'counter', x: 3, y: 2 }, { t: 'counter', x: 4, y: 2 }, { t: 'shelf', x: 6, y: 0 }, { t: 'shelf', x: 7, y: 0 }, { t: 'crate', x: 0, y: 6 }],
   npcs: [{ id: 'haendler3', look: 'girl', x: 3, y: 1, dir: 'down', name: 'Händlerin Jutta', big: true }] };
+
+// ------------------------------------------------------------ Helix-Zentrale: die große Halle
+MAPS.zentrale = { name: 'Helix-Zentrale', indoor: true, seed: 101, music: 'city', rows: room(15, 22, g => { R(g, 0, 1, 15, 21, 'x'); R(g, 5, 2, 5, 3, 'c'); R(g, 6, 9, 3, 3, 'W'); g[21][7] = 'm'; }), back: { to: 'glutheim', x: 17, y: 28 },
+  things: [{ t: 'machine', x: 1, y: 0, text: 'Speicherbank 1 von 40. Der Füllstand: 71 %.' }, { t: 'machine', x: 4, y: 0 }, { t: 'machine', x: 9, y: 0, text: 'Das Hauptpult. Drei Zeiger: STURM – GEZEITEN – GLUT. Alle drei im roten Bereich.' }, { t: 'machine', x: 12, y: 0 }, { t: 'counter', x: 1, y: 6 }, { t: 'counter', x: 2, y: 6 }, { t: 'counter', x: 12, y: 13 }, { t: 'counter', x: 13, y: 13 }, { t: 'crate', x: 0, y: 12 }, { t: 'crate', x: 14, y: 5 }, { t: 'crate', x: 0, y: 19 }, { t: 'crate', x: 14, y: 19 }, { t: 'shelf', x: 6, y: 12, text: 'Der Schacht der Kernbohrung, gesichert mit dickem Glas. Tief unten pulsiert rotes Licht.' }, { t: 'plant', x: 14, y: 20 }],
+  npcs: [
+    { id: 'z1', look: 'helix', x: 3, y: 17, dir: 'right', name: 'Zentral-Wache', sight: 4, trainer: { skip: s => s.flags.rat !== 'freie', team: [['blitzmarder', 22], ['nachtkauz', 22]], reward: 600, pre: 'Wache: Eindringling in Halle A!', lose: 'Halle A … verloren.', after: 'Wache: Wir haben Befehl, niemanden zum Pult zu lassen. Niemand hat gesagt, was wir tun sollen, wenn es nicht klappt.' } },
+    { id: 'z2', look: 'helix', x: 11, y: 15, dir: 'left', name: 'Zentral-Wache', sight: 4, trainer: { skip: s => s.flags.rat !== 'freie', team: [['schlackenbock', 22], ['sturmrochen', 23]], reward: 600, pre: 'Wache: Stehen bleiben! Der Streik endet hier!', lose: 'Sag den Kumpeln … ich hätt mitgemacht, wenn ich mich getraut hätte.', after: 'Wache: Mein Bruder fährt unter Tage ein. Der steht jetzt draußen vor dem Tor. Auf der anderen Seite.' } },
+    { id: 'z3', look: 'kron', x: 4, y: 8, dir: 'right', name: 'Sicherheitschef Dorn', sight: 5, trainer: { skip: s => s.flags.rat === 'helix', team: [['aschmolch', 23], ['moosfels', 23], ['blitzmarder', 24]], reward: 900, pre: 'Dorn: Ratssiegel, Streik, mir gleich. An MIR kommt keiner vorbei zur Direktorin.', lose: 'Dann … melde ich Sie an.', after: 'Dorn: Dreißig Jahre Sicherheit. Und das Gefährlichste im Haus war die ganze Zeit der Schacht.' } },
+    { id: 'z_forscher', look: 'girl', x: 12, y: 7, dir: 'left', name: 'Forscherin Lenya' },
+    { id: 'tovin_z', look: 'tovin', x: 9, y: 19, dir: 'left', name: 'Tovin', show: s => s.flags.tovinAlly },
+    { id: 'varn', look: 'vey', x: 7, y: 2, dir: 'down', name: 'Generaldirektorin Varn' },
+  ],
+  items: [{ id: 'akte_1', x: 1, y: 7, item: 'akte', n: 1 }, { id: 'akte_2', x: 13, y: 14, item: 'akte', n: 1, show: s => s.flags.rat !== 'gilde' }, { id: 'akte_3', x: 13, y: 3, item: 'akte', n: 1 }, { id: 'it_z1', x: 1, y: 14, item: 'kraeutertee', n: 2 }, { id: 'it_z2', x: 13, y: 9, item: 'aethertrank', n: 2 }] };
+MAPS.kern = { name: 'Kernbohrung', indoor: true, seed: 103, music: 'route', rows: room(13, 13, g => { R(g, 0, 1, 13, 12, 'x'); R(g, 4, 2, 5, 4, 'c'); g[12][6] = 'm'; }), back: { to: 'zentrale', x: 7, y: 4 },
+  things: [{ t: 'shrine', x: 5, y: 0, text: 'Der Schrein des Glutwächters. Ein Bohrkopf aus Helix-Stahl steckt mitten im Kristall.' }, { t: 'crate', x: 0, y: 10 }, { t: 'crate', x: 12, y: 10 }, { t: 'stove', x: 1, y: 3 }, { t: 'stove', x: 11, y: 3 }, { t: 'stove', x: 2, y: 8 }, { t: 'stove', x: 10, y: 8 }],
+  npcs: [{ id: 'ignarok', look: null, beast: 'ignarok', x: 6, y: 3, dir: 'down', name: 'Glutbote', show: s => !s.flags.kap3 }] };

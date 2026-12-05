@@ -4,6 +4,7 @@ import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo } from '../engine.js';
 import { mkMon, restore } from '../data/mon.js';
 import { rep, shop2 } from './kap1b.js';
+import * as K6 from './kap3b.js';
 
 export function goal(s) {
   const f = s.flags; if (!f.kap2) return null;
@@ -11,7 +12,7 @@ export function goal(s) {
   if (!f.brecher) return { t: 'Zurück nach Hause', d: 'Reise nach Lindenhain (SELECT → Windreise) und sprich mit Dorfälteste Runa.' };
   if (!f.glutheim) return { t: 'Der alte Hohlweg', d: 'Zerschlage die Felsen am Südausgang von Lindenhain (davor A drücken) und folge dem Hohlweg nach Süden.' };
   if (!f.rat) { const n = (f.hedda ? 1 : 0) + (f.krull ? 1 : 0) + (f.voss ? 1 : 0); return { t: `Der Rat von Glutheim (${n}/3)`, d: n >= 2 ? 'Du hast genug Stimmen. Sprich mit Ratsvorsteherin Alma im Ratshaus (goldenes Dach).' : 'Überzeuge mindestens zwei: Schmiedin Hedda (Schmiede), Bergmann Krull (Haus im Osten), Händler Voss (Ratshaus).' }; }
-  return { t: 'Kapitel 3 – Teil 1 abgeschlossen', d: 'Der Rat hat entschieden. Das Tor zur Helix-Zentrale steht offen. (Fortsetzung folgt.)' };
+  return K6.goal(s);
 }
 export function onMap(G, id) { if (id === 'glutheim') G.state.flags.glutheim = true; }
 // Schnellreise-Ziele (SELECT → Windreise)
@@ -19,6 +20,7 @@ export const TRAVEL = [['lindenhain', 13, 12, 'Lindenhain'], ['erlenfurt', 16, 2
 
 export async function step(G, W) {
   const s = G.state, f = s.flags, p = W.p;
+  await K6.step(G, W); if (W.busy) return;
   if (W.id === 'glutheim' && !f.ghAnkunft && p.y <= 3) { f.ghAnkunft = true; W.busy = true; await ankunft(G, W); W.busy = false; }
 }
 async function ankunft(G, W) {
@@ -51,9 +53,9 @@ export async function talk(G, n, W) {
     case 'tovin_gh': return say(f.rat ? ['Tovin: Morgen gehen wir rein. Durchs Haupttor oder durch den Keller, mir egal. Hauptsache zusammen.'] : ['Tovin: Voss hört nur auf Zahlen. Hedda nur auf das, was sie mit eigenen Augen sieht. Und Krull respektiert genau eine Sache: dass man stehen bleibt, wenn er schubst.'], N);
     case 'gh_kind': return say(['Mila: Nachts glüht der Berg jetzt auch ohne Ausbruch. Mama sagt, das ist die Bohrung. Ich sag, er hat Fieber.'], N);
     case 'gh_alter': return say(['Ruprecht: Die Zentrale zahlt die Schule, den Brunnen, die Straße. Und der halbe Ort arbeitet dort.', 'Ruprecht: Wenn der Rat gegen Helix stimmt, wovon leben wir dann? Wenn er dafür stimmt – wo leben wir dann?'], N);
-    case 'gh_wache': return say(f.rat ? ['Torwache: Ratsbeschluss liegt vor. Das Tor ist offen. (Fortsetzung folgt.)'] : ['Torwache: Zentralgelände. Ohne Beschluss des Rats von Glutheim kommt hier niemand durch – so steht es im Pachtvertrag, und daran hält sich sogar die Generaldirektorin.'], N);
+    case 'gh_wache': return say(f.rat ? ['Torwache: Ratsbeschluss liegt vor. Das Tor ist offen. Viel Glück da drin – das meine ich ernst.'] : ['Torwache: Zentralgelände. Ohne Beschluss des Rats von Glutheim kommt hier niemand durch – so steht es im Pachtvertrag, und daran hält sich sogar die Generaldirektorin.'], N);
   }
-  return null;
+  return K6.talk(G, n, W);
 }
 // Folge aus Kapitel 1: der verkaufte Falke
 async function falke(G, n, W) {
@@ -106,5 +108,5 @@ async function alma(G, N) {
   f.rat = k; sfx.get(); E.shake = 0.3;
   await say([{ gilde: 'Alma schlägt mit dem Hammer auf den Tisch. „Der Rat von Glutheim ordnet die Durchsuchung der Zentrale an.“', helix: 'Alma schlägt mit dem Hammer auf den Tisch. „Der Rat von Glutheim entsendet eine Schlichterin zur Generaldirektion.“', freie: 'Alma schlägt mit dem Hammer auf den Tisch. „Der Rat von Glutheim stellt fest: Ab morgen ruht die Arbeit im Berg.“' }[k], f.hedda && f.krull && f.voss ? 'Einstimmig. Selbst Alma sieht überrascht aus.' : 'Zwei Hände gehen hoch. Die dritte bleibt unten – und ihr Besitzer verlässt wortlos den Saal.']);
   rep(G, k === 'gilde' ? 'gilde' : k === 'helix' ? 'helix' : 'freie', 2); if (k === 'freie') rep(G, 'helix', -2); if (k === 'helix') rep(G, 'freie', -1);
-  await say(['Durch das Fenster siehst du die Zentrale. In einem der oberen Stockwerke geht ein Licht an. Jemand hat den Beschluss schon gehört.', 'Unter deinen Füßen zittert der Boden. Ganz leicht. Als würde sich etwas im Schlaf umdrehen.', 'ENDE VON KAPITEL 3 – TEIL 1\nDie Fortsetzung führt in die Zentrale und unter den Berg.']); G.autosave();
+  await say(['Durch das Fenster siehst du die Zentrale. In einem der oberen Stockwerke geht ein Licht an. Jemand hat den Beschluss schon gehört.', 'Unter deinen Füßen zittert der Boden. Ganz leicht. Als würde sich etwas im Schlaf umdrehen.', 'Das Tor der Zentrale – das violette Gebäude im Süden von Glutheim – steht jetzt offen.']); G.autosave();
 }

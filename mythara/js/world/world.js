@@ -19,7 +19,7 @@ export class World {
     if (!GC.has(id)) GC.set(id, paintGround(M.rows, M.seed || 1, !!M.indoor)); this.ground = GC.get(id);
     this.p = { x, y, px: x * T, py: y * T, dir, moving: false, k: 0, fx: x, fy: y, ph: 0, jump: 0, ride: !M.indoor && !!s.riding };
     this.npcs = (M.npcs || []).filter(n => !n.show || n.show(s)).map(n => ({ ...n, px: n.x * T, py: n.y * T, ox: n.x, oy: n.y, moving: false, k: 0, ph: 0, wt: rnd(1, 4) }));
-    this.items = (M.items || []).filter(i => !s.flags[i.id]);
+    this.items = (M.items || []).filter(i => !s.flags[i.id] && (!i.show || i.show(s)));
     this.things = (M.things || []).filter(t => !t.show || t.show(s)).map(t => ({ ...t, w: (SIZE[t.t] || [1, 1])[0], hh: (SIZE[t.t] || [1, 1])[1] }));
     this.houses = (M.houses || []).map(b => ({ ...b, art: house(b) }));
     this.p.swim = this.ch(x, y) === '~'; if (this.p.swim) this.p.ride = false;
@@ -58,7 +58,7 @@ export class World {
     if (pressed('b') && !this.M.indoor && s.flags.reiten && !input.stick && !p.swim) return this.toggleRide();
     const d = ['up', 'down', 'left', 'right'].find(k => input.held[k]); if (!d) { p.run = false; p.steps = 0; return; }
     p.dir = d; const [dx, dy] = DX[d], nx = p.x + dx, ny = p.y + dy;
-    const b = this.houseAt(nx, ny); if (b && d === 'up' && nx === b.x + b.door && ny === b.y + b.h - 1) return this.enter(b);
+    const b = this.houseAt(nx, ny); if (b && d === 'up' && nx === b.x + b.door && ny === b.y + b.h - 1) { if (b.need && !s.flags[b.need]) { this.deny(b.deny); return; } return this.enter(b); }
     const ex = (this.M.exits || []).find(e => ny >= e.y && ny < e.y + (e.h || 1) && nx >= e.x && nx < e.x + (e.w || 1)); if (ex && (!ex.to || (ex.need && !s.flags[ex.need]))) { this.deny(ex.deny); return; }
     if (this.solid(nx, ny)) { if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }
     p.run = !p.ride && !!(input.held.b || input.run); p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
@@ -160,6 +160,10 @@ export class World {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const inside = x >= 0 && y >= 0 && x < this.w && y < this.h; if (!inside && !out) continue;
       const ch = inside ? this.rows[y][x] : '~B'.includes(this.rows[Math.max(0, Math.min(this.h - 1, y))][Math.max(0, Math.min(this.w - 1, x))]) ? '~' : ((x * 7 + y * 13) % 5 === 0 ? 'P' : 'T'), X = x * T - cx, Y = y * T - cy;
+      if (ch === 'm') { // Ausgang: Türöffnung mit Tageslicht, Matte und wippendem Pfeil
+        const g = c.createLinearGradient(0, Y + T, 0, Y + T + 14); g.addColorStop(0, '#fff2c0'); g.addColorStop(1, 'rgba(255,242,192,0)'); c.fillStyle = '#3a2a1c'; c.fillRect(X - 3, Y + T - 2, T + 6, 4); c.fillStyle = g; c.fillRect(X - 1, Y + T, T + 2, 14);
+        c.fillStyle = '#1a1626'; c.fillRect(X + 1, Y + 3, 14, 11); c.fillStyle = '#c83a3a'; c.fillRect(X + 2, Y + 4, 12, 9); c.fillStyle = '#f2c14e'; c.fillRect(X + 2, Y + 4, 12, 1); c.fillRect(X + 2, Y + 12, 12, 1);
+        const b = Math.round(Math.sin(t * 5) * 1.5); c.fillStyle = '#ffffff'; c.fillRect(X + 7, Y + 5 + b, 2, 4); c.fillRect(X + 5, Y + 8 + b, 6, 1); c.fillRect(X + 6, Y + 9 + b, 4, 1); c.fillRect(X + 7, Y + 10 + b, 2, 1); }
       if (ch === '~') c.drawImage(waterFrame(Math.abs(wf + x + y * 2)), X, Y);
       else if (ch === 'B') { c.fillStyle = '#8a5a34'; c.fillRect(X, Y, 16, 16); c.fillStyle = '#b47e4e'; for (let i = 0; i < 4; i++) c.fillRect(X, Y + i * 4, 16, 3); c.fillStyle = '#5a3a20'; c.fillRect(X, Y, 1, 16); c.fillRect(X + 15, Y, 1, 16); }
       else if (ch === ',') c.drawImage(obj('flower', (x * 3 + y) % 4 * 2 + (Math.floor(t * 1.5 + x) % 2)), X, Y);

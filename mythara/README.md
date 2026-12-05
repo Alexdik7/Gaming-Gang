@@ -2,7 +2,7 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v0.8.0 (Kapitel 1 + 2 komplett, Kapitel 3 Teil 1) (Kapitel 1 komplett)
+## Stand v1.0.0 (Geschichte komplett: 3 Kapitel, 4 Enden) (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
 - Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
@@ -32,6 +32,9 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 - Symbole: `art/icons.js` (`itemIcon`, `drawIcon`, `ballColor`) für alle Items in Beutel und Kampf.
 - Attacken: eigene Choreografie je Attacke in `battle/moves_fx.js` (`moveFx` + `drawExtra`; Angreifer-Bewegung `A.dash`/`A.jump`), Rückfall auf `fx()` je Typ.
 
+- v1.0 – Finale (`story/kap3b.js`): Karten `zentrale` (Eingang = violettes Gebäude in Glutheim, Haus-Türen können `need`/`deny` haben) und `kern`. Zugang und Wachen je nach `rat`; Beweise `bag.akte` (3 Stück, bei Durchsuchung eine vernichtet; Items mit `show`); Varn: Duell oder Pakt (`flags.varn`); Boss Ignarok, Stärke aus `pumpe`/`pumpe7`/`licht`/`rat`/Falke; vier Enden `flags.ende` siegel/bund/speicher/feuer (Bund braucht ≥2 Akten und keine Todfeindschaft), Abspann `abspann(s)` fasst alle Entscheidungen zusammen, `kap3`.
+- Innenräume: Ausgang sichtbar (Matte mit Pfeil und Lichtschein, Zeichen `m`).
+
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)
 - `js/art/` Pixel-Werkzeug `px.js`, Welt `tiles.js`, Menschen `actors.js`, Kreaturen `beasts.js`
@@ -43,4 +46,4 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 Bei Änderungen `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES`.
 
 ## Nächste Schritte
-Kapitel 3 Teil 2: Helix-Zentrale je nach `rat` (Durchsuchung / Schlichtung / Stollen), Generaldirektorin, Glutwächter, großes Finale mit allen Entscheidungen; Balance nach Spieltest; Kampf-Hintergründe je Gebiet.
+Kreaturen ausbauen (mehr Baupläne/Merkmale, Entwicklungen für alle Linien), Balance nach Spieltest, Kampf-Hintergründe je Gebiet, Nachspiel-Inhalte.

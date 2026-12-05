@@ -26,7 +26,7 @@ const SHAPES = {
 const MAP = {
   siegelstein: ['gem', '#58d8e8'], glanzsiegel: ['gem', '#f2c14e'], flutsiegel: ['gem', '#3a8ae8'], nachtsiegel: ['gem', '#8a5ad8'], blitzsiegel: ['gem', '#f2e24a'], hegesiegel: ['gem', '#f08ab8'],
   heiltrank: ['bottle', '#58d878'], kraeutertee: ['cup', '#8ac858'], aethertrank: ['bottle', '#b07ae8'],
-  bericht: ['paper', '#3f8a5a'], helixpass: ['paper', '#7a4ab0'], tunnelkarte: ['paper', '#c83a3a'], logbuch: ['book', '#3a6ab8'],
+  bericht: ['paper', '#3f8a5a'], helixpass: ['paper', '#7a4ab0'], tunnelkarte: ['paper', '#c83a3a'], logbuch: ['book', '#3a6ab8'], akte: ['book', '#7a4ab0'],
   pfeife: ['flute', '#c8a060'], sturmpfeife: ['flute', '#8ad8e8'], brechhorn: ['horn', '#d8c8a8'], rankenklinge: ['blade', '#3f9a4a'], flossenband: ['band', '#3a9cf0'],
   seile: ['rope', '#c8a060'], sprengsatz: ['bomb', '#f05a3a'], falkenring: ['ring', '#c8c8d8'], sturmsiegel: ['badge', '#58d8e8'], waechterflamme: ['lantern', '#ffb040'], scheinwerfer: ['lantern', '#e8f4ff'], gezeitensplitter: ['shard', '#58c8f0'], jungvogel: ['bird', '#5a88c8'],
 };
