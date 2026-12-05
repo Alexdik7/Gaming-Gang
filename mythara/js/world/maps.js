@@ -17,7 +17,7 @@ export const MAPS = {};
   R(g, 2, 3, 2, 1, 'T'); R(g, 10, 3, 2, 2, 'T'); R(g, 25, 4, 3, 2, 'T'); R(g, 9, 13, 2, 2, 'T'); R(g, 25, 12, 2, 3, 'P'); R(g, 2, 21, 4, 3, 'T');
   R(g, 3, 8, 1, 1, 'f'); R(g, 9, 8, 2, 1, 'f'); R(g, 3, 5, 1, 3, 'f');
   scatter(g, ',', 26, 11); scatter(g, 'r', 3, 5);
-  R(g, 13, 22, 2, 2, '.'); g[22][13] = 'r'; g[22][14] = 'r';
+  R(g, 13, 22, 2, 2, '.'); g[22][13] = 'r'; g[22][14] = 'r'; R(g, 13, 23, 2, 3, '=');
   MAPS.lindenhain = {
     name: 'Lindenhain', sub: 'Dorf unter den alten Linden', rows: done(g), seed: 3, music: 'town',
     houses: [
@@ -26,7 +26,7 @@ export const MAPS = {};
       { x: 4, y: 13, w: 5, h: 4, door: 2, roof: '#3a78b8', to: 'tovinhaus', tx: 4, ty: 6 },
       { x: 18, y: 13, w: 5, h: 4, door: 2, roof: '#c8983a', to: 'kraemer', tx: 4, ty: 6, kind: 'shop', sign: true },
     ],
-    things: [{ t: 'lamp', x: 12, y: 8 }, { t: 'lamp', x: 15, y: 17 }, { t: 'lamp', x: 12, y: 20 }, { t: 'sign', x: 15, y: 2, text: 'Norden: LINDENPFAD\nZur Hüterstation und weiter nach Erlenfurt.' }, { t: 'sign', x: 10, y: 9, text: 'LINDENHAIN\n„Wo der Wind die Blätter zählt.“' }, { t: 'sign', x: 15, y: 21, text: 'Süden: ALTER HOHLWEG\nSeit dem letzten Sturm verschüttet.' }, { t: 'stump', x: 23, y: 9 }, { t: 'crate', x: 23, y: 16 }],
+    things: [{ t: 'lamp', x: 12, y: 8 }, { t: 'lamp', x: 15, y: 17 }, { t: 'lamp', x: 12, y: 20 }, { t: 'sign', x: 15, y: 2, text: 'Norden: LINDENPFAD\nZur Hüterstation und weiter nach Erlenfurt.' }, { t: 'sign', x: 10, y: 9, text: 'LINDENHAIN\n„Wo der Wind die Blätter zählt.“' }, { t: 'sign', x: 15, y: 21, text: 'Süden: ALTER HOHLWEG\nFelsbrocken versperren den Weg. Dahinter: Glutheim.' }, { t: 'stump', x: 23, y: 9 }, { t: 'crate', x: 23, y: 16 }],
     npcs: [
       { id: 'elder', look: 'elder', x: 11, y: 11, dir: 'down', name: 'Dorfälteste Runa' },
       { id: 'kid', look: 'kid', x: 16, y: 12, dir: 'left', name: 'Mio', wander: 2 },
@@ -34,7 +34,7 @@ export const MAPS = {};
       { id: 'tovin_dorf', look: 'tovin', x: 14, y: 6, dir: 'down', name: 'Tovin', show: s => s.flags.starter && !s.flags.tovin1 },
       { id: 'brakk_dorf', look: 'brakk', x: 20, y: 18, dir: 'left', name: 'Händler Brakk', show: s => s.flags.starter },
     ],
-    exits: [{ x: 13, y: 0, w: 2, to: 'lindenpfad', tx: 11, ty: 46, need: 'starter', deny: 'Ohne eigene Kreatur lässt dich niemand in den Wald. Geh erst zu Hüterin Maelis.' }],
+    exits: [{ x: 13, y: 25, w: 2, to: 'hohlweg', tx: 12, ty: 1 }, { x: 13, y: 0, w: 2, to: 'lindenpfad', tx: 11, ty: 46, need: 'starter', deny: 'Ohne eigene Kreatur lässt dich niemand in den Wald. Geh erst zu Hüterin Maelis.' }],
     start: { x: 6, y: 8 },
   };
 }
@@ -278,3 +278,71 @@ MAPS.leuchtturm = { name: 'Leuchtturm', indoor: true, seed: 56, rows: room(7, 8,
     exits: [{ x: 9, y: 19, w: 2, to: 'see', tx: 14, ty: 34 }],
   };
 }
+
+// ============================================================ KAPITEL 3: Glutberge
+// ------------------------------------------------------------ Hohlweg: Schlucht nach Süden, Abzweige hinter Felsbrocken
+{
+  const g = mk(26, 44); border(g, 'X', 'X');
+  R(g, 4, 6, 7, 5, ':'); R(g, 15, 12, 7, 6, ':'); R(g, 4, 22, 6, 6, ':'); R(g, 15, 30, 7, 6, ':'); R(g, 3, 36, 5, 4, 's');
+  R(g, 2, 12, 9, 2, 'X'); R(g, 13, 19, 11, 2, 'X'); R(g, 2, 29, 9, 2, 'X'); R(g, 11, 6, 1, 6, 'X'); R(g, 14, 22, 1, 7, 'X'); R(g, 18, 3, 5, 3, 'X'); R(g, 17, 38, 6, 3, 'X');
+  scatter(g, ',', 14, 71); scatter(g, 'P', 5, 33);
+  R(g, 12, 0, 2, 44, '='); R(g, 12, 9, 6, 2, '='); R(g, 6, 16, 8, 2, '='); R(g, 12, 25, 8, 2, '='); R(g, 6, 33, 8, 2, '=');
+  g[8][11] = 'r'; g[14][14] = 'r'; g[17][5] = 'r'; g[24][11] = 'r'; g[27][15] = 'r'; g[36][9] = 'r'; g[2][12] = 'r'; g[2][13] = 'r';
+  R(g, 14, 13, 1, 1, '='); R(g, 5, 18, 1, 1, '.');
+  MAPS.hohlweg = {
+    name: 'Alter Hohlweg', sub: 'Schlucht zum Glutberg', rows: done(g), seed: 83, music: 'route', wild: 'hohlweg',
+    things: [{ t: 'sign', x: 14, y: 4, text: 'ALTER HOHLWEG\nSüden: Glutheim. Felsbrocken lassen sich mit dem FELSBRECHER zertrümmern.' }, { t: 'lamp', x: 11, y: 15 }, { t: 'lamp', x: 14, y: 32 }, { t: 'shrine', x: 4, y: 37, text: 'Ein Wächter-Schrein, halb im Geröll. Der Kristall ist warm – und pocht unregelmäßig, wie ein Herz, das stolpert.' }, { t: 'stump', x: 20, y: 28 }],
+    npcs: [
+      { id: 'hw_t1', look: 'smith', x: 15, y: 10, dir: 'left', name: 'Erzsucher Bolko', sight: 2, trainer: { team: [['schlackenbock', 17], ['gratbock', 17]], reward: 420, pre: 'Bolko: Wer den Hohlweg geht, sucht entweder Erz oder Ärger. Du hast keine Hacke dabei.', lose: 'Ärger also. Gefunden.', after: 'Bolko: Die Adern werden kalt. Zwanzig Jahre such ich hier Erz – noch nie war der Berg so still und so unruhig zugleich.' } },
+      { id: 'hw_t2', look: 'girl', x: 9, y: 17, dir: 'right', name: 'Kräuterfrau Senta', sight: 3, trainer: { team: [['russfalter', 18], ['glutling', 18], ['moosfels', 18]], reward: 460, pre: 'Senta: Vorsicht, du trittst auf meine Aschenblumen! Dafür gibt’s Kampf.', lose: 'Na gut. Die wachsen nach.', after: 'Senta: Aschenblumen blühen nur auf warmem Boden. Dieses Jahr blühen sie nur noch direkt am Weg. Dahinter ist alles kalt.' } },
+      { id: 'hw_t3', look: 'helix', x: 15, y: 26, dir: 'left', name: 'Helix-Geologin Rieke', sight: 2, trainer: { team: [['aschmolch', 19], ['blitzmarder', 19]], reward: 520, pre: 'Rieke: Messgebiet der Zentrale. Sie stören eine Langzeitmessung von elf Minuten.', lose: 'Zwölf Minuten wären es geworden. Mein Rekord.', after: 'Rieke: Unter uns: Die Bohrung ist tiefer, als im Antrag steht. Viel tiefer. Ich hab aufgehört, die Zahlen nach oben zu melden.' } },
+      { id: 'objekt14', look: null, beast: 'sturmfalke', x: 20, y: 29, dir: 'left', name: 'Sturmfalke', show: s => s.flags.falkeWild },
+    ],
+    items: [{ id: 'it_hw1', x: 8, y: 8, item: 'kraeutertee', n: 3 }, { id: 'it_hw2', x: 18, y: 14, item: 'aethertrank', n: 2 }, { id: 'it_hw3', x: 5, y: 24, item: 'siegelstein', n: 5 }, { id: 'it_hw4', x: 17, y: 32, item: 'kraeutertee', n: 2 }, { id: 'it_hw5', x: 6, y: 38, item: 'aethertrank', n: 2 }],
+    exits: [{ x: 12, y: 0, w: 2, to: 'lindenhain', tx: 13, ty: 24 }, { x: 12, y: 43, w: 2, to: 'glutheim', tx: 16, ty: 1 }],
+  };
+}
+// ------------------------------------------------------------ Glutheim: Bergstadt unter dem Glutberg
+{
+  const g = mk(34, 30); border(g, 'X', 'X'); R(g, 26, 22, 5, 4, '~'); R(g, 25, 23, 1, 2, 's'); R(g, 2, 24, 3, 3, 'P'); R(g, 28, 4, 3, 3, 'X');
+  scatter(g, ',', 14, 29); scatter(g, 'r', 3, 77);
+  R(g, 16, 0, 2, 30, '='); R(g, 4, 9, 26, 2, '='); R(g, 4, 20, 25, 2, '='); R(g, 8, 8, 1, 1, '='); R(g, 24, 8, 1, 1, '='); R(g, 8, 19, 1, 1, '='); R(g, 27, 19, 1, 1, '='); R(g, 11, 22, 1, 6, '='); R(g, 8, 27, 4, 1, '='); R(g, 22, 15, 1, 5, '=');
+  MAPS.glutheim = {
+    name: 'Glutheim', sub: 'Stadt der Schmiede und Stollen', rows: done(g), seed: 87, music: 'city',
+    houses: [
+      { x: 5, y: 3, w: 7, h: 5, door: 3, roof: '#d8a83a', wall: '#ece4d0', to: 'ratshaus', tx: 5, ty: 8, sign: true },
+      { x: 21, y: 3, w: 7, h: 5, door: 3, roof: '#3f8a5a', wall: '#ece4d0', to: 'aschenwacht', tx: 5, ty: 8, sign: true, kind: 'guild' },
+      { x: 5, y: 15, w: 6, h: 4, door: 3, roof: '#b84a3a', to: 'gh_gasthof', tx: 5, ty: 6, sign: true, kind: 'heal' },
+      { x: 20, y: 11, w: 5, h: 4, door: 2, roof: '#6a5a58', wall: '#c8c0b8', to: 'krullhaus', tx: 4, ty: 6 },
+      { x: 6, y: 23, w: 5, h: 4, door: 2, roof: '#c8983a', to: 'gh_markt', tx: 4, ty: 6, sign: true, kind: 'shop' },
+      { x: 24, y: 15, w: 6, h: 4, door: 3, roof: '#a83a2a', wall: '#d8c8b8', to: 'schmiede', tx: 5, ty: 6, sign: true },
+    ],
+    things: [{ t: 'lamp', x: 15, y: 8 }, { t: 'lamp', x: 18, y: 12 }, { t: 'lamp', x: 15, y: 19 }, { t: 'lamp', x: 18, y: 23 }, { t: 'lamp', x: 10, y: 8 }, { t: 'lamp', x: 26, y: 19 },
+      { t: 'sign', x: 18, y: 3, text: 'GLUTHEIM\n„Der Berg gibt. Der Berg nimmt. Der Rat zählt nach.“' }, { t: 'sign', x: 18, y: 26, text: 'Süden: HELIX-ZENTRALE\nZutritt nur mit Beschluss des Rats von Glutheim.' }, { t: 'sign', x: 24, y: 23, text: 'HEISSE QUELLE\nSeit der Bohrung nur noch lauwarm.' }, { t: 'crate', x: 13, y: 24 }, { t: 'stump', x: 29, y: 12 }],
+    npcs: [
+      { id: 'gh_wache', look: 'helix', x: 15, y: 27, dir: 'right', name: 'Torwache' },
+      { id: 'gh_kind', look: 'girl', x: 13, y: 12, dir: 'down', name: 'Mila', wander: 2 },
+      { id: 'gh_alter', look: 'elder', x: 20, y: 21, dir: 'left', name: 'Alter Ruprecht' },
+      { id: 'tovin_gh', look: 'tovin', x: 14, y: 21, dir: 'right', name: 'Tovin', show: s => s.flags.tovinAlly },
+    ],
+    exits: [{ x: 16, y: 0, w: 2, to: 'hohlweg', tx: 12, ty: 42 }, { x: 16, y: 29, w: 2, to: null, deny: 'Das Tor zur Helix-Zentrale. Hier geht es weiter, sobald der Rat entschieden hat. (Kapitel 3 – Teil 2 folgt.)' }],
+  };
+}
+MAPS.ratshaus = { name: 'Ratshaus', indoor: true, seed: 91, rows: room(11, 10, g => { R(g, 2, 3, 7, 4, 'c'); R(g, 0, 1, 11, 1, 'x'); }), back: { to: 'glutheim', x: 8, y: 8 },
+  things: [{ t: 'shelf', x: 1, y: 0, text: 'Ratsprotokolle aus zweihundert Jahren. Das dickste Buch: „Pachtvertrag Helix – mit Anhängen“.' }, { t: 'shelf', x: 9, y: 0 }, { t: 'table', x: 4, y: 4, text: 'Der Ratstisch. Drei Stühle, ein Hammer, ein Tintenfass.' }, { t: 'plant', x: 0, y: 8 }, { t: 'plant', x: 10, y: 8 }],
+  npcs: [{ id: 'alma', look: 'elder', x: 5, y: 2, dir: 'down', name: 'Ratsvorsteherin Alma' }, { id: 'voss', look: 'kron', x: 8, y: 5, dir: 'left', name: 'Händler Voss' }] };
+MAPS.schmiede = { name: 'Schmiede', indoor: true, seed: 92, rows: room(11, 8, g => R(g, 0, 1, 11, 7, 'x')), back: { to: 'glutheim', x: 27, y: 19 },
+  things: [{ t: 'stove', x: 2, y: 0 }, { t: 'stove', x: 8, y: 0 }, { t: 'crate', x: 0, y: 6 }, { t: 'crate', x: 10, y: 6 }, { t: 'table', x: 4, y: 4, text: 'Halbfertige Hufeisen, Grubenlampen und – ganz hinten – ein Kettenglied, so dick wie dein Arm. „Bestellung Zentrale“.' }],
+  npcs: [{ id: 'hedda', look: 'smith', x: 5, y: 2, dir: 'down', name: 'Schmiedin Hedda' }, { id: 'okan2', look: 'smith', x: 8, y: 3, dir: 'left', name: 'Wanderschmied Okan' }] };
+MAPS.krullhaus = { name: 'Krulls Haus', indoor: true, seed: 93, rows: room(9, 8, g => R(g, 2, 3, 4, 3, 'c')), back: { to: 'glutheim', x: 22, y: 15 },
+  things: [{ t: 'bed', x: 7, y: 1 }, { t: 'stove', x: 4, y: 0 }, { t: 'shelf', x: 1, y: 0, text: 'Grubenlampen, säuberlich aufgereiht. Unter jeder ein Name. Drei sind mit schwarzem Band umwickelt.' }, { t: 'table', x: 3, y: 4 }],
+  npcs: [{ id: 'krull', look: 'smith', x: 5, y: 2, dir: 'down', name: 'Bergmann Krull' }] };
+MAPS.aschenwacht = { name: 'Aschenwacht', indoor: true, seed: 94, rows: room(11, 10, g => { R(g, 3, 4, 5, 3, 'c'); R(g, 0, 1, 11, 1, 'x'); }), back: { to: 'glutheim', x: 24, y: 8 },
+  things: [{ t: 'machine', x: 1, y: 0, text: 'Ein Äther-Messgerät. Die Nadel liegt flach am rechten Anschlag und zittert nicht einmal mehr.' }, { t: 'shelf', x: 8, y: 0 }, { t: 'bed', x: 10, y: 2 }, { t: 'crate', x: 0, y: 8 }, { t: 'plant', x: 10, y: 8 }],
+  npcs: [{ id: 'falk', look: 'ranger', x: 5, y: 2, dir: 'down', name: 'Brandmeister Falk' }] };
+MAPS.gh_gasthof = { name: 'Gasthof Zum Kessel', indoor: true, seed: 95, rows: room(11, 8, g => R(g, 6, 3, 4, 3, 'c')), back: { to: 'glutheim', x: 8, y: 19 },
+  things: [{ t: 'counter', x: 1, y: 2 }, { t: 'counter', x: 2, y: 2 }, { t: 'counter', x: 3, y: 2 }, { t: 'stove', x: 5, y: 0 }, { t: 'table', x: 7, y: 4 }, { t: 'bed', x: 10, y: 1 }, { t: 'plant', x: 0, y: 6 }],
+  npcs: [{ id: 'wirt3', look: 'mum', x: 2, y: 1, dir: 'down', name: 'Wirtin Burga', big: true }] };
+MAPS.gh_markt = { name: 'Bergmarkt', indoor: true, seed: 96, rows: room(9, 8, g => R(g, 1, 3, 5, 1, 'x')), back: { to: 'glutheim', x: 8, y: 27 },
+  things: [{ t: 'counter', x: 2, y: 2 }, { t: 'counter', x: 3, y: 2 }, { t: 'counter', x: 4, y: 2 }, { t: 'shelf', x: 6, y: 0 }, { t: 'shelf', x: 7, y: 0 }, { t: 'crate', x: 0, y: 6 }],
+  npcs: [{ id: 'haendler3', look: 'girl', x: 3, y: 1, dir: 'down', name: 'Händlerin Jutta', big: true }] };

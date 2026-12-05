@@ -59,7 +59,7 @@ export async function talk(G, n, W) {
     case 'sela': return sela(G, N);
     case 'vey': return vey(G, N);
     case 'forscher': return say(f.falke === 'helix' ? ['Albin: Objekt 14 frisst nicht. Es starrt nur nach Norden und schreit, wenn die Pumpe anläuft.', 'Albin: Ich hab das gemeldet. Die Antwort war: „Lautstärke ist kein Messwert.“'] : ['Albin: Wir speichern Äther, wie andere Leute Wasser speichern. Für schlechte Zeiten.', 'Albin: Dass die schlechten Zeiten erst angefangen haben, seit wir speichern … ist statistisch noch nicht gesichert.'], N);
-    case 'objekt14': sfx.cry(760); return say(['Der junge Sturmfalke sitzt in einem Käfig aus Glas und Draht. Am Bein der Ring: HX-14.', 'Er erkennt dich. Er schreit nicht. Er sieht nur weg.']);
+    case 'objekt14': if (W.id !== 'helixlab') return null; sfx.cry(760); return say(['Der junge Sturmfalke sitzt in einem Käfig aus Glas und Draht. Am Bein der Ring: HX-14.', 'Er erkennt dich. Er schreit nicht. Er sieht nur weg.']);
     case 'soot': return soot(G, N);
     case 'freier': return say(['Kjell: Soot war mal Hüterin, wusstest du das? Und davor Technikerin bei Helix.', 'Kjell: Sie sagt, sie hat beide Seiten von innen gesehen. Deshalb traut sie keiner.'], N);
     case 'sturmgroll': return finale(G, n, W);
@@ -124,7 +124,7 @@ async function soot(G, N) {
   return open(G, 'frei', 'tunnelkarte', 'Soot: Die Karte zeigt einen Tunnel unter dem Nordtor. Die Wache sieht dich nicht mal.');
 }
 export async function shop2(G, N) {
-  const s = G.state, list = [['siegelstein', 60], ['heiltrank', 40], ['kraeutertee', 110], ['aethertrank', 90]], cheap = (s.rep.helix || 0) >= 2;
+  const s = G.state, id = G.world.id, list = [['siegelstein', 60], ['heiltrank', 40], ['kraeutertee', 110], ['aethertrank', 90], ['glanzsiegel', 160], ...(id === 'sw_markt' ? [['flutsiegel', 180], ['nachtsiegel', 180]] : id === 'gh_markt' ? [['blitzsiegel', 200], ['hegesiegel', 220], ['nachtsiegel', 180]] : [['hegesiegel', 220]])], cheap = (s.rep.helix || 0) >= 2;
   await say(cheap ? 'Rike: Helix-Kundschaft bekommt bei mir zehn Prozent. Anweisung von oben.' : 'Rike: Frisch vom Fluss und vom Berg. Was brauchst du?', N);
   for (;;) { const c = await choose([...list.map(([k, p]) => ({ label: G.item(k).n, right: Math.round(p * (cheap ? 0.9 : 1)) + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 170 });
     if (c === null || c === list.length) return; const [k, p0] = list[c], p = Math.round(p0 * (cheap ? 0.9 : 1)); if (s.money < p) { await say('Rike: Dafür reicht es nicht.', N); continue; } s.money -= p; s.bag[k] = (s.bag[k] || 0) + 1; sfx.get(); toast(`${G.item(k).n} gekauft`); }

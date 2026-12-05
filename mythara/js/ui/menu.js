@@ -2,6 +2,7 @@
 import { E, input, pressed, push, pop, sfx, tween, easeOut } from '../engine.js';
 import { Beast } from '../art/beasts.js';
 import { actor } from '../art/actors.js';
+import { drawIcon } from '../art/icons.js';
 import { SPECIES, ITEMS, TYPES } from '../data/data.js';
 import { maxHp } from '../data/mon.js';
 import { MAPS } from '../world/maps.js';
@@ -9,6 +10,7 @@ import { panel, label, font, wrap, COL, choose, say, toast } from './ui.js';
 import { teamScreen } from './team.js';
 import { music } from '../audio/music.js';
 import { REP } from '../story/kap1b.js';
+import { TRAVEL } from '../story/kap3.js';
 
 // Gemeinsames Gerüst: abgedunkelter Hintergrund, Titel, B/Tippen unten = zurück
 class Screen {
@@ -44,7 +46,7 @@ class Main extends Screen {
   }
 }
 // ---------------------------------------------------------------- Beutel mit Taschen
-const POCKETS = [['Heilung', k => ITEMS[k].heal || ITEMS[k].apfill], ['Siegelsteine', k => ITEMS[k].ball], ['Wichtiges', k => ITEMS[k].key]];
+const POCKETS = [['Heilung', k => ITEMS[k].heal || ITEMS[k].apfill], ['Siegel', k => ITEMS[k].ball], ['Wichtiges', k => ITEMS[k].key]];
 class Bag extends Screen {
   constructor(G, res) { super(res); this.G = G; this.t = 0; this.i = 0; }
   list() { const b = this.G.state.bag; return Object.keys(b).filter(k => b[k] > 0 && ITEMS[k] && POCKETS[this.t][1](k)); }
@@ -65,13 +67,13 @@ class Bag extends Screen {
     const W = E.LW, y0 = this.head(c, 'Beutel', '◀ ▶ Tasche wechseln'), L = this.list(), b = this.G.state.bag;
     POCKETS.forEach(([n], i) => { const w = (W - 20) / 3, x = 10 + i * w, on = i === this.t; c.fillStyle = on ? COL.gold : 'rgba(255,255,255,.08)'; c.beginPath(); c.roundRect(x + 2, y0, w - 4, 16, 8); c.fill(); label(c, n, x + w / 2, y0 + 4, 7.5, on ? '#2a1c08' : COL.dim, 'center', 800); });
     if (!L.length) label(c, 'Diese Tasche ist leer.', W / 2, y0 + 50, 8.5, COL.dim, 'center', 500);
-    L.forEach((k, i) => { const y = y0 + 26 + i * 22, on = i === this.i; panel(c, 10, y, W - 20, 19, { r: 6, line: on ? 'rgba(88,216,232,.9)' : 'rgba(255,255,255,.14)', top: on ? 'rgba(52,62,104,.98)' : 'rgba(30,36,64,.9)' }); c.fillStyle = ITEMS[k].heal ? '#6ad88a' : ITEMS[k].apfill ? '#b07ae8' : ITEMS[k].ball ? '#58d8e8' : '#f2c14e'; c.beginPath(); c.arc(21, y + 9.5, 4, 0, 7); c.fill(); label(c, ITEMS[k].n, 31, y + 5, 9, COL.ink, 'left', 700); if (!ITEMS[k].key) label(c, '×' + b[k], W - 18, y + 5.5, 8, COL.gold, 'right', 700); });
+    L.forEach((k, i) => { const y = y0 + 26 + i * 22, on = i === this.i; panel(c, 10, y, W - 20, 19, { r: 6, line: on ? 'rgba(88,216,232,.9)' : 'rgba(255,255,255,.14)', top: on ? 'rgba(52,62,104,.98)' : 'rgba(30,36,64,.9)' }); drawIcon(c, k, 13, y + 1.5, 16); label(c, ITEMS[k].n, 31, y + 5, 9, COL.ink, 'left', 700); if (!ITEMS[k].key) label(c, '×' + b[k], W - 18, y + 5.5, 8, COL.gold, 'right', 700); });
     const k = L[this.i]; if (k) { c.font = font(8, 500); const ls = wrap(c, ITEMS[k].d + (ITEMS[k].heal || ITEMS[k].apfill ? '  (A: benutzen)' : ''), W - 40); panel(c, 10, E.LH - 26 - ls.length * 10.5 - 10, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, E.LH - 31 - ls.length * 10.5 + j * 10.5, 8, COL.dim, 'left', 500)); }
     c.globalAlpha = 1;
   }
 }
 // ---------------------------------------------------------------- Karte der Lindenmark
-const NODES = [['lindenhain', 58, 208, 'Dein Heimatdorf unter den alten Linden.'], ['lindenpfad', 72, 162, 'Waldweg mit Hüterstation. Hohes Gras, Dornbüsche, ein alter Schrein.'], ['erlenpass', 100, 112, 'Steiler Bergweg über den Grat.'], ['erlenfurt', 128, 72, 'Stadt am Fluss: Gilde, Helix und die Freien unter einem Dach.'], ['aussenposten', 132, 34, 'Helix-Gelände mit der Ätherpumpe.'], ['kuestenweg', 160, 70, 'Küstenstraße zwischen Klippe und Brandung.'], ['salzwacht', 190, 60, 'Hafenstadt mit Leuchtturm. Davor liegt die Gezeiteninsel.'], ['see', 214, 110, 'Offene See mit Riff und Wrack.'], ['plattform', 218, 160, 'Großpumpe 7 auf Stelzen.']];
+const NODES = [['lindenhain', 58, 208, 'Dein Heimatdorf unter den alten Linden.'], ['lindenpfad', 72, 162, 'Waldweg mit Hüterstation. Hohes Gras, Dornbüsche, ein alter Schrein.'], ['erlenpass', 100, 112, 'Steiler Bergweg über den Grat.'], ['erlenfurt', 128, 72, 'Stadt am Fluss: Gilde, Helix und die Freien unter einem Dach.'], ['aussenposten', 132, 34, 'Helix-Gelände mit der Ätherpumpe.'], ['kuestenweg', 160, 70, 'Küstenstraße zwischen Klippe und Brandung.'], ['salzwacht', 190, 60, 'Hafenstadt mit Leuchtturm. Davor liegt die Gezeiteninsel.'], ['see', 214, 110, 'Offene See mit Riff und Wrack.'], ['plattform', 218, 160, 'Großpumpe 7 auf Stelzen.'], ['hohlweg', 54, 232, 'Schlucht südlich von Lindenhain. Felsbrocken versperren Abzweige.'], ['glutheim', 80, 236, 'Bergstadt am Fuß des Glutbergs.']];
 const rootMap = id => { let m = MAPS[id], n = id; while (m?.back) { n = m.back.to; m = MAPS[n]; } return n; };
 class MapScr extends Screen {
   constructor(G, res) { super(res); this.G = G; this.here = rootMap(G.state.map); this.i = Math.max(0, NODES.findIndex(n => n[0] === this.here)); }
@@ -83,7 +85,7 @@ class MapScr extends Screen {
     c.fillStyle = '#3f8a56'; c.fillRect(0, 0, 240, 240); c.fillStyle = '#35784a'; for (let i = 0; i < 70; i++) { c.beginPath(); c.arc((i * 73) % 240, (i * 41) % 240, 9 + i % 5, 0, 7); c.fill(); }
     c.fillStyle = '#8a8e98'; for (let i = 0; i < 9; i++) { const x = 40 + i * 14, y = 118 - Math.abs(i - 4) * 3; c.beginPath(); c.moveTo(x - 12, y + 12); c.lineTo(x, y - 12); c.lineTo(x + 12, y + 12); c.fill(); c.fillStyle = '#e8ecf4'; c.beginPath(); c.moveTo(x - 4, y - 4); c.lineTo(x, y - 12); c.lineTo(x + 4, y - 4); c.fill(); c.fillStyle = '#8a8e98'; }
     c.fillStyle = '#3a8ad8'; c.fillRect(196, 0, 44, 240); c.fillStyle = '#e8d8a0'; c.fillRect(190, 0, 6, 240); c.strokeStyle = '#4aa8e8'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 66); c.bezierCurveTo(60, 50, 110, 96, 196, 78); c.stroke();
-    c.strokeStyle = '#e8d0a0'; c.lineWidth = 3; c.setLineDash([]); c.beginPath(); NODES.slice(0, 5).forEach((n, i) => (i ? c.lineTo(n[1], n[2]) : c.moveTo(n[1], n[2]))); c.stroke(); c.beginPath(); c.moveTo(128, 72); c.lineTo(160, 70); c.lineTo(190, 60); c.stroke(); c.setLineDash([3, 4]); c.strokeStyle = '#bfe6ff'; c.beginPath(); c.moveTo(190, 60); c.lineTo(214, 110); c.lineTo(218, 160); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = '#e8d0a0'; c.lineWidth = 3; c.setLineDash([]); c.beginPath(); NODES.slice(0, 5).forEach((n, i) => (i ? c.lineTo(n[1], n[2]) : c.moveTo(n[1], n[2]))); c.stroke(); c.beginPath(); c.moveTo(128, 72); c.lineTo(160, 70); c.lineTo(190, 60); c.stroke(); c.beginPath(); c.moveTo(58, 208); c.lineTo(54, 232); c.lineTo(80, 236); c.stroke(); c.setLineDash([3, 4]); c.strokeStyle = '#bfe6ff'; c.beginPath(); c.moveTo(190, 60); c.lineTo(214, 110); c.lineTo(218, 160); c.stroke(); c.setLineDash([]);
     NODES.forEach((n, i) => { const seen = vis[n[0]] || n[0] === this.here, on = i === this.i; c.fillStyle = '#1a1626'; c.beginPath(); c.arc(n[1], n[2], 7, 0, 7); c.fill(); c.fillStyle = seen ? (/hain|furt|wacht/.test(n[0]) ? '#f2c14e' : '#f4f1e8') : '#5a6078'; c.beginPath(); c.arc(n[1], n[2], 5, 0, 7); c.fill(); if (on) { c.strokeStyle = COL.teal; c.lineWidth = 2; c.beginPath(); c.arc(n[1], n[2], 10 + Math.sin(E.t * 5), 0, 7); c.stroke(); } if (n[0] === this.here) { const b = Math.sin(E.t * 6) * 2; c.fillStyle = '#f05a5a'; c.beginPath(); c.moveTo(n[1], n[2] - 8 + b); c.lineTo(n[1] - 5, n[2] - 18 + b); c.lineTo(n[1] + 5, n[2] - 18 + b); c.fill(); } });
     c.restore(); c.lineWidth = 1;
     const n = NODES[this.i], seen = vis[n[0]] || n[0] === this.here, y = g.y + g.h + 6; panel(c, 10, y, E.LW - 20, 44, { r: 7 }); label(c, seen ? MAPS[n[0]]?.name || 'Salzwacht' : '???', 20, y + 6, 10, COL.gold, 'left', 700); if (n[0] === this.here) label(c, 'Du bist hier', E.LW - 20, y + 7.5, 7, COL.red, 'right', 700); c.font = font(7.5, 500); wrap(c, seen ? n[3] : 'Noch nicht besucht.', E.LW - 44).slice(0, 2).forEach((l, j) => label(c, l, 20, y + 21 + j * 10, 7.5, COL.dim, 'left', 500));
@@ -137,7 +139,11 @@ export async function mainMenu(G) {
 }
 // SELECT: Hüterkompass – Schnellzugriff
 export async function gadget(G) {
-  const s = G.state, W = G.world, q = G.goal(), t = s.time, tag = t < 5.5 ? 'Nacht' : t < 9 ? 'Morgen' : t < 17.5 ? 'Tag' : t < 20 ? 'Abend' : 'Nacht', can = s.flags.reiten && !W.M.indoor;
-  const c = await choose([{ label: W.p.ride ? 'Absteigen' : 'Windläufer rufen', off: !can, desc: can ? 'Böe trägt dich schneller durchs Land. Auch mit B.' : s.flags.reiten ? 'Im Haus kannst du nicht reiten.' : 'Dafür brauchst du die Windpfeife.' }, { label: 'Karte', desc: 'Wo bin ich?' }, { label: 'Aktuelles Ziel', desc: q ? `${q.t}: ${q.d}` : 'Kein Ziel.' }, { label: 'Schnell speichern', desc: 'Sichert deinen Spielstand sofort.' }, { label: 'Schließen' }], { title: `Hüterkompass · ${tag}`, cancel: true, w: 170 });
-  if (c === 0) return W.toggleRide(); if (c === 1) return open(MapScr, G); if (c === 2 && q) return say(`${q.t}\n${q.d}`); if (c === 3) { G.autosave(); sfx.ok(); toast('Gespeichert'); }
+  const s = G.state, W = G.world, q = G.goal(), t = s.time, tag = t < 5.5 ? 'Nacht' : t < 9 ? 'Morgen' : t < 17.5 ? 'Tag' : t < 20 ? 'Abend' : 'Nacht', can = s.flags.reiten && !W.M.indoor && !W.p.swim, fly = s.flags.reise && !W.M.indoor && !W.p.swim;
+  const items = [{ k: 'ride', label: W.p.ride ? 'Absteigen' : 'Windläufer rufen', off: !can, desc: can ? 'Böe trägt dich schneller durchs Land. Auch mit B.' : s.flags.reiten ? 'Hier kannst du nicht reiten.' : 'Dafür brauchst du die Windpfeife.' }];
+  if (s.flags.reise) items.push({ k: 'fly', label: 'Windreise', off: !fly, desc: fly ? 'Ein Gildenfalke trägt dich zu einem Ort, den du schon besucht hast.' : 'Nur im Freien und an Land.' });
+  items.push({ k: 'map', label: 'Karte', desc: 'Wo bin ich?' }, { k: 'goal', label: 'Aktuelles Ziel', desc: q ? `${q.t}: ${q.d}` : 'Kein Ziel.' }, { k: 'save', label: 'Schnell speichern', desc: 'Sichert deinen Spielstand sofort.' }, { k: 'x', label: 'Schließen' });
+  const c = await choose(items, { title: `Hüterkompass · ${tag}`, cancel: true, w: 170 }), k = c === null ? 'x' : items[c].k;
+  if (k === 'ride') return W.toggleRide(); if (k === 'map') return open(MapScr, G); if (k === 'goal' && q) return say(`${q.t}\n${q.d}`); if (k === 'save') { G.autosave(); sfx.ok(); toast('Gespeichert'); }
+  if (k === 'fly') { const L = TRAVEL.filter(([id]) => (s.visited || {})[id] && id !== W.id); if (!L.length) return say('Du kennst noch keinen anderen Ort, zu dem ein Falke dich tragen könnte.'); const d = await choose([...L.map(([, , , n]) => ({ label: n })), { label: 'Doch nicht' }], { title: 'Wohin?', cancel: true, w: 150 }); if (d === null || d === L.length) return; W.p.ride = false; s.riding = false; sfx.cry(760); sfx.whoosh(); await W.warp(L[d][0], L[d][1], L[d][2], 'down'); toast(`Gelandet in ${L[d][3]}`); }
 }

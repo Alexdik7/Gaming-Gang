@@ -5,8 +5,9 @@ import { SPECIES } from '../data/data.js';
 import { mkMon, maxHp, restore } from '../data/mon.js';
 import * as K2 from './kap1b.js';
 import * as K3 from './kap2.js';
-export const onMap = (G, id) => { K2.onMap(G, id); K3.onMap(G, id); };
-export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); };
+import * as K5 from './kap3.js';
+export const onMap = (G, id) => { K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
+export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); };
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
 const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ruf bei ${REP[k]} ${n > 0 ? '+' : ''}${n}`); };
@@ -19,11 +20,12 @@ export function goal(s) {
   if (!f.tovin1) return { t: 'Tovin wartet', d: 'Dein Freund Tovin steht auf dem Dorfplatz.' };
   if (!f.reiten) return { t: 'Der Bericht', d: 'Bring Maelis’ Bericht zur Hüterstation am Lindenpfad im Norden.' };
   if (f.falkeTrag) return { t: 'Der Jungvogel', d: f.falkeTrag === 'gilde' ? 'Bring den Jungvogel zu Stallmeisterin Idun.' : 'Bring den Jungvogel zu Händler Brakk in Lindenhain.' };
-  return K2.goal(s) || K3.goal(s);
+  return K2.goal(s) || K5.goal(s) || K3.goal(s);
 }
 
 export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name };
+  if (await K5.pre(G, n, W)) return;
   switch (n.id) {
     case 'mum':
       if (!f.intro) { f.intro = true; return say([`Guten Morgen, ${s.name}! Heute ist es so weit.`, 'Hüterin Maelis hat gesagt, sie vertraut dir eine eigene Mythe an. Deine Oma wäre stolz – sie war selbst Hüterin.', 'Seit der Sturmwächter im Norden verstummt ist, zieht das Wetter merkwürdig. Pass auf dich auf, ja?'], N); }
@@ -43,6 +45,7 @@ export async function talk(G, n, W) {
     case 'stallmeisterin': return idun(G, N);
   }
   const r = await K2.talk(G, n, W); if (r !== null) return r;
+  const r5 = await K5.talk(G, n, W); if (r5 !== null) return r5;
   const r3 = await K3.talk(G, n, W); if (r3 !== null) return r3;
   return say('…', N);
 }
