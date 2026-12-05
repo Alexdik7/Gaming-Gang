@@ -6,6 +6,13 @@ export const ap = (m, id) => (m.ap ||= {})[id] ?? apMax(id);
 export const useAp = (m, id) => { (m.ap ||= {})[id] = Math.max(0, ap(m, id) - 1); };
 // Fangrate (0–255) wie in Sternflut: häufige, schwache Arten leicht, starke und entwickelte schwer. Eigener Wert je Art über `cr`.
 export const catchRate = S => { const t = S.b.reduce((a, b) => a + b, 0); return t < 290 ? 220 : t < 340 ? 180 : t < 400 ? 130 : t < 460 ? 90 : t < 520 ? 60 : 45; };
+// Sternform: seltene Farbvariante. specOf(m) liefert das Aussehen (für Beast), auch für normale Mythen.
+const hueShift = (hex, deg, light = 0) => { const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } h = (h + deg + 360) % 360; const L = Math.max(0.05, Math.min(0.95, l + light)), c = (1 - Math.abs(2 * L - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = L - c / 2, [R, G, B] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h / 60) % 6]; return '#' + [R, G, B].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join(''); };
+const STAR = new Map();
+export function specOf(m) { const S = SPECIES[m.sp]; if (!m.star) return S; if (!STAR.has(m.sp)) STAR.set(m.sp, { ...S, main: hueShift(S.main, 150, 0.04), accent: hueShift(S.accent, 150), belly: hueShift(S.belly || '#ffffff', 40, 0.02), glow: '#fff8a0', aura: '#fff8a0' }); return STAR.get(m.sp); }
+export const monName = m => m.name + (m.star ? ' ★' : '');
+// Fangchance (0..1) für einen normalen Wurf: P = ((3·max − 2·KP) · Rate · Bonus) / (3·max) / 255
+export const catchP = (m, bonus = 1) => { const S = SPECIES[m.sp], max = maxHp(m); return Math.min(1, ((3 * max - 2 * m.hp) * (S.cr ?? catchRate(S)) * bonus) / (3 * max) / 255); };
 // Gegner-Teams: ab Entwicklungslevel + 1 tritt die entwickelte Form an
 export const grown = (sp, lvl) => { let e; while ((e = SPECIES[sp].evo) && lvl > e[1]) sp = e[0]; return sp; };
 export const restore = m => { m.hp = maxHp(m); m.ap = {}; };

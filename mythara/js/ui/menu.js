@@ -46,7 +46,7 @@ class Main extends Screen {
   }
 }
 // ---------------------------------------------------------------- Beutel mit Taschen
-const POCKETS = [['Heilung', k => ITEMS[k].heal || ITEMS[k].apfill], ['Siegel', k => ITEMS[k].ball], ['Wichtiges', k => ITEMS[k].key]];
+const POCKETS = [['Heilung', k => ITEMS[k].heal || ITEMS[k].apfill], ['Fangen', k => ITEMS[k].ball || ITEMS[k].bait], ['Wichtiges', k => ITEMS[k].key]];
 class Bag extends Screen {
   constructor(G, res) { super(res); this.G = G; this.t = 0; this.i = 0; }
   list() { const b = this.G.state.bag; return Object.keys(b).filter(k => b[k] > 0 && ITEMS[k] && POCKETS[this.t][1](k)); }
@@ -59,7 +59,7 @@ class Bag extends Screen {
     const s = this.G.state, I = ITEMS[k];
     if (k === 'epteiler') { s.flags.epOff = !s.flags.epOff; sfx.ok(); return say(s.flags.epOff ? 'Der EP-Teiler ist jetzt AUS. Nur Mythen, die kämpfen, bekommen EP.' : 'Der EP-Teiler ist jetzt AN. Das ganze Team bekommt EP!'); }
     if (I.apfill) { const c = await choose(s.team.map(m => ({ label: `${m.name}  Lv ${m.lvl}` })), { title: `${I.n} für …`, cancel: true, w: 190 }); if (c === null) return; s.team[c].ap = {}; s.bag[k]--; sfx.heal(); toast(`AP von ${s.team[c].name} aufgefüllt`); this.i = Math.min(this.i, Math.max(0, this.list().length - 1)); return; }
-    if (!I.heal) { sfx.bump(); return toast(I.ball ? 'Siegelsteine wirfst du im Kampf.' : 'Das kannst du hier nicht benutzen.'); }
+    if (!I.heal) { sfx.bump(); return toast(I.ball || I.bait ? 'Das benutzt du im Kampf gegen wilde Mythen.' : 'Das kannst du hier nicht benutzen.'); }
     const L = s.team.filter(m => m.hp > 0 && m.hp < maxHp(m)); if (!L.length) { sfx.bump(); return toast('Gerade braucht niemand Heilung.'); }
     const c = await choose(L.map(m => ({ label: `${m.name}  Lv ${m.lvl}`, right: `${Math.ceil(m.hp)}/${maxHp(m)}` })), { title: `${I.n} für …`, cancel: true, w: 190 }); if (c === null) return;
     L[c].hp = Math.min(maxHp(L[c]), L[c].hp + I.heal); s.bag[k]--; sfx.heal(); toast(`${L[c].name} wurde geheilt`); this.i = Math.min(this.i, Math.max(0, this.list().length - 1));

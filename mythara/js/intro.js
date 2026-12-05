@@ -23,7 +23,7 @@ class Stage {
 // Namenseingabe mit Bildschirm-Tastatur
 const KEYS = ['ABCDEFG', 'HIJKLMN', 'OPQRSTU', 'VWXYZÄÖ', 'Ü-’ ←←✓'].map(r => [...r]);
 class NameEntry {
-  constructor(def, res) { this.modal = true; this.name = ''; this.def = def; this.res = res; this.x = 0; this.y = 0; this.k = 0; tween(0.2, k => (this.k = k), easeOut); }
+  constructor(def, res, title = 'Wie heißt du?') { this.title = title; this.modal = true; this.name = ''; this.def = def; this.res = res; this.x = 0; this.y = 0; this.k = 0; tween(0.2, k => (this.k = k), easeOut); }
   geo() { const w = Math.min(30, (E.LW - 24) / 7), x0 = (E.LW - w * 7) / 2, y0 = E.LH - 5 * (w + 2) - 16; return { w, x0, y0 }; }
   hit(ch) { if (ch === '←') { this.name = this.name.slice(0, -1); return sfx.back(); } if (ch === '✓') { sfx.ok(); pop(this); return this.res(this.name.trim() || this.def); } if (this.name.length >= 8) return sfx.bump(); this.name += this.name.length && this.name.slice(-1) !== ' ' && this.name.slice(-1) !== '-' ? ch.toLowerCase() : ch; sfx.blip(); }
   update() {
@@ -33,13 +33,13 @@ class NameEntry {
   }
   drawUI(c) {
     const g = this.geo(), W = E.LW; c.globalAlpha = this.k; c.fillStyle = 'rgba(8,10,24,.55)'; c.fillRect(0, 0, W, E.LH);
-    const py = g.y0 - 58; panel(c, 20, py, W - 40, 46, { r: 8 }); label(c, 'Wie heißt du?', W / 2, py + 6, 8, COL.gold, 'center', 700);
+    const py = g.y0 - 58; panel(c, 20, py, W - 40, 46, { r: 8 }); label(c, this.title, W / 2, py + 6, 8, COL.gold, 'center', 700);
     const shown = this.name || this.def; label(c, shown + (Math.floor(E.t * 2) % 2 && this.name.length < 8 ? '_' : ''), W / 2, py + 20, 15, this.name ? COL.ink : 'rgba(255,255,255,.3)', 'center', 800);
     KEYS.forEach((row, y) => row.forEach((ch, x) => { const on = x === this.x && y === this.y, rx = g.x0 + x * g.w, ry = g.y0 + y * (g.w + 2); panel(c, rx + 1, ry, g.w - 2, g.w, { r: 6, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.16)', top: ch === '✓' ? 'rgba(40,110,80,.98)' : ch === '←' ? 'rgba(110,50,60,.98)' : on ? 'rgba(58,66,112,.98)' : 'rgba(30,36,64,.95)' }); label(c, ch === ' ' ? '␣' : ch, rx + g.w / 2, ry + g.w / 2 - 6.5, 11, COL.ink, 'center', 700); }));
     c.globalAlpha = 1;
   }
 }
-const nameEntry = def => new Promise(res => push(new NameEntry(def, res)));
+export const nameEntry = (def, title) => new Promise(res => push(new NameEntry(def, res, title)));
 
 export async function intro(state) {
   const S = new Stage(); push(S); await fadeTo(0, 0.8); await tween(0.6, k => (S.wk = k), easeOut);

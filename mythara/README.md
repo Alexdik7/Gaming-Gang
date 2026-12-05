@@ -2,7 +2,7 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v1.5.0 (Geschichte komplett: 3 Kapitel, 4 Enden, 57 Mythen) (Kapitel 1 komplett)
+## Stand v1.6.0 (Geschichte komplett: 3 Kapitel, 4 Enden, 57 Mythen) (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
 - Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
@@ -46,6 +46,8 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 - v1.4 – Fangsystem 1:1 wie in Sternflut: Ring 44→6 mit Ziel-Radius 12 und Tempo 1,05 (`aimThrow`/`aimR`/`aimHit`), Zonen <2,2 PERFEKT ×2,4 · <5 Super ×1,7 · <9 Gut ×1,3 · sonst Daneben ×1, nach drei Umläufen automatischer Fehlwurf; kritischer Fang = Zufall nach PERFEKT (40 %, bei schon gebundener Art 60 %) oder Super (12 %) → nur eine Prüfung; Formel `((3·max − 2·KP) · Fangrate · Bonus) / (3·max)`, `p^0,25` je Wackler, vier Prüfungen (`catchRate(S)` in mon.js, eigener Wert je Art über `cr`); Bedingungen `ballCond` (nacht 3,5 · flut 3,5 · tempo 4/0,6 · echo bis 4 · splitter 5/0,4 · freund); 8 Siegelarten.
 
 - v1.5 – EP-Teiler wie in Sternflut: Item `epteiler` von Anfang an im Beutel (auch für alte Spielstände, `begin`), im Beutel unter „Wichtiges“ mit A umschaltbar (`flags.epOff`); ist er an, bekommt jede kampffähige Mythe, die nicht gekämpft hat, die Hälfte der EP (battle.js nach der EP-Vergabe).
+
+- v1.6 – Fangsystem über Sternflut hinaus: Fangchance sichtbar (Anzeige unter der Gegnerplatte über `catchP`, im Kampf-Beutel je Siegel „≈ %“ + aktive Verstärkung), Köder `lockbeere` (`this.bait` 3 Runden: ×1,5, Gegner setzt zu 45 % aus), Wurf-Serie (`this.streak`, +15 % je Folgetreffer Super/Perfekt bis ×1,6), Nachfassen (`grabQ`: bei genau drei Wacklern 0,75 s Zeit für A, dann 60 %), Ringtempo nach Seltenheit + Finte bei seltenen Arten/Sternformen, Sternformen (`m.star`, `specOf(m)`/`monName(m)` in mon.js, 1/128, Fangkette `state.chain` erhöht bis 1/12, `state.stars`), Finderlohn beim Erstfang, Spitzname (`nameEntry` aus intro.js, `m.nick` bleibt bei Entwicklung).
 
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)

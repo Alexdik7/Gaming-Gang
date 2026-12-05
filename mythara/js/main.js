@@ -23,7 +23,12 @@ const G = {
   async wild(table) {
     const night = this.world.night(), L = WILD[table].filter(e => !e[4] || (e[4] === 'night') === night), tot = L.reduce((a, e) => a + e[1], 0); let r = Math.random() * tot, e = L[0]; for (const x of L) { r -= x[1]; if (r <= 0) { e = x; break; } }
     if (!this.state.team.some(m => m.hp > 0)) return;
-    await battle(this, { foes: [mkMon(e[0], e[2] + Math.floor(Math.random() * (e[3] - e[2] + 1)))], wild: true }); this.autosave();
+    const s = this.state, foe = mkMon(e[0], e[2] + Math.floor(Math.random() * (e[3] - e[2] + 1))), ch = s.chain?.sp === e[0] ? s.chain.n : 0;
+    // Sternform: 1 zu 128, jede Stufe der Fangkette (dieselbe Art in Folge gebunden oder besiegt) erhöht die Chance, höchstens 1 zu 12
+    if (Math.random() < Math.min(1 / 12, (1 + ch * 0.6) / 128) || this.forceStar) { foe.star = true; this.forceStar = false; }
+    const res = await battle(this, { foes: [foe], wild: true });
+    if (res === 'win' || res === 'catch') { s.chain = { sp: e[0], n: ch + 1 }; if (s.chain.n >= 2) toast(`Fangkette: ${SPECIES[e[0]].name} ×${s.chain.n}`); } else s.chain = null;
+    this.autosave();
   },
   async duel(t) { const r = await battle(this, { foes: t.team.map(([sp, l]) => mkMon(grown(sp, l), l)), trainer: t }); this.autosave(); return r === 'win'; },
   async onLose() { const s = this.state; s.team.forEach(restore); await fadeTo(1, 0.4); const r = s.respawn || { map: 'home', x: 4, y: 5 }; this.world.load(r.map, r.x, r.y, 'down'); await fadeTo(0, 0.4); await say(s.respawn ? 'Du wachst im Gasthof auf. Wirt Bodo hat dein Team gesund gepflegt.' : 'Du wachst zu Hause auf. Mama hat dein Team gesund gepflegt.'); },
@@ -49,7 +54,7 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.5 – Die ganze Geschichte', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.6 – Die ganze Geschichte', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {

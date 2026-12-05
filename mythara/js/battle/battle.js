@@ -7,8 +7,9 @@ import { moveFx, drawExtra } from './moves_fx.js';
 import { Vfx, RAMP } from './vfx.js';
 import { drawBg, bgTheme } from './bg.js';
 import { SPECIES, MOVES, TYPES, ITEMS, eff } from '../data/data.js';
-import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp, catchRate } from '../data/mon.js';
-import { panel, label, font, wrap, COL, choose, say } from '../ui/ui.js';
+import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp, catchRate, specOf, monName, catchP } from '../data/mon.js';
+import { nameEntry } from '../intro.js';
+import { panel, label, font, wrap, COL, choose, say, ask } from '../ui/ui.js';
 import { music } from '../audio/music.js';
 
 const STG = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
@@ -23,7 +24,7 @@ class Battle {
     this.run();
   }
   get P() { return this.s.team[this.pi]; } get F() { return this.foes[this.fi]; }
-  setBeasts() { this.bP = new Beast(SPECIES[this.P.sp]); this.bF = new Beast(SPECIES[this.F.sp]); }
+  setBeasts() { this.bP = new Beast(specOf(this.P)); this.bF = new Beast(specOf(this.F)); }
   xpFrac() { const m = this.P, a = m.lvl ** 3, b = (m.lvl + 1) ** 3; return Math.max(0, Math.min(1, (m.xp - a) / (b - a))); }
   pos(side) { const h = E.LH - 150; return side === 'f' ? { x: E.LW * 0.70, y: h * 0.50 } : { x: E.LW * 0.30, y: h * 0.90 }; }
   // ---------------------------------------------------------------- Ablauf
@@ -40,7 +41,7 @@ class Battle {
     } else {
       // Wild: Schatten im Gras, dann zeigt sich die Mythe
       I.dark = 1; for (let i = 0; i < 16; i++) { const p = this.pos('f'); this.parts.push({ x: p.x + rnd(-30, 30), y: p.y - rnd(0, 12), vx: rnd(-40, 40), vy: -rnd(30, 90), g: 200, l: rnd(0.4, 0.8), ml: 0.8, c: i % 2 ? '#63bd68' : '#9fe07a', s: 3 }); }
-      sfx.whoosh(); await tween(0.6, k => (this.a.f.in = k), easeOut); await wait(0.15); cryF(); tween(0.3, k => (I.dark = 1 - k)); await this.hop('f'); tween(0.4, k => (I.pl = k), easeOut); await this.msg(`Eine wilde Mythe erscheint: ${F.name}!`, 0.5);
+      sfx.whoosh(); await tween(0.6, k => (this.a.f.in = k), easeOut); await wait(0.15); cryF(); tween(0.3, k => (I.dark = 1 - k)); await this.hop('f'); tween(0.4, k => (I.pl = k), easeOut); await this.msg(`Eine wilde Mythe erscheint: ${F.name}!`, 0.5); if (F.star) { const p = this.pos('f'); sfx.get(); this.flash = 0.4; tween(0.4, k => (this.flash = 0.4 * (1 - k))); this.vfx.sparks(p.x, p.y - 40, 40, ['#ffffff', '#fff8a0', '#ffd23a'], 220); this.vfx.ring(p.x, p.y - 40, '#fff8a0', 60, 0.6, 0.9, 3); await this.msg(`Sie schimmert in einer anderen Farbe – eine Sternform!`, 0.6); }
     }
     this.text = `Los, ${this.P.name}!`; this.n = 99; await this.throwIn('p'); tween(0.35, k => (I.pl = 1 + k)); sfx.cry(SPECIES[this.P.sp].cry); tween(0.4, k => (I.bars = 0.45 * (1 - k))); await this.msg(`Los, ${this.P.name}!`, 0.4);
     let result = null; this.turn = 0;
@@ -52,10 +53,10 @@ class Battle {
       for (const side of order) {
         if (result) break;
         if (side === 'p') { if (act.t === 'move') await this.attack('p', act.id); else if (act.t === 'item') { const r = await this.useItem(act.k); if (r === 'caught') result = 'win'; } else if (act.t === 'switch') await this.swap(act.i); }
-        else if (this.F.hp > 0) await this.attack('f', foeMove);
+        else if (this.F.hp > 0) { if (this.bait > 0 && Math.random() < 0.45) { await tween(0.3, k => (this.a.f.act = Math.sin(k * Math.PI) * 0.4)); this.a.f.act = 0; await this.msg(`${this.F.name} knabbert genüsslich an der Lockbeere.`, 0.4); } else await this.attack('f', foeMove); }
         if (!result) { const r = await this.checkFaint(); if (r === 'next') break; result = r; }
       }
-      this.turn = turnNow + 1;
+      this.turn = turnNow + 1; if (this.bait > 0 && --this.bait === 0 && !result) await this.msg(`${this.F.name} hat die Lockbeere aufgefressen.`, 0.3);
     }
     if (result === 'win' && o.trainer) { s.money += o.trainer.reward || 0; await this.msg(`${o.trainer.name}: ${o.trainer.lose || '…'}`); if (o.trainer.reward) await this.msg(`Du erhältst ${o.trainer.reward} Kronen.`); }
     if (result === 'lose') await this.msg('Dein ganzes Team ist erschöpft …');
@@ -71,12 +72,14 @@ class Battle {
   }
   // Zielen: der äußere Ring zieht sich zusammen – drücken, wenn er den inneren trifft. 0 daneben, 1 ok, 2 gut, 3 perfekt
   // Wurf-Timing wie in Sternflut: Ring 44 → 6 um die Kreatur, Ziel-Radius 12. Trefferzonen: <2,2 PERFEKT ×2,4 · <5 Super ×1,7 · <9 Gut ×1,3 · sonst Daneben ×1. Nach drei Umläufen fliegt der Wurf von selbst (Daneben).
+  // Zweite Chance: 0,75 s Zeit, A zu drücken
+  grabQ() { this.grab = { t: 0, dur: 0.75 }; this.mode = 'grab'; return new Promise(r => (this.grabRes = r)); }
   ballCond(I) { const F = this.F, S = SPECIES[F.sp], W = this.G.world, t = this.turn || 0;
     switch (I.cond) { case 'nacht': return W?.night?.() || W?.M?.indoor ? 3.5 : 1; case 'flut': return S.types.includes('flut') || this.theme === 'see' ? 3.5 : 1; case 'tempo': return t === 0 ? 4 : 0.6; case 'echo': return Math.min(4, 1 + t * 0.6); case 'splitter': return F.hp <= maxHp(F) * 0.25 ? 5 : 0.4; } return 1; }
-  aimThrow(col) { this.text = 'Im richtigen Moment A drücken oder tippen!'; this.n = 99; this.aim = { t: 0, col, spd: 1.05, target: 12, q: null }; this.mode = 'aim'; return new Promise(r => (this.aimRes = r)); }
-  aimR() { const a = this.aim, k = (a.t * a.spd) % 1; return 44 - k * 38; }
+  aimThrow(col) { this.text = 'Im richtigen Moment A drücken oder tippen!'; this.n = 99; const cr = SPECIES[this.F.sp].cr ?? catchRate(SPECIES[this.F.sp]); this.aim = { t: 0, col, spd: 0.98 + (255 - cr) / 255 * 0.55, feint: cr <= 90 || this.F.star, target: 12, q: null }; this.mode = 'aim'; return new Promise(r => (this.aimRes = r)); }
+  aimR() { const a = this.aim, k = (a.t * a.spd + (a.feint ? Math.sin(a.t * 3.3) * 0.11 : 0) + 4) % 1; return 44 - k * 38; }
   aimHit(miss) { const A = this.aim, d = miss ? 99 : Math.abs(this.aimR() - A.target), g = d < 2.2 ? 3 : d < 5 ? 2 : d < 9 ? 1 : 0, G2 = [['Daneben…', 1, '#a0a0a0'], ['Gut!', 1.3, '#7ad05a'], ['Super!', 1.7, '#3aa8ff'], ['PERFEKT!', 2.4, '#ffd23a']][g]; A.q = g; A.rr = this.aimR(); A.k = 0; A.pop = G2; (g === 3 ? sfx.get : g ? sfx.ok : sfx.bump)(); const t = this.pos('f'); if (g === 3) { this.flash = 0.25; tween(0.3, k => (this.flash = 0.25 * (1 - k))); for (let i = 0; i < 22; i++) { const an = i / 22 * 6.28; this.vfx.add({ kind: 'spark', x: t.x, y: t.y - 38, vx: Math.cos(an) * 110, vy: Math.sin(an) * 80, l: 0.5, s0: 2, ramp: i % 2 ? ['#ffd23a'] : ['#ffffff'] }); } } tween(0.55, k => (A.k = k)).then(() => { this.mode = 'wait'; const r = this.aimRes; this.aim = null; r({ grade: g, mult: G2[1] }); }); }
-  async evolve() { for (const m of this.s.team) if (m.evoTo && m.hp > 0) { const from = m.sp, to = m.evoTo, old = m.name; delete m.evoTo; await evoScene(this.G, m, from, to); m.sp = to; m.name = SPECIES[to].name; m.hp = Math.min(maxHp(m), m.hp + 20); this.s.seen[to] = this.s.caught[to] = 1; await fadeTo(1, 0.2); } }
+  async evolve() { for (const m of this.s.team) if (m.evoTo && m.hp > 0) { const from = m.sp, to = m.evoTo, old = m.name; delete m.evoTo; await evoScene(this.G, m, from, to); m.sp = to; if (!m.nick) m.name = SPECIES[to].name; m.hp = Math.min(maxHp(m), m.hp + 20); this.s.seen[to] = this.s.caught[to] = 1; await fadeTo(1, 0.2); } }
   aiMove() { const F = this.F, P = this.P; if (Math.random() < (this.o.trainer ? 0.35 : this.o.boss ? 0.25 : 0.7)) return F.moves[Math.floor(Math.random() * F.moves.length)]; let best = F.moves[0], bs = -1; for (const id of F.moves) { const M = MOVES[id], sc = (M.p ? M.p * eff(M.t, SPECIES[P.sp].types) * (SPECIES[F.sp].types.includes(M.t) ? 1.5 : 1) : 18) * rnd(0.7, 1.3); if (sc > bs) { bs = sc; best = id; } } return best; }
   async attack(side, id) {
     const me = side === 'p' ? this.P : this.F, he = side === 'p' ? this.F : this.P, o = side === 'p' ? 'f' : 'p', M = MOVES[id], A = this.a[side];
@@ -108,7 +111,7 @@ class Battle {
         for (const e of ev) { if (e.t === 'lvl') { sfx.get(); if (m === this.P) { this.hp.p = m.hp; this.xpK = this.xpFrac(); } await this.msg(`${m.name} erreicht Level ${e.lvl}!`); } if (e.t === 'learn') await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`); if (e.t === 'evo') m.evoTo = e.to; } }
       // EP-Teiler (wie in Sternflut): alle anderen kampffähigen Teammitglieder bekommen die Hälfte
       if (s.bag.epteiler && !s.flags.epOff) { const rest = s.team.filter(m => m.hp > 0 && !who.includes(m) && m.lvl < 100); if (rest.length) await this.msg('Dank EP-Teiler erhält auch der Rest des Teams EP!', 0.3); for (const m of rest) for (const e of gainXp(m, Math.max(1, Math.floor(xp * 0.5)))) { if (e.t === 'lvl') { sfx.get(); await this.msg(`${m.name} erreicht Level ${e.lvl}!`); } if (e.t === 'learn') await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`); if (e.t === 'evo') m.evoTo = e.to; } }
-      if (this.fi + 1 < this.foes.length) { this.fi++; this.bF = new Beast(SPECIES[this.F.sp]); this.hp.f = this.F.hp; this.a.f = { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }; this.stg.f = { atk: 0, def: 0, acc: 0 }; await this.msg(`${this.o.trainer.name} will als Nächstes ${this.F.name} einsetzen.`, 0.4);
+      if (this.fi + 1 < this.foes.length) { this.fi++; this.bF = new Beast(specOf(this.F)); this.hp.f = this.F.hp; this.a.f = { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }; this.stg.f = { atk: 0, def: 0, acc: 0 }; await this.msg(`${this.o.trainer.name} will als Nächstes ${this.F.name} einsetzen.`, 0.4);
         if (s.team.some((m, i) => m.hp > 0 && i !== this.pi)) { const i = await this.teamPick({ title: `${this.F.name} kommt – wechseln?`, cancel: 'B: mit ' + this.P.name + ' weiterkämpfen' }); if (i !== null && i !== this.pi) await this.swap(i); }
         await this.throwIn('f'); sfx.cry(SPECIES[this.F.sp].cry); await this.msg(`${this.o.trainer.name} schickt ${this.F.name}.`, 0.3); return 'next'; }
       return 'win';
@@ -120,16 +123,19 @@ class Battle {
     }
     return null;
   }
-  async bring(i) { this.pi = i; this.used.add(i); this.bP = new Beast(SPECIES[this.P.sp]); this.hp.p = this.P.hp; this.xpK = this.xpFrac(); this.a.p = { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }; this.stg.p = { atk: 0, def: 0, acc: 0 }; sfx.cry(SPECIES[this.P.sp].cry); await tween(0.4, k => (this.a.p.in = k), back); await this.msg(`Los, ${this.P.name}!`, 0.4); }
+  async bring(i) { this.pi = i; this.used.add(i); this.bP = new Beast(specOf(this.P)); this.hp.p = this.P.hp; this.xpK = this.xpFrac(); this.a.p = { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }; this.stg.p = { atk: 0, def: 0, acc: 0 }; sfx.cry(SPECIES[this.P.sp].cry); await tween(0.4, k => (this.a.p.in = k), back); await this.msg(`Los, ${this.P.name}!`, 0.4); }
   async swap(i) { await this.msg(`${this.P.name}, komm zurück!`, 0.3); await tween(0.25, k => (this.a.p.in = 1 - k)); await this.bring(i); }
   async useItem(k) {
     const I = ITEMS[k], s = this.s; s.bag[k]--;
+    if (I.bait) { const a0 = this.pos('p'), b0 = this.pos('f'); this.orb = { x: a0.x, y: a0.y - 40, r: 0, c: '#f06a9a' }; sfx.whoosh(); await tween(0.45, k2 => { this.orb.x = a0.x + (b0.x - a0.x - 26) * k2; this.orb.y = a0.y - 40 + (b0.y - 6 - (a0.y - 40)) * k2 - Math.sin(k2 * Math.PI) * 40; this.orb.r = k2 * 8; }); this.orb = null; this.bait = 3; sfx.cry(SPECIES[this.F.sp].cry * 1.2); await this.hop('f'); for (let i = 0; i < 6; i++) this.vfx.add({ x: b0.x + rnd(-20, 20), y: b0.y - 60 - rnd(0, 20), vy: -30, l: 0.9, s0: 5, s1: 1, ramp: ['#ff9ac0', '#f06a9a'] }); return this.msg(`${this.F.name} schnuppert an der Lockbeere und ist abgelenkt!`, 0.5); }
     if (I.apfill) { this.P.ap = {}; sfx.heal(); this.shape({ kind: 'arrow', x: this.pos('p').x, y: this.pos('p').y - 36, up: true, c: '#b07ae8' }, 0.55); await wait(0.4); return this.msg(`Die AP von ${this.P.name} sind wieder voll.`, 0.4); }
     if (I.heal) { this.P.hp = Math.min(maxHp(this.P), this.P.hp + I.heal); sfx.heal(); this.burst(this.pos('p'), FXC.heal, 16); await this.hpTo('p'); return this.msg(`${this.P.name} wurde geheilt.`, 0.4); }
     // Fangen wie in Sternflut: Zielen → Bonus = Kugel × Bedingung × Wurfgüte → Fangformel mit bis zu vier Wackel-Prüfungen; kritischer Fang = eine einzige Prüfung
     const col = ballColor(k), F = this.F, S = SPECIES[F.sp], b = this.pos('f'), a = this.pos('p');
     const q = await this.aimThrow(col), before = !!s.caught[F.sp], crit = q.grade === 3 ? Math.random() < (before ? 0.6 : 0.4) : q.grade === 2 && Math.random() < 0.12;
-    const bonus = I.ball * this.ballCond(I) * q.mult;
+    this.streak = q.grade >= 2 ? (this.streak || 0) + 1 : 0; const serie = Math.min(1.6, 1 + 0.15 * Math.max(0, this.streak - 1));
+    if (this.streak >= 2) { this.note = { t: `Serie ×${this.streak}`, k: 0 }; tween(1.1, k2 => this.note && (this.note.k = k2)).then(() => (this.note = null)); }
+    const bonus = I.ball * this.ballCond(I) * q.mult * (this.bait > 0 ? 1.5 : 1) * serie;
     await this.msg(`Du wirfst ein${/stein$/.test(I.n) ? 'en' : ''} ${I.n}!`, 0.3);
     const max = maxHp(F), rate = S.cr ?? catchRate(S), A = ((3 * max - 2 * F.hp) * rate * bonus) / (3 * max), P = Math.min(1, A / 255), shakeP = Math.pow(P, 0.25); let shakes = 0, ok;
     if (crit) { ok = Math.random() < Math.min(1, shakeP * 1.15); shakes = ok ? 1 : 0; } else { while (shakes < 4 && Math.random() < shakeP) shakes++; ok = shakes >= 4; }
@@ -139,10 +145,14 @@ class Battle {
     this.vfx.sparks(b.x, b.y - 50, 24, ['#ffffff', '#bff8ff'], 150); this.flash = 0.4; tween(0.3, k2 => (this.flash = 0.4 * (1 - k2))); await tween(0.3, k2 => (this.a.f.in = 1 - k2)); await tween(0.3, k2 => { this.orb.y = b.y - 50 + k2 * 42; this.orb.r = 0; }, easeOut);
     for (let i = 0; i < Math.min(3, shakes); i++) { await wait(0.4); sfx.blip(); await tween(0.4, k2 => (this.orb.r = Math.sin(k2 * Math.PI * 2) * 0.5)); }
     await wait(0.35);
+    if (!ok && shakes === 3 && !crit) { this.text = 'Der Bund reißt – NACHFASSEN! Schnell A drücken!'; this.n = 99; sfx.bump(); const got = await this.grabQ(); if (got && Math.random() < 0.6) { ok = true; sfx.ok(); this.vfx.ring(this.orb.x, this.orb.y, '#58d8e8', 28, 0.4, 0.8, 3); await this.msg('Du hältst den Bund fest!', 0.4); } else if (got) await this.msg('Du greifst zu – aber es entgleitet dir …', 0.3); }
     if (!ok) { const o2 = this.orb; this.orb = null; sfx.bump(); this.vfx.sparks(o2.x, o2.y, 30, ['#ffffff', '#bff8ff'], 170); await tween(0.25, k2 => (this.a.f.in = k2)); sfx.cry(S.cry); return this.msg(['Oh nein! Es hat sich befreit!', 'Fast! Es ist wieder frei!', 'Argh! Beinahe!'][Math.min(2, shakes)], 0.5); }
     sfx.get(); for (let i = 0; i < 3; i++) this.vfx.add({ kind: 'spark', x: this.orb.x + (i - 1) * 10, y: this.orb.y, vx: (i - 1) * 30, vy: -80, g: 60, l: 0.8, s0: 2.4, ramp: ['#fff6a8'] }); this.vfx.ring(this.orb.x, this.orb.y, '#fff6a8', 30, 0.5, 0.8, 2); await wait(0.7);
     if (I.cond === 'freund') F.hp = maxHp(F);
     await this.msg(`Super! ${F.name} wurde gebunden!`); this.orb = null;
+    if (!before) { const rew = 60 + F.lvl * 12; s.money += rew; sfx.get(); await this.msg(`Neu im Sammelbuch: ${F.name}! Die Gilde zahlt dir ${rew} Kronen Finderlohn.`); }
+    if (F.star) { (s.stars ||= {})[F.sp] = 1; await this.msg('Eine Sternform! Davon gibt es nur ganz wenige.'); }
+    if (await ask(`Möchtest du ${F.name} einen Namen geben?`)) { const nm = await nameEntry(F.name, `Name für ${SPECIES[F.sp].name}`); if (nm && nm !== F.name) { F.name = nm; F.nick = true; } }
     s.caught[F.sp] = 1; if (s.team.length < 6) s.team.push(F); else { s.box.push(F); await this.msg(`${F.name} wartet im Hüterhaus auf dich.`); }
     return 'caught';
   }
@@ -155,7 +165,7 @@ class Battle {
     const s = this.s, wild = !(this.o.trainer || this.o.boss);
     for (;;) {
       this.text = `Was soll ${this.P.name} tun?`; this.n = 99;
-      const nb = Object.keys(s.bag).filter(k => s.bag[k] > 0 && (ITEMS[k].heal || ITEMS[k].apfill || (ITEMS[k].ball && wild))), others = s.team.filter((m, i) => m.hp > 0 && i !== this.pi).length;
+      const nb = Object.keys(s.bag).filter(k => s.bag[k] > 0 && (ITEMS[k].heal || ITEMS[k].apfill || ((ITEMS[k].ball || ITEMS[k].bait) && wild))), others = s.team.filter((m, i) => m.hp > 0 && i !== this.pi).length;
       const c = await this.pick([{ kind: 'root', ic: 'fight', l: 'KAMPF', sub: 'Attacke wählen', c: '#f06a6a' }, { kind: 'root', ic: 'bag', l: 'BEUTEL', sub: nb.length ? nb.reduce((a, k) => a + s.bag[k], 0) + ' Teile' : 'leer', c: '#f2c14e' }, { kind: 'root', ic: 'team', l: 'MYTHEN', sub: others ? others + ' bereit' : 'allein', c: '#6ad88a' }, { kind: 'root', ic: 'run', l: 'FLUCHT', sub: wild ? 'Zurückziehen' : 'nicht möglich', c: '#58d8e8', off: !wild }], false, this.rootSel || 0);
       this.rootSel = c;
       if (c === 0) {
@@ -191,6 +201,7 @@ class Battle {
     else if (this.mode === 'aim') {
       const A = this.aim; if (A.q === null) { A.t += dt; if (A.t > 0.15 && (pressed('a') || input.tap)) this.aimHit(false); else if (A.t * A.spd > 3) this.aimHit(true); }
     }
+    else if (this.mode === 'grab') { const g = this.grab; g.t += dt; const hit = g.t > 0.08 && (pressed('a') || input.tap); if (hit || g.t >= g.dur) { this.mode = 'wait'; this.grab = null; const r = this.grabRes; r(hit); } }
     else if (this.mode === 'list') {
       const L = this.list, n = L.rows.length, g = this.listGeo(), done = v => { this.list = null; this.endPick(v); };
       if (pressed('down')) { L.sel = (L.sel + 1) % n; sfx.blip(); } if (pressed('up')) { L.sel = (L.sel + n - 1) % n; sfx.blip(); }
@@ -262,7 +273,7 @@ class Battle {
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(x + 1, y + 2.5, w, h, 9); c.fill();
     const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#2a335e'); g.addColorStop(1, '#141a36'); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h, 9); c.fill(); c.strokeStyle = own ? 'rgba(242,193,78,.9)' : 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.stroke();
     c.fillStyle = TYPES[S.types[0]].c; c.beginPath(); c.roundRect(x + 3, y + 5, 3, h - 10, 1.5); c.fill();
-    label(c, m.name, x + 11, y + 4.5, 10, COL.ink, 'left', 800); label(c, 'Lv ' + m.lvl, x + w - 9, y + 5.5, 8, COL.gold, 'right', 800);
+    label(c, monName(m), x + 11, y + 4.5, 10, m.star ? COL.gold : COL.ink, 'left', 800); label(c, 'Lv ' + m.lvl, x + w - 9, y + 5.5, 8, COL.gold, 'right', 800);
     if (!own && this.s.caught[m.sp] && !this.o.trainer) { c.fillStyle = COL.teal; c.beginPath(); c.moveTo(x + w - 34, y + 6); c.lineTo(x + w - 31, y + 10); c.lineTo(x + w - 34, y + 14); c.lineTo(x + w - 37, y + 10); c.fill(); }
     { let px = x + 11; for (const t of S.types) px += this.pill(c, px, y + 17.5, t) + 3; } let sx2 = x + w - 9;
     for (const [key, n] of [['atk', 'ANG'], ['def', 'VER'], ['acc', 'GEN']]) if (st[key]) { const txt = n + (st[key] > 0 ? '▲' : '▼').repeat(Math.min(2, Math.abs(st[key]))); c.font = font(5.6, 800); const tw = c.measureText(txt).width + 8; c.fillStyle = 'rgba(12,16,32,.85)'; c.beginPath(); c.roundRect(sx2 - tw, y + h + 2, tw, 9, 4.5); c.fill(); label(c, txt, sx2 - 4, y + h + 3.6, 5.6, st[key] > 0 ? COL.green : COL.red, 'right', 800); sx2 -= tw + 3; }
@@ -300,7 +311,7 @@ class Battle {
         if (m.hp <= 0) label(c, 'ERSCHÖPFT', r.x + r.w - 8, r.y + 16, 7, COL.red, 'right', 800);
         else { const [bt, bc] = M.score > 0 ? ['IM VORTEIL', COL.green] : M.score < 0 ? ['IM NACHTEIL', COL.red] : ['AUSGEGLICHEN', COL.dim]; c.font = font(6.2, 800); const bw = c.measureText(bt).width + 10; c.fillStyle = bc; c.globalAlpha *= 0.22; c.beginPath(); c.roundRect(r.x + r.w - bw - 6, r.y + 4, bw, 10, 5); c.fill(); c.globalAlpha = L.k; label(c, bt, r.x + r.w - 11, r.y + 6, 6.2, bc, 'right', 800);
           label(c, `Angriff ${M.off > 1 ? '▲' : M.off < 1 ? '▼' : '●'}`, r.x + r.w - 8, r.y + 18.5, 6.4, M.off > 1 ? COL.green : M.off < 1 ? COL.red : COL.dim, 'right', 700); label(c, `Abwehr ${M.def < 1 ? '▲' : M.def > 1 ? '▼' : '●'}`, r.x + r.w - 8, r.y + 28.5, 6.4, M.def < 1 ? COL.green : M.def > 1 ? COL.red : COL.dim, 'right', 700); if (row.cur) label(c, 'IM KAMPF', r.x + 114, r.y + 6, 5.6, COL.teal, 'left', 800); } }
-      else { const I = ITEMS[row.k]; drawIcon(c, row.k, r.x + 5, r.y + 4, 22); label(c, I.n, r.x + 30, r.y + 4.5, 9.5, COL.ink, 'left', 800); { c.font = font(6.4, 500); let d = I.d; while (d.length > 8 && c.measureText(d + '…').width > r.w - 62) d = d.slice(0, -2); label(c, d === I.d ? d : d.trim() + '…', r.x + 30, r.y + 17.5, 6.4, COL.dim, 'left', 500); } label(c, '×' + s.bag[row.k], r.x + r.w - 9, r.y + 9, 9, COL.gold, 'right', 800); } });
+      else { const I = ITEMS[row.k]; drawIcon(c, row.k, r.x + 5, r.y + 4, 22); if (I.ball) { const cm = this.ballCond(I), pc = catchP(this.F, I.ball * cm * 1.3 * (this.bait > 0 ? 1.5 : 1)), col = pc > 0.6 ? COL.green : pc > 0.3 ? COL.gold : COL.red; label(c, '≈ ' + Math.round(pc * 100) + ' %', r.x + r.w - 34, r.y + 4.5, 8, col, 'right', 800); if (cm !== 1) label(c, '×' + String(cm).replace('.', ','), r.x + r.w - 34, r.y + 17, 6.4, cm > 1 ? COL.teal : COL.red, 'right', 800); } label(c, I.n, r.x + 30, r.y + 4.5, 9.5, COL.ink, 'left', 800); { c.font = font(6.4, 500); let d = I.d; while (d.length > 8 && c.measureText(d + '…').width > r.w - (I.ball ? 108 : 62)) d = d.slice(0, -2); label(c, d === I.d ? d : d.trim() + '…', r.x + 30, r.y + 17.5, 6.4, COL.dim, 'left', 500); } label(c, '×' + s.bag[row.k], r.x + r.w - 9, r.y + 9, 9, COL.gold, 'right', 800); } });
     c.globalAlpha = L.k; const yb = g.y0 + L.rows.length * (g.rh + 3) + 6; if (L.kind === 'team') label(c, '▲ stark gegen den Gegner · ▼ schwach', W / 2, yb, 6.2, COL.dim, 'center', 500); label(c, (L.cancel ? L.cancel + ' · ' : '') + 'A / erneut tippen: wählen', W / 2, yb + (L.kind === 'team' ? 10 : 0), 6.2, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
   drawUI(c) {
@@ -318,6 +329,9 @@ class Battle {
     if (this.mode === 'msg' && this.n >= this.text.length) { c.fillStyle = COL.gold; const by = H - 100 + Math.sin(E.t * 6) * 1.5; c.beginPath(); c.moveTo(W - 24, by); c.lineTo(W - 16, by); c.lineTo(W - 20, by + 4.5); c.fill(); }
     if (this.mode === 'menu') { this.tiles().forEach((r, i) => this.drawTile(c, r, this.items[i], i === this.sel)); if (this.cancel) label(c, 'B: zurück', W - 10, py - 11, 6.2, 'rgba(255,255,255,.75)', 'right', 700); }
     if (this.aim && this.aim.q !== null) { const A = this.aim, p = this.pos('f'), k = Math.min(1, A.k * 6); c.globalAlpha = Math.min(1, (1.1 - A.k) * 4); label(c, A.pop[0], p.x, p.y - 70 - A.k * 12, 9 + k * 6, A.pop[2], 'center', 900); c.globalAlpha = 1; }
+    if (!this.o.trainer && !this.o.boss && this.a.f.in > 0.5 && this.mode !== 'wait') { const pc = catchP(this.F, 1.3 * (this.bait > 0 ? 1.5 : 1)), x = 8, y = 8 + E.top + 38, col = pc > 0.6 ? COL.green : pc > 0.3 ? COL.gold : COL.red; c.fillStyle = 'rgba(12,16,32,.85)'; c.beginPath(); c.roundRect(x, y, 64, 11, 5.5); c.fill(); drawIcon(c, 'siegelstein', x + 2, y + 0.5, 10); c.fillStyle = 'rgba(255,255,255,.15)'; c.beginPath(); c.roundRect(x + 14, y + 3.5, 30, 4, 2); c.fill(); c.fillStyle = col; c.beginPath(); c.roundRect(x + 14, y + 3.5, Math.max(2, 30 * pc), 4, 2); c.fill(); label(c, Math.round(pc * 100) + '%', x + 61, y + 2.4, 6, col, 'right', 800); if (this.bait > 0) { drawIcon(c, 'lockbeere', x + 67, y, 11); label(c, '×' + this.bait, x + 79, y + 2.4, 6, '#ff9ac0', 'left', 800); } }
+    if (this.grab) { const g = this.grab, o = this.orb, k = 1 - g.t / g.dur; if (o) { c.fillStyle = 'rgba(12,16,32,.85)'; c.beginPath(); c.roundRect(o.x - 32, o.y + 14, 64, 8, 4); c.fill(); c.fillStyle = k > 0.4 ? COL.teal : COL.red; c.beginPath(); c.roundRect(o.x - 31, o.y + 15, 62 * k, 6, 3); c.fill(); label(c, 'A!', o.x, o.y - 30 - Math.sin(E.t * 30) * 2, 16, COL.gold, 'center', 900); } }
+    if (this.note) { const p = this.pos('f'), k = this.note.k; c.globalAlpha = 1 - Math.max(0, k - 0.7) / 0.3; label(c, this.note.t, p.x, p.y - 112 - k * 8, 10, COL.teal, 'center', 900); c.globalAlpha = 1; }
     if (this.list) this.drawList(c);
   }
 }
