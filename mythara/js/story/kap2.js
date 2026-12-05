@@ -4,6 +4,7 @@ import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo } from '../engine.js';
 import { mkMon, restore } from '../data/mon.js';
 import { rep, shop2 } from './kap1b.js';
+import * as K4 from './kap2b.js';
 
 export function goal(s) {
   const f = s.flags;
@@ -11,14 +12,15 @@ export function goal(s) {
   if (!f.k2start) return { t: 'Maelis’ Ruf', d: 'Maelis wartet im Hafenamt von Salzwacht (grünes Dach).' };
   if (!f.schwimmen) return { t: 'Das erloschene Leuchtfeuer', d: f.lichtItem ? 'Bring das Licht zu Leuchtturmwärter Oll (rot-weißer Turm).' : 'Drei Pläne: Brigga (Hafenamt), Kron (Helix-Kontor) oder Kapitänin Nessa (Südsteg). Wärter Oll wartet im Turm.' };
   if (!f.insel) return { t: 'Die Gezeiteninsel', d: 'Stell dich am Hafen ans Wasser und drück A für den Wellenritt. Der Schrein liegt auf der Insel im Südosten.' };
-  return { t: 'Kapitel 2 – Teil 1 abgeschlossen', d: 'Der Gezeitenwächter erwacht. Auf See wartet Helix’ Großpumpe. (Fortsetzung folgt.)' };
+  return K4.goal(s);
 }
-export function onMap(G, id) { if (id === 'salzwacht') G.state.flags.salzwacht = true; }
+export function onMap(G, id) { if (id === 'salzwacht') G.state.flags.salzwacht = true; K4.onMap(G, id); }
 
 export async function step(G, W) {
   const s = G.state, f = s.flags, p = W.p;
   if (W.id === 'salzwacht' && !f.swAnkunft && p.x >= 2 && p.x <= 4 && p.y >= 12 && p.y <= 13) { f.swAnkunft = true; W.busy = true; await ankunft(G, W); W.busy = false; return; }
   if (W.id === 'salzwacht' && f.schwimmen && !f.tovin3 && p.y === 25 && (p.x === 19 || p.x === 20)) { W.busy = true; await tovin3(G, W); W.busy = false; return; }
+  await K4.step(G, W); if (W.busy) return;
   if (W.id === 'salzwacht' && !f.insel && p.y === 30 && p.x >= 31 && p.x <= 34 && !p.swim) { W.busy = true; await insel(G, W); W.busy = false; }
 }
 // Empfang in Salzwacht: abhängig davon, was mit Pumpe 3 geschah
@@ -44,16 +46,16 @@ async function insel(G, W) {
   E.shake = 0.8; sfx.cry(120); await fadeTo(1, 0.15, '#bfe6ff'); await fadeTo(0, 0.8, '#bfe6ff');
   await say(['Das Meer zieht sich zurück – drei, vier Schritte weit – und kommt nicht wieder. Weit draußen hebt sich etwas Dunkles aus dem Wasser und sinkt zurück.', { gilde: 'Vom Leuchtturm antwortet die Wächterflamme: ein warmes, ruhiges Blinken. Der Kristall pocht langsamer.', helix: 'Der Scheinwerfer am Turm flackert, jedes Mal wenn der Kristall pocht. Als würden beide am selben Faden ziehen.', aus: 'Der Turm bleibt dunkel. Nur der Kristall leuchtet – und am Südsteg ein einzelnes Signalfeuer der „Sturmschwalbe“.' }[f.licht] || '', 'Ein Splitter löst sich aus dem Kristall und fällt dir in die Hand. Er ist warm.']);
   await G.give('gezeitensplitter', 1, true); f.insel = true;
-  await say(['Am Horizont, wo eben noch nichts war, blinken jetzt rote Lichter: eine Plattform auf Stelzen. Die Großpumpe.', 'Der Gezeitenwächter schläft nicht mehr tief. Und jemand zieht an ihm.', 'ENDE VON KAPITEL 2 – TEIL 1\nDie Fortsetzung führt hinaus aufs Meer.']); G.autosave();
+  await say(['Am Horizont, wo eben noch nichts war, blinken jetzt rote Lichter: eine Plattform auf Stelzen. Die Großpumpe.', 'Der Gezeitenwächter schläft nicht mehr tief. Und jemand zieht an ihm.', 'Der Weg führt hinaus aufs Meer: Schwimme vom Hafen nach Süden.']); G.autosave();
 }
 
 export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name };
   switch (n.id) {
     case 'maelis2': return maelis(G, N);
-    case 'brigga': return brigga(G, N);
-    case 'kron': return kron(G, N);
-    case 'nessa': return nessa(G, N);
+    case 'brigga': if (await K4.pre(G, 'gilde', N, W)) return; return brigga(G, N);
+    case 'kron': if (await K4.pre(G, 'helix', N, W)) return; return kron(G, N);
+    case 'nessa': if (await K4.pre(G, 'freie', N, W)) return; return nessa(G, N);
     case 'oll': return oll(G, N, W);
     case 'tovin3': return tovin3(G, W);
     case 'wirtin2': await say(['Antje: Moin! Setz dich, du riechst nach Küstenstraße.', 'Antje: Deine Mythen kriegen Fischsuppe. Die hilft gegen alles.'], N); s.respawn = { map: 'sw_gasthof', x: 5, y: 5 }; await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Dein Team ist ausgeruht.');
@@ -68,11 +70,12 @@ export async function talk(G, n, W) {
     case 'sw_mutter': f.moewe = true; return say(['Heike: Mein Junge ist Schiffer auf der „Möwe“. Zwölf Tage.', 'Heike: Das Hafenamt sagt, ohne Feuer sucht niemand bei Nacht. Das Kontor sagt, bei der Plattform sei „nichts vorgefallen“.', 'Heike: Wenn du je da hinauskommst … Er heißt Jorin. Er trägt ein rotes Halstuch.'], N);
     case 'schreiber': return say(f.falke === 'helix' ? ['Mette: Objekt 14 stand in meinen Listen. Jetzt steht da „entflogen“. Der Vizedirektor hat das Wort dreimal unterstrichen.'] : ['Mette: Pumpe 7 liefert Licht für die halbe Küste. Dass ausgerechnet der Leuchtturm dunkel ist, nennt der Vizedirektor „Ironie“. Er lacht dabei nicht.'], N);
   }
-  return null;
+  return K4.talk(G, n, W);
 }
 async function maelis(G, N) {
   const s = G.state, f = s.flags;
-  if (f.insel) return say(['Maelis: Ein Splitter vom Gezeitenschrein … Er hat dich also gehört.', 'Maelis: Die Plattform zieht am Wächter wie Pumpe 3 am Sturmgroll – nur ist das hier kein Tier, das sich wehren kann. Es ist das Meer.', 'Maelis: Ruh dich aus. Was als Nächstes kommt, liegt draußen auf See.'], N);
+  if (f.kap2) return say(['Maelis: Zwei Wächter. Und jedes Mal hast du entschieden, nicht ich. Das ist richtig so.', 'Maelis: Die Glutberge liegen im Süden. Pack warm – nein. Pack leicht.'], N);
+  if (f.insel) return say(['Maelis: Ein Splitter vom Gezeitenschrein … Er hat dich also gehört.', 'Maelis: Die Plattform zieht am Wächter wie Pumpe 3 am Sturmgroll – nur ist das hier kein Tier, das sich wehren kann. Es ist das Meer.', 'Maelis: Schwimm vom Hafen nach Süden. Und halt die Augen offen – der Kutter „Möwe“ ist irgendwo da draußen verschwunden.'], N);
   if (!f.k2start) {
     f.k2start = true;
     await say([`Maelis: ${s.name}. Du hast dir Zeit gelassen – oder der Weg war länger, als ich dachte.`, { aus: 'Maelis: Abgeschaltet. Sauber, mit Zeugen. Sela schreibt, Erlenfurt sitzt abends im Halbdunkel und der Fluss wird klar. Ich hätte es genauso gemacht.', drossel: 'Maelis: Gedrosselt. Ein Kompromiss mit Vey. Ich verstehe, warum. Ich hoffe nur, du hast gesehen, wem er mehr nützt.', kaputt: 'Maelis: Zerstört. Ich habe den Steckbrief gesehen. Ich schimpfe nicht – aber jede Tür, die Helix dir jetzt zuschlägt, hast du selbst geöffnet.' }[f.pumpe], 'Maelis: Hör zu. Das Leuchtfeuer von Salzwacht war nie ein gewöhnliches Feuer. Der Gezeitenwächter hat es genährt. Seit Helix’ Großpumpe auf See läuft, ist es aus.', 'Maelis: Ohne Feuer läuft kein Schiff aus, und niemand kommt zur Gezeiteninsel. Dort steht der Schrein. Ich muss wissen, wie es um den Wächter steht.', 'Maelis: Brigga hier, Kron im Kontor, eine gewisse Kapitänin am Südsteg – jeder will das Problem anders lösen. Du kennst das Spiel inzwischen.']);

@@ -61,7 +61,7 @@ export class World {
     const b = this.houseAt(nx, ny); if (b && d === 'up' && nx === b.x + b.door && ny === b.y + b.h - 1) return this.enter(b);
     const ex = (this.M.exits || []).find(e => ny >= e.y && ny < e.y + (e.h || 1) && nx >= e.x && nx < e.x + (e.w || 1)); if (ex && (!ex.to || (ex.need && !s.flags[ex.need]))) { this.deny(ex.deny); return; }
     if (this.solid(nx, ny)) { if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }
-    p.run = !p.ride && !!input.held.b; p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
+    p.run = !p.ride && !!(input.held.b || input.run); p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
     if (p.run || p.ride) for (let i = 0; i < 2; i++) this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 20 + rnd(-8, 8), vy: -dy * 20 - rnd(4, 14), l: 0.35, ml: 0.35, c: this.ch(p.x, p.y) === '=' ? '#d9c39a' : '#bfe6a8', z: 2 });
     if ((p.steps + 1) % 2 === 0) sfx.step();
   }
@@ -144,12 +144,12 @@ export class World {
     c.drawImage(this.ground.base, -cx, -cy);
     // Außerhalb der Karte geht der Wald einfach weiter (keine schwarzen Ränder)
     const out = !M.indoor, x0 = Math.floor(cx / T) - 2, x1 = Math.floor((cx + E.LW) / T) + 2, y0 = Math.floor(cy / T) - 1, y1 = Math.floor((cy + E.LH) / T) + 3;
-    if (out) { c.fillStyle = '#3a9455'; if (cx < 0) c.fillRect(0, 0, -cx, E.LH); if (cy < 0) c.fillRect(0, 0, E.LW, -cy); const rx = this.w * T - cx, by = this.h * T - cy; if (rx < E.LW) c.fillRect(rx, 0, E.LW - rx, E.LH); if (by < E.LH) c.fillRect(0, by, E.LW, E.LH - by); }
+    if (out) { c.fillStyle = M.sea ? '#2f80cc' : '#3a9455'; if (cx < 0) c.fillRect(0, 0, -cx, E.LH); if (cy < 0) c.fillRect(0, 0, E.LW, -cy); const rx = this.w * T - cx, by = this.h * T - cy; if (rx < E.LW) c.fillRect(rx, 0, E.LW - rx, E.LH); if (by < E.LH) c.fillRect(0, by, E.LW, E.LH - by); }
     const D = [], wf = Math.floor(t * 3);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const inside = x >= 0 && y >= 0 && x < this.w && y < this.h; if (!inside && !out) continue;
-      const ch = inside ? this.rows[y][x] : ((x * 7 + y * 13) % 5 === 0 ? 'P' : 'T'), X = x * T - cx, Y = y * T - cy;
-      if (ch === '~') c.drawImage(waterFrame(wf + x + y * 2), X, Y);
+      const ch = inside ? this.rows[y][x] : '~B'.includes(this.rows[Math.max(0, Math.min(this.h - 1, y))][Math.max(0, Math.min(this.w - 1, x))]) ? '~' : ((x * 7 + y * 13) % 5 === 0 ? 'P' : 'T'), X = x * T - cx, Y = y * T - cy;
+      if (ch === '~') c.drawImage(waterFrame(Math.abs(wf + x + y * 2)), X, Y);
       else if (ch === 'B') { c.fillStyle = '#8a5a34'; c.fillRect(X, Y, 16, 16); c.fillStyle = '#b47e4e'; for (let i = 0; i < 4; i++) c.fillRect(X, Y + i * 4, 16, 3); c.fillStyle = '#5a3a20'; c.fillRect(X, Y, 1, 16); c.fillRect(X + 15, Y, 1, 16); }
       else if (ch === ',') c.drawImage(obj('flower', (x * 3 + y) % 4 * 2 + (Math.floor(t * 1.5 + x) % 2)), X, Y);
       else if (ch === 'T') { const v = (((x * 7 + y * 3) % 3) + 3) % 3, s = obj('tree', v), sw = Math.round(Math.sin(t * 0.9 + x * 0.7 + y) * 0.6); D.push([y * T + 15, s, X - 9 + sw, Y - 30]); }

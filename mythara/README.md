@@ -2,7 +2,7 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v0.6.0 (Kapitel 1 + Kapitel 2 Teil 1) (Kapitel 1 komplett)
+## Stand v0.7.0 (Kapitel 1 + 2 komplett) (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
 - Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
@@ -24,6 +24,9 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
   - Folgen aus Kapitel 1: `pumpe` bestimmt den Empfang (Geschenk / Duell / Steckbrief + Kopfgeldjäger), Krons Preis, Nessas Vertrauen, Tovins Haltung; `ringAn` verteuert Helix; `falke` in Gesprächen.
   - Neue Entscheidung `licht` gilde/helix/aus (Wächterflamme, Äther-Scheinwerfer oder dunkler Hafen) → Ruf, Gespräche, Szene am Schrein. Nebenfaden Kutter „Möwe“ (`flags.moewe`) für Teil 2.
 
+- v0.7 – Kapitel 2 Teil 2 (`story/kap2b.js`): Karten `see` (nur schwimmend, Riff mit Wrack, Patrouillen auf Bojen) und `plattform` (Großpumpe 7), `map.sea` färbt den Kartenrand als Meer. Nebengeschichte Kutter „Möwe“: Jorin retten → Logbuch → `flags.logbuch` gilde/helix/freie (Vorab-Haken `K4.pre` bei Brigga/Kron/Nessa) → bestimmt Wachen-Kämpfe, Boss-Stärke und ob Tovin überläuft (`tovinAlly`). Boss Maregon, Entscheidung `pumpe7` aus/umbau/kaputt (Umbau nur mit Tovin oder Helix-Ruf), `kap2`. 27 Mythen.
+- Steuerung: Joystick als Standard (`E.joy`, weit außen = rennen), Steuerkreuz in den Optionen.
+
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)
 - `js/art/` Pixel-Werkzeug `px.js`, Welt `tiles.js`, Menschen `actors.js`, Kreaturen `beasts.js`
@@ -35,4 +38,4 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 Bei Änderungen `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES`.
 
 ## Nächste Schritte
-Kapitel 2 Teil 2: hinaus aufs Meer (Seekarte zum Schwimmen, Großpumpe/Plattform, Kutter „Möwe“, Gezeitenwächter; Folgen von `licht`, `moewe`, `tovin3`), Balance nach Spieltest, Kampf-Hintergründe je Gebiet (Strand/See), größere Innenräume.
+Kapitel 3: Glutberge und Helix-Zentrale (dritter Wächter; Folgen von `pumpe`, `pumpe7`, `logbuch`, `tovinAlly`, `licht`, `falkeWild`), neue Feldkraft (Klettern/Leuchten), Balance nach Spieltest, Kampf-Hintergründe je Gebiet.

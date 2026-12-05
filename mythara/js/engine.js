@@ -1,5 +1,6 @@
 // MYTHARA – Kern: zwei Ebenen (Pixel-Welt ganzzahlig skaliert + scharfe Oberfläche), Eingabe, Szenen, Ton, Speichern
-export const E = { S: 4, LW: 240, LH: 400, t: 0, dt: 0, scenes: [], shake: 0, fade: 0, fadeCol: '#05060c' };
+let joy0 = true; try { joy0 = localStorage.getItem('mythara-ctl') !== 'pad'; } catch { }
+export const E = { joy: joy0, S: 4, LW: 240, LH: 400, t: 0, dt: 0, scenes: [], shake: 0, fade: 0, fadeCol: '#05060c' };
 const cv = document.getElementById('game'), sx = cv.getContext('2d');
 export const world = document.createElement('canvas'), wx = world.getContext('2d');   // Pixel-Welt (logische Auflösung)
 export const lightC = document.createElement('canvas'), lx = lightC.getContext('2d'); // Licht (halbe Geräteauflösung, weich)
@@ -38,7 +39,7 @@ export function buttons() {
 }
 const P = new Map();
 const lp = e => ({ x: e.clientX * (cv.width / E.cssW) / E.S, y: e.clientY * (cv.height / E.cssH) / E.S });
-const padDir = (s, p) => { const B = buttons().pad, dx = p.x - B.x, dy = p.y - B.y; input.stick = { x: dx, y: dy }; for (const k of ['up', 'down', 'left', 'right']) release(k); if (Math.hypot(dx, dy) > 7) press(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); };
+const padDir = (s, p) => { const B = buttons().pad, dx = p.x - B.x, dy = p.y - B.y; input.stick = { x: dx, y: dy }; input.run = E.joy && Math.hypot(dx, dy) > B.r * 0.78; for (const k of ['up', 'down', 'left', 'right']) release(k); if (Math.hypot(dx, dy) > 7) press(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); };
 cv.addEventListener('pointerdown', e => {
   audio.unlock(); const p = lp(e), B = buttons();
   for (const k of ['a', 'b', 'menu', 'select']) if (Math.hypot(p.x - B[k].x, p.y - B[k].y) < B[k].r + 7) { P.set(e.pointerId, { btn: k }); press(k); input.btn[k] = true; return; }
@@ -47,7 +48,7 @@ cv.addEventListener('pointerdown', e => {
   P.set(e.pointerId, { tap: p }); input.tap = p;
 });
 cv.addEventListener('pointermove', e => { const s = P.get(e.pointerId); if (s?.stick) padDir(s, lp(e)); });
-const up = e => { const s = P.get(e.pointerId); if (!s) return; P.delete(e.pointerId); if (s.btn) { release(s.btn); input.btn[s.btn] = false; } if (s.stick) { for (const k of ['up', 'down', 'left', 'right']) release(k); input.stick = null; } };
+const up = e => { const s = P.get(e.pointerId); if (!s) return; P.delete(e.pointerId); if (s.btn) { release(s.btn); input.btn[s.btn] = false; } if (s.stick) { for (const k of ['up', 'down', 'left', 'right']) release(k); input.stick = null; input.run = false; } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
 // ---------------------------------------------------------------- Szenen, Zeit, Tweens

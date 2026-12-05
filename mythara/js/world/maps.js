@@ -221,7 +221,7 @@ MAPS.keller = { name: 'Kohlenkeller', indoor: true, seed: 20, rows: room(9, 8, g
       { id: 'sw_alte', look: 'elder', x: 23, y: 16, dir: 'left', name: 'Netzflickerin Gesa' },
       { id: 'sw_bote', look: 'kid', x: 28, y: 25, dir: 'left', name: 'Hafenjunge Lasse', wander: 1 },
     ],
-    exits: [{ x: 0, y: 12, h: 2, to: 'kuestenweg', tx: 38, ty: 13 }],
+    exits: [{ x: 0, y: 12, h: 2, to: 'kuestenweg', tx: 38, ty: 13 }, { x: 2, y: 33, w: 26, to: 'see', tx: 2, ty: 1, need: 'insel', deny: 'Dahinter beginnt die offene See. Ohne zu wissen, was dort wartet, schwimmst du nicht hinaus.' }],
   };
 }
 MAPS.hafenamt = { name: 'Hafenamt', indoor: true, seed: 51, rows: room(11, 10, g => { R(g, 3, 4, 5, 3, 'c'); R(g, 0, 1, 11, 1, 'x'); }), back: { to: 'salzwacht', x: 9, y: 11 },
@@ -238,7 +238,43 @@ MAPS.sw_markt = { name: 'Hafenmarkt', indoor: true, seed: 54, rows: room(9, 8, g
   npcs: [{ id: 'haendler2', look: 'girl', x: 3, y: 1, dir: 'down', name: 'Händlerin Swantje', big: true }] };
 MAPS.sw_haus = { name: 'Fischerhaus', indoor: true, seed: 55, rows: room(9, 8, g => R(g, 2, 3, 4, 3, 'c')), back: { to: 'salzwacht', x: 24, y: 10 },
   things: [{ t: 'bed', x: 7, y: 1 }, { t: 'stove', x: 4, y: 0 }, { t: 'table', x: 3, y: 4 }, { t: 'shelf', x: 1, y: 0, text: 'Ein gerahmtes Bild: ein junger Mann vor einem Kutter. „Möwe – Jungfernfahrt“.' }],
-  npcs: [{ id: 'sw_mutter', look: 'elder', x: 5, y: 2, dir: 'down', name: 'Witwe Heike' }] };
+  npcs: [{ id: 'sw_mutter', look: 'elder', x: 5, y: 2, dir: 'down', name: 'Witwe Heike', show: s => !s.flags.jorin }, { id: 'sw_mutter2', look: 'elder', x: 5, y: 2, dir: 'down', name: 'Heike', show: s => s.flags.jorin }, { id: 'jorin_haus', look: 'kid', x: 4, y: 2, dir: 'down', name: 'Jorin', show: s => s.flags.jorin }] };
 MAPS.leuchtturm = { name: 'Leuchtturm', indoor: true, seed: 56, rows: room(7, 8, g => { R(g, 0, 1, 7, 7, 'x'); g[7][3] = 'm'; }), back: { to: 'salzwacht', x: 29, y: 11 },
   things: [{ t: 'machine', x: 2, y: 0, text: 'Die Feuerschale des Leuchtturms. Kalt. Am Rand kleben noch Reste von etwas, das einmal geleuchtet hat.' }, { t: 'crate', x: 0, y: 6 }, { t: 'shelf', x: 5, y: 0 }, { t: 'bed', x: 6, y: 2 }],
   npcs: [{ id: 'oll', look: 'oll', x: 3, y: 3, dir: 'down', name: 'Leuchtturmwärter Oll' }] };
+
+// ------------------------------------------------------------ Offene See: nur schwimmend. Riff mit Wrack, Sandbänke, Patrouillen auf Bojen, im Süden der Steg zur Plattform
+{
+  const g = mk(30, 36, '~');
+  R(g, 4, 8, 4, 3, 's'); R(g, 20, 13, 6, 4, 's'); R(g, 19, 12, 3, 1, 'X'); R(g, 25, 12, 2, 3, 'X'); R(g, 22, 17, 4, 1, 'X'); R(g, 10, 5, 3, 2, 'X'); R(g, 3, 22, 2, 3, 'X'); R(g, 24, 26, 3, 2, 'X'); R(g, 6, 28, 3, 2, 's');
+  g[18][10] = 'B'; g[26][17] = 'B'; R(g, 13, 32, 4, 4, 'B');
+  MAPS.see = {
+    name: 'Offene See', sub: 'Südlich von Salzwacht', sea: true, rows: done(g), seed: 63, music: 'route', wildWater: 'see',
+    things: [{ t: 'crate', x: 21, y: 14, text: 'Zerschlagene Planken. Am größten Stück steht in blauer Farbe: „Möwe“.' }, { t: 'stump', x: 24, y: 15, text: 'Der abgebrochene Mast der „Möwe“.' }, { t: 'sign', x: 16, y: 32, text: 'GROSSPUMPE 7\nKonsortium Helix. Betreten auf eigene Gefahr.' }, { t: 'lamp', x: 13, y: 32 }],
+    npcs: [
+      { id: 'jorin', look: 'kid', x: 22, y: 15, dir: 'left', name: 'Schiffbrüchiger', show: s => !s.flags.jorin },
+      { id: 'see_p1', look: 'helix', x: 10, y: 18, dir: 'right', name: 'Helix-Patrouille', sight: 4, trainer: { skip: s => s.flags.logbuch === 'helix', team: [['sturmrochen', 14], ['quellmolch', 14]], reward: 320, pre: 'Patrouille: Sperrgebiet! Dreh um, oder du gehst baden – noch mehr als jetzt!', lose: 'Funk an Plattform: Wir haben ein Problem.', after: 'Patrouille: Nachts fahren Kähne raus, ohne Licht. Ich frag nicht, was die laden. Ich will’s nicht wissen.' } },
+      { id: 'see_p2', look: 'helix', x: 17, y: 26, dir: 'up', name: 'Helix-Patrouille', sight: 4, trainer: { skip: s => s.flags.logbuch === 'helix', team: [['funkmaus', 14], ['korallin', 15], ['gischtmoewe', 14]], reward: 340, pre: 'Patrouille: Niemand nähert sich Pumpe 7. Anweisung vom Vizedirektor!', lose: 'Ich hab’s versucht. Mehr steht nicht im Vertrag.', after: 'Patrouille: Das Wasser um die Stelzen ist warm wie Badewasser. Und manchmal bewegt sich der Boden.' } },
+    ],
+    items: [{ id: 'it_see1', x: 5, y: 9, item: 'kraeutertee', n: 2 }, { id: 'it_see2', x: 7, y: 28, item: 'aethertrank', n: 2 }, { id: 'it_see3', x: 25, y: 16, item: 'siegelstein', n: 5 }],
+    exits: [{ x: 0, y: 0, w: 28, to: 'salzwacht', tx: 2, ty: 32 }, { x: 14, y: 35, w: 2, to: 'plattform', tx: 9, ty: 18 }],
+  };
+}
+// ------------------------------------------------------------ Großpumpe 7: Plattform auf Stelzen
+{
+  const g = mk(20, 20, '~'); R(g, 3, 2, 14, 14, 'x'); R(g, 9, 16, 2, 4, 'B'); R(g, 7, 3, 6, 2, 'c');
+  MAPS.plattform = {
+    name: 'Großpumpe 7', sub: 'Helix-Plattform auf offener See', sea: true, rows: done(g), seed: 71, music: 'city', 
+    things: [{ t: 'machine', x: 4, y: 2, text: 'Druckanzeige. Der Zeiger schlägt im Takt gegen den Anschlag.' }, { t: 'machine', x: 14, y: 2, text: 'Schaltpult: NOTABSCHALTUNG · UMBAU · SPRENGBOLZEN (versiegelt).' }, { t: 'crate', x: 3, y: 14 }, { t: 'crate', x: 4, y: 14 }, { t: 'crate', x: 16, y: 13 }, { t: 'crate', x: 16, y: 6 }, { t: 'lamp', x: 8, y: 15 }, { t: 'lamp', x: 11, y: 15 }, { t: 'lamp', x: 3, y: 8 }, { t: 'lamp', x: 16, y: 9 }],
+    npcs: [
+      { id: 'pw1', look: 'helix', x: 5, y: 13, dir: 'right', name: 'Plattform-Wache', sight: 4, trainer: { skip: s => !!s.flags.logbuch, team: [['funkmaus', 15], ['gratbock', 15]], reward: 360, pre: 'Wache: Eindringling auf Deck!', lose: 'Deck … nicht gesichert.', after: 'Wache: Hörst du das Grollen? Das kommt nicht von den Maschinen.' } },
+      { id: 'pw2', look: 'helix', x: 14, y: 11, dir: 'left', name: 'Plattform-Wache', sight: 4, trainer: { skip: s => !!s.flags.logbuch, team: [['nachtkauz', 15], ['sturmrochen', 15]], reward: 360, pre: 'Wache: Stehen bleiben! Der Schacht ist gesperrt!', lose: 'Ich kündige. Jetzt.', after: 'Wache: Wir sollten längst evakuiert sein. Kron sagt, erst wenn die Quote stimmt.' } },
+      { id: 'pw3', look: 'helix', x: 6, y: 10, dir: 'right', name: 'Schicht-Leiterin', sight: 4, trainer: { skip: s => s.flags.logbuch === 'helix', team: [['korallin', 15], ['blitzmarder', 16], ['nachtkauz', 15]], reward: 480, pre: 'Schichtleiterin: Mir egal, wer dich schickt. Auf meiner Schicht geht niemand zum Kern.', lose: 'Dann geh. Und wenn du schon dabei bist: Schalt das Ding ab.', after: 'Schichtleiterin: Ich hab drei Meldungen geschrieben. Alle drei liegen bei Kron in der Schublade.' } },
+      { id: 'tovin4', look: 'tovin', x: 9, y: 6, dir: 'down', name: 'Tovin', show: s => !s.flags.tovin4 },
+      { id: 'kron2', look: 'kron', x: 13, y: 4, dir: 'left', name: 'Vizedirektor Kron' },
+      { id: 'maregon', look: null, beast: 'maregon', x: 9, y: 3, dir: 'down', name: 'Gezeitenbote', show: s => !s.flags.kap2 },
+    ],
+    items: [{ id: 'it_pl1', x: 15, y: 14, item: 'kraeutertee', n: 2 }],
+    exits: [{ x: 9, y: 19, w: 2, to: 'see', tx: 14, ty: 34 }],
+  };
+}
