@@ -4,6 +4,8 @@ import { SPECIES, MOVES } from './data.js';
 export const apMax = id => { const M = MOVES[id]; return M.ap || (M.k === 'stat' ? 20 : M.p >= 70 ? 10 : M.p >= 55 ? 15 : 25); };
 export const ap = (m, id) => (m.ap ||= {})[id] ?? apMax(id);
 export const useAp = (m, id) => { (m.ap ||= {})[id] = Math.max(0, ap(m, id) - 1); };
+// Fangrate (0–255) wie in Sternflut: häufige, schwache Arten leicht, starke und entwickelte schwer. Eigener Wert je Art über `cr`.
+export const catchRate = S => { const t = S.b.reduce((a, b) => a + b, 0); return t < 290 ? 220 : t < 340 ? 180 : t < 400 ? 130 : t < 460 ? 90 : t < 520 ? 60 : 45; };
 // Gegner-Teams: ab Entwicklungslevel + 1 tritt die entwickelte Form an
 export const grown = (sp, lvl) => { let e; while ((e = SPECIES[sp].evo) && lvl > e[1]) sp = e[0]; return sp; };
 export const restore = m => { m.hp = maxHp(m); m.ap = {}; };
