@@ -1,0 +1,5 @@
+<!doctype html><body style="margin:0;background:#000"><canvas id="c" width="512" height="512"></canvas><script type="module">
+import { Beast } from '../js/art/beasts.js'; import { SPECIES } from '../js/data/data.js';
+const c = document.getElementById('c').getContext('2d'); const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#f09a6a'); g.addColorStop(0.55, '#f8d8a0'); g.addColorStop(0.56, '#48a85c'); g.addColorStop(1, '#2a7a48'); c.fillStyle = g; c.fillRect(0, 0, 512, 512);
+c.fillStyle = 'rgba(0,30,20,.3)'; c.beginPath(); c.ellipse(256, 420, 150, 26, 0, 0, 7); c.fill(); c.imageSmoothingEnabled = false; const b = new Beast(SPECIES.glimmko); b.seed = 0.4; c.drawImage(b.render(0.5), 0, 0, 128, 128, 16, 10, 480, 480); document.title = 'ok';
+</script>

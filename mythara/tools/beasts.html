@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="background:#2a3a4a;margin:0"><canvas id="game" style="display:none"></canvas><canvas id="g" width="900" height="560"></canvas>
+<script type="module">
+import { Beast } from '../js/art/beasts.js'; import { SPECIES } from '../js/data/data.js';
+const c = document.getElementById('g').getContext('2d'); c.imageSmoothingEnabled = false; c.font = '12px sans-serif'; c.fillStyle = '#fff';
+Object.entries(SPECIES).forEach(([id, s], i) => { const b = new Beast(s), x = (i % 6) * 150, y = Math.floor(i / 6) * 280; c.drawImage(b.render(1 + i), x + 10, y + 4); c.drawImage(new Beast(s).render(0.05, { back: true, act: i % 2 }), x + 10, y + 134); c.fillText(s.name, x + 40, y + 276); });
+</script>

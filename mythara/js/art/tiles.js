@@ -1,0 +1,113 @@
+// Gelände wird pixelweise gemalt (organische, „ausgefranste“ Übergänge statt Kachelkanten) + Objekt-Sprites
+import { Px, ramp, sprite, css } from './px.js';
+import { hash } from '../engine.js';
+
+const T = 16;
+const vn = (x, y, sc, s = 0) => { const X = x / sc, Y = y / sc, xi = Math.floor(X), yi = Math.floor(Y), fx = X - xi, fy = Y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+// Geländearten: Zeichen → Art. Feste Objekte (Baum, Busch …) stehen auf Gras.
+export const TERRAIN = { '.': 'grass', ',': 'grass', ':': 'grass', T: 'grass', P: 'grass', b: 'grass', r: 'grass', f: 'grass', '=': 'path', s: 'sand', '~': 'water', B: 'water', X: 'rock', o: 'wood', W: 'wall', c: 'carpet', x: 'stone', m: 'wood', ' ': 'void', L: 'grass', '^': 'grass' };
+const PAL = {
+  grass: ['#2f7d4a', '#3a9455', '#48a85c', '#63bd68'], path: ['#b08a5a', '#c9a473', '#d9b887', '#e6cba0'], sand: ['#d8c080', '#e8d498', '#f2e2b0', '#faf0cc'],
+  water: ['#1f5fa8', '#2a78c4', '#3a92dc', '#62b4ee'], rock: ['#5a5a6a', '#74748a', '#8e8ea4', '#a8a8bc'], wood: ['#8a5a34', '#a06c40', '#b47e4e', '#c8925e'],
+  wall: ['#5a4a5a', '#e8dcc4', '#f4ecd8', '#fff8e8'], carpet: ['#8a2e3e', '#a83c4c', '#c04a5a', '#d86a74'], stone: ['#6a6e7c', '#8a8e9c', '#a0a4b2', '#b8bcc8'], void: ['#0a0a12', '#0a0a12', '#0a0a12', '#0a0a12'],
+};
+const RGB = Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, v.map(h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; })]));
+
+// Ganze Karte als ein Bild malen. rows: Zeichenzeilen. Liefert { base, water[] (Liste Wasserfelder) }
+export function paintGround(rows, seed = 1, indoor = false) {
+  const w = rows[0].length, h = rows.length, p = new Px(w * T, h * T);
+  const at = (tx, ty) => TERRAIN[rows[ty < 0 ? 0 : ty >= h ? h - 1 : ty][tx < 0 ? 0 : tx >= w ? w - 1 : tx]] || 'grass';
+  // Pixel → Gelände mit verwackelter Grenze (drinnen gerade Kanten)
+  const ter = (x, y) => { if (indoor) return at(x >> 4, y >> 4); const wx = (vn(x, y, 9, seed) - 0.5) * 7 + (hash(x, y, seed) - 0.5) * 1.6, wy = (vn(x, y, 9, seed + 7) - 0.5) * 7 + (hash(y, x, seed) - 0.5) * 1.6; return at(Math.floor((x + wx) / T), Math.floor((y + wy) / T)); };
+  const W = w * T, H = h * T, map = new Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) map[y * W + x] = ter(x, y);
+  const m = (x, y) => map[(y < 0 ? 0 : y >= H ? H - 1 : y) * W + (x < 0 ? 0 : x >= W ? W - 1 : x)];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = m(x, y), C = RGB[k]; let i = 1;
+    if (k === 'grass') { const n = vn(x, y, 22, seed + 3) * 0.6 + vn(x, y, 6, seed + 4) * 0.4; i = n > 0.62 ? 2 : n < 0.36 ? 0 : 1; const b = hash(x, y, seed + 5); if (b > 0.965) i = 3; else if (b < 0.03) i = 0; if (hash(x, y - 1, seed + 5) > 0.965) i = Math.min(3, i + 1); }
+    else if (k === 'path') { const n = vn(x, y, 14, seed + 8); i = n > 0.6 ? 2 : 1; const b = hash(x, y, seed + 9); if (b > 0.97) i = 3; else if (b < 0.035) i = 0; }
+    else if (k === 'sand') { i = ((y + Math.round(Math.sin(x / 7 + vn(x, y, 20, seed) * 6) * 2)) % 6 === 0) ? 1 : 2; if (hash(x, y, seed + 2) > 0.975) i = 3; }
+    else if (k === 'water') { const n = vn(x + y * 0.3, y, 18, seed + 11); i = n > 0.6 ? 2 : n < 0.35 ? 0 : 1; }
+    else if (k === 'rock') { const n = vn(x, y * 2.2, 10, seed + 13); i = n > 0.62 ? 2 : n < 0.38 ? 0 : 1; if ((y + Math.floor(vn(x, y, 12, seed) * 5)) % 7 === 0) i = 0; if (hash(x, y, seed + 14) > 0.97) i = 3; }
+    else if (k === 'wood') { i = (y % 8 === 7) ? 0 : (((x + ((y >> 3) % 2) * 9) % 18 === 0) ? 0 : (hash(x >> 1, y >> 3, seed) > 0.5 ? 2 : 1)); if (hash(x, y, seed + 6) > 0.985) i = 3; }
+    else if (k === 'stone') { i = (x % 16 === 0 || y % 16 === 0) ? 0 : (hash(x >> 4, y >> 4, seed) > 0.5 ? 2 : 1); }
+    else if (k === 'carpet') { const ex = x % 16, ey = y % 16; i = ((ex + ey) % 8 === 0 || (ex - ey + 16) % 8 === 0) ? 3 : 2; }
+    else if (k === 'wall') { const ly = y % 16; i = ly < 2 ? 0 : ly > 11 ? 0 : ly > 9 ? 1 : (x % 8 === 0 ? 2 : 3); if (ly > 11) { p.set(x, y, [90, 62, 44]); continue; } }
+    p.set(x, y, C[i]);
+    // Kanten: Gras-Überhang, Ufer, Schaum
+    if (!indoor) {
+      const up = m(x, y - 1), dn = m(x, y + 1), lf = m(x - 1, y), rt = m(x + 1, y);
+      if (k !== 'grass' && k !== 'water' && (up === 'grass')) p.set(x, y, [Math.round(C[0][0] * 0.82), Math.round(C[0][1] * 0.82), Math.round(C[0][2] * 0.86)]);
+      if (k === 'grass' && (dn !== 'grass' || rt !== 'grass')) p.set(x, y, RGB.grass[0]);
+      if (k === 'grass' && (up !== 'grass' || lf !== 'grass') && up !== 'rock') p.set(x, y, RGB.grass[3]);
+      if (k === 'water') { let near = 9; for (let d = 1; d <= 5 && near === 9; d++) if (m(x, y - d) !== 'water' || m(x - d, y) !== 'water' || m(x + d, y) !== 'water' || m(x, y + d) !== 'water') near = d; if (near <= 1) p.set(x, y, [236, 248, 255]); else if (near <= 2 && hash(x, y, seed) > 0.4) p.set(x, y, [190, 228, 250]); else if (near <= 5) p.set(x, y, RGB.water[3]); }
+      if (k === 'rock' && dn !== 'rock') p.set(x, y, [58, 56, 72]);
+      if (k === 'rock' && up !== 'rock') p.set(x, y, RGB.rock[3]);
+    }
+  }
+  const water = []; rows.forEach((r, y) => [...r].forEach((c, x) => { if (TERRAIN[c] === 'water' && c !== 'B') water.push([x, y]); }));
+  return { base: p.canvas(), water };
+}
+
+// ---------------------------------------------------------------- Objekt-Sprites (einmal erzeugt)
+const C = {};
+const G = ramp('#3d9a56'), G2 = ramp('#2f8a62'), G3 = ramp('#5aa848'), BR = ramp('#7a5236'), ST = ramp('#8a8a9c');
+function leafBlob(p, cx, cy, rx, ry, R, seed) { p.ell(cx, cy, rx, ry, R); for (let i = 0; i < rx * 2.2; i++) { const a = hash(i, seed, 3) * 6.28, d = Math.sqrt(hash(i, seed, 4)) * 0.85, x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d, li = (-(x - cx) * 0.55 - (y - cy) * 0.8) / Math.max(rx, ry); p.set(x, y, R[li > 0.1 ? 4 : li > -0.3 ? 3 : 1]); p.set(x + 1, y, R[li > 0.1 ? 3 : 1]); } }
+export function obj(name, v = 0) {
+  const key = name + v; if (C[key]) return C[key];
+  let s;
+  if (name === 'tree') s = sprite(34, 46, p => { const R = [G, G2, G3][v % 3]; p.rect(15, 32, 4, 12, BR[1]); p.rect(15, 32, 1, 12, BR[3]); p.rect(18, 34, 1, 10, BR[0]); p.poly([[13, 45], [17, 40], [21, 45]], BR, { t: 1 }); leafBlob(p, 17, 27, 13, 9, R, v * 7 + 1); leafBlob(p, 10, 20, 9, 8, R, v * 7 + 2); leafBlob(p, 24, 19, 9, 8, R, v * 7 + 3); leafBlob(p, 17, 12, 11, 10, R, v * 7 + 4); });
+  else if (name === 'pine') s = sprite(28, 46, p => { const R = ramp('#2a7a5a'); p.rect(12, 36, 4, 9, BR[1]); p.rect(12, 36, 1, 9, BR[3]); for (let i = 0; i < 4; i++) { const y = 34 - i * 8, w = 13 - i * 2.5; p.poly([[14 - w, y], [14, y - 13], [14 + w, y]], R, { t: 2 }); for (let k = 0; k < w; k++) p.set(14 - w + 2 + k * 2 + (i % 2), y - 1 - (k % 3), R[k < w / 2 ? 4 : 0]); } });
+  else if (name === 'bush') s = sprite(16, 16, p => { leafBlob(p, 8, 10, 7, 5, G3, 31); leafBlob(p, 5, 7, 4, 4, G3, 32); leafBlob(p, 11, 7, 4, 4, G3, 33); p.set(4, 6, [240, 90, 110]); p.set(11, 9, [240, 90, 110]); p.set(8, 5, [250, 130, 140]); });
+  else if (name === 'rock') s = sprite(16, 16, p => { p.ell(8, 10, 7, 5, ST); p.ell(6, 8, 4, 3, ST, { sh: 1 }); p.set(10, 11, ST[0]); p.set(11, 10, ST[0]); });
+  else if (name === 'fence') s = sprite(16, 16, p => { const R = ramp('#c8a070'); p.rect(2, 4, 3, 11, R[2]); p.rect(11, 4, 3, 11, R[2]); p.rect(2, 4, 1, 11, R[4]); p.rect(11, 4, 1, 11, R[4]); p.rect(0, 6, 16, 2, R[3]); p.rect(0, 11, 16, 2, R[1]); p.rect(2, 3, 3, 1, R[4]); p.rect(11, 3, 3, 1, R[4]); });
+  else if (name === 'sign') s = sprite(16, 16, p => { const R = ramp('#c09058'); p.rect(7, 9, 2, 6, BR[1]); p.rect(2, 2, 12, 8, R[2]); p.rect(2, 2, 12, 1, R[4]); p.rect(2, 9, 12, 1, R[0]); for (let x = 4; x < 12; x += 2) { p.set(x, 5, R[0]); p.set(x + 1, 7, R[0]); } });
+  else if (name === 'lamp') s = sprite(16, 34, p => { const R = ramp('#4a4a5c'); p.rect(7, 10, 2, 22, R[2]); p.rect(7, 10, 1, 22, R[4]); p.rect(5, 31, 6, 2, R[1]); p.rect(4, 3, 8, 7, R[1]); p.rect(5, 4, 6, 5, [255, 236, 160]); p.rect(6, 5, 3, 3, [255, 252, 220]); p.poly([[3, 3], [8, 0], [13, 3]], R, { t: 2 }); });
+  else if (name === 'flower') s = sprite(16, 16, p => { const cols = [[250, 220, 90], [250, 130, 160], [200, 150, 250], [255, 255, 255]]; for (let i = 0; i < 4; i++) { const x = 2 + hash(i, v, 1) * 11, y = 4 + hash(i, v, 2) * 9, c = cols[(i + v) % 4], sw = v % 2; p.set(x + sw, y, c); p.set(x - 1 + sw, y + 1, c); p.set(x + 1 + sw, y + 1, c); p.set(x + sw, y + 1, [255, 200, 60]); p.set(x + sw, y + 2, c); p.set(x, y + 3, G[1]); p.set(x, y + 4, G[1]); } }, false);
+  else if (name === 'tall') s = sprite(16, 16, p => { const vs = v >> 2; for (let i = 0; i < 7; i++) { const x = 1 + i * 2.2 + (hash(i, vs, 8) - 0.5) * 1.6, hgt = 5 + hash(i, vs, 9) * 6, sw = Math.round(Math.sin((v & 3) * 2.1 + i) * 1.2); for (let k = 0; k < hgt; k++) { const xx = x + Math.round(sw * k / hgt); p.set(xx, 15 - k, k > hgt - 3 ? G3[4] : G3[k % 3 === 0 ? 1 : 2]); p.set(xx + 1, 15 - k, G3[k > hgt - 4 ? 3 : 1]); } } }, false);
+  else if (name === 'stump') s = sprite(16, 16, p => { p.ell(8, 11, 6, 4, BR); p.ell(8, 8, 6, 3, ramp('#d8b888')); p.ell(8, 8, 3, 1.5, ramp('#c09868'), { flat: true }); });
+  else if (name === 'bed') s = sprite(16, 30, p => { const R = ramp('#4a78c8'), Wd = ramp('#a06c40'); p.rect(1, 2, 14, 27, Wd[1]); p.rect(2, 3, 12, 25, [240, 240, 248]); p.rect(2, 12, 12, 16, R[2]); p.rect(2, 12, 12, 2, R[4]); p.rect(2, 26, 12, 2, R[0]); p.ell(8, 7, 4, 2.5, ramp('#f4f4fc')); });
+  else if (name === 'table') s = sprite(30, 20, p => { const R = ramp('#b47e4e'); p.rect(3, 12, 3, 7, R[0]); p.rect(24, 12, 3, 7, R[0]); p.rect(1, 3, 28, 10, R[2]); p.rect(1, 3, 28, 2, R[4]); p.rect(1, 12, 28, 1, R[0]); p.ell(15, 7, 4, 2, ramp('#e8e0d0')); p.set(15, 5, [240, 90, 90]); p.set(14, 6, [90, 180, 90]); });
+  else if (name === 'shelf') s = sprite(16, 28, p => { const R = ramp('#8a5a34'); p.rect(0, 0, 16, 27, R[1]); p.rect(1, 1, 14, 25, R[0]); for (let r = 0; r < 3; r++) { p.rect(1, 8 + r * 8, 14, 1, R[3]); for (let i = 0; i < 6; i++) { const c = ramp(['#c84848', '#4878c8', '#48a868', '#d8a838', '#8858b8', '#e8e0d0'][(i + r * 2) % 6]); p.rect(2 + i * 2, 2 + r * 8 + (i % 3 === 0 ? 1 : 0), 2, 6 - (i % 3 === 0 ? 1 : 0), c[2]); p.rect(2 + i * 2, 2 + r * 8 + (i % 3 === 0 ? 1 : 0), 1, 6, c[4]); } } });
+  else if (name === 'plant') s = sprite(16, 22, p => { p.poly([[4, 14], [12, 14], [10, 21], [6, 21]], ramp('#c86a48'), { t: 2 }); leafBlob(p, 8, 8, 6, 6, G3, 55); });
+  else if (name === 'machine') s = sprite(30, 30, p => { const R = ramp('#8e98b0'); p.rect(1, 4, 28, 25, R[1]); p.rect(2, 5, 26, 10, [30, 44, 60]); for (let i = 0; i < 8; i++) p.rect(4 + i * 3, 12 - ((i * 5 + v * 3) % 6), 2, 2 + ((i * 5 + v * 3) % 6), [90, 240, 190]); p.rect(2, 17, 26, 1, R[4]); p.ell(8, 23, 3, 3, ramp(v % 2 ? '#f05858' : '#58f098')); p.ell(17, 23, 2, 2, ramp('#f0d058')); p.rect(22, 20, 5, 6, R[0]); });
+  else if (name === 'stove') s = sprite(16, 26, p => { const R = ramp('#6a6e7c'); p.rect(1, 6, 14, 19, R[1]); p.rect(1, 6, 14, 2, R[4]); p.rect(4, 13, 8, 8, [40, 30, 36]); p.rect(5, 15 + (v % 2), 6, 5 - (v % 2), [255, 150, 60]); p.rect(7, 17, 2, 3, [255, 230, 120]); p.rect(6, 0, 3, 6, R[0]); });
+  else if (name === 'counter') s = sprite(16, 20, p => { const R = ramp('#b47e4e'); p.rect(0, 4, 16, 15, R[1]); p.rect(0, 2, 16, 4, R[3]); p.rect(0, 2, 16, 1, R[4]); p.rect(0, 12, 16, 1, R[0]); });
+  else if (name === 'crate') s = sprite(16, 18, p => { const R = ramp('#b88a50'); p.rect(1, 3, 14, 14, R[2]); p.rect(1, 3, 14, 2, R[4]); p.rect(1, 15, 14, 2, R[0]); p.line(2, 5, 13, 14, R[0]); p.line(13, 5, 2, 14, R[0]); p.rect(1, 3, 1, 14, R[3]); p.rect(14, 3, 1, 14, R[0]); });
+  else if (name === 'shrine') s = sprite(32, 44, p => { const R = ST, Gl = ramp('#58d8e8'); p.rect(4, 36, 24, 7, R[1]); p.rect(4, 36, 24, 2, R[4]); p.rect(7, 12, 5, 24, R[2]); p.rect(20, 12, 5, 24, R[2]); p.rect(7, 12, 1, 24, R[4]); p.rect(20, 12, 1, 24, R[4]); p.poly([[2, 12], [16, 2], [30, 12]], R, { t: 2 }); p.rect(2, 11, 28, 2, R[0]); p.ell(16, 26, 4, 6, Gl); p.set(15, 23, [255, 255, 255]); });
+  C[key] = s; return s;
+}
+
+// Fachwerkhaus: w×h Kacheln, liefert { img, lights: Fensterpositionen in Pixeln, ox/oy: Versatz }
+const BC = new Map();
+export function house(b) {
+  const key = JSON.stringify([b.w, b.h, b.roof, b.wall, b.door, b.kind]); if (BC.has(key)) return BC.get(key);
+  const W = b.w * T, wallH = Math.max(20, (b.h - 1.2) * T | 0), roofH = b.h * T - wallH + 12, H = wallH + roofH, lights = [];
+  const Rf = ramp(b.roof || '#b84a3a'), Wl = ramp(b.wall || '#f0e4c8'), Tm = ramp('#6a4428'), door = (b.door ?? (b.w >> 1)) * T;
+  const img = sprite(W + 4, H + 2, p => {
+    const x0 = 2, y0 = 1;
+    p.rect(x0, y0 + roofH, W, wallH, Wl[2]); p.rect(x0, y0 + roofH, W, 3, Wl[0]);
+    for (let y = 0; y < wallH; y++) for (let x = 0; x < W; x++) if (hash(x >> 1, y >> 1, 77) > 0.9) p.set(x0 + x, y0 + roofH + y, Wl[3]);
+    // Fachwerk-Balken
+    for (let x = 0; x <= W - 1; x += Math.max(16, (W / Math.round(W / 24)) | 0)) p.rect(x0 + Math.min(x, W - 2), y0 + roofH, 2, wallH, Tm[1]);
+    p.rect(x0 + W - 2, y0 + roofH, 2, wallH, Tm[1]); p.rect(x0, y0 + roofH + wallH - 3, W, 3, Tm[0]); p.rect(x0, y0 + roofH + (wallH >> 1) - 5, W, 2, Tm[1]);
+    // Tür
+    const D = ramp(b.kind === 'shop' ? '#3a78b8' : b.kind === 'heal' ? '#d85a6a' : '#8a5a34'), dy = y0 + roofH + wallH - 17;
+    p.rect(x0 + door + 2, dy, 12, 17, Tm[0]); p.rect(x0 + door + 3, dy + 1, 10, 16, D[2]); p.rect(x0 + door + 3, dy + 1, 10, 2, D[4]); p.rect(x0 + door + 3, dy + 9, 10, 1, D[0]); p.set(x0 + door + 11, dy + 9, [250, 220, 120]); p.set(x0 + door + 11, dy + 10, [250, 220, 120]);
+    // Fenster
+    for (let i = 0; i < b.w; i++) { if (i * T === door) continue; if (b.w > 3 && i % 2 === (door / T) % 2 && Math.abs(i * T - door) > T) continue; const wxp = x0 + i * T + 3, wy = y0 + roofH + (wallH >> 1) - 2; if (wy + 10 > y0 + roofH + wallH - 4) continue; p.rect(wxp, wy, 10, 9, Tm[0]); p.rect(wxp + 1, wy + 1, 8, 7, [150, 200, 236]); p.rect(wxp + 1, wy + 1, 3, 3, [214, 238, 252]); p.rect(wxp + 5, wy + 1, 1, 7, Tm[1]); p.rect(wxp + 1, wy + 4, 8, 1, Tm[1]); p.rect(wxp - 1, wy + 9, 12, 2, Tm[2]); lights.push([wxp + 5 - 2, wy + 5 - 1]); }
+    // Dach mit Schindelreihen
+    for (let y = 0; y < roofH; y++) { const ins = Math.max(0, (roofH - y) * 0.35 - 2) | 0; for (let x = -2 + ins; x < W + 2 - ins; x++) { const row = y >> 2, sh = ((x + (row % 2) * 3) % 6 === 0) || y % 4 === 3 ? 1 : (y % 4 === 0 ? 3 : 2); p.set(x0 + x, y0 + y, Rf[y < 2 ? 4 : sh]); } }
+    p.rect(x0 - 2, y0 + roofH - 2, W + 4, 2, Rf[0]);
+    if (b.h > 3) { p.rect(x0 + W - 14, y0 - 1 + 2, 6, 9, ST[1]); p.rect(x0 + W - 15, y0 + 1, 8, 2, ST[3]); }
+    if (b.sign) { const sx = x0 + door - 4, sy = y0 + roofH + 2; p.rect(sx, sy, 24, 8, Tm[0]); p.rect(sx + 1, sy + 1, 22, 6, ramp(b.kind === 'heal' ? '#fff0f0' : '#fff6d8')[3]); const ic = b.kind === 'heal' ? [224, 72, 96] : b.kind === 'shop' ? [58, 120, 184] : [120, 90, 50]; p.rect(sx + 10, sy + 2, 4, 4, ic); if (b.kind === 'heal') { p.rect(sx + 8, sy + 3, 8, 2, ic); } }
+  });
+  const r = { img, lights, ox: -2, oy: -(H + 2 - b.h * T), w: W + 4, h: H + 2 }; BC.set(key, r); return r;
+}
+// Wasser-Glanz (4 Bilder), halbtransparent über die Grundfarbe
+const WF = [];
+export function waterFrame(f) {
+  if (!WF.length) for (let k = 0; k < 4; k++) WF.push(sprite(16, 16, p => { for (let i = 0; i < 5; i++) { const y = (i * 7 + 3) % 16, x = (i * 5 + k * 4) % 16, len = 3 + (i % 3); for (let j = 0; j < len; j++) p.set((x + j) % 16, y, [200, 232, 255], 150); } p.set((k * 5 + 2) % 16, (k * 3 + 9) % 16, [255, 255, 255], 230); }, false));
+  return WF[f % 4];
+}
+export { T };

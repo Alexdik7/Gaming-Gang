@@ -1,0 +1,78 @@
+// Oberfläche in voller Bildschirmauflösung: Dialog, Auswahl, Hinweise, Ortsbanner, Touch-Knöpfe
+import { E, input, pressed, push, pop, buttons, sfx, tween, easeOut, back } from '../engine.js';
+
+export const COL = { ink: '#f4f1e8', dim: '#a9b0c8', gold: '#f2c14e', teal: '#58d8e8', bg: 'rgba(16,20,38,.92)', bg2: 'rgba(30,36,64,.95)', red: '#f06a6a', green: '#6ad88a' };
+export const font = (px, w = 600) => `${w} ${px}px "Avenir Next", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif`;
+export function panel(c, x, y, w, h, o = {}) {
+  const r = o.r ?? 5; c.save(); c.beginPath(); c.roundRect(x, y, w, h, r);
+  const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, o.top || 'rgba(34,42,76,.95)'); g.addColorStop(1, o.bot || 'rgba(14,18,36,.95)'); c.fillStyle = g;
+  c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 6 * E.S; c.shadowOffsetY = 2 * E.S; c.fill(); c.shadowColor = 'transparent';
+  c.lineWidth = 0.8; c.strokeStyle = o.line || 'rgba(242,193,78,.75)'; c.stroke(); c.beginPath(); c.roundRect(x + 1.5, y + 1.5, w - 3, h - 3, Math.max(1, r - 1.5)); c.strokeStyle = 'rgba(255,255,255,.07)'; c.stroke(); c.restore();
+}
+export function wrap(c, text, maxW) { const out = []; for (const para of String(text).split('\n')) { let line = ''; for (const word of para.split(' ')) { const t = line ? line + ' ' + word : word; if (c.measureText(t).width > maxW && line) { out.push(line); line = word; } else line = t; } out.push(line); } return out; }
+export const label = (c, t, x, y, px = 9, col = COL.ink, al = 'left', w = 600) => { c.font = font(px, w); c.textAlign = al; c.textBaseline = 'top'; c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(t, x + 0.5, y + 0.7); c.fillStyle = col; c.fillText(t, x, y); };
+
+// ---------------------------------------------------------------- Dialog mit Schreibmaschine
+class Dialog {
+  constructor(pages, o, res) { this.pages = pages; this.o = o; this.res = res; this.i = 0; this.n = 0; this.modal = true; this.in = 0; tween(0.18, k => (this.in = k), back); }
+  update(dt) {
+    const full = this.pages[this.i]; this.n += dt * 46; if (this.n < full.length && Math.floor(this.n) % 3 === 0 && Math.floor(this.n) !== this.lastN) { this.lastN = Math.floor(this.n); sfx.talk(); }
+    if (pressed('a') || pressed('b') || input.tap) { if (this.n < full.length) this.n = full.length; else if (++this.i >= this.pages.length) { pop(this); this.res(); } else { this.n = 0; sfx.blip(); } }
+  }
+  drawUI(c) {
+    const w = E.LW - 12, h = 62, x = 6, y = E.LH - h - 8 + (1 - this.in) * 20; c.globalAlpha = this.in;
+    panel(c, x, y, w, h);
+    if (this.o.name) { c.font = font(8, 700); const nw = c.measureText(this.o.name).width + 12; panel(c, x + 8, y - 9, nw, 14, { r: 4, top: 'rgba(242,193,78,.98)', bot: 'rgba(214,150,50,.98)', line: 'rgba(60,40,10,.6)' }); c.fillStyle = '#2a1c08'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(this.o.name, x + 14, y - 6.5); }
+    c.font = font(9.2, 500); const lines = wrap(c, this.pages[this.i].slice(0, Math.floor(this.n)), w - 22);
+    lines.slice(0, 4).forEach((l, k) => label(c, l, x + 11, y + 10 + k * 12.2, 9.2, COL.ink, 'left', 500));
+    if (this.n >= this.pages[this.i].length) { const by = y + h - 10 + Math.sin(E.t * 6) * 1.5; c.fillStyle = COL.gold; c.beginPath(); c.moveTo(x + w - 16, by); c.lineTo(x + w - 9, by); c.lineTo(x + w - 12.5, by + 4); c.fill(); }
+    c.globalAlpha = 1;
+  }
+}
+// Text so in Seiten teilen, dass jede in den Kasten passt (höchstens 4 Zeilen)
+function paginate(text) { const c = document.createElement('canvas').getContext('2d'); c.font = font(9.2, 500); const lines = wrap(c, text, E.LW - 34), out = []; for (let i = 0; i < lines.length; i += 4) out.push(lines.slice(i, i + 4).join('\n')); return out; }
+export const say = (t, o = {}) => new Promise(res => push(new Dialog((Array.isArray(t) ? t : [t]).flatMap(paginate), o, res)));
+
+// ---------------------------------------------------------------- Auswahl (große Zeilen für den Daumen)
+class Choice {
+  constructor(items, o, res) { this.items = items.map(i => (typeof i === 'string' ? { label: i } : i)); this.o = o; this.res = res; this.i = 0; this.modal = true; this.in = 0; tween(0.16, k => (this.in = k), easeOut); }
+  geo() { const rh = 20, w = Math.min(E.LW - 24, this.o.w || 150), h = this.items.length * rh + 10 + (this.o.title ? 16 : 0), x = (E.LW - w) / 2, y = Math.max(10, (E.LH - h) / 2 - 20); return { rh, w, h, x, y, y0: y + 5 + (this.o.title ? 16 : 0) }; }
+  update() {
+    const n = this.items.length, g = this.geo();
+    if (pressed('down')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('up')) { this.i = (this.i + n - 1) % n; sfx.blip(); }
+    if (input.tap) { const t = input.tap; if (t.x > g.x && t.x < g.x + g.w && t.y > g.y0 && t.y < g.y0 + n * g.rh) { this.i = Math.floor((t.y - g.y0) / g.rh); return this.pick(); } else if (this.o.cancel) return this.close(null); }
+    if (pressed('a')) this.pick(); else if (pressed('b') && this.o.cancel) this.close(null);
+  }
+  pick() { if (this.items[this.i].off) return sfx.bump(); sfx.ok(); this.close(this.i); }
+  close(v) { if (v === null) sfx.back(); pop(this); this.res(v); }
+  drawUI(c) {
+    const g = this.geo(); c.globalAlpha = this.in; c.fillStyle = 'rgba(4,6,14,.45)'; c.fillRect(0, 0, E.LW, E.LH);
+    panel(c, g.x, g.y + (1 - this.in) * 8, g.w, g.h);
+    if (this.o.title) label(c, this.o.title, g.x + g.w / 2, g.y + 6, 8.5, COL.gold, 'center', 700);
+    this.items.forEach((it, k) => { const y = g.y0 + k * g.rh; if (k === this.i) { c.fillStyle = 'rgba(88,216,232,.18)'; c.beginPath(); c.roundRect(g.x + 4, y + 1, g.w - 8, g.rh - 2, 4); c.fill(); c.fillStyle = COL.teal; c.fillRect(g.x + 4, y + 4, 2, g.rh - 8); } label(c, it.label, g.x + 13, y + 5.5, 9.5, it.off ? COL.dim : COL.ink); if (it.right) label(c, it.right, g.x + g.w - 10, y + 6, 8, COL.gold, 'right'); });
+    const d = this.items[this.i].desc; if (d) { c.font = font(8, 500); const ls = wrap(c, d, E.LW - 40); panel(c, 10, g.y + g.h + 6, E.LW - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, k) => label(c, l, 20, g.y + g.h + 11 + k * 10.5, 8, COL.dim, 'left', 500)); }
+    c.globalAlpha = 1;
+  }
+}
+export const choose = (items, o = {}) => new Promise(res => push(new Choice(items, o, res)));
+export const ask = async (q, o = {}) => { await say(q, o); return (await choose(['Ja', 'Nein'], { cancel: true, w: 90 })) === 0; };
+
+// ---------------------------------------------------------------- Einblendungen: Ortsbanner, kurze Meldung, „Erhalten!“
+export const hud = { banner: null, toast: null, hint: null, quest: null };
+export function banner(title, sub) { const b = { title, sub, k: 0 }; hud.banner = b; tween(0.5, k => (b.k = k), easeOut).then(() => tween(1.8, () => { })).then(() => tween(0.4, k => (b.k = 1 - k))).then(() => { if (hud.banner === b) hud.banner = null; }); }
+export function toast(text, icon) { const t = { text, icon, k: 0 }; hud.toast = t; tween(0.25, k => (t.k = k), back).then(() => tween(1.6, () => { })).then(() => tween(0.3, k => (t.k = 1 - k))).then(() => { if (hud.toast === t) hud.toast = null; }); }
+export function drawHud(c) {
+  const b = hud.banner; if (b) { c.globalAlpha = b.k; const w = 150, x = -w + b.k * (w + 6), y = 14; panel(c, x, y, w, b.sub ? 30 : 20, { r: 4 }); c.fillStyle = COL.gold; c.fillRect(x + 4, y + 4, 2, (b.sub ? 30 : 20) - 8); label(c, b.title, x + 11, y + 5, 10.5, COL.ink, 'left', 700); if (b.sub) label(c, b.sub, x + 11, y + 18, 7, COL.dim, 'left', 500); c.globalAlpha = 1; }
+  const t = hud.toast; if (t) { c.font = font(8.5, 600); const w = c.measureText(t.text).width + 26, x = (E.LW - w) / 2, y = 50 - (1 - t.k) * 10; c.globalAlpha = Math.min(1, t.k); panel(c, x, y, w, 18, { r: 9, line: 'rgba(88,216,232,.8)' }); c.fillStyle = COL.teal; c.beginPath(); c.arc(x + 10, y + 9, 3, 0, 7); c.fill(); label(c, t.text, x + 18, y + 4.5, 8.5); c.globalAlpha = 1; }
+  const q = hud.quest; if (q) { c.font = font(7.5, 600); const ls = wrap(c, q.d, 118), h = 17 + ls.length * 9; c.globalAlpha = 0.92; panel(c, 6, 50, 132, h, { r: 4, line: 'rgba(255,255,255,.16)', top: 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.7)' }); label(c, '◆ ' + q.t, 12, 54, 7.5, COL.gold, 'left', 700); ls.forEach((l, k) => label(c, l, 12, 64 + k * 9, 7.2, COL.ink, 'left', 500)); c.globalAlpha = 1; }
+  const h = hud.hint; if (h) { c.font = font(8, 700); const w = c.measureText(h).width + 24, B = buttons(), x = B.a.x - w - 22, y = B.a.y - 8; panel(c, x, y, w, 16, { r: 8, line: 'rgba(242,193,78,.9)' }); c.fillStyle = COL.gold; c.beginPath(); c.arc(x + 9, y + 8, 5, 0, 7); c.fill(); c.fillStyle = '#2a1c08'; c.font = font(7, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('A', x + 9, y + 8.4); label(c, h, x + 18, y + 3.6, 8, COL.ink, 'left', 700); }
+}
+// Touch-Knöpfe (nur wenn kein Dialog offen ist, bleibt der Stick sichtbar)
+export function drawControls(c, o = {}) {
+  const B = buttons(), ring = (b, t, on, col) => { c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fillStyle = on ? 'rgba(242,193,78,.5)' : 'rgba(16,20,38,.45)'; c.fill(); c.lineWidth = 1; c.strokeStyle = col; c.stroke(); c.fillStyle = COL.ink; c.font = font(b.r * 0.8, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, b.x, b.y + 0.5); };
+  c.globalAlpha = 0.9; ring(B.a, 'A', input.btn.a, 'rgba(242,193,78,.9)'); ring(B.b, 'B', input.btn.b, 'rgba(88,216,232,.8)');
+  if (o.menu !== false) { const m = B.menu; c.beginPath(); c.roundRect(m.x - 12, m.y - 10, 24, 20, 5); c.fillStyle = 'rgba(16,20,38,.55)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.stroke(); c.fillStyle = COL.ink; for (let i = 0; i < 3; i++) c.fillRect(m.x - 6, m.y - 5 + i * 4.2, 12, 1.6); }
+  const s = input.stick; if (s) { c.beginPath(); c.arc(s.ox, s.oy, 22, 0, 7); c.fillStyle = 'rgba(16,20,38,.3)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke(); const dx = s.x - s.ox, dy = s.y - s.oy, d = Math.hypot(dx, dy) || 1, m = Math.min(d, 22); c.beginPath(); c.arc(s.ox + dx / d * m, s.oy + dy / d * m, 10, 0, 7); c.fillStyle = input.run ? 'rgba(242,193,78,.7)' : 'rgba(255,255,255,.5)'; c.fill(); }
+  else if (o.stickHint) { const x = 44, y = E.LH - 52; c.globalAlpha = 0.35; c.beginPath(); c.arc(x, y, 22, 0, 7); c.strokeStyle = '#fff'; c.stroke(); c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = '#fff'; c.fill(); }
+  c.globalAlpha = 1;
+}

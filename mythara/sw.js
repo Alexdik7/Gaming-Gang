@@ -1,0 +1,12 @@
+// Offline-Cache für Mythara. Bei jeder Änderung CACHE erhöhen, neue Dateien in FILES eintragen!
+const CACHE = 'mythara-v0.1.0';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png',
+  'js/main.js', 'js/engine.js', 'js/art/px.js', 'js/art/tiles.js', 'js/art/actors.js', 'js/art/beasts.js',
+  'js/world/maps.js', 'js/world/world.js', 'js/ui/ui.js', 'js/data/data.js', 'js/data/mon.js', 'js/story/story.js', 'js/battle/battle.js'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const put = res => { if (res.ok && res.type === 'basic') { const c2 = res.clone(); caches.open(CACHE).then(c => c.put(e.request, c2)); } return res; };
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(put).catch(() => caches.match(e.request, { ignoreSearch: true })));
+});

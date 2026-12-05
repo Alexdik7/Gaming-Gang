@@ -1,0 +1,14 @@
+// Kreatur-Werte: Level, Erfahrung, Attacken
+import { SPECIES } from './data.js';
+export const stat = (m, i) => (i === 0 ? Math.floor(SPECIES[m.sp].b[0] * 2 * m.lvl / 100) + m.lvl + 10 : Math.floor(SPECIES[m.sp].b[i] * 2 * m.lvl / 100) + 5);
+export const maxHp = m => stat(m, 0);
+export const xpFor = l => l * l * l;
+export function mkMon(sp, lvl) { const S = SPECIES[sp], moves = S.learn.filter(([l]) => l <= lvl).slice(-4).map(([, id]) => id), m = { sp, name: S.name, lvl, xp: xpFor(lvl), moves, uid: Math.random().toString(36).slice(2, 9) }; m.hp = maxHp(m); return m; }
+// Erfahrung geben → Liste von Ereignissen (Level, neue Attacke, Entwicklung)
+export function gainXp(m, amt) {
+  const ev = []; m.xp += amt;
+  while (m.lvl < 100 && m.xp >= xpFor(m.lvl + 1)) { const before = maxHp(m); m.lvl++; m.hp += maxHp(m) - before; ev.push({ t: 'lvl', lvl: m.lvl });
+    for (const [l, id] of SPECIES[m.sp].learn) if (l === m.lvl && !m.moves.includes(id)) { if (m.moves.length < 4) m.moves.push(id); else m.moves[0] = id, m.moves.push(m.moves.shift()); ev.push({ t: 'learn', id }); }
+    const e = SPECIES[m.sp].evo; if (e && m.lvl >= e[1]) ev.push({ t: 'evo', to: e[0] }); }
+  return ev;
+}
