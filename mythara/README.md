@@ -2,7 +2,7 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v1.2.0 (Geschichte komplett: 3 Kapitel, 4 Enden, 57 Mythen) (Kapitel 1 komplett)
+## Stand v1.3.0 (Geschichte komplett: 3 Kapitel, 4 Enden, 57 Mythen) (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
 - Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
@@ -39,6 +39,8 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 
 - v1.2 – Attacken-Animationen neu: Partikelsystem `battle/vfx.js` (`Vfx`: weiche Leuchtpunkte, Rauch/Staub, Tropfen, Blätter, Brocken, Federn, Windstreifen, Schockringe, verästelte Blitze `bolt`, Strahl `beam`, Dauerquellen `emit`), gezeichnet in voller Auflösung in `drawUI` (Formen `drawShape` ebenfalls dort). `moves_fx.js`: je Attacke Ausholen → Bewegung (`A.dash`/`A.jump`) → Treffer mit Stopp und Rückstoß (`knock`) → Nachwirkung.
 
+- v1.3 – Kampf-Hintergründe je Gebiet (`battle/bg.js`: `bgTheme(G)` aus Karte/Schwimmen → wiese, fels, glutfels, strand, see, halle, hoehle; Himmel nach Tageszeit mit Sonne/Mond/Wolken), Entwicklungs-Szene (`Evo`/`evoScene` in battle.js: Lichtstrahlen, Gestaltwechsel, Blitz, Funkenregen), Trainer setzen ab Entwicklungslevel + 1 die entwickelte Form ein (`grown(sp, lvl)` in mon.js, angewendet in `G.duel`).
+
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)
 - `js/art/` Pixel-Werkzeug `px.js`, Welt `tiles.js`, Menschen `actors.js`, Kreaturen `beasts.js`
@@ -50,4 +52,4 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 Bei Änderungen `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES`.
 
 ## Nächste Schritte
-Balance nach Spieltest (Level-Kurve der drei Kapitel, Entwicklungsstufen der Gegner-Teams), Kampf-Hintergründe je Gebiet, Nachspiel-Inhalte (seltene Mythen, Rückkämpfe), Entwicklungs-Szene mit eigener Animation.
+Balance nach Spieltest (Level-Kurve der drei Kapitel), Nachspiel-Inhalte (seltene Mythen, Rückkämpfe gegen Anführer, Arena), Wetter in der Oberwelt, weitere Attacken und Statuseffekte.

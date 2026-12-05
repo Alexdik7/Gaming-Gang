@@ -3,7 +3,7 @@ import { E, start, push, pop, pressed, input, save, sfx, fadeTo, tween, easeOut,
 import { World } from './world/world.js';
 import { say, choose, ask, toast, label, panel, font, COL, drawControls } from './ui/ui.js';
 import { SPECIES, ITEMS, WILD } from './data/data.js';
-import { mkMon, maxHp, restore } from './data/mon.js';
+import { mkMon, maxHp, restore, grown } from './data/mon.js';
 import * as story from './story/story.js';
 import { battle } from './battle/battle.js';
 import { music } from './audio/music.js';
@@ -25,7 +25,7 @@ const G = {
     if (!this.state.team.some(m => m.hp > 0)) return;
     await battle(this, { foes: [mkMon(e[0], e[2] + Math.floor(Math.random() * (e[3] - e[2] + 1)))], wild: true }); this.autosave();
   },
-  async duel(t) { const r = await battle(this, { foes: t.team.map(([sp, l]) => mkMon(sp, l)), trainer: t }); this.autosave(); return r === 'win'; },
+  async duel(t) { const r = await battle(this, { foes: t.team.map(([sp, l]) => mkMon(grown(sp, l), l)), trainer: t }); this.autosave(); return r === 'win'; },
   async onLose() { const s = this.state; s.team.forEach(restore); await fadeTo(1, 0.4); const r = s.respawn || { map: 'home', x: 4, y: 5 }; this.world.load(r.map, r.x, r.y, 'down'); await fadeTo(0, 0.4); await say(s.respawn ? 'Du wachst im Gasthof auf. Wirt Bodo hat dein Team gesund gepflegt.' : 'Du wachst zu Hause auf. Mama hat dein Team gesund gepflegt.'); },
   async menu() { const W = this.world; W.busy = true; sfx.blip(); await mainMenu(this); W.busy = false; },
   async gadget() { const W = this.world; W.busy = true; sfx.blip(); await gadget(this); W.busy = false; },
@@ -49,7 +49,7 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.2 – Die ganze Geschichte', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.3 – Die ganze Geschichte', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {
