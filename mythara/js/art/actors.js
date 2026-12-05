@@ -13,6 +13,9 @@ export const LOOKS = {
   girl: { skin: '#e0b088', hair: '#2a2a3a', style: 'pony', top: '#f0d050', bottom: '#b85a8a', small: true },
   ranger: { skin: '#c89468', hair: '#4a3020', style: 'short', top: '#2f7d5a', bottom: '#4a3a2a', hat: '#3a6a4a' },
   smith: { skin: '#d8a078', hair: '#a84a2a', style: 'short', top: '#5a5a66', bottom: '#3a3030' },
+  sela: { skin: '#c89468', hair: '#58c8d8', style: 'pony', top: '#e8e4dc', bottom: '#2f7d5a', cape: '#2f7d5a' },
+  vey: { skin: '#f0d0b8', hair: '#c83a5a', style: 'short', top: '#f4f0f8', bottom: '#4a3a6a', scarf: '#7a4ab0' },
+  helix: { skin: '#e0b088', hair: '#3a3a44', style: 'short', top: '#7a4ab0', bottom: '#2a2a34', hat: '#4a3a6a' },
   soot: { skin: '#e8c8b0', hair: '#1a1a22', style: 'long', top: '#2a2a34', bottom: '#1a1a22', scarf: '#c83a3a', mask: true },
 };
 const INK = [30, 24, 40];

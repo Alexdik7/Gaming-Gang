@@ -75,6 +75,7 @@ export const start = () => requestAnimationFrame(frame);
 // ---------------------------------------------------------------- Ton: kleine Synth-Effekte
 let ac = null;
 export const audio = {
+  get ac() { return ac; },
   unlock() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { } ac?.state === 'suspended' && ac.resume(); },
   tone(f, d = 0.08, type = 'square', v = 0.05, slide = 0, delay = 0) {
     if (!ac) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();

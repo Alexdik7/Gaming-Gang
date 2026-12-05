@@ -20,7 +20,7 @@ export class World {
     this.p = { x, y, px: x * T, py: y * T, dir, moving: false, k: 0, fx: x, fy: y, ph: 0, jump: 0, ride: !M.indoor && !!s.riding };
     this.npcs = (M.npcs || []).filter(n => !n.show || n.show(s)).map(n => ({ ...n, px: n.x * T, py: n.y * T, ox: n.x, oy: n.y, moving: false, k: 0, ph: 0, wt: rnd(1, 4) }));
     this.items = (M.items || []).filter(i => !s.flags[i.id]);
-    this.things = (M.things || []).map(t => ({ ...t, w: (SIZE[t.t] || [1, 1])[0], hh: (SIZE[t.t] || [1, 1])[1] }));
+    this.things = (M.things || []).filter(t => !t.show || t.show(s)).map(t => ({ ...t, w: (SIZE[t.t] || [1, 1])[0], hh: (SIZE[t.t] || [1, 1])[1] }));
     this.houses = (M.houses || []).map(b => ({ ...b, art: house(b) }));
     this.parts = []; this.centerCam(true);
     if (!M.indoor && !this.quiet) banner(M.name, M.sub);

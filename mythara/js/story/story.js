@@ -3,6 +3,8 @@ import { say, ask, choose, toast } from '../ui/ui.js';
 import { sfx, wait, fadeTo } from '../engine.js';
 import { SPECIES } from '../data/data.js';
 import { mkMon, maxHp } from '../data/mon.js';
+import * as K2 from './kap1b.js';
+export const onMap = K2.onMap, step = K2.step;
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
 const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ruf bei ${REP[k]} ${n > 0 ? '+' : ''}${n}`); };
@@ -15,8 +17,7 @@ export function goal(s) {
   if (!f.tovin1) return { t: 'Tovin wartet', d: 'Dein Freund Tovin steht auf dem Dorfplatz.' };
   if (!f.reiten) return { t: 'Der Bericht', d: 'Bring Maelis’ Bericht zur Hüterstation am Lindenpfad im Norden.' };
   if (f.falkeTrag) return { t: 'Der Jungvogel', d: f.falkeTrag === 'gilde' ? 'Bring den Jungvogel zu Stallmeisterin Idun.' : 'Bring den Jungvogel zu Händler Brakk in Lindenhain.' };
-  if (!f.kap1) return { t: 'Kapitel 1 – Ende der Vorschau', d: 'Erkunde die Lindenmark. Hüter Jost bewacht den Weg nach Erlenfurt.' };
-  return null;
+  return K2.goal(s);
 }
 
 export async function talk(G, n, W) {
@@ -38,8 +39,8 @@ export async function talk(G, n, W) {
     case 'wanderer': return okan(G, N);
     case 'falke': return falke(G, n, W);
     case 'stallmeisterin': return idun(G, N);
-    case 'ranger1': return say(['Jost: Halt. Der Pass nach Erlenfurt ist gesperrt – Erdrutsch nach dem letzten Gewitter.', 'Jost: Die Gilde räumt, Helix bietet Sprengmeister an, und irgendwer hat nachts unsere Seile durchgeschnitten.', 'Jost: Komm wieder, wenn sich die Lage geklärt hat. (Kapitel 2 folgt.)'], N);
   }
+  const r = await K2.talk(G, n, W); if (r !== null) return r;
   return say('…', N);
 }
 
@@ -71,12 +72,14 @@ async function brakk(G, N) {
   const s = G.state, f = s.flags;
   if (f.falkeTrag === 'helix') { f.falkeTrag = null; f.falke = 'helix'; delete s.bag.jungvogel; s.money += 800; sfx.get(); await say(['Brakk: Ein Sturmfalke! Jung, aber unverkennbar. Das Konsortium zahlt gut für seltene Mythen.', 'Brakk: 800 Kronen, wie versprochen. Er kommt in gute Hände – in unsere Forschungsstation in Erlenfurt.', '(Der Jungvogel sieht dich an, als Brakk den Käfig schließt.)'], N); rep(G, 'helix', 2); rep(G, 'gilde', -1); return; }
   if (!f.brakk1) { f.brakk1 = true; return say(['Brakk: Ah, Maelis’ neuer Schützling! Brakk, Konsortium Helix. Sehr erfreut.', 'Brakk: Die Gilde erzählt dir, wir wären Ausbeuter. Wir bauen Dämme, Lampen, Heilstationen. Frag in Erlenfurt, wer dort die Brücke bezahlt hat.', 'Brakk: Falls du unterwegs etwas … Seltenes findest: Ich zahle fair. Denk drüber nach.'], N); }
+  if (f.jost && !f.pass && !s.bag.sprengsatz) { await say(['Brakk: Der Pass? Ein Jammer. Die Gilde zupft da seit Tagen mit Seilen herum.', 'Brakk: Das Konsortium löst so etwas in drei Sekunden. Ein kleiner Sprengsatz – geschenkt, als Zeichen guten Willens.'], N); if (await ask('Den Sprengsatz annehmen?')) await G.give('sprengsatz', 1, true); return; }
   return say(f.falke === 'helix' ? ['Brakk: Dein Falke hat schon einen Namen bekommen. „Objekt 14“. Nicht sehr poetisch, ich weiß.'] : ['Brakk: Mein Angebot steht. Seltene Mythen, gute Kronen.'], N);
 }
 async function okan(G, N) {
   const f = G.state.flags;
   if (!f.starter) return say('Okan: Ohne Mythe im Wald? Mutig. Oder dumm. Geh lieber zurück.', N);
   if (!f.schneiden) { await say(['Okan: Ich bin Wanderschmied. Ich schmiede nicht für Menschen – ich schmiede für Mythen.', `Okan: Deine Kleine hat scharfe Sinne. Gib ihr das hier: eine Rankenklinge. Damit zerteilt sie jeden Dornbusch.`, 'Okan: Die Gilde verschenkt so was nicht. Die Freien schon. Merk dir, wer dir geholfen hat.']); f.schneiden = true; await G.give('rankenklinge', 1, true); rep(G, 'freie', 1); return say('Okan: Stell dich vor einen Busch und drück A. Den Rest macht ihr zu zweit.', N); }
+  if (f.jost && !f.pass && !f.schmuggel) { f.schmuggel = true; await say(['Okan: Der Pass ist zu? Für Leute mit Karren, ja.', 'Okan: Ganz im Nordwesten des Lindenpfads, östlich vom alten Schrein, steht ein Dornbusch, der dort nicht hingehört. Dahinter beginnt ein Pfad der Freien.', 'Okan: Du hast ihn nicht von mir.'], N); return; }
   return say(['Okan: Hinter den Dornen liegen die besseren Wege. War schon immer so.'], N);
 }
 // Nebengeschichte mit Folgen: der verletzte Jungvogel
@@ -89,7 +92,7 @@ async function falke(G, n, W) {
     { label: 'Selbst versorgen und freilassen', desc: 'Du schienst den Flügel mit dem, was du hast. Niemand erfährt davon. Er wird sich an dich erinnern.' },
     { label: 'Noch nicht entscheiden' }], { title: 'Was tust du?', w: 190 });
   if (c === 3 || c === null) return;
-  if (c === 2) { f.falke = 'frei'; await fadeTo(1, 0.3); await wait(0.4); W.npcs = W.npcs.filter(x => x !== n); await fadeTo(0, 0.3); sfx.cry(760); await say(['Du schienst den Flügel mit Zweigen und deinem Schal. Nach einer Weile hüpft der Falke ins Unterholz.', 'Er dreht sich noch einmal um und stößt einen hellen Ruf aus. Den Ring hast du ihm abgenommen – er liegt kalt in deiner Hand.']); f.ring = true; return rep(G, 'freie', 2); }
+  if (c === 2) { f.falke = 'frei'; s.bag.falkenring = 1; await fadeTo(1, 0.3); await wait(0.4); W.npcs = W.npcs.filter(x => x !== n); await fadeTo(0, 0.3); sfx.cry(760); await say(['Du schienst den Flügel mit Zweigen und deinem Schal. Nach einer Weile hüpft der Falke ins Unterholz.', 'Er dreht sich noch einmal um und stößt einen hellen Ruf aus. Den Ring hast du ihm abgenommen – er liegt kalt in deiner Hand.']); f.ring = true; return rep(G, 'freie', 2); }
   f.falkeTrag = c === 0 ? 'gilde' : 'helix'; f.falke = 'unterwegs'; W.npcs = W.npcs.filter(x => x !== n); await G.give('jungvogel', 1, true);
   return say(c === 0 ? 'Du wickelst den Vogel vorsichtig in deinen Schal. Auf zur Hüterstation!' : 'Du wickelst den Vogel vorsichtig in deinen Schal. Brakk steht in Lindenhain beim Krämerladen.');
 }
@@ -102,6 +105,7 @@ async function idun(G, N) {
     await say(['Idun: Maelis’ Bericht? Zeig her. … Hm. Schlimmer, als ich dachte.', 'Idun: Du wirst weit laufen müssen. Oder – du läufst nicht. Komm mit nach draußen in Gedanken: Das ist Böe, ein Windläufer. Sie mag dich.', 'Idun: Nimm die Windpfeife. Im Freien einmal B drücken, und sie kommt. Noch einmal B, und sie läuft zurück in den Wald.'], N);
     await G.give('pfeife', 1, true); rep(G, 'gilde', 1); return;
   }
+  if (f.jost && !f.pass && !s.bag.seile) { await say(['Idun: Jost braucht Seile für den Pass? Nimm die hier, frisch geflochten.', 'Idun: Es dauert länger als Helix’ Krachmacher. Dafür steht der Berg danach noch.'], N); return G.give('seile', 1, true); }
   return say(['Idun: Böe frisst am liebsten Lindenblüten. Bestich sie ruhig.'], N);
 }
 async function shop(G, N) {

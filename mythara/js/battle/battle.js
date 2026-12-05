@@ -4,6 +4,7 @@ import { Beast } from '../art/beasts.js';
 import { SPECIES, MOVES, TYPES, ITEMS, eff } from '../data/data.js';
 import { stat, maxHp, gainXp, mkMon } from '../data/mon.js';
 import { panel, label, font, wrap, COL, choose, say } from '../ui/ui.js';
+import { music } from '../audio/music.js';
 
 const STG = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
 const FXC = { hit: ['#ffffff', '#ffe9a8'], slash: ['#ffffff', '#cfe8ff'], leaf: ['#63bd68', '#b8f08a', '#f2e060'], fire: ['#ffd040', '#f07a2a', '#e8401a'], water: ['#9ad4ff', '#3a9cf0', '#e8f8ff'], wind: ['#e0f8ff', '#8ad8e8', '#ffffff'], rock: ['#b09060', '#8a6a48', '#d8c098'], spark: ['#fff8a0', '#f2d040', '#ffffff'], dark: ['#8060b8', '#3a2a58', '#c8a8ff'], light: ['#fff8d0', '#ffe890', '#ffffff'], roar: ['#ffffff'], buff: ['#ffb24a', '#ffe9a8'], heal: ['#7dffb0', '#e8fff0'] };
@@ -22,9 +23,10 @@ class Battle {
   pos(side) { const h = E.LH - 150; return side === 'f' ? { x: E.LW * 0.70, y: h * 0.50 } : { x: E.LW * 0.30, y: h * 0.90 }; }
   // ---------------------------------------------------------------- Ablauf
   async run() {
-    const o = this.o, s = this.s; sfx.enc(); this.flash = 1; await tween(0.5, k => (this.flash = 1 - k));
+    const o = this.o, s = this.s; sfx.enc(); music.push(o.boss ? 'boss' : 'battle'); this.flash = 1; await tween(0.5, k => (this.flash = 1 - k));
     tween(0.5, k => (this.a.f.in = k), easeOut); await wait(0.3);
-    if (!o.trainer) { sfx.cry(SPECIES[this.F.sp].cry); s.seen[this.F.sp] = 1; await this.msg(`Eine wilde Mythe erscheint: ${this.F.name}!`); }
+    if (o.boss) { sfx.cry(SPECIES[this.F.sp].cry); E.shake = 1; s.seen[this.F.sp] = 1; await this.msg(`${o.boss} bäumt sich auf!`); }
+    else if (!o.trainer) { sfx.cry(SPECIES[this.F.sp].cry); s.seen[this.F.sp] = 1; await this.msg(`Eine wilde Mythe erscheint: ${this.F.name}!`); }
     else { await this.msg(`${o.trainer.name} fordert dich heraus!`); sfx.cry(SPECIES[this.F.sp].cry); await this.msg(`${o.trainer.name} schickt ${this.F.name}.`); }
     await tween(0.4, k => (this.a.p.in = k), back); sfx.cry(SPECIES[this.P.sp].cry); await this.msg(`Los, ${this.P.name}!`, 0.5);
     let result = null;
@@ -42,13 +44,13 @@ class Battle {
     }
     if (result === 'win' && o.trainer) { s.money += o.trainer.reward || 0; await this.msg(`${o.trainer.name}: ${o.trainer.lose || '…'}`); if (o.trainer.reward) await this.msg(`Du erhältst ${o.trainer.reward} Kronen.`); }
     if (result === 'lose') await this.msg('Dein ganzes Team ist erschöpft …');
-    await fadeTo(1, 0.35); pop(this); await this.evolve(); if (result === 'lose') await this.G.onLose(); await fadeTo(0, 0.35); this.res(result);
+    await fadeTo(1, 0.35); music.pop(); pop(this); await this.evolve(); if (result === 'lose') await this.G.onLose(); await fadeTo(0, 0.35); this.res(result);
   }
   async evolve() { for (const m of this.s.team) if (m.evoTo && m.hp > 0) { const to = SPECIES[m.evoTo], old = m.name; m.sp = m.evoTo; m.name = to.name; delete m.evoTo; m.hp = Math.min(maxHp(m), m.hp + 20); await fadeTo(0, 0.3); sfx.get(); await say([`Nanu? ${old} verändert sich …`, `${old} hat sich zu ${to.name} entwickelt!`]); await fadeTo(1, 0.2); } }
   aiMove() { const F = this.F, P = this.P; let best = F.moves[0], bs = -1; for (const id of F.moves) { const M = MOVES[id], sc = (M.p ? M.p * eff(M.t, SPECIES[P.sp].types) * (SPECIES[F.sp].types.includes(M.t) ? 1.5 : 1) : 18) * rnd(0.7, 1.3); if (sc > bs) { bs = sc; best = id; } } return best; }
   async attack(side, id) {
     const me = side === 'p' ? this.P : this.F, he = side === 'p' ? this.F : this.P, o = side === 'p' ? 'f' : 'p', M = MOVES[id], A = this.a[side];
-    if (me.hp <= 0) return; await this.msg(`${side === 'f' && !this.o.trainer ? 'Wildes ' : ''}${me.name} setzt ${M.n} ein!`, 0.25);
+    if (me.hp <= 0) return; await this.msg(`${side === 'f' && !this.o.trainer && !this.o.boss ? 'Wildes ' : ''}${me.name} setzt ${M.n} ein!`, 0.25);
     if (Math.random() * 100 > M.a * STG(this.stg[side].acc)) { await this.lunge(side, 0.5); return this.msg('Daneben!', 0.5); }
     if (M.k === 'stat') {
       await tween(0.3, k => (A.act = Math.sin(k * Math.PI) * 0.6)); A.act = 0; await this.fx(M.fx, M.e?.self || M.e?.heal ? side : o, side);
@@ -108,9 +110,9 @@ class Battle {
     const s = this.s;
     for (;;) {
       this.text = `Was soll ${this.P.name} tun?`; this.n = 99;
-      const c = await this.pick([{ l: 'Kampf', c: '#f06a6a' }, { l: 'Beutel', c: '#f2c14e' }, { l: 'Team', c: '#6ad88a' }, { l: this.o.trainer ? '—' : 'Flucht', c: '#58d8e8', off: !!this.o.trainer }]);
+      const c = await this.pick([{ l: 'Kampf', c: '#f06a6a' }, { l: 'Beutel', c: '#f2c14e' }, { l: 'Team', c: '#6ad88a' }, { l: this.o.trainer || this.o.boss ? '—' : 'Flucht', c: '#58d8e8', off: !!(this.o.trainer || this.o.boss) }]);
       if (c === 0) { const ms = this.P.moves, m = await this.pick(ms.map(id => { const M = MOVES[id], e = M.p ? eff(M.t, SPECIES[this.F.sp].types) : 1; return { l: M.n, c: TYPES[M.t].c, sub: `${TYPES[M.t].n}${M.p ? ' · ' + M.p : ''}`, mark: e > 1 ? '▲' : e < 1 ? '▼' : '' }; }), true); if (m !== null) return { t: 'move', id: ms[m] }; }
-      if (c === 1) { const ks = Object.keys(s.bag).filter(k => s.bag[k] > 0 && (ITEMS[k].heal || (ITEMS[k].ball && !this.o.trainer))); if (!ks.length) { await this.msg('Nichts Passendes im Beutel.', 0.5); continue; } const i = await choose(ks.map(k => ({ label: ITEMS[k].n, right: '×' + s.bag[k], desc: ITEMS[k].d })), { title: 'Beutel', cancel: true, w: 180 }); if (i !== null) return { t: 'item', k: ks[i] }; }
+      if (c === 1) { const ks = Object.keys(s.bag).filter(k => s.bag[k] > 0 && (ITEMS[k].heal || (ITEMS[k].ball && !this.o.trainer && !this.o.boss))); if (!ks.length) { await this.msg('Nichts Passendes im Beutel.', 0.5); continue; } const i = await choose(ks.map(k => ({ label: ITEMS[k].n, right: '×' + s.bag[k], desc: ITEMS[k].d })), { title: 'Beutel', cancel: true, w: 180 }); if (i !== null) return { t: 'item', k: ks[i] }; }
       if (c === 2) { const L = s.team.map((m, i) => [m, i]).filter(([m, i]) => m.hp > 0 && i !== this.pi); if (!L.length) { await this.msg('Niemand sonst kann kämpfen.', 0.5); continue; } const i = await choose(L.map(([m]) => ({ label: `${m.name}  Lv ${m.lvl}`, right: `${Math.ceil(m.hp)}/${maxHp(m)}` })), { title: 'Wechseln zu …', cancel: true, w: 190 }); if (i !== null) return { t: 'switch', i: L[i][1] }; }
       if (c === 3) return { t: 'flee' };
     }

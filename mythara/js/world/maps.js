@@ -47,17 +47,18 @@ export const MAPS = {};
   g[32][13] = 'b'; R(g, 13, 33, 1, 1, 'T'); // Abkürzung: Busch zwischen Weg und Wiese
   R(g, 8, 18, 1, 2, 'b'); // Busch vor dem versteckten Fund
   scatter(g, ',', 30, 23); scatter(g, 'r', 5, 9); scatter(g, 'T', 10, 41);
+  R(g, 6, 0, 1, 6, '.'); g[2][6] = 'b'; // Schmugglerpfad der Freien
   MAPS.lindenpfad = {
     name: 'Lindenpfad', sub: 'Alter Waldweg nach Norden', rows: done(g), seed: 8, music: 'route', wild: 'lindenpfad',
     houses: [{ x: 17, y: 12, w: 5, h: 4, door: 2, roof: '#3f8a5a', wall: '#ece4d0', to: 'station', tx: 4, ty: 6, kind: 'guild', sign: true }],
-    things: [{ t: 'sign', x: 13, y: 44, text: 'LINDENPFAD\nHohes Gras: Wilde Mythen! Büsche lassen sich mit der Kraft SCHNEIDEN öffnen.' }, { t: 'sign', x: 17, y: 17, text: 'HÜTERSTATION LINDENMARK\nRast, Rat und Reittiere.' }, { t: 'lamp', x: 14, y: 16 }, { t: 'lamp', x: 13, y: 6 }, { t: 'shrine', x: 4, y: 3, text: 'Ein alter Wächter-Schrein. Der Kristall darin ist matt und kalt.' }, { t: 'stump', x: 20, y: 31 }],
+    things: [{ t: 'sign', x: 13, y: 44, text: 'LINDENPFAD\nHohes Gras: Wilde Mythen! Büsche lassen sich mit der Kraft SCHNEIDEN öffnen.' }, { t: 'sign', x: 17, y: 17, text: 'HÜTERSTATION LINDENMARK\nRast, Rat und Reittiere.' }, { t: 'lamp', x: 14, y: 16 }, { t: 'lamp', x: 13, y: 6 }, { t: 'shrine', x: 4, y: 3, text: 'Ein alter Wächter-Schrein. Der Kristall darin ist matt und kalt.' }, { t: 'stump', x: 20, y: 31 }, { t: 'rock', x: 11, y: 2, show: s => !s.flags.pass, text: 'Geröll vom Erdrutsch. Zu schwer für dich allein.' }, { t: 'rock', x: 12, y: 2, show: s => !s.flags.pass, text: 'Geröll vom Erdrutsch. Zu schwer für dich allein.' }],
     npcs: [
       { id: 'falke', look: null, beast: 'sturmfalke', x: 19, y: 32, dir: 'left', name: 'Verletzter Jungvogel', show: s => !s.flags.falke },
       { id: 'wanderer', look: 'smith', x: 7, y: 29, dir: 'right', name: 'Wanderschmied Okan' },
-      { id: 'ranger1', look: 'ranger', x: 14, y: 5, dir: 'down', name: 'Hüter Jost', show: s => !s.flags.kap1 },
+      { id: 'ranger1', look: 'ranger', x: 14, y: 5, dir: 'down', name: 'Hüter Jost' },
     ],
     items: [{ id: 'it_lp1', x: 9, y: 23, item: 'heiltrank', n: 2 }, { id: 'it_lp2', x: 3, y: 19, item: 'siegelstein', n: 3 }],
-    exits: [{ x: 11, y: 47, w: 2, to: 'lindenhain', tx: 13, ty: 1 }, { x: 11, y: 0, w: 2, to: null, deny: 'Hüter Jost: Der Weg nach Erlenfurt ist noch gesperrt. (Kapitel 2 folgt.)' }],
+    exits: [{ x: 11, y: 47, w: 2, to: 'lindenhain', tx: 13, ty: 1 }, { x: 11, y: 0, w: 2, to: 'erlenpass', tx: 11, ty: 38, need: 'pass', deny: 'Geröll versperrt den Pass nach Erlenfurt.' }, { x: 6, y: 0, to: 'erlenpass', tx: 3, ty: 38, need: 'schmuggel', deny: 'Ein zugewucherter Pfad. Ohne jemanden, der ihn kennt, verläufst du dich hier.' }],
   };
 }
 // ------------------------------------------------------------ Innenräume
@@ -77,3 +78,92 @@ MAPS.kraemer = { name: 'Krämerladen', indoor: true, seed: 7, rows: room(9, 8, g
 MAPS.station = { name: 'Hüterstation', indoor: true, seed: 9, rows: room(9, 8, g => R(g, 2, 3, 5, 2, 'c')), back: { to: 'lindenpfad', x: 19, y: 16 },
   things: [{ t: 'bed', x: 7, y: 1 }, { t: 'shelf', x: 0, y: 0 }, { t: 'machine', x: 2, y: 0 }, { t: 'stove', x: 5, y: 0 }, { t: 'plant', x: 8, y: 6 }],
   npcs: [{ id: 'stallmeisterin', look: 'ranger', x: 4, y: 2, dir: 'down', name: 'Stallmeisterin Idun' }] };
+
+// ------------------------------------------------------------ Erlenpass: Bergweg mit Trainern, Schmugglerpfad und Folgen der Pass-Entscheidung
+{
+  const g = mk(24, 40); border(g, 'X', 'T');
+  R(g, 13, 32, 8, 5, ':'); R(g, 8, 23, 7, 6, ':'); R(g, 18, 12, 4, 7, ':'); R(g, 3, 10, 6, 6, ':'); R(g, 13, 3, 7, 4, ':');
+  R(g, 13, 11, 3, 8, 'X'); R(g, 8, 22, 7, 1, 'X'); R(g, 19, 22, 3, 4, '~'); R(g, 2, 17, 3, 2, 'X'); R(g, 18, 28, 4, 2, 'P');
+  scatter(g, ',', 20, 77); scatter(g, 'r', 8, 31); scatter(g, 'P', 8, 52);
+  R(g, 11, 30, 2, 10, '='); R(g, 5, 30, 8, 2, '='); R(g, 5, 20, 2, 12, '='); R(g, 5, 20, 13, 2, '='); R(g, 16, 8, 2, 14, '='); R(g, 10, 8, 8, 2, '='); R(g, 10, 0, 2, 10, '=');
+  R(g, 3, 32, 1, 8, '.'); R(g, 3, 31, 3, 1, '.');
+  MAPS.erlenpass = {
+    name: 'Erlenpass', sub: 'Steiler Weg über den Grat', rows: done(g), seed: 14, music: 'route', wild: 'erlenpass',
+    things: [{ t: 'sign', x: 13, y: 36, text: 'ERLENPASS\nNorden: Erlenfurt. Achtung, Steinschlag!' }, { t: 'lamp', x: 7, y: 19 }, { t: 'lamp', x: 12, y: 7 }, { t: 'shrine', x: 19, y: 9, text: 'Ein Wächter-Schrein. Feine Risse ziehen sich durch den Kristall – als hätte etwas daran gesaugt.' }, { t: 'stump', x: 9, y: 33 }],
+    npcs: [
+      { id: 'pia', look: 'kid', x: 8, y: 26, dir: 'left', name: 'Hüterlehrling Pia', sight: 3, trainer: { team: [['flatterik', 6], ['pelzling', 7]], reward: 90, pre: 'Pia: Halt! Wer über den Pass will, muss an mir vorbei. Sagt … äh, sage ich!', lose: 'Uff. Ich übe noch.', after: 'Pia: Windmeisterin Sela in Erlenfurt prüft jeden, der Hüter werden will. Die ist NICHT so nett wie ich.' } },
+      { id: 'dorn', look: 'helix', x: 18, y: 13, dir: 'left', name: 'Helix-Vermesser Dorn', sight: 2, trainer: { team: [['funkmaus', 7], ['mooskiesel', 7]], reward: 140, pre: 'Dorn: Du störst eine Messung. Das kostet – Zeit oder Kronen.', lose: 'Meine Messreihe … ruiniert.', after: 'Dorn: Der Äther im Berg fließt bergab, Richtung Fluss. Als würde ihn jemand ziehen. Aber das hast du nicht von mir.' } },
+      { id: 'soot_pass', look: 'soot', x: 4, y: 33, dir: 'down', name: '???', show: s => s.flags.pass === 'frei' && !s.flags.sootMet },
+      { id: 'falke_frei', look: null, beast: 'sturmfalke', x: 13, y: 7, dir: 'left', name: 'Junger Sturmfalke', show: s => s.flags.falke === 'frei' && !s.flags.falkeGruss },
+    ],
+    items: [{ id: 'it_ep1', x: 20, y: 34, item: 'heiltrank', n: 2 }, { id: 'it_ep2', x: 4, y: 12, item: 'kraeutertee', n: 1 }, { id: 'it_ep3', x: 21, y: 15, item: 'siegelstein', n: 3 }],
+    exits: [{ x: 11, y: 39, w: 2, to: 'lindenpfad', tx: 11, ty: 1 }, { x: 3, y: 39, to: 'lindenpfad', tx: 6, ty: 1 }, { x: 10, y: 0, w: 2, to: 'erlenfurt', tx: 16, ty: 28 }],
+  };
+}
+// ------------------------------------------------------------ Erlenfurt: Stadt am Fluss, drei Fraktionen unter einem Dach
+{
+  const g = mk(34, 30); border(g, 'T', 'P');
+  R(g, 22, 10, 6, 2, ','); R(g, 6, 10, 5, 2, ','); R(g, 20, 22, 3, 4, 'T'); R(g, 2, 23, 3, 4, 'T'); R(g, 29, 16, 3, 3, 'T');
+  scatter(g, ',', 24, 19); 
+  R(g, 16, 0, 2, 30, '='); R(g, 4, 20, 26, 2, '='); R(g, 4, 8, 26, 2, '='); R(g, 8, 27, 8, 1, '='); R(g, 18, 27, 9, 1, '=');
+  R(g, 0, 12, 34, 1, 's'); R(g, 0, 16, 34, 1, 's'); R(g, 0, 13, 34, 3, '~'); R(g, 16, 12, 2, 5, 'B'); g[27][26] = 'b';
+  R(g, 12, 17, 1, 1, 'B'); R(g, 12, 16, 1, 1, 'B');
+  MAPS.erlenfurt = {
+    name: 'Erlenfurt', sub: 'Stadt an der alten Furt', rows: done(g), seed: 21, music: 'city',
+    houses: [
+      { x: 5, y: 3, w: 7, h: 5, door: 3, roof: '#3f8a5a', wall: '#ece4d0', to: 'gildenhalle', tx: 5, ty: 8, sign: true, kind: 'guild' },
+      { x: 21, y: 3, w: 7, h: 5, door: 3, roof: '#7a4ab0', wall: '#dcd8e8', to: 'helixlab', tx: 5, ty: 8, sign: true },
+      { x: 5, y: 16, w: 6, h: 4, door: 3, roof: '#b84a3a', to: 'gasthof', tx: 5, ty: 6, sign: true, kind: 'heal' },
+      { x: 21, y: 16, w: 5, h: 4, door: 2, roof: '#c8983a', to: 'markt', tx: 4, ty: 6, sign: true, kind: 'shop' },
+      { x: 6, y: 23, w: 5, h: 4, door: 2, roof: '#3a78b8', to: 'fischerhaus', tx: 4, ty: 6 },
+      { x: 24, y: 23, w: 5, h: 4, door: 2, roof: '#4a4458', wall: '#c8c0b8', to: 'keller', tx: 4, ty: 6 },
+    ],
+    things: [{ t: 'lamp', x: 15, y: 11 }, { t: 'lamp', x: 18, y: 17 }, { t: 'lamp', x: 15, y: 22 }, { t: 'lamp', x: 18, y: 7 }, { t: 'lamp', x: 12, y: 22 }, { t: 'lamp', x: 20, y: 7 },
+      { t: 'sign', x: 18, y: 26, text: 'ERLENFURT\n„Drei Wege führen über den Fluss. Nur einer davon ist eine Brücke.“' }, { t: 'sign', x: 18, y: 2, text: 'Norden: HELIX-AUSSENPOSTEN\nZutritt nur mit Erlaubnis.' }, { t: 'sign', x: 15, y: 17, text: 'ERLENBRÜCKE\nErbaut mit Mitteln des Konsortiums Helix. Davor: 300 Jahre Furt, gepflegt von der Gilde.' },
+      { t: 'crate', x: 27, y: 19 }, { t: 'crate', x: 28, y: 19 }, { t: 'stump', x: 30, y: 22 }],
+    npcs: [
+      { id: 'tovin2', look: 'tovin', x: 16, y: 15, dir: 'down', name: 'Tovin', show: s => !s.flags.tovin2 },
+      { id: 'wache_n', look: 'helix', x: 15, y: 2, dir: 'right', name: 'Helix-Wache' },
+      { id: 'fischerin', look: 'girl', x: 12, y: 17, dir: 'up', name: 'Anglerin Jule' },
+      { id: 'bote', look: 'kid', x: 20, y: 21, dir: 'left', name: 'Botenjunge Enno', wander: 2 },
+      { id: 'buerger', look: 'elder', x: 10, y: 9, dir: 'right', name: 'Alter Henrik', wander: 1 },
+      { id: 'marktfrau', look: 'mum', x: 26, y: 20, dir: 'down', name: 'Marktfrau Tilda' },
+    ],
+    exits: [{ x: 16, y: 29, w: 2, to: 'erlenpass', tx: 10, ty: 1 }, { x: 16, y: 0, w: 2, to: 'aussenposten', tx: 10, ty: 20, need: 'zugang', deny: 'Wache: Kein Durchgang zum Außenposten. Bring ein Sturmsiegel, einen Passierschein – oder lass es.' }],
+  };
+}
+// ------------------------------------------------------------ Helix-Außenposten: die Ätherpumpe am Fluss
+{
+  const g = mk(22, 22); border(g, 'T', 'P');
+  R(g, 3, 10, 5, 8, ':'); R(g, 14, 13, 5, 6, ':'); R(g, 2, 3, 18, 3, '~'); R(g, 2, 6, 18, 1, 's'); R(g, 15, 8, 4, 3, 'X');
+  scatter(g, ',', 10, 61); R(g, 10, 7, 2, 15, '='); R(g, 8, 8, 6, 1, '=');
+  MAPS.aussenposten = {
+    name: 'Helix-Außenposten', sub: 'Ätherpumpe Erlenfurt', rows: done(g), seed: 33, music: 'route', wild: 'aue',
+    things: [{ t: 'machine', x: 8, y: 6, text: 'Die Ätherpumpe. Dicke Rohre führen in den Fluss. Das Wasser darum ist trüb und warm.' }, { t: 'machine', x: 12, y: 6, text: 'Ein Messschrank. Alle Zeiger stehen am Anschlag.' }, { t: 'crate', x: 7, y: 9 }, { t: 'crate', x: 14, y: 9 }, { t: 'lamp', x: 9, y: 12 }, { t: 'lamp', x: 12, y: 16 }, { t: 'sign', x: 12, y: 19, text: 'KONSORTIUM HELIX\nÄtherpumpe 3 – Betreten verboten.' }],
+    npcs: [
+      { id: 'hw1', look: 'helix', x: 8, y: 16, dir: 'right', name: 'Helix-Wache', sight: 3, trainer: { skip: s => s.flags.zugang === 'helix', team: [['funkmaus', 10], ['gratbock', 10]], reward: 180, pre: 'Wache: Stehen bleiben! Hier kommt niemand ohne Schein durch.', lose: 'Zentrale? Wir haben ein Problem.', after: 'Wache: Seit die Pumpe läuft, kommt jede Nacht dieses … Ding vom Berg. Mir ist das nicht geheuer.' } },
+      { id: 'hw2', look: 'helix', x: 13, y: 12, dir: 'left', name: 'Helix-Wache', sight: 3, trainer: { skip: s => s.flags.zugang === 'helix', team: [['nachtkauz', 11], ['quellmolch', 10]], reward: 180, pre: 'Wache: Noch einer! Raus hier!', lose: 'Ich werd dafür nicht gut genug bezahlt.', after: 'Wache: Die Direktorin sagt, alles sei im grünen Bereich. Schau dir die Zeiger an und sag mir, ob das grün ist.' } },
+      { id: 'sturmgroll', look: null, beast: 'sturmgroll', x: 10, y: 8, dir: 'down', name: 'Sturmgroll', show: s => !s.flags.kap1 },
+    ],
+    items: [{ id: 'it_ap1', x: 4, y: 8, item: 'kraeutertee', n: 2 }, { id: 'it_ap2', x: 18, y: 18, item: 'siegelstein', n: 4 }],
+    exits: [{ x: 10, y: 21, w: 2, to: 'erlenfurt', tx: 16, ty: 1 }],
+  };
+}
+MAPS.gildenhalle = { name: 'Gildenhalle', indoor: true, seed: 12, rows: room(11, 10, g => { R(g, 3, 3, 5, 5, 'c'); R(g, 0, 1, 11, 1, 'x'); }), back: { to: 'erlenfurt', x: 8, y: 8 },
+  things: [{ t: 'shelf', x: 1, y: 0, text: 'Wetterchroniken von Erlenfurt. Die letzten Seiten sind voller Ausrufezeichen.' }, { t: 'shelf', x: 2, y: 0 }, { t: 'shelf', x: 8, y: 0 }, { t: 'machine', x: 4, y: 0, text: 'Ein Äther-Messgerät wie bei Maelis. Die Nadel schlägt nach Norden aus.' }, { t: 'plant', x: 0, y: 8 }, { t: 'plant', x: 10, y: 8 }],
+  npcs: [{ id: 'sela', look: 'sela', x: 5, y: 2, dir: 'down', name: 'Windmeisterin Sela' }, { id: 'lehrling', look: 'ranger', x: 2, y: 5, dir: 'right', name: 'Hüter Corvin', trainer: { team: [['wirbelin', 9], ['gratbock', 9]], reward: 160, pre: 'Corvin: Bevor du die Windmeisterin störst – zeig erst mir, was du kannst.', lose: 'Sauber gekämpft.', after: 'Corvin: Sela hat früher mit Maelis zusammen gelernt. Frag sie nicht, wer die Bessere war.' } }] };
+MAPS.helixlab = { name: 'Helix-Station', indoor: true, seed: 15, rows: room(11, 10, g => { R(g, 0, 1, 11, 9, 'x'); g[9][5] = 'm'; }), back: { to: 'erlenfurt', x: 24, y: 8 },
+  things: [{ t: 'machine', x: 1, y: 0, text: 'Ein Äther-Speicher. Er summt wie ein gefangenes Gewitter.' }, { t: 'machine', x: 4, y: 0 }, { t: 'machine', x: 8, y: 0, text: 'Auf dem Schirm: eine Karte von Vaelis mit drei roten Kreisen. Einer liegt genau hier.' }, { t: 'counter', x: 2, y: 5 }, { t: 'counter', x: 3, y: 5 }, { t: 'crate', x: 10, y: 8 }, { t: 'crate', x: 0, y: 8 }],
+  npcs: [{ id: 'vey', look: 'vey', x: 5, y: 2, dir: 'down', name: 'Direktorin Vey' }, { id: 'forscher', look: 'helix', x: 3, y: 4, dir: 'down', name: 'Forscher Albin' }, { id: 'objekt14', look: null, beast: 'sturmfalke', x: 8, y: 5, dir: 'left', name: 'Objekt 14', show: s => s.flags.falke === 'helix' && !s.flags.kap1 }] };
+MAPS.gasthof = { name: 'Gasthof Zur Furt', indoor: true, seed: 17, rows: room(11, 8, g => R(g, 6, 3, 4, 3, 'c')), back: { to: 'erlenfurt', x: 8, y: 20 },
+  things: [{ t: 'counter', x: 1, y: 2 }, { t: 'counter', x: 2, y: 2 }, { t: 'counter', x: 3, y: 2 }, { t: 'stove', x: 5, y: 0 }, { t: 'table', x: 7, y: 4 }, { t: 'bed', x: 10, y: 1 }, { t: 'plant', x: 0, y: 6 }],
+  npcs: [{ id: 'wirt', look: 'smith', x: 2, y: 1, dir: 'down', name: 'Wirt Bodo', big: true }, { id: 'gast', look: 'elder', x: 6, y: 4, dir: 'right', name: 'Flößer Arne' }] };
+MAPS.markt = { name: 'Markthalle', indoor: true, seed: 18, rows: room(9, 8, g => R(g, 1, 3, 5, 1, 'x')), back: { to: 'erlenfurt', x: 23, y: 20 },
+  things: [{ t: 'counter', x: 2, y: 2 }, { t: 'counter', x: 3, y: 2 }, { t: 'counter', x: 4, y: 2 }, { t: 'shelf', x: 6, y: 0 }, { t: 'shelf', x: 7, y: 0 }, { t: 'crate', x: 0, y: 6 }],
+  npcs: [{ id: 'haendlerin', look: 'girl', x: 3, y: 1, dir: 'down', name: 'Händlerin Rike', big: true }] };
+MAPS.fischerhaus = { name: 'Fischerhaus', indoor: true, seed: 19, rows: room(9, 8, g => R(g, 2, 3, 4, 3, 'c')), back: { to: 'erlenfurt', x: 8, y: 27 },
+  things: [{ t: 'bed', x: 7, y: 1 }, { t: 'stove', x: 4, y: 0 }, { t: 'table', x: 3, y: 4 }, { t: 'shelf', x: 1, y: 0, text: 'Ein Glas mit Flusswasser, beschriftet: „Vor der Pumpe“. Daneben ein zweites, trüb: „Jetzt“.' }],
+  npcs: [{ id: 'fischer', look: 'smith', x: 5, y: 2, dir: 'down', name: 'Fischer Malte' }] };
+MAPS.keller = { name: 'Kohlenkeller', indoor: true, seed: 20, rows: room(9, 8, g => { R(g, 0, 1, 9, 7, 'x'); g[7][4] = 'm'; }), back: { to: 'erlenfurt', x: 26, y: 27 },
+  things: [{ t: 'crate', x: 0, y: 1 }, { t: 'crate', x: 1, y: 1 }, { t: 'crate', x: 8, y: 1 }, { t: 'table', x: 3, y: 3, text: 'Eine Karte von Erlenfurt. Unter der Stadt sind mit Kohle Gänge eingezeichnet.' }, { t: 'crate', x: 8, y: 6 }],
+  npcs: [{ id: 'soot', look: 'soot', x: 4, y: 2, dir: 'down', name: 'Soot' }, { id: 'freier', look: 'ranger', x: 7, y: 4, dir: 'left', name: 'Freier Kjell' }] };

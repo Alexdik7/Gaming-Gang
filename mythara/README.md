@@ -2,11 +2,17 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v0.1.0 (Vorschau Kapitel 1)
-- Oberwelt: Dorf Lindenhain, Lindenpfad, 5 Innenräume; Tag/Nacht mit Lichtschicht, leuchtende Fenster und Laternen.
-- Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge) mit Helfer-Kreatur und Blätter-Partikeln.
-- Kampf (`js/battle/battle.js`): lebende Kreaturen aus Teilen (`art/beasts.js`), Effekte je Attackenart, Schadenszahlen, EP/Level/Entwicklung, Fangen mit Siegelstein, Wechseln, Beutel, Flucht, Duelle mit mehreren Gegnern.
-- 12 Mythen, 24 Attacken, 9 Typen; Starterwahl, Rivale Tovin, erste Nebenquest mit Folgen (Sturmfalke → `flags.falke`), drei Fraktionen mit Ruf.
+## Stand v0.2.0 (Kapitel 1 komplett)
+- Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
+- Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
+- Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
+- 17 Mythen, 24 Attacken, 9 Typen. Trainer mit Sichtlinie (`npc.sight` + `npc.trainer`, Flag `t:<id>`).
+- Geschichte (`story/story.js` + `story/kap1b.js`), alle Entscheidungen in `state.flags`:
+  - `falke` gilde/helix/frei → andere Gespräche, schwerere Sturmprobe, Boss stärker/schwächer, Falke als Begleiter.
+  - `pass` gilde/helix/frei → drei Wege über den Pass (Seile, Sprengsatz, Schmugglerpfad), Folgen am Erlenpass.
+  - `zugang` gilde/helix/frei → drei Anführer (Sela, Vey, Soot); Zutritt per Ruf oder Duell; Helix-Schein erspart die Wachen.
+  - `pumpe` aus/drossel/kaputt → Kapitel-Ende, Ruf, Ausgangslage für Kapitel 2 (Salzwacht).
+- Musik je Ort und Kampf (`audio/music.js`, im Menü abschaltbar), Team-Bildschirm mit Umsortieren (`ui/team.js`).
 
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)
@@ -19,4 +25,4 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 Bei Änderungen `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES`.
 
 ## Nächste Schritte
-Kapitel 1 fertig erzählen (Erlenfurt, Helix-Außenposten, Folgen der Falken-Entscheidung), Team-/Beutel-Menü, Kampf-Hintergründe je Gebiet, Musik, größere Innenräume im Hochformat.
+Balance nach Spieltest, Kapitel 2 (Küste/Salzwacht, Feldkraft Schwimmen, zweite Pumpe; Folgen von `pumpe`, `falkeWild`, `ringAn`), Kampf-Hintergründe je Gebiet, größere Innenräume im Hochformat, Sammelbuch.
