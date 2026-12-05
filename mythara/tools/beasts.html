@@ -1,6 +1,7 @@
-<!doctype html><meta charset="utf-8"><body style="background:#2a3a4a;margin:0"><canvas id="game" style="display:none"></canvas><canvas id="g" width="900" height="560"></canvas>
+<!doctype html><meta charset="utf-8"><body style="background:#2a3a4a;margin:0"><canvas id="game" style="display:none"></canvas><canvas id="g" width="1300" height="900"></canvas>
 <script type="module">
 import { Beast } from '../js/art/beasts.js'; import { SPECIES } from '../js/data/data.js';
-const c = document.getElementById('g').getContext('2d'); c.imageSmoothingEnabled = false; c.font = '12px sans-serif'; c.fillStyle = '#fff';
-Object.entries(SPECIES).forEach(([id, s], i) => { const b = new Beast(s), x = (i % 6) * 150, y = Math.floor(i / 6) * 280; c.drawImage(b.render(1 + i), x + 10, y + 4); c.drawImage(new Beast(s).render(0.05, { back: true, act: i % 2 }), x + 10, y + 134); c.fillText(s.name, x + 40, y + 276); });
+const q = new URLSearchParams(location.search), from = +(q.get('from') || 0), back = q.has('back');
+const c = document.getElementById('g').getContext('2d'); c.imageSmoothingEnabled = false; c.font = '13px sans-serif'; c.fillStyle = '#fff';
+try { Object.entries(SPECIES).slice(from, from + 30).forEach(([id, s], i) => { const b = new Beast(s), x = (i % 10) * 130, y = Math.floor(i / 10) * 300; c.drawImage(b.render(1 + i), x, y + 4); c.drawImage(new Beast(s).render(0.05, { back: true, act: 1 }), x, y + 140); c.fillText(s.name, x + 20, y + 286); }); document.title = 'ok'; } catch (e) { document.title = 'ERR ' + e.message; c.fillText(e.stack, 10, 20); }
 </script>

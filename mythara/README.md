@@ -2,7 +2,7 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v1.0.0 (Geschichte komplett: 3 Kapitel, 4 Enden) (Kapitel 1 komplett)
+## Stand v1.1.0 (Geschichte komplett: 3 Kapitel, 4 Enden, 57 Mythen) (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
 - Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
@@ -35,6 +35,8 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 - v1.0 – Finale (`story/kap3b.js`): Karten `zentrale` (Eingang = violettes Gebäude in Glutheim, Haus-Türen können `need`/`deny` haben) und `kern`. Zugang und Wachen je nach `rat`; Beweise `bag.akte` (3 Stück, bei Durchsuchung eine vernichtet; Items mit `show`); Varn: Duell oder Pakt (`flags.varn`); Boss Ignarok, Stärke aus `pumpe`/`pumpe7`/`licht`/`rat`/Falke; vier Enden `flags.ende` siegel/bund/speicher/feuer (Bund braucht ≥2 Akten und keine Todfeindschaft), Abspann `abspann(s)` fasst alle Entscheidungen zusammen, `kap3`.
 - Innenräume: Ausgang sichtbar (Matte mit Pfeil und Lichtschein, Zeichen `m`).
 
+- v1.1 – Kreaturen ausgebaut (`art/beasts.js`): Baupläne `quad`/`biped`/`bird`/`blob`/`serpent`/`fish` (`flat` = Rochen); Merkmale `wings` feather/bat/leaf/fire, `spikes`, `shell`, `pattern` stripes/spots/glow, `top` moss/flame/coral/crystal/cloud/leaf/none, `tentacles`, `float`, `aura`, `horn` bud/antler/single/crown/ram/flame, `ears` point/round/long/leaf/fin/droop, `tail` fluff/double/flame/leaf/fin/thin/spike (Vogel: fan/flame), `mane: 'fire'`, Vogel `beak`/`eyes`/`crest`. Größe im Bild auf 1.17 gedeckelt. 57 Mythen: Entwicklungen für alle Linien (Starter dreistufig), neue Linien Schilfnatter→Rankenwyrm, Silberling→Mondbarsch, Schlackennatter. Galerie: `tools/beasts.html?from=0|30`. Sammelbuch mit Seiten (20 je Seite) und Entwicklungs-Hinweis.
+
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)
 - `js/art/` Pixel-Werkzeug `px.js`, Welt `tiles.js`, Menschen `actors.js`, Kreaturen `beasts.js`
@@ -46,4 +48,4 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 Bei Änderungen `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES`.
 
 ## Nächste Schritte
-Kreaturen ausbauen (mehr Baupläne/Merkmale, Entwicklungen für alle Linien), Balance nach Spieltest, Kampf-Hintergründe je Gebiet, Nachspiel-Inhalte.
+Balance nach Spieltest (Level-Kurve der drei Kapitel, Entwicklungsstufen der Gegner-Teams), Kampf-Hintergründe je Gebiet, Nachspiel-Inhalte (seltene Mythen, Rückkämpfe), Entwicklungs-Szene mit eigener Animation.
