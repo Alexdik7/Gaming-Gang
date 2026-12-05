@@ -2,7 +2,7 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v0.5.0 (Kapitel 1 komplett)
+## Stand v0.6.0 (Kapitel 1 + Kapitel 2 Teil 1) (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
 - Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
@@ -20,6 +20,10 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 
 - v0.5: Kampf-Oberfläche neu (`drawTile`, `plate`, `pill`, `bar`, `icon` in battle.js): große KAMPF-Kachel + Beutel/Mythen/Flucht, Attacken-Kacheln mit AP und Wirksamkeit, Attacken-Infofeld, eigene Listen `listPick` für Beutel und `teamPick` für Wechsel mit Typvergleich `match()` (Im Vorteil/Nachteil, Angriff/Abwehr), Wechsel-Angebot bevor der Gegner die nächste Mythe schickt. AP-System in `data/mon.js` (`ap`, `apMax`, `useAp`, `restore`; Notattacke `ringen`), Item Äthertrank (`apfill`).
 
+- v0.6 – Kapitel 2 Teil 1 (`story/kap2.js`): Küstenweg (Klippenstraße + Strand), Hafenstadt Salzwacht mit 6 Innenräumen, Gezeiteninsel. Feldkraft WELLENRITT (`flags.schwimmen`, `world.swimStart`, `p.swim`, Wasser-Begegnungen `map.wildWater`), seitliche Kartenausgänge (`exit.h`). 7 neue Mythen (24), Entwicklungen für Flatterik/Mooskiesel/Zischel.
+  - Folgen aus Kapitel 1: `pumpe` bestimmt den Empfang (Geschenk / Duell / Steckbrief + Kopfgeldjäger), Krons Preis, Nessas Vertrauen, Tovins Haltung; `ringAn` verteuert Helix; `falke` in Gesprächen.
+  - Neue Entscheidung `licht` gilde/helix/aus (Wächterflamme, Äther-Scheinwerfer oder dunkler Hafen) → Ruf, Gespräche, Szene am Schrein. Nebenfaden Kutter „Möwe“ (`flags.moewe`) für Teil 2.
+
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)
 - `js/art/` Pixel-Werkzeug `px.js`, Welt `tiles.js`, Menschen `actors.js`, Kreaturen `beasts.js`
@@ -31,4 +35,4 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 Bei Änderungen `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES`.
 
 ## Nächste Schritte
-Balance nach Spieltest, Kapitel 2 (Küste/Salzwacht, Feldkraft Schwimmen, zweite Pumpe; Folgen von `pumpe`, `falkeWild`, `ringAn`), Kampf-Hintergründe je Gebiet, größere Innenräume im Hochformat, Sammelbuch.
+Kapitel 2 Teil 2: hinaus aufs Meer (Seekarte zum Schwimmen, Großpumpe/Plattform, Kutter „Möwe“, Gezeitenwächter; Folgen von `licht`, `moewe`, `tovin3`), Balance nach Spieltest, Kampf-Hintergründe je Gebiet (Strand/See), größere Innenräume.

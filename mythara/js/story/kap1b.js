@@ -15,7 +15,7 @@ export function goal(s) {
   if (!f.erlenfurt) return { t: 'Über den Grat', d: 'Folge dem Erlenpass nach Norden bis Erlenfurt.' };
   if (!f.zugang) return { t: 'Drei Stimmen', d: 'Sela (Gildenhalle), Vey (Helix-Station) und Soot (Keller hinter dem Dornbusch) – wer öffnet dir den Weg zum Außenposten?' };
   if (!f.kap1) return { t: 'Die Ätherpumpe', d: 'Der Außenposten liegt nördlich von Erlenfurt. Etwas Großes ist vom Berg gekommen.' };
-  return { t: 'Kapitel 1 abgeschlossen', d: 'Ein Brief von Maelis ruft dich an die Küste, nach Salzwacht. (Kapitel 2 folgt.)' };
+  return null;
 }
 // Karte betreten
 export function onMap(G, id) { const f = G.state.flags; if (id === 'erlenpass' && !f.pass) f.pass = 'frei'; if (id === 'erlenfurt') f.erlenfurt = true; }
@@ -123,7 +123,7 @@ async function soot(G, N) {
   rep(G, 'freie', 1); if (f.zugang) return say('Soot: Du hast deinen Weg schon. Aber jetzt weiß ich, dass du ihn auch gehen kannst.', N);
   return open(G, 'frei', 'tunnelkarte', 'Soot: Die Karte zeigt einen Tunnel unter dem Nordtor. Die Wache sieht dich nicht mal.');
 }
-async function shop2(G, N) {
+export async function shop2(G, N) {
   const s = G.state, list = [['siegelstein', 60], ['heiltrank', 40], ['kraeutertee', 110], ['aethertrank', 90]], cheap = (s.rep.helix || 0) >= 2;
   await say(cheap ? 'Rike: Helix-Kundschaft bekommt bei mir zehn Prozent. Anweisung von oben.' : 'Rike: Frisch vom Fluss und vom Berg. Was brauchst du?', N);
   for (;;) { const c = await choose([...list.map(([k, p]) => ({ label: G.item(k).n, right: Math.round(p * (cheap ? 0.9 : 1)) + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 170 });
@@ -150,6 +150,6 @@ async function finale(G, n, W) {
   if (f.falke === 'frei') { await say('Der junge Sturmfalke landet auf deiner Schulter. Niemand hat ihn gerufen. Er bleibt einfach.'); const m = mkMon('sturmfalke', 12); (s.team.length < 6 ? s.team : s.box).push(m); s.caught.sturmfalke = s.seen.sturmfalke = 1; sfx.get(); toast('Sturmfalke begleitet dich!'); }
   else if (f.falke === 'gilde') { await say(['Idun: Der Kleine von der Station fliegt wieder. Er bleibt bei mir, bis er ausgewachsen ist – aber er kennt deinen Geruch.', 'Idun: Hier. Von der Gilde, für das, was du heute getan hast.']); s.money += 500; await G.give('siegelstein', 5, true); }
   else if (f.falke === 'helix') { await say(['Aus der Stadt kommt Albin gerannt: „Objekt 14 – der Käfig ist leer! Er hat das Glas zerschlagen, als die Pumpe verstummte!“', 'Hoch über euch kreist ein kleiner Schatten nach Norden. Er sieht nicht zurück.']); f.falkeWild = true; }
-  await say(['Am Abend bringt Botenjunge Enno einen Brief mit grünem Siegel.', '„Ich habe alles gehört. Was du entschieden hast, war erst der Anfang: An der Küste, in Salzwacht, steht die nächste Anlage – zehnmal so groß. Komm, sobald du kannst. – Maelis“', 'ENDE VON KAPITEL 1\nDeine Entscheidungen sind gespeichert und wirken in Kapitel 2 weiter.']);
+  await say(['Am Abend bringt Botenjunge Enno einen Brief mit grünem Siegel.', '„Ich habe alles gehört. Was du entschieden hast, war erst der Anfang: An der Küste, in Salzwacht, steht die nächste Anlage – zehnmal so groß. Komm, sobald du kannst. – Maelis“', 'ENDE VON KAPITEL 1\nKapitel 2 beginnt: Verlasse Erlenfurt über die Oststraße zur Küste.']);
   G.autosave();
 }

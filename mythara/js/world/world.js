@@ -22,6 +22,7 @@ export class World {
     this.items = (M.items || []).filter(i => !s.flags[i.id]);
     this.things = (M.things || []).filter(t => !t.show || t.show(s)).map(t => ({ ...t, w: (SIZE[t.t] || [1, 1])[0], hh: (SIZE[t.t] || [1, 1])[1] }));
     this.houses = (M.houses || []).map(b => ({ ...b, art: house(b) }));
+    this.p.swim = this.ch(x, y) === '~'; if (this.p.swim) this.p.ride = false;
     this.parts = []; this.centerCam(true);
     if (!M.indoor && !this.quiet) banner(M.name, M.sub);
     this.G.onMap?.(id);
@@ -31,7 +32,7 @@ export class World {
   thingAt(x, y) { return this.things.find(t => x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.hh); }
   npcAt(x, y) { return this.npcs.find(n => (n.x === x && n.y === y) || (n.moving && n.tx === x && n.ty === y)); }
   solid(x, y, forNpc) {
-    const c = this.ch(x, y); if (SOLID.includes(c)) return true;
+    const c = this.ch(x, y); if (SOLID.includes(c) && !(c === '~' && !forNpc && this.p.swim)) return true;
     if (this.houseAt(x, y) || this.thingAt(x, y) || this.npcAt(x, y) || this.items.some(i => i.x === x && i.y === y)) return true;
     if (forNpc && ((this.p.x === x && this.p.y === y) || (this.p.fx === x && this.p.fy === y) || c === 'm' || c === '=')) return true;
     return false;
@@ -54,11 +55,11 @@ export class World {
     if (pressed('select')) return this.G.gadget?.();
     if (input.tap && hud.qRect) { const t = input.tap, r = hud.qRect; if (t.x > r.x && t.x < r.x + (hud.qT > 0 ? 136 : r.w) && t.y > r.y && t.y < r.y + (hud.qT > 0 ? 50 : r.h)) hud.qT = hud.qT > 0.4 ? 0.35 : 6; }
     if (pressed('a')) return this.interact();
-    if (pressed('b') && !this.M.indoor && s.flags.reiten && !input.stick) return this.toggleRide();
+    if (pressed('b') && !this.M.indoor && s.flags.reiten && !input.stick && !p.swim) return this.toggleRide();
     const d = ['up', 'down', 'left', 'right'].find(k => input.held[k]); if (!d) { p.run = false; p.steps = 0; return; }
     p.dir = d; const [dx, dy] = DX[d], nx = p.x + dx, ny = p.y + dy;
     const b = this.houseAt(nx, ny); if (b && d === 'up' && nx === b.x + b.door && ny === b.y + b.h - 1) return this.enter(b);
-    const ex = (this.M.exits || []).find(e => ny === e.y && nx >= e.x && nx < e.x + (e.w || 1)); if (ex && (!ex.to || (ex.need && !s.flags[ex.need]))) { this.deny(ex.deny); return; }
+    const ex = (this.M.exits || []).find(e => ny >= e.y && ny < e.y + (e.h || 1) && nx >= e.x && nx < e.x + (e.w || 1)); if (ex && (!ex.to || (ex.need && !s.flags[ex.need]))) { this.deny(ex.deny); return; }
     if (this.solid(nx, ny)) { if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }
     p.run = !p.ride && !!input.held.b; p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
     if (p.run || p.ride) for (let i = 0; i < 2; i++) this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 20 + rnd(-8, 8), vy: -dy * 20 - rnd(4, 14), l: 0.35, ml: 0.35, c: this.ch(p.x, p.y) === '=' ? '#d9c39a' : '#bfe6a8', z: 2 });
@@ -68,7 +69,9 @@ export class World {
   async arrive() {
     const p = this.p, c = this.ch(p.x, p.y), M = this.M;
     if (c === 'm' && M.back) return this.warp(M.back.to, M.back.x, M.back.y, 'down');
-    const ex = (M.exits || []).find(e => p.y === e.y && p.x >= e.x && p.x < e.x + (e.w || 1)); if (ex?.to) return this.warp(ex.to, ex.tx + (p.x - ex.x), ex.ty, p.dir);
+    const ex = (M.exits || []).find(e => p.y >= e.y && p.y < e.y + (e.h || 1) && p.x >= e.x && p.x < e.x + (e.w || 1)); if (ex?.to) return this.warp(ex.to, ex.tx + (ex.h ? 0 : p.x - ex.x), ex.ty + (ex.h ? p.y - ex.y : 0), p.dir);
+    if (p.swim && c !== '~') { p.swim = false; sfx.step(); for (let i = 0; i < 8; i++) this.parts.push({ x: p.px + rnd(2, 14), y: p.py + 12, vx: rnd(-30, 30), vy: rnd(-50, -20), g: 160, l: 0.4, ml: 0.4, c: '#bfe6ff', z: 2 }); }
+    if (c === '~' && M.wildWater && Math.random() < 0.06) { this.busy = true; await this.G.wild?.(M.wildWater); this.busy = false; }
     if (c === ':') { for (let i = 0; i < 3; i++) this.parts.push({ x: p.px + rnd(2, 14), y: p.py + 12, vx: rnd(-20, 20), vy: rnd(-40, -15), g: 90, l: 0.4, ml: 0.4, c: '#8fd870', z: 2 }); if (M.wild && Math.random() < (p.ride ? 0.05 : 0.11)) { this.busy = true; await this.G.wild?.(M.wild); this.busy = false; } }
     await this.G.onStep?.(this);
   }
@@ -80,6 +83,7 @@ export class World {
     const [x, y] = this.front(), n = this.npcAt(x, y), t = this.thingAt(x, y);
     if (n) hud.hint = n.beast ? 'Ansehen' : 'Sprechen'; else if (this.items.some(i => i.x === x && i.y === y)) hud.hint = 'Aufheben'; else if (t?.text) hud.hint = 'Lesen';
     else if (this.ch(x, y) === 'b') hud.hint = this.s.flags.schneiden ? 'Schneiden' : 'Ansehen';
+    else if (this.ch(x, y) === '~' && !this.p.swim && this.s.flags.schwimmen && !this.solid(x, y, true) ) hud.hint = 'Wellenritt';
   }
   async interact() {
     const [x, y] = this.front(), s = this.s, n = this.npcAt(x, y); this.busy = true; hud.hint = null;
@@ -87,6 +91,7 @@ export class World {
     else { const it = this.items.find(i => i.x === x && i.y === y), t = this.thingAt(x, y);
       if (it) { s.flags[it.id] = true; this.items = this.items.filter(i => i !== it); await this.G.give(it.item, it.n); }
       else if (t?.text) await say(t.text);
+      else if (this.ch(x, y) === '~' && !this.p.swim) { if (s.flags.schwimmen) await this.swimStart(x, y); else await say('Das Wasser ist tief und die Strömung stark. Ohne Hilfe kommst du hier nicht weiter.'); }
       else if (this.ch(x, y) === 'b') { if (s.flags.schneiden) await this.cut(x, y); else await say('Ein dichter Dornbusch versperrt den Weg. Mit der richtigen Feldkraft ließe er sich zerschneiden.'); }
     }
     this.busy = false;
@@ -102,6 +107,12 @@ export class World {
     for (let i = 0; i < 26; i++) { const a = rnd(6.28), v = rnd(30, 110); this.parts.push({ x: x * T + 8, y: y * T + 9, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, g: 220, l: rnd(0.4, 0.8), ml: 0.8, c: ['#63bd68', '#3a9455', '#9fe07a', '#f06a80'][i % 4], z: 3, leaf: true }); }
     await tween(0.3, k => { h.x = p.px + (x * T - p.px) * 0.7 * (1 - k); h.y = p.py + (y * T - p.py) * 0.7 * (1 - k) - Math.sin(k * Math.PI) * 8; });
     this.helper = null; toast(`${lead?.name || sp.name} hat den Busch zerschnitten!`);
+  }
+  // Feldkraft WELLENRITT: die Spitzen-Mythe trägt dich übers Wasser
+  async swimStart(x, y) {
+    const p = this.p, lead = this.G.lead(); p.ride = false; this.s.riding = false; sfx.cry(this.G.species(lead.sp).cry); toast(`${lead.name} trägt dich über die Wellen!`);
+    p.swim = true; p.fx = x; p.fy = y; const x0 = p.px, y0 = p.py; await tween(0.3, k => { p.px = x0 + (x * T - x0) * k; p.py = y0 + (y * T - y0) * k; p.jump = Math.sin(k * Math.PI) * 10; }); p.jump = 0; p.x = x; p.y = y; sfx.whoosh();
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; this.parts.push({ x: p.px + 8, y: p.py + 12, vx: Math.cos(a) * 40, vy: Math.sin(a) * 18 - 14, g: 60, l: 0.5, ml: 0.5, c: i % 2 ? '#ffffff' : '#9ad4ff', z: 2 }); }
   }
   async toggleRide() {
     const p = this.p; this.busy = true; sfx.mount(); p.ride = !p.ride; this.s.riding = p.ride;
@@ -172,6 +183,10 @@ export class World {
   drawPlayer(c, cx, cy) {
     if (this.p.hidden) return;
     const p = this.p, x = Math.round(p.px) - cx, y = Math.round(p.py) - cy - Math.round(p.jump), look = this.s.look || 'hero';
+    if (p.swim) { const sp = this.G.species(this.G.lead()?.sp) || { main: '#4aa8e8' }, bob = Math.round(Math.sin(E.t * 4) * 1.2), by = Math.round(p.py) - cy + 9 + bob;
+      c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x + 8, by + 3, 11 + Math.sin(E.t * 3) * 1.5, 4, 0, 0, 7); c.stroke();
+      c.fillStyle = '#1a1626'; c.beginPath(); c.ellipse(x + 8, by, 9, 5, 0, 0, 7); c.fill(); c.fillStyle = sp.main; c.beginPath(); c.ellipse(x + 8, by - 0.5, 8, 4, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(x + 6, by - 2, 4, 1.5, 0, 0, 7); c.fill();
+      c.drawImage(actor(look, p.dir, 'ride', 0), 0, 0, 24, 21, x - 4, y - 22 + bob, 24, 21); return; }
     c.fillStyle = 'rgba(10,20,30,.28)'; c.beginPath(); c.ellipse(x + 8, Math.round(p.py) - cy + 15, p.ride ? 10 : 6, p.ride ? 3 : 2.2, 0, 0, 7); c.fill();
     if (p.ride) {
       const ph = p.moving ? Math.floor(p.k * 4 + p.steps * 2) % 4 : 0, m = mount(p.dir, ph), bob = p.moving && ph % 2 ? -1 : 0, r = actor(look, p.dir, 'ride', 0);

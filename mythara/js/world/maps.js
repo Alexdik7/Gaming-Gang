@@ -108,6 +108,7 @@ MAPS.station = { name: 'Hüterstation', indoor: true, seed: 9, rows: room(9, 8, 
   R(g, 16, 0, 2, 30, '='); R(g, 4, 20, 26, 2, '='); R(g, 4, 8, 26, 2, '='); R(g, 8, 27, 8, 1, '='); R(g, 18, 27, 9, 1, '=');
   R(g, 0, 12, 34, 1, 's'); R(g, 0, 16, 34, 1, 's'); R(g, 0, 13, 34, 3, '~'); R(g, 16, 12, 2, 5, 'B'); g[27][26] = 'b';
   R(g, 12, 17, 1, 1, 'B'); R(g, 12, 16, 1, 1, 'B');
+  R(g, 30, 20, 4, 2, '='); // Oststraße zur Küste
   MAPS.erlenfurt = {
     name: 'Erlenfurt', sub: 'Stadt an der alten Furt', rows: done(g), seed: 21, music: 'city',
     houses: [
@@ -129,7 +130,7 @@ MAPS.station = { name: 'Hüterstation', indoor: true, seed: 9, rows: room(9, 8, 
       { id: 'buerger', look: 'elder', x: 10, y: 9, dir: 'right', name: 'Alter Henrik', wander: 1 },
       { id: 'marktfrau', look: 'mum', x: 26, y: 20, dir: 'down', name: 'Marktfrau Tilda' },
     ],
-    exits: [{ x: 16, y: 29, w: 2, to: 'erlenpass', tx: 10, ty: 1 }, { x: 16, y: 0, w: 2, to: 'aussenposten', tx: 10, ty: 20, need: 'zugang', deny: 'Wache: Kein Durchgang zum Außenposten. Bring ein Sturmsiegel, einen Passierschein – oder lass es.' }],
+    exits: [{ x: 16, y: 29, w: 2, to: 'erlenpass', tx: 10, ty: 1 }, { x: 33, y: 20, h: 2, to: 'kuestenweg', tx: 1, ty: 13, need: 'kap1', deny: 'Die Küstenstraße nach Salzwacht ist weit. Erst solltest du klären, was am Außenposten vor sich geht.' }, { x: 16, y: 0, w: 2, to: 'aussenposten', tx: 10, ty: 20, need: 'zugang', deny: 'Wache: Kein Durchgang zum Außenposten. Bring ein Sturmsiegel, einen Passierschein – oder lass es.' }],
   };
 }
 // ------------------------------------------------------------ Helix-Außenposten: die Ätherpumpe am Fluss
@@ -167,3 +168,77 @@ MAPS.fischerhaus = { name: 'Fischerhaus', indoor: true, seed: 19, rows: room(9, 
 MAPS.keller = { name: 'Kohlenkeller', indoor: true, seed: 20, rows: room(9, 8, g => { R(g, 0, 1, 9, 7, 'x'); g[7][4] = 'm'; }), back: { to: 'erlenfurt', x: 26, y: 27 },
   things: [{ t: 'crate', x: 0, y: 1 }, { t: 'crate', x: 1, y: 1 }, { t: 'crate', x: 8, y: 1 }, { t: 'table', x: 3, y: 3, text: 'Eine Karte von Erlenfurt. Unter der Stadt sind mit Kohle Gänge eingezeichnet.' }, { t: 'crate', x: 8, y: 6 }],
   npcs: [{ id: 'soot', look: 'soot', x: 4, y: 2, dir: 'down', name: 'Soot' }, { id: 'freier', look: 'ranger', x: 7, y: 4, dir: 'left', name: 'Freier Kjell' }] };
+
+// ============================================================ KAPITEL 2: Küste
+// ------------------------------------------------------------ Küstenweg: oben die Klippenstraße, unten der Strand
+{
+  const g = mk(40, 28); border(g, 'T', 'P');
+  R(g, 4, 5, 8, 5, ':'); R(g, 16, 4, 8, 6, ':'); R(g, 28, 6, 7, 5, ':'); R(g, 13, 8, 2, 3, 'T'); R(g, 25, 3, 2, 3, 'P');
+  scatter(g, ',', 26, 91); scatter(g, 'r', 5, 17);
+  R(g, 0, 19, 40, 3, 's'); R(g, 0, 22, 40, 6, '~'); R(g, 8, 16, 10, 2, 'X'); R(g, 24, 16, 9, 2, 'X'); R(g, 2, 15, 36, 1, '.'); R(g, 2, 18, 36, 1, 's');
+  R(g, 20, 17, 3, 2, ':'); R(g, 0, 13, 40, 2, '='); R(g, 30, 22, 1, 3, 'B'); R(g, 5, 23, 3, 2, 's');
+  MAPS.kuestenweg = {
+    name: 'Küstenweg', sub: 'Zwischen Klippe und Brandung', rows: done(g), seed: 41, music: 'route', wild: 'kueste', wildWater: 'meer',
+    things: [{ t: 'sign', x: 3, y: 12, text: 'KÜSTENWEG\nOsten: Salzwacht. Westen: Erlenfurt.' }, { t: 'lamp', x: 10, y: 12 }, { t: 'lamp', x: 22, y: 12 }, { t: 'lamp', x: 34, y: 12 }, { t: 'stump', x: 15, y: 20 }, { t: 'crate', x: 31, y: 20, text: 'Strandgut. Auf der Kiste klebt ein Helix-Etikett: „Pumpe 7 – Ersatzteile“.' }, { t: 'sign', x: 19, y: 15, text: 'Zum Strand. Achtung: Bei Flut steigt das Wasser schnell!' }],
+    npcs: [
+      { id: 'kw_angler', look: 'smith', x: 12, y: 20, dir: 'right', name: 'Angler Hauke', sight: 3, trainer: { team: [['quellmolch', 10], ['tangling', 10]], reward: 200, pre: 'Hauke: Seit Wochen beißt nichts. Dann kämpf wenigstens du mit mir!', lose: 'Na, das war wenigstens ein Fang.', after: 'Hauke: Draußen auf See steht eine Plattform, groß wie ein Dorf. Seitdem schwimmt hier alles Richtung Süden davon.' } },
+      { id: 'kw_wand', look: 'girl', x: 21, y: 11, dir: 'down', name: 'Wanderin Imke', sight: 2, trainer: { team: [['gratbock', 11], ['wirbelin', 11]], reward: 220, pre: 'Imke: Du kommst aus Erlenfurt? Dann hast du die Geschichte mit der Pumpe miterlebt! Zeig, was du draufhast!', lose: 'Okay, die Gerüchte stimmen.', after: 'Imke: In Salzwacht ist das Leuchtfeuer aus. Nachts traut sich kein Schiff mehr in den Hafen.' } },
+      { id: 'kw_kurier', look: 'helix', x: 33, y: 12, dir: 'down', name: 'Helix-Kurier Brandt', sight: 2, trainer: { team: [['funkmaus', 12], ['nachtkauz', 12]], reward: 260, pre: 'Brandt: Eilsendung für die Zentrale. Wer im Weg steht, wird überrannt.', lose: 'Die Sendung kommt zu spät. Großartig.', after: 'Brandt: Vizedirektor Kron mag keine Überraschungen. Du bist eine.' } },
+      { id: 'kw_jaeger', look: 'soot', x: 27, y: 15, dir: 'up', name: 'Kopfgeldjäger Rask', sight: 2, show: s => s.flags.pumpe === 'kaputt', trainer: { team: [['russling', 13], ['gratbock', 13]], reward: 400, pre: 'Rask: Helix zahlt 2000 Kronen für den, der Pumpe 3 versenkt hat. Du siehst aus wie 2000 Kronen.', lose: 'Vergiss, dass du mich gesehen hast.', after: 'Rask: Ich bin nicht der Einzige mit deinem Steckbrief. Halt in Salzwacht den Kopf unten.' } },
+    ],
+    items: [{ id: 'it_kw1', x: 6, y: 23, item: 'kraeutertee', n: 2 }, { id: 'it_kw2', x: 36, y: 20, item: 'siegelstein', n: 4 }, { id: 'it_kw3', x: 18, y: 6, item: 'aethertrank', n: 1 }, { id: 'it_kw4', x: 30, y: 24, item: 'heiltrank', n: 3 }],
+    exits: [{ x: 0, y: 13, h: 2, to: 'erlenfurt', tx: 32, ty: 20 }, { x: 39, y: 13, h: 2, to: 'salzwacht', tx: 1, ty: 12 }],
+  };
+}
+// ------------------------------------------------------------ Salzwacht: Hafenstadt mit Leuchtturm, davor die Gezeiteninsel
+{
+  const g = mk(38, 34); border(g, 'T', 'P'); R(g, 14, 6, 3, 3, 'T'); R(g, 32, 13, 3, 4, 'P'); R(g, 2, 15, 2, 6, 'T');
+  scatter(g, ',', 24, 57);
+  R(g, 0, 26, 38, 8, '~'); R(g, 0, 12, 20, 2, '='); R(g, 18, 4, 2, 22, '='); R(g, 12, 16, 14, 2, '='); R(g, 4, 24, 30, 2, '='); R(g, 20, 11, 10, 1, '=');
+  R(g, 9, 11, 1, 1, '='); R(g, 25, 23, 1, 1, '='); R(g, 8, 22, 1, 2, '='); R(g, 14, 22, 1, 2, '='); R(g, 24, 10, 1, 1, '=');
+  R(g, 10, 26, 1, 5, 'B'); R(g, 19, 26, 2, 6, 'B'); R(g, 28, 26, 1, 2, 'B'); R(g, 29, 29, 7, 3, 's'); R(g, 31, 29, 3, 1, '.');
+  MAPS.salzwacht = {
+    name: 'Salzwacht', sub: 'Hafen am Ende der Küstenstraße', rows: done(g), seed: 47, music: 'city', wildWater: 'meer',
+    houses: [
+      { x: 6, y: 6, w: 7, h: 5, door: 3, roof: '#3f8a5a', wall: '#ece4d0', to: 'hafenamt', tx: 5, ty: 8, sign: true, kind: 'guild' },
+      { x: 22, y: 6, w: 5, h: 4, door: 2, roof: '#3a78b8', to: 'sw_haus', tx: 4, ty: 6 },
+      { x: 28, y: 5, w: 4, h: 6, door: 1, roof: '#c83a3a', wall: '#f4f4f8', to: 'leuchtturm', tx: 3, ty: 6 },
+      { x: 5, y: 18, w: 6, h: 4, door: 3, roof: '#b84a3a', to: 'sw_gasthof', tx: 5, ty: 6, sign: true, kind: 'heal' },
+      { x: 12, y: 18, w: 5, h: 4, door: 2, roof: '#c8983a', to: 'sw_markt', tx: 4, ty: 6, sign: true, kind: 'shop' },
+      { x: 22, y: 18, w: 7, h: 5, door: 3, roof: '#7a4ab0', wall: '#dcd8e8', to: 'kontor', tx: 5, ty: 8, sign: true },
+    ],
+    things: [{ t: 'lamp', x: 17, y: 11 }, { t: 'lamp', x: 20, y: 15 }, { t: 'lamp', x: 17, y: 23 }, { t: 'lamp', x: 22, y: 23 }, { t: 'lamp', x: 11, y: 23 }, { t: 'lamp', x: 30, y: 23 }, { t: 'lamp', x: 7, y: 11 },
+      { t: 'sign', x: 3, y: 11, text: 'SALZWACHT\n„Solange das Feuer brennt, kommt jeder heim.“' }, { t: 'sign', x: 27, y: 12, text: 'LEUCHTTURM\nDas Feuer ist erloschen. Nachts kein Auslaufen!' }, { t: 'sign', x: 21, y: 25, text: 'SÜDSTEG\nLiegeplatz der „Sturmschwalbe“. Im Südosten: die Gezeiteninsel.' },
+      { t: 'crate', x: 5, y: 23 }, { t: 'crate', x: 6, y: 23 }, { t: 'crate', x: 32, y: 23 }, { t: 'crate', x: 27, y: 23, text: 'Kisten mit Helix-Siegel. Daneben ein Zettel: „Nicht stürzen. Nicht fragen.“' },
+      { t: 'shrine', x: 32, y: 29, text: 'Der Schrein des Gezeitenwächters. Der Kristall pulsiert schwach, wie ein Herz im Schlaf.' }],
+    npcs: [
+      { id: 'nessa', look: 'nessa', x: 20, y: 30, dir: 'left', name: 'Kapitänin Nessa' },
+      { id: 'matrose', look: 'kid', x: 19, y: 28, dir: 'right', name: 'Schiffsjunge Pit' },
+      { id: 'tovin3', look: 'tovin', x: 19, y: 24, dir: 'down', name: 'Tovin', show: s => s.flags.schwimmen && !s.flags.tovin3 },
+      { id: 'sw_wache', look: 'helix', x: 4, y: 11, dir: 'down', name: 'Helix-Posten', show: s => s.flags.pumpe !== 'drossel' },
+      { id: 'sw_fischer', look: 'smith', x: 10, y: 27, dir: 'down', name: 'Fischer Tjark' },
+      { id: 'sw_kind', look: 'girl', x: 15, y: 17, dir: 'down', name: 'Fenja', wander: 2 },
+      { id: 'sw_alte', look: 'elder', x: 23, y: 16, dir: 'left', name: 'Netzflickerin Gesa' },
+      { id: 'sw_bote', look: 'kid', x: 28, y: 25, dir: 'left', name: 'Hafenjunge Lasse', wander: 1 },
+    ],
+    exits: [{ x: 0, y: 12, h: 2, to: 'kuestenweg', tx: 38, ty: 13 }],
+  };
+}
+MAPS.hafenamt = { name: 'Hafenamt', indoor: true, seed: 51, rows: room(11, 10, g => { R(g, 3, 4, 5, 3, 'c'); R(g, 0, 1, 11, 1, 'x'); }), back: { to: 'salzwacht', x: 9, y: 11 },
+  things: [{ t: 'shelf', x: 1, y: 0, text: 'Logbücher. Die letzten Einträge: „Feuer aus.“ „Feuer aus.“ „Kutter Möwe überfällig.“' }, { t: 'shelf', x: 8, y: 0 }, { t: 'machine', x: 4, y: 0, text: 'Ein Äther-Messgerät. Die Nadel pendelt im Takt – wie Ebbe und Flut, nur viel zu schnell.' }, { t: 'table', x: 4, y: 5, text: 'Seekarten. Jemand hat südlich des Hafens ein großes rotes Viereck eingezeichnet: „Pumpe 7“.' }, { t: 'plant', x: 10, y: 8 }, { t: 'crate', x: 0, y: 8 }],
+  npcs: [{ id: 'maelis2', look: 'maelis', x: 4, y: 2, dir: 'down', name: 'Hüterin Maelis' }, { id: 'brigga', look: 'brigga', x: 7, y: 2, dir: 'down', name: 'Hafenmeisterin Brigga' }] };
+MAPS.kontor = { name: 'Helix-Kontor', indoor: true, seed: 52, rows: room(11, 10, g => { R(g, 0, 1, 11, 9, 'x'); R(g, 3, 4, 5, 3, 'c'); g[9][5] = 'm'; }), back: { to: 'salzwacht', x: 25, y: 23 },
+  things: [{ t: 'machine', x: 1, y: 0, text: 'Ein Modell der Großpumpe: eine Plattform auf acht Stelzen, mitten im Meer.' }, { t: 'machine', x: 8, y: 0 }, { t: 'shelf', x: 4, y: 0, text: 'Akten. Auf einer steht: „Objekt 14 – entflogen. Suche eingestellt? NEIN.“' }, { t: 'counter', x: 2, y: 5 }, { t: 'counter', x: 3, y: 5 }, { t: 'crate', x: 10, y: 8 }],
+  npcs: [{ id: 'kron', look: 'kron', x: 6, y: 2, dir: 'down', name: 'Vizedirektor Kron' }, { id: 'schreiber', look: 'helix', x: 3, y: 4, dir: 'down', name: 'Schreiberin Mette' }] };
+MAPS.sw_gasthof = { name: 'Gasthof Zum Anker', indoor: true, seed: 53, rows: room(11, 8, g => R(g, 6, 3, 4, 3, 'c')), back: { to: 'salzwacht', x: 8, y: 22 },
+  things: [{ t: 'counter', x: 1, y: 2 }, { t: 'counter', x: 2, y: 2 }, { t: 'counter', x: 3, y: 2 }, { t: 'stove', x: 5, y: 0 }, { t: 'table', x: 7, y: 4 }, { t: 'bed', x: 10, y: 1 }, { t: 'plant', x: 0, y: 6 }],
+  npcs: [{ id: 'wirtin2', look: 'mum', x: 2, y: 1, dir: 'down', name: 'Wirtin Antje', big: true }, { id: 'sw_gast', look: 'smith', x: 6, y: 4, dir: 'right', name: 'Steuermann Ubbo' }] };
+MAPS.sw_markt = { name: 'Hafenmarkt', indoor: true, seed: 54, rows: room(9, 8, g => R(g, 1, 3, 5, 1, 'x')), back: { to: 'salzwacht', x: 14, y: 22 },
+  things: [{ t: 'counter', x: 2, y: 2 }, { t: 'counter', x: 3, y: 2 }, { t: 'counter', x: 4, y: 2 }, { t: 'shelf', x: 6, y: 0 }, { t: 'shelf', x: 7, y: 0 }, { t: 'crate', x: 0, y: 6 }],
+  npcs: [{ id: 'haendler2', look: 'girl', x: 3, y: 1, dir: 'down', name: 'Händlerin Swantje', big: true }] };
+MAPS.sw_haus = { name: 'Fischerhaus', indoor: true, seed: 55, rows: room(9, 8, g => R(g, 2, 3, 4, 3, 'c')), back: { to: 'salzwacht', x: 24, y: 10 },
+  things: [{ t: 'bed', x: 7, y: 1 }, { t: 'stove', x: 4, y: 0 }, { t: 'table', x: 3, y: 4 }, { t: 'shelf', x: 1, y: 0, text: 'Ein gerahmtes Bild: ein junger Mann vor einem Kutter. „Möwe – Jungfernfahrt“.' }],
+  npcs: [{ id: 'sw_mutter', look: 'elder', x: 5, y: 2, dir: 'down', name: 'Witwe Heike' }] };
+MAPS.leuchtturm = { name: 'Leuchtturm', indoor: true, seed: 56, rows: room(7, 8, g => { R(g, 0, 1, 7, 7, 'x'); g[7][3] = 'm'; }), back: { to: 'salzwacht', x: 29, y: 11 },
+  things: [{ t: 'machine', x: 2, y: 0, text: 'Die Feuerschale des Leuchtturms. Kalt. Am Rand kleben noch Reste von etwas, das einmal geleuchtet hat.' }, { t: 'crate', x: 0, y: 6 }, { t: 'shelf', x: 5, y: 0 }, { t: 'bed', x: 6, y: 2 }],
+  npcs: [{ id: 'oll', look: 'oll', x: 3, y: 3, dir: 'down', name: 'Leuchtturmwärter Oll' }] };
