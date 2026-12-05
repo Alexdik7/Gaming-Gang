@@ -4,6 +4,7 @@ import { Beast } from '../art/beasts.js';
 import { actor } from '../art/actors.js';
 import { drawIcon, ballColor } from '../art/icons.js';
 import { moveFx, drawExtra } from './moves_fx.js';
+import { Vfx } from './vfx.js';
 import { SPECIES, MOVES, TYPES, ITEMS, eff } from '../data/data.js';
 import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp } from '../data/mon.js';
 import { panel, label, font, wrap, COL, choose, say } from '../ui/ui.js';
@@ -16,7 +17,7 @@ class Battle {
   constructor(G, o, res) {
     this.G = G; this.o = o; this.res = res; this.modal = true; this.s = G.state; this.foes = o.foes; this.fi = 0; this.pi = this.s.team.findIndex(m => m.hp > 0);
     this.parts = []; this.text = ''; this.n = 0; this.mode = 'wait'; this.items = []; this.sel = 0; this.stg = { p: { atk: 0, def: 0, acc: 0 }, f: { atk: 0, def: 0, acc: 0 } };
-    this.a = { p: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, f: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 } }; this.flash = 0; this.orb = null; this.shapes = []; this.in = { bars: 1, dark: 0, tr: 0, pl: 0, vs: 0 }; this.used = new Set([this.pi]);
+    this.a = { p: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, f: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 } }; this.flash = 0; this.orb = null; this.shapes = []; this.vfx = new Vfx(); this.in = { bars: 1, dark: 0, tr: 0, pl: 0, vs: 0 }; this.used = new Set([this.pi]);
     this.setBeasts(); this.hp = { p: this.P.hp, f: this.F.hp }; this.xpK = this.xpFrac();
     this.run();
   }
@@ -169,7 +170,7 @@ class Battle {
   // Steuerkreuz: nächste Kachel in der gedrückten Richtung
   nav(R, sel, dx, dy) { const a = R[sel]; let best = sel, bd = 1e9; R.forEach((r, i) => { if (i === sel) return; const ex = r.x + r.w / 2 - (a.x + Math.min(a.w, r.w) / 2), ey = r.y + r.h / 2 - (a.y + a.h / 2); if (dx * ex + dy * ey <= 2) return; const d = Math.abs(ex) * (dx ? 1 : 2.5) + Math.abs(ey) * (dy ? 1 : 2.5); if (d < bd) { bd = d; best = i; } }); return best; }
   update(dt) {
-    for (const q of this.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; q.l -= dt; } this.parts = this.parts.filter(q => q.l > 0);
+    for (const q of this.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; q.l -= dt; } this.parts = this.parts.filter(q => q.l > 0); this.vfx.update(dt);
     if (E.scenes[E.scenes.length - 1] !== this) return;
     if (this.mode === 'msg') { this.n += dt * 60; const done = this.n >= this.text.length; if (done) this.hold -= dt; if (done && (pressed('a') || pressed('b') || input.tap || (this.hold0 !== undefined && this.hold < -0.9))) { this.mode = 'wait'; const r = this.msgRes; this.msgRes = null; r(); } else if (!done && (pressed('a') || input.tap)) this.n = this.text.length; if (done && this.hold > -9 && this.hold < -1.1) { this.mode = 'wait'; const r = this.msgRes; this.msgRes = null; r?.(); } }
     else if (this.mode === 'menu') {
@@ -243,7 +244,6 @@ class Battle {
     { const I = this.in, pf = this.pos('f'), pp = this.pos('p'), tl = this.o.trainer?.look;
       if (tl && I.tr > 0 && I.tr < 2) { const k = I.tr <= 1 ? I.tr : 2 - I.tr, a = actor(tl, 'left', 'idle', 0); c.globalAlpha = Math.min(1, k * 1.6); c.drawImage(a, Math.round(pf.x - 36 + (I.tr <= 1 ? (1 - k) * 80 : (1 - k) * 80 + 30)), Math.round(pf.y - 92), 72, 96); c.globalAlpha = 1; }
       if (I.pl > 0 && I.pl < 2) { const k = I.pl <= 1 ? I.pl : 2 - I.pl, a = actor(this.s.look, 'up', I.pl > 1 ? 'walk' : 'idle', Math.floor(E.t * 8) % 4); c.globalAlpha = Math.min(1, k * 1.6); c.drawImage(a, Math.round(pp.x - 36 - (1 - k) * 90 - (I.pl > 1 ? 20 : 0)), Math.round(pp.y - 90), 72, 96); c.globalAlpha = 1; } }
-    for (const sh of this.shapes) this.drawShape(c, sh);
     if (this.slash) { const s = this.slash; c.strokeStyle = s.c; c.lineWidth = 3 * (1 - s.k) + 1; for (let i = 0; i < s.n; i++) { c.beginPath(); c.moveTo(s.x - 22 + i * 9, s.y - 20 + i * 3); c.lineTo(s.x - 22 + i * 9 + 40 * s.k, s.y - 20 + i * 3 + 40 * s.k); c.stroke(); } }
     if (this.aim) { const A = this.aim, p = this.pos('f'), x = p.x, y = p.y - 44, r = A.q === null ? this.aimR() : A.rr; c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(x, y, 15, 0, 7); c.stroke(); c.strokeStyle = 'rgba(26,22,38,.7)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 17, 0, 7); c.stroke(); c.globalAlpha = A.q === null ? 1 : 1 - A.k; c.lineWidth = 3; c.strokeStyle = A.col; c.beginPath(); c.arc(x, y, r + (A.q === null ? 0 : A.k * 10), 0, 7); c.stroke(); c.lineWidth = 1; c.strokeStyle = '#fff'; c.beginPath(); c.arc(x, y, r + 1.5, 0, 7); c.stroke(); c.globalAlpha = 1; }
     if (this.orb) { const o = this.orb; c.save(); c.translate(Math.round(o.x), Math.round(o.y)); c.rotate(o.r); c.fillStyle = '#1a1626'; c.beginPath(); c.moveTo(0, -8); c.lineTo(7, 0); c.lineTo(0, 8); c.lineTo(-7, 0); c.fill(); c.fillStyle = o.c || '#58d8e8'; c.beginPath(); c.moveTo(0, -6); c.lineTo(5, 0); c.lineTo(0, 6); c.lineTo(-5, 0); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(0, -6); c.lineTo(0, 0); c.lineTo(-5, 0); c.fill(); c.fillStyle = '#e8fcff'; c.fillRect(-2, -3, 2, 3); c.restore(); }
@@ -260,7 +260,7 @@ class Battle {
     label(c, m.name, x + 11, y + 4.5, 10, COL.ink, 'left', 800); label(c, 'Lv ' + m.lvl, x + w - 9, y + 5.5, 8, COL.gold, 'right', 800);
     if (!own && this.s.caught[m.sp] && !this.o.trainer) { c.fillStyle = COL.teal; c.beginPath(); c.moveTo(x + w - 34, y + 6); c.lineTo(x + w - 31, y + 10); c.lineTo(x + w - 34, y + 14); c.lineTo(x + w - 37, y + 10); c.fill(); }
     { let px = x + 11; for (const t of S.types) px += this.pill(c, px, y + 17.5, t) + 3; } let sx2 = x + w - 9;
-    for (const [key, n] of [['atk', 'ANG'], ['def', 'VER'], ['acc', 'GEN']]) if (st[key]) { const txt = n + (st[key] > 0 ? '▲' : '▼'); label(c, txt, sx2, y + 18.5, 5.6, st[key] > 0 ? COL.green : COL.red, 'right', 800); sx2 -= 23; }
+    for (const [key, n] of [['atk', 'ANG'], ['def', 'VER'], ['acc', 'GEN']]) if (st[key]) { const txt = n + (st[key] > 0 ? '▲' : '▼').repeat(Math.min(2, Math.abs(st[key]))); c.font = font(5.6, 800); const tw = c.measureText(txt).width + 8; c.fillStyle = 'rgba(12,16,32,.85)'; c.beginPath(); c.roundRect(sx2 - tw, y + h + 2, tw, 9, 4.5); c.fill(); label(c, txt, sx2 - 4, y + h + 3.6, 5.6, st[key] > 0 ? COL.green : COL.red, 'right', 800); sx2 -= tw + 3; }
     label(c, 'KP', x + 11, y + 28.5, 6, COL.gold, 'left', 800); this.bar(c, x + 24, y + 28.5, w - 33, 6.5, k);
     if (own) { label(c, `${Math.max(0, Math.ceil(hp))} / ${mx}`, x + w - 9, y + 36.3, 7, COL.ink, 'right', 700); label(c, 'EP', x + 11, y + 37.2, 5.2, COL.teal, 'left', 800); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x + 24, y + 39.5, w - 78, 2); c.fillStyle = COL.teal; c.fillRect(x + 24, y + 39.5, (w - 78) * this.xpK, 2); }
   }
@@ -300,6 +300,7 @@ class Battle {
   }
   drawUI(c) {
     const W = E.LW, H = E.LH;
+    for (const sh of this.shapes) this.drawShape(c, sh); this.vfx.draw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     if (this.in.vs > 0) { const k = this.in.vs, y = (H - 150) * 0.42; c.globalAlpha = Math.min(1, k); c.fillStyle = 'rgba(5,6,12,.75)'; c.fillRect(0, y - 20, W, 40); c.fillStyle = COL.gold; c.fillRect(0, y - 20, W * k, 1.5); c.fillRect(W * (1 - k), y + 18.5, W * k, 1.5); c.save(); c.translate(W / 2, y); c.scale(2 - k, 2 - k); c.rotate(-0.08); label(c, 'VS', 0, -15, 26, COL.gold, 'center', 900); c.restore(); label(c, this.o.trainer.name, W - 10, y + 6, 8, COL.ink, 'right', 700); label(c, this.s.name, 10, y - 14, 8, COL.ink, 'left', 700); c.globalAlpha = 1; }
     if (this.a.f.in > 0.5) this.plate(c, 8, 8 + E.top, this.F, this.hp.f, false); if (this.a.p.in > 0.5) this.plate(c, W - 144, H - 150 - 54, this.P, this.hp.p, true);
     if (this.pop) { const p = this.pos(this.pop.side), k = this.pop.k; c.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4; label(c, '-' + this.pop.n, p.x, p.y - 70 - k * 26, this.pop.big ? 17 : 13, this.pop.big ? COL.gold : COL.ink, 'center', 800); c.globalAlpha = 1; }

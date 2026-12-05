@@ -2,7 +2,7 @@
 
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
-## Stand v1.1.0 (Geschichte komplett: 3 Kapitel, 4 Enden, 57 Mythen) (Kapitel 1 komplett)
+## Stand v1.2.0 (Geschichte komplett: 3 Kapitel, 4 Enden, 57 Mythen) (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.
 - Bewegung: Laufen, Reiten (Windpfeife), Schneiden (Rankenklinge).
 - Kampf (`js/battle/battle.js`): Teile-Kreaturen (`art/beasts.js`), Effekte je Attackenart, EP/Level/Entwicklung, Fangen, Wechseln, Beutel, Flucht, Duelle, Boss (`G.fight({ foes, boss })`).
@@ -36,6 +36,8 @@ Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 
 - Innenräume: Ausgang sichtbar (Matte mit Pfeil und Lichtschein, Zeichen `m`).
 
 - v1.1 – Kreaturen ausgebaut (`art/beasts.js`): Baupläne `quad`/`biped`/`bird`/`blob`/`serpent`/`fish` (`flat` = Rochen); Merkmale `wings` feather/bat/leaf/fire, `spikes`, `shell`, `pattern` stripes/spots/glow, `top` moss/flame/coral/crystal/cloud/leaf/none, `tentacles`, `float`, `aura`, `horn` bud/antler/single/crown/ram/flame, `ears` point/round/long/leaf/fin/droop, `tail` fluff/double/flame/leaf/fin/thin/spike (Vogel: fan/flame), `mane: 'fire'`, Vogel `beak`/`eyes`/`crest`. Größe im Bild auf 1.17 gedeckelt. 57 Mythen: Entwicklungen für alle Linien (Starter dreistufig), neue Linien Schilfnatter→Rankenwyrm, Silberling→Mondbarsch, Schlackennatter. Galerie: `tools/beasts.html?from=0|30`. Sammelbuch mit Seiten (20 je Seite) und Entwicklungs-Hinweis.
+
+- v1.2 – Attacken-Animationen neu: Partikelsystem `battle/vfx.js` (`Vfx`: weiche Leuchtpunkte, Rauch/Staub, Tropfen, Blätter, Brocken, Federn, Windstreifen, Schockringe, verästelte Blitze `bolt`, Strahl `beam`, Dauerquellen `emit`), gezeichnet in voller Auflösung in `drawUI` (Formen `drawShape` ebenfalls dort). `moves_fx.js`: je Attacke Ausholen → Bewegung (`A.dash`/`A.jump`) → Treffer mit Stopp und Rückstoß (`knock`) → Nachwirkung.
 
 ## Aufbau
 - `js/engine.js` Schleife, Szenenstapel, Eingabe, Tweens, Ton, Speichern (`mythara-save`)
