@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.11.0:** `story/extras.js`: Attacken-Lehrerin Runa (`lehrer`, 100 Kr), Aushang mit Aufträgen in jedem Laden (`aushang`, `state.jobs`/`jobsDone`, Zähler `state.tally` aus battle.js), Sammelbuch-Belohnungen bei Maelis (`dexReward`, `flags.dexR`), Spielstand-Code (`exportCode`/`importCode`, Optionen), Kampftempo `flags.fast`.
+
 **v1.10.0:** Wetter `world/wx.js` (`state.wx`: regen/sturm/hitze/nebel, `rollWx` beim Kartenwechsel je Gebiet, `drawWx` über Welt und Kampf, `wxMul`/`wxAcc` im Kampf). Bindung `m.bond` 0–100 (`bondUp`, `hearts`; ab 50 Durchhalten, ab 80 Zustand abschütteln; Hegesiegel startet bei 60). Trageitems `ITEMS[k].hold` (`m.item`, `holdOf`; Heil-/Klarbeere, Kraftband, Schutzamulett, Flinkfeder, Glückskralle, 9 Typsteine; Beutel → geben, Team: 2× A nimmt ab; Laden `HOLD_SHOP` bei Rike). Auswahllisten (`Choice`) scrollen jetzt.
 
 **v1.9.0:** Wesen `NATURES` (`m.nat`, ±10 % in `stat`) und Fähigkeiten `ABIL`/`TYPE_ABIL` (`m.ab` 0 = Typ-Fähigkeit, 1 = Notkraft; `abilOf`), Wirkung in `attack`/`inflict`/`statusTick`. Sieben neue Siegel (Schlummer-, Glut-, Wind-, Schwer-, Ketten-, Stern-, Wächtersiegel; `ballCond`), Okans Siegelschmiede `schmiede` in kap3.js.

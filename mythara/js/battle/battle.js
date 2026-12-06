@@ -132,7 +132,7 @@ class Battle {
   async checkFaint() {
     const s = this.s;
     if (this.F.hp <= 0) {
-      sfx.cry(SPECIES[this.F.sp].cry * 0.6); await tween(0.5, k => (this.a.f.faint = k)); await this.msg(`${this.F.name} ist besiegt!`, 0.4);
+      sfx.cry(SPECIES[this.F.sp].cry * 0.6); await tween(0.5, k => (this.a.f.faint = k)); await this.msg(`${this.F.name} ist besiegt!`, 0.4); if (!this.o.trainer && !this.o.boss) (this.s.tally ||= { c: {}, w: 0 }).w++;
       const xp = Math.floor(SPECIES[this.F.sp].b.reduce((a, b) => a + b, 0) / 6 * this.F.lvl / 4 * (this.o.trainer ? 1.5 : 1) * 1.35), who = [...this.used].map(i => s.team[i]).filter(m => m && m.hp > 0);
       for (const m of who) { const amt = Math.max(1, Math.floor(xp / who.length)); await this.msg(`${m.name} erhält ${amt} Erfahrung.`, 0.3); const ev = gainXp(m, amt); bondUp(m, (this.o.trainer || this.o.boss ? 3 : 2) + ev.filter(e => e.t === 'lvl').length); if (m === this.P) await tween(0.5, k => (this.xpK = this.xpK + (this.xpFrac() - this.xpK) * k));
         for (const e of ev) { if (e.t === 'lvl') { sfx.get(); if (m === this.P) { this.hp.p = m.hp; this.xpK = this.xpFrac(); } await this.msg(`${m.name} erreicht Level ${e.lvl}!`); } if (e.t === 'learn') await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`); if (e.t === 'evo') m.evoTo = e.to; } }
@@ -181,7 +181,7 @@ class Battle {
     if (!before) { const rew = 60 + F.lvl * 12; s.money += rew; sfx.get(); await this.msg(`Neu im Sammelbuch: ${F.name}! Die Gilde zahlt dir ${rew} Kronen Finderlohn.`); }
     if (F.star) { (s.stars ||= {})[F.sp] = 1; await this.msg('Eine Sternform! Davon gibt es nur ganz wenige.'); }
     if (await ask(`Möchtest du ${F.name} einen Namen geben?`)) { const nm = await nameEntry(F.name, `Name für ${SPECIES[F.sp].name}`); if (nm && nm !== F.name) { F.name = nm; F.nick = true; } }
-    s.caught[F.sp] = 1; if (s.team.length < 6) s.team.push(F); else { s.box.push(F); await this.msg(`Dein Team ist voll. ${F.name} wartet im Lager (Team → Lager).`); }
+    s.caught[F.sp] = 1; { const T = (s.tally ||= { c: {}, w: 0 }); T.c[F.sp] = (T.c[F.sp] || 0) + 1; } if (s.team.length < 6) s.team.push(F); else { s.box.push(F); await this.msg(`Dein Team ist voll. ${F.name} wartet im Lager (Team → Lager).`); }
     return 'caught';
   }
   // ---------------------------------------------------------------- Eingabe-Schritte
@@ -220,7 +220,7 @@ class Battle {
   update(dt) {
     for (const q of this.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; q.l -= dt; } this.parts = this.parts.filter(q => q.l > 0); this.vfx.update(dt);
     if (E.scenes[E.scenes.length - 1] !== this) return;
-    if (this.mode === 'msg') { this.n += dt * 60; const done = this.n >= this.text.length; if (done) this.hold -= dt; if (done && (pressed('a') || pressed('b') || input.tap || (this.hold0 !== undefined && this.hold < -0.9))) { this.mode = 'wait'; const r = this.msgRes; this.msgRes = null; r(); } else if (!done && (pressed('a') || input.tap)) this.n = this.text.length; if (done && this.hold > -9 && this.hold < -1.1) { this.mode = 'wait'; const r = this.msgRes; this.msgRes = null; r?.(); } }
+    if (this.mode === 'msg') { const fast = this.s.flags.fast; this.n += dt * (fast ? 200 : 60); const done = this.n >= this.text.length; if (done) this.hold -= dt; if (done && (pressed('a') || pressed('b') || input.tap || (fast && this.hold < -0.3) || (this.hold0 !== undefined && this.hold < -0.9))) { this.mode = 'wait'; const r = this.msgRes; this.msgRes = null; r(); } else if (!done && (pressed('a') || input.tap)) this.n = this.text.length; if (done && this.hold > -9 && this.hold < -1.1) { this.mode = 'wait'; const r = this.msgRes; this.msgRes = null; r?.(); } }
     else if (this.mode === 'menu') {
       const R = this.tiles(); for (const [k, dx, dy] of [['right', 1, 0], ['left', -1, 0], ['down', 0, 1], ['up', 0, -1]]) if (pressed(k)) { const n = this.nav(R, this.sel, dx, dy); if (n !== this.sel) { this.sel = n; sfx.blip(); } }
       let go = pressed('a'); if (input.tap) { const i = R.findIndex(r => input.tap.x > r.x && input.tap.x < r.x + r.w && input.tap.y > r.y && input.tap.y < r.y + r.h); if (i >= 0) { this.sel = i; go = true; } else if (this.cancel && input.tap.y < E.LH - 150) return this.endPick(null); }

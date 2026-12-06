@@ -7,6 +7,7 @@ import * as K2 from './kap1b.js';
 import * as K3 from './kap2.js';
 import * as K5 from './kap3.js';
 import * as NS from './nachspiel.js';
+import * as EX from './extras.js';
 export const onMap = (G, id) => { K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
 export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); if (!W.busy) await NS.step(G, W); };
 
@@ -27,6 +28,7 @@ export function goal(s) {
 export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name };
   if (await NS.talk(G, n, W)) return;
+  if (await EX.talk(G, n, W)) return;
   if (await K5.pre(G, n, W)) return;
   switch (n.id) {
     case 'mum':
@@ -119,6 +121,7 @@ async function idun(G, N) {
 async function shop(G, N) {
   const s = G.state, list = [['siegelstein', 60], ['lockbeere', 50], ['heiltrank', 40], ['heilkraut', 35], ['kraeutertee', 110], ['aethertrank', 90]];
   await say('Edda: Willkommen! Was darf’s sein?', N);
+  const what = await choose(['Einkaufen', 'Aushang ansehen (Aufträge)'], { cancel: true, w: 190 }); if (what === null) return; if (what === 1) return EX.aushang(G);
   for (;;) { const c = await choose([...list.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 170 });
     if (c === null || c === list.length) return; const [k, p] = list[c]; if (s.money < p) { await say('Edda: Dafür reicht es leider nicht.', N); continue; } s.money -= p; s.bag[k] = (s.bag[k] || 0) + 1; sfx.get(); toast(`${G.item(k).n} gekauft`); }
 }

@@ -8,6 +8,7 @@ import { maxHp } from '../data/mon.js';
 import { MAPS } from '../world/maps.js';
 import { panel, label, font, wrap, COL, choose, say, toast } from './ui.js';
 import { teamScreen } from './team.js';
+import { exportCode, importCode } from '../story/extras.js';
 import { music } from '../audio/music.js';
 import { REP } from '../story/kap1b.js';
 import { TRAVEL } from '../story/kap3.js';
@@ -139,7 +140,7 @@ export async function mainMenu(G) {
     if (c === 'team') { if (G.state.team.length) await teamScreen(G); else await say('Du hast noch keine Mythe.'); }
     if (c === 'bag') await open(Bag, G); if (c === 'map') await open(MapScr, G); if (c === 'dex') await open(Dex, G); if (c === 'pass') await open(Pass, G);
     if (c === 'save') { G.autosave(); sfx.ok(); toast('Gespeichert'); }
-    if (c === 'opt') { const o = await choose([{ label: 'Musik', right: music.on ? 'an' : 'aus' }, { label: 'Steuerung', right: E.joy ? 'Joystick' : 'Steuerkreuz', desc: 'Joystick: weit nach außen drücken = rennen. Steuerkreuz: B halten = rennen.' }, { label: 'Zurück' }], { title: 'Optionen', cancel: true, w: 170 }); if (o === 0) { music.toggle(); sfx.ok(); } if (o === 1) { E.joy = !E.joy; try { localStorage.setItem('mythara-ctl', E.joy ? 'joy' : 'pad'); } catch { } sfx.ok(); } }
+    if (c === 'opt') { const o = await choose([{ label: 'Musik', right: music.on ? 'an' : 'aus' }, { label: 'Steuerung', right: E.joy ? 'Joystick' : 'Steuerkreuz', desc: 'Joystick: weit nach außen drücken = rennen. Steuerkreuz: B halten = rennen.' }, { label: 'Kampftempo', right: G.state.flags.fast ? 'schnell' : 'normal', desc: 'Schnell: Kampftexte laufen zügig und blättern von selbst weiter.' }, { label: 'Spielstand-Code kopieren', desc: 'Sichert deinen Spielstand als Text – zum Aufbewahren oder für ein anderes Gerät.' }, { label: 'Spielstand-Code laden', desc: 'Ersetzt den Spielstand auf diesem Gerät durch einen gesicherten Code.' }, { label: 'Zurück' }], { title: 'Optionen', cancel: true, w: 200 }); if (o === 2) { G.state.flags.fast = !G.state.flags.fast; sfx.ok(); } if (o === 3) { G.autosave(); const code = exportCode(G.state); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch { } if (ok) toast('Code in die Zwischenablage kopiert'); else window.prompt('Code markieren und kopieren:', code); } if (o === 4) { const code = window.prompt('Spielstand-Code einfügen:'); if (code) { if (importCode(code)) { location.reload(); return; } sfx.bump(); toast('Dieser Code ist ungültig.'); } } if (o === 0) { music.toggle(); sfx.ok(); } if (o === 1) { E.joy = !E.joy; try { localStorage.setItem('mythara-ctl', E.joy ? 'joy' : 'pad'); } catch { } sfx.ok(); } }
   }
 }
 // SELECT: Hüterkompass – Schnellzugriff
