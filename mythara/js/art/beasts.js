@@ -1,6 +1,6 @@
 // Lebende Kreaturen: aus schattierten Teilen gebaut und jedes Bild neu gesetzt (Atmen, Blinzeln, Schweif, Flügel, Ausholen).
 // render(t, o) → Canvas 128×128. o: back (Rückansicht), act (Angriffsschwung), hurt (0..1), dark (Silhouette)
-// Baupläne: quad, biped, bird, blob, serpent, fish, insect, drake, ghost. Merkmale: ears, tail, horn, mane, crest, wings, spikes, shell, pattern, top, tentacles, aura, float
+// Baupläne: quad, biped, bird, blob, serpent, fish, insect, drake, ghost, crab. Merkmale: ears, tail, horn, mane, crest, wings, spikes, shell, pattern, top, tentacles, aura, float
 import { Px, ramp } from './px.js';
 
 const N = 128, K = N / 72, INK = [26, 20, 36];
@@ -106,6 +106,18 @@ export class Beast {
       if (S.crest) P([[26, by - 6], [29, by - 15], [34, by - 7]], Gl, { t: 3 }); horn(26, by - 1, 8);
       if (!back) { p.rect(X(22.5), Y(by + 2.6), 3.4 * k2, 1.2 * k2, INK); if (S.whisk) { L(23, by + 4, 17, by + 8 + sw, Gl[2]); L(25, by + 5, 21, by + 11 + sw, Gl[2]); } }
       eye(26, by - 4, 1.1);
+    } else if (plan === 'crab') {
+      // Krabbe: breiter Panzer, zwei große Scheren, Stielaugen, seitliche Beinchen
+      const by = 50 + br * 0.6, sn = Math.sin(t * (act ? 14 : 3)) * (act ? 0.6 : 0.2), col = ramp(S.shell || S.main);
+      for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { const x = 36 + sd * (10 + i * 4), st = Math.sin(t * 5 + i + sd) * 0.8; L(x, by + 3, x + sd * 5, by + 7 + st, A[1], 1.6); L(x + sd * 5, by + 7 + st, x + sd * 6, 61, A[0], 1.3); }
+      e(36, by, 18, 10, col); e(36, by + 4, 12, 4.5, B, { flat: true }); pattern(36, by - 1, 15, 8); if (S.spikes) spikes(26, 46, by - 9);
+      if (S.top === 'coral') for (const [x, h, d] of [[29, 8, -2], [37, 11, 0], [44, 8, 2]]) { L(x, by - 8, x + d, by - 8 - h, A[3], 1.6); e(x + d, by - 8 - h, 1.5, 1.5, Gl); } else if (S.top === 'flame') { flame(30, by - 8, 1.1); flame(38, by - 10, 1.4); flame(45, by - 8, 1); }
+      // Scheren: links (vorn, groß) schnappt beim Angriff
+      L(22, by - 2, 14 - act * 4, by - 8, col[1], 2.4); e(11 - act * 5, by - 12, 7, 5.5, col, { rot: -0.4 }); P([[5 - act * 5, by - 13], [1 - act * 6, by - 19 - sn * 6], [9 - act * 5, by - 16]], Gl, { t: 3 }); P([[5 - act * 5, by - 11], [0 - act * 6, by - 8 + sn * 6], [8 - act * 5, by - 8]], Gl, { t: 2 });
+      L(50, by - 2, 58, by - 7, col[1], 2.2); e(61, by - 10, 5.5, 4.5, col, { rot: 0.4, sh: -1 }); P([[64, by - 12], [69, by - 16 + sn * 4], [62, by - 14]], Gl, { t: 3 }); P([[65, by - 9], [70, by - 7 - sn * 4], [63, by - 7]], Gl, { t: 2 });
+      // Stielaugen
+      for (const [x, d] of [[30, -1], [41, 1]]) { L(x, by - 8, x + d, by - 15 + br, col[2], 1.6); e(x + d, by - 16 + br, 3, 3, [[255, 255, 255], [255, 255, 255], [255, 255, 255], [255, 255, 255], [255, 255, 255]], { flat: true }); if (!back && !bl) p.rect(X(x + d - 1.4), Y(by - 17 + br), 2 * k2, 2.4 * k2, INK); }
+      if (!back) p.rect(X(33), Y(by + 1), 6 * k2, 1.2 * k2, INK);
     } else if (plan === 'insect') {
       // Käfer/Insekt: Kopf links, Brust, großer Hinterleib, sechs Beine, Fühler, optional Flügel/Panzer/Stachel
       const by = 46 + br * 0.8, hx = 22, hy = 42 + br - act * 2, r = 7.5, fl = Math.sin(t * (act ? 30 : 14));

@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.15.0:** 117 Mythen. Bauplan `crab`; Helfer `third(von, id, …)` in data.js für dritte Stufen (8 neue: Orkanfalke, Sternkauz, Urbock, Sternmeduse, Nachtfürst, Wüstenläufer, Hainkoloss, Himmelswirbel); Typstein-Entwicklungen über `branch` + `m.item` (Glutling + Schattenstein → Kohlwicht, Tangling + Felsstein → Riffwurzel); 8 neue Linien. Galerie: `tools/beasts.html?from=91`.
+
 **v1.14.0:** 91 Mythen. Neue Baupläne `insect`, `drake`, `ghost` in `art/beasts.js`; 20 neue Arten am Ende von data.js (Schwerpunkt Normal/Funke/Schatten), dritte Stufen Pelzkoloss/Donnermarder/Himmelsgrat, verzweigte Entwicklungen über `SPECIES[x].branch(m)` (Wispel nach Bindung, Staubwusel nach Wesen; `gainXp`), übrige Starter nach dem Abspann selten in der Aue (`WILD`-Bedingung `'flag:<name>'`). Galerie: `tools/beasts.html?from=71`.
 
 **v1.13.0:** Doppelkämpfe als eigene Szene `battle/duo.js` (`G.duel({double: true, …})`, Slots `P`/`F`, Zielwahl, „Nachsetzen“ +20 %, keine Items/Flucht, Entwicklungen folgen nach dem nächsten Einzelkampf über `m.evoTo`): Kampfturm-Modus Doppel (`state.turm2`), Geschwisterkampf Okan + Hedda nach dem Erzhüter-Rang (`flags.geschwister`). Angeln: Item `angel` (bei Edda, 400 Kr), Beutel → Wichtiges → `world.fish()`, Tabelle `FISH`.
