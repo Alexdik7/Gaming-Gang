@@ -1,4 +1,6 @@
 // Oberwelt: Bewegung (Gehen/Rennen/Reiten), Kamera, tiefensortierte Objekte, Licht & Tageszeit, Partikel, Feldkräfte
+import { FISH } from '../data/data.js';
+import { mkMon } from '../data/mon.js';
 import { rollWx, drawWx } from './wx.js';
 import { E, input, pressed, tween, wait, easeOut, sfx, hash, rnd, fadeTo, top } from '../engine.js';
 import { paintGround, obj, house, waterFrame, T } from '../art/tiles.js';
@@ -123,6 +125,15 @@ export class World {
     this.helper = null; toast(`${lead.name} hat den Fels zertrümmert!`);
   }
   // Feldkraft WELLENRITT: die Spitzen-Mythe trägt dich übers Wasser
+  // Angeln: am Ufer aufs Wasser schauen, warten, beim Zucken schnell A drücken
+  async fish() {
+    const [x, y] = this.front(), s = this.s; if (this.ch(x, y) !== '~' || this.p.swim) return say('Hier gibt es nichts zu angeln. Stell dich ans Ufer und schau aufs Wasser.');
+    this.busy = true; toast('Du wirfst die Angel aus …'); await wait(1.2 + Math.random() * 2.6); sfx.bump(); E.shake = 0.4; toast('!  Es zuckt – schnell A drücken!'); let hit = false; await tween(0.75, () => { if (pressed('a') || input.tap) hit = true; });
+    if (!hit) { this.busy = false; return say('Zu langsam – der Haken ist leer.'); }
+    const night = this.night(), L = FISH.filter(e => !e[3] || (e[3].startsWith('wx:') ? s.wx === e[3].slice(3) : (e[3] === 'night') === night)), tot = L.reduce((a, e) => a + e[1], 0); let r = Math.random() * tot, e = L[0]; for (const f of L) { r -= f[1]; if (r <= 0) { e = f; break; } }
+    const avg = s.team.reduce((a, m) => a + m.lvl, 0) / Math.max(1, s.team.length), lvl = Math.max(4, Math.min(45, Math.round(avg * 0.75) + e[2] + Math.floor(Math.random() * 3)));
+    sfx.get(); await say('Etwas hängt am Haken!'); await this.G.fight({ foes: [mkMon(e[0], lvl)], wild: true }); this.busy = false;
+  }
   async swimStart(x, y) {
     const p = this.p, lead = this.G.lead(); p.ride = false; this.s.riding = false; sfx.cry(this.G.species(lead.sp).cry); toast(`${lead.name} trägt dich über die Wellen!`);
     p.swim = true; p.fx = x; p.fy = y; const x0 = p.px, y0 = p.py; await tween(0.3, k => { p.px = x0 + (x * T - x0) * k; p.py = y0 + (y * T - y0) * k; p.jump = Math.sin(k * Math.PI) * 10; }); p.jump = 0; p.x = x; p.y = y; sfx.whoosh();

@@ -1,5 +1,5 @@
 // Nachspiel (nach dem Abspann): Hüterprüfung – Rückkämpfe gegen den Rat von Glutheim und Maelis – und der Ruf der drei Wächter (fangbar).
-import { say, ask, toast } from '../ui/ui.js';
+import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait } from '../engine.js';
 import { mkMon, restore } from '../data/mon.js';
 import { SPECIES } from '../data/data.js';
@@ -33,6 +33,7 @@ export async function talk(G, n) {
     await G.give('waechtersiegel', 1, true); await G.give('glanzsiegel', 10, true); await G.give('echosiegel', 5, true); G.autosave(); return true;
   }
   if (n.id === 'alma') return turm(G, N);
+  if (n.id === 'okan2' && f.erz && !f.geschwister) { if (!await ask('Okan: Erzhüter, hm? Hedda und ich haben eine Wette laufen, wer von uns dich eher ins Schwitzen bringt. Wir treten ZUSAMMEN an – zwei gegen zwei. Traust du dich?', N)) return false; if (await G.duel({ name: 'Okan und Hedda', look: 'smith', double: true, team: [['schmelzhirsch', 54], ['glutgeist', 54], ['brandungskrabbe', 55], ['sonnenwaran', 55], ['magmalurch', 56], ['aschenschwinge', 56]], reward: 5000, lose: 'Unentschieden zwischen uns beiden – du hast uns beide geschlagen.' })) { f.geschwister = true; await say('Okan drückt dir etwas Schweres in die Hand, noch warm von der Esse.', N); await G.give('kraftband', 1, true); await G.give('sternsiegel', 2, true); } return true; }
   const M = MEISTER[n.id]; if (!M || !f.liga || f['liga_' + n.id]) return false;
   if (!await ask(M.pre + ' (Rückkampf beginnen?)', N)) return true;
   if (!await G.duel(M)) return true;
@@ -51,13 +52,14 @@ const BOTEN = ['sturmgroll', 'maregon', 'ignarok'], NAMEN = ['Stollenwächter Br
 async function turm(G, N) {
   const s = G.state;
   if (!await ask(`Alma: Die Halle der Stimmen steht dir offen. Kampf um Kampf, ohne Rast – bis du fällst oder genug hast. Dein Rekord: ${s.turm || 0} Siege. Antreten?`, N)) return false;
+  const mode = await choose([{ label: 'Einzelkämpfe', right: `Rekord ${s.turm || 0}` }, { label: 'Doppelkämpfe', right: `Rekord ${s.turm2 || 0}`, desc: 'Zwei gegen zwei: Deine ersten beiden Mythen kämpfen gemeinsam.' }], { title: 'Halle der Stimmen', cancel: true, w: 190 }); if (mode === null) return true; const dbl = mode === 1, key = dbl ? 'turm2' : 'turm';
   const pool = Object.keys(SPECIES).filter(k => !SPECIES[k].evo && !BOTEN.includes(k)); let r = 0;
   for (;;) {
-    const size = r >= 10 ? 5 : r >= 4 ? 4 : 3, lvl = Math.min(100, 42 + r * 2), team = []; while (team.length < size) { const k = pool[Math.floor(Math.random() * pool.length)]; if (!team.some(t => t[0] === k)) team.push([k, lvl + (team.length === size - 1 ? 1 : 0)]); }
-    if (!await G.duel({ name: NAMEN[r % NAMEN.length], look: r % 2 ? 'smith' : 'kron', team, reward: 300 + r * 120, lose: 'Die Halle hat gesprochen.' })) break;
-    r++; if (r > (s.turm || 0)) s.turm = r;
+    const size = (r >= 10 ? 5 : r >= 4 ? 4 : 3) + (dbl ? 1 : 0), lvl = Math.min(100, 42 + r * 2), team = []; while (team.length < size) { const k = pool[Math.floor(Math.random() * pool.length)]; if (!team.some(t => t[0] === k)) team.push([k, lvl + (team.length === size - 1 ? 1 : 0)]); }
+    if (!await G.duel({ name: NAMEN[r % NAMEN.length], look: r % 2 ? 'smith' : 'kron', team, double: dbl, reward: 300 + r * 120, lose: 'Die Halle hat gesprochen.' })) break;
+    r++; if (r > (s[key] || 0)) s[key] = r;
     if (r % 5 === 0) { await say(`Alma: ${r} Siege in Folge. Die Halle ehrt das.`, N); await G.give(r % 10 === 0 ? 'sternsiegel' : 'glanzsiegel', r % 10 === 0 ? 1 : 3, true); }
-    if (!await ask(`Sieg ${r}! Rekord: ${s.turm}. Die nächsten Gegner sind um Level ${Math.min(100, 42 + r * 2)}. Weiterkämpfen (ohne Heilung)?`, N)) { await say('Alma: Klug, wer weiß, wann er geht. Komm wieder.', N); break; }
+    if (!await ask(`Sieg ${r}! Rekord: ${s[key]}. Die nächsten Gegner sind um Level ${Math.min(100, 42 + r * 2)}. Weiterkämpfen (ohne Heilung)?`, N)) { await say('Alma: Klug, wer weiß, wann er geht. Komm wieder.', N); break; }
   }
   G.autosave(); return true;
 }

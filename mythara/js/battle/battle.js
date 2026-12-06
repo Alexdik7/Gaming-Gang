@@ -398,7 +398,7 @@ class Trans {
     else { const R = Math.hypot(W, H) / 2 * (1 - k); c.beginPath(); c.rect(0, 0, W, H); c.arc(W / 2, H / 2, Math.max(0, R), 0, 7, true); c.fill('evenodd'); }
   }
 }
-async function transition(kind) {
+export async function transition(kind) {
   const T = new Trans(kind); push(T); sfx.enc(); for (let i = 0; i < 2; i++) { await tween(0.09, k => (T.fl = k * 0.8)); await tween(0.11, k => (T.fl = 0.8 * (1 - k))); }
   if (kind === 'boss') E.shake = 1; await tween(kind === 'wild' ? 0.5 : 0.65, k => (T.k = k)); E.fade = 1; E.fadeCol = '#05060c'; pop(T);
 }

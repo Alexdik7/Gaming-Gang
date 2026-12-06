@@ -27,7 +27,7 @@ const SHAPES = {
 };
 // Zuordnung: [Form, Farbe]
 const MAP = {
-  epteiler: ['device', '#58d8e8'], lockbeere: ['berry', '#f06a9a'], heilkraut: ['herb', '#63bd68'],
+  epteiler: ['device', '#58d8e8'], angel: ['flute', '#8a6a48'], lockbeere: ['berry', '#f06a9a'], heilkraut: ['herb', '#63bd68'],
   schlummersiegel: ['gem', '#8ab0d8'], glutsiegel: ['gem', '#f0582a'], windsiegel: ['gem', '#a8e8c8'], schwersiegel: ['gem', '#6a6a78'], kettensiegel: ['gem', '#3fbf7a'], sternsiegel: ['gem', '#fff08a'], waechtersiegel: ['gem', '#ff5ad0'],
   siegelstein: ['gem', '#58d8e8'], glanzsiegel: ['gem', '#f2c14e'], flutsiegel: ['gem', '#3a8ae8'], nachtsiegel: ['gem', '#8a5ad8'], blitzsiegel: ['gem', '#ff8a3a'], hegesiegel: ['gem', '#f08ab8'], echosiegel: ['gem', '#c86aff'], splittersiegel: ['gem', '#e8f0ff'],
   heiltrank: ['bottle', '#58d878'], kraeutertee: ['cup', '#8ac858'], aethertrank: ['bottle', '#b07ae8'],
