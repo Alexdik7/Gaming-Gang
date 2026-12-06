@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.10.0:** Wetter `world/wx.js` (`state.wx`: regen/sturm/hitze/nebel, `rollWx` beim Kartenwechsel je Gebiet, `drawWx` über Welt und Kampf, `wxMul`/`wxAcc` im Kampf). Bindung `m.bond` 0–100 (`bondUp`, `hearts`; ab 50 Durchhalten, ab 80 Zustand abschütteln; Hegesiegel startet bei 60). Trageitems `ITEMS[k].hold` (`m.item`, `holdOf`; Heil-/Klarbeere, Kraftband, Schutzamulett, Flinkfeder, Glückskralle, 9 Typsteine; Beutel → geben, Team: 2× A nimmt ab; Laden `HOLD_SHOP` bei Rike). Auswahllisten (`Choice`) scrollen jetzt.
+
 **v1.9.0:** Wesen `NATURES` (`m.nat`, ±10 % in `stat`) und Fähigkeiten `ABIL`/`TYPE_ABIL` (`m.ab` 0 = Typ-Fähigkeit, 1 = Notkraft; `abilOf`), Wirkung in `attack`/`inflict`/`statusTick`. Sieben neue Siegel (Schlummer-, Glut-, Wind-, Schwer-, Ketten-, Stern-, Wächtersiegel; `ballCond`), Okans Siegelschmiede `schmiede` in kap3.js.
 
 **v1.8.0:** Nachspiel in `story/nachspiel.js` (hängt in story.js vor allen Kapiteln: `NS.talk`/`NS.goal`/`NS.step`). Nach dem Abspann startet Maelis die Hüterprüfung (`flags.liga`): Rückkämpfe gegen Krull/Hedda/Voss (Lv 44–48, `liga_<id>`), dann Maelis (Lv 50–53) → Rang Erzhüter `flags.erz`. Danach warten die Boten Sturmgroll (Außenposten), Maregon (Plattform), Ignarok (Hohlweg) als fangbare Lv-55-Begegnungen (`G.fight({wild, epic})`).

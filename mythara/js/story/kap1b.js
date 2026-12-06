@@ -1,7 +1,7 @@
 // Kapitel 1, zweite Hälfte: Pass, Erlenfurt, Außenposten. Frühere Entscheidungen (Falke, Pass, Ruf) verändern Gespräche, Kämpfe und das Ende.
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo } from '../engine.js';
-import { SPECIES } from '../data/data.js';
+import { SPECIES, HOLD_SHOP } from '../data/data.js';
 import { mkMon, maxHp, restore } from '../data/mon.js';
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
@@ -126,6 +126,7 @@ async function soot(G, N) {
 export async function shop2(G, N) {
   const s = G.state, id = G.world.id, list = [['siegelstein', 60], ['lockbeere', 50], ['heiltrank', 40], ['heilkraut', 35], ['kraeutertee', 110], ['aethertrank', 90], ['glanzsiegel', 160], ...(id === 'sw_markt' ? [['schlummersiegel', 200], ['windsiegel', 180], ['flutsiegel', 180], ['nachtsiegel', 180], ['echosiegel', 200]] : id === 'gh_markt' ? [['glutsiegel', 180], ['schwersiegel', 220], ['blitzsiegel', 200], ['hegesiegel', 220], ['nachtsiegel', 180], ['splittersiegel', 240]] : [['hegesiegel', 220], ['blitzsiegel', 200]])], cheap = (s.rep.helix || 0) >= 2;
   await say(cheap ? 'Rike: Helix-Kundschaft bekommt bei mir zehn Prozent. Anweisung von oben.' : 'Rike: Frisch vom Fluss und vom Berg. Was brauchst du?', N);
+  const what = await choose(['Vorräte und Siegel', 'Trageitems für Mythen'], { cancel: true, w: 170 }); if (what === null) return; if (what === 1) list.splice(0, list.length, ...HOLD_SHOP);
   for (;;) { const c = await choose([...list.map(([k, p]) => ({ label: G.item(k).n, right: Math.round(p * (cheap ? 0.9 : 1)) + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 170 });
     if (c === null || c === list.length) return; const [k, p0] = list[c], p = Math.round(p0 * (cheap ? 0.9 : 1)); if (s.money < p) { await say('Rike: Dafür reicht es nicht.', N); continue; } s.money -= p; s.bag[k] = (s.bag[k] || 0) + 1; sfx.get(); toast(`${G.item(k).n} gekauft`); }
 }

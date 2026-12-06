@@ -38,7 +38,7 @@ const MAP = {
 const C = new Map();
 export function itemIcon(k) {
   if (C.has(k)) return C.get(k);
-  const I = ITEMS[k] || {}, [shape, col] = MAP[k] || [I.ball ? 'gem' : I.heal ? 'bottle' : 'paper', '#a9b0c8'], p = new Px(16, 16); SHAPES[shape](p, col); p.outline(INK);
+  const I = ITEMS[k] || {}, [shape, col] = MAP[k] || (I.hold ? [{ type: 'shard', beere: 'berry', klar: 'berry', kraft: 'band', schutz: 'badge', flink: 'flute', kralle: 'horn' }[I.hold.k], I.hold.col] : [I.ball ? 'gem' : I.heal ? 'bottle' : 'paper', '#a9b0c8']), p = new Px(16, 16); SHAPES[shape](p, col); p.outline(INK);
   const cv = p.canvas(); C.set(k, cv); return cv;
 }
 // Zeichnet ein Symbol scharf in die hochauflösende Oberfläche

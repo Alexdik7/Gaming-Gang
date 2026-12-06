@@ -7,7 +7,8 @@ import { moveFx, drawExtra } from './moves_fx.js';
 import { Vfx, RAMP } from './vfx.js';
 import { drawBg, bgTheme } from './bg.js';
 import { SPECIES, MOVES, TYPES, ITEMS, STATUS, ABIL, eff } from '../data/data.js';
-import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp, catchRate, specOf, monName, catchP, abilOf } from '../data/mon.js';
+import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp, catchRate, specOf, monName, catchP, abilOf, holdOf, bondUp } from '../data/mon.js';
+import { WX, wxOf, wxMul, wxAcc, drawWx } from '../world/wx.js';
 import { nameEntry } from '../intro.js';
 import { panel, label, font, wrap, COL, choose, say, ask } from '../ui/ui.js';
 import { music } from '../audio/music.js';
@@ -19,7 +20,7 @@ class Battle {
   constructor(G, o, res) {
     this.G = G; this.o = o; this.res = res; this.modal = true; this.s = G.state; this.foes = o.foes; this.fi = 0; this.pi = this.s.team.findIndex(m => m.hp > 0);
     this.parts = []; this.text = ''; this.n = 0; this.mode = 'wait'; this.items = []; this.sel = 0; this.stg = { p: { atk: 0, def: 0, acc: 0 }, f: { atk: 0, def: 0, acc: 0 } };
-    this.a = { p: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, f: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 } }; this.flash = 0; this.orb = null; this.shapes = []; this.vfx = new Vfx(); this.theme = bgTheme(G); this.in = { bars: 1, dark: 0, tr: 0, pl: 0, vs: 0 }; this.used = new Set([this.pi]);
+    this.a = { p: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, f: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 } }; this.flash = 0; this.orb = null; this.shapes = []; this.vfx = new Vfx(); this.theme = bgTheme(G); this.wx = wxOf(G); this.in = { bars: 1, dark: 0, tr: 0, pl: 0, vs: 0 }; this.used = new Set([this.pi]);
     this.setBeasts(); this.hp = { p: this.P.hp, f: this.F.hp }; this.xpK = this.xpFrac();
     this.run();
   }
@@ -43,12 +44,12 @@ class Battle {
       I.dark = 1; for (let i = 0; i < 16; i++) { const p = this.pos('f'); this.parts.push({ x: p.x + rnd(-30, 30), y: p.y - rnd(0, 12), vx: rnd(-40, 40), vy: -rnd(30, 90), g: 200, l: rnd(0.4, 0.8), ml: 0.8, c: i % 2 ? '#63bd68' : '#9fe07a', s: 3 }); }
       sfx.whoosh(); await tween(0.6, k => (this.a.f.in = k), easeOut); await wait(0.15); cryF(); tween(0.3, k => (I.dark = 1 - k)); await this.hop('f'); tween(0.4, k => (I.pl = k), easeOut); await this.msg(`Eine wilde Mythe erscheint: ${F.name}!`, 0.5); if (F.star) { const p = this.pos('f'); sfx.get(); this.flash = 0.4; tween(0.4, k => (this.flash = 0.4 * (1 - k))); this.vfx.sparks(p.x, p.y - 40, 40, ['#ffffff', '#fff8a0', '#ffd23a'], 220); this.vfx.ring(p.x, p.y - 40, '#fff8a0', 60, 0.6, 0.9, 3); await this.msg(`Sie schimmert in einer anderen Farbe – eine Sternform!`, 0.6); }
     }
-    this.text = `Los, ${this.P.name}!`; this.n = 99; await this.throwIn('p'); tween(0.35, k => (I.pl = 1 + k)); sfx.cry(SPECIES[this.P.sp].cry); tween(0.4, k => (I.bars = 0.45 * (1 - k))); await this.msg(`Los, ${this.P.name}!`, 0.4);
+    this.text = `Los, ${this.P.name}!`; this.n = 99; await this.throwIn('p'); tween(0.35, k => (I.pl = 1 + k)); sfx.cry(SPECIES[this.P.sp].cry); tween(0.4, k => (I.bars = 0.45 * (1 - k))); await this.msg(`Los, ${this.P.name}!`, 0.4); if (this.wx) await this.msg(WX[this.wx].msg, 0.5);
     let result = null; this.turn = 0;
     while (!result) {
       const act = await this.choose(); if (act.t === 'flee') { sfx.whoosh(); await this.msg('Du ziehst dich zurück.'); result = 'flee'; break; }
       const foeMove = this.aiMove(); const turnNow = this.turn;
-      const spd = m => stat(m, 5) * (m.status === 'starre' ? 0.5 : 1), first = act.t !== 'move' || spd(this.P) >= spd(this.F);
+      const spd = m => stat(m, 5) * (m.status === 'starre' ? 0.5 : 1) * (holdOf(m).k === 'flink' ? 1.15 : 1), first = act.t !== 'move' || spd(this.P) >= spd(this.F);
       const order = first ? ['p', 'f'] : ['f', 'p'];
       for (const side of order) {
         if (result) break;
@@ -88,7 +89,7 @@ class Battle {
     if (me.status === 'schlaf') { if (--me.sleep > 0) { for (let i = 0; i < 3; i++) this.vfx.add({ kind: 'smoke', add: false, x: this.pos(side).x + 10 + i * 6, y: this.pos(side).y - 70 - i * 8, vx: 6, vy: -14, l: 0.9, s0: 3 + i, s1: 5 + i, a: 0.7, ramp: ['#d8e8ff'] }); return this.msg(`${me.name} schläft tief und fest.`, 0.45); } delete me.status; await this.msg(`${me.name} wacht auf!`, 0.35); }
     if (me.status === 'starre' && Math.random() < 0.25) { tween(0.3, k => (A.x = Math.sin(k * 40) * 2)).then(() => (A.x = 0)); this.vfx.sparks(this.pos(side).x, this.pos(side).y - 36, 8, ['#fff8a0', '#f2d040'], 90); return this.msg(`${me.name} ist starr und kann sich nicht rühren!`, 0.45); }
     if (side === 'p' && id !== 'ringen') useAp(me, id); await this.msg(`${side === 'f' && !this.o.trainer && !this.o.boss ? 'Wildes ' : ''}${me.name} setzt ${M.n} ein!`, 0.25);
-    if (Math.random() * 100 > M.a * STG(this.stg[side].acc)) { await this.lunge(side, 0.5); return this.msg('Daneben!', 0.5); }
+    if (Math.random() * 100 > M.a * STG(this.stg[side].acc) * wxAcc(this.wx, M.t)) { await this.lunge(side, 0.5); return this.msg('Daneben!', 0.5); }
     const abM = abilOf(me), abH = abilOf(he);
     if (M.k !== 'stat' && abH === 'rueckenwind' && Math.random() < 0.12) { await this.lunge(side, 0.5); return this.msg(`${he.name} weicht mit Rückenwind aus!`, 0.5); }
     if (M.k === 'stat') {
@@ -99,14 +100,15 @@ class Battle {
       return this.msg(`${{ atk: 'Angriff', def: 'Verteidigung', acc: 'Genauigkeit' }[M.e.stat]} von ${(M.e.self ? me : he).name} ${M.e.by > 0 ? 'steigt' : 'sinkt'}!`, 0.5);
     }
     const phys = M.k === 'phys', at = stat(me, phys ? 1 : 3) * (phys ? STG(this.stg[side].atk) * (me.status === 'brand' ? 0.7 : 1) : 1), df = stat(he, phys ? 2 : 4) * (phys ? STG(this.stg[o].def) : 1);
-    const e = eff(M.t, SPECIES[he.sp].types), stab = SPECIES[me.sp].types.includes(M.t) ? 1.5 : 1, crit = abH !== 'steinhaut' && Math.random() < (abM === 'nachtjaeger' ? 1 / 7 : 1 / 14), nk = abM === 'notkraft' && stab > 1 && me.hp < maxHp(me) / 3 ? 1.4 : 1;
-    const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * nk * (phys && abH === 'steinhaut' ? 0.9 : 1) * (crit ? 1.5 : 1) * rnd(0.85, 1))), tough = abH === 'zaeh' && he.hp === maxHp(he) && dmg >= he.hp && he.hp > 1;
+    const e = eff(M.t, SPECIES[he.sp].types), stab = SPECIES[me.sp].types.includes(M.t) ? 1.5 : 1, crit = abH !== 'steinhaut' && Math.random() < (abM === 'nachtjaeger' ? 1 / 7 : 1 / 14) * (holdOf(me).k === 'kralle' ? 2 : 1), hA = holdOf(me), hold = (hA.k === 'kraft' ? 1.1 : hA.k === 'type' && hA.type === M.t ? 1.2 : 1) * (holdOf(he).k === 'schutz' ? 0.9 : 1) * wxMul(this.wx, M.t), nk = abM === 'notkraft' && stab > 1 && me.hp < maxHp(me) / 3 ? 1.4 : 1;
+    const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * nk * hold * (phys && abH === 'steinhaut' ? 0.9 : 1) * (crit ? 1.5 : 1) * rnd(0.85, 1))), tough = abH === 'zaeh' && he.hp === maxHp(he) && dmg >= he.hp && he.hp > 1, bd = he.bond || 0, loyal = !tough && o === 'p' && dmg >= he.hp && he.hp > 1 && bd >= 50 && Math.random() < (bd >= 80 ? 0.18 : 0.1);
     if (await moveFx(this, id, side, o) === false) await this.lunge(side, 1, () => this.fx(M.fx, o, side));
-    he.hp = tough ? 1 : Math.max(0, he.hp - dmg); const big = e > 1 || crit; (big ? sfx.strong : sfx.hit)(); E.shake = big ? 0.8 : 0.4; this.pop = { side: o, n: dmg, k: 0, big }; tween(0.9, k => (this.pop.k = k)).then(() => (this.pop = null));
+    he.hp = tough || loyal ? 1 : Math.max(0, he.hp - dmg); const big = e > 1 || crit; (big ? sfx.strong : sfx.hit)(); E.shake = big ? 0.8 : 0.4; this.pop = { side: o, n: dmg, k: 0, big }; tween(0.9, k => (this.pop.k = k)).then(() => (this.pop = null));
     const H = this.a[o]; tween(0.45, k => { H.hurt = (1 - k) * (Math.floor(k * 8) % 2 ? 0.2 : 0.9); H.x = Math.sin(k * 30) * 4 * (1 - k); }).then(() => { H.hurt = 0; H.x = 0; });
     await this.hpTo(o);
     if (crit) await this.msg('Volltreffer!', 0.4); if (e > 1) await this.msg('Das ist sehr wirksam!', 0.45); else if (e < 1) await this.msg('Das ist wenig wirksam …', 0.45);
-    if (nk > 1) await this.msg(`Notkraft verleiht ${me.name} Stärke!`, 0.35); if (tough) await this.msg(`${he.name} hält dank Zähigkeit durch!`, 0.45);
+    if (nk > 1) await this.msg(`Notkraft verleiht ${me.name} Stärke!`, 0.35); if (tough) await this.msg(`${he.name} hält dank Zähigkeit durch!`, 0.45); if (loyal) await this.msg(`${he.name} hält durch, um dich nicht zu enttäuschen!`, 0.5);
+    if (he.hp > 0 && he.hp < maxHp(he) / 2 && holdOf(he).k === 'beere') { delete he.item; he.hp = Math.min(maxHp(he), he.hp + Math.floor(maxHp(he) / 4)); sfx.heal(); await this.hpTo(o); await this.msg(`${he.name} frisst die Heilbeere.`, 0.4); }
     const touch = { glutpelz: 'brand', sporenhaut: 'gift', statik: 'starre' }[abH]; if (phys && touch && me.hp > 0 && !me.status && Math.random() < 0.2) { await this.msg(`${ABIL[abH].n} von ${he.name}!`, 0.3); await this.inflict(me, side, touch); }
     if (M.st && he.hp > 0 && !he.status && Math.random() < M.st[1]) await this.inflict(he, o, M.st[0]);
   }
@@ -115,12 +117,14 @@ class Battle {
     const types = SPECIES[m.sp].types, immune = (st === 'brand' && types.includes('glut')) || (st === 'starre' && types.includes('funke')) || (st === 'gift' && types.includes('flora'));
     if (!immune && abilOf(m) === 'lichthuelle') { if (say) await this.msg(`Die Lichthülle schützt ${m.name}.`, 0.4); return; }
     if (m.status || immune) { if (say) await this.msg(immune ? `${m.name} ist dagegen gefeit.` : 'Es zeigt keine Wirkung.', 0.4); return; }
+    if (holdOf(m).k === 'klar') { delete m.item; return this.msg(`${m.name} frisst die Klarbeere und bleibt gesund.`, 0.45); }
     m.status = st; if (st === 'schlaf') m.sleep = 2 + Math.floor(Math.random() * 3); const p = this.pos(side); sfx.bump(); this.vfx.burst(p.x, p.y - 36, 16, [STATUS[st].c, '#ffffff'], 90, 5); this.vfx.ring(p.x, p.y - 36, STATUS[st].c, 30, 0.4, 0.9, 2);
     await this.msg({ brand: `${m.name} fängt Feuer! Brand zehrt jede Runde an den KP.`, gift: `${m.name} wurde vergiftet!`, starre: `${m.name} erstarrt! Es wird langsamer und setzt manchmal aus.`, schlaf: `${m.name} schläft ein!` }[st], 0.45);
   }
   // Rundenende: Brand und Gift zehren
   async statusTick() {
-    for (const side of ['p', 'f']) { const m = side === 'p' ? this.P : this.F; if (m.hp > 0 && m.hp < maxHp(m) && abilOf(m) === 'quellkraft') { m.hp = Math.min(maxHp(m), m.hp + Math.max(1, Math.floor(maxHp(m) / 16))); await this.hpTo(side); }
+    for (const side of ['p', 'f']) { const m = side === 'p' ? this.P : this.F; if (side === 'p' && m.hp > 0 && m.status && (m.bond || 0) >= 80 && Math.random() < 0.15) { delete m.status; delete m.sleep; await this.msg(`${m.name} schüttelt den Zustand ab – dir zuliebe!`, 0.45); }
+      if (m.hp > 0 && m.hp < maxHp(m) && abilOf(m) === 'quellkraft') { m.hp = Math.min(maxHp(m), m.hp + Math.max(1, Math.floor(maxHp(m) / 16))); await this.hpTo(side); }
       if (m.hp <= 0 || (m.status !== 'brand' && m.status !== 'gift')) continue; const d = Math.max(1, Math.floor(maxHp(m) / (m.status === 'gift' ? 8 : 12))), p = this.pos(side); m.hp = Math.max(0, m.hp - d); if (m.status === 'brand') { this.vfx.fire(p.x, p.y - 20, 8, { w: 14, size: 0.9 }); } else this.vfx.burst(p.x, p.y - 36, 10, ['#b45ce0', '#e0b0ff'], 60, 5); sfx.hit(); const H = this.a[side]; tween(0.3, k => (H.hurt = (1 - k) * 0.7)).then(() => (H.hurt = 0)); await this.hpTo(side); await this.msg(`${m.name} leidet unter ${STATUS[m.status].n === 'Gift' ? 'dem Gift' : 'dem Brand'}.`, 0.35); }
   }
   async lunge(side, amt, mid) { const A = this.a[side]; sfx.whoosh(); await tween(0.16, k => (A.act = k * amt), easeOut); const p = mid?.(); await tween(0.2, k => (A.act = (1 - k) * amt)); A.act = 0; await p; }
@@ -130,7 +134,7 @@ class Battle {
     if (this.F.hp <= 0) {
       sfx.cry(SPECIES[this.F.sp].cry * 0.6); await tween(0.5, k => (this.a.f.faint = k)); await this.msg(`${this.F.name} ist besiegt!`, 0.4);
       const xp = Math.floor(SPECIES[this.F.sp].b.reduce((a, b) => a + b, 0) / 6 * this.F.lvl / 4 * (this.o.trainer ? 1.5 : 1) * 1.35), who = [...this.used].map(i => s.team[i]).filter(m => m && m.hp > 0);
-      for (const m of who) { const amt = Math.max(1, Math.floor(xp / who.length)); await this.msg(`${m.name} erhält ${amt} Erfahrung.`, 0.3); const ev = gainXp(m, amt); if (m === this.P) await tween(0.5, k => (this.xpK = this.xpK + (this.xpFrac() - this.xpK) * k));
+      for (const m of who) { const amt = Math.max(1, Math.floor(xp / who.length)); await this.msg(`${m.name} erhält ${amt} Erfahrung.`, 0.3); const ev = gainXp(m, amt); bondUp(m, (this.o.trainer || this.o.boss ? 3 : 2) + ev.filter(e => e.t === 'lvl').length); if (m === this.P) await tween(0.5, k => (this.xpK = this.xpK + (this.xpFrac() - this.xpK) * k));
         for (const e of ev) { if (e.t === 'lvl') { sfx.get(); if (m === this.P) { this.hp.p = m.hp; this.xpK = this.xpFrac(); } await this.msg(`${m.name} erreicht Level ${e.lvl}!`); } if (e.t === 'learn') await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`); if (e.t === 'evo') m.evoTo = e.to; } }
       // EP-Teiler (wie in Sternflut): alle anderen kampffähigen Teammitglieder bekommen die Hälfte
       if (s.bag.epteiler && !s.flags.epOff) { const rest = s.team.filter(m => m.hp > 0 && !who.includes(m) && m.lvl < 100); if (rest.length) await this.msg('Dank EP-Teiler erhält auch der Rest des Teams EP!', 0.3); for (const m of rest) for (const e of gainXp(m, Math.max(1, Math.floor(xp * 0.5)))) { if (e.t === 'lvl') { sfx.get(); await this.msg(`${m.name} erreicht Level ${e.lvl}!`); } if (e.t === 'learn') await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`); if (e.t === 'evo') m.evoTo = e.to; } }
@@ -172,7 +176,7 @@ class Battle {
     if (!ok && shakes === 3 && !crit) { this.text = 'Der Bund reißt – NACHFASSEN! Schnell A drücken!'; this.n = 99; sfx.bump(); const got = await this.grabQ(); if (got && Math.random() < 0.6) { ok = true; sfx.ok(); this.vfx.ring(this.orb.x, this.orb.y, '#58d8e8', 28, 0.4, 0.8, 3); await this.msg('Du hältst den Bund fest!', 0.4); } else if (got) await this.msg('Du greifst zu – aber es entgleitet dir …', 0.3); }
     if (!ok) { const o2 = this.orb; this.orb = null; sfx.bump(); this.vfx.sparks(o2.x, o2.y, 30, ['#ffffff', '#bff8ff'], 170); await tween(0.25, k2 => (this.a.f.in = k2)); sfx.cry(S.cry); return this.msg(['Oh nein! Es hat sich befreit!', 'Fast! Es ist wieder frei!', 'Argh! Beinahe!'][Math.min(2, shakes)], 0.5); }
     sfx.get(); for (let i = 0; i < 3; i++) this.vfx.add({ kind: 'spark', x: this.orb.x + (i - 1) * 10, y: this.orb.y, vx: (i - 1) * 30, vy: -80, g: 60, l: 0.8, s0: 2.4, ramp: ['#fff6a8'] }); this.vfx.ring(this.orb.x, this.orb.y, '#fff6a8', 30, 0.5, 0.8, 2); await wait(0.7);
-    if (I.cond === 'freund') F.hp = maxHp(F);
+    if (I.cond === 'freund') { F.hp = maxHp(F); F.bond = 60; }
     await this.msg(`Super! ${F.name} wurde gebunden!`); this.orb = null;
     if (!before) { const rew = 60 + F.lvl * 12; s.money += rew; sfx.get(); await this.msg(`Neu im Sammelbuch: ${F.name}! Die Gilde zahlt dir ${rew} Kronen Finderlohn.`); }
     if (F.star) { (s.stars ||= {})[F.sp] = 1; await this.msg('Eine Sternform! Davon gibt es nur ganz wenige.'); }
@@ -339,7 +343,7 @@ class Battle {
     c.globalAlpha = L.k; const yb = g.y0 + L.rows.length * (g.rh + 3) + 6; if (L.kind === 'team') label(c, '▲ stark gegen den Gegner · ▼ schwach', W / 2, yb, 6.2, COL.dim, 'center', 500); label(c, (L.cancel ? L.cancel + ' · ' : '') + 'A / erneut tippen: wählen', W / 2, yb + (L.kind === 'team' ? 10 : 0), 6.2, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
   drawUI(c) {
-    const W = E.LW, H = E.LH;
+    const W = E.LW, H = E.LH; if (this.wx) { drawWx(c, this.wx, W, H - 150, E.t, 0.8); const X = WX[this.wx]; c.fillStyle = 'rgba(12,16,32,.7)'; c.beginPath(); c.roundRect(W - 46, 8 + E.top, 38, 12, 6); c.fill(); label(c, X.n, W - 27, 10.5 + E.top, 6.5, X.c, 'center', 800); }
     for (const sh of this.shapes) this.drawShape(c, sh); this.vfx.draw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     if (this.in.vs > 0) { const k = this.in.vs, y = (H - 150) * 0.42; c.globalAlpha = Math.min(1, k); c.fillStyle = 'rgba(5,6,12,.75)'; c.fillRect(0, y - 20, W, 40); c.fillStyle = COL.gold; c.fillRect(0, y - 20, W * k, 1.5); c.fillRect(W * (1 - k), y + 18.5, W * k, 1.5); c.save(); c.translate(W / 2, y); c.scale(2 - k, 2 - k); c.rotate(-0.08); label(c, 'VS', 0, -15, 26, COL.gold, 'center', 900); c.restore(); label(c, this.o.trainer.name, W - 10, y + 6, 8, COL.ink, 'right', 700); label(c, this.s.name, 10, y - 14, 8, COL.ink, 'left', 700); c.globalAlpha = 1; }
     if (this.a.f.in > 0.5) this.plate(c, 8, 8 + E.top, this.F, this.hp.f, false); if (this.a.p.in > 0.5) this.plate(c, W - 144, H - 150 - 54, this.P, this.hp.p, true);

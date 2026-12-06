@@ -1,5 +1,9 @@
 // Kreatur-Werte: Level, Erfahrung, Attacken
-import { SPECIES, MOVES, NATURES, TYPE_ABIL, ABIL, STATN } from './data.js';
+import { SPECIES, MOVES, NATURES, TYPE_ABIL, ABIL, STATN, ITEMS } from './data.js';
+// Trageitem (Wirkung) und Bindung (0–100)
+export const holdOf = m => (m.item && ITEMS[m.item]?.hold) || {};
+export const bondUp = (m, n) => { m.bond = Math.min(100, (m.bond || 0) + n); };
+export const hearts = m => { const n = Math.floor((m.bond || 0) / 20); return '♥'.repeat(n) + '♡'.repeat(5 - n); };
 // Wesen und Fähigkeit (alte Spielstände ohne Eintrag: ausgeglichen + Typ-Fähigkeit)
 export const natOf = m => NATURES[m.nat] || NATURES.ruhig;
 export const natText = m => { const N = natOf(m); return N[1] ? `${N[0]} (+${STATN[N[1]]}, −${STATN[N[2]]})` : N[0]; };

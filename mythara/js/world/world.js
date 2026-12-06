@@ -1,4 +1,5 @@
 // Oberwelt: Bewegung (Gehen/Rennen/Reiten), Kamera, tiefensortierte Objekte, Licht & Tageszeit, Partikel, Feldkräfte
+import { rollWx, drawWx } from './wx.js';
 import { E, input, pressed, tween, wait, easeOut, sfx, hash, rnd, fadeTo, top } from '../engine.js';
 import { paintGround, obj, house, waterFrame, T } from '../art/tiles.js';
 import { actor, mount, critter } from '../art/actors.js';
@@ -25,7 +26,7 @@ export class World {
     this.p.swim = this.ch(x, y) === '~'; if (this.p.swim) this.p.ride = false;
     this.parts = []; this.centerCam(true);
     if (!M.indoor && !this.quiet) banner(M.name, M.sub);
-    this.G.onMap?.(id);
+    rollWx(this.s, id, this.M.indoor); this.G.onMap?.(id);
   }
   ch(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? ' ' : this.rows[y][x]; }
   houseAt(x, y) { return this.houses.find(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); }
@@ -241,6 +242,7 @@ export class World {
   }
   // ---------------------------------------------------------------- Oberfläche
   drawUI(c) {
+    if (!this.M.indoor && this.s.wx) drawWx(c, this.s.wx, E.LW, E.LH, E.t);
     if (this.p.hidden) return;
     const t = this.s.time, night = this.night(), hh = String(Math.floor(t)).padStart(2, '0'), mm = String(Math.floor(t % 1 * 6) * 10).padStart(2, '0');
     c.save(); c.translate(34, E.top - 2); panel(c, E.LW - 86, 12, 46, 20, { r: 10, line: 'rgba(255,255,255,.2)', top: 'rgba(20,26,48,.6)', bot: 'rgba(12,16,32,.6)' });
