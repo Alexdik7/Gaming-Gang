@@ -6,8 +6,8 @@ import { drawIcon, ballColor } from '../art/icons.js';
 import { moveFx, drawExtra } from './moves_fx.js';
 import { Vfx, RAMP } from './vfx.js';
 import { drawBg, bgTheme } from './bg.js';
-import { SPECIES, MOVES, TYPES, ITEMS, STATUS, eff } from '../data/data.js';
-import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp, catchRate, specOf, monName, catchP } from '../data/mon.js';
+import { SPECIES, MOVES, TYPES, ITEMS, STATUS, ABIL, eff } from '../data/data.js';
+import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp, catchRate, specOf, monName, catchP, abilOf } from '../data/mon.js';
 import { nameEntry } from '../intro.js';
 import { panel, label, font, wrap, COL, choose, say, ask } from '../ui/ui.js';
 import { music } from '../audio/music.js';
@@ -76,7 +76,7 @@ class Battle {
   // Zweite Chance: 0,75 s Zeit, A zu drücken
   grabQ() { this.grab = { t: 0, dur: 0.75 }; this.mode = 'grab'; return new Promise(r => (this.grabRes = r)); }
   ballCond(I) { const F = this.F, S = SPECIES[F.sp], W = this.G.world, t = this.turn || 0;
-    switch (I.cond) { case 'nacht': return W?.night?.() || W?.M?.indoor ? 3.5 : 1; case 'flut': return S.types.includes('flut') || this.theme === 'see' ? 3.5 : 1; case 'tempo': return t === 0 ? 4 : 0.6; case 'echo': return Math.min(4, 1 + t * 0.6); case 'splitter': return F.hp <= maxHp(F) * 0.25 ? 5 : 0.4; } return 1; }
+    switch (I.cond) { case 'nacht': return W?.night?.() || W?.M?.indoor ? 3.5 : 1; case 'flut': return S.types.includes('flut') || this.theme === 'see' ? 3.5 : 1; case 'tempo': return t === 0 ? 4 : 0.6; case 'echo': return Math.min(4, 1 + t * 0.6); case 'splitter': return F.hp <= maxHp(F) * 0.25 ? 5 : 0.4; case 'schlummer': return F.status ? 4 : 0.8; case 'typ': return S.types.some(t => I.typ.includes(t)) ? 3.5 : 1; case 'schwer': { const b = S.b.reduce((a, x) => a + x, 0); return b >= 460 ? 3.5 : b >= 400 ? 2.2 : b >= 340 ? 1.2 : 0.6; } case 'kette': { const ch = this.s.chain; return ch && ch.sp === F.sp ? Math.min(4, 1 + ch.n * 0.5) : 1; } case 'stern': return F.star ? 8 : 0.5; } return 1; }
   aimThrow(col) { this.text = 'Im richtigen Moment A drücken oder tippen!'; this.n = 99; const cr = SPECIES[this.F.sp].cr ?? catchRate(SPECIES[this.F.sp]); this.aim = { t: 0, col, spd: 0.98 + (255 - cr) / 255 * 0.55, feint: cr <= 90 || this.F.star, target: 12, q: null }; this.mode = 'aim'; return new Promise(r => (this.aimRes = r)); }
   aimR() { const a = this.aim, k = (a.t * a.spd + (a.feint ? Math.sin(a.t * 3.3) * 0.11 : 0) + 4) % 1; return 44 - k * 38; }
   aimHit(miss) { const A = this.aim, d = miss ? 99 : Math.abs(this.aimR() - A.target), g = d < 2.2 ? 3 : d < 5 ? 2 : d < 9 ? 1 : 0, G2 = [['Daneben…', 1, '#a0a0a0'], ['Gut!', 1.3, '#7ad05a'], ['Super!', 1.7, '#3aa8ff'], ['PERFEKT!', 2.4, '#ffd23a']][g]; A.q = g; A.rr = this.aimR(); A.k = 0; A.pop = G2; (g === 3 ? sfx.get : g ? sfx.ok : sfx.bump)(); const t = this.pos('f'); if (g === 3) { this.flash = 0.25; tween(0.3, k => (this.flash = 0.25 * (1 - k))); for (let i = 0; i < 22; i++) { const an = i / 22 * 6.28; this.vfx.add({ kind: 'spark', x: t.x, y: t.y - 38, vx: Math.cos(an) * 110, vy: Math.sin(an) * 80, l: 0.5, s0: 2, ramp: i % 2 ? ['#ffd23a'] : ['#ffffff'] }); } } tween(0.55, k => (A.k = k)).then(() => { this.mode = 'wait'; const r = this.aimRes; this.aim = null; r({ grade: g, mult: G2[1] }); }); }
@@ -89,6 +89,8 @@ class Battle {
     if (me.status === 'starre' && Math.random() < 0.25) { tween(0.3, k => (A.x = Math.sin(k * 40) * 2)).then(() => (A.x = 0)); this.vfx.sparks(this.pos(side).x, this.pos(side).y - 36, 8, ['#fff8a0', '#f2d040'], 90); return this.msg(`${me.name} ist starr und kann sich nicht rühren!`, 0.45); }
     if (side === 'p' && id !== 'ringen') useAp(me, id); await this.msg(`${side === 'f' && !this.o.trainer && !this.o.boss ? 'Wildes ' : ''}${me.name} setzt ${M.n} ein!`, 0.25);
     if (Math.random() * 100 > M.a * STG(this.stg[side].acc)) { await this.lunge(side, 0.5); return this.msg('Daneben!', 0.5); }
+    const abM = abilOf(me), abH = abilOf(he);
+    if (M.k !== 'stat' && abH === 'rueckenwind' && Math.random() < 0.12) { await this.lunge(side, 0.5); return this.msg(`${he.name} weicht mit Rückenwind aus!`, 0.5); }
     if (M.k === 'stat') {
       if (await moveFx(this, id, side, o) === false) { await tween(0.3, k => (A.act = Math.sin(k * Math.PI) * 0.6)); A.act = 0; await this.fx(M.fx, M.e?.self || M.e?.heal ? side : o, side); }
       if (M.e?.status) return this.inflict(he, o, M.e.status, true);
@@ -97,25 +99,29 @@ class Battle {
       return this.msg(`${{ atk: 'Angriff', def: 'Verteidigung', acc: 'Genauigkeit' }[M.e.stat]} von ${(M.e.self ? me : he).name} ${M.e.by > 0 ? 'steigt' : 'sinkt'}!`, 0.5);
     }
     const phys = M.k === 'phys', at = stat(me, phys ? 1 : 3) * (phys ? STG(this.stg[side].atk) * (me.status === 'brand' ? 0.7 : 1) : 1), df = stat(he, phys ? 2 : 4) * (phys ? STG(this.stg[o].def) : 1);
-    const e = eff(M.t, SPECIES[he.sp].types), stab = SPECIES[me.sp].types.includes(M.t) ? 1.5 : 1, crit = Math.random() < 1 / 14;
-    const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * (crit ? 1.5 : 1) * rnd(0.85, 1)));
+    const e = eff(M.t, SPECIES[he.sp].types), stab = SPECIES[me.sp].types.includes(M.t) ? 1.5 : 1, crit = abH !== 'steinhaut' && Math.random() < (abM === 'nachtjaeger' ? 1 / 7 : 1 / 14), nk = abM === 'notkraft' && stab > 1 && me.hp < maxHp(me) / 3 ? 1.4 : 1;
+    const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * nk * (phys && abH === 'steinhaut' ? 0.9 : 1) * (crit ? 1.5 : 1) * rnd(0.85, 1))), tough = abH === 'zaeh' && he.hp === maxHp(he) && dmg >= he.hp && he.hp > 1;
     if (await moveFx(this, id, side, o) === false) await this.lunge(side, 1, () => this.fx(M.fx, o, side));
-    he.hp = Math.max(0, he.hp - dmg); const big = e > 1 || crit; (big ? sfx.strong : sfx.hit)(); E.shake = big ? 0.8 : 0.4; this.pop = { side: o, n: dmg, k: 0, big }; tween(0.9, k => (this.pop.k = k)).then(() => (this.pop = null));
+    he.hp = tough ? 1 : Math.max(0, he.hp - dmg); const big = e > 1 || crit; (big ? sfx.strong : sfx.hit)(); E.shake = big ? 0.8 : 0.4; this.pop = { side: o, n: dmg, k: 0, big }; tween(0.9, k => (this.pop.k = k)).then(() => (this.pop = null));
     const H = this.a[o]; tween(0.45, k => { H.hurt = (1 - k) * (Math.floor(k * 8) % 2 ? 0.2 : 0.9); H.x = Math.sin(k * 30) * 4 * (1 - k); }).then(() => { H.hurt = 0; H.x = 0; });
     await this.hpTo(o);
     if (crit) await this.msg('Volltreffer!', 0.4); if (e > 1) await this.msg('Das ist sehr wirksam!', 0.45); else if (e < 1) await this.msg('Das ist wenig wirksam …', 0.45);
+    if (nk > 1) await this.msg(`Notkraft verleiht ${me.name} Stärke!`, 0.35); if (tough) await this.msg(`${he.name} hält dank Zähigkeit durch!`, 0.45);
+    const touch = { glutpelz: 'brand', sporenhaut: 'gift', statik: 'starre' }[abH]; if (phys && touch && me.hp > 0 && !me.status && Math.random() < 0.2) { await this.msg(`${ABIL[abH].n} von ${he.name}!`, 0.3); await this.inflict(me, side, touch); }
     if (M.st && he.hp > 0 && !he.status && Math.random() < M.st[1]) await this.inflict(he, o, M.st[0]);
   }
   // Zustand zufügen. Glut-Mythen brennen nicht, Funke-Mythen erstarren nicht, Flora-Mythen sind gegen Gift gefeit.
   async inflict(m, side, st, say) {
     const types = SPECIES[m.sp].types, immune = (st === 'brand' && types.includes('glut')) || (st === 'starre' && types.includes('funke')) || (st === 'gift' && types.includes('flora'));
+    if (!immune && abilOf(m) === 'lichthuelle') { if (say) await this.msg(`Die Lichthülle schützt ${m.name}.`, 0.4); return; }
     if (m.status || immune) { if (say) await this.msg(immune ? `${m.name} ist dagegen gefeit.` : 'Es zeigt keine Wirkung.', 0.4); return; }
     m.status = st; if (st === 'schlaf') m.sleep = 2 + Math.floor(Math.random() * 3); const p = this.pos(side); sfx.bump(); this.vfx.burst(p.x, p.y - 36, 16, [STATUS[st].c, '#ffffff'], 90, 5); this.vfx.ring(p.x, p.y - 36, STATUS[st].c, 30, 0.4, 0.9, 2);
     await this.msg({ brand: `${m.name} fängt Feuer! Brand zehrt jede Runde an den KP.`, gift: `${m.name} wurde vergiftet!`, starre: `${m.name} erstarrt! Es wird langsamer und setzt manchmal aus.`, schlaf: `${m.name} schläft ein!` }[st], 0.45);
   }
   // Rundenende: Brand und Gift zehren
   async statusTick() {
-    for (const side of ['p', 'f']) { const m = side === 'p' ? this.P : this.F; if (m.hp <= 0 || (m.status !== 'brand' && m.status !== 'gift')) continue; const d = Math.max(1, Math.floor(maxHp(m) / (m.status === 'gift' ? 8 : 12))), p = this.pos(side); m.hp = Math.max(0, m.hp - d); if (m.status === 'brand') { this.vfx.fire(p.x, p.y - 20, 8, { w: 14, size: 0.9 }); } else this.vfx.burst(p.x, p.y - 36, 10, ['#b45ce0', '#e0b0ff'], 60, 5); sfx.hit(); const H = this.a[side]; tween(0.3, k => (H.hurt = (1 - k) * 0.7)).then(() => (H.hurt = 0)); await this.hpTo(side); await this.msg(`${m.name} leidet unter ${STATUS[m.status].n === 'Gift' ? 'dem Gift' : 'dem Brand'}.`, 0.35); }
+    for (const side of ['p', 'f']) { const m = side === 'p' ? this.P : this.F; if (m.hp > 0 && m.hp < maxHp(m) && abilOf(m) === 'quellkraft') { m.hp = Math.min(maxHp(m), m.hp + Math.max(1, Math.floor(maxHp(m) / 16))); await this.hpTo(side); }
+      if (m.hp <= 0 || (m.status !== 'brand' && m.status !== 'gift')) continue; const d = Math.max(1, Math.floor(maxHp(m) / (m.status === 'gift' ? 8 : 12))), p = this.pos(side); m.hp = Math.max(0, m.hp - d); if (m.status === 'brand') { this.vfx.fire(p.x, p.y - 20, 8, { w: 14, size: 0.9 }); } else this.vfx.burst(p.x, p.y - 36, 10, ['#b45ce0', '#e0b0ff'], 60, 5); sfx.hit(); const H = this.a[side]; tween(0.3, k => (H.hurt = (1 - k) * 0.7)).then(() => (H.hurt = 0)); await this.hpTo(side); await this.msg(`${m.name} leidet unter ${STATUS[m.status].n === 'Gift' ? 'dem Gift' : 'dem Brand'}.`, 0.35); }
   }
   async lunge(side, amt, mid) { const A = this.a[side]; sfx.whoosh(); await tween(0.16, k => (A.act = k * amt), easeOut); const p = mid?.(); await tween(0.2, k => (A.act = (1 - k) * amt)); A.act = 0; await p; }
   hpTo(side) { const m = side === 'p' ? this.P : this.F, from = this.hp[side]; return tween(Math.min(0.8, 0.25 + Math.abs(from - m.hp) * 0.02), k => (this.hp[side] = from + (m.hp - from) * k)); }

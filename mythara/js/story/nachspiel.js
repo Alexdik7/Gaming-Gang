@@ -29,7 +29,7 @@ export async function talk(G, n) {
     if (!await G.duel({ name: 'Hüterin Maelis', look: 'maelis', team: [['urwaldhirsch', 50], ['sturmfalke', 50], ['flutross', 51], ['rankenwyrm', 51], ['mondbarsch', 52], ['sonnenfuchs', 53]], reward: 6000, lose: 'So. Jetzt darf ich endlich in Ruhe Tee trinken.' })) return true;
     f.erz = true; sfx.get(); await fadeTo(1, 0.2, '#fff8d0'); await fadeTo(0, 0.9, '#fff8d0');
     await say(['Maelis nimmt eine Spange aus einer Schublade, die seit Jahrzehnten niemand geöffnet hat.', `Maelis: ${s.name}, Erzhüter von Vaelis. Deine Großmutter war die Letzte, die das hören durfte.`, 'Maelis: Die Boten wissen es bereits. Sturmgroll am Außenposten, Maregon an der Plattform, Ignarok im Hohlweg. Sie werden dich prüfen – und wenn du willst, mit dir gehen.'], N);
-    await G.give('glanzsiegel', 10, true); await G.give('echosiegel', 5, true); G.autosave(); return true;
+    await G.give('waechtersiegel', 1, true); await G.give('glanzsiegel', 10, true); await G.give('echosiegel', 5, true); G.autosave(); return true;
   }
   const M = MEISTER[n.id]; if (!M || !f.liga || f['liga_' + n.id]) return false;
   if (!await ask(M.pre + ' (Rückkampf beginnen?)', N)) return true;

@@ -1,5 +1,10 @@
 // Kreatur-Werte: Level, Erfahrung, Attacken
-import { SPECIES, MOVES } from './data.js';
+import { SPECIES, MOVES, NATURES, TYPE_ABIL, ABIL, STATN } from './data.js';
+// Wesen und Fähigkeit (alte Spielstände ohne Eintrag: ausgeglichen + Typ-Fähigkeit)
+export const natOf = m => NATURES[m.nat] || NATURES.ruhig;
+export const natText = m => { const N = natOf(m); return N[1] ? `${N[0]} (+${STATN[N[1]]}, −${STATN[N[2]]})` : N[0]; };
+export const abilOf = m => (m.ab === 1 ? 'notkraft' : TYPE_ABIL[SPECIES[m.sp].types[0]] || 'zaeh');
+export const abilName = m => ABIL[abilOf(m)].n;
 // AP = wie oft eine Attacke noch eingesetzt werden kann (füllt sich bei jeder Rast)
 export const apMax = id => { const M = MOVES[id]; return M.ap || (M.k === 'stat' ? 20 : M.p >= 70 ? 10 : M.p >= 55 ? 15 : 25); };
 export const ap = (m, id) => (m.ap ||= {})[id] ?? apMax(id);
@@ -16,10 +21,10 @@ export const catchP = (m, bonus = 1) => { const S = SPECIES[m.sp], max = maxHp(m
 // Gegner-Teams: ab Entwicklungslevel + 1 tritt die entwickelte Form an
 export const grown = (sp, lvl) => { let e; while ((e = SPECIES[sp].evo) && lvl > e[1]) sp = e[0]; return sp; };
 export const restore = m => { m.hp = maxHp(m); m.ap = {}; delete m.status; delete m.sleep; };
-export const stat = (m, i) => (i === 0 ? Math.floor(SPECIES[m.sp].b[0] * 2 * m.lvl / 100) + m.lvl + 10 : Math.floor(SPECIES[m.sp].b[i] * 2 * m.lvl / 100) + 5);
+export const stat = (m, i) => { if (i === 0) return Math.floor(SPECIES[m.sp].b[0] * 2 * m.lvl / 100) + m.lvl + 10; const N = natOf(m); return Math.floor((Math.floor(SPECIES[m.sp].b[i] * 2 * m.lvl / 100) + 5) * (N[1] === i ? 1.1 : N[2] === i ? 0.9 : 1)); };
 export const maxHp = m => stat(m, 0);
 export const xpFor = l => l * l * l;
-export function mkMon(sp, lvl) { const S = SPECIES[sp], moves = S.learn.filter(([l]) => l <= lvl).slice(-4).map(([, id]) => id), m = { sp, name: S.name, lvl, xp: xpFor(lvl), moves, uid: Math.random().toString(36).slice(2, 9) }; m.hp = maxHp(m); return m; }
+export function mkMon(sp, lvl) { const S = SPECIES[sp], moves = S.learn.filter(([l]) => l <= lvl).slice(-4).map(([, id]) => id), m = { sp, name: S.name, lvl, xp: xpFor(lvl), moves, uid: Math.random().toString(36).slice(2, 9), nat: Object.keys(NATURES)[Math.floor(Math.random() * 11)], ab: Math.random() < 0.3 ? 1 : 0 }; m.hp = maxHp(m); return m; }
 // Erfahrung geben → Liste von Ereignissen (Level, neue Attacke, Entwicklung)
 export function gainXp(m, amt) {
   const ev = []; m.xp += amt;

@@ -3,6 +3,7 @@
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo } from '../engine.js';
 import { mkMon, restore } from '../data/mon.js';
+import { ITEMS } from '../data/data.js';
 import { rep, shop2 } from './kap1b.js';
 import * as K6 from './kap3b.js';
 
@@ -46,7 +47,8 @@ export async function talk(G, n, W) {
     case 'krull': return krull(G, N);
     case 'voss': return voss(G, N);
     case 'alma': return alma(G, N);
-    case 'okan2': return say(['Okan: Sieh an. Der Dornbusch-Schneider. Du bist weit gekommen für jemanden, der mit einer Rankenklinge angefangen hat.', 'Okan: Hedda ist meine Schwester. Sie schmiedet für Menschen, ich für Mythen. Wir reden seit zwanzig Jahren darüber, wer von uns den nützlicheren Beruf hat.', f.rat ? 'Okan: Der Rat hat gesprochen. Jetzt kommt der Teil, in dem das jemand der Zentrale beibringen muss.' : 'Okan: Im Berg bohren sie. Tag und Nacht. Der Glutwächter schläft darunter – noch.'], N);
+    case 'okan2': if (await schmiede(G, N)) return;
+      return say(['Okan: Sieh an. Der Dornbusch-Schneider. Du bist weit gekommen für jemanden, der mit einer Rankenklinge angefangen hat.', 'Okan: Hedda ist meine Schwester. Sie schmiedet für Menschen, ich für Mythen. Wir reden seit zwanzig Jahren darüber, wer von uns den nützlicheren Beruf hat.', f.rat ? 'Okan: Der Rat hat gesprochen. Jetzt kommt der Teil, in dem das jemand der Zentrale beibringen muss.' : 'Okan: Im Berg bohren sie. Tag und Nacht. Der Glutwächter schläft darunter – noch.'], N);
     case 'falk': await say(['Falk: Brandmeister Falk, Aschenwacht. Wir sind die Gilde hier oben – sechs Leute und ein Löschwagen.', f.rat ? 'Falk: Ruh dich aus, solange du kannst.' : 'Falk: Ohne Ratsbeschluss darf niemand durchs Zentraltor. Auch wir nicht. Also sammle Stimmen.'], N); await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Dein Team ist ausgeruht.');
     case 'wirt3': await say(['Burga: Willkommen im Kessel! Heißes Quellwasser, heiße Suppe, kalte Betten. Zwei von drei ist nicht schlecht.'], N); s.respawn = { map: 'gh_gasthof', x: 5, y: 5 }; await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Dein Team ist ausgeruht.');
     case 'haendler3': return shop2(G, N);
@@ -109,4 +111,13 @@ async function alma(G, N) {
   await say([{ gilde: 'Alma schlägt mit dem Hammer auf den Tisch. „Der Rat von Glutheim ordnet die Durchsuchung der Zentrale an.“', helix: 'Alma schlägt mit dem Hammer auf den Tisch. „Der Rat von Glutheim entsendet eine Schlichterin zur Generaldirektion.“', freie: 'Alma schlägt mit dem Hammer auf den Tisch. „Der Rat von Glutheim stellt fest: Ab morgen ruht die Arbeit im Berg.“' }[k], f.hedda && f.krull && f.voss ? 'Einstimmig. Selbst Alma sieht überrascht aus.' : 'Zwei Hände gehen hoch. Die dritte bleibt unten – und ihr Besitzer verlässt wortlos den Saal.']);
   rep(G, k === 'gilde' ? 'gilde' : k === 'helix' ? 'helix' : 'freie', 2); if (k === 'freie') rep(G, 'helix', -2); if (k === 'helix') rep(G, 'freie', -1);
   await say(['Durch das Fenster siehst du die Zentrale. In einem der oberen Stockwerke geht ein Licht an. Jemand hat den Beschluss schon gehört.', 'Unter deinen Füßen zittert der Boden. Ganz leicht. Als würde sich etwas im Schlaf umdrehen.', 'Das Tor der Zentrale – das violette Gebäude im Süden von Glutheim – steht jetzt offen.']); G.autosave();
+}
+
+// Siegelschmiede: Okan schleift Siegelsteine zu besonderen Siegeln um
+const SCHMIEDE = [['schlummersiegel', 2, 100], ['kettensiegel', 3, 150], ['schwersiegel', 3, 180], ['sternsiegel', 5, 400]];
+async function schmiede(G, N) {
+  const s = G.state; if (!await ask('Okan: Ich schleife auch Siegel um. Bring Siegelsteine und etwas Geld mit – den Rest macht die Esse. Soll ich?', N)) return false;
+  for (;;) { const c = await choose(SCHMIEDE.map(([k, n, g]) => ({ label: ITEMS[k].n, right: `${n} Steine + ${g}` })), { title: `Siegelschmiede · ${s.bag.siegelstein || 0} Steine · ${s.money} Geld`, cancel: true, w: 200 }); if (c === null) return true;
+    const [k, n, g] = SCHMIEDE[c]; if ((s.bag.siegelstein || 0) < n || s.money < g) { sfx.bump(); toast('Dafür fehlen dir Siegelsteine oder Geld.'); continue; }
+    s.bag.siegelstein -= n; s.money -= g; await G.give(k, 1, true); }
 }
