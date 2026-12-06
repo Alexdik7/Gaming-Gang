@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.12.0:** 71 Mythen: 14 neue am Ende von data.js (`Object.assign(SPECIES, …)`), Auftreten über `WILD`-Eintrag 5 = `'night'`/`'day'`/`'wx:<wetter>'` (Filter in `G.wild`), 6 neue Attacken. Kampfturm „Halle der Stimmen“ bei Alma nach dem Abspann (`turm` in nachspiel.js, Rekord `state.turm`).
+
 **v1.11.0:** `story/extras.js`: Attacken-Lehrerin Runa (`lehrer`, 100 Kr), Aushang mit Aufträgen in jedem Laden (`aushang`, `state.jobs`/`jobsDone`, Zähler `state.tally` aus battle.js), Sammelbuch-Belohnungen bei Maelis (`dexReward`, `flags.dexR`), Spielstand-Code (`exportCode`/`importCode`, Optionen), Kampftempo `flags.fast`.
 
 **v1.10.0:** Wetter `world/wx.js` (`state.wx`: regen/sturm/hitze/nebel, `rollWx` beim Kartenwechsel je Gebiet, `drawWx` über Welt und Kampf, `wxMul`/`wxAcc` im Kampf). Bindung `m.bond` 0–100 (`bondUp`, `hearts`; ab 50 Durchhalten, ab 80 Zustand abschütteln; Hegesiegel startet bei 60). Trageitems `ITEMS[k].hold` (`m.item`, `holdOf`; Heil-/Klarbeere, Kraftband, Schutzamulett, Flinkfeder, Glückskralle, 9 Typsteine; Beutel → geben, Team: 2× A nimmt ab; Laden `HOLD_SHOP` bei Rike). Auswahllisten (`Choice`) scrollen jetzt.

@@ -2,6 +2,7 @@
 import { say, ask, toast } from '../ui/ui.js';
 import { sfx, fadeTo, wait } from '../engine.js';
 import { mkMon, restore } from '../data/mon.js';
+import { SPECIES } from '../data/data.js';
 
 const MEISTER = {
   krull: { name: 'Bergmann Krull', look: 'smith', team: [['schlackenbock', 44], ['moosfels', 44], ['magmalurch', 45], ['gipfelbock', 46]], reward: 2400, lose: 'Hrmpf! Der Berg hat schon schlechter verloren.', pre: 'Krull: Die Hüterprüfung? Dann zeig, ob du seit dem Rat härter geworden bist. Ich bin es.' },
@@ -31,6 +32,7 @@ export async function talk(G, n) {
     await say(['Maelis nimmt eine Spange aus einer Schublade, die seit Jahrzehnten niemand geöffnet hat.', `Maelis: ${s.name}, Erzhüter von Vaelis. Deine Großmutter war die Letzte, die das hören durfte.`, 'Maelis: Die Boten wissen es bereits. Sturmgroll am Außenposten, Maregon an der Plattform, Ignarok im Hohlweg. Sie werden dich prüfen – und wenn du willst, mit dir gehen.'], N);
     await G.give('waechtersiegel', 1, true); await G.give('glanzsiegel', 10, true); await G.give('echosiegel', 5, true); G.autosave(); return true;
   }
+  if (n.id === 'alma') return turm(G, N);
   const M = MEISTER[n.id]; if (!M || !f.liga || f['liga_' + n.id]) return false;
   if (!await ask(M.pre + ' (Rückkampf beginnen?)', N)) return true;
   if (!await G.duel(M)) return true;
@@ -42,4 +44,20 @@ export async function step(G, W) {
   await say([w[1]]);
   if (await ask('Stellst du dich dem Boten? (Er lässt sich mit einem Siegel binden.)')) { const m = mkMon(w[0], 55); const r = await G.fight({ foes: [m], wild: true, epic: true }); if (r === 'catch') await say(`${m.name} neigt den Kopf. Der Bund ist geschlossen.`); else if (r === 'win') await say(`${m.name} zieht sich zurück. Er wird wiederkommen, wenn du diesen Ort erneut betrittst.`); }
   W.busy = false;
+}
+
+// Halle der Stimmen (Kampfturm): Kämpfe in Serie ohne Heilung, Gegner werden jede Runde stärker. Rekord in state.turm.
+const BOTEN = ['sturmgroll', 'maregon', 'ignarok'], NAMEN = ['Stollenwächter Brunn', 'Ratsdienerin Ilva', 'Schürfer Tamm', 'Hüterin Nele', 'Bote Arvid', 'Glutläuferin Sanne', 'Altknappe Wido', 'Kartenzeichnerin Jorun'];
+async function turm(G, N) {
+  const s = G.state;
+  if (!await ask(`Alma: Die Halle der Stimmen steht dir offen. Kampf um Kampf, ohne Rast – bis du fällst oder genug hast. Dein Rekord: ${s.turm || 0} Siege. Antreten?`, N)) return false;
+  const pool = Object.keys(SPECIES).filter(k => !SPECIES[k].evo && !BOTEN.includes(k)); let r = 0;
+  for (;;) {
+    const size = r >= 10 ? 5 : r >= 4 ? 4 : 3, lvl = Math.min(100, 42 + r * 2), team = []; while (team.length < size) { const k = pool[Math.floor(Math.random() * pool.length)]; if (!team.some(t => t[0] === k)) team.push([k, lvl + (team.length === size - 1 ? 1 : 0)]); }
+    if (!await G.duel({ name: NAMEN[r % NAMEN.length], look: r % 2 ? 'smith' : 'kron', team, reward: 300 + r * 120, lose: 'Die Halle hat gesprochen.' })) break;
+    r++; if (r > (s.turm || 0)) s.turm = r;
+    if (r % 5 === 0) { await say(`Alma: ${r} Siege in Folge. Die Halle ehrt das.`, N); await G.give(r % 10 === 0 ? 'sternsiegel' : 'glanzsiegel', r % 10 === 0 ? 1 : 3, true); }
+    if (!await ask(`Sieg ${r}! Rekord: ${s.turm}. Die nächsten Gegner sind um Level ${Math.min(100, 42 + r * 2)}. Weiterkämpfen (ohne Heilung)?`, N)) { await say('Alma: Klug, wer weiß, wann er geht. Komm wieder.', N); break; }
+  }
+  G.autosave(); return true;
 }
