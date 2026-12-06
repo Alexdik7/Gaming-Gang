@@ -1,6 +1,6 @@
 // Lebende Kreaturen: aus schattierten Teilen gebaut und jedes Bild neu gesetzt (Atmen, Blinzeln, Schweif, Flügel, Ausholen).
 // render(t, o) → Canvas 128×128. o: back (Rückansicht), act (Angriffsschwung), hurt (0..1), dark (Silhouette)
-// Baupläne: quad, biped, bird, blob, serpent, fish. Merkmale: ears, tail, horn, mane, crest, wings, spikes, shell, pattern, top, tentacles, aura, float
+// Baupläne: quad, biped, bird, blob, serpent, fish, insect, drake, ghost. Merkmale: ears, tail, horn, mane, crest, wings, spikes, shell, pattern, top, tentacles, aura, float
 import { Px, ramp } from './px.js';
 
 const N = 128, K = N / 72, INK = [26, 20, 36];
@@ -106,6 +106,44 @@ export class Beast {
       if (S.crest) P([[26, by - 6], [29, by - 15], [34, by - 7]], Gl, { t: 3 }); horn(26, by - 1, 8);
       if (!back) { p.rect(X(22.5), Y(by + 2.6), 3.4 * k2, 1.2 * k2, INK); if (S.whisk) { L(23, by + 4, 17, by + 8 + sw, Gl[2]); L(25, by + 5, 21, by + 11 + sw, Gl[2]); } }
       eye(26, by - 4, 1.1);
+    } else if (plan === 'insect') {
+      // Käfer/Insekt: Kopf links, Brust, großer Hinterleib, sechs Beine, Fühler, optional Flügel/Panzer/Stachel
+      const by = 46 + br * 0.8, hx = 22, hy = 42 + br - act * 2, r = 7.5, fl = Math.sin(t * (act ? 30 : 14));
+      for (let i = 0; i < 3; i++) { const x = 31 + i * 8, st = Math.sin(t * 6 + i * 2) * (act ? 2 : 0.6); L(x, by + 4, x - 4 + st, by + 10, A[1], 1.4); L(x - 4 + st, by + 10, x - 6 + st, 61, A[0], 1.2); }
+      if (S.wings) { e(41, by - 12 - fl * 2, 12, 5, Gl, { rot: -0.5 + fl * 0.25, flat: true }); e(47, by - 9 + fl * 2, 10, 4, Gl, { rot: -0.2 - fl * 0.2, flat: true, sh: -1 }); }
+      if (S.tail === 'spike') P([[58, by - 1], [68, by - 5 + sw], [60, by + 5]], Gl, { t: 3 }); else if (S.tail === 'flame') flame(62, by + 1, 1.2);
+      e(50, by + 1, 11, 8, M, { rot: 0.15 }); if (S.pattern === 'stripes') for (let i = 0; i < 3; i++) L(45 + i * 5, by - 6 + i * 0.5, 45 + i * 5, by + 8, A[1], 1.6); else pattern(50, by + 1, 9, 7);
+      if (S.shell) { e(47, by - 3, 13, 7.5, ramp(S.shell)); L(47, by - 10, 47, by + 3, ramp(S.shell)[0]); e(42, by - 6, 2.4, 1.6, ramp(S.shell)[4], { flat: true }); }
+      if (S.spikes) spikes(42, 56, by - 8);
+      e(35, by, 8, 7, A); e(34, by + 3, 5, 3, B, { flat: true });
+      L(hx - 2, hy - r * 0.8, hx - 8, hy - r * 2 + sw, A[1], 1.2); L(hx + 2, hy - r * 0.8, hx + 1, hy - r * 2.2 - sw, A[1], 1.2); e(hx - 8, hy - r * 2 + sw, 1.5, 1.5, Gl); e(hx + 1, hy - r * 2.2 - sw, 1.5, 1.5, Gl);
+      e(hx, hy, r, r * 0.9, M); horn(hx - 2, hy + 1, r);
+      if (!back) P([[hx - 5, hy + 3], [hx - 11 - act * 2, hy + 5], [hx - 5, hy + 6]], Gl, { t: 2 });
+      eye(hx - 5, hy - 2, 1.2);
+    } else if (plan === 'drake') {
+      // Drache: aufgerichteter Leib, langer Hals, zwei große Schwingen, kräftiger Schweif
+      const by = 45 + br, hx = 21, hy = 23 + br * 1.4 - act * 3, r = 8.5, fl = fl0 * (act ? 1.6 : 0.6);
+      P([[50, by + 2], [62, by + 9 + sw], [67, by + 5 + sw * 2], [54, by - 5]], M, { t: 2 }); if (S.tail === 'flame') flame(67, by + 4 + sw * 2, 1.2); else if (S.tail === 'spike') P([[64, by + 2 + sw * 2], [71, by + 4 + sw * 2], [64, by + 9 + sw * 2]], Gl, { t: 3 }); else if (S.tail === 'fin') P([[64, by + 1 + sw * 2], [71, by - 3 + sw * 2], [70, by + 11 + sw * 2]], A, { t: 3 });
+      P([[42, by - 8], [50, by - 29 - fl * 6], [65, by - 21 - fl * 5], [58, by - 12], [64, by - 4]], A, { t: 1 });
+      e(46, 56, 5, 6, M, { sh: -1 }); e(32, 57, 4.4, 5, M, { sh: -1 }); e(45, 61, 5, 2.2, A, { flat: true }); e(31, 61, 4.4, 2.2, A, { flat: true });
+      e(40, by, 13, 11, M); e(36, by + 4, 8, 6, B, { flat: true }); pattern(42, by, 11, 9); if (S.spikes) spikes(37, 52, by - 10);
+      for (let i = 0; i < 4; i++) e(31 - i * 2.6, by - 7 - i * 4.2, 5.6 - i * 0.4, 5, M, { sh: i % 2 ? 0 : -1 });
+      P([[38, by - 6], [40, by - 27 - fl * 7], [55, by - 23 - fl * 6], [50, by - 12], [56, by - 5], [44, by - 2]], A, { t: 2 }); L(38, by - 6, 40, by - 27 - fl * 7, A[0]); L(38, by - 6, 55, by - 23 - fl * 6, A[0]);
+      if (S.mane) e(hx + 5, hy + 3, 5, 5, A); ears(hx, hy, r); e(hx, hy, r, r * 0.85, M); horn(hx, hy, r);
+      if (!back) { e(hx - 6, hy + 2.5, 5.5, 3.6, M); e(hx - 6, hy + 4, 4, 1.8, B, { flat: true }); p.rect(X(hx - 11), Y(hy + 1.2), 1.6 * k2, 1.3 * k2, INK); }
+      eye(hx - 4, hy - 2.5, 1);
+    } else if (plan === 'ghost') {
+      // Geist: schwebender Leib, der in einen Schweif ausläuft, zwei Ärmchen, Irrlichter
+      const by = 38 + br * 1.5 + Math.sin(t * 1.8) * 2.5, r = 13;
+      for (let i = 0; i < 6; i++) { const u = i / 5; e(38 + u * 14 + Math.sin(t * 2.4 + i) * 2.4 * u, by + 8 + u * 16, 9 - u * 7, 6 - u * 4, M, { sh: i % 2 ? -1 : 0 }); }
+      e(21 - act * 3, by + 4 + sw, 4.5, 3, M, { rot: 0.5 }); e(51, by + 3 - sw, 4.5, 3, M, { rot: -0.5, sh: -1 });
+      wings(44, by - 4);
+      e(36, by, r + 1, r, M); e(34, by + 4, 8, 5, B, { flat: true }); pattern(36, by, 12, 10);
+      if (S.top === 'flame') { flame(30, by - 11, 1.1); flame(37, by - 13, 1.5); flame(43, by - 11, 1); } else if (S.top === 'cloud') { e(29, by - 11, 6, 4.5, B); e(38, by - 13, 7, 5, B); e(45, by - 10, 5, 4, B, { sh: -1 }); }
+      if (S.hood) P([[23, by - 5], [37, by - 23 + sw], [50, by - 4], [36, by - 11]], A, { t: 2 });
+      ears(36, by - 2, r); horn(36, by - 1, r - 1); if (S.spikes) spikes(28, 46, by - 11);
+      e(20, by + 17 + sw * 2, 1.7, 1.7, Gl); e(55, by - 11 - sw * 2, 1.7, 1.7, Gl);
+      eye(27, by - 3, 1.3); eye(38, by - 3, 1.3); if (!back) p.rect(X(31), Y(by + 4), 5 * k2, (act > 0.3 ? 3.2 : 1.2) * k2, INK);
     } else { // blob
       const sq = br * 0.9, by = 48 - sq * 0.5, top = S.top ?? 'moss', ty = by - 12;
       if (S.tentacles) for (let i = 0; i < S.tentacles; i++) { const x = 26 + i * (20 / Math.max(1, S.tentacles - 1)), w = Math.sin(t * 3 + i) * 2.5; L(x, by + 8, x + w, by + 15, A[2], 1.6); L(x + w, by + 15, x - w, by + 22, A[1], 1.4); e(x - w, by + 22, 1.4, 1.4, Gl); }

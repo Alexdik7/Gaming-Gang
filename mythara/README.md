@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.14.0:** 91 Mythen. Neue Baupläne `insect`, `drake`, `ghost` in `art/beasts.js`; 20 neue Arten am Ende von data.js (Schwerpunkt Normal/Funke/Schatten), dritte Stufen Pelzkoloss/Donnermarder/Himmelsgrat, verzweigte Entwicklungen über `SPECIES[x].branch(m)` (Wispel nach Bindung, Staubwusel nach Wesen; `gainXp`), übrige Starter nach dem Abspann selten in der Aue (`WILD`-Bedingung `'flag:<name>'`). Galerie: `tools/beasts.html?from=71`.
+
 **v1.13.0:** Doppelkämpfe als eigene Szene `battle/duo.js` (`G.duel({double: true, …})`, Slots `P`/`F`, Zielwahl, „Nachsetzen“ +20 %, keine Items/Flucht, Entwicklungen folgen nach dem nächsten Einzelkampf über `m.evoTo`): Kampfturm-Modus Doppel (`state.turm2`), Geschwisterkampf Okan + Hedda nach dem Erzhüter-Rang (`flags.geschwister`). Angeln: Item `angel` (bei Edda, 400 Kr), Beutel → Wichtiges → `world.fish()`, Tabelle `FISH`.
 
 **v1.12.0:** 71 Mythen: 14 neue am Ende von data.js (`Object.assign(SPECIES, …)`), Auftreten über `WILD`-Eintrag 5 = `'night'`/`'day'`/`'wx:<wetter>'` (Filter in `G.wild`), 6 neue Attacken. Kampfturm „Halle der Stimmen“ bei Alma nach dem Abspann (`turm` in nachspiel.js, Rekord `state.turm`).

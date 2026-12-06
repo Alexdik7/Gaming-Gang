@@ -22,7 +22,7 @@ const G = {
   async give(k, n = 1, quiet) { const s = this.state; s.bag[k] = (s.bag[k] || 0) + n; sfx.get(); if (quiet) toast(`${n > 1 ? n + '× ' : ''}${ITEMS[k].n} erhalten`); else await say(`${s.name} findet ${n > 1 ? n + '× ' : ''}${ITEMS[k].n}!`); },
   autosave() { const s = this.state, p = this.world.p; s.x = p.x; s.y = p.y; s.dir = p.dir; save.store(s); },
   async wild(table) {
-    const night = this.world.night(), L = WILD[table].filter(e => !e[4] || (e[4].startsWith('wx:') ? !this.world.M.indoor && this.state.wx === e[4].slice(3) : (e[4] === 'night') === night)), tot = L.reduce((a, e) => a + e[1], 0); let r = Math.random() * tot, e = L[0]; for (const x of L) { r -= x[1]; if (r <= 0) { e = x; break; } }
+    const night = this.world.night(), L = WILD[table].filter(e => !e[4] || (e[4].startsWith('flag:') ? !!this.state.flags[e[4].slice(5)] : e[4].startsWith('wx:') ? !this.world.M.indoor && this.state.wx === e[4].slice(3) : (e[4] === 'night') === night)), tot = L.reduce((a, e) => a + e[1], 0); let r = Math.random() * tot, e = L[0]; for (const x of L) { r -= x[1]; if (r <= 0) { e = x; break; } }
     if (!this.state.team.some(m => m.hp > 0)) return;
     const s = this.state, foe = mkMon(e[0], e[2] + Math.floor(Math.random() * (e[3] - e[2] + 1))), ch = s.chain?.sp === e[0] ? s.chain.n : 0;
     // Sternform: 1 zu 128, jede Stufe der Fangkette (dieselbe Art in Folge gebunden oder besiegt) erhöht die Chance, höchstens 1 zu 12
@@ -55,7 +55,7 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.13 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.14 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {

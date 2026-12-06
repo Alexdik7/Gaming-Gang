@@ -34,6 +34,6 @@ export function gainXp(m, amt) {
   const ev = []; m.xp += amt;
   while (m.lvl < 100 && m.xp >= xpFor(m.lvl + 1)) { const before = maxHp(m); m.lvl++; m.hp += maxHp(m) - before; ev.push({ t: 'lvl', lvl: m.lvl });
     for (const [l, id] of SPECIES[m.sp].learn) if (l === m.lvl && !m.moves.includes(id)) { if (m.moves.length < 4) m.moves.push(id); else m.moves[0] = id, m.moves.push(m.moves.shift()); ev.push({ t: 'learn', id }); }
-    const e = SPECIES[m.sp].evo; if (e && m.lvl >= e[1]) ev.push({ t: 'evo', to: e[0] }); }
+    const e = SPECIES[m.sp].evo; if (e && m.lvl >= e[1]) ev.push({ t: 'evo', to: SPECIES[m.sp].branch?.(m) || e[0] }); }
   return ev;
 }
