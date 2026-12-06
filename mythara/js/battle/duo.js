@@ -9,6 +9,7 @@ import { Vfx } from './vfx.js';
 import { drawBg, bgTheme } from './bg.js';
 import { WX, wxOf, wxMul, wxAcc, drawWx } from '../world/wx.js';
 import { music } from '../audio/music.js';
+import { learnMove } from '../ui/learn.js';
 import { transition } from './battle.js';
 
 const STG = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
@@ -114,7 +115,7 @@ class Duo {
   async faints() {
     const s = this.s;
     for (let j = 0; j < this.F.length; j++) { const sl = this.F[j]; if (sl.gone || sl.m.hp > 0) continue; sfx.cry(SPECIES[sl.m.sp].cry * 0.6); await tween(0.45, k => (sl.a.faint = k)); sl.gone = true; await this.msg(`${sl.m.name} ist besiegt!`, 0.3);
-      const xp = Math.floor(SPECIES[sl.m.sp].b.reduce((a, b) => a + b, 0) / 6 * sl.m.lvl / 4 * 1.5 * 1.35), who = this.P.filter(p => !p.gone && p.m.hp > 0).map(p => p.m), give = async (m, amt) => { for (const e of gainXp(m, amt)) { if (e.t === 'lvl') { sfx.get(); await this.msg(`${m.name} erreicht Level ${e.lvl}!`, 0.4); } if (e.t === 'learn') await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`, 0.4); if (e.t === 'evo') m.evoTo = e.to; } };
+      const xp = Math.floor(SPECIES[sl.m.sp].b.reduce((a, b) => a + b, 0) / 6 * sl.m.lvl / 4 * 1.5 * 1.35), who = this.P.filter(p => !p.gone && p.m.hp > 0).map(p => p.m), give = async (m, amt) => { for (const e of gainXp(m, amt)) { if (e.t === 'lvl') { sfx.get(); await this.msg(`${m.name} erreicht Level ${e.lvl}!`, 0.4); } if (e.t === 'learn') { if (e.full) await learnMove(m, e.id); else await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`, 0.4); } if (e.t === 'evo') m.evoTo = e.to; } };
       for (const m of who) { const amt = Math.max(1, Math.floor(xp / who.length)); await this.msg(`${m.name} erhält ${amt} Erfahrung.`, 0.25); await give(m, amt); bondUp(m, 3); }
       if (s.bag.epteiler && !s.flags.epOff) for (const m of s.team.filter(m => m.hp > 0 && !who.includes(m) && m.lvl < 100)) await give(m, Math.max(1, Math.floor(xp * 0.5)));
       for (const p of this.P) if (!p.gone) p.hp = p.m.hp;

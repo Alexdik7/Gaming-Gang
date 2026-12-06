@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.17.0:** Attacken lernen mit Abfrage: `gainXp` meldet bei vollem Satz `{t:'learn', id, full:true}` und ändert nichts; `ui/learn.js` (`learnMove`) fragt, welche Attacke vergessen wird (oder Verzicht) – Einzel- und Doppelkampf. Oberfläche: einheitliche, deutliche Auswahl über `selBox`/`dark` (goldene Fläche, dunkle Schrift), `selFrame` (leuchtender Rahmen für dunkle Karten) und `pointer` in ui.js – genutzt in Auswahllisten, Hauptmenü, Beutel, Team, Lager, Sammelbuch, Kampf-Listen. Bildschirm-Themen über `Screen.head(c, titel, hinweis, thema)`: `bag` (Rucksack mit aufschlagender Klappe, Schnalle, genähte Taschen), `dex` (Buch), `map` (aufrollende Karte), `pass` (Ausweis).
+
 **v1.16.0:** Trainer mit `sight` laufen nach dem „!“ bis direkt vor die Spielfigur und fordern dann heraus (`step` in kap1b.js; die Figur dreht sich zum Gegner). Einmaliger Ausgleich beim Laden (`flags.lv12` in `begin`, main.js): Team-Mythen unter Level 12 steigen auf Level 12.
 
 **v1.15.0:** 117 Mythen. Bauplan `crab`; Helfer `third(von, id, …)` in data.js für dritte Stufen (8 neue: Orkanfalke, Sternkauz, Urbock, Sternmeduse, Nachtfürst, Wüstenläufer, Hainkoloss, Himmelswirbel); Typstein-Entwicklungen über `branch` + `m.item` (Glutling + Schattenstein → Kohlwicht, Tangling + Felsstein → Riffwurzel); 8 neue Linien. Galerie: `tools/beasts.html?from=91`.

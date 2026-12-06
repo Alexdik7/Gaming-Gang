@@ -3,7 +3,7 @@ import { E, input, pressed, push, pop, sfx, tween, easeOut } from '../engine.js'
 import { Beast } from '../art/beasts.js';
 import { SPECIES, MOVES, TYPES, STATUS, ABIL, ITEMS } from '../data/data.js';
 import { maxHp, specOf, monName, restore, natText, abilOf, hearts } from '../data/mon.js';
-import { panel, label, font, wrap, COL, ask, toast } from './ui.js';
+import { panel, label, font, wrap, COL, ask, toast, selFrame, pointer } from './ui.js';
 
 const chip = (c, st, x, y) => { const S = STATUS[st]; c.fillStyle = S.c; c.beginPath(); c.roundRect(x, y, 19, 8, 4); c.fill(); label(c, S.k, x + 9.5, y + 1, 5.5, '#10141f', 'center', 800); };
 // Mythen-Lager: oben das Team (6 Plätze), darunter das Lager als Raster. A greift, A auf einem zweiten Platz tauscht/verschiebt, SELECT lässt frei.
@@ -39,7 +39,7 @@ class Box {
     label(c, 'Mythen-Lager', 12, 8 + E.top, 13, COL.gold, 'left', 800); label(c, this.grab >= 0 ? 'Wähle den Zielplatz' : 'A: greifen · nochmal A: ablegen', W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500);
     label(c, 'TEAM', g.x0 + 2, g.yT - 9, 6, COL.teal, 'left', 800); label(c, `LAGER  ${this.B.length}`, g.x0 + 2, g.yB - 9, 6, COL.teal, 'left', 800); const rowsAll = (this.n - 6) / 6; if (rowsAll > g.rows) label(c, `Reihe ${sc + 1}–${Math.min(rowsAll, sc + g.rows)} / ${rowsAll}`, W - g.x0 - 2, g.yB - 9, 6, COL.dim, 'right', 600);
     for (let j = 0; j < this.n; j++) { const r = this.cell(j); if (!r) continue; const m = this.get(j), on = j === this.i;
-      panel(c, r.x + 1, r.y + 1, r.s - 2, r.s - 2, { r: 5, line: j === this.grab ? COL.teal : on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.14)', top: on ? 'rgba(52,62,104,.98)' : j < 6 ? 'rgba(34,42,76,.95)' : 'rgba(24,28,52,.95)' });
+      panel(c, r.x + 1, r.y + 1, r.s - 2, r.s - 2, { r: 5, line: j === this.grab ? COL.teal : 'rgba(255,255,255,.14)', top: on ? 'rgba(74,86,150,.98)' : j < 6 ? 'rgba(34,42,76,.95)' : 'rgba(24,28,52,.95)' }); if (on) selFrame(c, r.x + 1, r.y + 1, r.s - 2, r.s - 2, 5);
       if (!m) continue; c.imageSmoothingEnabled = false; c.globalAlpha = this.k * (j === this.grab ? 0.5 : m.hp > 0 ? 1 : 0.4); c.drawImage(this.team.beast(m).render(on ? E.t : 0.5), r.x + 1, r.y - 1, r.s - 2, r.s - 2); c.globalAlpha = this.k; c.imageSmoothingEnabled = true;
       label(c, '' + m.lvl, r.x + r.s - 4, r.y + r.s - 10, 5.5, m.star ? COL.gold : COL.ink, 'right', 800); if (m.star) label(c, '★', r.x + 4, r.y + 3, 6, COL.gold, 'left', 800); }
     const m = this.get(this.i), y = g.yB + g.rows * g.s + 6; panel(c, 8, y, W - 16, H - y - 26, { r: 7 });
@@ -68,7 +68,7 @@ class Team {
     const W = E.LW, H = E.LH; c.fillStyle = `rgba(8,10,24,${0.9 * this.k})`; c.fillRect(0, 0, W, H); c.globalAlpha = this.k;
     label(c, 'Dein Team', 12, 8 + E.top, 13, COL.gold, 'left', 800); label(c, this.grab >= 0 ? 'Wähle den Tauschplatz' : 'Antippen: auswählen · nochmal: verschieben', W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500);
     this.rows().forEach((r, i) => { const m = this.L[i], S = SPECIES[m.sp], on = i === this.i, mx = maxHp(m), k = Math.max(0, m.hp / mx);
-      panel(c, r.x, r.y, r.w, r.h, { r: 7, line: i === this.grab ? COL.teal : on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.18)', top: on ? 'rgba(52,62,104,.98)' : 'rgba(30,36,64,.95)' });
+      panel(c, r.x, r.y, r.w, r.h, { r: 7, line: i === this.grab ? COL.teal : 'rgba(255,255,255,.18)', top: on ? 'rgba(74,86,150,.98)' : 'rgba(30,36,64,.95)', bot: on ? 'rgba(40,48,96,.98)' : undefined }); if (on) { selFrame(c, r.x, r.y, r.w, r.h, 7); pointer(c, 1, r.y + r.h / 2, '#ffd65a'); } if (i === this.grab) { c.strokeStyle = COL.teal; c.lineWidth = 2; c.setLineDash([4, 3]); c.beginPath(); c.roundRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 6); c.stroke(); c.setLineDash([]); c.lineWidth = 1; }
       c.imageSmoothingEnabled = false; c.globalAlpha = this.k * (m.hp > 0 ? 1 : 0.4); c.drawImage(this.beast(m).render(on ? E.t : 0.5), r.x + 2, r.y - 2, 48, 48); c.globalAlpha = this.k; c.imageSmoothingEnabled = true;
       label(c, monName(m), r.x + 52, r.y + 5, 10, m.star ? COL.gold : COL.ink, 'left', 700); label(c, 'Lv ' + m.lvl, r.x + r.w - 9, r.y + 6, 8, COL.gold, 'right', 700);
       S.types.forEach((t, j) => { c.fillStyle = TYPES[t].c; c.beginPath(); c.roundRect(r.x + 52 + j * 30, r.y + 18.5, 27, 8, 4); c.fill(); label(c, TYPES[t].n, r.x + 65.5 + j * 30, r.y + 19.5, 5.5, '#10141f', 'center', 800); });

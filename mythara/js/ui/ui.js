@@ -10,6 +10,12 @@ export function panel(c, x, y, w, h, o = {}) {
   c.lineWidth = 0.8; c.strokeStyle = o.line || 'rgba(242,193,78,.75)'; c.stroke(); c.beginPath(); c.roundRect(x + 1.5, y + 1.5, w - 3, h - 3, Math.max(1, r - 1.5)); c.strokeStyle = 'rgba(255,255,255,.07)'; c.stroke(); c.restore();
 }
 export function wrap(c, text, maxW) { const out = []; for (const para of String(text).split('\n')) { let line = ''; for (const word of para.split(' ')) { const t = line ? line + ' ' + word : word; if (c.measureText(t).width > maxW && line) { out.push(line); line = word; } else line = t; } out.push(line); } return out; }
+// Deutliche Auswahl im ganzen Spiel: helle goldene Fläche mit dunkler Schrift (selBox + dark), Zeiger (pointer), leuchtender Rahmen für dunkle Karten (selFrame)
+export const SELINK = '#1c1508';
+export const dark = (c, t, x, y, px = 9, col = SELINK, al = 'left', w = 800) => { c.font = font(px, w); c.textAlign = al; c.textBaseline = 'top'; c.fillStyle = col; c.fillText(t, x, y); };
+export function selBox(c, x, y, w, h, r = 6) { const p = 0.5 + 0.5 * Math.sin(E.t * 5); c.save(); c.shadowColor = 'rgba(255,214,90,.95)'; c.shadowBlur = (5 + p * 7) * E.S; const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#fff0b0'); g.addColorStop(1, '#f2b93a'); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.restore(); c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5, r); c.stroke(); c.lineWidth = 1; }
+export function selFrame(c, x, y, w, h, r = 7) { const p = 0.5 + 0.5 * Math.sin(E.t * 5); c.save(); c.shadowColor = 'rgba(255,214,90,.95)'; c.shadowBlur = (6 + p * 8) * E.S; c.strokeStyle = '#ffd65a'; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x, y, w, h, r); c.stroke(); c.restore(); c.strokeStyle = '#ffffff'; c.lineWidth = 0.8; c.beginPath(); c.roundRect(x + 1.6, y + 1.6, w - 3.2, h - 3.2, Math.max(1, r - 1.5)); c.stroke(); c.lineWidth = 1; }
+export function pointer(c, x, y, col = '#b8321f') { const o = Math.sin(E.t * 7) * 1.4; c.fillStyle = col; c.beginPath(); c.moveTo(x + o, y - 4); c.lineTo(x + 6 + o, y); c.lineTo(x + o, y + 4); c.closePath(); c.fill(); }
 export const label = (c, t, x, y, px = 9, col = COL.ink, al = 'left', w = 600) => { c.font = font(px, w); c.textAlign = al; c.textBaseline = 'top'; c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(t, x + 0.5, y + 0.7); c.fillStyle = col; c.fillText(t, x, y); };
 
 // ---------------------------------------------------------------- Dialog mit Schreibmaschine
@@ -50,7 +56,7 @@ class Choice {
     panel(c, g.x, g.y + (1 - this.in) * 8, g.w, g.h);
     if (this.o.title) label(c, this.o.title, g.x + g.w / 2, g.y + 6, 8.5, COL.gold, 'center', 700);
     if (g.sc > 0) label(c, '▲', g.x + g.w - 12, g.y + 5, 6, COL.teal, 'center'); if (g.sc + g.vis < this.items.length) label(c, '▼', g.x + g.w - 12, g.y + g.h - 9, 6, COL.teal, 'center');
-    this.items.forEach((it, k) => { if (k < g.sc || k >= g.sc + g.vis) return; const y = g.y0 + (k - g.sc) * g.rh; if (k === this.i) { c.fillStyle = 'rgba(88,216,232,.18)'; c.beginPath(); c.roundRect(g.x + 4, y + 1, g.w - 8, g.rh - 2, 4); c.fill(); c.fillStyle = COL.teal; c.fillRect(g.x + 4, y + 4, 2, g.rh - 8); } label(c, it.label, g.x + 13, y + 5.5, 9.5, it.off ? COL.dim : COL.ink); if (it.right) label(c, it.right, g.x + g.w - 10, y + 6, 8, COL.gold, 'right'); });
+    this.items.forEach((it, k) => { if (k < g.sc || k >= g.sc + g.vis) return; const y = g.y0 + (k - g.sc) * g.rh; if (k === this.i) { selBox(c, g.x + 4, y + 1, g.w - 8, g.rh - 2, 5); pointer(c, g.x + 8, y + g.rh / 2); dark(c, it.label, g.x + 18, y + 5.5, 9.5, it.off ? '#8a7a58' : SELINK); if (it.right) dark(c, it.right, g.x + g.w - 10, y + 6, 8, '#6a4a10', 'right'); } else { label(c, it.label, g.x + 18, y + 5.5, 9.5, it.off ? COL.dim : COL.ink); if (it.right) label(c, it.right, g.x + g.w - 10, y + 6, 8, COL.gold, 'right'); } });
     const d = this.items[this.i].desc; if (d) { c.font = font(8, 500); const ls = wrap(c, d, E.LW - 40); panel(c, 10, g.y + g.h + 6, E.LW - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, k) => label(c, l, 20, g.y + g.h + 11 + k * 10.5, 8, COL.dim, 'left', 500)); }
     c.globalAlpha = 1;
   }
