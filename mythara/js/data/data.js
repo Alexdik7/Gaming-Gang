@@ -6,7 +6,9 @@ export const TYPES = {
 // stark gegen / schwach gegen
 const S = { flora: ['flut', 'fels'], glut: ['flora', 'schatten'], flut: ['glut', 'fels'], sturm: ['flora', 'flut'], fels: ['glut', 'funke', 'sturm'], funke: ['flut', 'sturm'], schatten: ['licht', 'normal'], licht: ['schatten'] };
 const Wk = { flora: ['glut', 'flora', 'sturm'], glut: ['flut', 'glut', 'fels'], flut: ['flora', 'flut', 'funke'], sturm: ['fels', 'funke'], fels: ['flora', 'flut'], funke: ['flora', 'fels', 'funke'], schatten: ['schatten'], licht: ['licht', 'fels'], normal: ['fels'] };
-export const eff = (atk, defs) => defs.reduce((m, d) => m * (S[atk]?.includes(d) ? 2 : Wk[atk]?.includes(d) ? 0.5 : 1), 1);
+// keine Wirkung: Funke prallt an Fels ab, Normal-Attacken gehen durch Schatten-Mythen hindurch
+export const IMMUNE = { funke: ['fels'], normal: ['schatten'] };
+export const eff = (atk, defs) => defs.reduce((m, d) => m * (IMMUNE[atk]?.includes(d) ? 0 : S[atk]?.includes(d) ? 2 : Wk[atk]?.includes(d) ? 0.5 : 1), 1);
 
 // Wesen: [Name, gestärkter Wert, geschwächter Wert] (1 Angriff, 2 Abwehr, 3 Sp.-Angriff, 4 Sp.-Abwehr, 5 Tempo) – je ±10 %
 export const STATN = ['KP', 'Angriff', 'Abwehr', 'Sp.-Angriff', 'Sp.-Abwehr', 'Tempo'];

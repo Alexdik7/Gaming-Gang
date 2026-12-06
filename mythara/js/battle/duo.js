@@ -57,7 +57,7 @@ class Duo {
       const c = await choose(items, { title: `${m.name} – Attacke wählen`, w: 210 });
       if (c === m.moves.length) { const b = await choose(bench.map(x => ({ label: `${x.name}  Lv ${x.lvl}`, right: `${Math.ceil(x.hp)}/${maxHp(x)}` })), { title: 'Wen einwechseln?', cancel: true, w: 200 }); if (b === null) continue; this.claimed.add(bench[b]); return { t: 'switch', sl, i, to: bench[b] }; }
       const id = m.moves[c], M = MOVES[id]; let ti = tg[0];
-      if (!(M.k === 'stat' && (M.e?.self || M.e?.heal)) && tg.length > 1) { const t = await choose(tg.map(j => { const f = this.F[j].m, e = M.p ? eff(M.t, SPECIES[f.sp].types) : 1; return { label: `${f.name}  Lv ${f.lvl}`, right: e > 1 ? 'sehr wirksam' : e < 1 ? 'wenig wirksam' : '' }; }), { title: `${M.n} auf …`, cancel: true, w: 210 }); if (t === null) continue; ti = tg[t]; }
+      if (!(M.k === 'stat' && (M.e?.self || M.e?.heal)) && tg.length > 1) { const t = await choose(tg.map(j => { const f = this.F[j].m, e = M.p ? eff(M.t, SPECIES[f.sp].types) : 1; return { label: `${f.name}  Lv ${f.lvl}`, right: e === 0 ? 'keine Wirkung' : e > 1 ? 'sehr wirksam' : e < 1 ? 'wenig wirksam' : '' }; }), { title: `${M.n} auf …`, cancel: true, w: 210 }); if (t === null) continue; ti = tg[t]; }
       return { t: 'move', side: 'p', sl, id, ti };
     }
   }
@@ -90,6 +90,7 @@ class Duo {
     const mul = (hA.k === 'kraft' ? 1.1 : hA.k === 'type' && hA.type === M.t ? 1.2 : 1) * (holdOf(he).k === 'schutz' ? 0.9 : 1) * wxMul(this.wx, M.t) * (abM === 'notkraft' && stab > 1 && me.hp < maxHp(me) / 3 ? 1.4 : 1) * (phys && abH === 'steinhaut' ? 0.9 : 1) * follow;
     const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * mul * (crit ? 1.5 : 1) * (0.85 + Math.random() * 0.15)));
     const tough = abH === 'zaeh' && he.hp === maxHp(he) && dmg >= he.hp && he.hp > 1, bd = he.bond || 0, loyal = !tough && side === 'f' && dmg >= he.hp && he.hp > 1 && bd >= 50 && Math.random() < (bd >= 80 ? 0.18 : 0.1);
+    if (e === 0) { await this.lunge(sl, 0.5); sfx.bump(); return this.msg(`Es hat keine Wirkung auf ${he.name}!`, 0.4); }
     await this.lunge(sl, 1); const col = TYPES[M.t].c; this.vfx.burst(p.x, p.y - 36, 20, [col, '#ffffff'], 120, 5); this.vfx.ring(p.x, p.y - 36, col, 34, 0.35, 0.8, 3); this.vfx.sparks(p.x, p.y - 36, 10, [col, '#ffffff'], 150);
     he.hp = tough || loyal ? 1 : Math.max(0, he.hp - dmg); const big = e > 1 || crit; (big ? sfx.strong : sfx.hit)(); E.shake = big ? 0.8 : 0.4; const d = (this.dmg = { x: p.x, y: p.y - 70, n: dmg, k: 0, big }); tween(0.9, k => (d.k = k)).then(() => { if (this.dmg === d) this.dmg = null; });
     const H = ts.a; tween(0.45, k => { H.hurt = (1 - k) * (Math.floor(k * 8) % 2 ? 0.2 : 0.9); H.x = Math.sin(k * 30) * 4 * (1 - k); }).then(() => { H.hurt = 0; H.x = 0; });

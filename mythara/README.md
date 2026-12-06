@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.19.0:** Wirkungslose Typen: `IMMUNE` in data.js (`eff` liefert 0) – Funke wirkt nicht auf Fels, Normal nicht auf Schatten. Kampf (Einzel und Doppel) meldet „Es hat keine Wirkung“, die Attackenwahl zeigt „✕ Keine Wirkung“, die Gegner-KI meidet wirkungslose Attacken.
+
 **v1.18.0:** 145 Mythen. 28 weitere dritte Stufen über `third()` (Tabelle am Ende von data.js) – jetzt haben 42 von 44 Entwicklungslinien drei Stufen (Ausnahmen: die verzweigten Linien Wispel und Staubwusel), dazu 11 Einzel-Mythen. Vier neue Attacken (Gezeitenbruch, Feuersturm, Dornenwald, Orkanstoß). Galerie: `tools/beasts.html?from=117`.
 
 **v1.17.0:** Attacken lernen mit Abfrage: `gainXp` meldet bei vollem Satz `{t:'learn', id, full:true}` und ändert nichts; `ui/learn.js` (`learnMove`) fragt, welche Attacke vergessen wird (oder Verzicht) – Einzel- und Doppelkampf. Oberfläche: einheitliche, deutliche Auswahl über `selBox`/`dark` (goldene Fläche, dunkle Schrift), `selFrame` (leuchtender Rahmen für dunkle Karten) und `pointer` in ui.js – genutzt in Auswahllisten, Hauptmenü, Beutel, Team, Lager, Sammelbuch, Kampf-Listen. Bildschirm-Themen über `Screen.head(c, titel, hinweis, thema)`: `bag` (Rucksack mit aufschlagender Klappe, Schnalle, genähte Taschen), `dex` (Buch), `map` (aufrollende Karte), `pass` (Ausweis).
