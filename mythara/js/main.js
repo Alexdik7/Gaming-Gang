@@ -4,7 +4,7 @@ import { E, start, push, pop, pressed, input, save, sfx, fadeTo, tween, easeOut,
 import { World } from './world/world.js';
 import { say, choose, ask, toast, label, panel, font, COL, drawControls } from './ui/ui.js';
 import { SPECIES, ITEMS, WILD } from './data/data.js';
-import { mkMon, maxHp, restore, grown } from './data/mon.js';
+import { mkMon, maxHp, restore, grown, xpFor } from './data/mon.js';
 import * as story from './story/story.js';
 import { battle } from './battle/battle.js';
 import { music } from './audio/music.js';
@@ -55,7 +55,7 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.15 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.16 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {
@@ -64,7 +64,9 @@ async function newGame() {
   await say(['Lindenhain, ein Dorf am Rand der Lindenmark.', 'Heute Nacht hat es wieder gewittert, obwohl kein Wölkchen am Himmel stand …']);
   G.world.busy = false; G.autosave();
 }
-function begin(s) { G.state = { ...fresh(), ...s }; G.state.bag.epteiler ||= 1; // EP-Teiler gibt es von Anfang an
+function begin(s) { G.state = { ...fresh(), ...s }; G.state.bag.epteiler ||= 1;
+  // Einmaliger Ausgleich (Wunsch des Spielers): alle Team-Mythen unter Level 12 steigen auf Level 12, höhere bleiben unverändert
+  if (!G.state.flags.lv12) { G.state.flags.lv12 = 1; for (const m of G.state.team) if (m.lvl < 12) { m.lvl = 12; m.xp = xpFor(12); for (const [l, id] of SPECIES[m.sp].learn) if (l <= 12 && !m.moves.includes(id)) { m.moves.push(id); if (m.moves.length > 4) m.moves.shift(); } m.hp = maxHp(m); } } // EP-Teiler gibt es von Anfang an
   G.world = new World(G); push(G.world); G.world.load(s.map, s.x, s.y, s.dir); fadeTo(0, 0.5); }
 // Titel: Dorf in der Abenddämmerung
 G.state = { ...fresh(), time: 19.3, map: 'lindenhain' }; G.world = new World(G); G.world.quiet = true; push(G.world); G.world.load('lindenhain', 8, 12, 'right'); G.world.busy = true; G.world.p.hidden = true;

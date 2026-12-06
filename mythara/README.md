@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.16.0:** Trainer mit `sight` laufen nach dem „!“ bis direkt vor die Spielfigur und fordern dann heraus (`step` in kap1b.js; die Figur dreht sich zum Gegner). Einmaliger Ausgleich beim Laden (`flags.lv12` in `begin`, main.js): Team-Mythen unter Level 12 steigen auf Level 12.
+
 **v1.15.0:** 117 Mythen. Bauplan `crab`; Helfer `third(von, id, …)` in data.js für dritte Stufen (8 neue: Orkanfalke, Sternkauz, Urbock, Sternmeduse, Nachtfürst, Wüstenläufer, Hainkoloss, Himmelswirbel); Typstein-Entwicklungen über `branch` + `m.item` (Glutling + Schattenstein → Kohlwicht, Tangling + Felsstein → Riffwurzel); 8 neue Linien. Galerie: `tools/beasts.html?from=91`.
 
 **v1.14.0:** 91 Mythen. Neue Baupläne `insect`, `drake`, `ghost` in `art/beasts.js`; 20 neue Arten am Ende von data.js (Schwerpunkt Normal/Funke/Schatten), dritte Stufen Pelzkoloss/Donnermarder/Himmelsgrat, verzweigte Entwicklungen über `SPECIES[x].branch(m)` (Wispel nach Bindung, Staubwusel nach Wesen; `gainXp`), übrige Starter nach dem Abspann selten in der Aue (`WILD`-Bedingung `'flag:<name>'`). Galerie: `tools/beasts.html?from=71`.
