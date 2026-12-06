@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.8.0:** Nachspiel in `story/nachspiel.js` (hängt in story.js vor allen Kapiteln: `NS.talk`/`NS.goal`/`NS.step`). Nach dem Abspann startet Maelis die Hüterprüfung (`flags.liga`): Rückkämpfe gegen Krull/Hedda/Voss (Lv 44–48, `liga_<id>`), dann Maelis (Lv 50–53) → Rang Erzhüter `flags.erz`. Danach warten die Boten Sturmgroll (Außenposten), Maregon (Plattform), Ignarok (Hohlweg) als fangbare Lv-55-Begegnungen (`G.fight({wild, epic})`).
+
 **v1.7.0:** Mythen-Lager (Team → SELECT/Knopf „Lager“: greifen, tauschen, ablegen, freilassen; Mythen im Lager ruhen sich aus) in `ui/team.js` (`Box`). Zustände Brand/Gift/Starre/Schlaf: `STATUS` in data.js, `m.status`/`m.sleep`, Attacken mit `st: [zustand, chance]` oder `e.status`, `inflict`/`statusTick` in battle.js, neue Attacken Giftsporen/Schlaflied/Starrblick, Item Heilkraut (`cure`), Zustand erhöht die Fangchance (×1,5, Schlaf ×2 in `catchP`).
 ## Stand v1.6.0 (Geschichte komplett: 3 Kapitel, 4 Enden, 57 Mythen) (Kapitel 1 komplett)
 - Karten: Lindenhain, Lindenpfad, Erlenpass, Stadt Erlenfurt, Helix-Außenposten, 11 Innenräume; Tag/Nacht mit Lichtschicht.

@@ -29,7 +29,7 @@ class Battle {
   pos(side) { const h = E.LH - 150; return side === 'f' ? { x: E.LW * 0.70, y: h * 0.50 } : { x: E.LW * 0.30, y: h * 0.90 }; }
   // ---------------------------------------------------------------- Ablauf
   async run() {
-    const o = this.o, s = this.s, I = this.in, F = this.F, cryF = () => sfx.cry(SPECIES[F.sp].cry); music.push(o.boss ? 'boss' : 'battle'); s.seen[F.sp] = 1;
+    const o = this.o, s = this.s, I = this.in, F = this.F, cryF = () => sfx.cry(SPECIES[F.sp].cry); music.push(o.boss || o.epic ? 'boss' : 'battle'); s.seen[F.sp] = 1;
     fadeTo(0, 0.35); tween(0.9, k => (I.bars = 1 - k * 0.55));
     if (o.trainer) {
       // Trainer: beide Figuren laufen ein, VS-Einblendung, Wurf des Siegelsteins

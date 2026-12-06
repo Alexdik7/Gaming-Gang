@@ -6,15 +6,16 @@ import { mkMon, maxHp, restore } from '../data/mon.js';
 import * as K2 from './kap1b.js';
 import * as K3 from './kap2.js';
 import * as K5 from './kap3.js';
+import * as NS from './nachspiel.js';
 export const onMap = (G, id) => { K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
-export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); };
+export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); if (!W.busy) await NS.step(G, W); };
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
 const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ruf bei ${REP[k]} ${n > 0 ? '+' : ''}${n}`); };
 
 // Aktuelles Ziel (Anzeige links oben)
 export function goal(s) {
-  const f = s.flags;
+  const f = s.flags, ns = NS.goal(s); if (ns) return ns;
   if (!f.intro) return { t: 'Ein besonderer Tag', d: 'Sprich mit Mama.' };
   if (!f.starter) return { t: 'Der erste Bund', d: 'Hüterin Maelis erwartet dich im Hüterhaus (grünes Dach).' };
   if (!f.tovin1) return { t: 'Tovin wartet', d: 'Dein Freund Tovin steht auf dem Dorfplatz.' };
@@ -25,6 +26,7 @@ export function goal(s) {
 
 export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name };
+  if (await NS.talk(G, n, W)) return;
   if (await K5.pre(G, n, W)) return;
   switch (n.id) {
     case 'mum':
