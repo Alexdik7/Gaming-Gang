@@ -15,3 +15,23 @@ services:
         sync: false
       - key: NODE_VERSION
         value: "20"
+
+  # Retouren-Erfassung (eigene Anwendung, siehe retouren/README.md)
+  - type: web
+    name: retouren-erfassung
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: retouren
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MONGODB_DB
+        value: retouren
+      - key: NODE_VERSION
+        value: "22"

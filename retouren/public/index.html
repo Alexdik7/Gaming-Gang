@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Retouren">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Retouren-Erfassung</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><h1 id="title">Retouren</h1><button class="small" id="back" data-act="back" hidden>Zur Liste</button></div></header>
+<div class="wrap"><main id="view"></main></div>
+<nav id="nav" hidden><div class="wrap">
+  <button data-act="tab" data-tab="list" id="nav-list">Retouren</button>
+  <button class="pri" data-act="scan" id="nav-scan">Scannen</button>
+  <button data-act="tab" data-tab="cfg" id="nav-cfg">Einstellungen</button>
+</div></nav>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h"><div class="card stack">
+  <div class="row"><h2 id="sheet-h" style="flex:1">Barcode scannen</h2><button class="small" data-act="closeScan">Schließen</button></div>
+  <p class="mute">DHL-Label oder Barcode des Plattform-Belegs. Auf dem DHL-Label den Barcode der Sendungsnummer nehmen, nicht den Leitcode.</p>
+  <video id="video" playsinline muted hidden></video>
+  <div class="row">
+    <button class="pri" id="liveBtn" data-act="live" style="flex:1">Kamera starten</button>
+    <button data-act="photo" style="flex:1">Foto aufnehmen</button>
+  </div>
+  <input type="file" id="file" accept="image/*" capture="environment" hidden>
+  <div class="row"><label for="manual">Oder Nummer eintippen<input id="manual" inputmode="text" autocomplete="off" placeholder="z. B. 00340434161094042557"></label></div>
+  <button data-act="manual">Übernehmen</button>
+  <p class="mute" id="scanMsg" aria-live="polite"></p>
+</div></div>
+<div id="toast" role="status"></div>
+<script src="lib/zxing.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
