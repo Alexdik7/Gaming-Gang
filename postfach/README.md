@@ -11,6 +11,18 @@ Web-App für PC und iPhone, die dem Team der Cannabis-Abteilung die Arbeit im ge
 Eine E-Mail bleibt offen, bis sie aus Outlook beantwortet wurde (wird automatisch erkannt) oder jemand sie als „nicht relevant“ oder „erledigt“ markiert.
 Eigenständige Anwendung, hat nichts mit den Spielen in diesem Repository zu tun.
 
+## So arbeitet man damit
+
+Die App öffnet sich im Reiter **Jetzt** und führt durch den Tag:
+
+1. Sie sucht selbst die nächste E-Mail aus: zuerst, was zu lange wartet, dann die eigenen, dann freie E-Mails aus dem Posteingang.
+2. Oben steht in ein, zwei Sätzen, worum es geht. Darunter liegt die fertige Antwort.
+3. Was die App nicht wissen kann (Bestand, Zahlungseingang, Stand im Portal), steht als gelbe Lücke im Brief und als Feld darüber. Eintragen oder „Weglassen“.
+4. Ein Knopf: **Passt – in Outlook ablegen und weiter**. Die nächste E-Mail kommt von selbst. Eine freie E-Mail wandert dabei in den eigenen Reiter.
+5. Daneben: Später, Nicht relevant, Schon erledigt, Weitergeben. Abhaken lässt sich ein paar Sekunden lang rückgängig machen.
+
+Unter **Alle E-Mails** gibt es weiterhin die Liste mit Suche und Filtern. Am PC: Strg+Eingabe drückt den Hauptknopf.
+
 ## Ausprobieren ohne Outlook
 
 ```

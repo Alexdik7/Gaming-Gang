@@ -225,6 +225,8 @@ async function apiRoute(req, res, url) {
       if (!text) throw new Err(400, 'Der Entwurf ist leer.');
       if (/\[BITTE PRÜFEN/.test(text)) throw new Err(400, 'Im Entwurf stehen noch Stellen mit „BITTE PRÜFEN“. Bitte zuerst ausfüllen.');
       await src.replyDraft(mail.id, text);
+      // wer eine freie E-Mail bearbeitet, bekommt sie: in den eigenen Reiter verschieben
+      if (!mail.owner && state.folders[u.name]) { try { await src.move(mail.id, state.folders[u.name]); mail.owner = u.name; } catch { /* bleibt im Posteingang */ } }
       Object.assign(mail, { draft: text, outlookDraft: Date.now(), draftUser: u.name }); await db.put('mails', mail.id, mail);
       return send(res, 200, { mail });
     }

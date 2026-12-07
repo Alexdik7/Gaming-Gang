@@ -111,6 +111,8 @@ test('Zuordnen verschiebt in Outlook; Entwurf mit offenen Stellen geht nicht rau
   r = await anna('POST', '/api/mails/m1/outlook', { text: 'Guten Tag,\n<b>Ihr Paket</b> kommt morgen.' });
   assert.equal(r.status, 200); assert.ok(r.body.mail.outlookDraft);
   assert.match(G.drafts['d-m1'], /Guten Tag,<br>&lt;b&gt;Ihr Paket&lt;\/b&gt; kommt morgen\..*<p>Zitat<\/p>/s);
+  r = await anna('POST', '/api/mails/m3/outlook', { text: 'Guten Tag, die Bestellung ist storniert.' });
+  assert.equal(r.body.mail.owner, 'anna', 'freie E-Mail wird beim Bearbeiten zugeordnet'); assert.equal(G.msgs.find(m => m.id === 'm3').folder, 'f-anna');
   assert.ok(!G.calls.some(c => /\/send/i.test(c)), 'die App sendet nie selbst');
 });
 test('Neuer Entwurf mit Wunsch, nicht relevant, wieder öffnen', async () => {
