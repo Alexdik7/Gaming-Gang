@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Postfach">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Postfach-Assistent</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><h1 id="title">Postfach</h1><span class="mute" id="sync"></span><button class="small" id="back" data-act="back" hidden>Zur Liste</button></div></header>
+<div class="wrap"><main id="view"></main></div>
+<nav id="nav" hidden><div class="wrap">
+  <button data-act="tab" data-tab="inbox" id="nav-inbox">Postfach</button>
+  <button data-act="tab" data-tab="tpl" id="nav-tpl">Vorlagen</button>
+  <button data-act="tab" data-tab="cfg" id="nav-cfg">Einstellungen</button>
+</div></nav>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

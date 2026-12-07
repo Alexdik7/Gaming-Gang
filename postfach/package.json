@@ -1,0 +1,21 @@
+{
+  "name": "postfach-assistent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Team-Postfach-Assistent: Outlook-Mails sortieren, Antwort-Entwürfe, Erinnerungen",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "DEMO=1 node server.js",
+    "test": "node --test test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "mongodb": "^7.10.0",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
+  }
+}
