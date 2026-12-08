@@ -8,6 +8,7 @@ import { maxHp } from '../data/mon.js';
 import { MAPS } from '../world/maps.js';
 import { panel, label, font, wrap, COL, choose, say, toast, selBox, selFrame, pointer, dark, SELINK } from './ui.js';
 import { teamScreen } from './team.js';
+import { feldMenu } from '../world/feld.js';
 import { exportCode, importCode } from '../story/extras.js';
 import { music } from '../audio/music.js';
 import { REP } from '../story/kap1b.js';
@@ -159,8 +160,10 @@ export async function gadget(G) {
   const s = G.state, W = G.world, q = G.goal(), t = s.time, tag = t < 5.5 ? 'Nacht' : t < 9 ? 'Morgen' : t < 17.5 ? 'Tag' : t < 20 ? 'Abend' : 'Nacht', can = s.flags.reiten && !W.M.indoor && !W.p.swim, fly = s.flags.reise && !W.M.indoor && !W.p.swim;
   const items = [{ k: 'ride', label: W.p.ride ? 'Absteigen' : 'Windläufer rufen', off: !can, desc: can ? 'Böe trägt dich schneller durchs Land. Auch mit B.' : s.flags.reiten ? 'Hier kannst du nicht reiten.' : 'Dafür brauchst du die Windpfeife.' }];
   if (s.flags.reise) items.push({ k: 'fly', label: 'Windreise', off: !fly, desc: fly ? 'Ein Gildenfalke trägt dich zu einem Ort, den du schon besucht hast.' : 'Nur im Freien und an Land.' });
+  if (s.team.length) items.push({ k: 'feld', label: '★ Feldkräfte', desc: 'Je nach Typ können deine Mythen in der Welt helfen: Wetter rufen, Mythen anlocken, Fundstücke aufspüren …' });
   items.push({ k: 'map', label: 'Karte', desc: 'Wo bin ich?' }, { k: 'goal', label: 'Aktuelles Ziel', desc: q ? `${q.t}: ${q.d}` : 'Kein Ziel.' }, { k: 'save', label: 'Schnell speichern', desc: 'Sichert deinen Spielstand sofort.' }, { k: 'x', label: 'Schließen' });
   const c = await choose(items, { title: `Hüterkompass · ${tag}`, cancel: true, w: 170 }), k = c === null ? 'x' : items[c].k;
+  if (k === 'feld') return feldMenu(G);
   if (k === 'ride') return W.toggleRide(); if (k === 'map') return open(MapScr, G); if (k === 'goal' && q) return say(`${q.t}\n${q.d}`); if (k === 'save') { G.autosave(); sfx.ok(); toast('Gespeichert'); }
   if (k === 'fly') { const L = TRAVEL.filter(([id]) => (s.visited || {})[id] && id !== W.id); if (!L.length) return say('Du kennst noch keinen anderen Ort, zu dem ein Falke dich tragen könnte.'); const d = await choose([...L.map(([, , , n]) => ({ label: n })), { label: 'Doch nicht' }], { title: 'Wohin?', cancel: true, w: 150 }); if (d === null || d === L.length) return; W.p.ride = false; s.riding = false; sfx.cry(760); sfx.whoosh(); await W.warp(L[d][0], L[d][1], L[d][2], 'down'); toast(`Gelandet in ${L[d][3]}`); }
 }

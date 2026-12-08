@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.20.0:** Feldkräfte nach Typ wie in Sternflut: `world/feld.js` (`FELD`, `feldMenu`), Aufruf über Hüterkompass (SELECT) → „★ Feldkräfte“. Flora Lockduft (`G.wild`), Schatten Schattenschleier (`state.veil` gegen `state.steps`), Flut/Glut/Sturm rufen Regen/Hitze/Sturm (`state.wx`), Licht klart auf, Funke Magnetsinn (Liste aus `WILD`), Fels Spürnase und Normal Aufmuntern mit Schritt-Pause (`state.cd`). Schrittzähler `state.steps` in world.js.
+
 **v1.19.0:** Wirkungslose Typen: `IMMUNE` in data.js (`eff` liefert 0) – Funke wirkt nicht auf Fels, Normal nicht auf Schatten. Kampf (Einzel und Doppel) meldet „Es hat keine Wirkung“, die Attackenwahl zeigt „✕ Keine Wirkung“, die Gegner-KI meidet wirkungslose Attacken.
 
 **v1.18.0:** 145 Mythen. 28 weitere dritte Stufen über `third()` (Tabelle am Ende von data.js) – jetzt haben 42 von 44 Entwicklungslinien drei Stufen (Ausnahmen: die verzweigten Linien Wispel und Staubwusel), dazu 11 Einzel-Mythen. Vier neue Attacken (Gezeitenbruch, Feuersturm, Dornenwald, Orkanstoß). Galerie: `tools/beasts.html?from=117`.

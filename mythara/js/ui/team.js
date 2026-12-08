@@ -3,6 +3,7 @@ import { E, input, pressed, push, pop, sfx, tween, easeOut } from '../engine.js'
 import { Beast } from '../art/beasts.js';
 import { SPECIES, MOVES, TYPES, STATUS, ABIL, ITEMS } from '../data/data.js';
 import { maxHp, specOf, monName, restore, natText, abilOf, hearts } from '../data/mon.js';
+import { FELD } from '../world/feld.js';
 import { panel, label, font, wrap, COL, ask, toast, selFrame, pointer } from './ui.js';
 
 const chip = (c, st, x, y) => { const S = STATUS[st]; c.fillStyle = S.c; c.beginPath(); c.roundRect(x, y, 19, 8, 4); c.fill(); label(c, S.k, x + 9.5, y + 1, 5.5, '#10141f', 'center', 800); };
@@ -76,7 +77,7 @@ class Team {
       label(c, `${Math.max(0, Math.ceil(m.hp))}/${mx} KP`, r.x + r.w - 9, r.y + 19, 7, COL.dim, 'right'); const a = m.lvl ** 3, b = (m.lvl + 1) ** 3; c.fillStyle = COL.teal; c.fillRect(bx, r.y + 40, bw * Math.max(0, Math.min(1, (m.xp - a) / (b - a))), 1.5);
       if (i === 0) label(c, 'SPITZE', r.x + r.w - 40, r.y + 6.5, 5.5, COL.teal, 'right', 800); if (m.status) chip(c, m.status, r.x + 52 + S.types.length * 30, r.y + 18.5);
     });
-    const m = this.L[this.i], y = 32 + E.top + this.L.length * 49 + 2; if (m && y + 80 < H) { panel(c, 8, y, W - 16, H - y - 34, { r: 7 }); c.font = font(7.5, 500); label(c, 'Wesen: ' + natText(m), 16, y + 6, 7, COL.teal, 'left', 600); label(c, ABIL[abilOf(m)].n + ' – ' + ABIL[abilOf(m)].d, 16, y + 16, 6.5, COL.gold, 'left', 600); m.moves.forEach((id, j) => { const M = MOVES[id], x = 16 + (j % 2) * ((W - 32) / 2), yy = y + 30 + (j >> 1) * 11; c.fillStyle = TYPES[M.t].c; c.fillRect(x, yy + 1, 2.5, 7); label(c, M.n + (M.p ? '  ' + M.p : ''), x + 6, yy, 7.5, COL.ink, 'left', 600); }); label(c, 'Bindung ' + hearts(m), 16, y + 56, 7.5, '#f08ab8', 'left', 700); label(c, m.item ? 'Trägt: ' + ITEMS[m.item].n + '  (2× A: abnehmen)' : 'Trägt nichts (Beutel → Item geben)', W - 16, y + 57, 6.5, COL.dim, 'right', 500); }
+    const m = this.L[this.i], y = 32 + E.top + this.L.length * 49 + 2; if (m && y + 80 < H) { panel(c, 8, y, W - 16, H - y - 34, { r: 7 }); c.font = font(7.5, 500); label(c, 'Wesen: ' + natText(m), 16, y + 6, 7, COL.teal, 'left', 600); label(c, ABIL[abilOf(m)].n + ' – ' + ABIL[abilOf(m)].d, 16, y + 16, 6.5, COL.gold, 'left', 600); m.moves.forEach((id, j) => { const M = MOVES[id], x = 16 + (j % 2) * ((W - 32) / 2), yy = y + 30 + (j >> 1) * 11; c.fillStyle = TYPES[M.t].c; c.fillRect(x, yy + 1, 2.5, 7); label(c, M.n + (M.p ? '  ' + M.p : ''), x + 6, yy, 7.5, COL.ink, 'left', 600); }); label(c, 'Bindung ' + hearts(m), 16, y + 56, 7.5, '#f08ab8', 'left', 700); label(c, 'Feldkraft: ' + [...new Set(SPECIES[m.sp].types.map(t => FELD[t]?.[0]).filter(Boolean))].join(' · ') + '  (SELECT in der Welt)', 16, y + 68, 6.5, COL.teal, 'left', 600); label(c, m.item ? 'Trägt: ' + ITEMS[m.item].n + '  (2× A: abnehmen)' : 'Trägt nichts (Beutel → Item geben)', W - 16, y + 57, 6.5, COL.dim, 'right', 500); }
     label(c, 'B: zurück', W / 4, H - 13, 6.5, COL.dim, 'center', 500); panel(c, W / 2 + 4, H - 21, W / 2 - 12, 17, { r: 6, line: 'rgba(88,216,232,.8)' }); label(c, `Lager (${this.G.state.box.length})  · SELECT`, W * 0.75 - 2, H - 16, 6.5, COL.teal, 'center', 700); c.globalAlpha = 1;
   }
 }
