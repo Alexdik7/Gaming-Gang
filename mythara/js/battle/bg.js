@@ -1,7 +1,7 @@
 // Kampf-Hintergründe je Gebiet (Pixel-Ebene). Thema aus der aktuellen Karte: wiese, fels, strand, see, glut, halle, hoehle, stadt
 import { E } from '../engine.js';
 
-const BY_MAP = { erlenpass: 'fels', hohlweg: 'glutfels', kuestenweg: 'strand', salzwacht: 'strand', see: 'see', plattform: 'see', glutheim: 'glutfels', zentrale: 'halle', kern: 'hoehle', aussenposten: 'wiese' };
+const BY_MAP = { erlenpass: 'fels', hohlweg: 'glutfels', kuestenweg: 'strand', salzwacht: 'strand', see: 'see', plattform: 'see', glutheim: 'glutfels', zentrale: 'halle', kern: 'hoehle', aussenposten: 'wiese', schlucht: 'fels', arena1: 'halle', arena2: 'halle', arena3: 'halle' };
 export function bgTheme(G) { const W = G.world, M = W?.M; if (!M) return 'wiese'; if (W.p?.swim) return 'see'; if (BY_MAP[W.id]) return BY_MAP[W.id]; return M.indoor ? 'halle' : 'wiese'; }
 const mix = (a, b, k) => { const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
 // Himmel nach Tageszeit

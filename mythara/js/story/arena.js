@@ -1,0 +1,52 @@
+// Arenen: je Stadt eine Halle mit Wächter-Rätsel, zwei Schülern und einer Hallenmeisterin. Lohn: Orden (flags.orden_<n>), Typstein, Kronen.
+import { say, ask, toast } from '../ui/ui.js';
+import { sfx, fadeTo, wait, E } from '../engine.js';
+import { MAPS } from '../world/maps.js';
+import { restore } from '../data/mon.js';
+
+const mk = (w, h) => { const g = Array.from({ length: h }, () => Array(w).fill('o')); g[0].fill('W'); g[h - 1][w >> 1] = 'm'; return g.map(r => r.join('')); };
+export const ARENEN = [
+  { n: 1, id: 'arena1', town: 'erlenfurt', house: { x: 11, y: 23, w: 5, h: 4, door: 2, roof: '#8ad8e8', wall: '#e8f0f4' }, name: 'Windhalle', orden: 'Windorden', stein: 'sturmstein', col: '#8ad8e8',
+    riddle: 'Der Wind trägt den Samen.\nDer Samen trinkt den Regen.\nSprich die Wächter in dieser Reihenfolge an.', order: ['flatterik', 'spross', 'wellox'],
+    pupils: [['Schülerin Fenja', 'girl', [['flatterik', 11], ['wirbelin', 11]], 120], ['Schüler Lasse', 'kid', [['gischtmoewe', 12], ['schwalbling', 12]], 130]],
+    boss: { name: 'Hallenmeisterin Ylva', look: 'ranger', team: [['wirbelin', 13], ['schwalbling', 13], ['flatterik', 15]], reward: 600, pre: 'Ylva: Wer den Wind lesen kann, verliert sich nicht. Zeig mir, was du gelesen hast.', lose: 'Der Wind hat gedreht. Zu deinen Gunsten.' } },
+  { n: 2, id: 'arena2', town: 'salzwacht', house: { x: 30, y: 18, w: 5, h: 4, door: 2, roof: '#3a9cf0', wall: '#e0ecf4' }, name: 'Gezeitenhalle', orden: 'Gezeitenorden', stein: 'flutstein', col: '#3a9cf0',
+    riddle: 'Zuerst der, den das Wasser fürchtet.\nDann das Wasser selbst.\nZuletzt der, den es löscht.', order: ['funkmaus', 'quellmolch', 'glutling'],
+    pupils: [['Matrose Ingmar', 'smith', [['quellmolch', 19], ['zwickling', 19]], 220], ['Taucherin Svea', 'girl', [['silberling', 20], ['blitzaal', 20]], 240]],
+    boss: { name: 'Hallenmeister Korv', look: 'elder', team: [['tangling', 21], ['wogenross', 22], ['korallin', 22], ['wellox', 24]], reward: 1200, pre: 'Korv: Die Flut fragt nicht, ob du bereit bist. Ich auch nicht.', lose: 'Ebbe. Für mich. Gut gemacht.' } },
+  { n: 3, id: 'arena3', town: 'glutheim', house: { x: 11, y: 15, w: 5, h: 4, door: 2, roof: '#f07a3a', wall: '#d8c8b8' }, name: 'Schlackenhalle', orden: 'Schlackenorden', stein: 'glutstein', col: '#f07a3a',
+    riddle: 'Die Glut weicht der Flut.\nDie Flut weicht dem Blatt.\nBeginne bei dem, der zuerst weicht.', order: ['aschmolch', 'silberling', 'tangling'],
+    pupils: [['Kumpel Rasmus', 'smith', [['glutling', 26], ['aschmolch', 26]], 320], ['Schürerin Dagny', 'mum', [['russfalter', 27], ['schlackenbock', 27]], 340]],
+    boss: { name: 'Hallenmeisterin Ebba', look: 'smith', team: [['flimmerechse', 28], ['schlackennatter', 29], ['glutling', 29], ['russfalter', 30], ['glimmko', 32]], reward: 2000, pre: 'Ebba: In dieser Halle ist noch jeder ins Schwitzen gekommen. Du bist dran.', lose: 'Ausgebrannt. Ich, nicht du. Respekt.' } },
+];
+export const orden = s => ARENEN.filter(a => s.flags['orden_' + a.n]).length;
+// Karten und Gebäude anlegen
+for (const A of ARENEN) {
+  const T = MAPS[A.town]; if (!T) continue; T.houses.push({ ...A.house, to: A.id, tx: 5, ty: 9 }); (T.things ||= []).push({ t: 'sign', x: A.house.x - 1, y: A.house.y + A.house.h, text: `${A.name.toUpperCase()}\nArena von ${T.name}. Wer das Rätsel der Wächter löst, darf die Hallenmeisterin fordern.` });
+  MAPS[A.id] = { name: A.name, indoor: true, seed: 300 + A.n, rows: mk(11, 11), back: { to: A.town, x: A.house.x + A.house.door, y: A.house.y + A.house.h },
+    things: [{ t: 'sign', x: 5, y: 7, text: A.riddle }, { t: 'lamp', x: 1, y: 1 }, { t: 'lamp', x: 9, y: 1 }, { t: 'plant', x: 0, y: 9 }, { t: 'plant', x: 10, y: 9 }],
+    npcs: [
+      { id: A.id + '_boss', look: A.boss.look, x: 5, y: 1, dir: 'down', name: A.boss.name },
+      { id: A.id + '_w0', beast: [...A.order].sort()[0], x: 2, y: 3, name: 'Wächter' }, { id: A.id + '_w1', beast: [...A.order].sort()[1], x: 5, y: 3, name: 'Wächter' }, { id: A.id + '_w2', beast: [...A.order].sort()[2], x: 8, y: 3, name: 'Wächter' },
+      ...A.pupils.map(([name, look, team, reward], i) => ({ id: A.id + '_p' + i, look, x: i ? 9 : 1, y: i ? 5 : 6, dir: i ? 'left' : 'right', name, sight: 4, trainer: { team, reward, pre: `${name.split(' ')[1]}: Erst an mir vorbei!`, lose: 'Geh nur. Die Wächter warten.' } })),
+    ] };
+}
+export async function talk(G, n) {
+  const A = ARENEN.find(a => n.id?.startsWith(a.id + '_')); if (!A) return false;
+  const s = G.state, f = s.flags, N = { name: n.name }, key = A.id + '_r';
+  if (n.beast) {
+    if (f[key] === 'ok') { await say(`Der Wächter ruht. Sein Kristall leuchtet ruhig.`); return true; }
+    const p = f[key] || 0; if (n.beast === A.order[p]) { sfx.get(); f[key] = p + 1; if (p + 1 >= A.order.length) { f[key] = 'ok'; E.shake = 0.5; await fadeTo(0.4, 0.2, A.col); await fadeTo(0, 0.5, A.col); await say('Alle drei Wächter neigen den Kopf. Vor der Hallenmeisterin erlischt die Schranke aus Licht.'); } else toast(`Der Wächter leuchtet auf (${p + 1}/${A.order.length})`); }
+    else { f[key] = 0; sfx.bump(); E.shake = 0.3; await say('Der Wächter schüttelt sich. Alle Lichter erlöschen – die Reihenfolge stimmt nicht. Lies die Tafel in der Mitte noch einmal.'); }
+    return true;
+  }
+  if (!n.id.endsWith('_boss')) return false;
+  if (f['orden_' + A.n]) { await say(`${A.boss.name.split(' ')[1]}: Der ${A.orden} steht dir gut. Trag ihn mit Verstand.`, N); return true; }
+  if (f[key] !== 'ok') { await say(`${A.boss.name.split(' ')[1]}: Noch nicht. Erst wollen die drei Wächter überzeugt werden – in der richtigen Reihenfolge. Die Tafel verrät sie.`, N); return true; }
+  if (!await ask(A.boss.pre + ' (Kampf um den Orden beginnen?)', N)) return true;
+  if (!await G.duel(A.boss)) return true;
+  f['orden_' + A.n] = true; sfx.get(); await fadeTo(0.6, 0.2, '#fff8d0'); await fadeTo(0, 0.8, '#fff8d0');
+  await say([`${s.name} erhält den ${A.orden}!`, `${A.boss.name.split(' ')[1]}: Und das hier. Gib es einer Mythe, die es verdient.`], N); await G.give(A.stein, 1, true); s.team.forEach(restore);
+  if (orden(s) === ARENEN.length) { await wait(0.3); await say('Du trägst jetzt alle Orden von Vaelis. Hüterin Maelis wird das wissen wollen.'); }
+  G.autosave(); return true;
+}

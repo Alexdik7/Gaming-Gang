@@ -9,6 +9,7 @@ import { MAPS } from '../world/maps.js';
 import { panel, label, font, wrap, COL, choose, say, toast, selBox, selFrame, pointer, dark, SELINK } from './ui.js';
 import { teamScreen } from './team.js';
 import { feldMenu } from '../world/feld.js';
+import { ARENEN } from '../story/arena.js';
 import { exportCode, importCode } from '../story/extras.js';
 import { music } from '../audio/music.js';
 import { REP } from '../story/kap1b.js';
@@ -136,7 +137,7 @@ class Pass extends Screen {
     c.fillStyle = 'rgba(8,10,24,.45)'; c.beginPath(); c.roundRect(18, y0 + 10, 60, 76, 6); c.fill(); c.imageSmoothingEnabled = false; c.drawImage(actor(s.look, 'down', 'idle', 0), 24, y0 + 12, 48, 64); c.imageSmoothingEnabled = true;
     label(c, 'HÜTER-GILDE VAELIS', 86, y0 + 10, 6, 'rgba(255,255,255,.7)', 'left', 800); label(c, s.name, 86, y0 + 20, 14, COL.ink, 'left', 800); label(c, 'aus Lindenhain', 86, y0 + 38, 7, 'rgba(255,255,255,.75)', 'left', 500);
     [['Kronen', s.money], ['Spielzeit', `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}`], ['Gebunden', Object.keys(s.caught).length], ['Gesehen', Object.keys(s.seen).length]].forEach(([k, v], i) => { const x = 86 + (i % 2) * ((W - 106) / 2), y = y0 + 52 + (i >> 1) * 20; label(c, k, x, y, 6, 'rgba(255,255,255,.65)', 'left', 600); label(c, String(v), x, y + 7, 9.5, COL.gold, 'left', 800); });
-    label(c, 'Abzeichen', 20, y0 + 93, 6, 'rgba(255,255,255,.65)', 'left', 700); [['sturmsiegel', '#58d8e8'], ['helixpass', '#b07ae8'], ['tunnelkarte', '#f06a6a']].forEach(([k, col], i) => { c.fillStyle = s.bag[k] ? col : 'rgba(0,0,0,.35)'; c.beginPath(); const x = 66 + i * 16, y = y0 + 97; c.moveTo(x, y - 6); c.lineTo(x + 5, y); c.lineTo(x, y + 6); c.lineTo(x - 5, y); c.fill(); });
+    label(c, 'Abzeichen', 20, y0 + 93, 6, 'rgba(255,255,255,.65)', 'left', 700); [['sturmsiegel', '#58d8e8'], ['helixpass', '#b07ae8'], ['tunnelkarte', '#f06a6a']].forEach(([k, col], i) => { c.fillStyle = s.bag[k] ? col : 'rgba(0,0,0,.35)'; c.beginPath(); const x = 66 + i * 16, y = y0 + 97; c.moveTo(x, y - 6); c.lineTo(x + 5, y); c.lineTo(x, y + 6); c.lineTo(x - 5, y); c.fill(); }); label(c, 'Orden', 122, y0 + 93, 6, 'rgba(255,255,255,.65)', 'left', 700); ARENEN.forEach((A, i) => { const x = 152 + i * 15, y = y0 + 97; c.fillStyle = s.flags['orden_' + A.n] ? A.col : 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fill(); if (s.flags['orden_' + A.n]) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - 1.5, y - 1.5, 1.6, 0, 7); c.fill(); } });
     let y = y0 + 120; label(c, 'Ruf in Vaelis', 12, y, 8.5, COL.gold, 'left', 800); y += 14;
     Object.entries(REP).forEach(([k, n], i) => { const v = s.rep[k] || 0, col = ['#6ad88a', '#b07ae8', '#f06a6a'][i], bw = W - 110; label(c, n, 12, y, 7.5, COL.ink, 'left', 600); c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.roundRect(90, y + 2, bw, 5, 2.5); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(90 + bw / 2, y, 1, 9); c.fillStyle = col; const d = Math.max(-1, Math.min(1, v / 6)) * bw / 2; c.fillRect(d > 0 ? 90 + bw / 2 : 90 + bw / 2 + d, y + 2, Math.abs(d), 5); label(c, (v > 0 ? '+' : '') + v, W - 12, y, 7.5, col, 'right', 800); y += 14; });
     y += 4; label(c, 'Deine Entscheidungen', 12, y, 8.5, COL.gold, 'left', 800); y += 13;

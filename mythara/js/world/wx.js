@@ -5,7 +5,7 @@ export const WX = {
   hitze: { n: 'Hitze', c: '#ff9a4a', msg: 'Die Luft flirrt vor Hitze. Glut-Attacken werden stärker, Flut-Attacken schwächer.' },
   nebel: { n: 'Nebel', c: '#d8dce8', msg: 'Dichter Nebel. Schatten-Attacken werden stärker, alle Attacken treffen schlechter.' },
 };
-const REGION = [[/kuesten|salzwacht|see|plattform/, { regen: 3, sturm: 2, nebel: 1, klar: 4 }], [/hohlweg|glutheim/, { hitze: 4, nebel: 1, klar: 4 }], [/erlenpass|aussenposten/, { sturm: 3, nebel: 2, regen: 1, klar: 4 }], [/./, { regen: 2, nebel: 1, klar: 6 }]];
+const REGION = [[/moor|schlucht/, { nebel: 5, regen: 3, klar: 3 }], [/kuesten|salzwacht|see|plattform/, { regen: 3, sturm: 2, nebel: 1, klar: 4 }], [/hohlweg|glutheim/, { hitze: 4, nebel: 1, klar: 4 }], [/erlenpass|aussenposten/, { sturm: 3, nebel: 2, regen: 1, klar: 4 }], [/./, { regen: 2, nebel: 1, klar: 6 }]];
 export function rollWx(s, id, indoor) {
   if (indoor || !s.flags.starter) return; if (s.wx !== undefined && Math.random() > 0.35) return;
   const T = REGION.find(r => r[0].test(id))[1], sum = Object.values(T).reduce((a, b) => a + b, 0); let r = Math.random() * sum;

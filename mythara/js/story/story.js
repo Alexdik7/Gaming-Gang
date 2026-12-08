@@ -8,7 +8,9 @@ import * as K3 from './kap2.js';
 import * as K5 from './kap3.js';
 import * as NS from './nachspiel.js';
 import * as EX from './extras.js';
-export const onMap = (G, id) => { K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
+import * as AR from './arena.js';
+import * as MO from '../world/moor.js';
+export const onMap = (G, id) => { MO.onMap(G, id); K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
 export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); if (!W.busy) await NS.step(G, W); };
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
@@ -27,6 +29,8 @@ export function goal(s) {
 
 export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name };
+  if (await AR.talk(G, n, W)) return;
+  if (await MO.talk(G, n, W)) return;
   if (await NS.talk(G, n, W)) return;
   if (await EX.talk(G, n, W)) return;
   if (await K5.pre(G, n, W)) return;
