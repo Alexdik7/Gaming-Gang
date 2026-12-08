@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.23.0:** Mit Freunden per Code (`friends` in extras.js, Optionen → „Mit Freunden“): Tausch-Code `MYT.` (Mythe verlässt den Spielstand, Trageitem zurück in den Beutel, benutzte Codes in `state.codes` – eigener oder schon eingelöster Code wird abgelehnt), Kampf-Code `MYK.` (Team als Gegner, Einzel oder Doppel über `G.duelMons`). Eingaben werden mit `valid()` geprüft.
+
 **v1.22.0:** Neues Gebiet `world/moor.js`: Karten `nebelmoor` (Windreise-Ziel, sobald `flags.reise`; `MO.onMap` trägt es in `visited` ein) und `schlucht`, 12 neue Mythen (157), `WILD.nebelmoor`/`moorsee`/`schlucht`, Heilerin Alruna, 3 Gegner, fangbarer Moorahn (Lv 50, `G.fight({wild, epic})`), Nebel-Wetter für das Gebiet in wx.js.
 
 **v1.21.0:** Arenen `story/arena.js` (`ARENEN`): Windhalle (Erlenfurt), Gezeitenhalle (Salzwacht), Schlackenhalle (Glutheim) als angebaute Häuser + Innenkarten `arena1–3`. Wächter-Rätsel (drei `beast`-NPCs in der Reihenfolge der Tafel ansprechen, `flags.arena<n>_r`), zwei Schüler mit Sichtlinie, Hallenmeister-Duell → `flags.orden_<n>`, Typstein, Orden-Anzeige im Hüterpass. Arenen sind freiwillig und sperren die Geschichte nicht.
