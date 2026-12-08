@@ -174,6 +174,7 @@ export class Beast {
       eye(27, by - 3, 1.1); eye(38, by - 3, 1.1); if (!back) p.rect(X(31), Y(by + 4), 5 * k2, 1.2 * k2, INK);
     }
     aura();
+    if (S.shards) { const R = ramp(S.shards); e(36, 62, 20, 2.2, R, { flat: true, sh: 2 }); for (let i = 0; i < 3; i++) { const a = t * 1.4 + i * 2.09, x = 36 + Math.cos(a) * 29, y = 34 + Math.sin(a) * 9 + Math.sin(t * 2 + i) * 2, front = Math.sin(a) > 0; if (front !== !!back || true) P([[x, y - 5], [x + 3, y], [x, y + 5], [x - 3, y]], R, { t: front ? 3 : 1 }); } }
     p.outline(INK);
     if (o.hurt > 0) { const d = p.d; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] += (255 - d[i]) * o.hurt; d[i + 1] += (255 - d[i + 1]) * o.hurt; d[i + 2] += (255 - d[i + 2]) * o.hurt; } }
     if (o.dark > 0) { const d = p.d, k = 1 - o.dark; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] = 14 + (d[i] - 14) * k; d[i + 1] = 16 + (d[i + 1] - 16) * k; d[i + 2] = 34 + (d[i + 2] - 34) * k; } }

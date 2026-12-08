@@ -404,4 +404,5 @@ export async function transition(kind) {
   const T = new Trans(kind); push(T); sfx.enc(); for (let i = 0; i < 2; i++) { await tween(0.09, k => (T.fl = k * 0.8)); await tween(0.11, k => (T.fl = 0.8 * (1 - k))); }
   if (kind === 'boss') E.shake = 1; await tween(kind === 'wild' ? 0.5 : 0.65, k => (T.k = k)); E.fade = 1; E.fadeCol = '#05060c'; pop(T);
 }
+export const drawShapeOf = (B, c, sh) => Battle.prototype.drawShape.call(B, c, sh);
 export const battle = async (G, o) => { await transition(o.boss ? 'boss' : o.trainer ? 'trainer' : 'wild'); return new Promise(res => push(new Battle(G, o, res))); };

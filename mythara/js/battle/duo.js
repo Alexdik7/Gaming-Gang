@@ -10,14 +10,15 @@ import { drawBg, bgTheme } from './bg.js';
 import { WX, wxOf, wxMul, wxAcc, drawWx } from '../world/wx.js';
 import { music } from '../audio/music.js';
 import { learnMove } from '../ui/learn.js';
-import { transition } from './battle.js';
+import { transition, drawShapeOf } from './battle.js';
+import { moveFx } from './moves_fx.js';
 
 const STG = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
 const slot = m => ({ m, b: new Beast(specOf(m)), a: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, stg: { atk: 0, def: 0, acc: 0 }, hp: m.hp });
 
 class Duo {
   constructor(G, o, res) {
-    this.G = G; this.o = o; this.res = res; this.modal = true; this.s = G.state; this.vfx = new Vfx(); this.theme = bgTheme(G); this.wx = wxOf(G); this.text = ''; this.n = 0; this.mode = 'wait'; this.dmg = null; this.cur = -1; this.in = { dark: 0 };
+    this.G = G; this.o = o; this.res = res; this.modal = true; this.s = G.state; this.vfx = new Vfx(); this.theme = bgTheme(G); this.wx = wxOf(G); this.text = ''; this.n = 0; this.mode = 'wait'; this.dmg = null; this.cur = -1; this.in = { dark: 0 }; this.shapes = []; this.flash = 0; this.parts = [];
     this.P = this.s.team.filter(m => m.hp > 0).slice(0, 2).map(slot); this.F = o.foes.slice(0, 2).map(slot); this.fq = o.foes.slice(2); this.claimed = new Set();
     this.run();
   }
@@ -66,6 +67,9 @@ class Duo {
     for (const id of m.moves) for (const ti of tg) { const M = MOVES[id], he = this.P[ti].m, sc = (M.p ? M.p * eff(M.t, SPECIES[he.sp].types) * (SPECIES[m.sp].types.includes(M.t) ? 1.5 : 1) : 30) * (0.7 + Math.random() * 0.6); if (sc > bs) { bs = sc; best = { id, ti }; } }
     return { t: 'move', side: 'f', sl, id: best.id, ti: best.ti };
   }
+  shape(o, dur) { const sh = { k: 0, seed: Math.random() * 99, ...o }; this.shapes.push(sh); return tween(dur, k => (sh.k = k)).then(() => (this.shapes = this.shapes.filter(x => x !== sh))); }
+  // Dieselben Attacken-Abläufe wie im Einzelkampf: ein Adapter gibt moveFx die Plätze von Angreifer und Ziel
+  async anim(id, side, sl, ts) { const o2 = side === 'p' ? 'f' : 'p', fp = this.where(sl), tp = this.where(ts), self = this; sl.a.to = tp; const B = { a: { [side]: sl.a, [o2]: ts.a }, pos: s => (s === side ? fp : tp), vfx: this.vfx, shape: (q, d) => this.shape(q, d), get flash() { return self.flash; }, set flash(v) { self.flash = v; } }; const r = await moveFx(B, id, side, o2); sl.a.dash = 0; sl.a.jump = 0; sl.a.act = 0; return r; }
   async lunge(sl, k = 1) { await tween(0.26, t => (sl.a.act = Math.sin(t * Math.PI) * k)); sl.a.act = 0; }
   async hpTo(sl) { const a = sl.hp, b = sl.m.hp; await tween(0.4, k => (sl.hp = a + (b - a) * k)); sl.hp = b; }
   async swap(i, to) { const old = this.P[i]; if (old.gone || to.hp <= 0) return; await this.msg(`${old.m.name}, zurück!`, 0.2); await tween(0.25, k => (old.a.in = 1 - k)); const sl = slot(to); this.P[i] = sl; sfx.whoosh(); await tween(0.35, k => (sl.a.in = k), easeOut); sfx.cry(SPECIES[to.sp].cry); await this.msg(`Los, ${to.name}!`, 0.3); }
@@ -78,7 +82,7 @@ class Duo {
     if (Math.random() * 100 > M.a * STG(sl.stg.acc) * wxAcc(this.wx, M.t)) { await this.lunge(sl, 0.5); return this.msg('Daneben!', 0.4); }
     const abM = abilOf(me), abH = abilOf(he);
     if (M.k === 'stat') {
-      await this.lunge(sl, 0.5); if (M.e?.status) return this.inflict(ts, M.e.status, true);
+      if (await this.anim(a.id, side, sl, ts) === false) await this.lunge(sl, 0.5); if (M.e?.status) return this.inflict(ts, M.e.status, true);
       if (M.e?.heal) { me.hp = Math.min(maxHp(me), me.hp + Math.floor(maxHp(me) * M.e.heal)); sfx.heal(); await this.hpTo(sl); return this.msg(`${me.name} erholt sich.`, 0.4); }
       const tgS = M.e.self ? sl : ts; tgS.stg[M.e.stat] = Math.max(-4, Math.min(4, tgS.stg[M.e.stat] + M.e.by));
       return this.msg(`${{ atk: 'Angriff', def: 'Verteidigung', acc: 'Genauigkeit' }[M.e.stat]} von ${tgS.m.name} ${M.e.by > 0 ? 'steigt' : 'sinkt'}!`, 0.4);
@@ -91,7 +95,7 @@ class Duo {
     const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * mul * (crit ? 1.5 : 1) * (0.85 + Math.random() * 0.15)));
     const tough = abH === 'zaeh' && he.hp === maxHp(he) && dmg >= he.hp && he.hp > 1, bd = he.bond || 0, loyal = !tough && side === 'f' && dmg >= he.hp && he.hp > 1 && bd >= 50 && Math.random() < (bd >= 80 ? 0.18 : 0.1);
     if (e === 0) { await this.lunge(sl, 0.5); sfx.bump(); return this.msg(`Es hat keine Wirkung auf ${he.name}!`, 0.4); }
-    await this.lunge(sl, 1); const col = TYPES[M.t].c; this.vfx.burst(p.x, p.y - 36, 20, [col, '#ffffff'], 120, 5); this.vfx.ring(p.x, p.y - 36, col, 34, 0.35, 0.8, 3); this.vfx.sparks(p.x, p.y - 36, 10, [col, '#ffffff'], 150);
+    if (await this.anim(a.id, side, sl, ts) === false) { await this.lunge(sl, 1); const col = TYPES[M.t].c; this.vfx.burst(p.x, p.y - 36, 20, [col, '#ffffff'], 120, 5); this.vfx.ring(p.x, p.y - 36, col, 34, 0.35, 0.8, 3); this.vfx.sparks(p.x, p.y - 36, 10, [col, '#ffffff'], 150); }
     he.hp = tough || loyal ? 1 : Math.max(0, he.hp - dmg); const big = e > 1 || crit; (big ? sfx.strong : sfx.hit)(); E.shake = big ? 0.8 : 0.4; const d = (this.dmg = { x: p.x, y: p.y - 70, n: dmg, k: 0, big }); tween(0.9, k => (d.k = k)).then(() => { if (this.dmg === d) this.dmg = null; });
     const H = ts.a; tween(0.45, k => { H.hurt = (1 - k) * (Math.floor(k * 8) % 2 ? 0.2 : 0.9); H.x = Math.sin(k * 30) * 4 * (1 - k); }).then(() => { H.hurt = 0; H.x = 0; });
     await this.hpTo(ts);
@@ -129,7 +133,7 @@ class Duo {
     const W = E.LW, H = E.LH - 150; drawBg(c, this, W, H);
     const L = [...this.F.map((sl, i) => [sl, 'f', i]), ...this.P.map((sl, i) => [sl, 'p', i])].sort((a, b) => this.pos(a[1], a[2]).y - this.pos(b[1], b[2]).y);
     for (const [sl, side, i] of L) { const A = sl.a; if (A.in <= 0 || A.faint >= 1) continue; const p = this.pos(side, i), dir = side === 'p' ? 1 : -1, img = sl.b.render(E.t + i * 0.37, { back: side === 'p', act: A.act, hurt: A.hurt });
-      c.globalAlpha = Math.min(1, A.in * 1.5) * (1 - A.faint); c.drawImage(img, Math.round(p.x - 56 + A.x + dir * A.act * 16 + (1 - A.in) * dir * -90), Math.round(p.y - 98 + A.faint * 40 - dir * A.act * 6), 112, 112); c.globalAlpha = 1; }
+      c.globalAlpha = Math.min(1, A.in * 1.5) * (1 - A.faint); const dsh = A.dash || 0, to = A.to || p; c.drawImage(img, Math.round(p.x - 56 + A.x + dir * A.act * 16 + (1 - A.in) * dir * -90 + dsh * (to.x - p.x) * 0.72), Math.round(p.y - 98 + A.faint * 40 - dir * A.act * 6 + dsh * (to.y - p.y) * 0.72 - (A.jump || 0)), 112, 112); c.globalAlpha = 1; }
   }
   plate(c, sl, x, y, w, on) {
     const m = sl.m, mx = maxHp(m), k = Math.max(0, Math.min(1, sl.hp / mx)); panel(c, x, y, w, 23, { r: 6, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)' }); c.globalAlpha = sl.gone ? 0.45 : 1;
@@ -139,7 +143,7 @@ class Duo {
   }
   drawUI(c) {
     const W = E.LW, H = E.LH, h = H - 150; if (this.wx) drawWx(c, this.wx, W, h, E.t, 0.8);
-    this.vfx.draw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    for (const sh of this.shapes) drawShapeOf(this, c, sh); this.vfx.draw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; if (this.flash > 0) { c.fillStyle = `rgba(255,255,255,${this.flash})`; c.fillRect(0, 0, W, H); }
     this.F.forEach((sl, i) => this.plate(c, sl, 6, 8 + E.top + i * 26, 104, false)); this.P.forEach((sl, i) => this.plate(c, sl, W - 110, h - 58 + i * 26 - 46, 104, i === this.cur));
     if (this.cur >= 0 && this.P[this.cur]) { const p = this.pos('p', this.cur), y = p.y - 104 + Math.sin(E.t * 6) * 3; c.fillStyle = COL.gold; c.beginPath(); c.moveTo(p.x - 6, y); c.lineTo(p.x + 6, y); c.lineTo(p.x, y + 8); c.fill(); }
     if (this.dmg) { const d = this.dmg; c.globalAlpha = 1 - d.k * d.k; label(c, '-' + d.n, d.x, d.y - d.k * 22, d.big ? 15 : 12, d.big ? COL.gold : '#ffffff', 'center', 800); c.globalAlpha = 1; }

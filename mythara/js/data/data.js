@@ -191,7 +191,9 @@ WILD.hohlweg.push(['dunkelkaefer', 10, 17, 19, 'night'], ['zischwicht', 14, 16, 
 
 // ---------------------------------------------------------------- Erweiterung v1.15: Bauplan crab, dritte Stufen (third), Typstein-Entwicklungen, weitere Linien
 // third(von, id, Name, Typen, Level, Rig-Zusätze, neue Attacken, Text): Werte der Vorstufe × 1,16, Attacken der Vorstufe bleiben
-const third = (from, id, name, types, lvl, rig, moves, lore, cry) => { const B = SPECIES[from]; SPECIES[id] = sp(name, types, B.b.map(v => Math.round(v * 1.16)), { ...B.rig, size: 1.17, ...rig }, [...B.learn.map(([, m]) => [1, m]).slice(-3), ...moves], { lore, cry: cry || Math.round((B.cry || 500) * 0.7) }); B.evo = [id, lvl]; };
+// Endformen heben sich ab: Farben verschieben sich Richtung Akzent/Leuchten, dazu kreisende Kristallsplitter (`shards`)
+const mixHex = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+const third = (from, id, name, types, lvl, rig, moves, lore, cry) => { const B = SPECIES[from], g = B.rig.glow || '#ffffff'; SPECIES[id] = sp(name, types, B.b.map(v => Math.round(v * 1.16)), { ...B.rig, main: mixHex(B.rig.main, B.rig.accent, 0.3), accent: mixHex(B.rig.accent, g, 0.45), shards: TYPES[types[1] || types[0]].c, size: 1.17, ...rig }, [...B.learn.map(([, m]) => [1, m]).slice(-3), ...moves], { lore, cry: cry || Math.round((B.cry || 500) * 0.7) }); B.evo = [id, lvl]; };
 third('sturmfalke', 'orkanfalke', 'Orkanfalke', ['sturm', 'funke'], 34, { aura: '#bff0ff', crest: 'long', pattern: 'glow' }, [[34, 'donnerschlag'], [40, 'urgewalt']], 'Fliegt so hoch, dass er Gewitter von oben sieht. Kommt er herunter, bringt er eines mit.');
 third('mondkauz', 'sternkauz', 'Sternkauz', ['schatten', 'licht'], 36, { aura: '#fff8c0', pattern: 'glow', crest: 'long' }, [[36, 'sonnenlanze'], [42, 'finsterklaue']], 'In seinem Gefieder spiegelt sich der Nachthimmel – auch tagsüber, auch bei Regen.');
 third('gipfelbock', 'urbock', 'Urbock', ['fels', 'normal'], 38, { spikes: 4, mane: true, aura: '#f8e8b0' }, [[38, 'felslawine'], [44, 'urgewalt']], 'Stößt Felsen bergauf, einfach weil er es kann. Manche Gipfel über Erlenfurt hat er aufgetürmt.');
@@ -271,3 +273,6 @@ for (const [from, id, name, types, lvl, rig, moves, lore] of [
   ['donneraal', 'blitzleviathan', 'Blitzleviathan', ['funke', 'flut'], 40, { wings: 'feather', aura: '#ffffff' }, [[40, 'gezeitenbruch'], [46, 'urgewalt']], 'Wenn er sich streckt, reicht er von Mole zu Mole. Bei Sturm leuchtet der ganze Hafen blau.'],
   ['strahlenhueter', 'sonnenwaechter', 'Sonnenwächter', ['licht', 'fels'], 40, { spikes: 4, wings: 'feather', mane: true }, [[40, 'urgewalt'], [46, 'feuersturm']], 'Steht bei Sonnenaufgang auf dem höchsten Wegstein und begrüßt den Tag. Er hat noch keinen verpasst.'],
 ]) third(from, id, name, types, lvl, rig, moves, lore);
+
+// Kristallsplitter auch für die früher gebauten Endformen
+for (const k of ['urwaldhirsch', 'sonnenfuchs', 'tiefenotter', 'pelzkoloss', 'donnermarder', 'himmelsgrat']) if (SPECIES[k]) { SPECIES[k].shards = TYPES[SPECIES[k].types[SPECIES[k].types.length - 1]].c; SPECIES[k].rig.shards = SPECIES[k].shards; }

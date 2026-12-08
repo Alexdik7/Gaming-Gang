@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.24.0:** Doppelkampf nutzt jetzt dieselben Attacken-Abläufe wie der Einzelkampf (`Duo.anim` baut einen Adapter für `moveFx`: `a`, `pos`, `vfx`, `shape`, `flash`; Formen über `drawShapeOf` aus battle.js; Anlauf/Sprung über `a.dash`/`a.jump`/`a.to`). Endformen heben sich ab: `third()` verschiebt die Farben (`mixHex`) und setzt `shards` (kreisende Kristallsplitter + Lichtkranz in beasts.js), auch für Starter-Endformen und Moor-Endformen.
+
 **v1.23.0:** Mit Freunden per Code (`friends` in extras.js, Optionen → „Mit Freunden“): Tausch-Code `MYT.` (Mythe verlässt den Spielstand, Trageitem zurück in den Beutel, benutzte Codes in `state.codes` – eigener oder schon eingelöster Code wird abgelehnt), Kampf-Code `MYK.` (Team als Gegner, Einzel oder Doppel über `G.duelMons`). Eingaben werden mit `valid()` geprüft.
 
 **v1.22.0:** Neues Gebiet `world/moor.js`: Karten `nebelmoor` (Windreise-Ziel, sobald `flags.reise`; `MO.onMap` trägt es in `visited` ein) und `schlucht`, 12 neue Mythen (157), `WILD.nebelmoor`/`moorsee`/`schlucht`, Heilerin Alruna, 3 Gegner, fangbarer Moorahn (Lv 50, `G.fight({wild, epic})`), Nebel-Wetter für das Gebiet in wx.js.
