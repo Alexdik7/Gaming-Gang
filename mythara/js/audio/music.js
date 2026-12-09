@@ -10,6 +10,8 @@ const TRACKS = {
   city: { bpm: 96, wave: 'triangle', lead: seq('A4 - C5 E5 - D5 C5 -  B4 - D5 G5 - F5 E5 -  C5 - E5 A5 - G5 E5 -  D5 E5 D5 B4 A4 - - -'), bass: seq('A2 - E3 A3 A2 - E3 -  G2 - D3 G3 G2 - D3 -  F2 - C3 F3 F2 - C3 -  E2 - B2 E3 E2 - G#2 -') },
   battle: { bpm: 156, wave: 'sawtooth', lead: seq('A4 A4 C5 A4 E5 A4 C5 E5  G4 G4 B4 G4 D5 G4 B4 D5  F4 F4 A4 F4 C5 F4 A4 C5  E5 D5 E5 G#5 E5 D5 B4 G#4'), bass: seq('A2 A2 A3 A2 A2 A3 A2 A3  G2 G2 G3 G2 G2 G3 G2 G3  F2 F2 F3 F2 F2 F3 F2 F3  E2 E2 E3 E2 E2 E3 G#2 B2') },
   boss: { bpm: 168, wave: 'sawtooth', lead: seq('D5 - D5 F5 D5 - A5 G5  F5 - D5 - C5 D5 F5 -  Bb4 - Bb4 D5 Bb4 - F5 E5  A4 C#5 E5 A5 G5 E5 C#5 A4'), bass: seq('D2 D3 D2 D3 D2 D3 D2 D3  D2 D3 C3 D3 D2 D3 C3 D3  Bb1 Bb2 Bb1 Bb2 Bb1 Bb2 Bb1 Bb2  A1 A2 A1 A2 A1 A2 C#3 E3') },
+  moor: { bpm: 76, wave: 'sine', lead: seq('D5 - - F5 - E5 D5 -  A4 - - C5 - - D5 -  Bb4 - - D5 - C5 Bb4 -  A4 - G4 - A4 - - -'), bass: seq('D3 - A3 - D3 - - -  A2 - E3 - A2 - - -  Bb2 - F3 - Bb2 - - -  A2 - E3 - C#3 - - -') },
+  arena: { bpm: 144, wave: 'square', lead: seq('E5 - E5 G5 B5 - A5 G5  F#5 - D5 - F#5 A5 G5 -  E5 - E5 G5 B5 - D6 B5  A5 G5 F#5 E5 D#5 - B4 -'), bass: seq('E2 E3 E2 E3 E2 E3 E2 E3  D2 D3 D2 D3 D2 D3 D2 D3  C2 C3 C2 C3 C2 C3 C2 C3  B1 B2 B1 B2 B1 B2 D#3 B2') },
   indoor: { bpm: 84, wave: 'sine', lead: seq('C5 - E5 - G5 - E5 -  A4 - C5 - E5 - C5 -  F4 - A4 - C5 - A4 -  G4 - B4 - D5 - - -'), bass: seq('C3 - - - G3 - - -  A2 - - - E3 - - -  F2 - - - C3 - - -  G2 - - - D3 - - -') },
 };
 let cur = null, timer = 0, step = 0, next = 0, out = null, vol = 0.5, saved = null;

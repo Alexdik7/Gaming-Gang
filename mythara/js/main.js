@@ -1,5 +1,6 @@
 // MYTHARA – Start, Spielzustand, Menü
 import { duo } from './battle/duo.js';
+import { doFly } from './ui/menu.js';
 import { E, start, push, pop, pressed, input, save, sfx, fadeTo, tween, easeOut, top } from './engine.js';
 import { World } from './world/world.js';
 import { say, choose, ask, toast, label, panel, font, COL, drawControls } from './ui/ui.js';
@@ -31,10 +32,10 @@ const G = {
     if (res === 'win' || res === 'catch') { s.chain = { sp: e[0], n: ch + 1 }; if (s.chain.n >= 2) toast(`Fangkette: ${SPECIES[e[0]].name} ×${s.chain.n}`); } else s.chain = null;
     this.autosave();
   },
-  async duel(t) { const foes = t.team.map(([sp, l]) => mkMon(grown(sp, l), l)), r = t.double && foes.length > 1 && this.state.team.filter(m => m.hp > 0).length > 1 ? await duo(this, { foes, trainer: t }) : await battle(this, { foes, trainer: t }); this.autosave(); return r === 'win'; },
+  async duel(t) { const foes = t.team.map(([sp, l]) => mkMon(grown(sp, l), l)), r = t.double && foes.length > 1 && this.state.team.filter(m => m.hp > 0).length > 1 ? await duo(this, { foes, trainer: t }) : await battle(this, { foes, trainer: t, epic: t.epic }); this.autosave(); return r === 'win'; },
   async duelMons(foes, t) { const r = t.double ? await duo(this, { foes, trainer: t }) : await battle(this, { foes, trainer: t }); this.autosave(); return r === 'win'; },
   async onLose() { const s = this.state; s.team.forEach(restore); await fadeTo(1, 0.4); const r = s.respawn || { map: 'home', x: 4, y: 5 }; this.world.load(r.map, r.x, r.y, 'down'); await fadeTo(0, 0.4); await say(s.respawn ? 'Du wachst im Gasthof auf. Wirt Bodo hat dein Team gesund gepflegt.' : 'Du wachst zu Hause auf. Mama hat dein Team gesund gepflegt.'); },
-  async menu() { const W = this.world; W.busy = true; sfx.blip(); await mainMenu(this); if (this.fishNow) { this.fishNow = false; await W.fish(); } W.busy = false; },
+  async menu() { const W = this.world; W.busy = true; sfx.blip(); await mainMenu(this); await doFly(this); if (this.fishNow) { this.fishNow = false; await W.fish(); } W.busy = false; },
   async gadget() { const W = this.world; W.busy = true; sfx.blip(); await gadget(this); W.busy = false; },
 };
 window.MY = G;
@@ -56,7 +57,7 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.26 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.27 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {

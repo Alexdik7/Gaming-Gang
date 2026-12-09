@@ -28,7 +28,7 @@ export const orden = s => ARENEN.filter(a => s.flags['orden_' + a.n]).length;
 // Karten und Gebäude anlegen
 for (const A of ARENEN) {
   const T = MAPS[A.town]; if (!T) continue; T.houses.push({ ...A.house, to: A.id, tx: 5, ty: 9 }); (T.things ||= []).push({ t: 'sign', x: A.house.x - 1, y: A.house.y + A.house.h, text: `${A.name.toUpperCase()}\nArena von ${T.name}. Wer das Rätsel der Wächter löst, darf die Hallenmeisterin fordern.` });
-  MAPS[A.id] = { name: A.name, indoor: true, seed: 300 + A.n, rows: mk(11, 11), back: { to: A.town, x: A.house.x + A.house.door, y: A.house.y + A.house.h },
+  A.boss.epic = true; MAPS[A.id] = { name: A.name, indoor: true, music: 'arena', seed: 300 + A.n, rows: mk(11, 11), back: { to: A.town, x: A.house.x + A.house.door, y: A.house.y + A.house.h },
     things: [{ t: 'sign', x: 5, y: 7, text: A.riddle }, { t: 'lamp', x: 1, y: 1 }, { t: 'lamp', x: 9, y: 1 }, { t: 'plant', x: 0, y: 9 }, { t: 'plant', x: 10, y: 9 }],
     npcs: [
       { id: A.id + '_boss', look: A.boss.look, x: 5, y: 1, dir: 'down', name: A.boss.name },

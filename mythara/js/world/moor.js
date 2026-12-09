@@ -15,7 +15,7 @@ const done = g => g.map(r => r.join(''));
 TRAVEL.push(['nebelmoor', 15, 4, 'Nebelmoor']);
 
 { const g = mk(30, 32); border(g, 'T', 'P'); R(g, 14, 2, 2, 30, '='); R(g, 10, 3, 10, 3, '.'); R(g, 14, 3, 2, 3, '='); R(g, 4, 6, 8, 6, ':'); R(g, 18, 8, 8, 5, ':'); R(g, 5, 20, 7, 6, ':'); R(g, 19, 22, 7, 5, ':'); R(g, 19, 15, 7, 4, '~'); R(g, 4, 13, 6, 4, '~'); R(g, 16, 16, 3, 1, '='); R(g, 10, 14, 4, 1, '='); R(g, 16, 6, 14, 2, '='); for (const [x, y] of [[12, 9], [17, 6], [9, 18], [17, 20], [12, 27], [18, 28]]) g[y][x] = ',';
-  MAPS.nebelmoor = { name: 'Nebelmoor', sub: 'Wo die Wege sich verlaufen', rows: done(g), seed: 401, music: 'route', wild: 'nebelmoor', wildWater: 'moorsee',
+  MAPS.nebelmoor = { name: 'Nebelmoor', sub: 'Wo die Wege sich verlaufen', rows: done(g), seed: 401, music: 'moor', wild: 'nebelmoor', wildWater: 'moorsee',
     things: [{ t: 'sign', x: 16, y: 3, text: 'NEBELMOOR\nSüden: Kristallschlucht. Bleib auf dem Weg – oder finde heraus, was abseits davon wartet.' }, { t: 'lamp', x: 13, y: 8 }, { t: 'lamp', x: 16, y: 14 }, { t: 'lamp', x: 13, y: 22 }, { t: 'stump', x: 22, y: 4 }, { t: 'sign', x: 26, y: 5, text: 'Osten: TORFSTEDT\nLaden, Gasthof, Nebelhalle.' }, { t: 'shrine', x: 8, y: 28, text: 'Ein Schrein ohne Kristall. An seiner Stelle wächst Moos in der Form eines Auges.' }],
     npcs: [
       { id: 'alruna', look: 'mum', x: 12, y: 4, dir: 'down', name: 'Moorhüterin Alruna' },
@@ -24,7 +24,7 @@ TRAVEL.push(['nebelmoor', 15, 4, 'Nebelmoor']);
     ],
     exits: [{ x: 14, y: 31, w: 2, to: 'schlucht', tx: 12, ty: 2 }, { x: 29, y: 6, h: 2, to: 'torfstedt', tx: 2, ty: 11 }] }; }
 { const g = mk(26, 28); border(g, 'X'); R(g, 12, 0, 2, 24, '='); R(g, 3, 4, 7, 6, ':'); R(g, 16, 6, 7, 7, ':'); R(g, 4, 15, 6, 6, ':'); R(g, 16, 17, 6, 5, ':'); R(g, 10, 10, 2, 2, 'X'); R(g, 14, 14, 2, 2, 'X'); R(g, 7, 12, 2, 1, 'X'); R(g, 19, 14, 3, 1, 'X'); R(g, 9, 23, 8, 3, '.');
-  MAPS.schlucht = { name: 'Kristallschlucht', sub: 'Unter dem Moor', rows: done(g), seed: 402, music: 'route', wild: 'schlucht',
+  MAPS.schlucht = { name: 'Kristallschlucht', sub: 'Unter dem Moor', rows: done(g), seed: 402, music: 'moor', wild: 'schlucht',
     things: [{ t: 'sign', x: 14, y: 3, text: 'KRISTALLSCHLUCHT\nDie Kristalle hier sind älter als die Schreine. Nichts abbrechen. Es merkt das.' }, { t: 'lamp', x: 11, y: 8 }, { t: 'lamp', x: 14, y: 18 }, { t: 'shrine', x: 10, y: 24, text: 'Ein Kranz aus Kristallen, jeder so groß wie ein Mensch. In der Mitte ist der Boden eingedrückt, als hätte dort lange etwas gelegen.' }],
     npcs: [
       { id: 'schl_t1', look: 'elder', x: 15, y: 11, dir: 'left', name: 'Kristallsammler Ottfried', sight: 3, trainer: { team: [['prismakaefer', 32], ['gipfelbock', 32], ['strahlenhueter', 33], ['torfkoloss', 34]], reward: 980, pre: 'Ottfried: Vierzig Jahre sammle ich hier. Du bist der Erste, der nicht nach dem Preis fragt. Verdächtig.', lose: 'Unbezahlbar. Der Kampf, meine ich.', after: 'Ottfried: Ganz hinten liegt etwas im Kristallkranz. Ich habe es einmal atmen gehört. Seitdem sammle ich weiter vorn.' } },
