@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Krautkiez</title>
+<meta name="theme-color" content="#14181c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Krautkiez">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui">
+  <div id="hud">
+    <div class="pill money" id="hMoney">0 €</div>
+    <div class="pill" id="hTime">Tag 1 · 08:00</div>
+    <div class="pill rank"><span id="hRank">Rang 1</span><i><b id="hXp"></b></i></div>
+  </div>
+  <div id="left"><div id="goal"></div><div id="inv"></div></div>
+  <button id="phoneBtn" aria-label="Handy">📱<em id="badge"></em></button>
+  <div id="arrows"></div>
+  <div id="float"></div>
+  <div id="prog"><b></b></div>
+  <div id="stick"><i></i></div>
+  <div id="why"></div>
+  <button id="act" disabled>–</button>
+  <div id="toasts"></div>
+</div>
+<div id="phone" hidden>
+  <div class="ph">
+    <div class="phTop"><b id="phTitle">Handy</b><button id="phClose">✕</button></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="phBody" id="phBody"></div>
+  </div>
+</div>
+<div id="splash">
+  <div class="logo">Kraut<span>kiez</span></div>
+  <p>Vom Balkongärtner zum Krautbaron.<br>Pflanzen, pflegen, liefern.</p>
+  <button id="start">Spielen</button>
+  <small>Frei erfundenes Spiel. Kein Vorbild fürs echte Leben.</small>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

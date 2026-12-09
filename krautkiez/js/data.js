@@ -1,0 +1,77 @@
+// Krautkiez – alle Inhalte und Regler als Daten. Alles frei erfunden.
+
+export const BAL = {
+  startMoney: 60,
+  minPerSec: 1,          // 1 echte Sekunde = 1 Spielminute
+  dayStart: 7 * 60,      // 07:00
+  dayEnd: 26 * 60,       // 02:00 nachts: man schläft ein
+  sleepFrom: 20 * 60,    // ab 20:00 darf man ins Bett
+  nightGrow: 70,         // Sekunden Wachstum über Nacht
+  canMax: 8,             // Füllungen der Gießkanne
+  waterPer: 0.55,        // Wasser pro Gießen
+  drain: 1 / 100,        // Wasser pro Sekunde
+  dryAt: 0.2,            // darunter leidet die Qualität
+  speed: 4.2,            // Laufgeschwindigkeit m/s
+  reach: 1.35,           // Reichweite für Aktionen
+  orderEvery: [16, 30],  // Sekunden zwischen Anfragen
+  orderHours: [9 * 60, 24 * 60],
+  deadline: 200,         // Spielminuten Zeit für eine Lieferung
+  relDeal: 7, relMiss: -12, relQual: 6,
+  sampleBase: 0.45,      // Chance, dass eine Probe überzeugt
+  dur: { plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6 },
+};
+
+export const STRAINS = {
+  hof:  { name: 'Hofgrün',     seed: 10, grow: 110, yield: 6, price: 13, rank: 1, col: 0x6fcf4a, bud: 0xb7e36a },
+  purp: { name: 'Purpurdunst', seed: 26, grow: 150, yield: 7, price: 24, rank: 3, col: 0x4fae6a, bud: 0xb06ae0 },
+  gold: { name: 'Goldlunge',   seed: 55, grow: 190, yield: 8, price: 42, rank: 5, col: 0x8fc94a, bud: 0xf2c544 },
+};
+
+export const RANKS = [
+  { xp: 0, name: 'Balkongärtner' },
+  { xp: 60, name: 'Hofdealer' },
+  { xp: 180, name: 'Kiezgröße' },
+  { xp: 420, name: 'Blockchef' },
+  { xp: 800, name: 'Viertelkönig' },
+  { xp: 1400, name: 'Krautbaron' },
+];
+
+// Shop im Handy. kind: seed | item | up (einmalige Ausbauten)
+export const SHOP = [
+  { id: 'seed_hof', kind: 'seed', strain: 'hof', n: 1 },
+  { id: 'seed_purp', kind: 'seed', strain: 'purp', n: 1 },
+  { id: 'seed_gold', kind: 'seed', strain: 'gold', n: 1 },
+  { id: 'bags', kind: 'item', name: 'Tütchen ×10', desc: 'Zum Abpacken am Tisch', price: 6, rank: 1, give: { baggies: 10 } },
+  { id: 'pot4', kind: 'up', name: '4. Topf', desc: 'Mehr Platz zum Anbauen', price: 90, rank: 2, pots: 4 },
+  { id: 'pot5', kind: 'up', name: '5. Topf', desc: 'Mehr Platz zum Anbauen', price: 160, rank: 3, pots: 5, need: 'pot4' },
+  { id: 'pot6', kind: 'up', name: '6. Topf', desc: 'Mehr Platz zum Anbauen', price: 260, rank: 4, pots: 6, need: 'pot5' },
+  { id: 'lamp', kind: 'up', name: 'Pflanzenlampe', desc: 'Pflanzen wachsen 30 % schneller', price: 220, rank: 3 },
+  { id: 'can2', kind: 'up', name: 'Große Gießkanne', desc: '14 statt 8 Füllungen', price: 70, rank: 2 },
+  { id: 'drip', kind: 'up', name: 'Tropfschlauch', desc: 'Erde trocknet nur halb so schnell', price: 340, rank: 4 },
+];
+
+// Kundschaft. like = Lieblingssorte, size = Bestellmenge, pay = Zahlfaktor,
+// via = wer empfiehlt (ab Beziehung 35). Ohne via: per Probe auf der Straße gewinnen.
+export const PEOPLE = [
+  { id: 'benno', name: 'Benno', like: 'hof', size: [1, 2], pay: 1.0, start: true, look: { top: 0xd9603b, leg: 0x33415c, hair: 0x3a2a1c, skin: 0xe8b890 }, say: 'Na, Nachbar? Hast du was da?' },
+  { id: 'mira', name: 'Mira', like: 'hof', size: [1, 3], pay: 1.05, via: 'benno', look: { top: 0x3fa7a0, leg: 0x2b2b33, hair: 0x7a2f1d, skin: 0xf0c8a4 }, say: 'Benno meinte, du bist zuverlässig.' },
+  { id: 'kalle', name: 'Kalle', like: 'hof', size: [2, 3], pay: 0.95, look: { top: 0x5c6b7a, leg: 0x4a3b2a, hair: 0x15151a, skin: 0xc9966b }, say: 'Nicht schlecht, die Probe.' },
+  { id: 'suse', name: 'Suse', like: 'purp', size: [1, 3], pay: 1.15, look: { top: 0xe2b33a, leg: 0x34495e, hair: 0xe7d28a, skin: 0xf3d0b0 }, say: 'Okay, du hast mich überzeugt.' },
+  { id: 'tarek', name: 'Tarek', like: 'purp', size: [2, 4], pay: 1.1, via: 'mira', look: { top: 0x8a4fd0, leg: 0x22252e, hair: 0x101014, skin: 0xb9855c }, say: 'Mira schickt mich. Gute Ware?' },
+  { id: 'omaelse', name: 'Oma Else', like: 'hof', size: [1, 2], pay: 1.3, look: { top: 0xb98fb0, leg: 0x6b5a6b, hair: 0xdedede, skin: 0xf0cdb5 }, say: 'Für meine Knie, junger Mann.' },
+  { id: 'jo', name: 'Jo', like: 'gold', size: [2, 5], pay: 1.2, via: 'tarek', look: { top: 0x1f1f24, leg: 0x1f1f24, hair: 0xc23b3b, skin: 0xe2b08c }, say: 'Tarek sagt, du hast das Beste im Kiez.' },
+  { id: 'doc', name: 'Doc', like: 'gold', size: [3, 6], pay: 1.35, look: { top: 0xf2f2f2, leg: 0x3d4b5c, hair: 0x5a4632, skin: 0xe9c09c }, say: 'Diskretion ist alles. Verstanden?' },
+];
+
+// Welt-Geometrie (Meter). x nach rechts, z zur Kamera hin.
+export const ROOM = { x0: -4, x1: 4, z0: -6, z1: 0, door: 0.8 };
+export const STREET = { x0: -22, x1: 22, z0: 0.35, z1: 10.2, roadZ0: 3.2, roadZ1: 7.6 };
+export const POT_POS = [[-3.1, -5.1], [-1.7, -5.1], [-0.3, -5.1], [1.1, -5.1], [-3.1, -3.4], [-1.7, -3.4]];
+export const SINK = [3.2, -5.2], TABLE = [3.15, -2.6], BED = [-2.9, -1.1];
+export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5, 2.1], [18, 8.9]];
+// Hindernisse als Rechtecke [x0, z0, x1, z1]
+export const BLOCKS = [
+  [2.3, -5.9, 4, -4.6],   // Spüle
+  [2.4, -3.4, 4, -1.8],   // Packtisch
+  [-4, -2.0, -1.9, -0.2], // Bett
+];

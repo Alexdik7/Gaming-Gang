@@ -1,0 +1,51 @@
+// Browser-Test mit Bildern: node krautkiez/tools/e2e.cjs  (Server: cd krautkiez && python3 -m http.server 8056)
+const { chromium } = require('playwright');
+const path = require('path');
+const OUT = process.env.OUT || path.join(__dirname, 'shots');
+(async () => {
+  require('fs').mkdirSync(OUT, { recursive: true });
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await p.goto('http://localhost:8056/'); await p.waitForFunction(() => window.KK);
+  await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForFunction(() => window.KK);
+  const shot = async (n) => { await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, n + '.png') }); };
+  await shot('0-titel');
+  await p.tap('#start'); await p.waitForTimeout(600);
+  const ok = (c, m) => { if (!c) throw new Error(m); };
+  // pflanzen + gießen über die echten Knöpfe
+  const walk = (x, z) => p.evaluate(([x, z]) => { const s = KK.sim; s.p.x = x; s.p.z = z; }, [x, z]);
+  const press = async () => { await p.waitForTimeout(150); await p.tap('#act'); await p.evaluate(() => KK.step(1.2)); await p.waitForTimeout(200); };
+  for (const x of [-3.1, -1.7, -0.3]) { await walk(x, -4.2); await press(); await press(); }
+  let s = await p.evaluate(() => KK.sim.s);
+  ok(s.stat.planted === 3 && s.stat.watered === 3, 'pflanzen/gießen: ' + JSON.stringify(s.stat));
+  await p.evaluate(() => { for (const q of KK.sim.s.pots) q.water = 1; KK.step(60); KK.sim.s.pots[2].water = 0.1; KK.sim.s.pots[1].g = 1; });
+  await walk(-1, -3.2); await shot('1-zimmer');
+  // ernten, abpacken, Auftrag
+  await p.evaluate(() => { for (const q of KK.sim.s.pots) { q.g = 1; } });
+  for (const x of [-3.1, -1.7, -0.3]) { await walk(x, -4.2); await press(); }
+  await walk(2.2, -2.6); for (let i = 0; i < 6; i++) await press();
+  await p.evaluate(() => KK.step(4));
+  s = await p.evaluate(() => KK.sim.s);
+  ok(s.stat.packed >= 6 && s.orders.length === 1, 'abpacken/auftrag: ' + JSON.stringify([s.stat, s.orders]));
+  await p.tap('#phoneBtn'); await shot('2-handy');
+  await p.tap('[data-acc]'); await p.tap('[data-tab="shop"]'); await p.tap('[data-buy="seed_hof"]'); await p.tap('#phClose');
+  s = await p.evaluate(() => KK.sim.s);
+  ok(s.orders[0].st === 'on' && s.seeds.hof === 1, 'annehmen/kaufen');
+  await walk(0, 1.5); await shot('3-strasse');
+  const sp = await p.evaluate(() => KK.sim.s.orders[0].spot);
+  const SP = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5, 2.1], [18, 8.9]][sp];
+  await walk(SP[0] + 0.6, SP[1] + 0.7); await p.waitForTimeout(700); await shot('4-uebergabe'); await press();
+  s = await p.evaluate(() => KK.sim.s);
+  ok(s.stat.deals === 1 && s.money > 50, 'deal: ' + s.money);
+  await p.evaluate(() => { KK.sim.s.t = 22.5 * 60; }); await walk(-5, 2); await shot('5-nacht');
+  // Speichern + Laden
+  await p.evaluate(() => KK.persist()); await p.reload(); await p.waitForFunction(() => window.KK);
+  ok((await p.evaluate(() => KK.sim.s.stat.deals)) === 1, 'Spielstand geladen');
+  // Querformat
+  await p.setViewportSize({ width: 844, height: 390 }); await p.tap('#start'); await walk(0.5, -3); await shot('6-quer');
+  ok(!errs.length, 'Fehler: ' + errs.join(' | '));
+  console.log('e2e ok');
+  await b.close();
+})().catch((e) => { console.error('FEHLER', e.message); process.exit(1); });

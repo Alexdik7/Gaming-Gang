@@ -1,0 +1,302 @@
+// Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
+import * as T from 'three';
+import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS } from './data.js';
+
+const EL = 52 * Math.PI / 180;
+const mats = new Map();
+const M = (c, o) => {
+  const k = c + (o ? JSON.stringify(o) : '');
+  if (!mats.has(k)) mats.set(k, new T.MeshLambertMaterial({ color: c, ...o }));
+  return mats.get(k);
+};
+const GEO = { box: new T.BoxGeometry(1, 1, 1), sph: new T.SphereGeometry(1, 14, 10), cyl: new T.CylinderGeometry(1, 1, 1, 14), cone: new T.ConeGeometry(1, 1, 8) };
+function mesh(g, mat, sx, sy, sz, x = 0, y = 0, z = 0, par) {
+  const m = new T.Mesh(GEO[g], typeof mat === 'number' ? M(mat) : mat);
+  m.scale.set(sx, sy, sz); m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  if (par) par.add(m);
+  return m;
+}
+const box = (par, c, sx, sy, sz, x, y, z) => mesh('box', c, sx, sy, sz, x, y, z, par);
+
+function marker(ch, bg, fg = '#fff') {
+  const c = document.createElement('canvas'); c.width = c.height = 96;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(48, 52, 40, 0, 7); g.fill();
+  g.fillStyle = bg; g.beginPath(); g.arc(48, 46, 40, 0, 7); g.fill();
+  g.lineWidth = 6; g.strokeStyle = '#14181c'; g.stroke();
+  g.fillStyle = fg; g.font = '900 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(ch, 48, 50);
+  const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
+  const s = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false }));
+  s.scale.set(0.8, 0.8, 1); s.renderOrder = 10;
+  return s;
+}
+
+export function figure(look, cap) {
+  const g = new T.Group(), skin = look.skin;
+  g.body = box(g, look.top, 0.52, 0.62, 0.3, 0, 0.98, 0);
+  const head = mesh('sph', skin, 0.23, 0.24, 0.23, 0, 1.52, 0, g);
+  const hair = mesh('sph', look.hair, 0.25, 0.2, 0.25, 0, 1.6, -0.03, g);
+  if (cap) { hair.scale.set(0.25, 0.16, 0.25); box(g, look.hair, 0.3, 0.05, 0.22, 0, 1.6, 0.2); }
+  for (const sx of [-0.09, 0.09]) mesh('sph', 0x1a1a22, 0.035, 0.045, 0.03, sx, 1.54, 0.21, g).castShadow = false;
+  g.legs = [-1, 1].map((s) => {
+    const p = new T.Group(); p.position.set(s * 0.14, 0.68, 0); g.add(p);
+    box(p, look.leg, 0.2, 0.62, 0.22, 0, -0.31, 0); box(p, 0x2a2a2e, 0.21, 0.1, 0.3, 0, -0.63, 0.04);
+    return p;
+  });
+  g.arms = [-1, 1].map((s) => {
+    const p = new T.Group(); p.position.set(s * 0.34, 1.24, 0); g.add(p);
+    box(p, look.top, 0.15, 0.36, 0.18, 0, -0.16, 0); box(p, skin, 0.13, 0.2, 0.15, 0, -0.42, 0);
+    return p;
+  });
+  g.head = head; g.ph = Math.random() * 6;
+  g.anim = (dt, moving, busy) => {
+    g.ph += dt * (moving ? 11 : 2.2);
+    const sw = moving ? Math.sin(g.ph) * 0.7 : 0;
+    g.legs[0].rotation.x = sw; g.legs[1].rotation.x = -sw;
+    g.arms[0].rotation.x = busy ? -1.3 + Math.sin(g.ph * 6) * 0.25 : -sw * 0.8;
+    g.arms[1].rotation.x = busy ? -1.3 - Math.sin(g.ph * 6) * 0.25 : sw * 0.8;
+    g.body.position.y = 0.98 + (moving ? Math.abs(Math.sin(g.ph)) * 0.04 : Math.sin(g.ph) * 0.008);
+  };
+  return g;
+}
+
+function tree(par, x, z, s = 1) {
+  const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); par.add(g);
+  mesh('cyl', 0x6a4a30, 0.16, 1.4, 0.16, 0, 0.7, 0, g);
+  mesh('sph', 0x3f8f45, 1.0, 0.9, 1.0, 0, 2.0, 0, g);
+  mesh('sph', 0x55a84d, 0.7, 0.65, 0.7, 0.4, 2.5, 0.2, g);
+  mesh('sph', 0x357a3d, 0.65, 0.6, 0.65, -0.45, 2.3, -0.2, g);
+}
+function house(par, x0, x1, col, roof, h) {
+  const w = x1 - x0, g = new T.Group(); g.position.set((x0 + x1) / 2, 0, -3); par.add(g);
+  box(g, col, w - 0.2, h, 6, 0, h / 2, 0);
+  box(g, roof, w, 0.3, 6.3, 0, h + 0.15, 0);
+  const n = Math.max(1, Math.floor(w / 2.4));
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + (i + 0.5) * (w / n);
+    if (i === Math.floor(n / 2)) { box(g, 0x4a3426, 0.9, 1.8, 0.1, x, 0.9, 3.02); continue; }
+    const win = box(g, new T.MeshLambertMaterial({ color: 0x9fc6d8, emissive: 0xffc860, emissiveIntensity: 0 }), 0.9, 0.9, 0.08, x, 1.6, 3.02);
+    win.castShadow = false; (par.wins ||= []).push(win);
+    box(g, 0xe9e2d2, 1.05, 0.1, 0.16, x, 1.1, 3.04);
+  }
+}
+
+export class View {
+  constructor(canvas, sim) {
+    this.sim = sim;
+    const r = this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    const sc = this.sc = new T.Scene();
+    sc.background = new T.Color(0x7fb36a);
+    this.cam = new T.OrthographicCamera(-5, 5, 5, -5, 0.1, 120);
+    this.ct = new T.Vector3(0, 0, -2);
+    this.hemi = new T.HemisphereLight(0xdfefff, 0x6a7a55, 1.25); sc.add(this.hemi);
+    const sun = this.sun = new T.DirectionalLight(0xfff0d8, 2.0);
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 70 });
+    sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+    sc.add(sun, sun.target);
+    this.buildWorld();
+    this.pots = []; this.npcs = new Map();
+    const pl = this.player = figure({ top: 0x2f9e5b, leg: 0x2c3447, hair: 0x23262b, skin: 0xe6b58f }, true);
+    sc.add(pl);
+    this.ring = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.85, depthWrite: false }), 0.5, 0.02, 0.5);
+    this.ring.castShadow = this.ring.receiveShadow = false; sc.add(this.ring);
+    this.lampG = null;
+    this.t = 0;
+    this.resize();
+  }
+
+  buildWorld() {
+    const sc = this.sc, w = new T.Group(); sc.add(w); this.world = w;
+    const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
+    flat(0x6fa85c, -40, -16, 40, 26, -0.02);                               // Wiese
+    flat(0xb9b4a8, -26, 0, 26, STREET.roadZ0);                              // Gehweg vorn
+    flat(0x4a4d55, -26, STREET.roadZ0, 26, STREET.roadZ1, -0.06);           // Straße
+    flat(0xb9b4a8, -26, STREET.roadZ1, 26, STREET.z1 + 0.3);                // Gehweg hinten
+    for (let x = -25; x < 26; x += 2.6) {                                   // Fugen + Mittelstreifen
+      box(w, 0xe8e2c6, 1.3, 0.02, 0.16, x, -0.045, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
+      box(w, 0xa39e92, 0.05, 0.02, STREET.roadZ0, x, 0.005, STREET.roadZ0 / 2).castShadow = false;
+    }
+    box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ0); box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ1);
+    box(w, 0x3f7a40, 52, 0.7, 0.6, 0, 0.35, STREET.z1 + 0.7);               // Hecke
+    for (let i = 0; i < 9; i++) tree(w, -22 + i * 5.5 + (i % 2), 13.5 + (i % 3) * 1.4, 0.9 + (i % 3) * 0.15);
+    // Zimmer
+    const R = ROOM;
+    flat(0xc79a62, R.x0, R.z0, R.x1, R.z1, 0.02);
+    for (let x = R.x0 + 0.8; x < R.x1; x += 0.8) box(w, 0xb3854f, 0.03, 0.02, 6, x, 0.025, -3).castShadow = false;
+    box(w, 0xe7ddc8, 8.4, 2.8, 0.2, 0, 1.4, R.z0 - 0.1);                    // Rückwand
+    box(w, 0xddd2bb, 0.2, 2.8, 6, R.x0 - 0.1, 1.4, -3); box(w, 0xddd2bb, 0.2, 2.8, 6, R.x1 + 0.1, 1.4, -3);
+    for (const s of [-1, 1]) box(w, 0xcfc4ad, 4 - R.door, 0.4, 0.2, s * (R.door + (4 - R.door) / 2), 0.2, 0.02);
+    box(w, 0x7a5a3c, 0.12, 0.5, 0.26, -R.door, 0.25, 0.02); box(w, 0x7a5a3c, 0.12, 0.5, 0.26, R.door, 0.25, 0.02);
+    const win = box(w, new T.MeshLambertMaterial({ color: 0xa9d6ec, emissive: 0x88bbdd, emissiveIntensity: 0.25 }), 1.8, 1.0, 0.06, 2.0, 1.8, R.z0 + 0.02);
+    win.castShadow = false; box(w, 0xf4efe2, 2.0, 0.08, 0.14, 2.0, 1.26, R.z0 + 0.05);
+    box(w, 0x9b4a3f, 2.4, 0.02, 1.5, 0.2, 0.03, -2.2).castShadow = false;   // Teppich
+    box(w, 0x8a6a48, 4.6, 0.08, 0.5, -1.0, 2.2, R.z0 + 0.25);               // Wandbrett über den Töpfen
+    // Spüle
+    box(w, 0xe9e4d8, 1.6, 0.9, 1.1, SINK[0], 0.45, SINK[1] - 0.05); box(w, 0x9aa7b0, 0.9, 0.06, 0.7, SINK[0], 0.92, SINK[1] - 0.05);
+    mesh('cyl', 0xc9d2d8, 0.04, 0.4, 0.04, SINK[0], 1.1, SINK[1] - 0.45, w);
+    this.can = new T.Group(); this.can.position.set(SINK[0] - 0.5, 0.92, SINK[1] + 0.2); w.add(this.can);
+    mesh('cyl', 0x3f8fd0, 0.14, 0.26, 0.14, 0, 0.13, 0, this.can); box(this.can, 0x3f8fd0, 0.3, 0.04, 0.04, 0.2, 0.2, 0);
+    // Packtisch
+    box(w, 0x8a6a48, 1.4, 0.08, 1.5, TABLE[0], 0.8, TABLE[1]);
+    for (const [a, b] of [[-0.6, -0.65], [0.6, -0.65], [-0.6, 0.65], [0.6, 0.65]]) box(w, 0x6a5038, 0.1, 0.8, 0.1, TABLE[0] + a, 0.4, TABLE[1] + b);
+    box(w, 0x2f3238, 0.4, 0.06, 0.4, TABLE[0], 0.87, TABLE[1] - 0.3); box(w, 0xd8dde2, 0.3, 0.02, 0.3, TABLE[0], 0.91, TABLE[1] - 0.3);
+    this.pile = mesh('sph', 0x8fd060, 0.2, 0.1, 0.2, TABLE[0] - 0.1, 0.9, TABLE[1] + 0.3, w);
+    this.bagPile = new T.Group(); this.bagPile.position.set(TABLE[0] + 0.3, 0.86, TABLE[1] + 0.15); w.add(this.bagPile);
+    // Bett
+    box(w, 0x6a5038, 2.0, 0.3, 1.7, BED[0], 0.2, BED[1]); box(w, 0x4f78b8, 1.9, 0.2, 1.2, BED[0], 0.42, BED[1] + 0.2);
+    box(w, 0xf2f0ea, 1.3, 0.16, 0.4, BED[0], 0.45, BED[1] - 0.6); box(w, 0x6a5038, 2.0, 0.8, 0.12, BED[0], 0.4, BED[1] - 0.85);
+    // Nachbarhäuser
+    const H = [[-26, -19, 0xd9a273, 0x8a4a3a, 3.2], [-19, -12, 0xb9c7d0, 0x4f5a66, 3.8], [-12, -4.2, 0xe6d59a, 0x7a5a3c, 3.0], [4.2, 11, 0xcfa3a3, 0x6a3f3f, 3.6], [11, 18, 0xa9c9a0, 0x4a6a4a, 3.1], [18, 26, 0xd0c1e0, 0x5a4a6a, 3.9]];
+    for (const h of H) house(w, ...h);
+    // Laternen
+    this.lamps = [];
+    for (const x of [-18, -6, 6, 18]) {
+      mesh('cyl', 0x30343a, 0.06, 3, 0.06, x, 1.5, STREET.roadZ0 - 0.3, w);
+      const b = mesh('sph', new T.MeshLambertMaterial({ color: 0xfff2c0, emissive: 0xffd070, emissiveIntensity: 0 }), 0.2, 0.2, 0.2, x, 3.05, STREET.roadZ0 - 0.3, w);
+      b.castShadow = false;
+      const glow = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false }), 2.6, 0.01, 2.6, x, 0.03, STREET.roadZ0 - 0.3, w);
+      glow.castShadow = glow.receiveShadow = false;
+      this.lamps.push({ b, glow });
+    }
+    // Bank + Mülltonne
+    box(w, 0x7a5a3c, 1.6, 0.1, 0.45, -11, 0.45, STREET.z1 + 0.05); box(w, 0x7a5a3c, 1.6, 0.4, 0.08, -11, 0.7, STREET.z1 + 0.28);
+    mesh('cyl', 0x3a6a4a, 0.28, 0.8, 0.28, 12, 0.4, 0.5, w);
+  }
+
+  potView(i) {
+    const g = new T.Group(); g.position.set(POT_POS[i][0], 0, POT_POS[i][1]); this.sc.add(g);
+    const pot = mesh('cyl', 0xb5623c, 0.42, 0.5, 0.42, 0, 0.25, 0, g); pot.geometry = new T.CylinderGeometry(1, 0.78, 1, 16);
+    mesh('cyl', 0x9a5232, 0.46, 0.08, 0.46, 0, 0.5, 0, g);
+    g.soil = mesh('cyl', new T.MeshLambertMaterial({ color: 0x5a3f2a }), 0.38, 0.04, 0.38, 0, 0.52, 0, g);
+    g.plant = new T.Group(); g.plant.position.y = 0.54; g.add(g.plant);
+    const bar = new T.Group(); bar.position.set(0, 0.16, 0.56); bar.rotation.x = -(Math.PI / 2 - EL); g.add(bar);
+    const bm = (c, w, z) => { const m = new T.Mesh(GEO.box, new T.MeshBasicMaterial({ color: c })); m.scale.set(w, 0.1, 0.01); m.position.z = z; bar.add(m); return m; };
+    bm(0x14181c, 0.78, 0); g.fill = bm(0x4fb4ff, 0.7, 0.01); g.bar = bar;
+    g.mark = marker('✂', '#ffd23f', '#3a2a00'); g.mark.position.y = 2.1; g.add(g.mark);
+    g.strain = null;
+    return g;
+  }
+  buildPlant(g, k) {
+    g.plant.clear(); g.strain = k;
+    if (!k) return;
+    const st = STRAINS[k];
+    g.leafM = new T.MeshLambertMaterial({ color: st.col });
+    mesh('cyl', 0x4f7a34, 0.035, 1.2, 0.035, 0, 0.6, 0, g.plant);
+    for (let l = 0; l < 4; l++) for (let a = 0; a < 5; a++) {
+      const ang = a * 1.257 + l * 0.6, rad = 0.36 - l * 0.06, y = 0.3 + l * 0.27;
+      const leaf = mesh('cone', g.leafM, 0.09, 0.5 - l * 0.06, 0.03, Math.sin(ang) * rad * 0.55, y, Math.cos(ang) * rad * 0.55, g.plant);
+      leaf.rotation.set(Math.cos(ang) * 1.15, 0, -Math.sin(ang) * 1.15);
+    }
+    g.buds = [];
+    const bm = new T.MeshLambertMaterial({ color: st.bud, emissive: st.bud, emissiveIntensity: 0.15 });
+    for (const [x, y, z, s] of [[0, 1.28, 0, 0.13], [0.16, 1.0, 0.1, 0.09], [-0.15, 0.95, -0.08, 0.09], [0.05, 0.75, -0.18, 0.08], [-0.1, 0.7, 0.17, 0.08]])
+      g.buds.push(mesh('sph', bm, s, s * 1.5, s, x, y, z, g.plant));
+  }
+
+  npcView(id) {
+    let n = this.npcs.get(id);
+    if (!n) {
+      n = figure(PEOPLE.find((p) => p.id === id).look);
+      n.q = marker('?', '#8f96a3'); n.q.position.y = 2.25; n.add(n.q);
+      n.e = marker('€', '#39c16c'); n.e.position.y = 2.25; n.add(n.e);
+      n.lx = null;
+      this.sc.add(n); this.npcs.set(id, n);
+    }
+    return n;
+  }
+
+  resize() {
+    const w = innerWidth, h = innerHeight, a = w / h;
+    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    this.r.setSize(w, h, false);
+    const hh = Math.max(6.2, 4.5 / a), c = this.cam;
+    c.left = -hh * a; c.right = hh * a; c.top = hh; c.bottom = -hh;
+    c.updateProjectionMatrix();
+    this.hh = hh;
+  }
+  project(x, y, z) {
+    const v = new T.Vector3(x, y, z).project(this.cam);
+    return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
+  }
+
+  update(dt) {
+    const sim = this.sim, s = sim.s, p = sim.p;
+    this.t += dt;
+    // Spieler
+    const pl = this.player;
+    pl.position.set(p.x, 0, p.z);
+    let d = p.dir - pl.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+    pl.rotation.y += d * Math.min(1, dt * 14);
+    pl.anim(dt, p.moving, !!sim.busy);
+    // Kamera
+    const tz = p.z < 0.3 ? Math.max(p.z, -3.4) : p.z;
+    this.ct.x += (p.x - this.ct.x) * Math.min(1, dt * 6);
+    this.ct.z += (tz - 0.6 - this.ct.z) * Math.min(1, dt * 6);
+    this.cam.position.set(this.ct.x, Math.sin(EL) * 40, this.ct.z + Math.cos(EL) * 40);
+    this.cam.lookAt(this.ct.x, 0, this.ct.z);
+    // Töpfe
+    while (this.pots.length < s.pots.length) this.pots.push(this.potView(this.pots.length));
+    s.pots.forEach((pot, i) => {
+      const g = this.pots[i];
+      if (g.strain !== pot.strain) this.buildPlant(g, pot.strain);
+      g.bar.visible = !!pot.strain; g.mark.visible = pot.g >= 1;
+      g.soil.material.color.setHex(pot.water > BAL.dryAt ? 0x3f2a1c : 0x6e5238);
+      if (!pot.strain) return;
+      g.fill.scale.x = 0.7 * pot.water + 0.001; g.fill.position.x = -0.35 * (1 - pot.water);
+      g.fill.material.color.setHex(pot.water < BAL.dryAt ? 0xff5a4f : 0x4fb4ff);
+      const sc = 0.22 + 0.78 * pot.g;
+      g.plant.scale.set(sc, sc * (1 + Math.sin(this.t * 1.7 + i) * 0.015), sc);
+      g.plant.rotation.z = Math.sin(this.t * 1.3 + i * 2) * 0.03;
+      const dry = pot.water < BAL.dryAt && pot.g < 1;
+      g.leafM.color.lerp(new T.Color(dry ? 0xb8a94a : STRAINS[pot.strain].col), Math.min(1, dt * 2));
+      const bs = Math.max(0, (pot.g - 0.7) / 0.3);
+      for (const b of g.buds) b.visible = bs > 0;
+      g.mark.position.y = 2.1 + Math.sin(this.t * 4) * 0.08;
+    });
+    // Aktionsring
+    const tg = sim.target();
+    this.ring.visible = !!tg;
+    if (tg) { this.ring.position.set(tg.x, 0.04, tg.z); const k = 0.55 + Math.sin(this.t * 5) * 0.05; this.ring.scale.set(k, 0.02, k); }
+    // Leute
+    const seen = new Set();
+    const place = (id, x, z, moving, dirX, kind) => {
+      const n = this.npcView(id); seen.add(id);
+      n.visible = true; n.position.set(x, 0, z);
+      n.rotation.y = moving ? (dirX > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(p.x - x, p.z - z);
+      n.anim(dt, moving, false);
+      n.q.visible = kind === 'q'; n.e.visible = kind === 'e';
+      const bob = 2.25 + Math.sin(this.t * 4 + x) * 0.07; n.q.position.y = n.e.position.y = bob;
+    };
+    for (const w of sim.walkers) place(w.id, w.x, w.z, w.stop <= 0, w.v, s.cust[w.id].tried === s.day ? '' : 'q');
+    for (const o of s.orders) if (o.st === 'on') place(o.who, SPOTS[o.spot][0], SPOTS[o.spot][1], false, 0, 'e');
+    for (const [id, n] of this.npcs) if (!seen.has(id)) n.visible = false;
+    // Zubehör
+    this.pile.visible = sim.total(s.buds) > 0;
+    const nb = Math.min(8, sim.total(s.bags));
+    while (this.bagPile.children.length < nb) { const i = this.bagPile.children.length; box(this.bagPile, 0xdff3d0, 0.14, 0.05, 0.18, (i % 2) * 0.17, 0.03 + Math.floor(i / 2) * 0.055, 0); }
+    while (this.bagPile.children.length > nb) this.bagPile.remove(this.bagPile.children.at(-1));
+    if (s.ups.lamp && !this.lampG) {
+      const g = this.lampG = new T.Group(); this.sc.add(g);
+      box(g, 0x30343a, 4.4, 0.08, 0.5, -1.0, 2.1, -5.1);
+      box(g, new T.MeshBasicMaterial({ color: 0xff9ae8 }), 4.2, 0.03, 0.4, -1.0, 2.05, -5.1).castShadow = false;
+    }
+    // Tageslicht
+    const h = (s.t / 60) % 24, day = Math.max(0, Math.min(1, Math.min(h - 5.5, 21.5 - h) / 2));
+    const dusk = Math.max(0, 1 - Math.abs(h - 20) / 2.2) * 0.8;
+    const sunC = new T.Color(0xfff0d8).lerp(new T.Color(0xff9a55), dusk);
+    this.sun.color.copy(sunC); this.sun.intensity = 0.25 + 1.9 * day;
+    this.hemi.intensity = 0.5 + 0.8 * day;
+    this.hemi.color.set(0x8fa6ff).lerp(new T.Color(0xdfefff), day);
+    this.sc.background.set(0x1c2a3a).lerp(new T.Color(0x6fa85c), day);
+    const sx = -8 + (h - 13) * 1.2;
+    this.sun.position.set(this.ct.x + sx, 26, this.ct.z + 14); this.sun.target.position.set(this.ct.x, 0, this.ct.z); this.sun.target.updateMatrixWorld();
+    const night = 1 - day;
+    for (const l of this.lamps) { l.b.material.emissiveIntensity = night * 2; l.glow.material.opacity = night * 0.28; }
+    for (const wn of this.world.wins || []) wn.material.emissiveIntensity = night * 0.9;
+    this.r.render(this.sc, this.cam);
+  }
+}

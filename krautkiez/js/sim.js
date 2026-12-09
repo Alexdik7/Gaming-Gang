@@ -1,0 +1,357 @@
+// Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
+import { BAL, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS } from './data.js';
+
+const R = 0.3;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const P = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
+export const person = (id) => P[id];
+export const fmtTime = (t) => {
+  const m = Math.floor(t) % 1440;
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+};
+
+function fresh() {
+  const cust = {};
+  for (const p of PEOPLE) cust[p.id] = { known: !!p.start, rel: p.start ? 10 : 0, tried: 0, deals: 0 };
+  return {
+    v: 1, money: BAL.startMoney, day: 1, t: BAL.dayStart + 60, xp: 0,
+    seeds: { hof: 3 }, buds: {}, bags: {}, baggies: 10, can: BAL.canMax, sel: 'hof',
+    pots: [0, 1, 2].map(() => ({ strain: null, g: 0, water: 0, care: 1 })),
+    ups: {}, cust, orders: [], msgs: [], unread: 0, oid: 1,
+    stat: { planted: 0, watered: 0, harvested: 0, packed: 0, deals: 0, earned: 0 },
+    px: 0, pz: -2.6,
+  };
+}
+
+export class Sim {
+  constructor(save, rng = Math.random) {
+    this.rng = rng;
+    this.s = save && save.v === 1 ? save : fresh();
+    const s = this.s;
+    for (const p of PEOPLE) s.cust[p.id] ||= { known: false, rel: 0, tried: 0, deals: 0 };
+    this.p = { x: s.px, z: s.pz, dir: 0, moving: false };
+    this.busy = null;
+    this.ev = [];
+    this.orderT = 6;
+    this.walkers = [];
+    for (const p of PEOPLE) if (!p.via && !p.start) this.walkers.push(this.newWalker(p.id));
+    if (!s.msgs.length) this.msg('benno', 'Hey! Wenn du was Grünes hast, schreib ich dir. Zieh erst mal was hoch.');
+  }
+
+  // ---------- Hilfen ----------
+  get rank() { let r = 0; for (let i = 0; i < RANKS.length; i++) if (this.s.xp >= RANKS[i].xp) r = i; return r + 1; }
+  get abs() { return this.s.day * 1440 + this.s.t; }
+  get canMax() { return this.s.ups.can2 ? 14 : BAL.canMax; }
+  total(o) { let n = 0; for (const k in o) n += o[k].n ?? o[k]; return n; }
+  emit(t, d) { this.ev.push({ t, ...d }); }
+  msg(who, text) {
+    const s = this.s;
+    s.msgs.unshift({ who, text, day: s.day, t: s.t });
+    if (s.msgs.length > 30) s.msgs.length = 30;
+    s.unread++;
+    this.emit('msg', { who, text });
+  }
+  addStock(o, strain, n, q) {
+    const c = (o[strain] ||= { n: 0, q: 0 });
+    c.q = (c.q * c.n + q * n) / (c.n + n); c.n += n;
+  }
+  newWalker(id) {
+    const far = this.rng() < 0.5;
+    return { id, x: -20 + this.rng() * 40, z: far ? 8.4 + this.rng() * 1.2 : 1.2 + this.rng() * 1.4, v: (this.rng() < 0.5 ? -1 : 1) * (1.1 + this.rng() * 0.6), stop: 0 };
+  }
+
+  // ---------- Bewegung ----------
+  free(x, z) {
+    const s = this.s;
+    const inRoom = x >= ROOM.x0 + R && x <= ROOM.x1 - R && z >= ROOM.z0 + R && z <= ROOM.z1 - R;
+    const inDoor = Math.abs(x) <= ROOM.door - R && z >= ROOM.z1 - R - 0.2 && z <= STREET.z0 + R + 0.1;
+    const inStreet = x >= STREET.x0 && x <= STREET.x1 && z >= STREET.z0 + R && z <= STREET.z1;
+    if (!inRoom && !inDoor && !inStreet) return false;
+    for (const b of BLOCKS) if (x > b[0] - R && x < b[2] + R && z > b[1] - R && z < b[3] + R) return false;
+    for (let i = 0; i < s.pots.length; i++) {
+      const dx = x - POT_POS[i][0], dz = z - POT_POS[i][1];
+      if (dx * dx + dz * dz < 0.72 * 0.72) return false;
+    }
+    return true;
+  }
+  move(ix, iz, dt) {
+    const p = this.p, l = Math.hypot(ix, iz);
+    p.moving = false;
+    if (this.busy || l < 0.08) return;
+    const k = Math.min(1, l) / l * BAL.speed * dt;
+    const nx = p.x + ix * k, nz = p.z + iz * k;
+    if (this.free(nx, p.z)) p.x = nx;
+    if (this.free(p.x, nz)) p.z = nz;
+    p.dir = Math.atan2(ix, iz); p.moving = true;
+  }
+
+  // ---------- Ziele & Aktionen ----------
+  target() {
+    const p = this.p, s = this.s;
+    let best = null, bd = BAL.reach;
+    const tryT = (x, z, o, reach = BAL.reach) => {
+      const d = Math.hypot(p.x - x, p.z - z);
+      if (d < reach && d < bd) { bd = d; best = { ...o, x, z }; }
+    };
+    s.pots.forEach((_, i) => tryT(POT_POS[i][0], POT_POS[i][1], { kind: 'pot', i }));
+    tryT(SINK[0], SINK[1] + 0.9, { kind: 'sink' });
+    tryT(TABLE[0] - 0.9, TABLE[1], { kind: 'table' });
+    tryT(BED[0] + 1.2, BED[1], { kind: 'bed' });
+    for (const o of s.orders) if (o.st === 'on') tryT(SPOTS[o.spot][0], SPOTS[o.spot][1], { kind: 'deal', o }, 1.7);
+    for (const w of this.walkers) if (!s.cust[w.id].known) tryT(w.x, w.z, { kind: 'walker', w }, 1.7);
+    return best;
+  }
+  seedSel() {
+    const s = this.s;
+    if (s.seeds[s.sel] > 0) return s.sel;
+    for (const k in STRAINS) if (s.seeds[k] > 0) return (s.sel = k);
+    return null;
+  }
+  action() {
+    const t = this.target(), s = this.s;
+    if (!t) return null;
+    const a = { t, ok: true, label: '', why: '' };
+    const no = (label, why) => { a.ok = false; a.label = label; a.why = why; return a; };
+    if (t.kind === 'pot') {
+      const pot = s.pots[t.i];
+      if (!pot.strain) {
+        const k = this.seedSel();
+        if (!k) return no('Pflanzen', 'Keine Samen – kauf welche im Handy');
+        a.label = STRAINS[k].name + ' pflanzen'; a.do = 'plant';
+      } else if (pot.g >= 1) { a.label = 'Ernten'; a.do = 'harvest'; }
+      else if (pot.water < 0.75) {
+        if (s.can <= 0) return no('Gießen', 'Kanne leer – an der Spüle füllen');
+        a.label = 'Gießen'; a.do = 'water';
+      } else return no('Wächst … ' + Math.floor(pot.g * 100) + ' %', '');
+    } else if (t.kind === 'sink') {
+      if (s.can >= this.canMax) return no('Kanne ist voll', '');
+      a.label = 'Kanne füllen'; a.do = 'fill';
+    } else if (t.kind === 'table') {
+      if (!this.total(s.buds)) return no('Abpacken', 'Erst ernten');
+      if (s.baggies <= 0) return no('Abpacken', 'Keine Tütchen – Handy-Shop');
+      a.label = 'Abpacken'; a.do = 'pack';
+    } else if (t.kind === 'bed') {
+      if (s.t < BAL.sleepFrom) return no('Schlafen', 'Erst ab 20 Uhr');
+      a.label = 'Schlafen'; a.do = 'sleep';
+    } else if (t.kind === 'deal') {
+      const o = t.o, have = s.bags[o.strain]?.n || 0;
+      a.label = `Übergeben (${o.n}× ${STRAINS[o.strain].name})`;
+      if (have < o.n) return no(a.label, `Du hast nur ${have} abgepackt`);
+      a.do = 'deal';
+    } else if (t.kind === 'walker') {
+      const c = s.cust[t.w.id];
+      if (c.tried === s.day) return no('Probe anbieten', 'Heute kein Interesse mehr');
+      if (!this.total(s.bags)) return no('Probe anbieten', 'Du brauchst ein Tütchen');
+      a.label = 'Probe anbieten'; a.do = 'sample';
+    }
+    return a;
+  }
+  act() {
+    if (this.busy) return false;
+    const a = this.action();
+    if (!a) return false;
+    if (!a.ok) { if (a.why) this.emit('no', { text: a.why }); return false; }
+    if (a.t.kind === 'walker') a.t.w.stop = 3;
+    this.p.dir = Math.atan2(a.t.x - this.p.x, a.t.z - this.p.z);
+    this.busy = { do: a.do, t: 0, dur: BAL.dur[a.do], tg: a.t };
+    this.emit('start', { do: a.do });
+    return true;
+  }
+  finish(b) {
+    const s = this.s, tg = b.tg;
+    if (b.do === 'plant') {
+      const k = this.seedSel(), pot = s.pots[tg.i];
+      if (!k || pot.strain) return;
+      s.seeds[k]--; Object.assign(pot, { strain: k, g: 0, water: 0, care: 1 }); s.stat.planted++;
+    } else if (b.do === 'water') {
+      const pot = s.pots[tg.i];
+      if (s.can <= 0) return;
+      s.can--; pot.water = Math.min(1, pot.water + BAL.waterPer); s.stat.watered++;
+    } else if (b.do === 'harvest') {
+      const pot = s.pots[tg.i], st = STRAINS[pot.strain];
+      if (pot.g < 1) return;
+      const q = clamp(pot.care, 0.1, 1), n = Math.max(2, Math.round(st.yield * (0.55 + 0.45 * q)));
+      this.addStock(s.buds, pot.strain, n, q);
+      this.emit('harvest', { strain: pot.strain, n, q });
+      Object.assign(pot, { strain: null, g: 0, water: 0, care: 1 });
+      s.stat.harvested++; this.xp(3);
+    } else if (b.do === 'fill') s.can = this.canMax;
+    else if (b.do === 'pack') {
+      const k = Object.keys(s.buds).find((k) => s.buds[k].n > 0);
+      if (!k || s.baggies <= 0) return;
+      s.buds[k].n--; s.baggies--; this.addStock(s.bags, k, 1, s.buds[k].q); s.stat.packed++;
+    } else if (b.do === 'deal') this.deal(tg.o);
+    else if (b.do === 'sample') this.sample(tg.w);
+    else if (b.do === 'sleep') this.sleep();
+    this.emit('done', { do: b.do });
+  }
+  xp(n) {
+    const r0 = this.rank;
+    this.s.xp += n;
+    if (this.rank > r0) {
+      const news = SHOP.filter((i) => (i.rank ?? STRAINS[i.strain]?.rank) === this.rank).map((i) => i.name || STRAINS[i.strain].name + '-Samen');
+      this.emit('rank', { rank: this.rank, name: RANKS[this.rank - 1].name, news });
+    }
+  }
+  deal(o) {
+    const s = this.s, c = s.cust[o.who], b = s.bags[o.strain];
+    if (!s.orders.includes(o) || !b || b.n < o.n) return;
+    b.n -= o.n;
+    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q));
+    s.money += pay; s.stat.earned += pay; s.stat.deals++; c.deals++;
+    c.rel = clamp(c.rel + BAL.relDeal + Math.round(BAL.relQual * b.q), 0, 100);
+    s.orders.splice(s.orders.indexOf(o), 1);
+    this.emit('cash', { amt: pay, who: o.who, x: SPOTS[o.spot][0], z: SPOTS[o.spot][1], q: b.q });
+    this.xp(o.n * 4 + STRAINS[o.strain].rank * 2);
+    if (c.rel >= 35) for (const p of PEOPLE) if (p.via === o.who && !s.cust[p.id].known) this.meet(p.id);
+  }
+  meet(id) {
+    const c = this.s.cust[id];
+    c.known = true; c.rel = Math.max(c.rel, 8);
+    this.walkers = this.walkers.filter((w) => w.id !== id);
+    this.msg(id, P[id].say);
+    this.emit('contact', { who: id });
+    this.xp(15);
+  }
+  sample(w) {
+    const s = this.s, c = s.cust[w.id];
+    const k = Object.keys(s.bags).find((k) => s.bags[k].n > 0);
+    if (!k) return;
+    const q = s.bags[k].q;
+    s.bags[k].n--; c.tried = s.day;
+    const bonus = P[w.id].like === k ? 0.25 : 0;
+    if (this.rng() < BAL.sampleBase + 0.3 * q + bonus) this.meet(w.id);
+    else this.emit('no', { text: P[w.id].name + ': „Hm, nicht so meins. Vielleicht morgen.“' });
+  }
+  sleep() {
+    const s = this.s;
+    for (const o of s.orders) if (o.st === 'on') this.miss(o, true);
+    s.orders = [];
+    for (let i = 0; i < BAL.nightGrow; i++) this.grow(1);
+    s.day++; s.t = BAL.dayStart;
+    this.p.x = BED[0] + 1.3; this.p.z = BED[1];
+    this.emit('day', { day: s.day });
+  }
+  miss(o, quiet) {
+    const c = this.s.cust[o.who];
+    c.rel = clamp(c.rel + BAL.relMiss, 0, 100);
+    if (!quiet) this.s.orders.splice(this.s.orders.indexOf(o), 1);
+    this.msg(o.who, 'Wo warst du? Ich hab ewig gewartet …');
+  }
+
+  // ---------- Handy-Befehle ----------
+  accept(id) {
+    const s = this.s, o = s.orders.find((o) => o.id === id && o.st === 'offer');
+    if (!o) return false;
+    const used = s.orders.filter((x) => x.st === 'on').map((x) => x.spot);
+    const freeSpots = SPOTS.map((_, i) => i).filter((i) => !used.includes(i));
+    o.spot = freeSpots[Math.floor(this.rng() * freeSpots.length)];
+    o.st = 'on'; o.until = this.abs + BAL.deadline;
+    this.emit('accept', { who: o.who });
+    return true;
+  }
+  decline(id) {
+    const s = this.s, i = s.orders.findIndex((o) => o.id === id && o.st === 'offer');
+    if (i < 0) return false;
+    s.orders.splice(i, 1); return true;
+  }
+  price(it) { return it.kind === 'seed' ? STRAINS[it.strain].seed : it.price; }
+  canBuy(it) {
+    const s = this.s, rk = it.kind === 'seed' ? STRAINS[it.strain].rank : it.rank;
+    if (this.rank < rk) return 'Ab Rang ' + rk;
+    if (it.kind === 'up' && s.ups[it.id]) return 'Gekauft';
+    if (it.need && !s.ups[it.need]) return 'Erst ' + SHOP.find((x) => x.id === it.need).name;
+    if (s.money < this.price(it)) return 'Zu teuer';
+    return '';
+  }
+  buy(id) {
+    const s = this.s, it = SHOP.find((x) => x.id === id);
+    if (!it || this.canBuy(it)) return false;
+    s.money -= this.price(it);
+    if (it.kind === 'seed') s.seeds[it.strain] = (s.seeds[it.strain] || 0) + it.n;
+    if (it.give) for (const k in it.give) s[k] += it.give[k];
+    if (it.kind === 'up') {
+      s.ups[it.id] = 1;
+      while (it.pots && s.pots.length < it.pots) s.pots.push({ strain: null, g: 0, water: 0, care: 1 });
+      if (it.id === 'can2') s.can = this.canMax;
+    }
+    this.emit('buy', { id });
+    return true;
+  }
+
+  // ---------- Zeit ----------
+  grow(dt) {
+    const s = this.s, sp = s.ups.lamp ? 1.3 : 1, dr = BAL.drain * (s.ups.drip ? 0.5 : 1);
+    for (const pot of s.pots) {
+      if (!pot.strain) continue;
+      if (pot.g < 1) {
+        if (pot.water > 0) pot.g = Math.min(1, pot.g + dt * sp / STRAINS[pot.strain].grow);
+        if (pot.water < BAL.dryAt) pot.care = Math.max(0, pot.care - dt * 0.004);
+        if (pot.g >= 1) this.emit('ripe', {});
+      }
+      pot.water = Math.max(0, pot.water - dr * dt);
+    }
+  }
+  newOrder(force) {
+    const s = this.s;
+    if (s.orders.length >= 3) return;
+    const open = s.orders.map((o) => o.who);
+    const pool = PEOPLE.filter((p) => s.cust[p.id].known && !open.includes(p.id));
+    if (!pool.length) return;
+    const p = force ? P[force] : pool[Math.floor(this.rng() * pool.length)];
+    if (open.includes(p.id)) return;
+    const like = STRAINS[p.like].rank <= this.rank && s.bags[p.like] !== undefined ? p.like : 'hof';
+    const c = s.cust[p.id], [a, b] = p.size;
+    const n = Math.min(a + Math.floor(this.rng() * (b - a + 1) * (0.5 + c.rel / 100)), b);
+    const pay = Math.round(n * STRAINS[like].price * p.pay * (1 + c.rel / 250));
+    s.orders.push({ id: s.oid++, who: p.id, strain: like, n, pay, st: 'offer', until: this.abs + 90, spot: 0 });
+    this.msg(p.id, `Hast du ${n}× ${STRAINS[like].name} für mich? Ich zahl ${pay} €.`);
+  }
+  tick(dt) {
+    const s = this.s;
+    if (this.busy) {
+      this.busy.t += dt;
+      if (this.busy.t >= this.busy.dur) { const b = this.busy; this.busy = null; this.finish(b); }
+    }
+    s.t += dt * BAL.minPerSec;
+    this.grow(dt);
+    for (const w of this.walkers) {
+      if (w.stop > 0) { w.stop -= dt; continue; }
+      w.x += w.v * dt;
+      if (w.x > 21 && w.v > 0 || w.x < -21 && w.v < 0) w.v = -w.v;
+    }
+    // Anfragen
+    const inHours = s.t >= BAL.orderHours[0] && s.t < BAL.orderHours[1];
+    if (s.stat.packed > 0 && inHours) {
+      if (s.stat.deals === 0 && !s.orders.length) this.newOrder('benno');
+      this.orderT -= dt;
+      if (this.orderT <= 0) {
+        this.orderT = BAL.orderEvery[0] + this.rng() * (BAL.orderEvery[1] - BAL.orderEvery[0]);
+        this.newOrder();
+      }
+    }
+    for (let i = s.orders.length - 1; i >= 0; i--) {
+      const o = s.orders[i];
+      if (this.abs < o.until) continue;
+      if (o.st === 'on') this.miss(o); else s.orders.splice(i, 1);
+    }
+    if (s.t >= BAL.dayEnd && !this.busy) { this.emit('no', { text: 'Du bist zu müde und schläfst ein …' }); this.sleep(); }
+    s.px = this.p.x; s.pz = this.p.z;
+  }
+
+  goal() {
+    const s = this.s, st = s.stat;
+    if (!st.planted) return 'Geh zu einem Topf und pflanze einen Samen';
+    if (!st.watered) return 'Gieße die Pflanze';
+    if (!st.harvested) return s.pots.some((p) => p.g >= 1) ? 'Ernte die reife Pflanze' : 'Halte die Erde feucht, bis die Pflanze reif ist';
+    if (!st.packed) return 'Pack die Ernte am Tisch rechts in Tütchen';
+    if (!st.deals) {
+      const o = s.orders[0];
+      if (!o) return 'Warte auf eine Nachricht (Kunden schreiben 9–24 Uhr)';
+      return o.st === 'offer' ? 'Öffne das Handy und nimm Bennos Anfrage an' : 'Bring die Ware zu Benno – folge dem Pfeil';
+    }
+    if (PEOPLE.filter((p) => s.cust[p.id].known).length < 2) return 'Gewinne neue Kunden: biete Passanten eine Probe an';
+    const nx = RANKS[this.rank];
+    return nx ? `Nächster Rang: ${nx.name} (${s.xp}/${nx.xp})` : 'Der Kiez gehört dir!';
+  }
+}

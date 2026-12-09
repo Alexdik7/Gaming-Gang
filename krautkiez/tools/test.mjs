@@ -1,0 +1,132 @@
+// Regeltests ohne Browser: node --test krautkiez/tools/test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Sim } from '../js/sim.js';
+import { POT_POS, SINK, TABLE, BED, SPOTS, BAL, SHOP, STRAINS, PEOPLE } from '../js/data.js';
+
+function rng(seed = 1) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const run = (sim, sec) => { for (let i = 0; i < sec * 30; i++) sim.tick(1 / 30); };
+const go = (sim, x, z) => { sim.p.x = x; sim.p.z = z; };
+const doAct = (sim) => { assert.ok(sim.act(), 'Aktion möglich: ' + JSON.stringify(sim.action())); run(sim, 2); };
+
+// Bot: ein kompletter Zyklus bis zum ersten Geld
+function cycle(sim) {
+  for (let i = 0; i < sim.s.pots.length; i++) if (!sim.s.pots[i].strain && sim.seedSel()) { go(sim, POT_POS[i][0], POT_POS[i][1] + 0.9); doAct(sim); }
+  for (let t = 0; t < 400 && sim.s.pots.some((p) => p.strain && p.g < 1); t++) {
+    sim.s.pots.forEach((p, i) => {
+      if (p.strain && p.g < 1 && p.water < 0.4) {
+        if (sim.s.can <= 0) { go(sim, SINK[0], SINK[1] + 0.9); doAct(sim); }
+        go(sim, POT_POS[i][0], POT_POS[i][1] + 0.9); doAct(sim);
+      }
+    });
+    run(sim, 2);
+  }
+  sim.s.pots.forEach((p, i) => { if (p.g >= 1) { go(sim, POT_POS[i][0], POT_POS[i][1] + 0.9); doAct(sim); } });
+  go(sim, TABLE[0] - 0.9, TABLE[1]);
+  while (sim.action()?.ok) doAct(sim);
+}
+
+test('Start: 3 Töpfe, Samen, Benno bekannt', () => {
+  const sim = new Sim(null, rng());
+  assert.equal(sim.s.pots.length, 3); assert.equal(sim.s.seeds.hof, 3);
+  assert.ok(sim.s.cust.benno.known); assert.equal(sim.rank, 1);
+  assert.equal(sim.goal(), 'Geh zu einem Topf und pflanze einen Samen');
+});
+
+test('Anbau-Zyklus: pflanzen, gießen, ernten, abpacken', () => {
+  const sim = new Sim(null, rng());
+  cycle(sim);
+  assert.equal(sim.s.stat.harvested, 3);
+  assert.ok(sim.s.bags.hof.n >= 10, 'Tütchen: ' + sim.s.bags.hof.n);
+  assert.ok(sim.s.bags.hof.q > 0.9, 'gute Pflege gibt hohe Qualität');
+});
+
+test('Trockenheit senkt Qualität und stoppt Wachstum', () => {
+  const sim = new Sim(null, rng());
+  go(sim, POT_POS[0][0], POT_POS[0][1] + 0.9); doAct(sim);
+  run(sim, 60);
+  assert.equal(sim.s.pots[0].g, 0); assert.ok(sim.s.pots[0].care < 0.85);
+});
+
+test('Auftrag: annehmen, übergeben, Geld und Beziehung', () => {
+  const sim = new Sim(null, rng());
+  cycle(sim); run(sim, 3);
+  const o = sim.s.orders[0];
+  assert.ok(o && o.who === 'benno' && o.st === 'offer');
+  const m0 = sim.s.money, r0 = sim.s.cust.benno.rel;
+  assert.ok(sim.accept(o.id));
+  go(sim, SPOTS[o.spot][0], SPOTS[o.spot][1] + 0.8);
+  doAct(sim);
+  assert.ok(sim.s.money > m0); assert.ok(sim.s.cust.benno.rel > r0); assert.equal(sim.s.stat.deals, 1);
+});
+
+test('Verpasster Auftrag kostet Beziehung', () => {
+  const sim = new Sim(null, rng());
+  cycle(sim); run(sim, 3);
+  const o = sim.s.orders[0]; sim.accept(o.id);
+  const r0 = sim.s.cust.benno.rel;
+  run(sim, BAL.deadline + 5);
+  assert.ok(sim.s.cust.benno.rel < r0);
+  assert.ok(!sim.s.orders.includes(o));
+});
+
+test('Probe gewinnt neue Kontakte, Empfehlung über Beziehung', () => {
+  const sim = new Sim(null, () => 0.01);
+  sim.s.bags.hof = { n: 5, q: 1 };
+  const w = sim.walkers[0];
+  go(sim, w.x, w.z + 0.8); doAct(sim);
+  assert.ok(sim.s.cust[w.id].known);
+  sim.s.cust.benno.rel = 40; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
+  sim.newOrder('benno'); const o = sim.s.orders.find((o) => o.who === 'benno'); sim.accept(o.id);
+  sim.s.bags.hof.n = 9;
+  go(sim, SPOTS[o.spot][0], SPOTS[o.spot][1] + 0.8); doAct(sim);
+  assert.ok(sim.s.cust.mira.known, 'Benno empfiehlt Mira');
+});
+
+test('Shop: Rang-Sperre, Kauf, Ausbau', () => {
+  const sim = new Sim(null, rng());
+  sim.s.money = 1000;
+  assert.ok(!sim.buy('pot4')); assert.ok(sim.buy('seed_hof')); assert.equal(sim.s.seeds.hof, 4);
+  sim.s.xp = 5000;
+  assert.ok(sim.buy('pot4')); assert.equal(sim.s.pots.length, 4); assert.ok(!sim.buy('pot4'));
+  assert.ok(!sim.buy('pot6')); assert.ok(sim.buy('pot5')); assert.ok(sim.buy('pot6')); assert.equal(sim.s.pots.length, 6);
+  for (const it of SHOP) assert.ok(it.kind === 'seed' ? STRAINS[it.strain] : it.price > 0);
+});
+
+test('Schlafen: neuer Tag, Pflanzen wachsen', () => {
+  const sim = new Sim(null, rng());
+  go(sim, POT_POS[0][0], POT_POS[0][1] + 0.9); doAct(sim); doAct(sim); doAct(sim);
+  sim.s.t = 21 * 60; const g0 = sim.s.pots[0].g;
+  go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
+  assert.equal(sim.s.day, 2); assert.ok(sim.s.pots[0].g > g0 + 0.3);
+});
+
+test('Laufen: Wände halten, Tür führt nach draußen', () => {
+  const sim = new Sim(null, rng());
+  for (let i = 0; i < 300; i++) sim.move(-1, 0, 1 / 60);
+  assert.ok(sim.p.x >= -3.71);
+  go(sim, 0, -1);
+  for (let i = 0; i < 120; i++) sim.move(0, 1, 1 / 60);
+  assert.ok(sim.p.z > 2, 'draußen: ' + sim.p.z);
+  for (const [x, z] of SPOTS) assert.ok(sim.free(x, z + 0.8) || sim.free(x, z - 0.8), 'Treffpunkt erreichbar');
+});
+
+test('Wirtschaft: Bot spielt 3 Tage und macht Gewinn', () => {
+  const sim = new Sim(null, rng(7));
+  for (let d = 0; d < 3; d++) {
+    while (sim.s.money >= 10 && (sim.s.seeds.hof || 0) < 3) sim.buy('seed_hof');
+    if (sim.s.baggies < 20) sim.buy('bags');
+    cycle(sim);
+    for (let k = 0; k < 40; k++) {
+      run(sim, 5);
+      for (const o of [...sim.s.orders]) {
+        if (o.st === 'offer' && (sim.s.bags[o.strain]?.n || 0) >= o.n) sim.accept(o.id);
+        if (o.st === 'on') { go(sim, SPOTS[o.spot][0], SPOTS[o.spot][1] + 0.8); if (sim.action()?.ok) doAct(sim); }
+      }
+    }
+    sim.s.t = Math.max(sim.s.t, 21 * 60); go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
+  }
+  console.log('  Nach 3 Tagen:', sim.s.money, '€ · Rang', sim.rank, '· Deals', sim.s.stat.deals, '· Kontakte', PEOPLE.filter((p) => sim.s.cust[p.id].known).length);
+  assert.ok(sim.s.money > 150, 'Geld: ' + sim.s.money);
+  assert.ok(sim.rank >= 2);
+});

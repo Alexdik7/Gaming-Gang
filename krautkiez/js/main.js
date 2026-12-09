@@ -1,0 +1,259 @@
+// Krautkiez – Start, Eingabe, HUD, Handy. Die Regeln stehen in sim.js.
+import { Sim, person, fmtTime } from './sim.js';
+import { View } from './view.js';
+import { BAL, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
+
+const $ = (id) => document.getElementById(id);
+const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+const KEY = 'kk.save';
+const VERSION = '0.1.0';
+
+let save = null;
+try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
+let sim = new Sim(save);
+const view = new View($('game'), sim);
+let running = false, phoneOpen = false, tab = 'msg';
+
+// ---------- Ton ----------
+let ac = null;
+function beep(f, d = 0.08, type = 'triangle', vol = 0.12, slide = 0) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+}
+const SFX = {
+  done: () => beep(520, 0.07), plant: () => beep(300, 0.12, 'sine', 0.15, 1.6), water: () => beep(900, 0.18, 'sine', 0.08, 0.5),
+  cash: () => { beep(880, 0.08, 'square', 0.07); setTimeout(() => beep(1320, 0.14, 'square', 0.07), 80); },
+  msg: () => { beep(700, 0.06, 'sine'); setTimeout(() => beep(940, 0.09, 'sine'), 90); },
+  no: () => beep(180, 0.12, 'sawtooth', 0.06), rank: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.16, 'triangle', 0.12), i * 110)),
+};
+
+// ---------- Eingabe ----------
+const inp = { x: 0, z: 0, id: null, ox: 0, oy: 0, hold: false };
+const keys = new Set();
+const stick = $('stick'), canvas = $('game');
+canvas.addEventListener('pointerdown', (e) => {
+  if (inp.id !== null) return;
+  inp.id = e.pointerId; inp.ox = e.clientX; inp.oy = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+  stick.style.display = 'block'; stick.style.left = e.clientX + 'px'; stick.style.top = e.clientY + 'px';
+  stick.firstElementChild.style.transform = '';
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== inp.id) return;
+  let dx = e.clientX - inp.ox, dy = e.clientY - inp.oy;
+  const l = Math.hypot(dx, dy), m = 46;
+  if (l > m) { dx *= m / l; dy *= m / l; }
+  inp.x = dx / m; inp.z = dy / m;
+  stick.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`;
+});
+const up = (e) => { if (e.pointerId === inp.id) { inp.id = null; inp.x = inp.z = 0; stick.style.display = 'none'; } };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+addEventListener('keydown', (e) => { keys.add(e.code); if (e.code === 'Space' || e.code === 'KeyE') sim.act(); });
+addEventListener('keyup', (e) => keys.delete(e.code));
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('touchmove', (e) => { if (!e.target.closest('.phBody')) e.preventDefault(); }, { passive: false });
+
+const act = $('act');
+act.addEventListener('pointerdown', (e) => { e.preventDefault(); inp.hold = true; sim.act(); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) act.addEventListener(ev, () => (inp.hold = false));
+
+// ---------- Anzeigen ----------
+function toast(html, big) {
+  const d = document.createElement('div'); d.className = 'toast' + (big ? ' big' : ''); d.innerHTML = html;
+  const box = $('toasts'); box.appendChild(d);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => d.remove(), 3600);
+}
+function floater(x, y, z, text, cls = '') {
+  const p = view.project(x, y, z), d = document.createElement('div');
+  d.className = 'fl ' + cls; d.textContent = text; d.style.left = p.x + 'px'; d.style.top = p.y + 'px';
+  $('float').appendChild(d); setTimeout(() => d.remove(), 1250);
+}
+const stars = (q) => '★'.repeat(Math.max(1, Math.round(q * 5))).padEnd(5, '☆');
+
+function events() {
+  for (const e of sim.ev.splice(0)) {
+    const p = sim.p;
+    if (e.t === 'done') (SFX[e.do] || SFX.done)();
+    else if (e.t === 'no') { toast(e.text); SFX.no(); }
+    else if (e.t === 'msg') { SFX.msg(); if (!phoneOpen) toast(`<b>${person(e.who).name}:</b> ${e.text}`); }
+    else if (e.t === 'cash') { SFX.cash(); floater(e.x, 2.2, e.z, '+' + e.amt + ' €', 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
+    else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
+    else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
+    else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
+    else if (e.t === 'day') { toast(`Tag ${e.day} – guten Morgen!`, true); persist(); }
+    else if (e.t === 'ripe') beep(1040, 0.1, 'sine', 0.06);
+    if (phoneOpen) renderPhone();
+  }
+}
+
+let invKey = '';
+function hud() {
+  const s = sim.s;
+  $('hMoney').textContent = s.money + ' €';
+  $('hTime').textContent = `Tag ${s.day} · ${fmtTime(s.t)}`;
+  const r = sim.rank, a = RANKS[r - 1].xp, b = RANKS[r]?.xp;
+  $('hRank').textContent = 'Rang ' + r;
+  $('hXp').style.width = (b ? (s.xp - a) / (b - a) * 100 : 100) + '%';
+  $('goal').textContent = sim.goal();
+  const badge = $('badge'), n = s.orders.filter((o) => o.st === 'offer').length;
+  badge.textContent = n || ''; badge.classList.toggle('on', n > 0);
+  // Inventar
+  const chips = [];
+  for (const k in STRAINS) if (s.seeds[k] > 0) chips.push(`<button class="chip${sim.seedSel() === k ? ' sel' : ''}" data-seed="${k}"><i style="background:${hex(STRAINS[k].col)}"></i>Samen ${s.seeds[k]}</button>`);
+  chips.push(`<div class="chip${s.can ? '' : ' zero'}">💧 ${s.can}/${sim.canMax}</div>`);
+  for (const k in s.buds) if (s.buds[k].n > 0) chips.push(`<div class="chip"><i style="background:${hex(STRAINS[k].bud)}"></i>${s.buds[k].n} g lose</div>`);
+  for (const k in s.bags) if (s.bags[k].n > 0) chips.push(`<div class="chip"><i style="background:${hex(STRAINS[k].bud)};border-radius:3px"></i>${s.bags[k].n}× ${STRAINS[k].name}</div>`);
+  chips.push(`<div class="chip${s.baggies ? '' : ' zero'}">Tütchen ${s.baggies}</div>`);
+  const html = chips.join('');
+  if (html !== invKey) { invKey = html; $('inv').innerHTML = html; }
+  // Aktionsknopf
+  const A = sim.action();
+  act.classList.toggle('none', !A);
+  if (A) { act.textContent = A.label; act.disabled = !A.ok; }
+  const why = $('why'); why.textContent = A && !A.ok ? A.why : ''; why.classList.toggle('on', !!(A && !A.ok && A.why));
+  // Fortschritt
+  const pr = $('prog');
+  if (sim.busy) {
+    const p = view.project(sim.p.x, 2.3, sim.p.z);
+    pr.style.display = 'block'; pr.style.left = p.x + 'px'; pr.style.top = p.y + 'px';
+    pr.firstElementChild.style.width = Math.min(100, sim.busy.t / sim.busy.dur * 100) + '%';
+  } else pr.style.display = 'none';
+  // Pfeile zu wartenden Kunden
+  const ar = $('arrows'), on = s.orders.filter((o) => o.st === 'on');
+  while (ar.children.length < on.length) { const d = document.createElement('div'); d.className = 'arrow'; d.innerHTML = '<span></span><small></small>'; ar.appendChild(d); }
+  while (ar.children.length > on.length) ar.lastChild.remove();
+  on.forEach((o, i) => {
+    const d = ar.children[i], [x, z] = SPOTS[o.spot], p = view.project(x, 2.2, z), m = 34;
+    const inside = p.x > m && p.x < innerWidth - m && p.y > 110 && p.y < innerHeight - 120;
+    d.style.display = inside ? 'none' : 'block';
+    if (inside) return;
+    const cx = Math.max(m, Math.min(innerWidth - m, p.x)), cy = Math.max(150, Math.min(innerHeight - 150, p.y));
+    d.style.left = cx + 'px'; d.style.top = cy + 'px';
+    const left = Math.max(0, Math.ceil(o.until - sim.abs));
+    d.classList.toggle('late', left < 45);
+    d.firstElementChild.textContent = '➤'; d.firstElementChild.style.cssText = `display:inline-block;transform:rotate(${Math.atan2(p.y - cy, p.x - cx)}rad)`;
+    d.lastElementChild.textContent = `${person(o.who).name} · ${left} min`;
+  });
+}
+$('inv').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } });
+
+// ---------- Handy ----------
+const TABS = [['msg', 'Aufträge'], ['shop', 'Shop'], ['ppl', 'Kontakte'], ['more', 'Mehr']];
+function renderPhone() {
+  const s = sim.s, body = $('phBody');
+  $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
+  const av = (id) => `<div class="av" style="background:${hex(person(id).look.top)}"></div>`;
+  let h = '';
+  if (tab === 'msg') {
+    s.unread = 0;
+    const stock = Object.keys(s.bags).filter((k) => s.bags[k].n > 0).map((k) => `${s.bags[k].n}× ${STRAINS[k].name}`).join(', ') || 'nichts';
+    h += `<div class="h">Abgepackt dabei: ${stock}</div>`;
+    for (const o of s.orders) {
+      const p = person(o.who), left = Math.max(0, Math.ceil(o.until - sim.abs)), have = s.bags[o.strain]?.n || 0;
+      h += `<div class="card ${o.st}">${av(o.who)}<div class="g">${p.name}: ${o.n}× ${STRAINS[o.strain].name} für <b>${o.pay} €</b><small>${o.st === 'offer' ? `Angebot noch ${left} min · du hast ${have}` : `Wartet draußen · noch ${left} min`}</small></div>` +
+        (o.st === 'offer' ? `<button class="btn" data-acc="${o.id}">Annehmen</button><button class="btn no" data-dec="${o.id}">✕</button>` : '') + '</div>';
+    }
+    if (!s.orders.length) h += `<div class="card"><div class="g">Gerade keine Anfragen.<small>Kunden schreiben zwischen 9 und 24 Uhr, sobald du Ware abgepackt hast.</small></div></div>`;
+    h += '<div class="h">Nachrichten</div>';
+    for (const m of s.msgs.slice(0, 12)) h += `<div class="msg"><b>${person(m.who).name} · Tag ${m.day}, ${fmtTime(m.t)}</b>${m.text}</div>`;
+  } else if (tab === 'shop') {
+    h += `<div class="h">Guthaben: ${s.money} €</div>`;
+    for (const it of SHOP) {
+      const st = it.kind === 'seed' ? STRAINS[it.strain] : null, why = sim.canBuy(it);
+      const name = st ? st.name + '-Samen' : it.name;
+      const desc = st ? `Wächst ~${Math.round(st.grow / 60 * 10) / 10} Std. · ~${st.yield} g · ${st.price} €/Tütchen · hast ${s.seeds[it.strain] || 0}` : it.desc;
+      h += `<div class="card"><div class="av" style="background:${st ? hex(st.bud) : '#e6dfcd'}"></div><div class="g">${name}<small>${desc}</small></div><button class="btn" data-buy="${it.id}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : sim.price(it) + ' €'}</button></div>`;
+    }
+  } else if (tab === 'ppl') {
+    const known = PEOPLE.filter((p) => s.cust[p.id].known);
+    for (const p of known) {
+      const c = s.cust[p.id];
+      h += `<div class="card">${av(p.id)}<div class="g">${p.name}<small>Mag ${STRAINS[p.like].name} · ${c.deals} Deals · Beziehung ${c.rel}/100</small><div class="rel"><b style="width:${c.rel}%"></b></div></div></div>`;
+    }
+    h += `<div class="card"><div class="g">Noch ${PEOPLE.length - known.length} Unbekannte im Kiez<small>Passanten mit „?“ eine Probe anbieten – oder gute Kunden empfehlen dich weiter (Beziehung 35).</small></div></div>`;
+  } else {
+    h += `<div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
+    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.</small></div></div>
+    <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;
+  }
+  body.innerHTML = h;
+}
+function openPhone(on) {
+  phoneOpen = on; $('phone').hidden = !on;
+  inp.id = null; inp.x = inp.z = 0; stick.style.display = 'none';
+  if (on) { if (sim.s.orders.some((o) => o.st === 'offer')) tab = 'msg'; renderPhone(); beep(660, 0.05); }
+}
+$('phoneBtn').addEventListener('click', () => openPhone(true));
+$('phClose').addEventListener('click', () => openPhone(false));
+$('phone').addEventListener('click', (e) => {
+  if (e.target === $('phone')) return openPhone(false);
+  const t = e.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (d.tab) tab = d.tab;
+  else if (d.acc) { if (sim.accept(+d.acc)) beep(760, 0.1); }
+  else if (d.dec) sim.decline(+d.dec);
+  else if (d.buy) { if (sim.buy(d.buy)) SFX.cash(); }
+  else if (d.reset) {
+    if (t.dataset.sure) { localStorage.removeItem(KEY); location.reload(); return; }
+    t.dataset.sure = 1; t.textContent = 'Wirklich?'; return;
+  } else return;
+  renderPhone();
+});
+
+// ---------- Schleife ----------
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(sim.s)); } catch {} }
+let last = performance.now(), acc = 0, saveT = 0, holdT = 0;
+const STEP = 1 / 60;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (running && !phoneOpen) {
+    let ix = inp.x, iz = inp.z;
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
+    if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
+    if (keys.has('KeyW') || keys.has('ArrowUp')) iz -= 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) iz += 1;
+    acc += dt;
+    while (acc >= STEP) { sim.move(ix, iz, STEP); sim.tick(STEP); acc -= STEP; }
+    if (inp.hold && !sim.busy && (holdT += dt) > 0.12) { holdT = 0; const a = sim.action(); if (a?.ok) sim.act(); }
+    if ((saveT += dt) > 10) { saveT = 0; persist(); }
+    events();
+  }
+  view.update(running && !phoneOpen ? dt : 0);
+  hud();
+}
+requestAnimationFrame(frame);
+addEventListener('resize', () => view.resize());
+addEventListener('orientationchange', () => setTimeout(() => view.resize(), 300));
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); last = performance.now(); });
+addEventListener('pagehide', persist);
+
+function start() {
+  if (running) return;
+  running = true;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {}
+  $('splash').classList.add('off');
+  last = performance.now();
+}
+$('start').addEventListener('click', start);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    reg.update();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });
+  }).catch(() => {});
+  let re = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!re && !running) { re = true; location.reload(); } });
+}
+
+// Testzugang
+window.KK = {
+  get sim() { return sim; }, view, start, openPhone, persist,
+  step(sec, ix = 0, iz = 0) { for (let i = 0; i < sec * 60; i++) { sim.move(ix, iz, STEP); sim.tick(STEP); } events(); },
+  reset() { sim = new Sim(null); view.sim = sim; },
+};
