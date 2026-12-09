@@ -5,6 +5,7 @@ import { T } from '../art/tiles.js';
 import { SPECIES, HOLD_SHOP } from '../data/data.js';
 import { mkMon, maxHp, restore } from '../data/mon.js';
 import { aushang } from './extras.js';
+import { beistand } from './hallen.js';
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
 export const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ruf bei ${REP[k]} ${n > 0 ? '+' : ''}${n}`); };
@@ -144,6 +145,7 @@ async function finale(G, n, W) {
   if (f.falke === 'helix') await say('Aus der Stadt gellt der Schrei eines gefangenen Falken herüber. Der Sturmgroll bäumt sich auf – er ist außer sich!');
   if (f.falke === 'frei') { sfx.cry(760); boss.hp = Math.floor(maxHp(boss) * 0.65); await say(['Ein Schatten stößt vom Himmel: der junge Sturmfalke! Er umkreist den Sturmgroll und ruft, hell und ruhig.', 'Der Sturmgroll senkt das Geweih ein Stück. Er ist immer noch gereizt – aber er hört zu.']); }
   if (f.falke === 'gilde') { await say('Hinter dir pfeift es: Idun! Sie wirft dir einen Beutel zu. „Von der Station – du wirst es brauchen!“'); await G.give('kraeutertee', 2, true); }
+  await beistand(G, 1);
   const r = await G.fight({ foes: [boss], boss: 'Sturmgroll', wx: 'sturm' }); if (r !== 'win') return;
   await say(['Der Sturmgroll sinkt auf die Vorderläufe. Das Knistern in seinem Fell verebbt.', 'Hinter dir Schritte – drei Paar. Sela. Vey. Und, an den Zaun gelehnt, Soot.', 'Sela: Schalt sie ab. Der Hebel links. Dann kann er zurück auf den Berg.', 'Vey: Drosseln Sie auf halbe Kraft! Die Stadt behält ihr Licht, das Tier seine Ruhe. Alle gewinnen.', 'Soot: Hinter dem Schrank liegt ein Schraubenschlüssel. Drei Bolzen, und das Ding saugt nie wieder.']);
   let c = null; while (c === null) c = await choose([{ label: 'Abschalten', desc: 'Selas Weg. Die Pumpe steht still, bleibt aber ganz. Erlenfurt verliert einen Teil seines Lichts.' }, { label: 'Auf halbe Kraft drosseln', desc: 'Veys Weg. Ein Kompromiss – solange er hält. Der Fluss erholt sich nur langsam.' }, { label: 'Zerstören', desc: 'Soots Weg. Endgültig. Helix wird das nicht vergessen, und die Gilde nennt es Selbstjustiz.' }], { title: 'Die Ätherpumpe', w: 190 });

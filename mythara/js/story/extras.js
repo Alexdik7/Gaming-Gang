@@ -1,6 +1,7 @@
 // Extras: Attacken-Lehrerin (Runa), Aushang mit Aufträgen (in jedem Laden), Sammelbuch-Belohnungen (Maelis), Spielstand-Code
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { sfx, save } from '../engine.js';
+import { liedGanz } from './hallen.js';
 import { SPECIES, MOVES, ITEMS, TYPES } from '../data/data.js';
 import { maxHp as maxHpOf } from '../data/mon.js';
 
@@ -51,7 +52,7 @@ export async function dexReward(G, N) {
 }
 export async function talk(G, n) {
   const s = G.state, N = { name: n.name }; if (!s.flags.starter) return false;
-  if (n.id === 'maelis' && !s.flags.ordenAlle && [1, 2, 3, 4].every(i => s.flags['orden_' + i])) { s.flags.ordenAlle = true; await say(['Maelis legt die vier Orden nebeneinander auf den Tisch und sagt eine Weile nichts.', 'Maelis: Wind, Gezeiten, Schlacke, Nebel. Zu meiner Zeit hat das niemand in einem Sommer geschafft.', 'Maelis: Dafür gibt es keinen fünften Orden. Aber es gibt das hier.'], N); await G.give('waechtersiegel', 1, true); await G.give('glueckskralle', 1, true); s.money += 5000; toast('5000 Kronen erhalten'); return true; }
+  if (n.id === 'maelis' && !s.flags.ordenAlle && [1, 2, 3, 4].every(i => s.flags['orden_' + i])) { s.flags.ordenAlle = true; await liedGanz(G, N); await say(['Maelis legt die vier Orden nebeneinander auf den Tisch und sagt eine Weile nichts.', 'Maelis: Wind, Gezeiten, Schlacke, Nebel. Zu meiner Zeit hat das niemand in einem Sommer geschafft.', 'Maelis: Dafür gibt es keinen fünften Orden. Aber es gibt das hier.'], N); await G.give('waechtersiegel', 1, true); await G.give('glueckskralle', 1, true); s.money += 5000; toast('5000 Kronen erhalten'); return true; }
   if (n.id === 'maelis' && s.team.length) return dexReward(G, N);
   if (n.id === 'elder' && s.flags.reiten && await ask('Runa: Mythen vergessen nichts, sie verlegen es nur. Soll ich einer deiner Mythen helfen, sich an eine alte Attacke zu erinnern?', N)) { await lehrer(G, N); return true; }
   return false;

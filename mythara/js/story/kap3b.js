@@ -4,6 +4,7 @@ import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo } from '../engine.js';
 import { mkMon, maxHp, restore } from '../data/mon.js';
 import { rep } from './kap1b.js';
+import { beistand, zeugen } from './hallen.js';
 
 const akten = s => s.bag.akte || 0;
 export function goal(s) {
@@ -74,6 +75,7 @@ async function finale(G, n, W) {
   for (const t of why) await say(t);
   if (f.rat === 'gilde') { await say('Falk und die Aschenwacht sind hinter dir abgestiegen. „Wir halten dir den Rücken frei. Und das hier ist für deine Mythen.“'); s.team.forEach(restore); sfx.heal(); toast('Dein Team ist ausgeruht.'); }
   const boss = mkMon('ignarok', lvl); boss.hp = Math.floor(maxHp(boss) * k);
+  await beistand(G, 3);
   const r = await G.fight({ foes: [boss], boss: 'Glutbote Ignarok', wx: 'hitze' }); if (r !== 'win') return;
   await say(['Ignarok sinkt in die Knie. Die Lava auf seinem Rücken erstarrt zu Stein, Riss für Riss.', 'Der gespaltene Schrein beginnt zu singen. Ein Ton von den Bergen. Einer vom Meer. Einer aus der Tiefe. Drei Wächter – wach, alle drei, zum ersten Mal seit Menschengedenken.', 'Varn: Das ist es. Das ist alles, was noch da ist. Entscheide du. Ich habe meine Entscheidungen schon getroffen, und sieh, wohin sie geführt haben.']);
   const bund = akten(s) >= 2 && (f.pumpe7 !== 'kaputt' || f.tovinAlly) && Math.min(s.rep.gilde || 0, s.rep.helix || 0, s.rep.freie || 0) >= -5;
@@ -83,7 +85,7 @@ async function finale(G, n, W) {
     { label: 'Varns Speicher vollenden', k: 'speicher', off: (s.rep.helix || 0) < 2 && f.varn !== 'pakt', desc: (s.rep.helix || 0) >= 2 || f.varn === 'pakt' ? 'Die Wächter werden angezapft, kontrolliert und endgültig. Vaelis hat Vorrat für hundert Jahre – und drei Wächter, die nie wieder ganz erwachen.' : 'Dafür müsste Helix dir vertrauen.' },
     { label: 'Die Zentrale sprengen', k: 'feuer', desc: 'Kein Bohrer, kein Speicher, kein Konsortium. Der Berg holt sich alles zurück. Was mit dem versiegenden Äther geschieht, weiß dann niemand mehr.' }];
   let c = null; while (c === null || opts[c].off) c = await choose(opts, { title: 'Das Erbe der Sturmwächter', w: 196 });
-  f.ende = opts[c].k; f.kap3 = true;
+  f.ende = opts[c].k; f.kap3 = true; await zeugen(G);
   if (f.ende === 'siegel') { sfx.back(); await say(['Du legst die Hand auf den Schrein. Die drei Töne werden leiser, tiefer – und verklingen. Der Riss im Kristall schließt sich nicht, aber er wächst auch nicht mehr.', 'Varn: Du kaufst uns Zeit. Dreißig Jahre, vielleicht mehr. Ich werde sie nutzen, um etwas Besseres zu finden als einen Bohrer.']); rep(G, 'gilde', 3); }
   if (f.ende === 'bund') { sfx.get(); await fadeTo(1, 0.2, '#fff8d0'); await fadeTo(0, 1, '#fff8d0'); await say(['Du legst den Gezeitensplitter in den Riss. Er passt. Natürlich passt er.', 'Die drei Töne finden zueinander. Über Vaelis dreht der Wind, hebt sich die Flut, wärmt sich der Boden – alles zugleich, alles im selben Takt.', 'Varn: Geben und nehmen. So einfach. Ich habe zwanzig Jahre lang nur eine Hälfte davon gerechnet.']); rep(G, 'gilde', 2); rep(G, 'helix', 2); rep(G, 'freie', 2); }
   if (f.ende === 'speicher') { sfx.ok(); await say(['Du drehst die Ventile, wie Varn sie nennt. Der Gesang der Wächter wird dünn, gleichmäßig, mechanisch.', 'Die Speicher füllen sich. Über euch gehen in ganz Glutheim die Lichter an – heller als je zuvor. Ignarok sieht dich an, bis seine Augen erkalten.']); rep(G, 'helix', 3); rep(G, 'gilde', -3); rep(G, 'freie', -3); }
