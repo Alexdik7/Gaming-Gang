@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.28.0:** Partner-Doppelkampf: `G.duel({double: true, partner: { name, team }})` – in `duo.js` kämpft die eigene Spitzen-Mythe neben einer KI-gesteuerten Partner-Mythe (`slot.ai`, Nachschub aus `pq`, EP nur für eigene Mythen, Niederlage wenn kein eigener Kämpfer mehr steht). Geschichte in moor.js: Tovin in Torfstedt (`flags.tovinMoor`) → Kristallräuber in der Schlucht (`flags.raeuber`), danach wiederholbares Doppeltraining mit Tovin. Starter-Endformen eigenständiger: neues Merkmal `tails` (mehrere Schweife) in beasts.js, dazu Horn/Flügel/Stacheln.
+
 **v1.27.0:** Karte im Menü mit Nebelmoor, Torfstedt, Kristallschlucht; Schnellreise direkt über die Karte (A oder zweites Antippen, `MapScr.fly` → `G.flyTo` → `doFly`, gleiche Bedingungen wie die Windreise). Musik: neue Stücke `moor` (Nebelmoor, Schlucht) und `arena` (Hallen), Hallenmeister-Kampf mit Boss-Musik (`trainer.epic`). Karten-Test `node mythara/tools/e2e.cjs` (Server auf 8056): lädt alle Karten, prüft Ausgänge, Haustüren, Rückwege, NPC-Plätze, Skriptfehler.
 
 **v1.26.0:** Dorf `torfstedt` (moor.js): Ostausgang des Nebelmoors, Windreise-Ziel, Laden (`laden`, mit Aushang), Gasthof (heilt, setzt `state.respawn`), Nebengeschichte Wilrun (`flags.wilrun`: 3 Lockbeeren → Hinweise + Siegel für den Moorahn), vierte Arena Nebelhalle (`ARENEN[3]`, arena.js importiert moor.js). Orden wirken: +5 % EP je Orden (battle.js/duo.js zählen `flags.orden_*`), Maelis belohnt alle vier (`flags.ordenAlle`). Sprechblase „!“ über Gegnern (`n.alert` in World.drawUI). Spielhilfe `HILFE` (Optionen).

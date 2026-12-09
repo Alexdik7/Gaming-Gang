@@ -16,7 +16,7 @@ export class Beast {
     const L = (x0, y0, x1, y1, c, w = 1) => p.line(X(x0), Y(y0), X(x1), Y(y1), c, Math.max(1, Math.round(w * sz)));
     const eye = (x, y, big = 1) => { if (back) return; const ex = X(x), ey = Y(y), w = Math.round(2.8 * big * K), h = Math.round((bl ? 0.7 : 3.8 * big) * K); p.rect(ex, ey + (bl ? 2 * K : 0), w, h, INK); if (!bl) { p.rect(ex, ey, Math.max(2, Math.round(K)), Math.max(2, Math.round(K)), [255, 255, 255]); p.rect(ex + w - 2, ey + h - 2, 2, 2, Gl[3]); } };
     const flame = (x, y, s = 1) => { s *= 0.72; const f = Math.sin(t * 9 + x) * 1.2, R1 = ramp('#e8501a'), R2 = ramp('#ffb030'); P([[x - 4.5 * s, y], [x - 3 * s, y - 6 * s], [x + f * 0.8, y - 13 * s + f], [x + 3.4 * s, y - 6 * s], [x + 4.5 * s, y]], R1, { t: 2 }); e(x, y - 1.5 * s, 4.5 * s, 3.4 * s, R1, { flat: true }); P([[x - 2.6 * s, y], [x + f * 0.5, y - 8 * s + f], [x + 2.6 * s, y]], R2, { t: 3 }); e(x, y - 1 * s, 2.4 * s, 2 * s, ramp('#fff0a0'), { flat: true }); };
-    const tail = (x, y) => {
+    const tail1 = (x, y) => {
       const tt = S.tail; if (!tt) return;
       if (tt === 'fluff') { e(x + 5, y - 2 + sw, 7, 5, M, { rot: -0.5 + sw * 0.15 }); e(x + 9, y - 5 + sw, 4, 3, B, { rot: -0.5 }); }
       else if (tt === 'double') { for (const d of [-3, 3]) { e(x + 5, y - 2 + d + sw * (d > 0 ? 1 : -1), 7, 4, M, { rot: -0.5 + d * 0.08 }); e(x + 10, y - 5 + d + sw * (d > 0 ? 1 : -1), 3.4, 2.6, Gl, { rot: -0.5 }); } }
@@ -26,6 +26,7 @@ export class Beast {
       else if (tt === 'thin') { L(x, y, x + 9, y - 8 + sw * 2, A[1], 2); e(x + 10, y - 9 + sw * 2, 2.6, 2.6, Gl); }
       else if (tt === 'spike') { e(x + 4, y + 1, 6, 3.4, M, { rot: -0.2 }); P([[x + 7, y - 2 + sw], [x + 16, y - 6 + sw], [x + 9, y + 4 + sw]], Gl, { t: 3 }); }
     };
+    const tail = (x, y) => { const n = S.tails || 1; for (let i = 0; i < n; i++) tail1(x - i * 1.2, y - (i - (n - 1) / 2) * 5.5); };
     const ears = (hx, hy, r) => {
       const Ek = S.ears, tw = Math.sin(t * 1.3) > 0.94 ? 1 : 0; if (!Ek) return;
       if (Ek === 'point') { P([[hx - r * 0.8, hy - r * 0.4], [hx - r * 0.7, hy - r * 1.7 - tw], [hx - r * 0.1, hy - r * 0.8]], M, { t: 2 }); P([[hx + r * 0.2, hy - r * 0.8], [hx + r * 0.8, hy - r * 1.7], [hx + r * 0.9, hy - r * 0.3]], M, { t: 1 }); if (!back) P([[hx - r * 0.62, hy - r * 0.7], [hx - r * 0.6, hy - r * 1.35 - tw], [hx - r * 0.3, hy - r * 0.85]], B, { t: 2 }); }

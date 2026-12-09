@@ -19,7 +19,9 @@ const slot = m => ({ m, b: new Beast(specOf(m)), a: { in: 0, act: 0, hurt: 0, fa
 class Duo {
   constructor(G, o, res) {
     this.G = G; this.o = o; this.res = res; this.modal = true; this.s = G.state; this.vfx = new Vfx(); this.theme = bgTheme(G); this.wx = wxOf(G); this.text = ''; this.n = 0; this.mode = 'wait'; this.dmg = null; this.cur = -1; this.in = { dark: 0 }; this.shapes = []; this.flash = 0; this.parts = [];
-    this.P = this.s.team.filter(m => m.hp > 0).slice(0, 2).map(slot); this.F = o.foes.slice(0, 2).map(slot); this.fq = o.foes.slice(2); this.claimed = new Set();
+    // Partnerkampf: eigene Spitzen-Mythe + die Mythe eines Verbündeten (der selbst entscheidet)
+    if (o.partner) { this.P = [slot(this.s.team.find(m => m.hp > 0)), Object.assign(slot(o.partner.mons[0]), { ai: true })]; this.pq = o.partner.mons.slice(1); } else this.P = this.s.team.filter(m => m.hp > 0).slice(0, 2).map(slot);
+    this.F = o.foes.slice(0, 2).map(slot); this.fq = o.foes.slice(2); this.claimed = new Set();
     this.run();
   }
   pos(side, i) { const h = E.LH - 150, W = E.LW; return side === 'f' ? { x: W * (i ? 0.80 : 0.56), y: h * (i ? 0.58 : 0.48) } : { x: W * (i ? 0.47 : 0.20), y: h * (i ? 0.97 : 0.88) }; }
@@ -33,13 +35,13 @@ class Duo {
   }
   async run() {
     const o = this.o, s = this.s; music.push('battle'); fadeTo(0, 0.35); for (const sl of this.F) s.seen[sl.m.sp] = 1;
-    await this.msg(`${o.trainer.name} fordert dich zum Doppelkampf!`, 0.6);
+    await this.msg(o.partner ? `${o.trainer.name} stellen sich dir und ${o.partner.name} in den Weg!` : `${o.trainer.name} fordert dich zum Doppelkampf!`, 0.6);
     for (const sl of [...this.F, ...this.P]) { sfx.whoosh(); tween(0.35, k => (sl.a.in = k), easeOut); await wait(0.2); }
     sfx.cry(SPECIES[this.F[0].m.sp].cry); await wait(0.3); if (this.wx) await this.msg(WX[this.wx].msg);
     let result = null;
     while (!result) {
       const acts = []; this.claimed.clear();
-      for (let i = 0; i < this.P.length; i++) { const sl = this.P[i]; if (sl.gone || sl.m.hp <= 0) continue; this.cur = i; acts.push(await this.pick(i)); }
+      for (let i = 0; i < this.P.length; i++) { const sl = this.P[i]; if (sl.gone || sl.m.hp <= 0) continue; if (sl.ai) { acts.push(this.ai(i, 'p')); continue; } this.cur = i; acts.push(await this.pick(i)); }
       this.cur = -1; for (const j of this.alive('f')) acts.push(this.ai(j));
       const spd = a => (a.t === 'switch' ? 1e6 : stat(a.sl.m, 5) * (a.sl.m.status === 'starre' ? 0.5 : 1) * (holdOf(a.sl.m).k === 'flink' ? 1.15 : 1) + Math.random());
       acts.forEach(a => (a.v = spd(a))); acts.sort((a, b) => b.v - a.v); this.hitOn = new Map();
@@ -62,10 +64,10 @@ class Duo {
       return { t: 'move', side: 'p', sl, id, ti };
     }
   }
-  ai(j) {
-    const sl = this.F[j], m = sl.m, tg = this.alive('p'); let best = null, bs = -1;
-    for (const id of m.moves) for (const ti of tg) { const M = MOVES[id], he = this.P[ti].m, sc = (M.p ? M.p * eff(M.t, SPECIES[he.sp].types) * (SPECIES[m.sp].types.includes(M.t) ? 1.5 : 1) : 30) * (0.7 + Math.random() * 0.6); if (sc > bs) { bs = sc; best = { id, ti }; } }
-    return { t: 'move', side: 'f', sl, id: best.id, ti: best.ti };
+  ai(j, side = 'f') {
+    const mine = side === 'f' ? this.F : this.P, other = side === 'f' ? this.P : this.F, sl = mine[j], m = sl.m, tg = this.alive(side === 'f' ? 'p' : 'f'); let best = null, bs = -1;
+    for (const id of m.moves) for (const ti of tg) { const M = MOVES[id], he = other[ti].m, sc = (M.p ? M.p * eff(M.t, SPECIES[he.sp].types) * (SPECIES[m.sp].types.includes(M.t) ? 1.5 : 1) : 30) * (0.7 + Math.random() * 0.6); if (sc > bs) { bs = sc; best = { id, ti }; } }
+    return { t: 'move', side, sl, id: best ? best.id : 'ringen', ti: best ? best.ti : tg[0] };
   }
   shape(o, dur) { const sh = { k: 0, seed: Math.random() * 99, ...o }; this.shapes.push(sh); return tween(dur, k => (sh.k = k)).then(() => (this.shapes = this.shapes.filter(x => x !== sh))); }
   // Dieselben Attacken-Abläufe wie im Einzelkampf: ein Adapter gibt moveFx die Plätze von Angreifer und Ziel
@@ -120,14 +122,15 @@ class Duo {
   async faints() {
     const s = this.s;
     for (let j = 0; j < this.F.length; j++) { const sl = this.F[j]; if (sl.gone || sl.m.hp > 0) continue; sfx.cry(SPECIES[sl.m.sp].cry * 0.6); await tween(0.45, k => (sl.a.faint = k)); sl.gone = true; await this.msg(`${sl.m.name} ist besiegt!`, 0.3);
-      const xp = Math.floor(SPECIES[sl.m.sp].b.reduce((a, b) => a + b, 0) / 6 * sl.m.lvl / 4 * 1.5 * 1.35 * (1 + 0.05 * Object.keys(s.flags).filter(k => k.startsWith('orden_')).length)), who = this.P.filter(p => !p.gone && p.m.hp > 0).map(p => p.m), give = async (m, amt) => { for (const e of gainXp(m, amt)) { if (e.t === 'lvl') { sfx.get(); await this.msg(`${m.name} erreicht Level ${e.lvl}!`, 0.4); } if (e.t === 'learn') { if (e.full) await learnMove(m, e.id); else await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`, 0.4); } if (e.t === 'evo') m.evoTo = e.to; } };
+      const xp = Math.floor(SPECIES[sl.m.sp].b.reduce((a, b) => a + b, 0) / 6 * sl.m.lvl / 4 * 1.5 * 1.35 * (1 + 0.05 * Object.keys(s.flags).filter(k => k.startsWith('orden_')).length)), who = this.P.filter(p => !p.gone && !p.ai && p.m.hp > 0).map(p => p.m), give = async (m, amt) => { for (const e of gainXp(m, amt)) { if (e.t === 'lvl') { sfx.get(); await this.msg(`${m.name} erreicht Level ${e.lvl}!`, 0.4); } if (e.t === 'learn') { if (e.full) await learnMove(m, e.id); else await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`, 0.4); } if (e.t === 'evo') m.evoTo = e.to; } };
       for (const m of who) { const amt = Math.max(1, Math.floor(xp / who.length)); await this.msg(`${m.name} erhält ${amt} Erfahrung.`, 0.25); await give(m, amt); bondUp(m, 3); }
       if (s.bag.epteiler && !s.flags.epOff) for (const m of s.team.filter(m => m.hp > 0 && !who.includes(m) && m.lvl < 100)) await give(m, Math.max(1, Math.floor(xp * 0.5)));
       for (const p of this.P) if (!p.gone) p.hp = p.m.hp;
       if (this.fq.length) { const n = slot(this.fq.shift()); this.F[j] = n; s.seen[n.m.sp] = 1; sfx.whoosh(); await tween(0.35, k => (n.a.in = k), easeOut); sfx.cry(SPECIES[n.m.sp].cry); await this.msg(`${this.o.trainer.name} schickt ${n.m.name}.`, 0.3); } }
     for (let i = 0; i < this.P.length; i++) { const sl = this.P[i]; if (sl.gone || sl.m.hp > 0) continue; sfx.cry(SPECIES[sl.m.sp].cry * 0.6); await tween(0.45, k => (sl.a.faint = k)); sl.gone = true; await this.msg(`${sl.m.name} kann nicht mehr kämpfen!`, 0.4); this.claimed.clear();
+      if (sl.ai) { if (this.pq?.length) { const n = Object.assign(slot(this.pq.shift()), { ai: true }); this.P[i] = n; sfx.whoosh(); await tween(0.35, k => (n.a.in = k), easeOut); await this.msg(`${this.o.partner.name} schickt ${n.m.name}.`, 0.3); } continue; }
       const bench = this.bench(); if (bench.length) { const b = bench.length === 1 ? 0 : await choose(bench.map(x => ({ label: `${x.name}  Lv ${x.lvl}`, right: `${Math.ceil(x.hp)}/${maxHp(x)}` })), { title: 'Wer springt ein?', w: 200 }); const n = slot(bench[b]); this.P[i] = n; sfx.whoosh(); await tween(0.35, k => (n.a.in = k), easeOut); sfx.cry(SPECIES[n.m.sp].cry); await this.msg(`Los, ${n.m.name}!`, 0.3); } }
-    if (!this.alive('f').length && !this.fq.length) return 'win'; if (!this.alive('p').length) return 'lose'; return null;
+    if (!this.alive('f').length && !this.fq.length) return 'win'; if (!this.alive('p').length || (this.o.partner && !this.P.some(p => !p.ai && !p.gone && p.m.hp > 0))) return 'lose'; return null;
   }
   drawWorld(c) {
     const W = E.LW, H = E.LH - 150; drawBg(c, this, W, H);
