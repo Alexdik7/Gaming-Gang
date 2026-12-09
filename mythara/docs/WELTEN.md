@@ -1,0 +1,62 @@
+# Mythara – Fahrplan „Drei Welten“ (Wunsch des Nutzers, verbindlich)
+
+**Erwartung des Nutzers (wörtlich zusammengefasst):** Die Hauptgeschichte soll wie in Sternflut funktionieren. Arenen und Arenaleiter gehören zur Pflichtstrecke, Nebenaufgaben sind nötig, um in der Hauptgeschichte weiterzukommen. Drei Welten, jede mit eigener Geschichte, eigenem Aussehen und Stil, eigenen Mythen, die es nur dort gibt, und je acht Arenen. Jede Arena hat einen Leiter mit eigenem Thema und ist so gebaut, dass man den Typ sofort erkennt. Jede Welt schaltet durch Geschichte und Orden eigene Funktionen frei.
+
+**Stand heute (v1.37):** eine Welt (Vaelis), drei Kapitel, vier freiwillige Hallen, 157 Mythen. Die Hauptgeschichte lässt sich mit Level 24 und ohne Orden beenden – das widerspricht der Erwartung.
+
+## Grundregeln
+
+- Orden sind Schlüssel: Ohne den Orden einer Gegend geht die Hauptgeschichte dort nicht weiter.
+- Jede Arena ist ein eigener Raum mit Rätsel, Schülern und Leiter; Boden, Wände, Licht, Wetter und Musik zeigen den Typ, bevor jemand spricht.
+- Je Welt: acht Arenen, eine Abschlussprüfung, ein Wächter-Finale, eine neue Feldkraft oder Funktion je zwei Orden, eigene Mythen.
+- Der Übergang in die nächste Welt verlangt alle acht Orden der vorigen.
+- Bestehende Spielstände bleiben gültig. Wer Welt 1 schon beendet hat, holt die Orden nach und reist dann weiter; nichts wird zurückgesetzt.
+- Keine fremden Namen, Figuren, Grafiken oder Musik. Alles eigene Arbeit.
+
+## Welt 1 – Vaelis: Das Erbe der Sturmwächter (Umbau des Bestands)
+
+Acht Hallen, eine je Typ-Thema. Vier gibt es schon, vier kommen dazu:
+
+| Nr. | Ort | Thema | Leiter | Stand | Tor in der Geschichte |
+|---|---|---|---|---|---|
+| 1 | Lindenpfad (Hüterstation) | Flora | neu | neu | Jost lässt nur Ordensträger an den Pass |
+| 2 | Erlenfurt | Sturm | Ylva | vorhanden | Zugang zum Außenposten |
+| 3 | Küstenweg | Funke | neu | neu | Stadttor von Salzwacht |
+| 4 | Salzwacht | Flut | Korv | vorhanden | Wellenritt und Ausfahrt aufs Meer |
+| 5 | Hohlweg | Fels | neu | neu | Felsbrecher und Weg nach Glutheim |
+| 6 | Glutheim | Glut | Ebba | vorhanden | Stimme im Rat |
+| 7 | Torfstedt | Schatten/Nebel | Runhild | vorhanden | Moor wird Pflichtstrecke vor der Zentrale |
+| 8 | Kristallschlucht | Licht | neu | neu | Einlass in die Kernbohrung (Finale) |
+
+Dazu: Level-Kurve der Hauptgeschichte anheben (Finale um Level 40), Hüterprüfung als Liga am Ende, Nebenaufgaben als Tore (zum Beispiel Wilrun in Torfstedt, das Logbuch der „Möwe“).
+
+## Welt 2 – Ysmar: Das Lied unter dem Eis (neu)
+
+- Stil: Schnee, Fjorde, Polarlicht, Holzstädte auf Pfählen; eigene Bodenkacheln, Häuser, Figuren, Musik.
+- Geschichte: Die Eiswächter schlafen nicht – jemand hält sie wach. Eigene Fraktionen, eigener Gegenspieler, Entscheidungen wie in Vaelis.
+- Rund 50 Mythen, die es nur in Ysmar gibt.
+- Acht Arenen mit kombinierten Themen (zum Beispiel Eis-Rutschbahnen, Dunkelheit mit Laterne, Strömung, Echo-Rätsel).
+- Neue Funktionen durch Orden: Schlittenfahrt, Eisfischen, Tauchen unter dem Eis, Lagerfeuer-Rast.
+
+## Welt 3 – Solmere: Die Stadt über der Wüste (neu)
+
+- Stil: Sand, Salzseen, schwebende Ruinen, Nachtmärkte; eigenes Aussehen und eigene Musik.
+- Geschichte: Die Wächter aller drei Welten hängen zusammen; die Entscheidungen aus Vaelis und Ysmar wirken hier nach.
+- Rund 50 Mythen, die es nur in Solmere gibt.
+- Acht Arenen, die mehrere Mechaniken verbinden; am Ende die große Liga über alle Welten.
+- Neue Funktionen durch Orden: Sandsegler, Gleiten zwischen Ruinen, Ausgrabungen, eigene Heimstatt.
+
+## Etappen (je „Weiter“ eine Etappe)
+
+| Etappe | Inhalt |
+|---|---|
+| W1.1 | Arena-Baukasten: Themen-Räume je Typ (Boden, Wände, Licht, Wetter, Musik), Halle 1 Flora am Lindenpfad als Pflicht-Tor |
+| W1.2 | Halle 3 Funke und Halle 5 Fels, Tore in Kapitel 1 und 2, vorhandene Hallen 2 und 4 werden Pflicht |
+| W1.3 | Halle 8 Licht, Moor als Pflichtstrecke, Hallen 6 und 7 als Tore in Kapitel 3 |
+| W1.4 | Level-Kurve, Nebenaufgaben als Tore, Liga, Nachholweg für fertige Spielstände, Durchlauf-Test |
+| W2.1 | Reise nach Ysmar, neuer Kachelsatz und Figuren, erste Stadt, erste 15 Mythen |
+| W2.2–W2.5 | Je zwei Arenen mit Gebiet, Geschichte, Mythen und einer neuen Funktion |
+| W2.6 | Finale Ysmar, Liga 2 |
+| W3.1–W3.6 | Solmere im gleichen Aufbau |
+
+Das ist Arbeit für viele Sitzungen. Jede Etappe bleibt spielbar und wird einzeln veröffentlicht.
