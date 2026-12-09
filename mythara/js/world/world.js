@@ -6,6 +6,7 @@ import { E, input, pressed, tween, wait, easeOut, sfx, hash, rnd, fadeTo, top } 
 import { paintGround, obj, house, waterFrame, T } from '../art/tiles.js';
 import { actor, mount, critter } from '../art/actors.js';
 import { MAPS } from './maps.js';
+import { drawMini, mini } from './weg.js';
 import { say, drawHud, drawControls, hud, banner, toast, label, panel, COL } from '../ui/ui.js';
 
 const DX = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -56,6 +57,7 @@ export class World {
     const p = this.p, s = this.s;
     if (pressed('menu')) return this.G.menu?.();
     if (pressed('select')) return this.G.gadget?.();
+    if (input.tap && mini.rect) { const t = input.tap, r = mini.rect; if (t.x > r.x && t.x < r.x + r.w && t.y > r.y && t.y < r.y + r.h) { this.s.flags.miniAus = !this.s.flags.miniAus; sfx.get?.(); } }
     if (input.tap && hud.qRect) { const t = input.tap, r = hud.qRect; if (t.x > r.x && t.x < r.x + (hud.qT > 0 ? 136 : r.w) && t.y > r.y && t.y < r.y + (hud.qT > 0 ? 50 : r.h)) hud.qT = hud.qT > 0.4 ? 0.35 : 6; }
     if (pressed('a')) return this.interact();
     if (pressed('b') && !this.M.indoor && s.flags.reiten && !input.stick && !p.swim) return this.toggleRide();
@@ -305,6 +307,6 @@ export class World {
     c.save(); c.translate(34, E.top - 2); panel(c, E.LW - 86, 12, 46, 20, { r: 10, line: 'rgba(255,255,255,.2)', top: 'rgba(20,26,48,.6)', bot: 'rgba(12,16,32,.6)' });
     c.fillStyle = night ? '#cfd8ff' : '#f2c14e'; c.beginPath(); c.arc(E.LW - 75, 22, 4, 0, 7); c.fill(); if (night) { c.fillStyle = 'rgba(16,22,44,1)'; c.beginPath(); c.arc(E.LW - 73, 20.5, 3.4, 0, 7); c.fill(); }
     label(c, `${hh}:${mm}`, E.LW - 66, 17.5, 8.5, COL.ink, 'left', 700);
-    c.restore(); hud.quest = this.G.goal?.() || null; drawHud(c);
+    c.restore(); hud.quest = this.G.goal?.() || null; drawMini(c, this, this.s, hud.quest); drawHud(c);
   }
 }

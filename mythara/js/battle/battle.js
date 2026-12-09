@@ -389,7 +389,7 @@ class Battle {
   pill(c, x, y, t, w = 0, right = false) { c.font = font(5.6, 800); w = Math.max(w || 27, c.measureText(TYPES[t].n.toUpperCase()).width + 9); if (right) x -= w; c.fillStyle = TYPES[t].c; c.beginPath(); c.roundRect(x, y, w, 8.5, 4.2); c.fill(); c.fillStyle = '#10141f'; c.font = font(5.6, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(TYPES[t].n.toUpperCase(), x + w / 2, y + 4.6); return w; }
   bar(c, x, y, w, h, k) { c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.roundRect(x, y, w, h, h / 2); c.fill(); if (k > 0) { const g = c.createLinearGradient(x, 0, x + w, 0), col = k > 0.5 ? ['#3fcf74', '#a4f5b4'] : k > 0.2 ? ['#f2b632', '#f8dc7a'] : ['#f05a5a', '#f8a0a0']; g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); c.fillStyle = g; c.beginPath(); c.roundRect(x + 1, y + 1, Math.max(h - 2, (w - 2) * k), h - 2, (h - 2) / 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x + 3, y + 1.5, Math.max(0, (w - 2) * k - 5), 1); } }
   plate(c, x, y, m, hp, own) {
-    const w = 136, h = own ? 46 : 36, mx = maxHp(m), k = Math.max(0, hp / mx), S = SPECIES[m.sp], st = this.stg[own ? 'p' : 'f'];
+    const w = own ? 114 : 106, h = own ? 46 : 36, mx = maxHp(m), k = Math.max(0, hp / mx), S = SPECIES[m.sp], st = this.stg[own ? 'p' : 'f'];
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(x + 1, y + 2.5, w, h, 9); c.fill();
     const g = c.createLinearGradient(0, y, 0, y + h);
     g.addColorStop(0, '#2a335e');
@@ -402,9 +402,9 @@ class Battle {
     c.lineWidth = 1;
     c.stroke();
     c.fillStyle = TYPES[S.types[0]].c; c.beginPath(); c.roundRect(x + 3, y + 5, 3, h - 10, 1.5); c.fill();
-    label(c, monName(m), x + 11, y + 4.5, 10, m.star ? COL.gold : COL.ink, 'left', 800);
-    if (m.status) { const S2 = STATUS[m.status]; c.fillStyle = S2.c; c.beginPath(); c.roundRect(x + w - 50, y + 5.5, 17, 8.5, 4); c.fill(); c.fillStyle = '#10141f'; c.font = font(5.6, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(S2.k, x + w - 41.5, y + 10); } label(c, 'Lv ' + m.lvl, x + w - 9, y + 5.5, 8, COL.gold, 'right', 800);
-    if (!own && this.s.caught[m.sp] && !this.o.trainer) { c.fillStyle = COL.teal; c.beginPath(); c.moveTo(x + w - 34, y + 6); c.lineTo(x + w - 31, y + 10); c.lineTo(x + w - 34, y + 14); c.lineTo(x + w - 37, y + 10); c.fill(); }
+    { c.font = font(10, 800); const nw = c.measureText(monName(m)).width, av = w - 48, fs = nw > av ? Math.max(6.5, 10 * av / nw) : 10; label(c, monName(m), x + 11, y + 4.5 + (10 - fs) * 0.6, fs, m.star ? COL.gold : COL.ink, 'left', 800); }
+    if (m.status) { const S2 = STATUS[m.status]; c.fillStyle = S2.c; c.beginPath(); c.roundRect(x + w - 26, y + 17.5, 17, 8.5, 4); c.fill(); c.fillStyle = '#10141f'; c.font = font(5.6, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(S2.k, x + w - 17.5, y + 22); } label(c, 'Lv ' + m.lvl, x + w - 9, y + 5.5, 8, COL.gold, 'right', 800);
+    if (!own && this.s.caught[m.sp] && !this.o.trainer) { c.fillStyle = COL.teal; c.beginPath(); const dx = m.status ? 20 : 0; c.moveTo(x + w - 13 - dx, y + 18); c.lineTo(x + w - 10 - dx, y + 22); c.lineTo(x + w - 13 - dx, y + 26); c.lineTo(x + w - 16 - dx, y + 22); c.fill(); }
     { let px = x + 11; for (const t of S.types) px += this.pill(c, px, y + 17.5, t) + 3; } let sx2 = x + w - 9;
     for (const [key, n] of [['atk', 'ANG'], ['def', 'VER'], ['acc', 'GEN']]) if (st[key]) { const txt = n + (st[key] > 0 ? '▲' : '▼').repeat(Math.min(2, Math.abs(st[key]))); c.font = font(5.6, 800); const tw = c.measureText(txt).width + 8; c.fillStyle = 'rgba(12,16,32,.85)'; c.beginPath(); c.roundRect(sx2 - tw, y + h + 2, tw, 9, 4.5); c.fill(); label(c, txt, sx2 - 4, y + h + 3.6, 5.6, st[key] > 0 ? COL.green : COL.red, 'right', 800); sx2 -= tw + 3; }
     label(c, 'KP', x + 11, y + 28.5, 6, COL.gold, 'left', 800); this.bar(c, x + 24, y + 28.5, w - 33, 6.5, k);
@@ -485,7 +485,7 @@ class Battle {
     if (this.wx) { drawWx(c, this.wx, W, H - 150, E.t, 0.8); const X = WX[this.wx]; c.fillStyle = 'rgba(12,16,32,.7)'; c.beginPath(); c.roundRect(W - 46, 8 + E.top, 38, 12, 6); c.fill(); label(c, X.n, W - 27, 10.5 + E.top, 6.5, X.c, 'center', 800); }
     for (const sh of this.shapes) this.drawShape(c, sh); this.vfx.draw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     if (this.in.vs > 0) { const k = this.in.vs, y = (H - 150) * 0.42; c.globalAlpha = Math.min(1, k); c.fillStyle = 'rgba(5,6,12,.75)'; c.fillRect(0, y - 20, W, 40); c.fillStyle = COL.gold; c.fillRect(0, y - 20, W * k, 1.5); c.fillRect(W * (1 - k), y + 18.5, W * k, 1.5); c.save(); c.translate(W / 2, y); c.scale(2 - k, 2 - k); c.rotate(-0.08); label(c, 'VS', 0, -15, 26, COL.gold, 'center', 900); c.restore(); label(c, this.o.trainer.name, W - 10, y + 6, 8, COL.ink, 'right', 700); label(c, this.s.name, 10, y - 14, 8, COL.ink, 'left', 700); c.globalAlpha = 1; }
-    if (this.a.f.in > 0.5) this.plate(c, 8, 8 + E.top, this.F, this.hp.f, false); if (this.a.p.in > 0.5) this.plate(c, W - 144, H - 150 - 54, this.P, this.hp.p, true);
+    if (this.a.f.in > 0.5) this.plate(c, 8, 8 + E.top, this.F, this.hp.f, false); if (this.a.p.in > 0.5) this.plate(c, W - 122, H - 150 - 54, this.P, this.hp.p, true);
     if (this.pop) { const p = this.pos(this.pop.side), k = this.pop.k; c.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4; label(c, '-' + this.pop.n, p.x, p.y - 70 - k * 26, this.pop.big ? 17 : 13, this.pop.big ? COL.gold : COL.ink, 'center', 800); c.globalAlpha = 1; }
     for (const sd of ['p', 'f']) { const t = this.chg[sd] ? 'SAMMELT KRAFT' : this.grd[sd] ? 'DECKUNG' : null; if (t && this.a[sd].in > 0.5 && (sd === 'p' ? this.P : this.F).hp > 0) { const p = this.pos(sd); label(c, t, p.x, p.y - (sd === 'p' ? 114 : 100) + Math.sin(E.t * 5) * 1.5, 7, this.chg[sd] ? COL.gold : COL.teal, 'center', 800); } }
     // Unterer Bereich: Textfeld (bei der Attackenwahl: Angaben zur Attacke) + Kacheln

@@ -74,7 +74,7 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.40 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.41 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {
@@ -85,6 +85,8 @@ async function newGame() {
 }
 function begin(s) { G.state = { ...fresh(), ...s }; G.state.bag.epteiler ||= 1;
   // Einmaliger Ausgleich (Wunsch des Spielers): alle Team-Mythen unter Level 12 steigen auf Level 12, höhere bleiben unverändert
+  // Nachholweg (v1.41): Wer schon in der Zentrale steht, trifft dort jetzt auf stärkere Gegner – einmaliger Ausgleich auf Level 30
+  if (!G.state.flags.lv30) { const f = G.state.flags; if (f.zAnkunft && !f.kap3) { let n = 0; for (const m of G.state.team) if (m.lvl < 30) { n++; m.lvl = 30; m.xp = xpFor(30); for (const [l, id] of SPECIES[m.sp].learn) if (l <= 30 && !m.moves.includes(id)) { m.moves.push(id); if (m.moves.length > 4) m.moves.shift(); } m.hp = maxHp(m); } if (n) setTimeout(() => toast('Dein Team ist jetzt auf Level 30.'), 1500); } f.lv30 = 1; }
   if (!G.state.flags.lv12) { G.state.flags.lv12 = 1; for (const m of G.state.team) if (m.lvl < 12) { m.lvl = 12; m.xp = xpFor(12); for (const [l, id] of SPECIES[m.sp].learn) if (l <= 12 && !m.moves.includes(id)) { m.moves.push(id); if (m.moves.length > 4) m.moves.shift(); } m.hp = maxHp(m); } } // EP-Teiler gibt es von Anfang an
   G.world = new World(G); push(G.world); G.world.load(s.map, s.x, s.y, s.dir); fadeTo(0, 0.5); }
 // Titel: Dorf in der Abenddämmerung
