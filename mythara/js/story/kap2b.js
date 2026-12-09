@@ -70,7 +70,11 @@ async function jorin(G, n, W) {
   f.jorin = true; await G.give('logbuch', 1, true);
   await say(['Jorin: Nimm es. Gib es jemandem, der etwas damit anfängt.', `${G.lead().name} lässt Jorin aufsitzen. Gemeinsam bringt ihr ihn zurück zum Hafen.`], N);
   await W.warp('salzwacht', 24, 11, 'up'); sfx.heal();
-  await say(['Vor dem blauen Fischerhaus geht die Tür auf, bevor Jorin klopfen kann.', 'Heike sagt lange nichts. Dann drückt sie dir einen Beutel in die Hand – das Ersparte von zwölf Tagen Warten.']); s.money += 600; await G.give('kraeutertee', 3, true); rep(G, 'gilde', 1); rep(G, 'freie', 1);
+  await say(['Vor dem blauen Fischerhaus geht die Tür auf, bevor Jorin klopfen kann.', 'Heike sagt lange nichts. Dann drückt sie dir einen Beutel in die Hand – das Ersparte von zwölf Tagen Warten.']);
+  s.money += 600;
+  await G.give('kraeutertee', 3, true);
+  rep(G, 'gilde', 1);
+  rep(G, 'freie', 1);
 }
 // Finale von Kapitel 2
 async function finale(G, n, W) {
@@ -99,5 +103,6 @@ async function finale(G, n, W) {
   else await say('Tovin steht am Geländer und sieht der Welle nach. Als du ihn ansprichst, schüttelt er nur den Kopf. Noch nicht.');
   if (f.logbuch === 'helix') await say('Im Hafen von Salzwacht erfährt niemand, was mit der „Möwe“ geschah. Jorin schweigt. Er hat unterschrieben.');
   if (!f.jorin) await say('Auf dem Rückweg siehst du im Osten ein Riff. Etwas liegt darauf – ein Wrack? Vielleicht hättest du früher nachsehen sollen.');
-  await say(['Am Abend im Hafenamt breitet Maelis eine Karte aus.', '„Sturm und Gezeiten haben dich gehört. Der dritte Wächter schläft unter den Glutbergen im Süden – und dort steht nicht irgendeine Pumpe. Dort steht die Zentrale.“', 'ENDE VON KAPITEL 2\nDeine Entscheidungen sind gespeichert und wirken in Kapitel 3 weiter.']); G.autosave();
+  await say(['Am Abend im Hafenamt breitet Maelis eine Karte aus.', '„Sturm und Gezeiten haben dich gehört. Der dritte Wächter schläft unter den Glutbergen im Süden – und dort steht nicht irgendeine Pumpe. Dort steht die Zentrale.“', 'ENDE VON KAPITEL 2\nDeine Entscheidungen sind gespeichert und wirken in Kapitel 3 weiter.']);
+  G.autosave();
 }

@@ -12,7 +12,8 @@ export async function lehrer(G, N) {
     const c = await choose(s.team.map(m => ({ label: `${m.name}  Lv ${m.lvl}`, right: m.moves.length + '/4' })), { title: 'Wer soll sich erinnern? (100 Kr)', cancel: true, w: 190 }); if (c === null) return;
     const m = s.team[c], L = [...new Set(SPECIES[m.sp].learn.filter(([l, id]) => l <= m.lvl && !m.moves.includes(id)).map(([, id]) => id))];
     if (!L.length) { await say(`Runa: ${m.name} hat nichts vergessen. Kluges Tier.`, N); continue; }
-    const a = await choose(L.map(id => ({ label: MOVES[id].n, right: TYPES[MOVES[id].t].n + (MOVES[id].p ? ' ' + MOVES[id].p : ''), desc: MOVES[id].p ? `Stärke ${MOVES[id].p}, Genauigkeit ${MOVES[id].a}` : 'Wirkt auf Werte oder Zustand.' })), { title: 'Welche Attacke?', cancel: true, w: 190 }); if (a === null) continue;
+    const a = await choose(L.map(id => ({ label: MOVES[id].n, right: TYPES[MOVES[id].t].n + (MOVES[id].p ? ' ' + MOVES[id].p : ''), desc: MOVES[id].p ? `Stärke ${MOVES[id].p}, Genauigkeit ${MOVES[id].a}` : 'Wirkt auf Werte oder Zustand.' })), { title: 'Welche Attacke?', cancel: true, w: 190 });
+    if (a === null) continue;
     if (s.money < 100) { await say('Runa: Hundert Kronen, Kind. Erinnerung ist Arbeit.', N); return; }
     if (m.moves.length >= 4) { const r = await choose(m.moves.map(id => ({ label: MOVES[id].n, right: TYPES[MOVES[id].t].n + (MOVES[id].p ? ' ' + MOVES[id].p : '') })), { title: 'Welche Attacke vergessen?', cancel: true, w: 190 }); if (r === null) continue; m.moves[r] = L[a]; } else m.moves.push(L[a]);
     s.money -= 100; sfx.get(); toast(`${m.name} erinnert sich an ${MOVES[L[a]].n}`);
@@ -79,11 +80,24 @@ export async function friends(G) {
       (w === 'Team' ? s.team : s.box).splice((w === 'Team' ? s.team : s.box).indexOf(m), 1); s.codes[hash(code)] = 1; G.autosave(); sfx.get(); await copy(code, 'Der Tausch-Code'); continue; }
     if (c === 1) { const t = (window.prompt('Tausch-Code einfügen:') || '').trim(); if (!t) continue; let o = null; try { o = t.startsWith('MYT.') ? dec(t.slice(4)) : null; } catch { } if (!o || !valid(o.m)) { sfx.bump(); await say('Dieser Code ist kein gültiger Tausch-Code.'); continue; }
       if (s.codes[hash(t)]) { sfx.bump(); await say('Dieser Code wurde auf diesem Spielstand schon benutzt oder stammt von dir selbst.'); continue; }
-      const m = { ...o.m, item: undefined, uid: Math.random().toString(36).slice(2, 9) }; m.hp = maxHpOf(m); s.codes[hash(t)] = 1; s.seen[m.sp] = s.caught[m.sp] = 1; (s.team.length < 6 ? s.team : s.box).push(m); G.autosave(); sfx.get(); await say([`${m.name} (Lv ${m.lvl}) von ${String(o.von || 'einem Freund').slice(0, 14)} ist angekommen!`, s.team.includes(m) ? 'Sie ist jetzt in deinem Team.' : 'Dein Team ist voll – sie wartet im Lager.']); continue; }
+      const m = { ...o.m, item: undefined, uid: Math.random().toString(36).slice(2, 9) };
+      m.hp = maxHpOf(m);
+      s.codes[hash(t)] = 1;
+      s.seen[m.sp] = s.caught[m.sp] = 1;
+      (s.team.length < 6 ? s.team : s.box).push(m);
+      G.autosave();
+      sfx.get();
+      await say([`${m.name} (Lv ${m.lvl}) von ${String(o.von || 'einem Freund').slice(0, 14)} ist angekommen!`, s.team.includes(m) ? 'Sie ist jetzt in deinem Team.' : 'Dein Team ist voll – sie wartet im Lager.']);
+      continue;
+      }
     if (c === 2) { const code = 'MYK.' + enc({ t: s.team.map(slim), von: s.name }); await copy(code, 'Dein Kampf-Code'); continue; }
     if (c === 3) { const t = (window.prompt('Kampf-Code einfügen:') || '').trim(); if (!t) continue; let o = null; try { o = t.startsWith('MYK.') ? dec(t.slice(4)) : null; } catch { } if (!o || !Array.isArray(o.t) || !o.t.length || o.t.length > 6 || !o.t.every(valid)) { sfx.bump(); await say('Dieser Code ist kein gültiger Kampf-Code.'); continue; }
       const name = 'Hüter ' + String(o.von || 'Unbekannt').slice(0, 12), dbl = o.t.length > 1 && s.team.filter(m => m.hp > 0).length > 1 && (await choose(['Einzelkampf', 'Doppelkampf'], { title: `Gegen ${name}`, w: 170 })) === 1;
-      const foes = o.t.map(x => { const m = { ...x, uid: 'f' + Math.random().toString(36).slice(2, 8) }; m.hp = maxHpOf(m); return m; }); const win = await G.duelMons(foes, { name, look: 'ranger', reward: 0, lose: 'Guter Kampf! Sag mir, wie es ausgegangen ist.', double: dbl }); await say(win ? `Du hast das Team von ${name} besiegt!` : 'Diesmal hat es nicht gereicht. Revanche?'); return; }
+      const foes = o.t.map(x => { const m = { ...x, uid: 'f' + Math.random().toString(36).slice(2, 8) }; m.hp = maxHpOf(m); return m; });
+      const win = await G.duelMons(foes, { name, look: 'ranger', reward: 0, lose: 'Guter Kampf! Sag mir, wie es ausgegangen ist.', double: dbl });
+      await say(win ? `Du hast das Team von ${name} besiegt!` : 'Diesmal hat es nicht gereicht. Revanche?');
+      return;
+      }
   }
 }
 

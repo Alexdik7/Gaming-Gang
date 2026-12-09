@@ -33,7 +33,8 @@ export class Px {
   poly(pts, R, o = {}) {
     let y0 = Infinity, y1 = -Infinity; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
     for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) {
-      const xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
+      const xs = [];
+      for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
       xs.sort((a, b) => a - b);
       for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x <= Math.round(xs[k + 1]); x++) { const t = Array.isArray(R[0]) ? R[cl((o.t ?? 2) + (x - xs[k] < 1.2 ? 1 : xs[k + 1] - x < 1.2 ? -1 : 0), 0, 4)] : R; this.set(x, y, t); }
     }

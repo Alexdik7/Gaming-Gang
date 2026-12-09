@@ -24,12 +24,33 @@ class Screen {
     const stitch = (x, y, w, h, r, col) => { c.save(); c.setLineDash([4, 3]); c.strokeStyle = col; c.lineWidth = 1; c.beginPath(); c.roundRect(x, y, w, h, r); c.stroke(); c.restore(); };
     if (theme === 'bag') { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5a3c24'); g.addColorStop(1, '#2a1a0e'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(0, 0, 5, H); c.fillRect(W - 5, 0, 5, H); stitch(7, 4 + top, W - 14, H - 10 - top, 8, 'rgba(232,190,120,.55)');
       // Klappe: beim Öffnen schlägt sie nach oben zurück und wird zur Kopfleiste mit Schnalle
-      const fh = 27 + top + (1 - k) * (H * 0.7); c.fillStyle = '#7a5230'; c.beginPath(); c.roundRect(-4, -10, W + 8, fh + 10, 14); c.fill(); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(0, 0, W, 3 + top); stitch(4, 3 + top, W - 8, fh - 7 - top, 10, 'rgba(255,220,160,.6)'); c.fillStyle = '#f2c14e'; c.beginPath(); c.roundRect(W / 2 - 9, fh - 6, 18, 11, 3); c.fill(); c.fillStyle = '#5a3c24'; c.fillRect(W / 2 - 5, fh - 3, 10, 5); c.fillStyle = '#fff0c0'; c.fillRect(W / 2 - 1, fh - 5, 2, 9); }
+      const fh = 27 + top + (1 - k) * (H * 0.7);
+      c.fillStyle = '#7a5230';
+      c.beginPath();
+      c.roundRect(-4, -10, W + 8, fh + 10, 14);
+      c.fill();
+      c.fillStyle = 'rgba(255,255,255,.08)';
+      c.fillRect(0, 0, W, 3 + top);
+      stitch(4, 3 + top, W - 8, fh - 7 - top, 10, 'rgba(255,220,160,.6)');
+      c.fillStyle = '#f2c14e';
+      c.beginPath();
+      c.roundRect(W / 2 - 9, fh - 6, 18, 11, 3);
+      c.fill();
+      c.fillStyle = '#5a3c24';
+      c.fillRect(W / 2 - 5, fh - 3, 10, 5);
+      c.fillStyle = '#fff0c0';
+      c.fillRect(W / 2 - 1, fh - 5, 2, 9);
+      }
     else if (theme === 'dex') { c.fillStyle = '#12301f'; c.fillRect(0, 0, W, H); c.fillStyle = '#0c2216'; c.fillRect(0, 0, 9, H); c.fillStyle = '#f2c14e'; c.fillRect(9, 0, 1.5, H); c.fillStyle = '#e8dcc0'; c.fillRect(W - 4, 6 + top, 4, H - 12 - top); c.fillStyle = '#c8b890'; for (let y = 8 + top; y < H - 8; y += 3) c.fillRect(W - 4, y, 4, 1); c.fillStyle = '#c0392b'; c.beginPath(); c.moveTo(W - 34, H); c.lineTo(W - 34, H - 22 * k); c.lineTo(W - 29.5, H - 22 * k - 4); c.lineTo(W - 25, H - 22 * k); c.lineTo(W - 25, H); c.fill(); if (k < 1) { c.fillStyle = `rgba(244,236,214,${0.5 * (1 - k)})`; c.fillRect(W * k, 0, W * 0.25, H); } }
     else if (theme === 'map') { c.fillStyle = '#16263a'; c.fillRect(0, 0, W, H); const hh = (H - 8) * k; c.strokeStyle = '#d8c89a'; c.lineWidth = 2; c.strokeRect(4, 4 + top * 0.5, W - 8, hh - top * 0.5); c.lineWidth = 1; c.strokeStyle = 'rgba(216,200,154,.4)'; c.strokeRect(7.5, 7.5 + top * 0.5, W - 15, Math.max(0, hh - 7 - top * 0.5)); c.fillStyle = '#b89a5a'; c.beginPath(); c.roundRect(1, 1 + top * 0.5, W - 2, 5, 2.5); c.fill(); c.beginPath(); c.roundRect(1, hh, W - 2, 5, 2.5); c.fill(); }
     else if (theme === 'pass') { c.fillStyle = '#0e2a22'; c.fillRect(0, 0, W, H); c.fillStyle = '#1f6a4a'; c.beginPath(); c.roundRect(5, 4 + top * 0.6 + (1 - k) * 30, W - 10, H - 9 - top * 0.6, 10); c.fill(); c.fillStyle = '#0e2a22'; c.beginPath(); c.roundRect(8, 26 + top + (1 - k) * 30, W - 16, H - 34 - top, 8); c.fill(); c.fillStyle = '#0e2a22'; c.beginPath(); c.roundRect(W / 2 - 10, 7 + top * 0.6, 20, 4, 2); c.fill(); }
     else { c.fillStyle = `rgba(8,10,24,${0.93 * k})`; c.fillRect(0, 0, W, H); const g = c.createLinearGradient(0, 0, 0, 30 + top); g.addColorStop(0, 'rgba(60,74,140,.75)'); g.addColorStop(1, 'rgba(60,74,140,0)'); c.fillStyle = g; c.fillRect(0, 0, W, 30 + top); }
-    c.globalAlpha = k; label(c, title, 12, 8 + E.top, 13, COL.gold, 'left', 800); if (hint) label(c, hint, W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500); label(c, 'B: zurück', W / 2, E.LH - 13, 6.5, COL.dim, 'center', 500); return 30 + E.top; }
+    c.globalAlpha = k;
+    label(c, title, 12, 8 + E.top, 13, COL.gold, 'left', 800);
+    if (hint) label(c, hint, W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500);
+    label(c, 'B: zurück', W / 2, E.LH - 13, 6.5, COL.dim, 'center', 500);
+    return 30 + E.top;
+    }
   back() { return pressed('b') || pressed('menu') || (input.tap && input.tap.y > E.LH - 22); }
 }
 const ICON = {
@@ -47,7 +68,8 @@ class Main extends Screen {
   constructor(G, res) { super(res); this.G = G; this.i = G.menuI || 0; this.items = [['team', 'Mythen', `${G.state.team.length}/6 im Team`], ['bag', 'Beutel', 'Tränke und Steine'], ['map', 'Karte', 'Vaelis – Lindenmark'], ['dex', 'Sammelbuch', `${Object.keys(G.state.caught).length} gebunden`], ['pass', 'Hüterpass', G.state.name], ['save', 'Speichern', 'Spielstand sichern'], ['opt', 'Optionen', 'Musik, Steuerung'], ['exit', 'Schließen', '']]; }
   rects() { const y0 = 34 + E.top, w = (E.LW - 30) / 2, h = Math.min(44, (E.LH - y0 - 24) / 4 - 6); return this.items.map((_, i) => ({ x: 10 + (i % 2) * (w + 10), y: y0 + (i >> 1) * (h + 6), w, h })); }
   update() {
-    const n = this.items.length; if (pressed('right') || pressed('left')) { this.i ^= 1; sfx.blip(); } if (pressed('down')) { this.i = (this.i + 2) % n; sfx.blip(); } if (pressed('up')) { this.i = (this.i + n - 2) % n; sfx.blip(); }
+    const n = this.items.length;
+    if (pressed('right') || pressed('left')) { this.i ^= 1; sfx.blip(); } if (pressed('down')) { this.i = (this.i + 2) % n; sfx.blip(); } if (pressed('up')) { this.i = (this.i + n - 2) % n; sfx.blip(); }
     if (input.tap) { const t = input.tap, r = this.rects().findIndex(r => t.x > r.x && t.x < r.x + r.w && t.y > r.y && t.y < r.y + r.h); if (r >= 0) { this.i = r; return this.go(); } }
     if (pressed('a')) return this.go(); if (this.back()) this.close(null);
   }
@@ -64,7 +86,8 @@ class Bag extends Screen {
   constructor(G, res) { super(res); this.G = G; this.t = 0; this.i = 0; }
   list() { const b = this.G.state.bag; return Object.keys(b).filter(k => b[k] > 0 && ITEMS[k] && POCKETS[this.t][1](k)); }
   update() {
-    const L = this.list(), n = Math.max(1, L.length); if (pressed('right')) { this.t = (this.t + 1) % 3; this.i = 0; sfx.blip(); } if (pressed('left')) { this.t = (this.t + 2) % 3; this.i = 0; sfx.blip(); } if (pressed('down')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('up')) { this.i = (this.i + n - 1) % n; sfx.blip(); }
+    const L = this.list(), n = Math.max(1, L.length);
+    if (pressed('right')) { this.t = (this.t + 1) % 3; this.i = 0; sfx.blip(); } if (pressed('left')) { this.t = (this.t + 2) % 3; this.i = 0; sfx.blip(); } if (pressed('down')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('up')) { this.i = (this.i + n - 1) % n; sfx.blip(); }
     if (input.tap) { const t = input.tap, y0 = 30 + E.top; if (t.y > y0 && t.y < y0 + 18) { this.t = Math.min(2, Math.floor(t.x / (E.LW / 3))); this.i = 0; sfx.blip(); return; } const r = Math.floor((t.y - y0 - 26) / 22); if (r >= 0 && r < L.length) { if (r === this.i) return this.use(L[r]); this.i = r; sfx.blip(); return; } }
     if (pressed('a') && L.length) return this.use(L[this.i]); if (this.back()) this.close();
   }
@@ -85,7 +108,8 @@ class Bag extends Screen {
     POCKETS.forEach(([n], i) => { const w = (W - 20) / 3, x = 10 + i * w, on = i === this.t; if (on) selBox(c, x + 2, y0, w - 4, 17, 6); else { c.fillStyle = '#6a4628'; c.beginPath(); c.roundRect(x + 2, y0, w - 4, 17, 6); c.fill(); c.save(); c.setLineDash([3, 2]); c.strokeStyle = 'rgba(255,220,160,.5)'; c.beginPath(); c.roundRect(x + 4, y0 + 2, w - 8, 13, 4); c.stroke(); c.restore(); } (on ? dark : label)(c, n, x + w / 2, y0 + 4.5, 7.5, on ? SELINK : '#f0dcb8', 'center', 800); });
     if (!L.length) label(c, 'Diese Tasche ist leer.', W / 2, y0 + 50, 8.5, COL.dim, 'center', 500);
     L.forEach((k, i) => { const y = y0 + 26 + i * 22, on = i === this.i; if (y > E.LH - 70) return; if (on) { selBox(c, 10, y, W - 20, 19, 6); pointer(c, 3, y + 9.5, '#fff0b0'); } else panel(c, 10, y, W - 20, 19, { r: 6, line: 'rgba(255,220,160,.25)', top: 'rgba(58,40,26,.95)', bot: 'rgba(38,26,16,.95)' }); drawIcon(c, k, 13, y + 1.5, 16); (on ? dark : label)(c, ITEMS[k].n, 31, y + 5, 9, on ? SELINK : COL.ink, 'left', on ? 800 : 700); if (!ITEMS[k].key) (on ? dark : label)(c, '×' + b[k], W - 18, y + 5.5, 8, on ? '#5a4210' : COL.gold, 'right', 800); else if (k === 'epteiler') label(c, this.G.state.flags.epOff ? 'AUS' : 'AN', W - 18, y + 5.5, 8, this.G.state.flags.epOff ? COL.dim : COL.green, 'right', 800); });
-    const k = L[this.i]; if (k) { c.font = font(8, 500); const ls = wrap(c, ITEMS[k].d + (ITEMS[k].hold ? '  (A: einer Mythe geben)' : ITEMS[k].heal || ITEMS[k].apfill || ITEMS[k].cure ? '  (A: benutzen)' : k === 'epteiler' ? '  (A: umschalten)' : ''), W - 40); panel(c, 10, E.LH - 26 - ls.length * 10.5 - 10, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, E.LH - 31 - ls.length * 10.5 + j * 10.5, 8, COL.dim, 'left', 500)); }
+    const k = L[this.i];
+    if (k) { c.font = font(8, 500); const ls = wrap(c, ITEMS[k].d + (ITEMS[k].hold ? '  (A: einer Mythe geben)' : ITEMS[k].heal || ITEMS[k].apfill || ITEMS[k].cure ? '  (A: benutzen)' : k === 'epteiler' ? '  (A: umschalten)' : ''), W - 40); panel(c, 10, E.LH - 26 - ls.length * 10.5 - 10, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, E.LH - 31 - ls.length * 10.5 + j * 10.5, 8, COL.dim, 'left', 500)); }
     c.globalAlpha = 1;
   }
 }
@@ -103,12 +127,69 @@ class MapScr extends Screen {
     const g = this.geo(), s = this.G.state, vis = s.visited || {}; this.head(c, 'Karte', this.canFly(NODES[this.i][0]) ? 'A: Windreise hierher' : 'Lindenmark', 'map');
     c.save(); c.translate(g.x, g.y); c.scale(g.s, g.s); c.beginPath(); c.roundRect(0, 0, 240, 240, 8); c.clip();
     c.fillStyle = '#3f8a56'; c.fillRect(0, 0, 240, 240); c.fillStyle = '#35784a'; for (let i = 0; i < 70; i++) { c.beginPath(); c.arc((i * 73) % 240, (i * 41) % 240, 9 + i % 5, 0, 7); c.fill(); }
-    c.fillStyle = '#8a8e98'; for (let i = 0; i < 9; i++) { const x = 40 + i * 14, y = 118 - Math.abs(i - 4) * 3; c.beginPath(); c.moveTo(x - 12, y + 12); c.lineTo(x, y - 12); c.lineTo(x + 12, y + 12); c.fill(); c.fillStyle = '#e8ecf4'; c.beginPath(); c.moveTo(x - 4, y - 4); c.lineTo(x, y - 12); c.lineTo(x + 4, y - 4); c.fill(); c.fillStyle = '#8a8e98'; }
-    c.fillStyle = '#3a8ad8'; c.fillRect(196, 0, 44, 240); c.fillStyle = '#e8d8a0'; c.fillRect(190, 0, 6, 240); c.strokeStyle = '#4aa8e8'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 66); c.bezierCurveTo(60, 50, 110, 96, 196, 78); c.stroke();
-    c.strokeStyle = '#e8d0a0'; c.lineWidth = 3; c.setLineDash([]); c.beginPath(); NODES.slice(0, 5).forEach((n, i) => (i ? c.lineTo(n[1], n[2]) : c.moveTo(n[1], n[2]))); c.stroke(); c.beginPath(); c.moveTo(128, 72); c.lineTo(160, 70); c.lineTo(190, 60); c.stroke(); c.beginPath(); c.moveTo(58, 208); c.lineTo(54, 232); c.lineTo(80, 236); c.lineTo(110, 232); c.stroke(); c.setLineDash([3, 4]); c.strokeStyle = '#bfe6ff'; c.beginPath(); c.moveTo(190, 60); c.lineTo(214, 110); c.lineTo(218, 160); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(70,96,84,.85)'; c.beginPath(); c.ellipse(158, 196, 34, 26, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(120,170,190,.6)'; c.beginPath(); c.ellipse(144, 198, 7, 4, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(166, 204, 6, 3.5, 0, 0, 7); c.fill(); c.strokeStyle = '#e8d0a0'; c.lineWidth = 3; c.beginPath(); c.moveTo(150, 220); c.lineTo(150, 188); c.lineTo(178, 184); c.stroke();
+    c.fillStyle = '#8a8e98';
+    for (let i = 0; i < 9; i++) { const x = 40 + i * 14, y = 118 - Math.abs(i - 4) * 3; c.beginPath(); c.moveTo(x - 12, y + 12); c.lineTo(x, y - 12); c.lineTo(x + 12, y + 12); c.fill(); c.fillStyle = '#e8ecf4'; c.beginPath(); c.moveTo(x - 4, y - 4); c.lineTo(x, y - 12); c.lineTo(x + 4, y - 4); c.fill(); c.fillStyle = '#8a8e98'; }
+    c.fillStyle = '#3a8ad8';
+    c.fillRect(196, 0, 44, 240);
+    c.fillStyle = '#e8d8a0';
+    c.fillRect(190, 0, 6, 240);
+    c.strokeStyle = '#4aa8e8';
+    c.lineWidth = 6;
+    c.beginPath();
+    c.moveTo(0, 66);
+    c.bezierCurveTo(60, 50, 110, 96, 196, 78);
+    c.stroke();
+    c.strokeStyle = '#e8d0a0';
+    c.lineWidth = 3;
+    c.setLineDash([]);
+    c.beginPath();
+    NODES.slice(0, 5).forEach((n, i) => (i ? c.lineTo(n[1], n[2]) : c.moveTo(n[1], n[2])));
+    c.stroke();
+    c.beginPath();
+    c.moveTo(128, 72);
+    c.lineTo(160, 70);
+    c.lineTo(190, 60);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(58, 208);
+    c.lineTo(54, 232);
+    c.lineTo(80, 236);
+    c.lineTo(110, 232);
+    c.stroke();
+    c.setLineDash([3, 4]);
+    c.strokeStyle = '#bfe6ff';
+    c.beginPath();
+    c.moveTo(190, 60);
+    c.lineTo(214, 110);
+    c.lineTo(218, 160);
+    c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = 'rgba(70,96,84,.85)';
+    c.beginPath();
+    c.ellipse(158, 196, 34, 26, 0, 0, 7);
+    c.fill();
+    c.fillStyle = 'rgba(120,170,190,.6)';
+    c.beginPath();
+    c.ellipse(144, 198, 7, 4, 0, 0, 7);
+    c.fill();
+    c.beginPath();
+    c.ellipse(166, 204, 6, 3.5, 0, 0, 7);
+    c.fill();
+    c.strokeStyle = '#e8d0a0';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(150, 220);
+    c.lineTo(150, 188);
+    c.lineTo(178, 184);
+    c.stroke();
     NODES.forEach((n, i) => { const seen = vis[n[0]] || n[0] === this.here, on = i === this.i; c.fillStyle = '#1a1626'; c.beginPath(); c.arc(n[1], n[2], 7, 0, 7); c.fill(); c.fillStyle = seen ? (/hain|furt|wacht/.test(n[0]) ? '#f2c14e' : '#f4f1e8') : '#5a6078'; c.beginPath(); c.arc(n[1], n[2], 5, 0, 7); c.fill(); if (on) { c.strokeStyle = COL.teal; c.lineWidth = 2; c.beginPath(); c.arc(n[1], n[2], 10 + Math.sin(E.t * 5), 0, 7); c.stroke(); } if (n[0] === this.here) { const b = Math.sin(E.t * 6) * 2; c.fillStyle = '#f05a5a'; c.beginPath(); c.moveTo(n[1], n[2] - 8 + b); c.lineTo(n[1] - 5, n[2] - 18 + b); c.lineTo(n[1] + 5, n[2] - 18 + b); c.fill(); } });
     c.restore(); c.lineWidth = 1;
-    const n = NODES[this.i], seen = vis[n[0]] || n[0] === this.here, y = g.y + g.h + 6; panel(c, 10, y, E.LW - 20, 44, { r: 7 }); label(c, seen ? MAPS[n[0]]?.name || 'Salzwacht' : '???', 20, y + 6, 10, COL.gold, 'left', 700); if (n[0] === this.here) label(c, 'Du bist hier', E.LW - 20, y + 7.5, 7, COL.red, 'right', 700); c.font = font(7.5, 500); wrap(c, seen ? n[3] : 'Noch nicht besucht.', E.LW - 44).slice(0, 2).forEach((l, j) => label(c, l, 20, y + 21 + j * 10, 7.5, COL.dim, 'left', 500));
+    const n = NODES[this.i], seen = vis[n[0]] || n[0] === this.here, y = g.y + g.h + 6;
+    panel(c, 10, y, E.LW - 20, 44, { r: 7 });
+    label(c, seen ? MAPS[n[0]]?.name || 'Salzwacht' : '???', 20, y + 6, 10, COL.gold, 'left', 700);
+    if (n[0] === this.here) label(c, 'Du bist hier', E.LW - 20, y + 7.5, 7, COL.red, 'right', 700);
+    c.font = font(7.5, 500);
+    wrap(c, seen ? n[3] : 'Noch nicht besucht.', E.LW - 44).slice(0, 2).forEach((l, j) => label(c, l, 20, y + 21 + j * 10, 7.5, COL.dim, 'left', 500));
     c.globalAlpha = 1;
   }
 }
@@ -119,22 +200,32 @@ class Dex extends Screen {
   constructor(G, res) { super(res); this.G = G; this.all = Object.keys(SPECIES); this.num = Object.fromEntries(this.all.map((k, i) => [k, i + 1])); this.i = 0; this.live = null; this.f = 0; this.ty = 0; this.so = 0; this.apply(); }
   // Filter (Alle/Gebunden/Nur gesehen/Fehlt noch), Typ und Sortierung (Nummer/Name/Stärke). Unbekannte Arten verraten weder Typ noch Namen.
   apply() { const s = this.G.state, kn = k => s.seen[k] || s.caught[k], F = [() => true, k => s.caught[k], k => kn(k) && !s.caught[k], k => !s.caught[k]][this.f], T = [null, ...Object.keys(TYPES)][this.ty], sum = k => (s.caught[k] ? SPECIES[k].b.reduce((a, b) => a + b, 0) : -1); let L = this.all.filter(k => F(k) && (!T || (kn(k) && SPECIES[k].types.includes(T))));
-    if (this.so === 1) L.sort((a, b) => (kn(a) ? SPECIES[a].name : '~').localeCompare(kn(b) ? SPECIES[b].name : '~', 'de') || this.num[a] - this.num[b]); if (this.so === 2) L.sort((a, b) => sum(b) - sum(a) || this.num[a] - this.num[b]); const cur = this.ids?.[this.i]; this.ids = L; this.i = Math.max(0, L.indexOf(cur)); }
+    if (this.so === 1) L.sort((a, b) => (kn(a) ? SPECIES[a].name : '~').localeCompare(kn(b) ? SPECIES[b].name : '~', 'de') || this.num[a] - this.num[b]);
+    if (this.so === 2) L.sort((a, b) => sum(b) - sum(a) || this.num[a] - this.num[b]);
+    const cur = this.ids?.[this.i];
+    this.ids = L;
+    this.i = Math.max(0, L.indexOf(cur));
+    }
   chips() { const y = 30 + E.top + 90, w = (E.LW - 20) / 3; return [['Filter', ['Alle', 'Gebunden', 'Nur gesehen', 'Fehlt noch'][this.f]], ['Typ', this.ty ? TYPES[Object.keys(TYPES)[this.ty - 1]].n : 'alle'], ['Sortiert', ['Nummer', 'Name', 'Stärke'][this.so]]].map(([a, b], i) => ({ x: 10 + i * w, y, w, h: 16, a, b })); }
   cycle(i) { if (i === 0) this.f = (this.f + 1) % 4; else if (i === 1) this.ty = (this.ty + 1) % (Object.keys(TYPES).length + 1); else this.so = (this.so + 1) % 3; sfx.blip(); this.apply(); }
   get page() { return Math.floor(this.i / 20); } get pages() { return Math.ceil(this.ids.length / 20); }
   geo() { const y = 30 + E.top + 110, cols = 5, w = (E.LW - 20) / cols; return { y, cols, w, h: Math.min(w, (E.LH - y - 38) / 4) }; }
   update() { const n = this.ids.length, g = this.geo(); if (this.busy) return; if (pressed('select')) return this.cycle(0); if (input.tap) { const t = input.tap, ci = this.chips().findIndex(r => t.x >= r.x && t.x < r.x + r.w && t.y >= r.y - 2 && t.y < r.y + r.h + 2); if (ci >= 0) return this.cycle(ci); } if (!n) { if (this.back()) this.close(); return; } if (pressed('a')) return this.info(); if (pressed('right')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('left')) { this.i = (this.i + n - 1) % n; sfx.blip(); } if (pressed('down')) { this.i = Math.min(n - 1, this.i + g.cols); sfx.blip(); } if (pressed('up')) { this.i = Math.max(0, this.i - g.cols); sfx.blip(); }
-    if (input.tap) { const t = input.tap, cx = Math.floor((t.x - 10) / g.w), cy = Math.floor((t.y - g.y) / g.h), r = this.page * 20 + cy * g.cols + cx, py = g.y + 4 * g.h + 2; if (t.y > g.y && cy < 4 && cx >= 0 && cx < g.cols && r < n) { if (this.i === r) return this.info(); this.i = r; sfx.blip(); return; } if (t.y < g.y - 20 && t.y > 30 + E.top) return this.info(); if (t.y >= py - 4 && t.y < py + 22) { this.i = Math.max(0, Math.min(n - 1, (this.page + (t.x > E.LW / 2 ? 1 : this.pages - 1)) % this.pages * 20)); sfx.blip(); return; } } if (this.back()) this.close(); }
+    if (input.tap) { const t = input.tap, cx = Math.floor((t.x - 10) / g.w), cy = Math.floor((t.y - g.y) / g.h), r = this.page * 20 + cy * g.cols + cx, py = g.y + 4 * g.h + 2; if (t.y > g.y && cy < 4 && cx >= 0 && cx < g.cols && r < n) { if (this.i === r) return this.info(); this.i = r; sfx.blip(); return; } if (t.y < g.y - 20 && t.y > 30 + E.top) return this.info(); if (t.y >= py - 4 && t.y < py + 22) { this.i = Math.max(0, Math.min(n - 1, (this.page + (t.x > E.LW / 2 ? 1 : this.pages - 1)) % this.pages * 20)); sfx.blip(); return; } } if (this.back()) this.close();
+    }
   async info() { const s = this.G.state, id = this.ids[this.i]; if (!id) return; if (!(s.seen[id] || s.caught[id])) { sfx.bump(); return; } this.busy = true; sfx.ok(); await say(dexInfo(id, s)); this.busy = false; }
   drawUI(c) {
     const s = this.G.state, y0 = this.head(c, 'Sammelbuch', `gesehen ${Object.keys(s.seen).length} · gebunden ${Object.keys(s.caught).length} / ${this.all.length}`, 'dex'), g = this.geo(), id = this.ids[this.i], S = SPECIES[id], seen = id && (s.seen[id] || s.caught[id]), got = s.caught[id];
-    panel(c, 10, y0, E.LW - 20, 86, { r: 8 }); if (seen) { if (this.live?.id !== id) this.live = { id, b: new Beast(S) }; c.imageSmoothingEnabled = false; c.drawImage(this.live.b.render(E.t), 8, y0 - 4, 96, 96); c.imageSmoothingEnabled = true; label(c, S.name, 104, y0 + 8, 11, COL.ink, 'left', 800); let px = 104; S.types.forEach(t => { c.font = font(6, 800); const w = Math.max(31, c.measureText(TYPES[t].n).width + 10); c.fillStyle = TYPES[t].c; c.beginPath(); c.roundRect(px, y0 + 24, w, 9, 4.5); c.fill(); c.fillStyle = '#10141f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(TYPES[t].n, px + w / 2, y0 + 28.8); px += w + 3; }); c.font = font(7, 500); wrap(c, got ? S.lore : 'Schließe einen Bund, um mehr zu erfahren.', E.LW - 124).slice(0, 4).forEach((l, j) => label(c, l, 104, y0 + 38 + j * 9.5, 7, COL.dim, 'left', 500)); if (seen) label(c, 'A: Fundort und Entwicklung', E.LW - 18, y0 + 76, 6, COL.teal, 'right', 700); } else { label(c, '???', 104, y0 + 8, 11, COL.dim, 'left', 800); label(c, 'Noch nie gesehen.', 104, y0 + 26, 7.5, COL.dim, 'left', 500); }
+    panel(c, 10, y0, E.LW - 20, 86, { r: 8 });
+    if (seen) { if (this.live?.id !== id) this.live = { id, b: new Beast(S) }; c.imageSmoothingEnabled = false; c.drawImage(this.live.b.render(E.t), 8, y0 - 4, 96, 96); c.imageSmoothingEnabled = true; label(c, S.name, 104, y0 + 8, 11, COL.ink, 'left', 800); let px = 104; S.types.forEach(t => { c.font = font(6, 800); const w = Math.max(31, c.measureText(TYPES[t].n).width + 10); c.fillStyle = TYPES[t].c; c.beginPath(); c.roundRect(px, y0 + 24, w, 9, 4.5); c.fill(); c.fillStyle = '#10141f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(TYPES[t].n, px + w / 2, y0 + 28.8); px += w + 3; }); c.font = font(7, 500); wrap(c, got ? S.lore : 'Schließe einen Bund, um mehr zu erfahren.', E.LW - 124).slice(0, 4).forEach((l, j) => label(c, l, 104, y0 + 38 + j * 9.5, 7, COL.dim, 'left', 500)); if (seen) label(c, 'A: Fundort und Entwicklung', E.LW - 18, y0 + 76, 6, COL.teal, 'right', 700); } else { label(c, '???', 104, y0 + 8, 11, COL.dim, 'left', 800); label(c, 'Noch nie gesehen.', 104, y0 + 26, 7.5, COL.dim, 'left', 500); }
     if (id) label(c, 'Nr. ' + String(this.num[id]).padStart(3, '0'), E.LW - 18, y0 + 9, 7, COL.gold, 'right', 700);
     for (const r of this.chips()) { panel(c, r.x + 1.5, r.y, r.w - 3, r.h, { r: 6, line: 'rgba(88,216,232,.55)' }); label(c, r.a, r.x + 7, r.y + 5, 5.5, COL.dim, 'left', 600); label(c, r.b + ' ▸', r.x + r.w - 7, r.y + 4, 7, r.b === 'Alle' || r.b === 'alle' || r.b === 'Nummer' ? COL.ink : COL.gold, 'right', 800); }
     if (!this.ids.length) label(c, 'Keine Einträge für diese Auswahl.', E.LW / 2, g.y + 30, 8, COL.dim, 'center', 600);
     this.ids.slice(this.page * 20, this.page * 20 + 20).forEach((k, n) => { const i = this.page * 20 + n, x = 10 + (n % g.cols) * g.w, y = g.y + Math.floor(n / g.cols) * g.h, on = i === this.i, sn = s.seen[k] || s.caught[k]; panel(c, x + 1.5, y + 1.5, g.w - 3, g.h - 3, { r: 6, line: 'rgba(255,255,255,.12)', top: on ? 'rgba(90,104,170,.98)' : 'rgba(26,32,58,.9)' }); if (on) selFrame(c, x + 1.5, y + 1.5, g.w - 3, g.h - 3, 6); const z = Math.min(g.w, g.h) - 8; if (sn) { c.imageSmoothingEnabled = false; c.globalAlpha = this.k * (s.caught[k] ? 1 : 0.45); c.drawImage(thumb(k), x + (g.w - z) / 2, y + (g.h - z) / 2 - 2, z, z); c.globalAlpha = this.k; c.imageSmoothingEnabled = true; } else label(c, '?', x + g.w / 2, y + g.h / 2 - 7, 12, 'rgba(255,255,255,.2)', 'center', 800); if (s.caught[k]) { c.fillStyle = COL.teal; c.beginPath(); c.arc(x + g.w - 8, y + 8, 2.4, 0, 7); c.fill(); } });
-    const py = g.y + 4 * g.h + 4; label(c, '◀', 16, py, 9, COL.gold, 'left', 800); label(c, '▶', E.LW - 16, py, 9, COL.gold, 'right', 800); label(c, `Seite ${this.page + 1} / ${Math.max(1, this.pages)}  ·  ${this.ids.length} Einträge`, E.LW / 2, py + 1, 7.5, COL.ink, 'center', 700);
+    const py = g.y + 4 * g.h + 4;
+    label(c, '◀', 16, py, 9, COL.gold, 'left', 800);
+    label(c, '▶', E.LW - 16, py, 9, COL.gold, 'right', 800);
+    label(c, `Seite ${this.page + 1} / ${Math.max(1, this.pages)}  ·  ${this.ids.length} Einträge`, E.LW / 2, py + 1, 7.5, COL.ink, 'center', 700);
     c.globalAlpha = 1;
   }
 }
@@ -147,7 +238,8 @@ export function dexInfo(id, s) {
   for (const [key, L] of Object.entries(WILD)) for (const e of L) if (e[0] === id) { const names = Object.values(MAPS).filter(M => M.wild === key || M.wildWater === key).map(M => M.name + (M.wildWater === key && M.wild !== key ? ', Wasser' : '')); for (const n of names) { const t = n + COND(e[4]) + (e[1] <= 4 ? ' – selten' : ''); if (!where.includes(t)) where.push(t); } }
   if (FISH.some(e => e[0] === id)) where.push('mit der Angel' + COND(FISH.find(e => e[0] === id)[3])); if (SPECIAL[id]) where.unshift(SPECIAL[id]);
   const from = Object.keys(SPECIES).find(k => SPECIES[k].evo?.[0] === id) || Object.keys(ALT).find(k => ALT[k][0] === id), out = [`${S.name}\nKampfrolle: ${roleOf(id)}\n\nFundorte:\n` + (where.length ? where.slice(0, 7).map(w => '• ' + w).join('\n') : from ? '• nur durch Entwicklung' : '• unbekannt')];
-  let evo = ''; if (from) evo += `Entsteht aus ${s.seen[from] || s.caught[from] ? SPECIES[from].name : '???'}${SPECIES[from].evo ? ' ab Level ' + SPECIES[from].evo[1] : ''}${ALT[from]?.[0] === id ? ', ' + ALT[from][1] : ''}.\n`;
+  let evo = '';
+  if (from) evo += `Entsteht aus ${s.seen[from] || s.caught[from] ? SPECIES[from].name : '???'}${SPECIES[from].evo ? ' ab Level ' + SPECIES[from].evo[1] : ''}${ALT[from]?.[0] === id ? ', ' + ALT[from][1] : ''}.\n`;
   if (S.evo) { const to = S.evo[0], A = ALT[id], nm = k => (s.seen[k] || s.caught[k] ? SPECIES[k].name : 'einer unbekannten Form'); evo += !got ? 'Schließe einen Bund, um den Entwicklungsweg zu erfahren.' : A ? `Entwickelt sich ab Level ${S.evo[1]}: ${A[1]} zu ${nm(A[0])}, sonst zu ${nm(to)}.` : `Entwickelt sich ab Level ${S.evo[1]} zu ${nm(to)}.`; } else if (got) evo += 'Entwickelt sich nicht weiter.';
   if (evo) out.push(`${S.name} – Entwicklung\n\n${evo.trim()}`);
   return out;
@@ -158,15 +250,42 @@ class Pass extends Screen {
   update() { if (this.back() || pressed('a') || input.tap) this.close(); }
   drawUI(c) {
     const s = this.G.state, f = s.flags, W = E.LW, y0 = this.head(c, 'Hüterpass', '', 'pass'), sec = Math.floor(s.play || 0);
-    const g = c.createLinearGradient(0, y0, W, y0 + 110); g.addColorStop(0, '#2f7d5a'); g.addColorStop(1, '#1f4a58'); c.fillStyle = g; c.beginPath(); c.roundRect(10, y0, W - 20, 110, 10); c.fill(); c.strokeStyle = 'rgba(242,193,78,.8)'; c.stroke(); c.fillStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.arc(W - 40, y0 + 20, 60, 0, 7); c.fill();
-    c.fillStyle = 'rgba(8,10,24,.45)'; c.beginPath(); c.roundRect(18, y0 + 10, 60, 76, 6); c.fill(); c.imageSmoothingEnabled = false; c.drawImage(actor(s.look, 'down', 'idle', 0), 24, y0 + 12, 48, 64); c.imageSmoothingEnabled = true;
-    label(c, 'HÜTER-GILDE VAELIS', 86, y0 + 10, 6, 'rgba(255,255,255,.7)', 'left', 800); label(c, s.name, 86, y0 + 20, 14, COL.ink, 'left', 800); label(c, 'aus Lindenhain', 86, y0 + 38, 7, 'rgba(255,255,255,.75)', 'left', 500);
+    const g = c.createLinearGradient(0, y0, W, y0 + 110);
+    g.addColorStop(0, '#2f7d5a');
+    g.addColorStop(1, '#1f4a58');
+    c.fillStyle = g;
+    c.beginPath();
+    c.roundRect(10, y0, W - 20, 110, 10);
+    c.fill();
+    c.strokeStyle = 'rgba(242,193,78,.8)';
+    c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.07)';
+    c.beginPath();
+    c.arc(W - 40, y0 + 20, 60, 0, 7);
+    c.fill();
+    c.fillStyle = 'rgba(8,10,24,.45)';
+    c.beginPath();
+    c.roundRect(18, y0 + 10, 60, 76, 6);
+    c.fill();
+    c.imageSmoothingEnabled = false;
+    c.drawImage(actor(s.look, 'down', 'idle', 0), 24, y0 + 12, 48, 64);
+    c.imageSmoothingEnabled = true;
+    label(c, 'HÜTER-GILDE VAELIS', 86, y0 + 10, 6, 'rgba(255,255,255,.7)', 'left', 800);
+    label(c, s.name, 86, y0 + 20, 14, COL.ink, 'left', 800);
+    label(c, 'aus Lindenhain', 86, y0 + 38, 7, 'rgba(255,255,255,.75)', 'left', 500);
     [['Kronen', s.money], ['Spielzeit', `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}`], ['Gebunden', Object.keys(s.caught).length], ['Gesehen', Object.keys(s.seen).length]].forEach(([k, v], i) => { const x = 86 + (i % 2) * ((W - 106) / 2), y = y0 + 52 + (i >> 1) * 20; label(c, k, x, y, 6, 'rgba(255,255,255,.65)', 'left', 600); label(c, String(v), x, y + 7, 9.5, COL.gold, 'left', 800); });
-    label(c, 'Abzeichen', 20, y0 + 93, 6, 'rgba(255,255,255,.65)', 'left', 700); [['sturmsiegel', '#58d8e8'], ['helixpass', '#b07ae8'], ['tunnelkarte', '#f06a6a']].forEach(([k, col], i) => { c.fillStyle = s.bag[k] ? col : 'rgba(0,0,0,.35)'; c.beginPath(); const x = 66 + i * 16, y = y0 + 97; c.moveTo(x, y - 6); c.lineTo(x + 5, y); c.lineTo(x, y + 6); c.lineTo(x - 5, y); c.fill(); }); label(c, 'Orden', 122, y0 + 93, 6, 'rgba(255,255,255,.65)', 'left', 700); ARENEN.forEach((A, i) => { const x = 152 + i * 15, y = y0 + 97; c.fillStyle = s.flags['orden_' + A.n] ? A.col : 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fill(); if (s.flags['orden_' + A.n]) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - 1.5, y - 1.5, 1.6, 0, 7); c.fill(); } });
+    label(c, 'Abzeichen', 20, y0 + 93, 6, 'rgba(255,255,255,.65)', 'left', 700);
+    [['sturmsiegel', '#58d8e8'], ['helixpass', '#b07ae8'], ['tunnelkarte', '#f06a6a']].forEach(([k, col], i) => { c.fillStyle = s.bag[k] ? col : 'rgba(0,0,0,.35)'; c.beginPath(); const x = 66 + i * 16, y = y0 + 97; c.moveTo(x, y - 6); c.lineTo(x + 5, y); c.lineTo(x, y + 6); c.lineTo(x - 5, y); c.fill(); });
+    label(c, 'Orden', 122, y0 + 93, 6, 'rgba(255,255,255,.65)', 'left', 700);
+    ARENEN.forEach((A, i) => { const x = 152 + i * 15, y = y0 + 97; c.fillStyle = s.flags['orden_' + A.n] ? A.col : 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fill(); if (s.flags['orden_' + A.n]) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - 1.5, y - 1.5, 1.6, 0, 7); c.fill(); } });
     let y = y0 + 120; label(c, 'Ruf in Vaelis', 12, y, 8.5, COL.gold, 'left', 800); y += 14;
     Object.entries(REP).forEach(([k, n], i) => { const v = s.rep[k] || 0, col = ['#6ad88a', '#b07ae8', '#f06a6a'][i], bw = W - 110; label(c, n, 12, y, 7.5, COL.ink, 'left', 600); c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.roundRect(90, y + 2, bw, 5, 2.5); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(90 + bw / 2, y, 1, 9); c.fillStyle = col; const d = Math.max(-1, Math.min(1, v / 6)) * bw / 2; c.fillRect(d > 0 ? 90 + bw / 2 : 90 + bw / 2 + d, y + 2, Math.abs(d), 5); label(c, (v > 0 ? '+' : '') + v, W - 12, y, 7.5, col, 'right', 800); y += 14; });
     y += 4; label(c, 'Deine Entscheidungen', 12, y, 8.5, COL.gold, 'left', 800); y += 13;
-    const L = []; if (f.falke && f.falke !== 'unterwegs') L.push({ gilde: 'Den Jungfalken der Gilde anvertraut.', helix: 'Den Jungfalken an Helix verkauft.', frei: 'Den Jungfalken gepflegt und freigelassen.' }[f.falke]); if (f.pass) L.push({ gilde: 'Den Pass mit Gildenseilen geräumt.', helix: 'Den Pass gesprengt.', frei: 'Den Schmugglerpfad der Freien genommen.' }[f.pass]); if (f.pumpe) L.push({ aus: 'Die Ätherpumpe abgeschaltet.', drossel: 'Die Ätherpumpe gedrosselt.', kaputt: 'Die Ätherpumpe zerstört.' }[f.pumpe]); if (!L.length) L.push('Noch keine. Vaelis wartet.');
+    const L = [];
+    if (f.falke && f.falke !== 'unterwegs') L.push({ gilde: 'Den Jungfalken der Gilde anvertraut.', helix: 'Den Jungfalken an Helix verkauft.', frei: 'Den Jungfalken gepflegt und freigelassen.' }[f.falke]);
+    if (f.pass) L.push({ gilde: 'Den Pass mit Gildenseilen geräumt.', helix: 'Den Pass gesprengt.', frei: 'Den Schmugglerpfad der Freien genommen.' }[f.pass]);
+    if (f.pumpe) L.push({ aus: 'Die Ätherpumpe abgeschaltet.', drossel: 'Die Ätherpumpe gedrosselt.', kaputt: 'Die Ätherpumpe zerstört.' }[f.pumpe]);
+    if (!L.length) L.push('Noch keine. Vaelis wartet.');
     L.forEach(t => { c.fillStyle = COL.teal; c.fillRect(13, y + 3, 3, 3); label(c, t, 21, y, 7.5, COL.ink, 'left', 500); y += 11; });
     c.globalAlpha = 1;
   }
@@ -176,7 +295,9 @@ export async function mainMenu(G) {
   for (;;) {
     const c = await open(Main, G); if (!c || c === 'exit') return;
     if (c === 'team') { if (G.state.team.length) await teamScreen(G); else await say('Du hast noch keine Mythe.'); }
-    if (c === 'bag') { await open(Bag, G); if (G.fishNow) return; } if (c === 'map') { await open(MapScr, G); if (G.flyTo) return; continue; } if (c === 'map') await open(MapScr, G); if (c === 'dex') await open(Dex, G); if (c === 'pass') await open(Pass, G);
+    if (c === 'bag') { await open(Bag, G); if (G.fishNow) return; } if (c === 'map') { await open(MapScr, G); if (G.flyTo) return; continue; } if (c === 'map') await open(MapScr, G);
+    if (c === 'dex') await open(Dex, G);
+    if (c === 'pass') await open(Pass, G);
     if (c === 'save') { G.autosave(); sfx.ok(); toast('Gespeichert'); }
     if (c === 'opt') { let o = await choose([{ label: 'Musik', right: music.on ? 'an' : 'aus' }, { label: 'Steuerung', right: E.joy ? 'Joystick' : 'Steuerkreuz', desc: 'Joystick: weit nach außen drücken = rennen. Steuerkreuz: B halten = rennen.' }, { label: 'Kampftempo', right: G.state.flags.fast ? 'schnell' : 'normal', desc: 'Schnell: Kampftexte laufen zügig und blättern von selbst weiter.' }, { label: 'Spielhilfe', desc: 'Kurz erklärt: Fangen, Typen, Wesen, Bindung, Entwicklung, Wetter, Arenen.' }, { label: 'Mit Freunden: Tausch und Kampf', desc: 'Mythen per Code verschicken und empfangen oder gegen das Team eines Freundes antreten – ganz ohne Internet-Konto.' }, { label: 'Spielstand-Code kopieren', desc: 'Sichert deinen Spielstand als Text – zum Aufbewahren oder für ein anderes Gerät.' }, { label: 'Spielstand-Code laden', desc: 'Ersetzt den Spielstand auf diesem Gerät durch einen gesicherten Code.' }, { label: 'Zurück' }], { title: 'Optionen', cancel: true, w: 220 }); if (o === 3) { await say(HILFE); o = -1; } if (o > 3) o--; if (o === 3) { await friends(G); o = -1; } if (o > 3) o--; if (o === 2) { G.state.flags.fast = !G.state.flags.fast; sfx.ok(); } if (o === 3) { G.autosave(); const code = exportCode(G.state); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch { } if (ok) toast('Code in die Zwischenablage kopiert'); else window.prompt('Code markieren und kopieren:', code); } if (o === 4) { const code = window.prompt('Spielstand-Code einfügen:'); if (code) { if (importCode(code)) { location.reload(); return; } sfx.bump(); toast('Dieser Code ist ungültig.'); } } if (o === 0) { music.toggle(); sfx.ok(); } if (o === 1) { E.joy = !E.joy; try { localStorage.setItem('mythara-ctl', E.joy ? 'joy' : 'pad'); } catch { } sfx.ok(); } }
   }
@@ -191,6 +312,8 @@ export async function gadget(G) {
   items.push({ k: 'map', label: 'Karte', desc: 'Wo bin ich?' }, { k: 'goal', label: 'Aktuelles Ziel', desc: q ? `${q.t}: ${q.d}` : 'Kein Ziel.' }, { k: 'save', label: 'Schnell speichern', desc: 'Sichert deinen Spielstand sofort.' }, { k: 'x', label: 'Schließen' });
   const c = await choose(items, { title: `Hüterkompass · ${tag}`, cancel: true, w: 170 }), k = c === null ? 'x' : items[c].k;
   if (k === 'feld') return feldMenu(G);
-  if (k === 'ride') return W.toggleRide(); if (k === 'map') { await open(MapScr, G); return doFly(G); } if (k === 'goal' && q) return say(`${q.t}\n${q.d}`); if (k === 'save') { G.autosave(); sfx.ok(); toast('Gespeichert'); }
+  if (k === 'ride') return W.toggleRide();
+  if (k === 'map') { await open(MapScr, G); return doFly(G); } if (k === 'goal' && q) return say(`${q.t}\n${q.d}`);
+  if (k === 'save') { G.autosave(); sfx.ok(); toast('Gespeichert'); }
   if (k === 'fly') { const L = TRAVEL.filter(([id]) => (s.visited || {})[id] && id !== W.id); if (!L.length) return say('Du kennst noch keinen anderen Ort, zu dem ein Falke dich tragen könnte.'); const d = await choose([...L.map(([, , , n]) => ({ label: n })), { label: 'Doch nicht' }], { title: 'Wohin?', cancel: true, w: 150 }); if (d === null || d === L.length) return; W.p.ride = false; s.riding = false; sfx.cry(760); sfx.whoosh(); await W.warp(L[d][0], L[d][1], L[d][2], 'down'); toast(`Gelandet in ${L[d][3]}`); }
 }

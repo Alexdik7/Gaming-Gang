@@ -30,7 +30,16 @@ export async function moveFx(B, id, side, o) {
     case 'flammenrad': { V.emit(0.75, 90, () => { const p = cur(), a = E.t * 14 + rnd(0, 0.6), r = 26; V.add({ x: p.x + Math.cos(a) * r, y: p.y - 34 + Math.sin(a) * r, vx: -Math.sin(a) * 60, vy: Math.cos(a) * 60 - 20, l: 0.32, s0: 8, s1: 1, ramp: RAMP.fire, drag: 2 }); }); sfx.whoosh(); await windup(0.5, 0.34); await dash(1, 0.15, p => V.fire(p.x, p.y - 26, 3, { w: 12, h: 12, size: 1.1 })); sfx.strong(); V.fire(T.x, T.y + 10, 26, { w: 20, h: 14, size: 1.4, up: 1.3 }); V.embers(T.x, T.y, 18, 150); V.ring(T.x, T.y, '#ff9a20', 44, 0.35, 0.8, 4); flash(0.25); knock(12); await stop(0.08, 0.6); V.smoke(T.x, T.y, 6); back(); return; }
     case 'lohe': { V.emit(0.3, 60, () => { const a = rnd(0, 6.28); V.add({ x: F.x + dir * 6 + Math.cos(a) * 24, y: F.y + Math.sin(a) * 20, vx: -Math.cos(a) * 80, vy: -Math.sin(a) * 66, l: 0.28, s0: 4, s1: 1, ramp: RAMP.ember }); }); await windup(0.7, 0.3); sfx.strong(); S({ kind: 'tint', c: '255,110,30', a: 0.2 }, 1.1); const dx = T.x - F.x, dy = T.y - F.y;
       V.emit(0.75, 220, () => { const sp = rnd(0.8, 1.15), off = rnd(-1, 1); V.add({ x: F.x + dir * 8, y: F.y - 2, vx: dx / 0.34 * sp - dy * off * 0.5, vy: dy / 0.34 * sp + dx * off * 0.5 - 10, l: rnd(0.3, 0.42), s0: 4, s1: 15, ramp: RAMP.fire, drag: 0.6, turb: 40 }); });
-      tween(0.75, k => (A.act = 0.7 + Math.sin(k * 40) * 0.06)).then(release); await wait(0.3); V.emit(0.55, 90, () => { V.fire(T.x, T.y + 14, 1, { w: 22, h: 16, size: 1.5, up: 1.4 }); if (Math.random() < 0.3) V.embers(T.x, T.y, 1, 120); }); tween(0.55, k => (Hh.x = Math.sin(k * 44) * 2.5)).then(() => (Hh.x = 0)); E.shake = 0.5; await wait(0.5); flash(0.2); V.smoke(T.x, T.y, 10, { a: 0.45 }); return wait(0.1); }
+      tween(0.75, k => (A.act = 0.7 + Math.sin(k * 40) * 0.06)).then(release);
+      await wait(0.3);
+      V.emit(0.55, 90, () => { V.fire(T.x, T.y + 14, 1, { w: 22, h: 16, size: 1.5, up: 1.4 }); if (Math.random() < 0.3) V.embers(T.x, T.y, 1, 120); });
+      tween(0.55, k => (Hh.x = Math.sin(k * 44) * 2.5)).then(() => (Hh.x = 0));
+      E.shake = 0.5;
+      await wait(0.5);
+      flash(0.2);
+      V.smoke(T.x, T.y, 10, { a: 0.45 });
+      return wait(0.1);
+      }
     // ================================================================ FLUT
     case 'spritzer': { const orb = { x: F.x + dir * 8, y: F.y - 4 }; V.emit(0.22, 50, () => V.add({ add: false, kind: 'smoke', x: orb.x + rnd(-4, 4), y: orb.y + rnd(-4, 4), l: 0.18, s0: 3, s1: 7, a: 0.7, ramp: RAMP.water })); await windup(0.4, 0.22); release(); lean(0.6, 0.2); sfx.whoosh(); V.emit(0.2, 110, () => V.add({ kind: 'drop', add: false, x: orb.x, y: orb.y, vx: (T.x - orb.x) / 0.3 + rnd(-22, 22), vy: (T.y - orb.y) / 0.3 - 70 + rnd(-22, 22), g: 460, l: 0.32, s0: rnd(2, 3.4), ramp: RAMP.water })); await wait(0.3); sfx.hit(); V.drops(T.x, T.y, 16, 0, -1, 150, t.y); V.mist(T.x, T.y, 6); V.ring(T.x, t.y, '#9ad8ff', 30, 0.4, 0.3, 2); knock(5, 0.2); E.shake = 0.3; return wait(0.2); }
     case 'wellenschlag': { await windup(0.5, 0.2); sfx.whoosh(); S({ kind: 'wave', fx: f.x - dir * 20, fy: f.y, x: t.x, y: t.y, d: dir }, 0.34); V.emit(0.34, 80, k => { const x = f.x + (t.x - f.x) * k, y = f.y + (t.y - f.y) * k; V.drops(x, y - 24, 1, -dir, -1, 80, y); V.mist(x, y - 18, 1); }); await dash(0.92, 0.3, () => { }); sfx.strong(); S({ kind: 'splash', ...T }, 0.5); V.drops(T.x, T.y + 10, 30, 0, -1, 220, t.y); V.mist(T.x, T.y, 10); V.ring(T.x, t.y, '#9ad8ff', 46, 0.45, 0.3, 3); knock(12); await stop(0.07, 0.6); back(); return; }

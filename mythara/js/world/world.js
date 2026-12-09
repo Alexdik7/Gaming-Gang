@@ -72,7 +72,8 @@ export class World {
   async arrive() {
     const p = this.p, c = this.ch(p.x, p.y), M = this.M;
     if (c === 'm' && M.back) return this.warp(M.back.to, M.back.x, M.back.y, 'down');
-    const ex = (M.exits || []).find(e => p.y >= e.y && p.y < e.y + (e.h || 1) && p.x >= e.x && p.x < e.x + (e.w || 1)); if (ex?.to) return this.warp(ex.to, ex.tx + (ex.h ? 0 : p.x - ex.x), ex.ty + (ex.h ? p.y - ex.y : 0), p.dir);
+    const ex = (M.exits || []).find(e => p.y >= e.y && p.y < e.y + (e.h || 1) && p.x >= e.x && p.x < e.x + (e.w || 1));
+    if (ex?.to) return this.warp(ex.to, ex.tx + (ex.h ? 0 : p.x - ex.x), ex.ty + (ex.h ? p.y - ex.y : 0), p.dir);
     if (p.swim && c !== '~') { p.swim = false; sfx.step(); for (let i = 0; i < 8; i++) this.parts.push({ x: p.px + rnd(2, 14), y: p.py + 12, vx: rnd(-30, 30), vy: rnd(-50, -20), g: 160, l: 0.4, ml: 0.4, c: '#bfe6ff', z: 2 }); }
     if (c === '~' && M.wildWater && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < 0.06) { this.busy = true; await this.G.wild?.(M.wildWater); this.busy = false; }
     if (c === ':') { for (let i = 0; i < 3; i++) this.parts.push({ x: p.px + rnd(2, 14), y: p.py + 12, vx: rnd(-20, 20), vy: rnd(-40, -15), g: 90, l: 0.4, ml: 0.4, c: '#8fd870', z: 2 }); if (M.wild && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < (p.ride ? 0.05 : 0.11)) { this.busy = true; await this.G.wild?.(M.wild); this.busy = false; } }
@@ -119,7 +120,8 @@ export class World {
   // Feldkraft FELSBRECHER: die Kreatur nimmt Anlauf und zertrümmert den Brocken
   async smash(x, y) {
     const p = this.p, lead = this.G.lead(), sp = this.G.species(lead.sp), h = { x: p.px, y: p.py, sp, ph: 0, face: x < p.x ? 'left' : 'right' }; this.helper = h; sfx.cry(sp.cry * 0.7);
-    await tween(0.18, k => { h.x = p.px - (x * T - p.px) * k * 0.4; h.y = p.py - (y * T - p.py) * k * 0.4; }); await tween(0.16, k => { h.x = p.px + (x * T - p.px) * (k * 1.1 - 0.4); h.y = p.py + (y * T - p.py) * (k * 1.1 - 0.4); h.ph = 1; }, easeOut);
+    await tween(0.18, k => { h.x = p.px - (x * T - p.px) * k * 0.4; h.y = p.py - (y * T - p.py) * k * 0.4; });
+    await tween(0.16, k => { h.x = p.px + (x * T - p.px) * (k * 1.1 - 0.4); h.y = p.py + (y * T - p.py) * (k * 1.1 - 0.4); h.ph = 1; }, easeOut);
     sfx.strong(); E.shake = 0.8; this.rows[y][x] = '.'; this.s.flags[`brk:${this.id}:${x},${y}`] = true;
     for (let i = 0; i < 30; i++) { const a = rnd(6.28), v = rnd(30, 130); this.parts.push({ x: x * T + 8, y: y * T + 9, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50, g: 260, l: rnd(0.4, 0.9), ml: 0.9, c: ['#8e8ea4', '#5a5a6a', '#b8b8c8', '#d9c39a'][i % 4], z: 3 }); }
     await tween(0.3, k => { h.x = p.px + (x * T - p.px) * 0.7 * (1 - k); h.y = p.py + (y * T - p.py) * 0.7 * (1 - k) - Math.sin(k * Math.PI) * 6; });
@@ -129,15 +131,32 @@ export class World {
   // Angeln: am Ufer aufs Wasser schauen, warten, beim Zucken schnell A drücken
   async fish() {
     const [x, y] = this.front(), s = this.s; if (this.ch(x, y) !== '~' || this.p.swim) return say('Hier gibt es nichts zu angeln. Stell dich ans Ufer und schau aufs Wasser.');
-    this.busy = true; toast('Du wirfst die Angel aus …'); await wait(1.2 + Math.random() * 2.6); sfx.bump(); E.shake = 0.4; toast('!  Es zuckt – schnell A drücken!'); let hit = false; await tween(0.75, () => { if (pressed('a') || input.tap) hit = true; });
+    this.busy = true;
+    toast('Du wirfst die Angel aus …');
+    await wait(1.2 + Math.random() * 2.6);
+    sfx.bump();
+    E.shake = 0.4;
+    toast('!  Es zuckt – schnell A drücken!');
+    let hit = false;
+    await tween(0.75, () => { if (pressed('a') || input.tap) hit = true; });
     if (!hit) { this.busy = false; return say('Zu langsam – der Haken ist leer.'); }
-    const night = this.night(), L = FISH.filter(e => !e[3] || (e[3].startsWith('wx:') ? s.wx === e[3].slice(3) : (e[3] === 'night') === night)), tot = L.reduce((a, e) => a + e[1], 0); let r = Math.random() * tot, e = L[0]; for (const f of L) { r -= f[1]; if (r <= 0) { e = f; break; } }
+    const night = this.night(), L = FISH.filter(e => !e[3] || (e[3].startsWith('wx:') ? s.wx === e[3].slice(3) : (e[3] === 'night') === night)), tot = L.reduce((a, e) => a + e[1], 0);
+    let r = Math.random() * tot, e = L[0];
+    for (const f of L) { r -= f[1]; if (r <= 0) { e = f; break; } }
     const avg = s.team.reduce((a, m) => a + m.lvl, 0) / Math.max(1, s.team.length), lvl = Math.max(4, Math.min(45, Math.round(avg * 0.75) + e[2] + Math.floor(Math.random() * 3)));
     sfx.get(); await say('Etwas hängt am Haken!'); await this.G.fight({ foes: [mkMon(e[0], lvl)], wild: true }); this.busy = false;
   }
   async swimStart(x, y) {
     const p = this.p, lead = this.G.lead(); p.ride = false; this.s.riding = false; sfx.cry(this.G.species(lead.sp).cry); toast(`${lead.name} trägt dich über die Wellen!`);
-    p.swim = true; p.fx = x; p.fy = y; const x0 = p.px, y0 = p.py; await tween(0.3, k => { p.px = x0 + (x * T - x0) * k; p.py = y0 + (y * T - y0) * k; p.jump = Math.sin(k * Math.PI) * 10; }); p.jump = 0; p.x = x; p.y = y; sfx.whoosh();
+    p.swim = true;
+    p.fx = x;
+    p.fy = y;
+    const x0 = p.px, y0 = p.py;
+    await tween(0.3, k => { p.px = x0 + (x * T - x0) * k; p.py = y0 + (y * T - y0) * k; p.jump = Math.sin(k * Math.PI) * 10; });
+    p.jump = 0;
+    p.x = x;
+    p.y = y;
+    sfx.whoosh();
     for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; this.parts.push({ x: p.px + 8, y: p.py + 12, vx: Math.cos(a) * 40, vy: Math.sin(a) * 18 - 14, g: 60, l: 0.5, ml: 0.5, c: i % 2 ? '#ffffff' : '#9ad4ff', z: 2 }); }
   }
   async toggleRide() {
@@ -176,9 +195,21 @@ export class World {
       const inside = x >= 0 && y >= 0 && x < this.w && y < this.h; if (!inside && !out) continue;
       const ch = inside ? this.rows[y][x] : '~B'.includes(this.rows[Math.max(0, Math.min(this.h - 1, y))][Math.max(0, Math.min(this.w - 1, x))]) ? '~' : ((x * 7 + y * 13) % 5 === 0 ? 'P' : 'T'), X = x * T - cx, Y = y * T - cy;
       if (ch === 'm') { // Ausgang: Türöffnung mit Tageslicht, Matte und wippendem Pfeil
-        const g = c.createLinearGradient(0, Y + T, 0, Y + T + 14); g.addColorStop(0, '#fff2c0'); g.addColorStop(1, 'rgba(255,242,192,0)'); c.fillStyle = '#3a2a1c'; c.fillRect(X - 3, Y + T - 2, T + 6, 4); c.fillStyle = g; c.fillRect(X - 1, Y + T, T + 2, 14);
+        const g = c.createLinearGradient(0, Y + T, 0, Y + T + 14);
+        g.addColorStop(0, '#fff2c0');
+        g.addColorStop(1, 'rgba(255,242,192,0)');
+        c.fillStyle = '#3a2a1c';
+        c.fillRect(X - 3, Y + T - 2, T + 6, 4);
+        c.fillStyle = g;
+        c.fillRect(X - 1, Y + T, T + 2, 14);
         c.fillStyle = '#1a1626'; c.fillRect(X + 1, Y + 3, 14, 11); c.fillStyle = '#c83a3a'; c.fillRect(X + 2, Y + 4, 12, 9); c.fillStyle = '#f2c14e'; c.fillRect(X + 2, Y + 4, 12, 1); c.fillRect(X + 2, Y + 12, 12, 1);
-        const b = Math.round(Math.sin(t * 5) * 1.5); c.fillStyle = '#ffffff'; c.fillRect(X + 7, Y + 5 + b, 2, 4); c.fillRect(X + 5, Y + 8 + b, 6, 1); c.fillRect(X + 6, Y + 9 + b, 4, 1); c.fillRect(X + 7, Y + 10 + b, 2, 1); }
+        const b = Math.round(Math.sin(t * 5) * 1.5);
+        c.fillStyle = '#ffffff';
+        c.fillRect(X + 7, Y + 5 + b, 2, 4);
+        c.fillRect(X + 5, Y + 8 + b, 6, 1);
+        c.fillRect(X + 6, Y + 9 + b, 4, 1);
+        c.fillRect(X + 7, Y + 10 + b, 2, 1);
+        }
       if (ch === '~') c.drawImage(waterFrame(Math.abs(wf + x + y * 2)), X, Y);
       else if (ch === 'B') { c.fillStyle = '#8a5a34'; c.fillRect(X, Y, 16, 16); c.fillStyle = '#b47e4e'; for (let i = 0; i < 4; i++) c.fillRect(X, Y + i * 4, 16, 3); c.fillStyle = '#5a3a20'; c.fillRect(X, Y, 1, 16); c.fillRect(X + 15, Y, 1, 16); }
       else if (ch === ',') c.drawImage(obj('flower', (x * 3 + y) % 4 * 2 + (Math.floor(t * 1.5 + x) % 2)), X, Y);
@@ -215,7 +246,18 @@ export class World {
     const p = this.p, x = Math.round(p.px) - cx, y = Math.round(p.py) - cy - Math.round(p.jump), look = this.s.look || 'hero';
     if (p.swim) { const sp = this.G.species(this.G.lead()?.sp) || { main: '#4aa8e8' }, bob = Math.round(Math.sin(E.t * 4) * 1.2), by = Math.round(p.py) - cy + 9 + bob;
       c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x + 8, by + 3, 11 + Math.sin(E.t * 3) * 1.5, 4, 0, 0, 7); c.stroke();
-      c.fillStyle = '#1a1626'; c.beginPath(); c.ellipse(x + 8, by, 9, 5, 0, 0, 7); c.fill(); c.fillStyle = sp.main; c.beginPath(); c.ellipse(x + 8, by - 0.5, 8, 4, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(x + 6, by - 2, 4, 1.5, 0, 0, 7); c.fill();
+      c.fillStyle = '#1a1626';
+      c.beginPath();
+      c.ellipse(x + 8, by, 9, 5, 0, 0, 7);
+      c.fill();
+      c.fillStyle = sp.main;
+      c.beginPath();
+      c.ellipse(x + 8, by - 0.5, 8, 4, 0, 0, 7);
+      c.fill();
+      c.fillStyle = 'rgba(255,255,255,.35)';
+      c.beginPath();
+      c.ellipse(x + 6, by - 2, 4, 1.5, 0, 0, 7);
+      c.fill();
       c.drawImage(actor(look, p.dir, 'ride', 0), 0, 0, 24, 21, x - 4, y - 22 + bob, 24, 21); return; }
     c.fillStyle = 'rgba(10,20,30,.28)'; c.beginPath(); c.ellipse(x + 8, Math.round(p.py) - cy + 15, p.ride ? 10 : 6, p.ride ? 3 : 2.2, 0, 0, 7); c.fill();
     if (p.ride) {
@@ -232,7 +274,8 @@ export class World {
     return L;
   }
   ambientCol() {
-    if (this.M.indoor) return [236, 224, 205]; const t = this.s.time, K = [[0, [86, 96, 168]], [5, [92, 100, 170]], [6.5, [255, 196, 170]], [8, [255, 255, 255]], [17, [255, 250, 240]], [19, [255, 176, 130]], [20.5, [110, 112, 180]], [24, [86, 96, 168]]];
+    if (this.M.indoor) return [236, 224, 205];
+    const t = this.s.time, K = [[0, [86, 96, 168]], [5, [92, 100, 170]], [6.5, [255, 196, 170]], [8, [255, 255, 255]], [17, [255, 250, 240]], [19, [255, 176, 130]], [20.5, [110, 112, 180]], [24, [86, 96, 168]]];
     for (let i = 0; i < K.length - 1; i++) if (t >= K[i][0] && t <= K[i + 1][0]) { const k = (t - K[i][0]) / (K[i + 1][0] - K[i][0]); return K[i][1].map((v, j) => Math.round(v + (K[i + 1][1][j] - v) * k)); }
     return [255, 255, 255];
   }

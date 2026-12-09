@@ -6,7 +6,9 @@ export const world = document.createElement('canvas'), wx = world.getContext('2d
 export const lightC = document.createElement('canvas'), lx = lightC.getContext('2d'); // Licht (halbe Geräteauflösung, weich)
 
 // Bildgröße: im iPhone-Web-App-Modus meldet innerWidth/innerHeight nach dem Start oft falsche Werte → dort die Bildschirmmaße nehmen
-const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0'; document.body.appendChild(probe);
+const probe = document.createElement('div');
+probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0';
+document.body.appendChild(probe);
 function appSize() {
   let w = innerWidth, h = innerHeight; const alone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
   if (alone && /iPhone|iPad|iPod/.test(navigator.userAgent) && screen.width) { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), port = matchMedia('(orientation: portrait)').matches; w = port ? a : b; h = port ? b : a; }
@@ -97,7 +99,13 @@ export const audio = {
   },
   noise(d = 0.12, v = 0.05, hp = 800) {
     if (!ac) return; const n = ac.sampleRate * d, b = ac.createBuffer(1, n, ac.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; s.buffer = b; g.gain.value = v; s.connect(f).connect(g).connect(ac.destination); s.start();
+    const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = hp;
+    s.buffer = b;
+    g.gain.value = v;
+    s.connect(f).connect(g).connect(ac.destination);
+    s.start();
   },
 };
 export const sfx = {

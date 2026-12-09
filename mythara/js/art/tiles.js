@@ -94,7 +94,12 @@ export function house(b) {
     p.rect(x0 + W - 2, y0 + roofH, 2, wallH, Tm[1]); p.rect(x0, y0 + roofH + wallH - 3, W, 3, Tm[0]); p.rect(x0, y0 + roofH + (wallH >> 1) - 5, W, 2, Tm[1]);
     // Tür
     const D = ramp(b.kind === 'shop' ? '#3a78b8' : b.kind === 'heal' ? '#d85a6a' : '#8a5a34'), dy = y0 + roofH + wallH - 17;
-    p.rect(x0 + door + 2, dy, 12, 17, Tm[0]); p.rect(x0 + door + 3, dy + 1, 10, 16, D[2]); p.rect(x0 + door + 3, dy + 1, 10, 2, D[4]); p.rect(x0 + door + 3, dy + 9, 10, 1, D[0]); p.set(x0 + door + 11, dy + 9, [250, 220, 120]); p.set(x0 + door + 11, dy + 10, [250, 220, 120]);
+    p.rect(x0 + door + 2, dy, 12, 17, Tm[0]);
+    p.rect(x0 + door + 3, dy + 1, 10, 16, D[2]);
+    p.rect(x0 + door + 3, dy + 1, 10, 2, D[4]);
+    p.rect(x0 + door + 3, dy + 9, 10, 1, D[0]);
+    p.set(x0 + door + 11, dy + 9, [250, 220, 120]);
+    p.set(x0 + door + 11, dy + 10, [250, 220, 120]);
     // Fenster
     for (let i = 0; i < b.w; i++) { if (i * T === door) continue; if (b.w > 3 && i % 2 === (door / T) % 2 && Math.abs(i * T - door) > T) continue; const wxp = x0 + i * T + 3, wy = y0 + roofH + (wallH >> 1) - 2; if (wy + 10 > y0 + roofH + wallH - 4) continue; p.rect(wxp, wy, 10, 9, Tm[0]); p.rect(wxp + 1, wy + 1, 8, 7, [150, 200, 236]); p.rect(wxp + 1, wy + 1, 3, 3, [214, 238, 252]); p.rect(wxp + 5, wy + 1, 1, 7, Tm[1]); p.rect(wxp + 1, wy + 4, 8, 1, Tm[1]); p.rect(wxp - 1, wy + 9, 12, 2, Tm[2]); lights.push([wxp + 5 - 2, wy + 5 - 1]); }
     // Dach mit Schindelreihen

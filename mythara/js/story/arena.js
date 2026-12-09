@@ -28,7 +28,10 @@ export const ARENEN = [
 export const orden = s => ARENEN.filter(a => s.flags['orden_' + a.n]).length;
 // Karten und Gebäude anlegen
 for (const A of ARENEN) {
-  const T = MAPS[A.town]; if (!T) continue; T.houses.push({ ...A.house, to: A.id, tx: 5, ty: 9 }); (T.things ||= []).push({ t: 'sign', x: A.house.x - 1, y: A.house.y + A.house.h, text: `${A.name.toUpperCase()}\nArena von ${T.name}. Wer das Rätsel der Wächter löst, darf die Hallenmeisterin fordern.` });
+  const T = MAPS[A.town];
+  if (!T) continue;
+  T.houses.push({ ...A.house, to: A.id, tx: 5, ty: 9 });
+  (T.things ||= []).push({ t: 'sign', x: A.house.x - 1, y: A.house.y + A.house.h, text: `${A.name.toUpperCase()}\nArena von ${T.name}. Wer das Rätsel der Wächter löst, darf die Hallenmeisterin fordern.` });
   A.boss.epic = true; MAPS[A.id] = { name: A.name, indoor: true, music: 'arena', seed: 300 + A.n, rows: mk(11, 11), back: { to: A.town, x: A.house.x + A.house.door, y: A.house.y + A.house.h },
     things: [{ t: 'sign', x: 5, y: 7, text: A.riddle }, { t: 'lamp', x: 1, y: 1 }, { t: 'lamp', x: 9, y: 1 }, { t: 'plant', x: 0, y: 9 }, { t: 'plant', x: 10, y: 9 }],
     npcs: [
@@ -42,14 +45,16 @@ export async function talk(G, n) {
   const s = G.state, f = s.flags, N = { name: n.name }, key = A.id + '_r';
   if (n.beast) {
     if (f[key] === 'ok') { await say(`Der Wächter ruht. Sein Kristall leuchtet ruhig.`); return true; }
-    const p = f[key] || 0; if (n.beast === A.order[p]) { sfx.get(); f[key] = p + 1; if (p + 1 >= A.order.length) { f[key] = 'ok'; E.shake = 0.5; await fadeTo(0.4, 0.2, A.col); await fadeTo(0, 0.5, A.col); await say('Alle drei Wächter neigen den Kopf. Vor der Hallenmeisterin erlischt die Schranke aus Licht.'); } else toast(`Der Wächter leuchtet auf (${p + 1}/${A.order.length})`); }
+    const p = f[key] || 0;
+    if (n.beast === A.order[p]) { sfx.get(); f[key] = p + 1; if (p + 1 >= A.order.length) { f[key] = 'ok'; E.shake = 0.5; await fadeTo(0.4, 0.2, A.col); await fadeTo(0, 0.5, A.col); await say('Alle drei Wächter neigen den Kopf. Vor der Hallenmeisterin erlischt die Schranke aus Licht.'); } else toast(`Der Wächter leuchtet auf (${p + 1}/${A.order.length})`); }
     else { f[key] = 0; sfx.bump(); E.shake = 0.3; await say('Der Wächter schüttelt sich. Alle Lichter erlöschen – die Reihenfolge stimmt nicht. Lies die Tafel in der Mitte noch einmal.'); }
     return true;
   }
   if (!n.id.endsWith('_boss')) return false;
   if (f['orden_' + A.n] && !f['strophe_' + A.n]) { await say(`${HALLEN[A.n].who}: Du trägst meinen Orden schon – aber eines bin ich dir noch schuldig.`, N); await nachSieg(G, A.n); G.autosave(); return true; }
   if (f['orden_' + A.n]) { const who = HALLEN[A.n].who, opts = ['Reden', 'Die Strophe noch einmal hören', ...(f.ende ? ['Rückkampf'] : [])], c = await choose(opts, { title: A.boss.name, cancel: true, w: 200 }); if (c === null) return true;
-    if (c === 0) await say(stadtText(G, A.n), N); else if (c === 1) await say([`${who} singt leise:`, ...lied(s).filter((v, i) => i === A.n - 1), `Strophen des Lieds der Sturmwächter: ${lied(s).filter(v => !v.includes('fehlt')).length}/4`], N);
+    if (c === 0) await say(stadtText(G, A.n), N);
+    else if (c === 1) await say([`${who} singt leise:`, ...lied(s).filter((v, i) => i === A.n - 1), `Strophen des Lieds der Sturmwächter: ${lied(s).filter(v => !v.includes('fehlt')).length}/4`], N);
     else if (await ask(`${who}: Ein Rückkampf? Ich habe seit dem letzten Mal geübt – und meine Mythen auch. (Kampf beginnen?)`, N)) { const d = HALLEN[A.n].top - Math.max(...A.boss.team.map(x => x[1])), won = await G.duel({ ...A.boss, team: A.boss.team.map(([sp, l]) => [sp, l + d]), reward: 2500, lose: 'Wieder du. Langsam gewöhne ich mich daran.' }); if (won) { f['rueck_' + A.n] = (f['rueck_' + A.n] || 0) + 1; s.team.forEach(restore); await say(`${who}: Komm wieder, wann du willst. Meine Tür kennst du ja.`, N); G.autosave(); } }
     return true; }
   if (f[key] !== 'ok') { await say(`${A.boss.name.split(' ')[1]}: Noch nicht. Erst wollen die drei Wächter überzeugt werden – in der richtigen Reihenfolge. Die Tafel verrät sie.`, N); return true; }

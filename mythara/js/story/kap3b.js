@@ -28,7 +28,13 @@ export async function talk(G, n, W) {
   switch (n.id) {
     case 'varn': return varn(G, N, W);
     case 'ignarok': return finale(G, n, W);
-    case 'tovin_z': await say(f.varn ? ['Tovin: Ich halte hier oben die Stellung. Geh. Mach es richtig.'] : ['Tovin: Varn steht ganz hinten am Pult. Ich hab sie zweimal gesehen. Sie hat mir beide Male die Hand gegeben und meinen Namen gewusst.', 'Tovin: Gib her, ich flick deine Mythen zusammen.'], N); await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Tovin hat dein Team versorgt.');
+    case 'tovin_z': await say(f.varn ? ['Tovin: Ich halte hier oben die Stellung. Geh. Mach es richtig.'] : ['Tovin: Varn steht ganz hinten am Pult. Ich hab sie zweimal gesehen. Sie hat mir beide Male die Hand gegeben und meinen Namen gewusst.', 'Tovin: Gib her, ich flick deine Mythen zusammen.'], N);
+    await fadeTo(1, 0.3);
+    s.team.forEach(restore);
+    sfx.heal();
+    await wait(0.5);
+    await fadeTo(0, 0.3);
+    return toast('Tovin hat dein Team versorgt.');
     case 'z_forscher': return say(['Forscherin: Ich messe seit drei Jahren den Äther dieser Welt. Er nimmt ab. Überall. Nicht wegen uns – wir haben nur als Erste hingesehen.', 'Forscherin: Die Direktorin sagt, wir füllen Fässer für den Winter. Aber wenn man dafür den Brunnen leer pumpt … Ich weiß nicht mehr, was ich messen soll.'], N);
   }
   return null;
@@ -45,7 +51,8 @@ async function varn(G, N, W) {
   if (opts[c].k === 'kampf') {
     await say('Varn: Dann zeig mir, dass du mehr kannst als Hebel umlegen.', N);
     if (!await G.duel({ name: 'Generaldirektorin Varn', look: 'vey', team: [['blitzmarder', 24], ['schlackenbock', 24], ['sturmrochen', 25], ['moosfels', 25], ['lohfuchs', 26]], reward: 2000, lose: 'So. Jetzt weiß ich, wem ich die Schlüssel gebe.' })) return;
-    f.varn = 'besiegt'; await say(['Varn setzt sich auf die Kante des Pults. Zum ersten Mal sieht sie müde aus.', 'Varn: Der Aufzug. Geh. Ich komme mit – nicht um dich aufzuhalten. Ich will sehen, was ich getan habe.'], N);
+    f.varn = 'besiegt';
+    await say(['Varn setzt sich auf die Kante des Pults. Zum ersten Mal sieht sie müde aus.', 'Varn: Der Aufzug. Geh. Ich komme mit – nicht um dich aufzuhalten. Ich will sehen, was ich getan habe.'], N);
   } else { f.varn = 'pakt'; rep(G, 'helix', 1); await say(['Varn: Gut. Dann zeige ich dir, wofür das alles war. Und du sagst mir, ob ich mich geirrt habe.'], N); }
   E.shake = 0.6; sfx.strong(); await say('In diesem Moment bebt die Halle. Aus dem Schacht schlägt Hitze. Alle Zeiger auf dem Pult springen auf Rot.');
   return W.warp('kern', 6, 10, 'up');
@@ -57,7 +64,9 @@ function abspann(s) {
   L.push({ gilde: 'SALZWACHT: Im Leuchtturm brennt die Wächterflamme. Oll sagt ihr jeden Abend gute Nacht.', helix: 'SALZWACHT: Der Scheinwerfer leuchtet – inzwischen gespeist vom Gezeitentakt statt von der Pumpe.', aus: 'SALZWACHT: Der Turm blieb dunkel. Nessas Leute lotsen die Schiffe. Manche nennen es Piraterie, andere Service.' }[f.licht] + ' ' + (f.jorin ? (f.logbuch === 'helix' ? 'Die Geschichte der „Möwe“ kennt offiziell niemand.' : 'Jorin fährt wieder zur See – auf einem neuen Kutter namens „Möwe II“.') : 'Auf einem Riff vor der Küste liegt noch immer ein Wrack, nach dem niemand gesucht hat.'));
   L.push({ gilde: 'GLUTHEIM: Die Durchsuchung füllt drei Ordner. Der Rat tagt jetzt öffentlich.', helix: 'GLUTHEIM: Die Schlichtung hält. Voss rechnet, Hedda schmiedet, Krull traut dem Frieden nicht – aber er hält ihn.', freie: 'GLUTHEIM: Der Streik endete nach elf Tagen. Die Stollen gehören jetzt denen, die darin arbeiten.' }[f.rat]);
   L.push(f.tovinAlly ? 'TOVIN ist mit dir heimgekehrt. Er behauptet, er sei als Erster durchs Dorftor gegangen. Niemand widerspricht.' : 'TOVIN kam eine Woche nach dir nach Lindenhain zurück. Er klopfte bei dir an und sagte nur: „Erzähl.“');
-  if (f.falke === 'frei' || f.falkeEnde === 'bund') L.push('Der STURMFALKE sitzt auf dem Dach deines Hauses, wann immer du dort bist.'); else if (f.falkeEnde === 'frei') L.push('Über dem Hohlweg kreist ein STURMFALKE ohne Ring. Manchmal ruft er.'); else if (f.falke === 'gilde') L.push('Iduns STURMFALKE ist ausgewachsen. Er trägt jetzt die Post der Gilde.');
+  if (f.falke === 'frei' || f.falkeEnde === 'bund') L.push('Der STURMFALKE sitzt auf dem Dach deines Hauses, wann immer du dort bist.');
+  else if (f.falkeEnde === 'frei') L.push('Über dem Hohlweg kreist ein STURMFALKE ohne Ring. Manchmal ruft er.');
+  else if (f.falke === 'gilde') L.push('Iduns STURMFALKE ist ausgewachsen. Er trägt jetzt die Post der Gilde.');
   const r = s.rep, best = Object.entries({ 'die Hüter-Gilde': r.gilde || 0, 'das Konsortium': r.helix || 0, 'die Freien': r.freie || 0 }).sort((a, b) => b[1] - a[1])[0];
   L.push(`Am meisten vertraut dir am Ende ${best[0]}.`);
   return L;

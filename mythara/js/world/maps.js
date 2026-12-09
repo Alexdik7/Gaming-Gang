@@ -246,7 +246,15 @@ MAPS.leuchtturm = { name: 'Leuchtturm', indoor: true, seed: 56, rows: room(7, 8,
 // ------------------------------------------------------------ Offene See: nur schwimmend. Riff mit Wrack, Sandbänke, Patrouillen auf Bojen, im Süden der Steg zur Plattform
 {
   const g = mk(30, 36, '~');
-  R(g, 4, 8, 4, 3, 's'); R(g, 20, 13, 6, 4, 's'); R(g, 19, 12, 3, 1, 'X'); R(g, 25, 12, 2, 3, 'X'); R(g, 22, 17, 4, 1, 'X'); R(g, 10, 5, 3, 2, 'X'); R(g, 3, 22, 2, 3, 'X'); R(g, 24, 26, 3, 2, 'X'); R(g, 6, 28, 3, 2, 's');
+  R(g, 4, 8, 4, 3, 's');
+  R(g, 20, 13, 6, 4, 's');
+  R(g, 19, 12, 3, 1, 'X');
+  R(g, 25, 12, 2, 3, 'X');
+  R(g, 22, 17, 4, 1, 'X');
+  R(g, 10, 5, 3, 2, 'X');
+  R(g, 3, 22, 2, 3, 'X');
+  R(g, 24, 26, 3, 2, 'X');
+  R(g, 6, 28, 3, 2, 's');
   g[18][10] = 'B'; g[26][17] = 'B'; R(g, 13, 32, 4, 4, 'B');
   MAPS.see = {
     name: 'Offene See', sub: 'Südlich von Salzwacht', sea: true, rows: done(g), seed: 63, music: 'route', wildWater: 'see',
@@ -306,7 +314,17 @@ MAPS.leuchtturm = { name: 'Leuchtturm', indoor: true, seed: 56, rows: room(7, 8,
 {
   const g = mk(34, 30); border(g, 'X', 'X'); R(g, 26, 22, 5, 4, '~'); R(g, 25, 23, 1, 2, 's'); R(g, 2, 24, 3, 3, 'P'); R(g, 28, 4, 3, 3, 'X');
   scatter(g, ',', 14, 29); scatter(g, 'r', 3, 77);
-  R(g, 16, 0, 2, 30, '='); R(g, 4, 9, 26, 2, '='); R(g, 4, 20, 25, 2, '='); R(g, 8, 8, 1, 1, '='); R(g, 24, 8, 1, 1, '='); R(g, 8, 19, 1, 1, '='); R(g, 27, 19, 1, 1, '='); R(g, 11, 22, 1, 6, '='); R(g, 8, 27, 4, 1, '='); R(g, 22, 15, 1, 5, '='); R(g, 11, 28, 9, 2, '=');
+  R(g, 16, 0, 2, 30, '=');
+  R(g, 4, 9, 26, 2, '=');
+  R(g, 4, 20, 25, 2, '=');
+  R(g, 8, 8, 1, 1, '=');
+  R(g, 24, 8, 1, 1, '=');
+  R(g, 8, 19, 1, 1, '=');
+  R(g, 27, 19, 1, 1, '=');
+  R(g, 11, 22, 1, 6, '=');
+  R(g, 8, 27, 4, 1, '=');
+  R(g, 22, 15, 1, 5, '=');
+  R(g, 11, 28, 9, 2, '=');
   MAPS.glutheim = {
     name: 'Glutheim', sub: 'Stadt der Schmiede und Stollen', rows: done(g), seed: 87, music: 'city',
     houses: [

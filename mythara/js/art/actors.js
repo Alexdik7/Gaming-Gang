@@ -100,6 +100,10 @@ export function critter(main, accent, ph = 0, face = 'left') {
   const k = main + accent + ph + face; if (CC.has(k)) return CC.get(k);
   const p = new Px(20, 18), M = ramp(main), A = ramp(accent), j = ph ? -2 : 0;
   p.rect(5, 13 + j, 3, 3 - j, M[1]); p.rect(12, 13 + j, 3, 3 - j, M[1]); p.ell(10, 10 + j, 6, 4.4, M); p.ell(15, 9 + j, 3, 2, A, { rot: -0.5 }); p.ell(6, 7 + j, 4.4, 4, M);
-  p.poly([[3, 4 + j], [4, 0 + j], [6, 4 + j]], A, { t: 3 }); p.poly([[7, 4 + j], [9, 0 + j], [10, 4 + j]], A, { t: 2 }); p.rect(4, 7 + j, 2, 2, INK); p.set(4, 7 + j, [255, 255, 255]); p.ell(8, 12 + j, 3, 1.6, A, { flat: true });
+  p.poly([[3, 4 + j], [4, 0 + j], [6, 4 + j]], A, { t: 3 });
+  p.poly([[7, 4 + j], [9, 0 + j], [10, 4 + j]], A, { t: 2 });
+  p.rect(4, 7 + j, 2, 2, INK);
+  p.set(4, 7 + j, [255, 255, 255]);
+  p.ell(8, 12 + j, 3, 1.6, A, { flat: true });
   p.outline(INK); const c = face === 'right' ? flip(p.canvas()) : p.canvas(); CC.set(k, c); return c;
 }

@@ -25,7 +25,8 @@ function grid(M) {
   for (const b of M.houses || []) keep.push([b.x + b.door, b.y + b.h, 2]);
   for (const o of [...(M.npcs || []), ...(M.things || []), ...(M.items || [])]) keep.push([o.x, o.y, 2]);
   const reach = () => { const seen = new Set(), q = keep.filter(([x, y]) => free(x, y)).map(([x, y]) => [x, y]); q.forEach(([x, y]) => seen.add(K(x, y)));
-    while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = K(x + dx, y + dy); if (!seen.has(k) && free(x + dx, y + dy)) { seen.add(k); q.push([x + dx, y + dy]); } } } return seen; };
+    while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = K(x + dx, y + dy); if (!seen.has(k) && free(x + dx, y + dy)) { seen.add(k); q.push([x + dx, y + dy]); } } } return seen;
+    };
   const near = (x, y) => keep.some(([kx, ky, r]) => Math.max(Math.abs(kx - x), Math.abs(ky - y)) <= r);
   const walls = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !free(x + dx, y + dy)).length;
   // Für sichtbare Steine: kein Baum daneben oder davor, dessen Krone sie verdecken würde
@@ -92,7 +93,14 @@ export async function act(G, W, x, y, t) {
   if (t?.gh) { await mal(G, W, t); return true; }
   if (W.npcAt(x, y) || t || W.items.some(i => i.x === x && i.y === y)) return false;
   const o = open(s, W.id).find(o => (o.x === x && o.y === y) || (o.x === W.p.x && o.y === W.p.y)); if (!o) return false;
-  f[o.flag] = true; sfx.ok(); spark(W, o.x, o.y, 14); await wait(0.25); await say('Zwischen Wurzeln und Steinen ist etwas versteckt!'); await G.give(o.item, o.n); toast(`Versteck ${found(s)} von ${TOTAL} gefunden`); return true;
+  f[o.flag] = true;
+  sfx.ok();
+  spark(W, o.x, o.y, 14);
+  await wait(0.25);
+  await say('Zwischen Wurzeln und Steinen ist etwas versteckt!');
+  await G.give(o.item, o.n);
+  toast(`Versteck ${found(s)} von ${TOTAL} gefunden`);
+  return true;
 }
 async function mal(G, W, t) {
   const s = G.state, f = s.flags, k = t.gh;
@@ -104,7 +112,13 @@ async function mal(G, W, t) {
     const n = Object.keys(MALE).filter(m => f['mal_' + m]).length; return n === 3 ? say('Alle drei Male sind wach. Weit oben am Erlenpass antwortet ein tiefer Ton.') : toast(`${n} von 3 Wettermalen erwacht`); }
   if (k === 'tor') { const n = Object.keys(MALE).filter(m => f['mal_' + m]).length;
     if (n < 3) return say(['Ein alter Stein mit drei Vertiefungen: Wolke, Welle, Flamme.', n ? `${n} von 3 leuchten schwach. Die übrigen Male schlafen noch – irgendwo in Vaelis.` : 'Alle drei sind dunkel. Irgendwo in Vaelis müssen die passenden Male stehen: am Lindenpfad, an der Küste, im Hohlweg.']);
-    if (!(await ask('Der Stein ist zur Seite geglitten. Dahinter führen Stufen in die Tiefe. Hinabsteigen?'))) return; sfx.back?.(); await fadeTo(1, 0.35); seq = []; W.load('kammer', 6, 10, 'up'); return fadeTo(0, 0.35); }
+    if (!(await ask('Der Stein ist zur Seite geglitten. Dahinter führen Stufen in die Tiefe. Hinabsteigen?'))) return;
+    sfx.back?.();
+    await fadeTo(1, 0.35);
+    seq = [];
+    W.load('kammer', 6, 10, 'up');
+    return fadeTo(0, 0.35);
+    }
   const p = k.slice(2);
   if (f.kammer) return say('Die Säule leuchtet ruhig. Die Kammer hat gesagt, was sie zu sagen hatte.');
   if (p !== ORDER[seq.length]) { seq = []; sfx.bump(); E.shake = 0.3; return say(`Du legst die Hand auf die Säule mit der ${SIGN[p]}. Alle Lichter erlöschen. Die Folge stimmt nicht.`); }
@@ -118,7 +132,10 @@ async function mal(G, W, t) {
 export async function spur(G, m) { const W = G.world, p = W.p, L = open(G.state, W.id); if (!L.length) return false;
   const o = L.reduce((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y) <= Math.abs(b.x - p.x) + Math.abs(b.y - p.y) ? a : b)), dx = o.x - p.x, dy = o.y - p.y, d = Math.abs(dx) + Math.abs(dy);
   const ns = Math.abs(dy) * 2 > Math.abs(dx) ? (dy < 0 ? 'Nord' : 'Süd') : '', ew = Math.abs(dx) * 2 > Math.abs(dy) ? (dx < 0 ? 'west' : 'ost') : '', dir = ns && ew ? ns + ew + 'en' : ns ? ns + 'en' : ew === 'west' ? 'Westen' : 'Osten';
-  sfx.bump(); await say(d <= 2 ? `${m.name} scharrt aufgeregt am Boden. Das Versteck ist direkt hier! (A drücken)` : `${m.name} hebt die Nase und zieht nach ${dir}. Dort ist etwas versteckt – ${d <= 8 ? 'ganz in der Nähe' : d <= 18 ? 'ein Stück entfernt' : 'weit entfernt'}.`); return true; }
+  sfx.bump();
+  await say(d <= 2 ? `${m.name} scharrt aufgeregt am Boden. Das Versteck ist direkt hier! (A drücken)` : `${m.name} hebt die Nase und zieht nach ${dir}. Dort ist etwas versteckt – ${d <= 8 ? 'ganz in der Nähe' : d <= 18 ? 'ein Stück entfernt' : 'weit entfernt'}.`);
+  return true;
+  }
 
 export async function talk(G, n) {
   if (!n.id?.startsWith('ge_')) return false; const s = G.state, f = s.flags, N = { name: n.name };

@@ -108,18 +108,26 @@ export class Beast {
       eye(hx - 7, hy - 3); eye(hx + 2, hy - 3);
     } else if (plan === 'bird') {
       const fl = Math.sin(t * (act ? 22 : 5)) * (act ? 0.9 : 0.35), by = 44 + br * 0.8 - Math.abs(fl) * 2, hx = 27, hy = 30 + br - act * 2, r = 9, leg = S.legs === 'long' ? 6 : 0;
-      if (S.tail === 'fan') for (let i = -2; i <= 2; i++) P([[49, by + 2], [62 + Math.abs(i), by - 4 + i * 4 + sw], [60, by + i * 4 + 3 + sw]], i % 2 ? A : Gl, { t: 2 }); else if (S.tail === 'flame') flame(56, by + 2, 1.4); else P([[48, by], [62, by - 5 + sw], [61, by + 6 + sw], [50, by + 6]], A, { t: 2 });
+      if (S.tail === 'fan') for (let i = -2; i <= 2; i++) P([[49, by + 2], [62 + Math.abs(i), by - 4 + i * 4 + sw], [60, by + i * 4 + 3 + sw]], i % 2 ? A : Gl, { t: 2 });
+      else if (S.tail === 'flame') flame(56, by + 2, 1.4);
+      else P([[48, by], [62, by - 5 + sw], [61, by + 6 + sw], [50, by + 6]], A, { t: 2 });
       L(36, by + 9, 35, 61 + leg * 0.2, Gl[1], 1.4); L(43, by + 9, 43, 61 + leg * 0.2, Gl[1], 1.4);
       e(46, by - 6 - fl * 6, 5, 11, A, { rot: 0.9 + fl });
       e(38, by, 13, 10.5, M); e(35, by + 3, 8, 6, B, { flat: true }); pattern(40, by, 11, 9);
       e(40, by - 2 + fl * 3, 9, 5.5, A, { rot: 0.35 - fl * 0.8 }); if (S.wings === 'fire') flame(44, by - 6 + fl * 3, 1.2);
-      if (S.crest === 'flame') flame(hx + 2, hy - r * 0.9, 1); else if (S.crest === 'long') { P([[hx - 1, hy - r * 0.8], [hx + 8, hy - r * 1.9], [hx + 12, hy - r * 0.9], [hx + 6, hy - r * 0.5]], Gl, { t: 3 }); } else if (S.crest) P([[hx - 1, hy - r * 0.8], [hx + 3, hy - r * 1.8], [hx + 6, hy - r * 0.6]], Gl, { t: 3 });
-      ears(hx, hy, r); e(hx, hy, r, r * 0.92, M); if (!back) { e(hx - 2, hy + 3, 5, 3.4, B, { flat: true }); const bk = S.beak === 'long' ? 7 : S.beak === 'hook' ? 2 : 0; P([[hx - 8, hy], [hx - 15 - bk - act * 2, hy + 2.5 + (S.beak === 'hook' ? 2 : 0)], [hx - 8, hy + 4.5]], Gl, { t: 2 }); }
+      if (S.crest === 'flame') flame(hx + 2, hy - r * 0.9, 1);
+      else if (S.crest === 'long') { P([[hx - 1, hy - r * 0.8], [hx + 8, hy - r * 1.9], [hx + 12, hy - r * 0.9], [hx + 6, hy - r * 0.5]], Gl, { t: 3 }); } else if (S.crest) P([[hx - 1, hy - r * 0.8], [hx + 3, hy - r * 1.8], [hx + 6, hy - r * 0.6]], Gl, { t: 3 });
+      ears(hx, hy, r);
+      e(hx, hy, r, r * 0.92, M);
+      if (!back) { e(hx - 2, hy + 3, 5, 3.4, B, { flat: true }); const bk = S.beak === 'long' ? 7 : S.beak === 'hook' ? 2 : 0; P([[hx - 8, hy], [hx - 15 - bk - act * 2, hy + 2.5 + (S.beak === 'hook' ? 2 : 0)], [hx - 8, hy + 4.5]], Gl, { t: 2 }); }
       eye(hx - 5, hy - 3, S.eyes === 'big' ? 1.25 : 0.95); if (S.eyes === 'big' && !back) eye(hx + 2, hy - 3, 1.1);
     } else if (plan === 'serpent') {
       // S-förmig aufgerichteter Leib, Kopf oben links
-      const seg = 18, pts = []; for (let i = 0; i <= seg; i++) { const u = i / seg; pts.push([56 - u * 32 + Math.sin(u * 7.2 + t * 1.6) * (7 - u * 3), 59 - u * 31 - Math.sin(u * 3.14) * 3 + (u > 0.8 ? br * 0.8 - act * 2 : 0), 3.4 + u * 3.2]); }
-      if (S.tail === 'flame') flame(pts[0][0] + 3, pts[0][1], 1.1); else if (S.tail === 'fin') P([[pts[0][0], pts[0][1] - 3], [pts[0][0] + 9, pts[0][1] - 6 + sw], [pts[0][0] + 8, pts[0][1] + 5 + sw]], A, { t: 3 }); else if (S.tail === 'spike') P([[pts[0][0], pts[0][1] - 2], [pts[0][0] + 9, pts[0][1] + sw], [pts[0][0], pts[0][1] + 3]], Gl, { t: 3 });
+      const seg = 18, pts = [];
+      for (let i = 0; i <= seg; i++) { const u = i / seg; pts.push([56 - u * 32 + Math.sin(u * 7.2 + t * 1.6) * (7 - u * 3), 59 - u * 31 - Math.sin(u * 3.14) * 3 + (u > 0.8 ? br * 0.8 - act * 2 : 0), 3.4 + u * 3.2]); }
+      if (S.tail === 'flame') flame(pts[0][0] + 3, pts[0][1], 1.1);
+      else if (S.tail === 'fin') P([[pts[0][0], pts[0][1] - 3], [pts[0][0] + 9, pts[0][1] - 6 + sw], [pts[0][0] + 8, pts[0][1] + 5 + sw]], A, { t: 3 });
+      else if (S.tail === 'spike') P([[pts[0][0], pts[0][1] - 2], [pts[0][0] + 9, pts[0][1] + sw], [pts[0][0], pts[0][1] + 3]], Gl, { t: 3 });
       for (let i = 0; i < seg; i++) { const [x, y, r] = pts[i]; e(x, y, r + 0.6, r, (i >> 1) % 2 && S.pattern === 'stripes' ? A : M, { sh: i % 2 ? 0 : -1 }); if (!back && i % 2) e(x - 0.6, y + r * 0.5, r * 0.55, r * 0.35, B, { flat: true }); if (S.spikes && i % 4 === 0 && i > 3) P([[x - 2, y - r + 1], [x + 0.5, y - r - 5], [x + 3, y - r + 1]], Gl, { t: 3 }); }
       const [hx, hy] = pts[seg], r = 8.5; wings(pts[10][0] + 2, pts[10][1] - 5, 0.9);
       if (S.mane) e(hx + 5, hy + 4, 7, 6, A); ears(hx, hy, r); e(hx, hy, r, r * 0.86, M); horn(hx, hy, r);
@@ -141,8 +149,14 @@ export class Beast {
       e(36, by, 18, 10, col); e(36, by + 4, 12, 4.5, B, { flat: true }); pattern(36, by - 1, 15, 8); if (S.spikes) spikes(26, 46, by - 9);
       if (S.top === 'coral') for (const [x, h, d] of [[29, 8, -2], [37, 11, 0], [44, 8, 2]]) { L(x, by - 8, x + d, by - 8 - h, A[3], 1.6); e(x + d, by - 8 - h, 1.5, 1.5, Gl); } else if (S.top === 'flame') { flame(30, by - 8, 1.1); flame(38, by - 10, 1.4); flame(45, by - 8, 1); }
       // Scheren: links (vorn, groß) schnappt beim Angriff
-      L(22, by - 2, 14 + 3 - act * 2.5, by - 8, col[1], 2.4); e(11 + 3 - act * 3, by - 12, 7, 5.5, col, { rot: -0.4 }); P([[5 + 3 - act * 3, by - 13], [1 + 3 - act * 3.5, by - 19 - sn * 6], [9 + 3 - act * 3, by - 16]], Gl, { t: 3 }); P([[5 + 3 - act * 3, by - 11], [0 + 3 - act * 3.5, by - 8 + sn * 6], [8 + 3 - act * 3, by - 8]], Gl, { t: 2 });
-      L(50, by - 2, 58, by - 7, col[1], 2.2); e(61, by - 10, 5.5, 4.5, col, { rot: 0.4, sh: -1 }); P([[64, by - 12], [69, by - 16 + sn * 4], [62, by - 14]], Gl, { t: 3 }); P([[65, by - 9], [70, by - 7 - sn * 4], [63, by - 7]], Gl, { t: 2 });
+      L(22, by - 2, 14 + 3 - act * 2.5, by - 8, col[1], 2.4);
+      e(11 + 3 - act * 3, by - 12, 7, 5.5, col, { rot: -0.4 });
+      P([[5 + 3 - act * 3, by - 13], [1 + 3 - act * 3.5, by - 19 - sn * 6], [9 + 3 - act * 3, by - 16]], Gl, { t: 3 });
+      P([[5 + 3 - act * 3, by - 11], [0 + 3 - act * 3.5, by - 8 + sn * 6], [8 + 3 - act * 3, by - 8]], Gl, { t: 2 });
+      L(50, by - 2, 58, by - 7, col[1], 2.2);
+      e(61, by - 10, 5.5, 4.5, col, { rot: 0.4, sh: -1 });
+      P([[64, by - 12], [69, by - 16 + sn * 4], [62, by - 14]], Gl, { t: 3 });
+      P([[65, by - 9], [70, by - 7 - sn * 4], [63, by - 7]], Gl, { t: 2 });
       // Stielaugen
       for (const [x, d] of [[30, -1], [41, 1]]) { L(x, by - 8, x + d, by - 15 + br, col[2], 1.6); e(x + d, by - 16 + br, 3, 3, [[255, 255, 255], [255, 255, 255], [255, 255, 255], [255, 255, 255], [255, 255, 255]], { flat: true }); if (!back && !bl) p.rect(X(x + d - 1.4), Y(by - 17 + br), 2 * k2, 2.4 * k2, INK); }
       if (!back) p.rect(X(33), Y(by + 1), 6 * k2, 1.2 * k2, INK);
@@ -163,7 +177,10 @@ export class Beast {
     } else if (plan === 'drake') {
       // Drache: aufgerichteter Leib, langer Hals, zwei große Schwingen, kräftiger Schweif
       const by = 45 + br, hx = 21, hy = 23 + br * 1.4 - act * 3, r = 8.5, fl = fl0 * (act ? 1.6 : 0.6);
-      P([[50, by + 2], [62, by + 9 + sw], [67, by + 5 + sw * 2], [54, by - 5]], M, { t: 2 }); if (S.tail === 'flame') flame(67, by + 4 + sw * 2, 1.2); else if (S.tail === 'spike') P([[64, by + 2 + sw * 2], [71, by + 4 + sw * 2], [64, by + 9 + sw * 2]], Gl, { t: 3 }); else if (S.tail === 'fin') P([[64, by + 1 + sw * 2], [71, by - 3 + sw * 2], [70, by + 11 + sw * 2]], A, { t: 3 });
+      P([[50, by + 2], [62, by + 9 + sw], [67, by + 5 + sw * 2], [54, by - 5]], M, { t: 2 });
+      if (S.tail === 'flame') flame(67, by + 4 + sw * 2, 1.2);
+      else if (S.tail === 'spike') P([[64, by + 2 + sw * 2], [71, by + 4 + sw * 2], [64, by + 9 + sw * 2]], Gl, { t: 3 });
+      else if (S.tail === 'fin') P([[64, by + 1 + sw * 2], [71, by - 3 + sw * 2], [70, by + 11 + sw * 2]], A, { t: 3 });
       P([[42, by - 8], [50, by - 29 - fl * 6], [65, by - 21 - fl * 5], [58, by - 12], [64, by - 4]], A, { t: 1 });
       e(46, 56, 5, 6, M, { sh: -1 }); e(32, 57, 4.4, 5, M, { sh: -1 }); e(45, 61, 5, 2.2, A, { flat: true }); e(31, 61, 4.4, 2.2, A, { flat: true });
       e(40, by, 13, 11, M); e(36, by + 4, 8, 6, B, { flat: true }); pattern(42, by, 11, 9); if (S.spikes) spikes(37, 52, by - 10);
@@ -208,6 +225,12 @@ export class Beast {
     if (o.dark > 0) { const d = p.d, k = 1 - o.dark; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] = 14 + (d[i] - 14) * k; d[i + 1] = 16 + (d[i + 1] - 16) * k; d[i + 2] = 34 + (d[i + 2] - 34) * k; } }
     this.cx.clearRect(0, 0, N, N); this.cx.putImageData(new ImageData(p.d, N, N), 0, 0);
     if (!back) return this.cv;
-    this.fc ||= Object.assign(document.createElement('canvas'), { width: N, height: N }); const f = this.fc.getContext('2d'); f.setTransform(1, 0, 0, 1, 0, 0); f.clearRect(0, 0, N, N); f.setTransform(-1, 0, 0, 1, N, 0); f.drawImage(this.cv, 0, 0); return this.fc;
+    this.fc ||= Object.assign(document.createElement('canvas'), { width: N, height: N });
+    const f = this.fc.getContext('2d');
+    f.setTransform(1, 0, 0, 1, 0, 0);
+    f.clearRect(0, 0, N, N);
+    f.setTransform(-1, 0, 0, 1, N, 0);
+    f.drawImage(this.cv, 0, 0);
+    return this.fc;
   }
 }

@@ -49,15 +49,29 @@ export async function talk(G, n, W) {
   if (n.trainer) return fight(G, n, W);
   switch (n.id) {
     case 'ranger1': return jost(G, N, W);
-    case 'soot_pass': f.sootMet = true; await say(['???: Sieh an. Okans Pfad hat wieder jemanden ausgespuckt.', 'Soot: Nenn mich Soot. Wir Freien halten nichts von Wegen, an denen einer steht und die Hand aufhält – egal ob Gilde oder Helix.', 'Soot: In Erlenfurt gibt es ein Haus mit dunklem Dach. Davor wächst ein Dornbusch, den niemand schneidet. Du schon.'], N); await fadeTo(1, 0.25); W.npcs = W.npcs.filter(x => x !== n); await fadeTo(0, 0.25); return rep(G, 'freie', 1);
-    case 'falke_frei': f.falkeGruss = true; sfx.cry(760); await say(['Der junge Sturmfalke! Sein Flügel trägt ihn wieder. Er kreist einmal um dich und lässt etwas vor deine Füße fallen.', 'Ein Beutel mit Siegelsteinen – mit Helix-Stempel. Er hat sie irgendwo gestohlen. Für dich.']); await G.give('siegelstein', 5, true); await fadeTo(1, 0.2); W.npcs = W.npcs.filter(x => x !== n); await fadeTo(0, 0.2); return;
+    case 'soot_pass': f.sootMet = true;
+    await say(['???: Sieh an. Okans Pfad hat wieder jemanden ausgespuckt.', 'Soot: Nenn mich Soot. Wir Freien halten nichts von Wegen, an denen einer steht und die Hand aufhält – egal ob Gilde oder Helix.', 'Soot: In Erlenfurt gibt es ein Haus mit dunklem Dach. Davor wächst ein Dornbusch, den niemand schneidet. Du schon.'], N);
+    await fadeTo(1, 0.25);
+    W.npcs = W.npcs.filter(x => x !== n);
+    await fadeTo(0, 0.25);
+    return rep(G, 'freie', 1);
+    case 'falke_frei': f.falkeGruss = true;
+    sfx.cry(760);
+    await say(['Der junge Sturmfalke! Sein Flügel trägt ihn wieder. Er kreist einmal um dich und lässt etwas vor deine Füße fallen.', 'Ein Beutel mit Siegelsteinen – mit Helix-Stempel. Er hat sie irgendwo gestohlen. Für dich.']);
+    await G.give('siegelstein', 5, true);
+    await fadeTo(1, 0.2);
+    W.npcs = W.npcs.filter(x => x !== n);
+    await fadeTo(0, 0.2);
+    return;
     case 'tovin2': return tovin2(G, W);
     case 'wache_n': return say(f.zugang ? ['Wache: Du darfst durch. Frag mich nicht, ob ich das gut finde.'] : ['Wache: Hinter mir liegt Helix-Gelände. Sturmsiegel, Passierschein – irgendwas musst du mir zeigen.'], N);
     case 'fischerin': return say(['Jule: Früher hab ich hier Quellmolche gesehen, sobald ich die Angel ausgeworfen hab.', 'Jule: Seit die Pumpe läuft, beißt nur noch Schlamm. Aber die Brücke ist schön, das muss man Helix lassen.'], N);
     case 'bote': return say(f.pass === 'helix' ? ['Enno: Hast du den Knall am Pass gehört? Die halbe Stadt ist aus den Betten gefallen!', 'Enno: Die Gilde sagt, der Berg ist jetzt „verstimmt“. Geht das? Kann ein Berg sauer sein?'] : ['Enno: Ich trag Briefe für alle drei: Gilde, Helix und die im Keller. Die im Keller zahlen in Keksen.'], N);
     case 'buerger': return say(['Henrik: Als ich jung war, hat der Sturmwächter im Herbst die Wolken über den Grat geschoben. Pünktlich wie der Postwagen.', 'Henrik: Jetzt kommt das Wetter, wann es will. Und nachts brüllt etwas am Fluss.'], N);
     case 'marktfrau': return say(['Tilda: Sela will die Pumpe abschalten, Vey will sie größer bauen, und Soot will sie in die Luft jagen.', 'Tilda: Und wir? Wir wollen Wasser, das man trinken kann, und Licht, das abends brennt. Sag mir, wer uns beides gibt.'], N);
-    case 'wirt': await say(['Bodo: Willkommen in der Furt! Du siehst aus, als hättest du den Pass zu Fuß genommen.', 'Bodo: Setz dich. Deine Mythen kriegen was Warmes.'], N); s.respawn = { map: 'gasthof', x: 5, y: 5 }; return heal(G);
+    case 'wirt': await say(['Bodo: Willkommen in der Furt! Du siehst aus, als hättest du den Pass zu Fuß genommen.', 'Bodo: Setz dich. Deine Mythen kriegen was Warmes.'], N);
+    s.respawn = { map: 'gasthof', x: 5, y: 5 };
+    return heal(G);
     case 'gast': return say(['Arne: Ich flöße seit dreißig Jahren. Der Fluss hat einen Puls, weißt du? Tack … tack …', 'Arne: Seit dem Frühjahr stolpert er. Immer wenn die Rohre da oben saugen.'], N);
     case 'haendlerin': return shop2(G, N);
     case 'fischer': return say(['Malte: Die zwei Gläser im Regal? Flusswasser. Eins von vor zwei Jahren, eins von gestern.', 'Malte: Ich hab sie Vey gezeigt. Sie hat genickt, etwas aufgeschrieben und mir einen Filter geschenkt. Einen Filter!'], N);
@@ -65,7 +79,9 @@ export async function talk(G, n, W) {
     case 'sela': return sela(G, N);
     case 'vey': return vey(G, N);
     case 'forscher': return say(f.falke === 'helix' ? ['Albin: Objekt 14 frisst nicht. Es starrt nur nach Norden und schreit, wenn die Pumpe anläuft.', 'Albin: Ich hab das gemeldet. Die Antwort war: „Lautstärke ist kein Messwert.“'] : ['Albin: Wir speichern Äther, wie andere Leute Wasser speichern. Für schlechte Zeiten.', 'Albin: Dass die schlechten Zeiten erst angefangen haben, seit wir speichern … ist statistisch noch nicht gesichert.'], N);
-    case 'objekt14': if (W.id !== 'helixlab') return null; sfx.cry(760); return say(['Der junge Sturmfalke sitzt in einem Käfig aus Glas und Draht. Am Bein der Ring: HX-14.', 'Er erkennt dich. Er schreit nicht. Er sieht nur weg.']);
+    case 'objekt14': if (W.id !== 'helixlab') return null;
+    sfx.cry(760);
+    return say(['Der junge Sturmfalke sitzt in einem Käfig aus Glas und Draht. Am Bein der Ring: HX-14.', 'Er erkennt dich. Er schreit nicht. Er sieht nur weg.']);
     case 'soot': return soot(G, N);
     case 'freier': return say(['Kjell: Soot war mal Hüterin, wusstest du das? Und davor Technikerin bei Helix.', 'Kjell: Sie sagt, sie hat beide Seiten von innen gesehen. Deshalb traut sie keiner.'], N);
     case 'sturmgroll': return finale(G, n, W);
@@ -77,11 +93,23 @@ async function jost(G, N, W) {
   const s = G.state, f = s.flags;
   if (f.pass) return say({ gilde: ['Jost: Saubere Arbeit mit den Seilen. Der Hang hält, der Pass ist frei.', 'Jost: Grüß Sela in Erlenfurt von mir.'], helix: ['Jost: Der Pass ist offen, ja. Und der halbe Hang liegt im Tal.', 'Jost: Die Gratböcke sind seitdem völlig außer sich. Pass da oben auf.'], frei: ['Jost: Du warst schon drüben? Wie – nein. Sag’s mir nicht. Ich will es nicht wissen.'] }[f.pass], N);
   if (s.bag.seile || s.bag.sprengsatz) {
-    const opts = []; if (s.bag.seile) opts.push({ label: 'Mit Gildenseilen räumen', k: 'gilde', desc: 'Langsam und sicher. Der Hang bleibt, wie er ist.' }); if (s.bag.sprengsatz) opts.push({ label: 'Helix-Sprengsatz zünden', k: 'helix', desc: 'Schnell. Jost wird das nicht gefallen – und dem Berg auch nicht.' }); opts.push({ label: 'Noch nicht' });
+    const opts = [];
+    if (s.bag.seile) opts.push({ label: 'Mit Gildenseilen räumen', k: 'gilde', desc: 'Langsam und sicher. Der Hang bleibt, wie er ist.' });
+    if (s.bag.sprengsatz) opts.push({ label: 'Helix-Sprengsatz zünden', k: 'helix', desc: 'Schnell. Jost wird das nicht gefallen – und dem Berg auch nicht.' });
+    opts.push({ label: 'Noch nicht' });
     const c = await choose(opts, { title: 'Wie räumst du den Pass?', w: 190 }); const k = opts[c ?? opts.length - 1].k; if (!k) return;
     if (k === 'gilde') { await say('Jost: Gildenseile! Pack mit an – auf drei!', N); await fadeTo(1, 0.4); sfx.bump(); await wait(0.4); sfx.bump(); await wait(0.5); delete s.bag.seile; f.pass = 'gilde'; reload(W); await fadeTo(0, 0.4); await say(['Stein für Stein rollt ihr das Geröll zur Seite. Als ihr fertig seid, steht die Sonne ein gutes Stück tiefer.', 'Jost: So macht man das. Der Pass ist frei.'], N); s.time = (s.time + 2) % 24; return rep(G, 'gilde', 1); }
-    await say('Jost: Was ist das? Das ist doch – NEIN, nicht hier am Hang!', N); f.pass = 'helix'; delete s.bag.sprengsatz; E.shake = 1.4; sfx.strong(); await fadeTo(1, 0.1, '#fff'); reload(W); await fadeTo(0, 0.6, '#fff');
-    await say(['Ein Donnerschlag. Das Geröll ist weg – und ein Stück vom Berg gleich mit.', 'Jost: … Der Pass ist offen. Glückwunsch. Hörst du das? Das sind die Tiere da oben.'], N); rep(G, 'helix', 1); return rep(G, 'gilde', -1);
+    await say('Jost: Was ist das? Das ist doch – NEIN, nicht hier am Hang!', N);
+    f.pass = 'helix';
+    delete s.bag.sprengsatz;
+    E.shake = 1.4;
+    sfx.strong();
+    await fadeTo(1, 0.1, '#fff');
+    reload(W);
+    await fadeTo(0, 0.6, '#fff');
+    await say(['Ein Donnerschlag. Das Geröll ist weg – und ein Stück vom Berg gleich mit.', 'Jost: … Der Pass ist offen. Glückwunsch. Hörst du das? Das sind die Tiere da oben.'], N);
+    rep(G, 'helix', 1);
+    return rep(G, 'gilde', -1);
   }
   f.jost = true;
   return say(['Jost: Halt. Der Pass nach Erlenfurt ist verschüttet – Erdrutsch nach dem letzten Gewitter.', 'Jost: Mit Seilen von der Station könnte ich ihn räumen. Frag Idun. Helix bietet Sprengmeister an – Brakk läuft damit durchs Dorf.', 'Jost: Und angeblich kennt der Wanderschmied einen Pfad durchs Dickicht. Aber wer den nimmt, hat meistens etwas zu verbergen.'], N);
@@ -132,9 +160,18 @@ async function soot(G, N) {
 export async function shop2(G, N) {
   const s = G.state, id = G.world.id, list = [['siegelstein', 60], ['lockbeere', 50], ['heiltrank', 40], ['heilkraut', 35], ['kraeutertee', 110], ['aethertrank', 90], ['glanzsiegel', 160], ...(id === 'sw_markt' ? [['schlummersiegel', 200], ['windsiegel', 180], ['flutsiegel', 180], ['nachtsiegel', 180], ['echosiegel', 200]] : id === 'gh_markt' ? [['glutsiegel', 180], ['schwersiegel', 220], ['blitzsiegel', 200], ['hegesiegel', 220], ['nachtsiegel', 180], ['splittersiegel', 240]] : [['hegesiegel', 220], ['blitzsiegel', 200]])], cheap = (s.rep.helix || 0) >= 2;
   await say(cheap ? 'Rike: Helix-Kundschaft bekommt bei mir zehn Prozent. Anweisung von oben.' : 'Rike: Frisch vom Fluss und vom Berg. Was brauchst du?', N);
-  const what = await choose(['Vorräte und Siegel', 'Trageitems für Mythen', 'Aushang ansehen (Aufträge)'], { cancel: true, w: 190 }); if (what === null) return; if (what === 2) return aushang(G); if (what === 1) list.splice(0, list.length, ...HOLD_SHOP);
+  const what = await choose(['Vorräte und Siegel', 'Trageitems für Mythen', 'Aushang ansehen (Aufträge)'], { cancel: true, w: 190 });
+  if (what === null) return;
+  if (what === 2) return aushang(G);
+  if (what === 1) list.splice(0, list.length, ...HOLD_SHOP);
   for (;;) { const c = await choose([...list.map(([k, p]) => ({ label: G.item(k).n, right: Math.round(p * (cheap ? 0.9 : 1)) + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 170 });
-    if (c === null || c === list.length) return; const [k, p0] = list[c], p = Math.round(p0 * (cheap ? 0.9 : 1)); if (s.money < p) { await say('Rike: Dafür reicht es nicht.', N); continue; } s.money -= p; s.bag[k] = (s.bag[k] || 0) + 1; sfx.get(); toast(`${G.item(k).n} gekauft`); }
+    if (c === null || c === list.length) return;
+    const [k, p0] = list[c], p = Math.round(p0 * (cheap ? 0.9 : 1));
+    if (s.money < p) { await say('Rike: Dafür reicht es nicht.', N); continue; } s.money -= p;
+    s.bag[k] = (s.bag[k] || 0) + 1;
+    sfx.get();
+    toast(`${G.item(k).n} gekauft`);
+    }
 }
 // Finale: Sturmgroll an der Pumpe. Der Falke und der Ruf bestimmen, wie schwer es wird – die letzte Entscheidung, wie es weitergeht.
 async function finale(G, n, W) {
@@ -148,7 +185,8 @@ async function finale(G, n, W) {
   await beistand(G, 1);
   const r = await G.fight({ foes: [boss], boss: 'Sturmgroll', wx: 'sturm' }); if (r !== 'win') return;
   await say(['Der Sturmgroll sinkt auf die Vorderläufe. Das Knistern in seinem Fell verebbt.', 'Hinter dir Schritte – drei Paar. Sela. Vey. Und, an den Zaun gelehnt, Soot.', 'Sela: Schalt sie ab. Der Hebel links. Dann kann er zurück auf den Berg.', 'Vey: Drosseln Sie auf halbe Kraft! Die Stadt behält ihr Licht, das Tier seine Ruhe. Alle gewinnen.', 'Soot: Hinter dem Schrank liegt ein Schraubenschlüssel. Drei Bolzen, und das Ding saugt nie wieder.']);
-  let c = null; while (c === null) c = await choose([{ label: 'Abschalten', desc: 'Selas Weg. Die Pumpe steht still, bleibt aber ganz. Erlenfurt verliert einen Teil seines Lichts.' }, { label: 'Auf halbe Kraft drosseln', desc: 'Veys Weg. Ein Kompromiss – solange er hält. Der Fluss erholt sich nur langsam.' }, { label: 'Zerstören', desc: 'Soots Weg. Endgültig. Helix wird das nicht vergessen, und die Gilde nennt es Selbstjustiz.' }], { title: 'Die Ätherpumpe', w: 190 });
+  let c = null;
+  while (c === null) c = await choose([{ label: 'Abschalten', desc: 'Selas Weg. Die Pumpe steht still, bleibt aber ganz. Erlenfurt verliert einen Teil seines Lichts.' }, { label: 'Auf halbe Kraft drosseln', desc: 'Veys Weg. Ein Kompromiss – solange er hält. Der Fluss erholt sich nur langsam.' }, { label: 'Zerstören', desc: 'Soots Weg. Endgültig. Helix wird das nicht vergessen, und die Gilde nennt es Selbstjustiz.' }], { title: 'Die Ätherpumpe', w: 190 });
   f.pumpe = ['aus', 'drossel', 'kaputt'][c]; f.kap1 = true;
   if (c === 0) { sfx.back(); await say('Du legst den Hebel um. Das Summen erstirbt. Zum ersten Mal hörst du den Fluss.'); rep(G, 'gilde', 2); rep(G, 'helix', -2); }
   if (c === 1) { sfx.ok(); await say('Du drehst den Regler zurück. Das Summen wird ein Brummen. Der Sturmgroll legt die Ohren an – und bleibt ruhig.'); rep(G, 'helix', 2); rep(G, 'freie', -1); }

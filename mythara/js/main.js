@@ -23,7 +23,9 @@ const G = {
   async give(k, n = 1, quiet) { const s = this.state; s.bag[k] = (s.bag[k] || 0) + n; sfx.get(); if (quiet) toast(`${n > 1 ? n + '× ' : ''}${ITEMS[k].n} erhalten`); else await say(`${s.name} findet ${n > 1 ? n + '× ' : ''}${ITEMS[k].n}!`); },
   autosave() { const s = this.state, p = this.world.p; s.x = p.x; s.y = p.y; s.dir = p.dir; save.store(s); },
   async wild(table) {
-    const night = this.world.night(), L = WILD[table].filter(e => !e[4] || (e[4].startsWith('flag:') ? !!this.state.flags[e[4].slice(5)] : e[4].startsWith('wx:') ? !this.world.M.indoor && this.state.wx === e[4].slice(3) : (e[4] === 'night') === night)), tot = L.reduce((a, e) => a + e[1], 0); let r = Math.random() * tot, e = L[0]; for (const x of L) { r -= x[1]; if (r <= 0) { e = x; break; } }
+    const night = this.world.night(), L = WILD[table].filter(e => !e[4] || (e[4].startsWith('flag:') ? !!this.state.flags[e[4].slice(5)] : e[4].startsWith('wx:') ? !this.world.M.indoor && this.state.wx === e[4].slice(3) : (e[4] === 'night') === night)), tot = L.reduce((a, e) => a + e[1], 0);
+    let r = Math.random() * tot, e = L[0];
+    for (const x of L) { r -= x[1]; if (r <= 0) { e = x; break; } }
     if (!this.state.team.some(m => m.hp > 0)) return;
     const s = this.state, foe = mkMon(e[0], e[2] + Math.floor(Math.random() * (e[3] - e[2] + 1))), ch = s.chain?.sp === e[0] ? s.chain.n : 0;
     // Sternform: 1 zu 128, jede Stufe der Fangkette (dieselbe Art in Folge gebunden oder besiegt) erhöht die Chance, höchstens 1 zu 12
@@ -44,20 +46,35 @@ window.MY = G;
 class Title {
   constructor() { this.k = 0; tween(1.2, k => (this.k = k), easeOut); this.has = !!save.load(); this.sel = 0; this.modal = true; }
   update(dt) {
-    const W = G.world; if (W) { W.p.px += dt * 9; W.p.x = Math.floor(W.p.px / 16); if (W.p.px > 22 * 16) W.p.px = 8 * 16; W.centerCam(false, dt); W.ambient(dt); for (const q of W.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.l -= dt; } W.parts = W.parts.filter(q => q.l > 0); G.state.time = (G.state.time + dt * 0.25) % 24; }
+    const W = G.world;
+    if (W) { W.p.px += dt * 9; W.p.x = Math.floor(W.p.px / 16); if (W.p.px > 22 * 16) W.p.px = 8 * 16; W.centerCam(false, dt); W.ambient(dt); for (const q of W.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.l -= dt; } W.parts = W.parts.filter(q => q.l > 0); G.state.time = (G.state.time + dt * 0.25) % 24; }
     const n = this.has ? 2 : 1; if (pressed('down') || pressed('up')) { this.sel = (this.sel + 1) % n; sfx.blip(); }
     if (input.tap) { const y0 = E.LH * 0.62; if (input.tap.y > y0 - 4 && input.tap.y < y0 + n * 24) { this.sel = Math.floor((input.tap.y - y0) / 24); this.go(); } }
     if (pressed('a')) this.go();
   }
   async go() { if (this.gone) return; this.gone = true; sfx.ok(); await fadeTo(1, 0.4); pop(this); pop(G.world); if (this.has && this.sel === 0) begin(save.load()); else newGame(); }
   drawUI(c) {
-    const k = this.k, cx = E.LW / 2, y = E.LH * 0.2; const g = c.createLinearGradient(0, 0, 0, E.LH); g.addColorStop(0, 'rgba(8,10,24,.75)'); g.addColorStop(0.45, 'rgba(8,10,24,.1)'); g.addColorStop(1, 'rgba(8,10,24,.8)'); c.fillStyle = g; c.fillRect(0, 0, E.LW, E.LH);
+    const k = this.k, cx = E.LW / 2, y = E.LH * 0.2;
+    const g = c.createLinearGradient(0, 0, 0, E.LH);
+    g.addColorStop(0, 'rgba(8,10,24,.75)');
+    g.addColorStop(0.45, 'rgba(8,10,24,.1)');
+    g.addColorStop(1, 'rgba(8,10,24,.8)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, E.LW, E.LH);
     c.globalAlpha = k; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = font(34, 800); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillText('MYTHARA', cx + 1, y + 2 + (1 - k) * 10); const tg = c.createLinearGradient(0, y - 16, 0, y + 16); tg.addColorStop(0, '#fff6d8'); tg.addColorStop(0.5, '#f2c14e'); tg.addColorStop(1, '#d8823a'); c.fillStyle = tg; c.fillText('MYTHARA', cx, y + (1 - k) * 10);
+    c.font = font(34, 800);
+    c.fillStyle = 'rgba(0,0,0,.5)';
+    c.fillText('MYTHARA', cx + 1, y + 2 + (1 - k) * 10);
+    const tg = c.createLinearGradient(0, y - 16, 0, y + 16);
+    tg.addColorStop(0, '#fff6d8');
+    tg.addColorStop(0.5, '#f2c14e');
+    tg.addColorStop(1, '#d8823a');
+    c.fillStyle = tg;
+    c.fillText('MYTHARA', cx, y + (1 - k) * 10);
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.34 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.35 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {

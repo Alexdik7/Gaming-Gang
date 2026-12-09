@@ -49,8 +49,21 @@ export async function talk(G, n, W) {
     case 'alma': return alma(G, N);
     case 'okan2': if (await schmiede(G, N)) return;
       return say(['Okan: Sieh an. Der Dornbusch-Schneider. Du bist weit gekommen für jemanden, der mit einer Rankenklinge angefangen hat.', 'Okan: Hedda ist meine Schwester. Sie schmiedet für Menschen, ich für Mythen. Wir reden seit zwanzig Jahren darüber, wer von uns den nützlicheren Beruf hat.', f.rat ? 'Okan: Der Rat hat gesprochen. Jetzt kommt der Teil, in dem das jemand der Zentrale beibringen muss.' : 'Okan: Im Berg bohren sie. Tag und Nacht. Der Glutwächter schläft darunter – noch.'], N);
-    case 'falk': await say(['Falk: Brandmeister Falk, Aschenwacht. Wir sind die Gilde hier oben – sechs Leute und ein Löschwagen.', f.rat ? 'Falk: Ruh dich aus, solange du kannst.' : 'Falk: Ohne Ratsbeschluss darf niemand durchs Zentraltor. Auch wir nicht. Also sammle Stimmen.'], N); await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Dein Team ist ausgeruht.');
-    case 'wirt3': await say(['Burga: Willkommen im Kessel! Heißes Quellwasser, heiße Suppe, kalte Betten. Zwei von drei ist nicht schlecht.'], N); s.respawn = { map: 'gh_gasthof', x: 5, y: 5 }; await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Dein Team ist ausgeruht.');
+    case 'falk': await say(['Falk: Brandmeister Falk, Aschenwacht. Wir sind die Gilde hier oben – sechs Leute und ein Löschwagen.', f.rat ? 'Falk: Ruh dich aus, solange du kannst.' : 'Falk: Ohne Ratsbeschluss darf niemand durchs Zentraltor. Auch wir nicht. Also sammle Stimmen.'], N);
+    await fadeTo(1, 0.3);
+    s.team.forEach(restore);
+    sfx.heal();
+    await wait(0.5);
+    await fadeTo(0, 0.3);
+    return toast('Dein Team ist ausgeruht.');
+    case 'wirt3': await say(['Burga: Willkommen im Kessel! Heißes Quellwasser, heiße Suppe, kalte Betten. Zwei von drei ist nicht schlecht.'], N);
+    s.respawn = { map: 'gh_gasthof', x: 5, y: 5 };
+    await fadeTo(1, 0.3);
+    s.team.forEach(restore);
+    sfx.heal();
+    await wait(0.5);
+    await fadeTo(0, 0.3);
+    return toast('Dein Team ist ausgeruht.');
     case 'haendler3': return shop2(G, N);
     case 'tovin_gh': return say(f.rat ? ['Tovin: Morgen gehen wir rein. Durchs Haupttor oder durch den Keller, mir egal. Hauptsache zusammen.'] : ['Tovin: Voss hört nur auf Zahlen. Hedda nur auf das, was sie mit eigenen Augen sieht. Und Krull respektiert genau eine Sache: dass man stehen bleibt, wenn er schubst.'], N);
     case 'gh_kind': return say(['Mila: Nachts glüht der Berg jetzt auch ohne Ausbruch. Mama sagt, das ist die Bohrung. Ich sag, er hat Fieber.'], N);
@@ -87,7 +100,9 @@ async function krull(G, N) {
   await say(['Krull: Bergmann Krull. Ich spreche im Rat für die, die unter Tage sind. Dreihundert Mann.', 'Krull: Jeder kommt her und will meine Stimme. Die Gilde mit Paragrafen, Helix mit Lohnzetteln. Ich hab eine einfachere Probe.']);
   if (!await ask('Krull: Du und ich, drei gegen drei. Wer stehen bleibt, hat recht. Einverstanden?', N)) return;
   if (!await G.duel({ name: 'Bergmann Krull', look: 'smith', team: [['schlackenbock', 19], ['moosfels', 19], ['aschmolch', 20]], reward: 700, lose: 'Hrmpf. Du bleibst stehen. Gut.' })) return;
-  f.krull = true; rep(G, 'freie', 1); return say(['Krull: Wer so kämpft, redet keinen Unsinn. Meine Stimme hast du.', 'Krull: Und falls der Rat nichts taugt: Die alten Stollen führen bis unter die Zentrale. Sag nur ein Wort.'], N);
+  f.krull = true;
+  rep(G, 'freie', 1);
+  return say(['Krull: Wer so kämpft, redet keinen Unsinn. Meine Stimme hast du.', 'Krull: Und falls der Rat nichts taugt: Die alten Stollen führen bis unter die Zentrale. Sag nur ein Wort.'], N);
 }
 async function voss(G, N) {
   const s = G.state, f = s.flags;
@@ -110,7 +125,8 @@ async function alma(G, N) {
   f.rat = k; sfx.get(); E.shake = 0.3;
   await say([{ gilde: 'Alma schlägt mit dem Hammer auf den Tisch. „Der Rat von Glutheim ordnet die Durchsuchung der Zentrale an.“', helix: 'Alma schlägt mit dem Hammer auf den Tisch. „Der Rat von Glutheim entsendet eine Schlichterin zur Generaldirektion.“', freie: 'Alma schlägt mit dem Hammer auf den Tisch. „Der Rat von Glutheim stellt fest: Ab morgen ruht die Arbeit im Berg.“' }[k], f.hedda && f.krull && f.voss ? 'Einstimmig. Selbst Alma sieht überrascht aus.' : 'Zwei Hände gehen hoch. Die dritte bleibt unten – und ihr Besitzer verlässt wortlos den Saal.']);
   rep(G, k === 'gilde' ? 'gilde' : k === 'helix' ? 'helix' : 'freie', 2); if (k === 'freie') rep(G, 'helix', -2); if (k === 'helix') rep(G, 'freie', -1);
-  await say(['Durch das Fenster siehst du die Zentrale. In einem der oberen Stockwerke geht ein Licht an. Jemand hat den Beschluss schon gehört.', 'Unter deinen Füßen zittert der Boden. Ganz leicht. Als würde sich etwas im Schlaf umdrehen.', 'Das Tor der Zentrale – das violette Gebäude im Süden von Glutheim – steht jetzt offen.']); G.autosave();
+  await say(['Durch das Fenster siehst du die Zentrale. In einem der oberen Stockwerke geht ein Licht an. Jemand hat den Beschluss schon gehört.', 'Unter deinen Füßen zittert der Boden. Ganz leicht. Als würde sich etwas im Schlaf umdrehen.', 'Das Tor der Zentrale – das violette Gebäude im Süden von Glutheim – steht jetzt offen.']);
+  G.autosave();
 }
 
 // Siegelschmiede: Okan schleift Siegelsteine zu besonderen Siegeln um

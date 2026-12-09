@@ -28,9 +28,11 @@ async function ankunft(G, W) {
   const s = G.state, f = s.flags, N = { name: 'Helix-Posten' };
   if (f.pumpe === 'drossel') { await say(['Eine Frau in Helix-Violett kommt dir entgegen und verbeugt sich knapp.', 'Mette: Direktorin Vey hat Sie angekündigt. Das Konsortium weiß Vernunft zu schätzen. Mit Empfehlung des Hauses.'], { name: 'Schreiberin Mette' }); await G.give('aethertrank', 2, true); return rep(G, 'helix', 1); }
   if (f.pumpe === 'aus') { await say(['Posten: Halt. Du bist doch … Abgeschaltet hast du sie. Pumpe 3. Mit Brief und Siegel der Gilde.', 'Posten: Hier in Salzwacht hat die Gilde nichts zu melden. Dreh um, oder ich helfe nach!'], N); sfx.enc(); const won = await G.duel({ name: 'Helix-Posten', look: 'helix', team: [['funkmaus', 12], ['gratbock', 12]], reward: 280, lose: 'Der Vizedirektor erfährt davon.' }); if (won) f['t:sw_wache'] = true; return say(won ? 'Posten: … Geh. Aber glaub nicht, dass das Kontor dich übersieht.' : 'Posten: Lass dich hier nicht mehr blicken!', N); }
-  await say(['An der Stadtmauer hängt ein Zettel. Dein Gesicht – erstaunlich gut getroffen. „GESUCHT wegen Zerstörung von Konsortiumseigentum. 2000 Kronen.“', 'Posten: Na so was. Das Bild hängt keine Stunde, und schon läufst du mir vor die Füße.'], N); sfx.enc();
+  await say(['An der Stadtmauer hängt ein Zettel. Dein Gesicht – erstaunlich gut getroffen. „GESUCHT wegen Zerstörung von Konsortiumseigentum. 2000 Kronen.“', 'Posten: Na so was. Das Bild hängt keine Stunde, und schon läufst du mir vor die Füße.'], N);
+  sfx.enc();
   const won = await G.duel({ name: 'Helix-Posten', look: 'helix', team: [['funkmaus', 12], ['nachtkauz', 13], ['gratbock', 12]], reward: 350, lose: 'Verstärkung! Ich brauche –' }); if (won) f['t:sw_wache'] = true;
-  await say(['Ein Pfiff aus der Gasse. Ein Schiffsjunge winkt hektisch.', 'Pit: Hier lang! Die Kapitänin sagt, wer Helix eine Pumpe versenkt, trinkt bei uns umsonst. Sie liegt am Südsteg!'], { name: 'Schiffsjunge Pit' }); return rep(G, 'freie', 1);
+  await say(['Ein Pfiff aus der Gasse. Ein Schiffsjunge winkt hektisch.', 'Pit: Hier lang! Die Kapitänin sagt, wer Helix eine Pumpe versenkt, trinkt bei uns umsonst. Sie liegt am Südsteg!'], { name: 'Schiffsjunge Pit' });
+  return rep(G, 'freie', 1);
 }
 async function tovin3(G, W) {
   const s = G.state, f = s.flags, N = { name: 'Tovin' }, pick = f.tovinPick || 'wellox';
@@ -46,7 +48,8 @@ async function insel(G, W) {
   E.shake = 0.8; sfx.cry(120); await fadeTo(1, 0.15, '#bfe6ff'); await fadeTo(0, 0.8, '#bfe6ff');
   await say(['Das Meer zieht sich zurück – drei, vier Schritte weit – und kommt nicht wieder. Weit draußen hebt sich etwas Dunkles aus dem Wasser und sinkt zurück.', { gilde: 'Vom Leuchtturm antwortet die Wächterflamme: ein warmes, ruhiges Blinken. Der Kristall pocht langsamer.', helix: 'Der Scheinwerfer am Turm flackert, jedes Mal wenn der Kristall pocht. Als würden beide am selben Faden ziehen.', aus: 'Der Turm bleibt dunkel. Nur der Kristall leuchtet – und am Südsteg ein einzelnes Signalfeuer der „Sturmschwalbe“.' }[f.licht] || '', 'Ein Splitter löst sich aus dem Kristall und fällt dir in die Hand. Er ist warm.']);
   await G.give('gezeitensplitter', 1, true); f.insel = true;
-  await say(['Am Horizont, wo eben noch nichts war, blinken jetzt rote Lichter: eine Plattform auf Stelzen. Die Großpumpe.', 'Der Gezeitenwächter schläft nicht mehr tief. Und jemand zieht an ihm.', 'Der Weg führt hinaus aufs Meer: Schwimme vom Hafen nach Süden.']); G.autosave();
+  await say(['Am Horizont, wo eben noch nichts war, blinken jetzt rote Lichter: eine Plattform auf Stelzen. Die Großpumpe.', 'Der Gezeitenwächter schläft nicht mehr tief. Und jemand zieht an ihm.', 'Der Weg führt hinaus aufs Meer: Schwimme vom Hafen nach Süden.']);
+  G.autosave();
 }
 
 export async function talk(G, n, W) {
@@ -58,7 +61,14 @@ export async function talk(G, n, W) {
     case 'nessa': if (await K4.pre(G, 'freie', N, W)) return; return nessa(G, N);
     case 'oll': return oll(G, N, W);
     case 'tovin3': return tovin3(G, W);
-    case 'wirtin2': await say(['Antje: Moin! Setz dich, du riechst nach Küstenstraße.', 'Antje: Deine Mythen kriegen Fischsuppe. Die hilft gegen alles.'], N); s.respawn = { map: 'sw_gasthof', x: 5, y: 5 }; await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); return toast('Dein Team ist ausgeruht.');
+    case 'wirtin2': await say(['Antje: Moin! Setz dich, du riechst nach Küstenstraße.', 'Antje: Deine Mythen kriegen Fischsuppe. Die hilft gegen alles.'], N);
+    s.respawn = { map: 'sw_gasthof', x: 5, y: 5 };
+    await fadeTo(1, 0.3);
+    s.team.forEach(restore);
+    sfx.heal();
+    await wait(0.5);
+    await fadeTo(0, 0.3);
+    return toast('Dein Team ist ausgeruht.');
     case 'haendler2': return shop2(G, N);
     case 'sw_wache': return say(f.pumpe === 'kaputt' ? ['Posten: Ich seh dich nicht. Ich seh dich einfach nicht. Geh weiter.'] : ['Posten: Ich hab meine Anweisungen. Und einen blauen Fleck.'], N);
     case 'matrose': return say(f.licht === 'aus' ? ['Pit: Seit der Turm dunkel bleibt, zünde ICH nachts die Signalfeuer an. Die Kapitänin sagt, ich bin jetzt Leuchtturm.'] : ['Pit: Die „Sturmschwalbe“ ist das schnellste Schiff an der Küste. Sagt die Kapitänin. Und wer widerspricht, schrubbt das Deck.'], N);
@@ -67,7 +77,8 @@ export async function talk(G, n, W) {
     case 'sw_alte': return say(f.ringAn === 'freie' ? ['Gesa: Hast du die Zettel gesehen? „Helix züchtet Sturmfalken – Ring HX-14.“ Hängt an jeder Tür.', 'Gesa: Im Kontor haben sie seitdem die Läden zu. Gut so.'] : ['Gesa: Drei Netze diese Woche, und in keinem ein Fisch. Nur einmal ein Helix-Handschuh.', 'Gesa: Die Plattform da draußen saugt das Meer leer, sag ich. Aber auf eine alte Netzflickerin hört ja keiner.'], N);
     case 'sw_bote': return say(['Lasse: Zum Leuchtturm? Den Weg hinterm Kontor nach Norden, dann rechts. Der alte Oll redet mit dem Feuer. Auch jetzt noch, wo keins da ist.'], N);
     case 'sw_gast': return say(['Ubbo: Ich war auf der „Möwe“ angeheuert. Hab an dem Morgen verschlafen. Zwölf Tage ist das her.', 'Ubbo: Sie wollten nah an die Plattform ran, Netze auswerfen, wo das Wasser warm ist. Mehr weiß ich nicht. Mehr will ich nicht wissen.'], N);
-    case 'sw_mutter': f.moewe = true; return say(['Heike: Mein Junge ist Schiffer auf der „Möwe“. Zwölf Tage.', 'Heike: Das Hafenamt sagt, ohne Feuer sucht niemand bei Nacht. Das Kontor sagt, bei der Plattform sei „nichts vorgefallen“.', 'Heike: Wenn du je da hinauskommst … Er heißt Jorin. Er trägt ein rotes Halstuch.'], N);
+    case 'sw_mutter': f.moewe = true;
+    return say(['Heike: Mein Junge ist Schiffer auf der „Möwe“. Zwölf Tage.', 'Heike: Das Hafenamt sagt, ohne Feuer sucht niemand bei Nacht. Das Kontor sagt, bei der Plattform sei „nichts vorgefallen“.', 'Heike: Wenn du je da hinauskommst … Er heißt Jorin. Er trägt ein rotes Halstuch.'], N);
     case 'schreiber': return say(f.falke === 'helix' ? ['Mette: Objekt 14 stand in meinen Listen. Jetzt steht da „entflogen“. Der Vizedirektor hat das Wort dreimal unterstrichen.'] : ['Mette: Pumpe 7 liefert Licht für die halbe Küste. Dass ausgerechnet der Leuchtturm dunkel ist, nennt der Vizedirektor „Ironie“. Er lacht dabei nicht.'], N);
   }
   return K4.talk(G, n, W);
@@ -121,7 +132,9 @@ async function oll(G, N, W) {
   const s = G.state, f = s.flags;
   if (f.licht) return say({ gilde: ['Oll: Hörst du’s knistern? Dreißig Jahre hab ich diesem Feuer gute Nacht gesagt. Jetzt antwortet es wieder.'], helix: ['Oll: Hell ist es. Das muss ich zugeben. Aber es antwortet nicht, wenn ich mit ihm rede. Es summt nur.'], aus: ['Oll: Dunkel. Ich putz die Schale trotzdem jeden Abend. Man weiß ja nie.'] }[f.licht], N);
   if (!f.k2start) return say('Oll: Besuch! Lange her. Das Feuer ist aus, falls du deswegen kommst. Frag im Hafenamt, die erklären das besser als ich.', N);
-  const opts = []; if (s.bag.waechterflamme) opts.push({ label: 'Wächterflamme entzünden', k: 'gilde', desc: 'Lebendiges Feuer der Gilde. Brennt ohne Helix – und macht den Turm zu Gildenboden.' }); if (s.bag.scheinwerfer) opts.push({ label: 'Äther-Scheinwerfer einstecken', k: 'helix', desc: 'Sofort taghell. Der Strom kommt von der Großpumpe: Je heller der Turm, desto mehr zieht sie.' });
+  const opts = [];
+  if (s.bag.waechterflamme) opts.push({ label: 'Wächterflamme entzünden', k: 'gilde', desc: 'Lebendiges Feuer der Gilde. Brennt ohne Helix – und macht den Turm zu Gildenboden.' });
+  if (s.bag.scheinwerfer) opts.push({ label: 'Äther-Scheinwerfer einstecken', k: 'helix', desc: 'Sofort taghell. Der Strom kommt von der Großpumpe: Je heller der Turm, desto mehr zieht sie.' });
   if (!opts.length) return say(['Oll: Die Schale ist kalt. Das Feuer hat früher von selbst gebrannt – der Wächter draußen hat es genährt.', 'Oll: Brigga hat eine Flamme, die es wecken könnte. Der Herr im Kontor hat eine Lampe mit Kabel. Und die Kapitänin am Steg sagt, ich soll’s lassen.', 'Oll: Bring mir, was du für richtig hältst. Ich bin nur der, der den Docht putzt.'], N);
   opts.push({ label: 'Noch nicht' }); const c = await choose(opts, { title: 'Das Leuchtfeuer', w: 190 }), k = opts[c ?? opts.length - 1].k; if (!k) return;
   f.licht = k; f.schwimmen = true; delete s.bag.waechterflamme; delete s.bag.scheinwerfer; await fadeTo(1, 0.3);

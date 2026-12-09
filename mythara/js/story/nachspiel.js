@@ -52,10 +52,13 @@ const BOTEN = ['sturmgroll', 'maregon', 'ignarok'], NAMEN = ['Stollenwächter Br
 async function turm(G, N) {
   const s = G.state;
   if (!await ask(`Alma: Die Halle der Stimmen steht dir offen. Kampf um Kampf, ohne Rast – bis du fällst oder genug hast. Dein Rekord: ${s.turm || 0} Siege. Antreten?`, N)) return false;
-  const mode = await choose([{ label: 'Einzelkämpfe', right: `Rekord ${s.turm || 0}` }, { label: 'Doppelkämpfe', right: `Rekord ${s.turm2 || 0}`, desc: 'Zwei gegen zwei: Deine ersten beiden Mythen kämpfen gemeinsam.' }], { title: 'Halle der Stimmen', cancel: true, w: 190 }); if (mode === null) return true; const dbl = mode === 1, key = dbl ? 'turm2' : 'turm';
+  const mode = await choose([{ label: 'Einzelkämpfe', right: `Rekord ${s.turm || 0}` }, { label: 'Doppelkämpfe', right: `Rekord ${s.turm2 || 0}`, desc: 'Zwei gegen zwei: Deine ersten beiden Mythen kämpfen gemeinsam.' }], { title: 'Halle der Stimmen', cancel: true, w: 190 });
+  if (mode === null) return true;
+  const dbl = mode === 1, key = dbl ? 'turm2' : 'turm';
   const pool = Object.keys(SPECIES).filter(k => !SPECIES[k].evo && !BOTEN.includes(k)); let r = 0;
   for (;;) {
-    const size = (r >= 10 ? 5 : r >= 4 ? 4 : 3) + (dbl ? 1 : 0), lvl = Math.min(100, 42 + r * 2), team = []; while (team.length < size) { const k = pool[Math.floor(Math.random() * pool.length)]; if (!team.some(t => t[0] === k)) team.push([k, lvl + (team.length === size - 1 ? 1 : 0)]); }
+    const size = (r >= 10 ? 5 : r >= 4 ? 4 : 3) + (dbl ? 1 : 0), lvl = Math.min(100, 42 + r * 2), team = [];
+    while (team.length < size) { const k = pool[Math.floor(Math.random() * pool.length)]; if (!team.some(t => t[0] === k)) team.push([k, lvl + (team.length === size - 1 ? 1 : 0)]); }
     if (!await G.duel({ name: NAMEN[r % NAMEN.length], look: r % 2 ? 'smith' : 'kron', team, double: dbl, reward: 300 + r * 120, lose: 'Die Halle hat gesprochen.' })) break;
     r++; if (r > (s[key] || 0)) s[key] = r;
     if (r % 5 === 0) { await say(`Alma: ${r} Siege in Folge. Die Halle ehrt das.`, N); await G.give(r % 10 === 0 ? 'sternsiegel' : 'glanzsiegel', r % 10 === 0 ? 1 : 3, true); }
