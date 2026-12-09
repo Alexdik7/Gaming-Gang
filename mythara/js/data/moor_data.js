@@ -19,7 +19,7 @@ Object.assign(SPECIES, {
 });
 WILD.nebelmoor = [['sumpfling', 30, 24, 28], ['nebelkranich', 24, 24, 28], ['torfkroete', 22, 24, 28], ['nebelluchs', 14, 25, 28, 'wx:nebel'], ['tropfling', 14, 24, 27, 'wx:regen'], ['wispel', 12, 24, 27, 'night'], ['dornschrecke', 12, 24, 27], ['irrmoor', 3, 29, 30, 'night']];
 WILD.moorsee = [['torfkroete', 30, 25, 29], ['schlickling', 12, 25, 28], ['blitzaal', 16, 25, 29], ['zwickling', 16, 25, 28], ['irrmoor', 4, 30, 31, 'night']];
-WILD.schlucht = [['kristallkaefer', 28, 30, 34], ['gratling', 12, 30, 33], ['zuendkaefer', 16, 30, 33], ['glimmerling', 14, 30, 33, 'day'], ['dunkelkaefer', 12, 31, 34, 'night'], ['moorschrat', 10, 31, 34], ['gipfelbock', 14, 31, 34], ['kometling', 3, 34, 35, 'night']];
+WILD.schlucht = [['kristallkaefer', 28, 27, 31], ['gratling', 12, 27, 30], ['zuendkaefer', 16, 27, 30], ['glimmerling', 14, 27, 30, 'day'], ['dunkelkaefer', 12, 28, 31, 'night'], ['moorschrat', 10, 28, 31], ['gipfelbock', 14, 28, 31], ['kometling', 3, 31, 32, 'night']];
 FISH.push(['torfkroete', 10, 1]);
 
 tactics(); individualize();

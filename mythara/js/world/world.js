@@ -61,7 +61,7 @@ export class World {
     if (pressed('b') && !this.M.indoor && s.flags.reiten && !input.stick && !p.swim) return this.toggleRide();
     const d = ['up', 'down', 'left', 'right'].find(k => input.held[k]); if (!d) { p.run = false; p.steps = 0; return; }
     p.dir = d; const [dx, dy] = DX[d], nx = p.x + dx, ny = p.y + dy;
-    const b = this.houseAt(nx, ny); if (b && d === 'up' && nx === b.x + b.door && ny === b.y + b.h - 1) { if (b.need && !s.flags[b.need]) { this.deny(b.deny); return; } return this.enter(b); }
+    const b = this.houseAt(nx, ny); if (b && d === 'up' && nx === b.x + b.door && ny === b.y + b.h - 1) { if (b.need && !s.flags[b.need]) { this.deny(b.deny); return; } if (b.gate && !b.gate(s)) { this.deny(typeof b.gateDeny === 'function' ? b.gateDeny(s) : b.gateDeny); return; } return this.enter(b); }
     const ex = (this.M.exits || []).find(e => ny >= e.y && ny < e.y + (e.h || 1) && nx >= e.x && nx < e.x + (e.w || 1)); if (ex && (!ex.to || (ex.need && !s.flags[ex.need]))) { this.deny(ex.deny); return; }
     if (ex?.gate && !ex.gate(s)) { this.deny(ex.gateDeny); return; }
     if (this.solid(nx, ny)) { if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }

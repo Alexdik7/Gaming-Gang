@@ -1,5 +1,5 @@
 // Offline-Cache für Mythara. Bei jeder Änderung CACHE erhöhen, neue Dateien in FILES eintragen!
-const CACHE = 'mythara-v1.39.0';
+const CACHE = 'mythara-v1.40.0';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png',
   'js/main.js', 'js/engine.js', 'js/art/px.js', 'js/art/tiles.js', 'js/art/actors.js', 'js/art/beasts.js', 'js/art/icons.js',
   'js/world/maps.js', 'js/world/world.js', 'js/ui/ui.js', 'js/data/data.js', 'js/data/mon.js', 'js/story/story.js', 'js/battle/battle.js', 'js/battle/moves_fx.js', 'js/battle/vfx.js', 'js/battle/bg.js', 'js/story/kap1b.js', 'js/story/kap2.js', 'js/story/kap2b.js', 'js/story/kap3.js', 'js/story/kap3b.js', 'js/story/nachspiel.js', 'js/story/extras.js', 'js/story/arena.js', 'js/story/hallen.js', 'js/ui/learn.js', 'js/battle/duo.js', 'js/battle/rules.js', 'js/world/wx.js', 'js/world/feld.js', 'js/world/moor.js', 'js/world/geheim.js', 'js/data/moor_data.js', 'js/audio/music.js', 'js/ui/team.js', 'js/ui/menu.js', 'js/intro.js'];

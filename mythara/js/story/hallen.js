@@ -59,6 +59,13 @@ export const HALLEN = {
     win: ['Gunda legt eine Hand flach auf den Boden, als höre sie auf etwas.', 'Gunda: Der Berg hat nichts dagegen. Dann nimm mit, was er jedem sagt, der lange genug stillhält:'],
     verse: '„Was fest steht, muss nicht laut sein.\nWas laut ist, steht selten fest.“',
     town: f => (f.ende ? ['Gunda: Ignarok schläft wieder. Ich spüre es in den Sohlen. Danke.'] : f.glutheim ? ['Gunda: In Glutheim führt Ebba die Schlackenhalle. Sie schmilzt, was ich aufschichte. Wir verstehen uns trotzdem.'] : ['Gunda: Mit meinem Orden lässt dich die Torwache nach Glutheim. Der Rat dort redet viel. Hör trotzdem zu.']) },
+  8: { who: 'Lioba', fac: 'gilde', bonus: 'schutzamulett', top: 53,
+    met: ['Lioba: Tritt näher. Hier drin gibt es keine dunkle Ecke – ich habe dreißig Jahre gebraucht, um die letzte auszuleuchten.', 'Lioba: Die Schlucht hat die Kristalle wachsen lassen, lange bevor es Hüter gab. Helix nennt sie „Rohstoff“. Ich nenne sie Zeugen: Sie haben alles gesehen, was unter diesem Berg geschehen ist.'],
+    react: f => (f.raeuber ? ['Lioba: Du hast den Kristallräubern das Handwerk gelegt. Die Schlucht ist seitdem heller. Das bilde ich mir nicht ein.'] : f.rat === 'helix' ? ['Lioba: Du hast im Rat für Helix gesprochen, höre ich. Ich werfe dir das nicht vor. Aber hier drin wirst du es dir selbst ansehen müssen.'] : ['Lioba: Runhild hütet den Nebel, ich das Licht. Wir schreiben uns seit vierzig Jahren und haben uns nie besucht. Vielleicht verstehst du, warum.']),
+    good: f => !!f.raeuber, tip: 'Lioba: Ein offenes Wort: Schatten trifft meine Mythen hart. Fels und Licht selbst halten ihrem Strahl stand – alles andere blendet es.',
+    win: ['Lioba hält die Hand vor einen Kristall. Ihr Schatten fällt nicht auf die Wand.', 'Lioba: Du hast nichts versteckt. Dann nimm mit, was über meiner Tür steht:'],
+    verse: '„Licht fragt nicht, was du sehen willst.\nEs zeigt, was da ist.“',
+    town: f => (f.ende ? ['Lioba: Die Kristalle singen wieder. Leise. Wer still genug ist, hört es bis nach Torfstedt.'] : f.zAnkunft ? ['Lioba: Du warst in der Zentrale. Dann weißt du jetzt, was sie da unten angebohrt haben. Bring es zu Ende.'] : ['Lioba: Drei Schlösser hat das Tor der Zentrale. Meines ist eines davon. Die anderen hüten Ebba in Glutheim und Runhild in Torfstedt.']) },
 };
 const N = h => ({ name: 'Hallenmeister' + (h.who === 'Korv' || h.who === 'Tjark' ? ' ' : 'in ') + h.who });
 // Vor dem Kampf: einmalige Vorstellung, Reaktion auf Entscheidungen, Rat bei gutem Ruf oder passender Entscheidung

@@ -50,7 +50,7 @@ async function varn(G, N, W) {
   let c = null; while (c === null || opts[c].off) c = await choose(opts, { title: 'Generaldirektorin Varn', w: 190 });
   if (opts[c].k === 'kampf') {
     await say('Varn: Dann zeig mir, dass du mehr kannst als Hebel umlegen.', N);
-    if (!await G.duel({ name: 'Generaldirektorin Varn', look: 'vey', team: [['blitzmarder', 24], ['schlackenbock', 24], ['sturmrochen', 25], ['moosfels', 25], ['lohfuchs', 26]], reward: 2000, lose: 'So. Jetzt weiß ich, wem ich die Schlüssel gebe.' })) return;
+    if (!await G.duel({ name: 'Generaldirektorin Varn', look: 'vey', team: [['blitzmarder', 32], ['schlackenbock', 32], ['moosfels', 33], ['lohfuchs', 34]], reward: 2000, lose: 'So. Jetzt weiß ich, wem ich die Schlüssel gebe.' })) return;
     f.varn = 'besiegt';
     await say(['Varn setzt sich auf die Kante des Pults. Zum ersten Mal sieht sie müde aus.', 'Varn: Der Aufzug. Geh. Ich komme mit – nicht um dich aufzuhalten. Ich will sehen, was ich getan habe.'], N);
   } else { f.varn = 'pakt'; rep(G, 'helix', 1); await say(['Varn: Gut. Dann zeige ich dir, wofür das alles war. Und du sagst mir, ob ich mich geirrt habe.'], N); }
@@ -75,7 +75,7 @@ async function finale(G, n, W) {
   const s = G.state, f = s.flags;
   await say(['Die Kernbohrung endet in einer Höhle aus schwarzem Glas. In ihrer Mitte liegt der dritte Schrein – gespalten vom Bohrkopf.', 'Davor, halb aus Lava, halb aus Zorn: Ignarok, der Bote des Glutwächters. Er hat Sturmgroll gesehen. Er hat Maregon gesehen. Er weiß, wer du bist.']);
   if (!await ask('Dich dem Boten des Glutwächters stellen?')) return;
-  let lvl = 27, k = 1; const why = [];
+  let lvl = 36, k = 1; const why = [];
   if (f.pumpe === 'aus') { lvl--; why.push('Er erinnert sich an den Fluss von Erlenfurt, der wieder klar wurde.'); } if (f.pumpe === 'drossel') lvl++;
   if (f.pumpe7 === 'aus' || f.pumpe7 === 'umbau') { lvl--; why.push('Er erinnert sich an die Welle, die über das Meer und zurück lief.'); } if (f.pumpe7 === 'kaputt') { lvl++; why.push('Er erinnert sich an die Erschütterung, als die Plattform sank.'); }
   if (f.licht === 'helix') lvl++;
