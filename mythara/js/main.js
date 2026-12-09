@@ -18,7 +18,7 @@ const fresh = () => ({ v: 1, name: 'Kai', look: 'hero', map: 'home', x: 4, y: 5,
 const G = {
   state: null, world: null,
   species: id => SPECIES[id], item: id => ITEMS[id], lead() { return this.state.team.find(m => m.hp > 0) || this.state.team[0]; },
-  goal() { return story.goal(this.state); }, onMap(id) { story.onMap(this, id); if (!this.world.quiet) (this.state.visited ||= {})[id] = 1; music.play(this.world.quiet ? 'town' : MAPS[id].music || 'indoor'); }, onStep(W) { return story.step(this, W); },
+  goal() { return story.goal(this.state); }, onMap(id) { story.onMap(this, id); if (!this.world.quiet) (this.state.visited ||= {})[id] = 1; music.play(this.world.quiet ? 'town' : MAPS[id].music || 'indoor'); }, secret(W, x, y, t) { return story.GH.act(this, W, x, y, t); }, spur(m) { return story.GH.spur(this, m); }, onStep(W) { story.GH.step(this, W); return story.step(this, W); },
   async fight(o) { const r = await battle(this, o); this.autosave(); return r; }, talk(n, W) { return story.talk(this, n, W); },
   async give(k, n = 1, quiet) { const s = this.state; s.bag[k] = (s.bag[k] || 0) + n; sfx.get(); if (quiet) toast(`${n > 1 ? n + '× ' : ''}${ITEMS[k].n} erhalten`); else await say(`${s.name} findet ${n > 1 ? n + '× ' : ''}${ITEMS[k].n}!`); },
   autosave() { const s = this.state, p = this.world.p; s.x = p.x; s.y = p.y; s.dir = p.dir; save.store(s); },
@@ -57,7 +57,7 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.33 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.34 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {

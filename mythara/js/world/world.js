@@ -94,6 +94,7 @@ export class World {
   async interact() {
     const [x, y] = this.front(), s = this.s, n = this.npcAt(x, y) || this.overCounter(x, y, this.thingAt(x, y)); this.busy = true; hud.hint = null;
     if (n) { if (!n.beast) n.dir = OPP[this.p.dir]; await this.G.talk(n, this); }
+    else if (await this.G.secret?.(this, x, y, this.thingAt(x, y))) { /* Etappe 6: Male und Verstecke */ }
     else { const it = this.items.find(i => i.x === x && i.y === y), t = this.thingAt(x, y);
       if (it) { s.flags[it.id] = true; this.items = this.items.filter(i => i !== it); await this.G.give(it.item, it.n); }
       else if (t?.text) await say(t.text);

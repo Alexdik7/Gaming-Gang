@@ -10,6 +10,8 @@ import * as NS from './nachspiel.js';
 import * as EX from './extras.js';
 import * as AR from './arena.js';
 import * as MO from '../world/moor.js';
+import * as GH from '../world/geheim.js';
+export { GH };
 export const onMap = (G, id) => { MO.onMap(G, id); K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
 export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); if (!W.busy) await NS.step(G, W); };
 
@@ -34,6 +36,7 @@ export async function talk(G, n, W) {
   if (await NS.talk(G, n, W)) return;
   if (await EX.talk(G, n, W)) return;
   if (await K5.pre(G, n, W)) return;
+  if (await GH.talk(G, n)) return;
   switch (n.id) {
     case 'mum':
       if (!f.intro) { f.intro = true; return say([`Guten Morgen, ${s.name}! Heute ist es so weit.`, 'Hüterin Maelis hat gesagt, sie vertraut dir eine eigene Mythe an. Deine Oma wäre stolz – sie war selbst Hüterin.', 'Seit der Sturmwächter im Norden verstummt ist, zieht das Wetter merkwürdig. Pass auf dich auf, ja?'], N); }
