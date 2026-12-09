@@ -6,7 +6,8 @@ import { drawIcon, ballColor } from '../art/icons.js';
 import { moveFx, drawExtra } from './moves_fx.js';
 import { Vfx, RAMP } from './vfx.js';
 import { drawBg, bgTheme } from './bg.js';
-import { SPECIES, MOVES, TYPES, ITEMS, STATUS, ABIL, eff } from '../data/data.js';
+import { SPECIES, MOVES, TYPES, ITEMS, STATUS, ABIL, STATN, eff } from '../data/data.js';
+import { FELD } from '../world/feld.js';
 import { stat, maxHp, gainXp, mkMon, ap, apMax, useAp, catchRate, specOf, monName, catchP, abilOf, holdOf, bondUp } from '../data/mon.js';
 import { WX, wxOf, wxMul, wxAcc, drawWx } from '../world/wx.js';
 import { nameEntry } from '../intro.js';
@@ -82,7 +83,7 @@ class Battle {
   aimThrow(col) { this.text = 'Im richtigen Moment A drücken oder tippen!'; this.n = 99; const cr = SPECIES[this.F.sp].cr ?? catchRate(SPECIES[this.F.sp]); this.aim = { t: 0, col, spd: 0.98 + (255 - cr) / 255 * 0.55, feint: cr <= 90 || this.F.star, target: 12, q: null }; this.mode = 'aim'; return new Promise(r => (this.aimRes = r)); }
   aimR() { const a = this.aim, k = (a.t * a.spd + (a.feint ? Math.sin(a.t * 3.3) * 0.11 : 0) + 4) % 1; return 44 - k * 38; }
   aimHit(miss) { const A = this.aim, d = miss ? 99 : Math.abs(this.aimR() - A.target), g = d < 2.2 ? 3 : d < 5 ? 2 : d < 9 ? 1 : 0, G2 = [['Daneben…', 1, '#a0a0a0'], ['Gut!', 1.3, '#7ad05a'], ['Super!', 1.7, '#3aa8ff'], ['PERFEKT!', 2.4, '#ffd23a']][g]; A.q = g; A.rr = this.aimR(); A.k = 0; A.pop = G2; (g === 3 ? sfx.get : g ? sfx.ok : sfx.bump)(); const t = this.pos('f'); if (g === 3) { this.flash = 0.25; tween(0.3, k => (this.flash = 0.25 * (1 - k))); for (let i = 0; i < 22; i++) { const an = i / 22 * 6.28; this.vfx.add({ kind: 'spark', x: t.x, y: t.y - 38, vx: Math.cos(an) * 110, vy: Math.sin(an) * 80, l: 0.5, s0: 2, ramp: i % 2 ? ['#ffd23a'] : ['#ffffff'] }); } } tween(0.55, k => (A.k = k)).then(() => { this.mode = 'wait'; const r = this.aimRes; this.aim = null; r({ grade: g, mult: G2[1] }); }); }
-  async evolve() { for (const m of this.s.team) if (m.evoTo && m.hp > 0) { const from = m.sp, to = m.evoTo, old = m.name; delete m.evoTo; await evoScene(this.G, m, from, to); m.sp = to; if (!m.nick) m.name = SPECIES[to].name; m.hp = Math.min(maxHp(m), m.hp + 20); this.s.seen[to] = this.s.caught[to] = 1; await fadeTo(1, 0.2); } }
+  evolve() { return evolveTeam(this.G); }
   aiMove() { const F = this.F, P = this.P; if (Math.random() < (this.o.trainer ? 0.35 : this.o.boss ? 0.25 : 0.7)) { const ok = F.moves.filter(id => !MOVES[id].p || eff(MOVES[id].t, SPECIES[P.sp].types) > 0), L = ok.length ? ok : F.moves; return L[Math.floor(Math.random() * L.length)]; } let best = F.moves[0], bs = -1; for (const id of F.moves) { const M = MOVES[id], sc = (M.p ? M.p * eff(M.t, SPECIES[P.sp].types) * (SPECIES[F.sp].types.includes(M.t) ? 1.5 : 1) : 18) * rnd(0.7, 1.3); if (sc > bs) { bs = sc; best = id; } } return best; }
   async attack(side, id) {
     const me = side === 'p' ? this.P : this.F, he = side === 'p' ? this.F : this.P, o = side === 'p' ? 'f' : 'p', M = MOVES[id], A = this.a[side];
@@ -370,7 +371,7 @@ const thumb = id => { if (!THUMB.has(id)) { const b = new Beast(SPECIES[id]); b.
 // Entwicklung: Lichtsäule, die Gestalt wechselt immer schneller zwischen alt und neu, dann Aufblitzen und Funkenregen
 class Evo {
   constructor(from, to) { this.modal = true; this.bA = new Beast(SPECIES[from]); this.bB = new Beast(SPECIES[to]); this.k = 0; this.white = 0; this.show = 0; this.flash = 0; this.vfx = new Vfx(); this.t = 0; this.done = false; }
-  update(dt) { this.t += dt; this.vfx.update(dt); if (!this.done) { const cx = E.LW / 2, cy = E.LH * 0.42; if (Math.random() < 0.5 + this.k) { const a = Math.random() * 6.28, r = 60 + Math.random() * 30; this.vfx.add({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 1.6, vy: -Math.sin(a) * r * 1.1, l: 0.6, s0: 3, s1: 1, ramp: RAMP.light }); } } }
+  update(dt) { this.t += dt; this.vfx.update(dt); if (pressed('b')) this.skip = true; if (!this.done) { const cx = E.LW / 2, cy = E.LH * 0.42; if (Math.random() < 0.5 + this.k) { const a = Math.random() * 6.28, r = 60 + Math.random() * 30; this.vfx.add({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 1.6, vy: -Math.sin(a) * r * 1.1, l: 0.6, s0: 3, s1: 1, ramp: Math.random() < 0.5 && this.col ? [this.col, '#ffffff'] : RAMP.light }); } } }
   drawWorld(c) {
     const W = E.LW, H = E.LH, cx = W / 2, cy = H * 0.42, g = c.createRadialGradient(cx, cy, 6, cx, cy, H * 0.7); g.addColorStop(0, '#2a3a78'); g.addColorStop(0.5, '#141a3a'); g.addColorStop(1, '#05060c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.save(); c.translate(cx, cy); for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.fillStyle = `rgba(255,240,180,${0.05 + this.k * 0.12})`; c.beginPath(); c.moveTo(0, 0); c.lineTo(-8 - this.k * 10, -H); c.lineTo(8 + this.k * 10, -H); c.fill(); } c.restore(); c.save(); c.translate(cx, cy); c.rotate(this.t * 0.3); c.restore();
@@ -380,12 +381,22 @@ class Evo {
   }
   drawUI(c) { this.vfx.draw(c); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
 }
+// Alle fälligen Entwicklungen des Teams abspielen: alte Form zeigen, Verwandlung in der Typfarbe, neue Form enthüllen, Veränderungen erklären. B überspringt die Verwandlung.
+export async function evolveTeam(G) {
+  const s = G.state;
+  for (const m of s.team) if (m.evoTo && m.hp > 0 && SPECIES[m.evoTo]) { const from = m.sp, to = m.evoTo, A = SPECIES[from], B = SPECIES[to], before = [0, 1, 2, 3, 4, 5].map(i => stat(m, i)), abA = abilOf(m); delete m.evoTo;
+    await evoScene(G, m, from, to); m.sp = to; if (!m.nick) m.name = B.name; m.hp = Math.min(maxHp(m), m.hp + 20); s.seen[to] = s.caught[to] = 1;
+    const after = [0, 1, 2, 3, 4, 5].map(i => stat(m, i)), up = after.map((v, i) => `${STATN[i]} +${v - before[i]}`), lines = [`${up.slice(0, 3).join('  ·  ')}\n${up.slice(3).join('  ·  ')}`];
+    const extra = []; if (A.types.join() !== B.types.join()) extra.push(`Typ: ${A.types.map(t => TYPES[t].n).join('/')} → ${B.types.map(t => TYPES[t].n).join('/')}`); if (abilOf(m) !== abA) extra.push(`Neue Fähigkeit: ${ABIL[abilOf(m)].n}`);
+    const nf = B.types.filter(t => !A.types.includes(t) && FELD[t]).map(t => FELD[t][0]); if (nf.length) extra.push(`Neue Feldkraft: ${nf.join(', ')}`); const nx = B.learn.filter(([l]) => l > m.lvl).sort((a, b) => a[0] - b[0])[0]; if (nx) extra.push(`Lernt auf Level ${nx[0]}: ${MOVES[nx[1]].n}`); else if (!B.evo) extra.push('Das ist die Endform dieser Linie.');
+    if (extra.length) lines.push(extra.join('\n')); await say(lines); await fadeTo(1, 0.2); }
+}
 async function evoScene(G, m, from, to) {
-  const S = new Evo(from, to), cx = () => E.LW / 2, cy = () => E.LH * 0.42; push(S); music.push('indoor'); await fadeTo(0, 0.4);
-  await say(`Nanu? ${m.name} verändert sich …`); sfx.heal();
+  const S = new Evo(from, to), cx = () => E.LW / 2, cy = () => E.LH * 0.42, col = TYPES[SPECIES[to].types[0]].c, col2 = TYPES[SPECIES[to].types[SPECIES[to].types.length - 1]].c; S.col = col; push(S); music.push('indoor'); await fadeTo(0, 0.4);
+  await say(`Nanu? ${m.name} verändert sich …  (B überspringt die Verwandlung)`); sfx.heal();
   await tween(0.9, k => { S.white = k; S.k = k * 0.4; });
-  for (let i = 0, d = 0.34; i < 13; i++, d *= 0.82) { S.show = i % 2; sfx.blip(); S.k = 0.4 + i / 13 * 0.6; await wait(Math.max(0.05, d)); }
-  S.show = 1; S.done = true; sfx.get(); sfx.strong(); E.shake = 0.6; S.flash = 1; S.vfx.ring(cx(), cy(), '#fff8d0', 110, 0.7, 0.8, 5); S.vfx.ring(cx(), cy(), '#ffffff', 70, 0.5, 0.8, 3); S.vfx.sparks(cx(), cy(), 46, RAMP.light, 260); for (let i = 0; i < 40; i++) S.vfx.add({ x: cx() + (Math.random() - 0.5) * 150, y: cy() - 90 - Math.random() * 60, vx: 0, vy: 40 + Math.random() * 60, l: 1.4 + Math.random(), s0: 3, s1: 0, ramp: RAMP.light });
+  for (let i = 0, d = 0.34; i < 13 && !S.skip; i++, d *= 0.82) { S.show = i % 2; sfx.blip(); S.k = 0.4 + i / 13 * 0.6; if (i % 3 === 0) S.vfx.ring(cx(), cy(), i % 2 ? col : col2, 40 + i * 5, 0.45, 0.6, 2); await wait(Math.max(0.05, d)); }
+  S.show = 1; S.done = true; sfx.get(); sfx.strong(); E.shake = 0.6; S.flash = 1; S.vfx.ring(cx(), cy(), '#fff8d0', 110, 0.7, 0.8, 5); S.vfx.ring(cx(), cy(), '#ffffff', 70, 0.5, 0.8, 3); S.vfx.sparks(cx(), cy(), 46, RAMP.light, 260); S.vfx.ring(cx(), cy(), col, 130, 0.8, 0.8, 6); S.vfx.burst(cx(), cy(), 30, [col, col2, '#ffffff'], 200, 6); for (let i = 0; i < 40; i++) S.vfx.add({ x: cx() + (Math.random() - 0.5) * 150, y: cy() - 90 - Math.random() * 60, vx: 0, vy: 40 + Math.random() * 60, l: 1.4 + Math.random(), s0: 3, s1: 0, ramp: RAMP.light });
   tween(0.6, k => (S.flash = 1 - k)); await tween(0.7, k => { S.white = 1 - k; S.k = 1 - k; }); sfx.cry(SPECIES[to].cry);
   await say(`${m.name} hat sich zu ${SPECIES[to].name} entwickelt!`); await fadeTo(1, 0.3); music.pop(); pop(S);
 }

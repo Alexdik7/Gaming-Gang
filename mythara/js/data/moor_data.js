@@ -1,5 +1,5 @@
 // Daten des Nebelmoors (ohne Oberfläche, damit auch die Prüfwerkzeuge sie laden können): Attacken, Arten, Fundorte
-import { SPECIES, WILD, FISH, MOVES } from './data.js';
+import { SPECIES, WILD, FISH, MOVES, individualize } from './data.js';
 const sp = (name, types, b, rig, learn, o = {}) => ({ name, types, b, ...rig, rig, learn, ...o });
 
 Object.assign(MOVES, { moorschlag: { n: 'Moorschlag', t: 'flora', k: 'phys', p: 75, a: 95, fx: 'leaf', st: ['starre', 0.15] }, prismastrahl: { n: 'Prismastrahl', t: 'licht', k: 'spez', p: 85, a: 95, fx: 'light' } });
@@ -21,3 +21,5 @@ WILD.nebelmoor = [['sumpfling', 30, 24, 28], ['nebelkranich', 24, 24, 28], ['tor
 WILD.moorsee = [['torfkroete', 30, 25, 29], ['schlickling', 12, 25, 28], ['blitzaal', 16, 25, 29], ['zwickling', 16, 25, 28], ['irrmoor', 4, 30, 31, 'night']];
 WILD.schlucht = [['kristallkaefer', 28, 30, 34], ['gratling', 12, 30, 33], ['zuendkaefer', 16, 30, 33], ['glimmerling', 14, 30, 33, 'day'], ['dunkelkaefer', 12, 31, 34, 'night'], ['moorschrat', 10, 31, 34], ['gipfelbock', 14, 31, 34], ['kometling', 3, 34, 35, 'night']];
 FISH.push(['torfkroete', 10, 1]);
+
+individualize();

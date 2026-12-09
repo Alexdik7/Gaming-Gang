@@ -4,17 +4,34 @@
 import { Px, ramp } from './px.js';
 
 const N = 128, K = N / 72, INK = [26, 20, 36];
+// Einpassung: Jede Art wird einmal probeweise gezeichnet (vorn, hinten, im Angriff). Berührt sie den Bildrand, wird sie schrittweise verkleinert,
+// bis nichts mehr abgeschnitten ist. Das Ergebnis wird je Art gemerkt.
+const FIT = new Map();
+function fitOf(beast) {
+  const S = beast.s, key = `${S.name}|${S.size}|${S.wx}|${S.hy}|${S.plan}`; if (FIT.has(key)) return FIT.get(key);
+  let best = 0.6; const seed = beast.seed;
+  for (const f of [1, 0.96, 0.92, 0.88, 0.84, 0.8, 0.76, 0.72, 0.68, 0.64]) { let cut = false; beast.seed = 0;
+    for (const o of [{}, { back: true }, { act: 1 }]) { for (const t of [0.05, 0.15, 0.2, 0.55, 0.9, 1.3, 1.7, 2.15, 2.6, 3.0]) { const d = beast.render(t, { ...o, fit: f, bare: true }).getContext('2d').getImageData(0, 0, N, N).data; for (let i = 0; i < N && !cut; i++) for (let m = 0; m < 6; m++) if (d[(m * N + i) * 4 + 3] || d[((N - 1 - m) * N + i) * 4 + 3] || d[(i * N + m) * 4 + 3] || d[(i * N + N - 1 - m) * 4 + 3]) cut = true; if (cut) break; } if (cut) break; }
+    if (!cut) { best = f; break; } }  // Krabben: die Scheren schnappen schneller, als die Probe abtastet
+  beast.seed = seed; FIT.set(key, best); return best;
+}
 export class Beast {
   constructor(spec) { this.s = spec; this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = N; this.cx = this.cv.getContext('2d'); this.seed = Math.random() * 10; }
   render(t, o = {}) {
-    const S = this.s, p = new Px(N, N), M = ramp(S.main), B = ramp(S.belly || '#ffffff'), A = ramp(S.accent), Gl = ramp(S.glow || '#ffffff'), sz = Math.min(1.17, S.size || 1), back = !!o.back;
-    t += this.seed; const br = Math.sin(t * 2.3), bl = (t % 3.4) < 0.13 || o.hurt > 0.3, sw = Math.sin(t * 3.1), act = o.act || 0, lean = -act * 5 + (o.hurt || 0) * 4, fl0 = Math.sin(t * 5);
-    const fy = S.float ? -6 + Math.sin(t * 1.8) * 2.5 : 0;
-    const X = x => (36 + (x - 36) * sz + lean) * K, Y = y => (62 + (y + fy - 62) * sz) * K, k2 = sz * K;
-    const e = (x, y, rx, ry, R, q) => p.ell(X(x), Y(y), rx * sz * K, ry * sz * K, R, q);
+    const S = this.s, p = new Px(N, N), M = ramp(S.main), B = ramp(S.belly || '#ffffff'), A = ramp(S.accent), Gl = ramp(S.glow || '#ffffff'), sz = Math.min(1.17, S.size || 1) * (o.fit ?? fitOf(this)), back = !!o.back;
+    t += this.seed; const br = Math.sin(t * 2.3), bl = (t % 3.4) < 0.13 || o.hurt > 0.3, sw = Math.sin(t * 3.1), act = o.act || 0, lean0 = -act * 5 + (o.hurt || 0) * 4, fl0 = Math.sin(t * 5);
+    // Eigene Bewegungsart je Art: hüpfen, wiegen, zucken, schweben, schwer atmen
+    const idle = S.idle, wx = S.wx || 1, hy = S.hy || 1;
+    const fy = (S.float ? -6 + Math.sin(t * 1.8) * 2.5 : 0) + (idle === 'bounce' ? -Math.abs(Math.sin(t * 3.4)) * 2.2 : idle === 'hover' ? Math.sin(t * 2.1) * 1.6 : idle === 'heavy' ? Math.sin(t * 1.1) * 0.8 : 0);
+    const lean = lean0 + (idle === 'sway' ? Math.sin(t * 1.5) * 1.8 : idle === 'twitch' ? ((t % 2.3) < 0.1 ? 2.4 : (t % 2.3) < 0.2 ? -1.6 : 0) : 0);
+    const X = x => (36 + (x - 36) * sz * wx + lean) * K, Y = y => (62 + (y + fy - 62) * sz * hy) * K, k2 = sz * K;
+    const e = (x, y, rx, ry, R, q) => p.ell(X(x), Y(y), rx * sz * wx * K, ry * sz * hy * K, R, q);
     const P = (pts, R, q) => p.poly(pts.map(([x, y]) => [X(x), Y(y)]), R, q);
     const L = (x0, y0, x1, y1, c, w = 1) => p.line(X(x0), Y(y0), X(x1), Y(y1), c, Math.max(1, Math.round(w * sz)));
-    const eye = (x, y, big = 1) => { if (back) return; const ex = X(x), ey = Y(y), w = Math.round(2.8 * big * K), h = Math.round((bl ? 0.7 : 3.8 * big) * K); p.rect(ex, ey + (bl ? 2 * K : 0), w, h, INK); if (!bl) { p.rect(ex, ey, Math.max(2, Math.round(K)), Math.max(2, Math.round(K)), [255, 255, 255]); p.rect(ex + w - 2, ey + h - 2, 2, 2, Gl[3]); } };
+    // Augen-Arten: big (groß, glänzend), dot (Knopfauge), slit (farbige Iris, Schlitzpupille), angry (Braue), sleepy (halbes Lid)
+    const eye = (x, y, big = 1) => { if (back) return; const st = S.eye; if (st === 'big') big *= 1.28; if (st === 'dot') big *= 0.72; const ex = X(x), ey = Y(y), w = Math.round(2.8 * big * K), h = Math.round((bl ? 0.7 : (st === 'dot' ? 2.8 : 3.8) * big) * K); p.rect(ex, ey + (bl ? 2 * K : 0), w, h, INK); if (bl) return;
+      if (st === 'slit') { p.rect(ex, ey, w, h, Gl[3]); p.rect(ex + Math.floor(w / 2) - 1, ey, 2, h, INK); p.rect(ex, ey, w, 1, INK); } else { p.rect(ex, ey, Math.max(2, Math.round(K)), Math.max(2, Math.round(K)), [255, 255, 255]); p.rect(ex + w - 2, ey + h - 2, 2, 2, Gl[3]); if (st === 'big') p.rect(ex + w - 3, ey + 1, 2, 2, [255, 255, 255]); }
+      if (st === 'angry') p.line(ex - 2, ey + 1, ex + w + 1, ey - Math.round(1.6 * K), INK, 2); if (st === 'sleepy') p.rect(ex - 1, ey - 1, w + 2, Math.round(h * 0.45) + 1, M[2]); };
     const flame = (x, y, s = 1) => { s *= 0.72; const f = Math.sin(t * 9 + x) * 1.2, R1 = ramp('#e8501a'), R2 = ramp('#ffb030'); P([[x - 4.5 * s, y], [x - 3 * s, y - 6 * s], [x + f * 0.8, y - 13 * s + f], [x + 3.4 * s, y - 6 * s], [x + 4.5 * s, y]], R1, { t: 2 }); e(x, y - 1.5 * s, 4.5 * s, 3.4 * s, R1, { flat: true }); P([[x - 2.6 * s, y], [x + f * 0.5, y - 8 * s + f], [x + 2.6 * s, y]], R2, { t: 3 }); e(x, y - 1 * s, 2.4 * s, 2 * s, ramp('#fff0a0'), { flat: true }); };
     const tail1 = (x, y) => {
       const tt = S.tail; if (!tt) return;
@@ -51,8 +68,18 @@ export class Beast {
       else if (w === 'leaf') { e(x + 8 * s, y - (6 + f * 3) * s, 9 * s, 4 * s, A, { rot: -0.6 }); e(x + 6 * s, y + 1 * s, 7 * s, 3 * s, A, { rot: 0.1, sh: -1 }); }
       else if (w === 'fire') { flame(x + 6 * s, y - 2 * s, 1.5 * s); flame(x + 13 * s, y - 1 * s, 1.1 * s); }
     };
-    const spikes = (x0, x1, y, n = S.spikes) => { for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * i / Math.max(1, n - 1), h = 5 + (i % 2) * 2; P([[x - 2.6, y + 1], [x + 0.6, y - h], [x + 3, y + 1]], Gl, { t: 3 }); } };
-    const pattern = (cx, cy, rx, ry) => { if (S.pattern === 'stripes') for (let i = -1; i <= 1; i++) L(cx + i * rx * 0.45 - 1, cy - ry * 0.75, cx + i * rx * 0.45 + 2, cy - ry * 0.05, A[1], 1.6); if (S.pattern === 'spots') for (const [dx, dy, r] of [[-0.5, -0.35, 2], [0.1, -0.5, 1.6], [0.5, -0.2, 2.2], [-0.15, -0.05, 1.4]]) e(cx + dx * rx, cy + dy * ry, r, r * 0.8, A, { flat: true }); if (S.pattern === 'glow') for (const [dx, dy] of [[-0.45, -0.3], [0, -0.45], [0.45, -0.25]]) e(cx + dx * rx, cy + dy * ry, 1.6, 1.6, Gl, { flat: true }); };
+    // Rückenzier: Dornen (Standard), Kristalle, Panzerplatten, Blätter, Flämmchen
+    const spikes = (x0, x1, y, n = S.spikes) => { const k = S.spk; for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * i / Math.max(1, n - 1), h = 5 + (i % 2) * 2;
+      if (k === 'crystal') { P([[x - 2.4, y - h * 0.45], [x + 0.4, y - h - 2], [x + 3, y - h * 0.45], [x + 0.4, y + 1.5]], Gl, { t: 3 }); L(x + 0.4, y - h - 1, x + 0.4, y, [255, 255, 255]); }
+      else if (k === 'plate') { e(x, y - 1.5, 3.6, 3 + (i % 2), A, { sh: i % 2 ? -1 : 0 }); e(x - 0.6, y - 2.6, 1.4, 1, Gl, { flat: true }); }
+      else if (k === 'leaf') { P([[x - 1, y + 1], [x - 4, y - h * 0.6], [x + 0.5, y - h - 1.5], [x + 3.4, y - h * 0.5]], A, { t: 3 }); L(x - 0.5, y, x + 0.5, y - h, A[0]); }
+      else if (k === 'flame') flame(x, y + 1, 0.62 + (i % 2) * 0.14);
+      else P([[x - 2.6, y + 1], [x + 0.6, y - h], [x + 3, y + 1]], Gl, { t: 3 }); } };
+    const pattern = (cx, cy, rx, ry) => { if (S.pattern === 'stripes') for (let i = -1; i <= 1; i++) L(cx + i * rx * 0.45 - 1, cy - ry * 0.75, cx + i * rx * 0.45 + 2, cy - ry * 0.05, A[1], 1.6); if (S.pattern === 'spots') for (const [dx, dy, r] of [[-0.5, -0.35, 2], [0.1, -0.5, 1.6], [0.5, -0.2, 2.2], [-0.15, -0.05, 1.4]]) e(cx + dx * rx, cy + dy * ry, r, r * 0.8, A, { flat: true }); if (S.pattern === 'glow') for (const [dx, dy] of [[-0.45, -0.3], [0, -0.45], [0.45, -0.25]]) e(cx + dx * rx, cy + dy * ry, 1.6, 1.6, Gl, { flat: true });
+      if (S.pattern === 'scales') for (let j = 0; j < 2; j++) for (let i = -2; i <= 2; i++) e(cx + (i + j * 0.5) * rx * 0.3, cy - ry * (0.55 - j * 0.32), 1.9, 1.3, A, { flat: true, sh: 1 });
+      if (S.pattern === 'runes') for (const [dx, dy, a] of [[-0.42, -0.35, 1], [0.05, -0.5, 0], [0.45, -0.3, 2]]) { const x = cx + dx * rx, y = cy + dy * ry; L(x, y - 2.4, x, y + 2.4, Gl[3], 1.2); L(x - 1.8, y - (a === 1 ? 1.4 : -1.4), x + 1.8, y + (a === 2 ? 1.4 : 0), Gl[4], 1.2); }
+      if (S.pattern === 'plates') for (const dx of [-0.5, 0, 0.5]) { e(cx + dx * rx, cy - ry * 0.5, rx * 0.27, ry * 0.36, A, { sh: dx > 0 ? -1 : 0 }); L(cx + dx * rx - rx * 0.2, cy - ry * 0.62, cx + dx * rx + rx * 0.15, cy - ry * 0.66, A[4]); }
+      if (S.pattern === 'band') { L(cx - rx * 0.75, cy - ry * 0.1, cx + rx * 0.75, cy - ry * 0.2, A[1], 2.4); L(cx - rx * 0.7, cy - ry * 0.3, cx + rx * 0.7, cy - ry * 0.4, Gl[3], 1.2); } };
     const aura = () => { if (!S.aura) return; const R = ramp(S.aura); for (let i = 0; i < 6; i++) e(36 + Math.cos(t * 1.7 + i * 1.05) * 27, 40 + Math.sin(t * 2.3 + i * 1.7) * 19, 1.5, 1.5, R, { flat: true, sh: 1 }); };
     const plan = S.plan;
     if (plan === 'quad') {
@@ -114,7 +141,7 @@ export class Beast {
       e(36, by, 18, 10, col); e(36, by + 4, 12, 4.5, B, { flat: true }); pattern(36, by - 1, 15, 8); if (S.spikes) spikes(26, 46, by - 9);
       if (S.top === 'coral') for (const [x, h, d] of [[29, 8, -2], [37, 11, 0], [44, 8, 2]]) { L(x, by - 8, x + d, by - 8 - h, A[3], 1.6); e(x + d, by - 8 - h, 1.5, 1.5, Gl); } else if (S.top === 'flame') { flame(30, by - 8, 1.1); flame(38, by - 10, 1.4); flame(45, by - 8, 1); }
       // Scheren: links (vorn, groß) schnappt beim Angriff
-      L(22, by - 2, 14 - act * 4, by - 8, col[1], 2.4); e(11 - act * 5, by - 12, 7, 5.5, col, { rot: -0.4 }); P([[5 - act * 5, by - 13], [1 - act * 6, by - 19 - sn * 6], [9 - act * 5, by - 16]], Gl, { t: 3 }); P([[5 - act * 5, by - 11], [0 - act * 6, by - 8 + sn * 6], [8 - act * 5, by - 8]], Gl, { t: 2 });
+      L(22, by - 2, 14 + 3 - act * 2.5, by - 8, col[1], 2.4); e(11 + 3 - act * 3, by - 12, 7, 5.5, col, { rot: -0.4 }); P([[5 + 3 - act * 3, by - 13], [1 + 3 - act * 3.5, by - 19 - sn * 6], [9 + 3 - act * 3, by - 16]], Gl, { t: 3 }); P([[5 + 3 - act * 3, by - 11], [0 + 3 - act * 3.5, by - 8 + sn * 6], [8 + 3 - act * 3, by - 8]], Gl, { t: 2 });
       L(50, by - 2, 58, by - 7, col[1], 2.2); e(61, by - 10, 5.5, 4.5, col, { rot: 0.4, sh: -1 }); P([[64, by - 12], [69, by - 16 + sn * 4], [62, by - 14]], Gl, { t: 3 }); P([[65, by - 9], [70, by - 7 - sn * 4], [63, by - 7]], Gl, { t: 2 });
       // Stielaugen
       for (const [x, d] of [[30, -1], [41, 1]]) { L(x, by - 8, x + d, by - 15 + br, col[2], 1.6); e(x + d, by - 16 + br, 3, 3, [[255, 255, 255], [255, 255, 255], [255, 255, 255], [255, 255, 255], [255, 255, 255]], { flat: true }); if (!back && !bl) p.rect(X(x + d - 1.4), Y(by - 17 + br), 2 * k2, 2.4 * k2, INK); }
@@ -174,8 +201,8 @@ export class Beast {
       if (!S.tentacles) { e(22, 60, 4, 2.4, M, { sh: -1 }); e(50, 60, 4, 2.4, M, { sh: -1 }); }
       eye(27, by - 3, 1.1); eye(38, by - 3, 1.1); if (!back) p.rect(X(31), Y(by + 4), 5 * k2, 1.2 * k2, INK);
     }
-    aura();
-    if (S.shards) { const R = ramp(S.shards); e(36, 62, 20, 2.2, R, { flat: true, sh: 2 }); for (let i = 0; i < 3; i++) { const a = t * 1.4 + i * 2.09, x = 36 + Math.cos(a) * 29, y = 34 + Math.sin(a) * 9 + Math.sin(t * 2 + i) * 2, front = Math.sin(a) > 0; if (front !== !!back || true) P([[x, y - 5], [x + 3, y], [x, y + 5], [x - 3, y]], R, { t: front ? 3 : 1 }); } }
+    if (!o.bare) aura();
+    if (S.shards && !o.bare) { const R = ramp(S.shards); e(36, 62, 20, 2.2, R, { flat: true, sh: 2 }); for (let i = 0; i < 3; i++) { const a = t * 1.4 + i * 2.09, x = 36 + Math.cos(a) * 29, y = 34 + Math.sin(a) * 9 + Math.sin(t * 2 + i) * 2, front = Math.sin(a) > 0; if (front !== !!back || true) P([[x, y - 5], [x + 3, y], [x, y + 5], [x - 3, y]], R, { t: front ? 3 : 1 }); } }
     p.outline(INK);
     if (o.hurt > 0) { const d = p.d; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] += (255 - d[i]) * o.hurt; d[i + 1] += (255 - d[i + 1]) * o.hurt; d[i + 2] += (255 - d[i + 2]) * o.hurt; } }
     if (o.dark > 0) { const d = p.d, k = 1 - o.dark; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] = 14 + (d[i] - 14) * k; d[i + 1] = 16 + (d[i + 1] - 16) * k; d[i + 2] = 34 + (d[i + 2] - 34) * k; } }

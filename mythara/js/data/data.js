@@ -276,3 +276,22 @@ for (const [from, id, name, types, lvl, rig, moves, lore] of [
 
 // Kristallsplitter auch für die früher gebauten Endformen
 for (const k of ['urwaldhirsch', 'sonnenfuchs', 'tiefenotter', 'pelzkoloss', 'donnermarder', 'himmelsgrat']) if (SPECIES[k]) { SPECIES[k].shards = TYPES[SPECIES[k].types[SPECIES[k].types.length - 1]].c; SPECIES[k].rig.shards = SPECIES[k].shards; }
+
+// ---------------------------------------------------------------- Individualisierung (v1.29)
+// Jede Art bekommt eigene Proportionen (wx breit, hy hoch), eine Augen-Art, eine Bewegungsart und – je nach Stufe – Rückenzier und Muster.
+// Die Werte ergeben sich fest aus Name, Stufe und Typ (kein Zufall zur Laufzeit); was im Bauplan ausdrücklich steht, bleibt.
+// Stufe 1: rundlich, große Augen. Stufe 2: gestreckt. Stufe 3 und Einzelgänger: markante Proportion, strenger Blick, typische Rückenzier.
+const IDLE = { sturm: 'sway', flora: 'sway', glut: 'twitch', funke: 'twitch', flut: 'hover', licht: 'hover', schatten: 'hover', fels: 'heavy', normal: 'bounce' };
+const SPK = { fels: 'plate', licht: 'crystal', funke: 'crystal', flora: 'leaf', glut: 'flame' }, PAT3 = { fels: 'plates', schatten: 'runes', licht: 'runes', sturm: 'runes', flut: 'scales', glut: 'band', funke: 'band', flora: 'scales', normal: 'band' };
+export function individualize() {
+  const from = {}; for (const k in SPECIES) if (SPECIES[k].evo) from[SPECIES[k].evo[0]] = k; for (const [a, b] of [['glanzgeist', 'wispel'], ['filzbrocken', 'staubwusel'], ['kohlwicht', 'glutling'], ['riffwurzel', 'tangling']]) if (SPECIES[a]) from[a] = b;
+  const hash = t => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; };
+  for (const [id, S] of Object.entries(SPECIES)) { if (S._ind) continue; S._ind = 1; let st = 1, c = id; while (from[c]) { c = from[c]; st++; } if (!S.evo && st === 1) st = 3; st = Math.min(3, st);
+    const h = hash(id), sz = Math.min(1.17, S.size || 1), t0 = S.types[0], t1 = S.types[S.types.length - 1], set = (k, v) => { if (S[k] === undefined && v !== undefined) S[k] = v; };
+    const W = [[1.02, 1.07, 1.11], [0.95, 1, 1.06], [0.9, 1.02, 1.1]][st - 1], H = [[0.9, 0.95, 1], [1.05, 1, 0.96], [1.08, 0.98, 0.92]][st - 1], i = h % 3;
+    let wx = W[i], hy = H[i]; if (S.plan === 'crab') wx = Math.min(wx, 1 / sz); wx = Math.min(wx, 1.19 / sz); hy = Math.min(hy, 1.18 / sz); if (S.plan === 'drake' || S.plan === 'bird') hy = Math.min(hy, 1.1 / sz);
+    set('wx', +wx.toFixed(3)); set('hy', +hy.toFixed(3)); set('idle', S.float ? undefined : IDLE[t0]);
+    if (S.eyes !== 'big') set('eye', st === 1 ? ['big', 'dot', 'big'][(h >> 3) % 3] : st === 2 ? [undefined, 'sleepy', 'slit', 'angry'][(h >> 3) % 4] : ['angry', 'slit', 'angry'][(h >> 3) % 3]);
+    if (S.spikes) set('spk', st === 1 ? undefined : SPK[t1] || SPK[t0]); if (st === 3) set('pattern', PAT3[t1]); else if (st === 2 && (h >> 5) % 3) set('pattern', ['scales', 'band'][(h >> 7) % 2]); }
+}
+individualize();

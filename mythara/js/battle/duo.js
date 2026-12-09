@@ -10,7 +10,7 @@ import { drawBg, bgTheme } from './bg.js';
 import { WX, wxOf, wxMul, wxAcc, drawWx } from '../world/wx.js';
 import { music } from '../audio/music.js';
 import { learnMove } from '../ui/learn.js';
-import { transition, drawShapeOf } from './battle.js';
+import { transition, drawShapeOf, evolveTeam } from './battle.js';
 import { moveFx } from './moves_fx.js';
 
 const STG = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
@@ -49,7 +49,7 @@ class Duo {
       if (!result) { await this.tick(); result = await this.faints(); }
     }
     if (result === 'win') { s.money += o.trainer.reward || 0; await this.msg(`${o.trainer.name}: ${o.trainer.lose || '…'}`, 0.8); if (o.trainer.reward) await this.msg(`Du erhältst ${o.trainer.reward} Kronen.`, 0.6); } else await this.msg('Dein ganzes Team ist erschöpft …', 0.8);
-    await fadeTo(1, 0.35); music.pop(); pop(this); if (result === 'lose') await this.G.onLose(); await fadeTo(0, 0.35); this.res(result);
+    await fadeTo(1, 0.35); music.pop(); pop(this); await evolveTeam(this.G); if (result === 'lose') await this.G.onLose(); await fadeTo(0, 0.35); this.res(result);
   }
   async pick(i) {
     const sl = this.P[i], m = sl.m;
