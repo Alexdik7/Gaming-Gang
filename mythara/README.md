@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.37.0 (Wegweiser nach dem Abspann):** Auswertung eines echten Spielstands: Hauptgeschichte mit Team-Level 18–24 und ohne einen einzigen Orden beendet (Varn per Pakt). Die Ziel-Anzeige schickte danach direkt zur Hüterprüfung mit Level-45-Gegnern. Jetzt nennt `NS.goal` zuerst die nächste offene Halle mit Ort und Gegner-Level (`Nach der Geschichte – Hallen (n/4)`), solange Orden fehlen und das stärkste Team-Mitglied unter Level 40 ist.
+
 **v1.36.0 (Balance-Nachzug):** Hallenmeisterin Ebba ein Level leichter (Team 27/28/28/29/31) – Siegquote bei gleichem Level laut `tools/sim.mjs` von 37 % auf 56 %, kein fester Gegner ist mehr als „SCHWER“ markiert. Kampfmenüs nachgemessen: Kacheln 76 px, Listenzeilen 60 px hoch, Ränder über `E.top`/`E.bot` – dort war keine Änderung nötig. `docs/BALANCE.md` neu erzeugt, `docs/ABSCHLUSS.md` angepasst.
 
 **v1.35.0 (Master-Überarbeitung, Etappe 7 – Aufräumen und Qualitätsprüfung):** überlange Zeilen in 28 Dateien mechanisch an Anweisungsgrenzen geteilt (`node tools/split.mjs [--min 220] <datei>` – ändert nur Umbrüche, prüft Syntax, setzt sonst zurück). Neue Gesamtprüfung `node tools/qa.mjs` (Syntax, Importe, sw.js-Dateiliste, Versionsnummern in sw.js/Titelbild/README, Datenprüfung) – vor jeder Veröffentlichung laufen lassen. Abschlussbericht der Master-Überarbeitung: `docs/ABSCHLUSS.md` (Umfang, Dateien, Testergebnisse, bekannte Probleme, Offenes).
