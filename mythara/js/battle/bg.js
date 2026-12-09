@@ -1,7 +1,7 @@
 // Kampf-Hintergründe je Gebiet (Pixel-Ebene). Thema aus der aktuellen Karte: wiese, fels, strand, see, glut, halle, hoehle, stadt
 import { E } from '../engine.js';
 
-const BY_MAP = { erlenpass: 'fels', hohlweg: 'glutfels', kuestenweg: 'strand', salzwacht: 'strand', see: 'see', plattform: 'see', glutheim: 'glutfels', zentrale: 'halle', kern: 'hoehle', aussenposten: 'wiese', schlucht: 'fels', arena1: 'halle', arena2: 'halle', arena3: 'halle' };
+const BY_MAP = { firnweg: 'schnee', fjordholm: 'schnee', erlenpass: 'fels', hohlweg: 'glutfels', kuestenweg: 'strand', salzwacht: 'strand', see: 'see', plattform: 'see', glutheim: 'glutfels', zentrale: 'halle', kern: 'hoehle', aussenposten: 'wiese', schlucht: 'fels', arena1: 'halle', arena2: 'halle', arena3: 'halle' };
 export function bgTheme(G) { const W = G.world, M = W?.M; if (!M) return 'wiese'; if (W.p?.swim) return 'see'; if (BY_MAP[W.id]) return BY_MAP[W.id]; return M.indoor ? 'halle' : 'wiese'; }
 const mix = (a, b, k) => { const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
 // Himmel nach Tageszeit
@@ -78,6 +78,16 @@ export function drawBg(c, B, W, H) {
     for (let i = 0; i < 70; i++) c.fillRect((i * 53) % W, hz + H * 0.16 + (i * 29) % (H * 0.5), 2, 1);
     for (let i = 0; i < 4; i++) { const x = (i * 83 + 30) % W, y = hz + H * 0.2 + (i * 41) % (H * 0.3); c.fillStyle = dim('#f8ecd0', night, dusk); c.beginPath(); c.ellipse(x, y, 4, 2, 0.4, 0, 7); c.fill(); }
     return pads(c, B, dim('#f2e2b0', night, dusk), 'rgba(80,60,20,.2)');
+  }
+  if (th === 'schnee') { // Ysmar: Firngipfel, Schneefeld, treibende Flocken
+    const { night, dusk } = sky(c, W, H, time, '#9cc8ec', '#eef6fc');
+    peaks(c, W, H * 0.47, 46, dim('#8a9cb8', night, dusk), dim('#ffffff', night, dusk), 2); ridge(c, W, H * 0.46, 6, dim('#c4d4e4', night, dusk), 4);
+    c.fillStyle = dim('#e8f0f8', night, dusk);
+    c.fillRect(0, H * 0.54, W, full);
+    for (let i = 0; i < 22; i++) { const x = (i * 47) % W, y = H * 0.58 + (i * 31) % (H * 0.45), r = 4 + (i % 4) * 2; c.fillStyle = dim('#c8d8ea', night, dusk); c.beginPath(); c.ellipse(x, y, r * 1.8, r * 0.5, 0, 0, 7); c.fill(); c.fillStyle = dim('#ffffff', night, dusk); c.fillRect(x - r, y - r * 0.5, r, 1); }
+    c.fillStyle = 'rgba(255,255,255,.8)';
+    for (let i = 0; i < 26; i++) { const x = ((i * 61 + E.t * (6 + i % 5)) % (W + 8)) - 4, y = (i * 37 + E.t * (14 + i % 7)) % (H * 0.95); c.fillRect(x, y, 1, 1); }
+    return pads(c, B, dim('#f6fafe', night, dusk), 'rgba(60,90,130,.22)');
   }
   if (th === 'fels' || th === 'glutfels') { // Gebirge; glutfels: Vulkan mit Glut am Horizont
     const hot = th === 'glutfels', { night, dusk } = sky(c, W, H, time, hot ? '#c8947a' : '#8ac0e8', hot ? '#f0d0a8' : '#e0f0f8');

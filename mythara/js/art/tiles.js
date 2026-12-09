@@ -5,11 +5,13 @@ import { hash } from '../engine.js';
 const T = 16;
 const vn = (x, y, sc, s = 0) => { const X = x / sc, Y = y / sc, xi = Math.floor(X), yi = Math.floor(Y), fx = X - xi, fy = Y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 // Geländearten: Zeichen → Art. Feste Objekte (Baum, Busch …) stehen auf Gras.
-export const TERRAIN = { '.': 'grass', ',': 'grass', ':': 'grass', T: 'grass', P: 'grass', b: 'grass', r: 'grass', f: 'grass', '=': 'path', s: 'sand', '~': 'water', B: 'water', X: 'rock', o: 'wood', W: 'wall', c: 'carpet', x: 'stone', m: 'wood', ' ': 'void', L: 'grass', '^': 'grass' };
+export const TERRAIN = { '.': 'grass', ',': 'grass', ':': 'grass', T: 'grass', P: 'grass', b: 'grass', r: 'grass', f: 'grass', '=': 'path', s: 'sand', '~': 'water', B: 'water', X: 'rock', o: 'wood', W: 'wall', c: 'carpet', x: 'stone', m: 'wood', e: 'ice', ' ': 'void', L: 'grass', '^': 'grass' };
 const PAL = {
   grass: ['#2f7d4a', '#3a9455', '#48a85c', '#63bd68'], path: ['#b08a5a', '#c9a473', '#d9b887', '#e6cba0'], sand: ['#d8c080', '#e8d498', '#f2e2b0', '#faf0cc'],
   water: ['#1f5fa8', '#2a78c4', '#3a92dc', '#62b4ee'], rock: ['#5a5a6a', '#74748a', '#8e8ea4', '#a8a8bc'], wood: ['#8a5a34', '#a06c40', '#b47e4e', '#c8925e'],
   wall: ['#5a4a5a', '#e8dcc4', '#f4ecd8', '#fff8e8'], carpet: ['#8a2e3e', '#a83c4c', '#c04a5a', '#d86a74'], stone: ['#6a6e7c', '#8a8e9c', '#a0a4b2', '#b8bcc8'], void: ['#0a0a12', '#0a0a12', '#0a0a12', '#0a0a12'],
+  // Ysmar (Welt 2): Schnee, Eis, graue Bohlen
+  snow: ['#b4c8e0', '#dce8f4', '#eef4fa', '#ffffff'], ice: ['#78b4dc', '#9cd0ec', '#bce4f6', '#e4f6ff'], plank: ['#5a5460', '#7a7078', '#948a8c', '#b0a6a4'],
 };
 const RGB = Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, v.map(h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; })]));
 
@@ -22,8 +24,12 @@ export function paintGround(rows, seed = 1, indoor = false, terr = null) {
   const W = w * T, H = h * T, map = new Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) map[y * W + x] = ter(x, y);
   const m = (x, y) => map[(y < 0 ? 0 : y >= H ? H - 1 : y) * W + (x < 0 ? 0 : x >= W ? W - 1 : x)];
+  const soft = terr && terr['.'] === 'snow' ? 'snow' : 'grass'; // das weiche Gelände, das über Wege und Ufer lappt
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const k = m(x, y), C = RGB[k]; let i = 1;
+    if (k === 'snow') { const n = vn(x, y, 26, seed + 3) * 0.65 + vn(x, y, 7, seed + 4) * 0.35; i = n > 0.6 ? 3 : n < 0.3 ? 1 : 2; const b = hash(x, y, seed + 5); if (b > 0.985) i = 3; else if (b < 0.012) i = 0; }
+    else if (k === 'ice') { const n = vn(x * 0.5 + y, y, 16, seed + 21); i = n > 0.62 ? 2 : n < 0.3 ? 0 : 1; if ((x + y * 2 + Math.floor(vn(x, y, 30, seed) * 40)) % 23 === 0) i = 3; }
+    else if (k === 'plank') { i = (x % 8 === 7) ? 0 : (((y + ((x >> 3) % 2) * 9) % 18 === 0) ? 0 : (hash(x >> 3, y >> 1, seed) > 0.5 ? 2 : 1)); }
     if (k === 'grass') { const n = vn(x, y, 22, seed + 3) * 0.6 + vn(x, y, 6, seed + 4) * 0.4; i = n > 0.62 ? 2 : n < 0.36 ? 0 : 1; const b = hash(x, y, seed + 5); if (b > 0.965) i = 3; else if (b < 0.03) i = 0; if (hash(x, y - 1, seed + 5) > 0.965) i = Math.min(3, i + 1); }
     else if (k === 'path') { const n = vn(x, y, 14, seed + 8); i = n > 0.6 ? 2 : 1; const b = hash(x, y, seed + 9); if (b > 0.97) i = 3; else if (b < 0.035) i = 0; }
     else if (k === 'sand') { i = ((y + Math.round(Math.sin(x / 7 + vn(x, y, 20, seed) * 6) * 2)) % 6 === 0) ? 1 : 2; if (hash(x, y, seed + 2) > 0.975) i = 3; }
@@ -37,9 +43,9 @@ export function paintGround(rows, seed = 1, indoor = false, terr = null) {
     // Kanten: Gras-Überhang, Ufer, Schaum
     if (!indoor) {
       const up = m(x, y - 1), dn = m(x, y + 1), lf = m(x - 1, y), rt = m(x + 1, y);
-      if (k !== 'grass' && k !== 'water' && (up === 'grass')) p.set(x, y, [Math.round(C[0][0] * 0.82), Math.round(C[0][1] * 0.82), Math.round(C[0][2] * 0.86)]);
-      if (k === 'grass' && (dn !== 'grass' || rt !== 'grass')) p.set(x, y, RGB.grass[0]);
-      if (k === 'grass' && (up !== 'grass' || lf !== 'grass') && up !== 'rock') p.set(x, y, RGB.grass[3]);
+      if (k !== soft && k !== 'water' && (up === soft)) p.set(x, y, [Math.round(C[0][0] * 0.82), Math.round(C[0][1] * 0.82), Math.round(C[0][2] * 0.86)]);
+      if (k === soft && (dn !== soft || rt !== soft)) p.set(x, y, RGB[soft][0]);
+      if (k === soft && (up !== soft || lf !== soft) && up !== 'rock') p.set(x, y, RGB[soft][3]);
       if (k === 'water') { let near = 9; for (let d = 1; d <= 5 && near === 9; d++) if (m(x, y - d) !== 'water' || m(x - d, y) !== 'water' || m(x + d, y) !== 'water' || m(x, y + d) !== 'water') near = d; if (near <= 1) p.set(x, y, [236, 248, 255]); else if (near <= 2 && hash(x, y, seed) > 0.4) p.set(x, y, [190, 228, 250]); else if (near <= 5) p.set(x, y, RGB.water[3]); }
       if (k === 'rock' && dn !== 'rock') p.set(x, y, [58, 56, 72]);
       if (k === 'rock' && up !== 'rock') p.set(x, y, RGB.rock[3]);
@@ -49,6 +55,16 @@ export function paintGround(rows, seed = 1, indoor = false, terr = null) {
   return { base: p.canvas(), water };
 }
 
+// Schnee-Fassung eines Sprites (Ysmar): Grün wird zu dunklem Tannengrün, auf allen Oberkanten liegt Schnee
+const SN = new Map();
+export function snowy(cv, cap = 3) {
+  if (!cv || !cv.getContext) return cv; if (SN.has(cv)) return SN.get(cv); const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const g = o.getContext('2d'); g.drawImage(cv, 0, 0);
+  const im = g.getImageData(0, 0, o.width, o.height), d = im.data, w = o.width, h = o.height, A = (x, y) => (y < 0 ? 0 : d[(y * w + x) * 4 + 3]);
+  for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2]; if (gg > r + 12 && gg > b + 6) { d[i] = Math.round(r * 0.55 + 20); d[i + 1] = Math.round(gg * 0.62 + 24); d[i + 2] = Math.round(b * 0.7 + 52); } }
+  const top = []; for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (A(x, y) > 200 && A(x, y - 1) < 60) top.push([x, y]);
+  for (const [x, y] of top) for (let k = 0; k < cap - ((x * 7 + y * 3) % 2); k++) { const j = ((y + k) * w + x) * 4; if (y + k < h - 2 && d[j + 3] > 200) { const c = k === cap - 1 ? [196, 214, 236] : [250, 252, 255]; d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; } }
+  g.putImageData(im, 0, 0); SN.set(cv, o); return o;
+}
 // ---------------------------------------------------------------- Objekt-Sprites (einmal erzeugt)
 const C = {};
 const G = ramp('#3d9a56'), G2 = ramp('#2f8a62'), G3 = ramp('#5aa848'), BR = ramp('#7a5236'), ST = ramp('#8a8a9c');

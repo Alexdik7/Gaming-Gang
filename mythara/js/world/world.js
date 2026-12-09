@@ -3,7 +3,8 @@ import { FISH } from '../data/data.js';
 import { mkMon } from '../data/mon.js';
 import { rollWx, drawWx } from './wx.js';
 import { E, input, pressed, tween, wait, easeOut, sfx, hash, rnd, fadeTo, top } from '../engine.js';
-import { paintGround, obj, house, waterFrame, T } from '../art/tiles.js';
+import { paintGround, obj as obj0, house, waterFrame, snowy, T } from '../art/tiles.js';
+let SNOW = false; const obj = (n, v) => (SNOW && 'tree pine bush rock fence tall sign lamp stump crate'.includes(n) ? snowy(obj0(n, v), n === 'tall' ? 1 : 3) : obj0(n, v)); // Ysmar: verschneite Fassungen
 import { actor, mount, critter } from '../art/actors.js';
 import { MAPS } from './maps.js';
 import { drawMini, mini } from './weg.js';
@@ -25,7 +26,7 @@ export class World {
     this.npcs = (M.npcs || []).filter(n => !n.show || n.show(s)).map(n => ({ ...n, px: n.x * T, py: n.y * T, ox: n.x, oy: n.y, moving: false, k: 0, ph: 0, wt: rnd(1, 4) }));
     this.items = (M.items || []).filter(i => !s.flags[i.id] && (!i.show || i.show(s)));
     this.things = (M.things || []).filter(t => !t.show || t.show(s)).map(t => ({ ...t, w: (SIZE[t.t] || [1, 1])[0], hh: (SIZE[t.t] || [1, 1])[1] }));
-    this.houses = (M.houses || []).map(b => ({ ...b, art: house(b) }));
+    SNOW = !!M.snow; this.houses = (M.houses || []).map(b => ({ ...b, art: M.snow ? { ...house(b), img: snowy(house(b).img, 4) } : house(b) }));
     this.p.swim = this.ch(x, y) === '~'; if (this.p.swim) this.p.ride = false;
     this.parts = []; this.centerCam(true);
     if (!M.indoor && !this.quiet) banner(M.name, M.sub);
@@ -215,6 +216,7 @@ export class World {
         }
       if (ch === '~') c.drawImage(waterFrame(Math.abs(wf + x + y * 2)), X, Y);
       else if (ch === 'B') { c.fillStyle = '#8a5a34'; c.fillRect(X, Y, 16, 16); c.fillStyle = '#b47e4e'; for (let i = 0; i < 4; i++) c.fillRect(X, Y + i * 4, 16, 3); c.fillStyle = '#5a3a20'; c.fillRect(X, Y, 1, 16); c.fillRect(X + 15, Y, 1, 16); }
+      else if (ch === ',' && SNOW) { /* im Schnee blüht nichts */ }
       else if (ch === ',') c.drawImage(obj('flower', (x * 3 + y) % 4 * 2 + (Math.floor(t * 1.5 + x) % 2)), X, Y);
       else if (ch === 'T') { const v = (((x * 7 + y * 3) % 3) + 3) % 3, s = obj('tree', v), sw = Math.round(Math.sin(t * 0.9 + x * 0.7 + y) * 0.6); D.push([y * T + 15, s, X - 9 + sw, Y - 30]); }
       else if (ch === 'P') { const s = obj('pine'); D.push([y * T + 15, s, X - 6, Y - 30]); }
@@ -300,6 +302,7 @@ export class World {
   }
   // ---------------------------------------------------------------- Oberfläche
   drawUI(c) {
+    if (this.M.snow) drawWx(c, 'schnee', E.LW, E.LH, E.t);
     if (!this.M.indoor && this.s.wx) drawWx(c, this.s.wx, E.LW, E.LH, E.t);
     for (const n of this.npcs) if (n.alert) { const x = n.px - this.cam.x + 8, y = n.py - this.cam.y - 16 - Math.abs(Math.sin(E.t * 14)) * 3; c.fillStyle = '#ffffff'; c.strokeStyle = '#1a1626'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(x - 6, y - 8, 12, 14, 4); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 2, y + 6); c.lineTo(x, y + 10); c.lineTo(x + 2, y + 6); c.fill(); label(c, '!', x, y - 7, 11, '#d83a2a', 'center', 800); c.lineWidth = 1; }
     if (this.p.hidden) return;

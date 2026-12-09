@@ -2,10 +2,11 @@
 export const TYPES = {
   normal: { n: 'Normal', c: '#b8b4a8' }, flora: { n: 'Flora', c: '#5cc86a' }, glut: { n: 'Glut', c: '#f07a3a' }, flut: { n: 'Flut', c: '#3a9cf0' }, sturm: { n: 'Sturm', c: '#8ad8e8' },
   fels: { n: 'Fels', c: '#b09060' }, funke: { n: 'Funke', c: '#f2d040' }, schatten: { n: 'Schatten', c: '#8060b8' }, licht: { n: 'Licht', c: '#f8ecb0' },
+  frost: { n: 'Frost', c: '#a8e4f4' }, // Welt 2 (Ysmar)
 };
 // stark gegen / schwach gegen
-const S = { flora: ['flut', 'fels'], glut: ['flora', 'schatten'], flut: ['glut', 'fels'], sturm: ['flora', 'flut'], fels: ['glut', 'funke', 'sturm'], funke: ['flut', 'sturm'], schatten: ['licht', 'normal'], licht: ['schatten'] };
-const Wk = { flora: ['glut', 'flora', 'sturm'], glut: ['flut', 'glut', 'fels'], flut: ['flora', 'flut', 'funke'], sturm: ['fels', 'funke'], fels: ['flora', 'flut'], funke: ['flora', 'fels', 'funke'], schatten: ['schatten'], licht: ['licht', 'fels'], normal: ['fels'] };
+const S = { frost: ['flora', 'sturm'], flora: ['flut', 'fels'], glut: ['flora', 'schatten', 'frost'], flut: ['glut', 'fels'], sturm: ['flora', 'flut'], fels: ['glut', 'funke', 'sturm', 'frost'], funke: ['flut', 'sturm'], schatten: ['licht', 'normal'], licht: ['schatten'] };
+const Wk = { frost: ['glut', 'flut', 'frost'], flora: ['glut', 'flora', 'sturm'], glut: ['flut', 'glut', 'fels'], flut: ['flora', 'flut', 'funke'], sturm: ['fels', 'funke'], fels: ['flora', 'flut'], funke: ['flora', 'fels', 'funke'], schatten: ['schatten'], licht: ['licht', 'fels'], normal: ['fels'] };
 // keine Wirkung: Funke prallt an Fels ab, Normal-Attacken gehen durch Schatten-Mythen hindurch
 export const IMMUNE = { funke: ['fels'], normal: ['schatten'] };
 export const eff = (atk, defs) => defs.reduce((m, d) => m * (IMMUNE[atk]?.includes(d) ? 0 : S[atk]?.includes(d) ? 2 : Wk[atk]?.includes(d) ? 0.5 : 1), 1);
@@ -20,7 +21,7 @@ export const ABIL = {
   nachtjaeger: { n: 'Nachtjäger', d: 'Landet doppelt so oft Volltreffer.' }, lichthuelle: { n: 'Lichthülle', d: 'Schützt vor Brand, Gift, Starre und Schlaf.' }, zaeh: { n: 'Zähigkeit', d: 'Übersteht bei vollen KP einen K.-o.-Treffer mit 1 KP.' },
   notkraft: { n: 'Notkraft', d: 'Bei wenig KP werden Attacken des eigenen Typs viel stärker.' },
 };
-export const TYPE_ABIL = { glut: 'glutpelz', flut: 'quellkraft', flora: 'sporenhaut', sturm: 'rueckenwind', funke: 'statik', fels: 'steinhaut', schatten: 'nachtjaeger', licht: 'lichthuelle', normal: 'zaeh' };
+export const TYPE_ABIL = { glut: 'glutpelz', flut: 'quellkraft', flora: 'sporenhaut', sturm: 'rueckenwind', funke: 'statik', fels: 'steinhaut', schatten: 'nachtjaeger', licht: 'lichthuelle', normal: 'zaeh', frost: 'steinhaut' };
 // Zustände: Brand (Schaden je Runde, schwächt körperliche Angriffe), Gift (mehr Schaden je Runde), Starre (setzt manchmal aus, langsamer), Schlaf (setzt 1–3 Runden aus)
 export const STATUS = { brand: { n: 'Brand', k: 'BRD', c: '#f07a2a' }, gift: { n: 'Gift', k: 'GIF', c: '#b45ce0' }, starre: { n: 'Starre', k: 'STA', c: '#f2d24a' }, schlaf: { n: 'Schlaf', k: 'SLF', c: '#8ab0d8' } };
 // Attacken: p Stärke, a Genauigkeit, k Art (phys/spez/stat), fx Effektbild, e Zusatz
@@ -291,8 +292,9 @@ Object.assign(MOVES, {
   gewitterlanze: { n: 'Gewitterlanze', t: 'funke', k: 'spez', p: 140, a: 95, fx: 'spark', charge: true, wx: 'sturm', ap: 5, st: ['starre', 0.2] },
   nachtschlund: { n: 'Nachtschlund', t: 'schatten', k: 'spez', p: 140, a: 95, fx: 'dark', charge: true, wx: 'nebel', ap: 5 },
   morgenglanz: { n: 'Morgenglanz', t: 'licht', k: 'spez', p: 150, a: 90, fx: 'light', charge: true, ap: 5 },
+  ewigfrost: { n: 'Ewigfrost', t: 'frost', k: 'spez', p: 150, a: 90, fx: 'wind', charge: true, ap: 5 },
 });
-export const CHARGE = { normal: 'urkraftstoss', flora: 'sonnenernte', glut: 'magmasturz', flut: 'tiefenwoge', sturm: 'himmelssturz', fels: 'bergsturz', funke: 'gewitterlanze', schatten: 'nachtschlund', licht: 'morgenglanz' };
+export const CHARGE = { normal: 'urkraftstoss', flora: 'sonnenernte', glut: 'magmasturz', flut: 'tiefenwoge', sturm: 'himmelssturz', fels: 'bergsturz', funke: 'gewitterlanze', schatten: 'nachtschlund', licht: 'morgenglanz', frost: 'ewigfrost' };
 // Duo-Kombos im Doppelkampf: trifft erst Typ A, dann vom Partner Typ B dasselbe Ziel in derselben Runde, wirkt B × 1,3.
 export const COMBO = { 'flut>funke': 'Leitfähig', 'flora>glut': 'Entfacht', 'sturm>glut': 'Angefacht', 'flut>sturm': 'Sturmflut', 'fels>sturm': 'Sandsturm', 'schatten>licht': 'Zwielicht', 'glut>flut': 'Dampfstoß', 'funke>flut': 'Leitfähig' };
 // Wer was lernt, folgt festen Regeln aus den Grundwerten: Endformen eine Aufladeattacke ihres ersten Typs, standfeste Arten Deckung, besonders flinke Blitzstart.

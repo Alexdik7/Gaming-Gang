@@ -20,6 +20,12 @@ export const LOOKS = {
   kron: { skin: '#f0d0b8', hair: '#8a8a94', style: 'short', top: '#4a3a6a', bottom: '#2a2a34', scarf: '#f2c14e' },
   nessa: { skin: '#b07850', hair: '#2a2a3a', style: 'long', top: '#c83a3a', bottom: '#3a3030', hat: '#a82a2a' },
   oll: { skin: '#e8c0a0', hair: '#f0f0f0', style: 'short', top: '#3a5a8a', bottom: '#4a4a54', hat: '#2a3a5a' },
+  // Ysmar (Welt 2): Pelzkapuzen und dicke Mäntel
+  ys_ragna: { skin: '#f0d0b8', hair: '#e8e4dc', style: 'long', top: '#3a6a9a', bottom: '#3a3040', cape: '#2a4a70', fur: '#f4f0e8' },
+  ys_mann: { skin: '#e8c0a0', hair: '#8a5a34', style: 'short', top: '#7a5a42', bottom: '#3a3030', fur: '#e8dcc8' },
+  ys_frau: { skin: '#f0d0b8', hair: '#c8a050', style: 'pony', top: '#8a3a4a', bottom: '#3a3040', fur: '#f4f0e8' },
+  ys_kind: { skin: '#f0d0b8', hair: '#e8c040', style: 'short', top: '#3a8a8a', bottom: '#3a3a4a', fur: '#f4f0e8', small: true },
+  ys_seemann: { skin: '#d8a078', hair: '#5a5a66', style: 'short', top: '#2a4a70', bottom: '#2a2a34', fur: '#c8c0b0', scarf: '#c83a3a' },
   soot: { skin: '#e8c8b0', hair: '#1a1a22', style: 'long', top: '#2a2a34', bottom: '#1a1a22', scarf: '#c83a3a', mask: true },
 };
 const INK = [30, 24, 40];
@@ -55,6 +61,7 @@ function human(L, dir, pose, ph) {
   if (L.style === 'spiky') { for (const [dx, dy] of [[-5, -8], [-1, -10], [3, -9], [6, -6]]) p.poly([[hx + dx - 2, hy + dy + 4], [hx + dx, hy + dy], [hx + dx + 2, hy + dy + 4]], H, { t: 3 }); }
   if (L.style === 'long') { p.rect(hx - 7 + (side ? 3 : 0), hy - 1, side ? 9 : 3, 9, H[1]); if (!side) p.rect(hx + 4, hy - 1, 3, 9, H[0]); if (up) p.rect(hx - 6, hy - 1, 12, 9, H[2]); }
   if (L.style === 'pony') { const wv = walk ? [0, 1, 0, -1][ph] : 0; if (side) p.ell(hx + 7, hy + 1 + wv, 2.6, 4, H); else p.ell(hx + (up ? 0 : 6), hy + (up ? 5 : 2) + wv, 2.6, up ? 5 : 4, H); }
+  if (L.fur) { const F = ramp(L.fur); p.rect(hx - 7, hy - 9, 14, 3, F[3]); p.rect(hx - 8, hy - 7, 2, 8, F[2]); p.rect(hx + 6, hy - 7, 2, 8, F[2]); p.rect(hx - 6, hy - 10, 12, 1, F[4]); for (let i = 0; i < 6; i++) p.set(hx - 6 + i * 2 + (i % 2), hy - 6, F[1]); }
   if (L.hat) { const Ht = ramp(L.hat); p.ell(hx, hy - 5, 7.5, 2.6, Ht); p.rect(hx - 5, hy - 9, 10, 4, Ht[2]); p.rect(hx - 5, hy - 9, 10, 1, Ht[4]); }
   if (!up) {
     if (side) { p.rect(hx - 4, hy + 1, 2, 3, INK); p.set(hx - 4, hy + 1, [255, 255, 255]); p.set(hx - 5, hy + 4, S[1]); if (L.mask) p.rect(hx - 6, hy + 2, 6, 4, [40, 40, 52]); }

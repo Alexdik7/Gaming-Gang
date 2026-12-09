@@ -10,9 +10,10 @@ import * as NS from './nachspiel.js';
 import * as EX from './extras.js';
 import * as AR from './arena.js';
 import * as MO from '../world/moor.js';
+import * as YS from '../world/ysmar.js';
 import * as GH from '../world/geheim.js';
 export { GH };
-export const onMap = (G, id) => { MO.onMap(G, id); K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
+export const onMap = (G, id) => { YS.onMap(G, id); MO.onMap(G, id); K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
 export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); if (!W.busy) await NS.step(G, W); };
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
@@ -20,7 +21,7 @@ const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ru
 
 // Aktuelles Ziel (Anzeige links oben)
 export function goal(s) {
-  const f = s.flags, ns = NS.goal(s); if (ns) return ns;
+  const f = s.flags, ys = YS.goal(s); if (ys) return ys; const ns = NS.goal(s); if (ns) return ns;
   if (!f.intro) return { t: 'Ein besonderer Tag', d: 'Sprich mit Mama.' };
   if (!f.starter) return { t: 'Der erste Bund', d: 'Hüterin Maelis erwartet dich im Hüterhaus (grünes Dach).' };
   if (!f.tovin1) return { t: 'Tovin wartet', d: 'Dein Freund Tovin steht auf dem Dorfplatz.' };
@@ -33,6 +34,7 @@ export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name };
   if (await AR.talk(G, n, W)) return;
   if (await MO.talk(G, n, W)) return;
+  if (await YS.talk(G, n, W)) return;
   if (await NS.talk(G, n, W)) return;
   if (await EX.talk(G, n, W)) return;
   if (await K5.pre(G, n, W)) return;

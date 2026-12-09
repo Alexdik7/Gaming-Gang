@@ -52,6 +52,8 @@ Zentral-Wache                 world/maps.js         2    32   38 %   69 %  100 %
 Die Kristallräuber            world/moor.js         4    32   26 %   48 %   90 %    11.0   15 %   
 Sicherheitschef Dorn          world/maps.js         3    33   39 %   91 %   98 %     9.1   49 %   
 Generaldirektorin Varn        story/kap3b.js        4    34   22 %   71 %  100 %    12.9   22 %   
+Schlittenführer Halvar        world/ysmar.js        3    36   75 %   95 %  100 %     8.4   60 %   
+Jägerin Thora                 world/ysmar.js        4    38   60 %   97 %   99 %     9.1   55 %   
 Bergmann Krull                story/nachspiel.js    4    40   84 %   95 %  100 %    11.4   59 %   
 Schmiedin Hedda               story/nachspiel.js    4    41   96 %   99 %  100 %    10.0   55 %   leicht
 Händler Voss                  story/nachspiel.js    5    42   62 %   98 %  100 %    12.8   41 %   
@@ -65,84 +67,89 @@ Auffällig: SCHWER = unter 40 % bei gleichem Level · zäh = unter 60 % selbst m
 
 ### Level 20
 
-Stärkste: Blitzleviathan 86 %, Sturmmanta 85 %, Klingenfürstin 84 %, Molenkoloss 83 %, Himmelsgrat 82 %, Nebelfürst 81 %, Gezeitenross 80 %, Irrlichtfalter 80 %, Donnerkönig 79 %, Scherenkönig 79 %
+Stärkste: Blitzleviathan 94 %, Scherenkönig 91 %, Himmelsgrat 89 %, Sturmmanta 88 %, Hainkoloss 85 %, Molenkoloss 84 %, Mangrovendrache 83 %, Moorahn 82 %, Donnerhorn 80 %, Gezeitenross 80 %
 
-Schwächste: Pelzling 0 %, Summling 8 %, Glimmko 8 %, Tropfling 10 %, Flimmerechse 11 %, Quellmolch 11 %, Zwickling 13 %, Glimmerling 13 %, Flatterik 13 %, Glutling 13 %
+Schwächste: Pelzling 0 %, Nordschein 7 %, Summling 8 %, Quellmolch 9 %, Wispel 10 %, Glimmko 11 %, Flockel 11 %, Dornschrecke 12 %, Wirbelin 13 %, Schlickling 14 %
 
-Nach Typ: Fels 57 % (45), Funke 55 % (23), Flora 55 % (27), Schatten 55 % (31), Flut 54 % (47), Licht 53 % (25), Sturm 51 % (35), Glut 45 % (24), Normal 41 % (16)
+Nach Typ: Fels 61 % (49), Funke 57 % (23), Schatten 57 % (31), Flora 55 % (27), Flut 54 % (49), Licht 51 % (28), Sturm 50 % (38), Glut 48 % (24), Frost 41 % (15), Normal 38 % (16)
 
-Nach Kampfrolle: Verteidiger 58 % (23), Unterstützer 55 % (6), Angreifer 52 % (59), Allrounder 50 % (31), Sturmläufer 41 % (32), Taktiker 37 % (6)
+Nach Kampfrolle: Unterstützer 61 % (7), Verteidiger 60 % (26), Angreifer 51 % (63), Allrounder 49 % (34), Taktiker 42 % (6), Sturmläufer 40 % (36)
 
 ### Level 50
 
-Stärkste: Sturmmanta 91 %, Hainkoloss 90 %, Blitzleviathan 90 %, Moorahn 90 %, Monsununke 85 %, Himmelsgrat 83 %, Urwaldhirsch 83 %, Urfarn 81 %, Gezeitenross 80 %, Scherenkönig 80 %
+Stärkste: Gezeitenross 92 %, Sturmmanta 90 %, Blitzleviathan 89 %, Himmelsgrat 88 %, Mangrovendrache 86 %, Lunarflosse 84 %, Donnerhorn 83 %, Urbock 83 %, Atollwächter 83 %, Urwaldwyrm 82 %
 
-Schwächste: Pelzling 0 %, Summling 5 %, Silberling 8 %, Quellmolch 10 %, Flatterik 12 %, Laternchen 13 %, Wispel 14 %, Zwickling 15 %, Flimmerechse 15 %, Dornschrecke 16 %
+Schwächste: Pelzling 0 %, Tropfling 6 %, Laternchen 8 %, Hoppling 9 %, Glutling 9 %, Frostflosse 10 %, Zischel 10 %, Flockel 11 %, Reifwelpe 12 %, Flimmerechse 12 %
 
-Nach Typ: Fels 58 % (45), Funke 57 % (23), Flora 56 % (27), Flut 54 % (47), Schatten 54 % (31), Licht 53 % (25), Sturm 49 % (35), Glut 48 % (24), Normal 43 % (16)
+Nach Typ: Fels 61 % (49), Flut 55 % (49), Licht 55 % (28), Funke 54 % (23), Flora 53 % (27), Schatten 53 % (31), Glut 49 % (24), Sturm 49 % (38), Normal 44 % (16), Frost 41 % (15)
 
-Nach Kampfrolle: Verteidiger 59 % (23), Unterstützer 55 % (6), Angreifer 52 % (59), Allrounder 52 % (31), Sturmläufer 39 % (32), Taktiker 35 % (6)
+Nach Kampfrolle: Unterstützer 63 % (7), Verteidiger 59 % (26), Angreifer 53 % (63), Allrounder 49 % (34), Sturmläufer 38 % (36), Taktiker 37 % (6)
 
 Hinweis: Auf Level 20 treten Grund- und Endformen gegeneinander an (jede Art, wie sie ist) – Grundformen stehen darum unten. Aussagekräftig sind Ausreißer innerhalb derselben Stufe.
 
 ## 3. Fähigkeiten (Siegquote im Turnier)
 
-steinhaut 56 % (1554 Kämpfe), sporenhaut 55 % (1192 Kämpfe), statik 52 % (1108 Kämpfe), notkraft 52 % (4413 Kämpfe), lichthuelle 51 % (954 Kämpfe), quellkraft 50 % (1687 Kämpfe), nachtjaeger 47 % (992 Kämpfe), rueckenwind 45 % (809 Kämpfe), glutpelz 41 % (1242 Kämpfe), zaeh 40 % (1009 Kämpfe)
+steinhaut 54 % (2295 Kämpfe), quellkraft 53 % (1745 Kämpfe), statik 53 % (1078 Kämpfe), sporenhaut 53 % (1237 Kämpfe), notkraft 51 % (4954 Kämpfe), lichthuelle 49 % (1064 Kämpfe), nachtjaeger 47 % (989 Kämpfe), rueckenwind 45 % (786 Kämpfe), glutpelz 43 % (1277 Kämpfe), zaeh 40 % (981 Kämpfe)
 
 ## 4. Attacken (aus allen simulierten Kämpfen, ab 40 Einsätzen)
 
 ```
 Attacke           Typ       Stärke Einsätze  trifft  Ø Schaden (Anteil Ziel-KP)  K.o.-Anteil
-Gewitterlanze     Funke       140       43    98 %       89 %                       79 %
-Himmelssturz      Sturm       140      155    90 %       75 %                       61 %
-Bergsturz         Fels        150       56    93 %       74 %                       56 %
-Nachtschlund      Schatten    140       89    93 %       74 %                       49 %
-Sonnenernte       Flora       140      151    97 %       68 %                       41 %
-Donnerschlag      Funke        80      894    89 %       67 %                       54 %
-Dornenwald        Flora        85      380    88 %       66 %                       59 %
-Morgenglanz       Licht       150       50    86 %       65 %                       51 %
-Magmasturz        Glut        140      106    86 %       64 %                       43 %
-Orkanstoß         Sturm        90      656    84 %       64 %                       53 %
-Prismastrahl      Licht        85       80    95 %       62 %                       54 %
-Felslawine        Fels         85     1784    83 %       60 %                       56 %
-Moorschlag        Flora        75      302    89 %       60 %                       47 %
-Blitznetz         Funke        65     5855    94 %       58 %                       39 %
-Gezeitenbruch     Flut         90     1129    84 %       56 %                       48 %
-Finsterklaue      Schatten     75     2195    91 %       56 %                       39 %
-Feuersturm        Glut         90      545    88 %       56 %                       45 %
-Wurzelgriff       Flora        70     3303    93 %       55 %                       36 %
-Saatregen         Flora        55     2274    94 %       54 %                       50 %
-Flammenrad        Glut         60     3253    93 %       53 %                       43 %
-Erdstoß           Fels         70     8461    88 %       53 %                       48 %
-Sturzflut         Flut         75     5478    88 %       51 %                       40 %
-Sonnenlanze       Licht        80     1797    90 %       51 %                       40 %
-Zucken            Funke        45     2942    97 %       50 %                       56 %
-Steinwurf         Fels         50     6735    92 %       50 %                       47 %
-Wirbelwind        Sturm        75     4525    89 %       49 %                       37 %
-Sturzflug         Sturm        60     3101    93 %       48 %                       40 %
-Urgewalt          Normal       95      947    88 %       46 %                       42 %
-Glutfunke         Glut         45     1573    98 %       46 %                       40 %
-Wellenschlag      Flut         60     3120    92 %       46 %                       38 %
-Tiefenwoge        Flut        140      167    93 %       44 %                       26 %
-Lohe              Glut         75     3581    89 %       44 %                       28 %
-Schattenbiss      Schatten     55     2664    97 %       44 %                       34 %
-Spritzer          Flut         45     3359    98 %       43 %                       41 %
-Nebelhauch        Schatten     50     1675    96 %       43 %                       29 %
-Böe               Sturm        45     5502    98 %       41 %                       39 %
-Wuchtschlag       Normal       75      510    95 %       38 %                       15 %
-Lichtstrahl       Licht        55     1852    98 %       37 %                       22 %
-Blattklinge       Flora        45     6099    99 %       36 %                       33 %
-Rempler           Normal       40     5785    98 %       23 %                       27 %
-Kratzer           Normal       40     1905    99 %       22 %                       20 %
-Blitzstart        Normal       40     2580    98 %       16 %                       51 %
+Nachtschlund      Schatten    140       87    95 %       77 %                       53 %
+Himmelssturz      Sturm       140      153    93 %       77 %                       65 %
+Morgenglanz       Licht       150       48    85 %       74 %                       56 %
+Polarglanz        Frost        95      102    84 %       72 %                       47 %
+Donnerschlag      Funke        80     1068    88 %       68 %                       58 %
+Sonnenernte       Flora       140      145    96 %       67 %                       39 %
+Dornenwald        Flora        85      412    88 %       66 %                       59 %
+Bergsturz         Fels        150       47    94 %       65 %                       50 %
+Orkanstoß         Sturm        90      633    85 %       64 %                       52 %
+Felslawine        Fels         85     1896    84 %       62 %                       58 %
+Gletscherbruch    Frost       100      104    78 %       61 %                       47 %
+Magmasturz        Glut        140      123    89 %       60 %                       35 %
+Prismastrahl      Licht        85       74    92 %       60 %                       56 %
+Tiefenwoge        Flut        140      125    95 %       59 %                       38 %
+Moorschlag        Flora        75      337    90 %       59 %                       48 %
+Blitznetz         Funke        65     5772    94 %       58 %                       39 %
+Eislanze          Frost        75      353    93 %       57 %                       44 %
+Finsterklaue      Schatten     75     2144    91 %       56 %                       38 %
+Wurzelgriff       Flora        70     3333    93 %       56 %                       38 %
+Feuersturm        Glut         90      542    87 %       55 %                       44 %
+Schneetreiben     Frost        80      640    93 %       55 %                       33 %
+Gezeitenbruch     Flut         90     1348    85 %       55 %                       48 %
+Erdstoß           Fels         70     8869    88 %       54 %                       50 %
+Flammenrad        Glut         60     3359    93 %       54 %                       43 %
+Saatregen         Flora        55     2266    94 %       54 %                       50 %
+Sturzflut         Flut         75     5599    89 %       52 %                       40 %
+Sonnenlanze       Licht        80     1755    90 %       52 %                       43 %
+Zucken            Funke        45     2920    98 %       51 %                       56 %
+Steinwurf         Fels         50     6921    92 %       50 %                       47 %
+Wirbelwind        Sturm        75     4617    88 %       49 %                       37 %
+Sturzflug         Sturm        60     3498    93 %       48 %                       38 %
+Glutfunke         Glut         45     1637    99 %       47 %                       42 %
+Urgewalt          Normal       95      967    87 %       47 %                       40 %
+Lohe              Glut         75     3717    89 %       46 %                       29 %
+Wellenschlag      Flut         60     3386    92 %       45 %                       36 %
+Schattenbiss      Schatten     55     2798    97 %       44 %                       34 %
+Nebelhauch        Schatten     50     1716    96 %       43 %                       30 %
+Spritzer          Flut         45     3533    99 %       42 %                       40 %
+Böe               Sturm        45     5533    98 %       41 %                       39 %
+Lichtstrahl       Licht        55     1926    99 %       39 %                       24 %
+Frosthauch        Frost        40      253    99 %       39 %                       20 %
+Wuchtschlag       Normal       75      509    95 %       37 %                       17 %
+Blattklinge       Flora        45     5854    99 %       37 %                       35 %
+Eissplitter       Frost        45      227    98 %       35 %                       28 %
+Rempler           Normal       40     5797    98 %       23 %                       27 %
+Kratzer           Normal       40     1937    99 %       22 %                       19 %
+Blitzstart        Normal       40     2691    98 %       16 %                       51 %
 ```
 
-Statusattacken (Einsätze): Einigeln 2386, Knurren 1584, Heilglanz 1521, Schlaflied 1265, Deckung 990, Nachtschleier 918, Starrblick 603, Giftsporen 564
+Statusattacken (Einsätze): Einigeln 2566, Heilglanz 1704, Knurren 1586, Schlaflied 1246, Deckung 970, Nachtschleier 935, Starrblick 591, Giftsporen 559, Raureif 302
 
-Kaum oder nie gewählt (unter 40 Einsätze): Urkraftstoß
+Kaum oder nie gewählt (unter 40 Einsätze): Urkraftstoß, Gewitterlanze, Ewigfrost
 
 ## 5. Zusammenfassung
 
-- 48 feste Gegner gerechnet, davon auffällig schwer: keiner.
+- 50 feste Gegner gerechnet, davon auffällig schwer: keiner.
 - Auffällig leicht: Torfstecher Hauke (max 27), Tovin (max 31), Schmiedin Hedda (max 41).
 - Längste Kämpfe: Hallenmeisterin Lioba 17 Runden, Hallenmeisterin Runhild 16 Runden, Hüterin Maelis 16 Runden, Okan und Hedda 15 Runden, Kristallsammler Ottfried 14 Runden.
