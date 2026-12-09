@@ -2,6 +2,7 @@
 import { say, ask, toast } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from '../world/maps.js';
+import '../world/moor.js';
 import { restore } from '../data/mon.js';
 
 const mk = (w, h) => { const g = Array.from({ length: h }, () => Array(w).fill('o')); g[0].fill('W'); g[h - 1][w >> 1] = 'm'; return g.map(r => r.join('')); };
@@ -18,6 +19,10 @@ export const ARENEN = [
     riddle: 'Die Glut weicht der Flut.\nDie Flut weicht dem Blatt.\nBeginne bei dem, der zuerst weicht.', order: ['aschmolch', 'silberling', 'tangling'],
     pupils: [['Kumpel Rasmus', 'smith', [['glutling', 29], ['aschmolch', 29]], 320], ['Schürerin Dagny', 'mum', [['russfalter', 30], ['schlackenbock', 30]], 340]],
     boss: { name: 'Hallenmeisterin Ebba', look: 'smith', team: [['flimmerechse', 28], ['schlackennatter', 29], ['glutling', 29], ['russfalter', 30], ['glimmko', 32]], reward: 2000, pre: 'Ebba: In dieser Halle ist noch jeder ins Schwitzen gekommen. Du bist dran.', lose: 'Ausgebrannt. Ich, nicht du. Respekt.' } },
+  { n: 4, id: 'arena4', town: 'torfstedt', house: { x: 17, y: 4, w: 5, h: 4, door: 2, roof: '#8060b8', wall: '#d8d0e0' }, name: 'Nebelhalle', orden: 'Nebelorden', stein: 'schattenstein', col: '#8060b8',
+    riddle: 'Zuerst, was im Dunkeln leuchtet.\nDann, was im Dunkeln wächst.\nZuletzt das Dunkel selbst.', order: ['laternchen', 'dornschrecke', 'wispel'],
+    pupils: [['Moorgängerin Tjorven', 'girl', [['sumpfling', 33], ['wispel', 33]], 420], ['Nebelrufer Malte', 'ranger', [['nebelkranich', 34], ['torfkroete', 34]], 440]],
+    boss: { name: 'Hallenmeisterin Runhild', look: 'elder', team: [['sumpfling', 35], ['nebelkranich', 36], ['irrmoor', 36], ['nebelluchs', 37], ['wispel', 38]], reward: 3000, pre: 'Runhild: Im Nebel sieht man nur, was man mitgebracht hat. Zeig mir, was du mitgebracht hast.', lose: 'Der Nebel lichtet sich. Für dich.' } },
 ];
 export const orden = s => ARENEN.filter(a => s.flags['orden_' + a.n]).length;
 // Karten und Gebäude anlegen
@@ -47,6 +52,7 @@ export async function talk(G, n) {
   if (!await G.duel(A.boss)) return true;
   f['orden_' + A.n] = true; sfx.get(); await fadeTo(0.6, 0.2, '#fff8d0'); await fadeTo(0, 0.8, '#fff8d0');
   await say([`${s.name} erhält den ${A.orden}!`, `${A.boss.name.split(' ')[1]}: Und das hier. Gib es einer Mythe, die es verdient.`], N); await G.give(A.stein, 1, true); s.team.forEach(restore);
+  toast(`Orden ${orden(s)}/${ARENEN.length}: alle Mythen erhalten jetzt ${orden(s) * 5} % mehr Erfahrung`);
   if (orden(s) === ARENEN.length) { await wait(0.3); await say('Du trägst jetzt alle Orden von Vaelis. Hüterin Maelis wird das wissen wollen.'); }
   G.autosave(); return true;
 }

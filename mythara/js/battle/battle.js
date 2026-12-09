@@ -135,7 +135,7 @@ class Battle {
     const s = this.s;
     if (this.F.hp <= 0) {
       sfx.cry(SPECIES[this.F.sp].cry * 0.6); await tween(0.5, k => (this.a.f.faint = k)); await this.msg(`${this.F.name} ist besiegt!`, 0.4); if (!this.o.trainer && !this.o.boss) (this.s.tally ||= { c: {}, w: 0 }).w++;
-      const xp = Math.floor(SPECIES[this.F.sp].b.reduce((a, b) => a + b, 0) / 6 * this.F.lvl / 4 * (this.o.trainer ? 1.5 : 1) * 1.35), who = [...this.used].map(i => s.team[i]).filter(m => m && m.hp > 0);
+      const xp = Math.floor(SPECIES[this.F.sp].b.reduce((a, b) => a + b, 0) / 6 * this.F.lvl / 4 * (this.o.trainer ? 1.5 : 1) * 1.35 * (1 + 0.05 * Object.keys(s.flags).filter(k => k.startsWith('orden_')).length)), who = [...this.used].map(i => s.team[i]).filter(m => m && m.hp > 0);
       for (const m of who) { const amt = Math.max(1, Math.floor(xp / who.length)); await this.msg(`${m.name} erhält ${amt} Erfahrung.`, 0.3); const ev = gainXp(m, amt); bondUp(m, (this.o.trainer || this.o.boss ? 3 : 2) + ev.filter(e => e.t === 'lvl').length); if (m === this.P) await tween(0.5, k => (this.xpK = this.xpK + (this.xpFrac() - this.xpK) * k));
         for (const e of ev) { if (e.t === 'lvl') { sfx.get(); if (m === this.P) { this.hp.p = m.hp; this.xpK = this.xpFrac(); } await this.msg(`${m.name} erreicht Level ${e.lvl}!`); } if (e.t === 'learn') { if (e.full) await learnMove(m, e.id); else await this.msg(`${m.name} lernt ${MOVES[e.id].n}!`); } if (e.t === 'evo') m.evoTo = e.to; } }
       // EP-Teiler (wie in Sternflut): alle anderen kampffähigen Teammitglieder bekommen die Hälfte

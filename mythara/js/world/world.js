@@ -254,6 +254,7 @@ export class World {
   // ---------------------------------------------------------------- Oberfläche
   drawUI(c) {
     if (!this.M.indoor && this.s.wx) drawWx(c, this.s.wx, E.LW, E.LH, E.t);
+    for (const n of this.npcs) if (n.alert) { const x = n.px - this.cam.x + 8, y = n.py - this.cam.y - 16 - Math.abs(Math.sin(E.t * 14)) * 3; c.fillStyle = '#ffffff'; c.strokeStyle = '#1a1626'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(x - 6, y - 8, 12, 14, 4); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 2, y + 6); c.lineTo(x, y + 10); c.lineTo(x + 2, y + 6); c.fill(); label(c, '!', x, y - 7, 11, '#d83a2a', 'center', 800); c.lineWidth = 1; }
     if (this.p.hidden) return;
     const t = this.s.time, night = this.night(), hh = String(Math.floor(t)).padStart(2, '0'), mm = String(Math.floor(t % 1 * 6) * 10).padStart(2, '0');
     c.save(); c.translate(34, E.top - 2); panel(c, E.LW - 86, 12, 46, 20, { r: 10, line: 'rgba(255,255,255,.2)', top: 'rgba(20,26,48,.6)', bot: 'rgba(12,16,32,.6)' });

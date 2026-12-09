@@ -32,7 +32,7 @@ async function fight(G, n, W) {
 const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export async function step(G, W) {
   const s = G.state, f = s.flags, p = W.p;
-  for (const n of W.npcs) { if (!n.trainer || !n.sight || f['t:' + n.id] || n.trainer.skip?.(s)) continue; const [dx, dy] = DV[n.dir]; for (let i = 1; i <= n.sight; i++) if (n.x + dx * i === p.x && n.y + dy * i === p.y) { W.busy = true; n.alert = 1; sfx.bump(); toast('!'); p.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[n.dir]; await wait(0.55); n.alert = 0;
+  for (const n of W.npcs) { if (!n.trainer || !n.sight || f['t:' + n.id] || n.trainer.skip?.(s)) continue; const [dx, dy] = DV[n.dir]; for (let i = 1; i <= n.sight; i++) if (n.x + dx * i === p.x && n.y + dy * i === p.y) { W.busy = true; n.alert = 1; sfx.bump(); p.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[n.dir]; await wait(0.55); n.alert = 0;
       // Der Gegner läuft auf dich zu, bis er direkt vor dir steht
       for (let st = 1; st < i; st++) { const x0 = n.x, y0 = n.y; n.tx = x0 + dx; n.ty = y0 + dy; n.k = 0; n.moving = true; await tween(0.26, k => { n.px = (x0 + dx * k) * T; n.py = (y0 + dy * k) * T; n.ph = Math.floor(k * 2 + st) % 4; }); n.x = n.tx; n.y = n.ty; n.px = n.x * T; n.py = n.y * T; n.moving = false; n.ph = 0; }
       await wait(0.12); await fight(G, n, W); W.busy = false; return; } }

@@ -51,6 +51,7 @@ export async function dexReward(G, N) {
 }
 export async function talk(G, n) {
   const s = G.state, N = { name: n.name }; if (!s.flags.starter) return false;
+  if (n.id === 'maelis' && !s.flags.ordenAlle && [1, 2, 3, 4].every(i => s.flags['orden_' + i])) { s.flags.ordenAlle = true; await say(['Maelis legt die vier Orden nebeneinander auf den Tisch und sagt eine Weile nichts.', 'Maelis: Wind, Gezeiten, Schlacke, Nebel. Zu meiner Zeit hat das niemand in einem Sommer geschafft.', 'Maelis: Dafür gibt es keinen fünften Orden. Aber es gibt das hier.'], N); await G.give('waechtersiegel', 1, true); await G.give('glueckskralle', 1, true); s.money += 5000; toast('5000 Kronen erhalten'); return true; }
   if (n.id === 'maelis' && s.team.length) return dexReward(G, N);
   if (n.id === 'elder' && s.flags.reiten && await ask('Runa: Mythen vergessen nichts, sie verlegen es nur. Soll ich einer deiner Mythen helfen, sich an eine alte Attacke zu erinnern?', N)) { await lehrer(G, N); return true; }
   return false;
@@ -84,3 +85,15 @@ export async function friends(G) {
       const foes = o.t.map(x => { const m = { ...x, uid: 'f' + Math.random().toString(36).slice(2, 8) }; m.hp = maxHpOf(m); return m; }); const win = await G.duelMons(foes, { name, look: 'ranger', reward: 0, lose: 'Guter Kampf! Sag mir, wie es ausgegangen ist.', double: dbl }); await say(win ? `Du hast das Team von ${name} besiegt!` : 'Diesmal hat es nicht gereicht. Revanche?'); return; }
   }
 }
+
+// ---------------------------------------------------------------- Spielhilfe
+export const HILFE = [
+  'SPIELHILFE 1/8 – Fangen\n\nSchwäche die wilde Mythe, wähle im Beutel ein Siegel und drücke A, wenn der Ring den Kreis trifft. Zustände (Schlaf, Starre, Gift, Brand) und die Lockbeere erhöhen die Chance. Die Prozentzahl links oben zeigt sie an.',
+  'SPIELHILFE 2/8 – Typen\n\nIn der Attackenwahl steht, ob eine Attacke sehr wirksam, wenig wirksam oder wirkungslos ist. Funke wirkt nicht auf Fels, Normal nicht auf Schatten.',
+  'SPIELHILFE 3/8 – Wesen und Fähigkeit\n\nJede Mythe hat ein Wesen (ein Wert +10 %, einer −10 %) und eine Fähigkeit nach ihrem ersten Typ oder Notkraft. Beides steht im Team-Bildschirm.',
+  'SPIELHILFE 4/8 – Bindung und Trageitems\n\nBindung wächst durch Kämpfe. Ab halber Bindung hält eine Mythe manchmal mit 1 KP durch. Trageitems gibst du im Beutel; zweimal A auf derselben Mythe im Team nimmt das Item wieder ab.',
+  'SPIELHILFE 5/8 – Entwicklung\n\nFast alle Mythen haben drei Stufen. Manche verzweigen sich: nach Bindung, nach Wesen oder mit einem Typstein in der Hand. Im Sammelbuch zeigt A den Weg jeder gefangenen Mythe.',
+  'SPIELHILFE 6/8 – Wetter und Feldkräfte\n\nRegen, Sturm, Hitze und Nebel stärken Typen und lassen besondere Mythen erscheinen. Über SELECT → Feldkräfte rufen deine Mythen Wetter, locken Mythen an oder spüren Fundstücke auf.',
+  'SPIELHILFE 7/8 – Arenen und Orden\n\nIn Erlenfurt, Salzwacht, Glutheim und Torfstedt steht je eine Halle. Löse das Rätsel der drei Wächter, dann stellt sich der Hallenmeister. Jeder Orden bringt allen Mythen 5 % mehr Erfahrung.',
+  'SPIELHILFE 8/8 – Lager, Freunde, Sicherung\n\nTeam → SELECT öffnet das Lager. Unter Optionen findest du Tausch und Kampf per Code mit Freunden, den Spielstand-Code als Sicherung und das Kampftempo.',
+];
