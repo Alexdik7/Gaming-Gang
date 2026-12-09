@@ -1,6 +1,6 @@
 # Mythara – Abschlussbericht der Master-Überarbeitung (v1.29 bis v1.35)
 
-Stand: Version 1.35.0, Cache `mythara-v1.35.0`. Sieben Etappen, jede einzeln veröffentlicht.
+Stand des Berichts: Version 1.35.0. Nachtrag v1.36.0 (Cache `mythara-v1.36.0`): Ebba entschärft, Kampfmenüs nachgemessen – siehe unten. Sieben Etappen, jede einzeln veröffentlicht.
 
 ## Was umgesetzt wurde
 
@@ -46,17 +46,17 @@ Die Testskripte der Etappen lagen im Arbeitsordner der Sitzung und sind nicht im
 
 ## Bekannte Probleme
 
-- Balance laut `docs/BALANCE.md`: Hallenmeisterin Ebba und Schüler Dorn sind bei gleichem Level zu stark (Spieler-Siegquote unter 40 %), Normal-Typen und der Sturmläufer zu schwach, Blitzleviathan und Sturmmanta zu stark. Die Simulation kennt keine Items, keinen Wechsel, keine AP und keine Doppelkampf-Regeln.
+- Balance laut `docs/BALANCE.md`: Hallenmeisterin Ebba war zu stark (37 % Siegquote bei gleichem Level) – in v1.36 um ein Level gesenkt, jetzt 56 %. Normal-Typen und der Sturmläufer zu schwach, Blitzleviathan und Sturmmanta zu stark. Die Simulation kennt keine Items, keinen Wechsel, keine AP und keine Doppelkampf-Regeln.
 - 356 Zeilen sind weiterhin länger als 400 Zeichen – fast alles Daten (Arten, Dialoge, Karten) und Blöcke in geschweiften Klammern, die das Werkzeug bewusst nicht anfasst.
 - Die Wächterkammer nutzt den Wiesenboden der Außenkarten; ein eigener Höhlenboden fehlt.
 - Wettermale stehen an berechneten Plätzen und können unauffällig am Kartenrand liegen; Hinweise geben die Bewohner.
 
 ## Nicht erledigt
 
-- Kampfmenüs und Safe-Area-Ränder aus Etappe 5 wurden nicht überarbeitet.
+- Kampfmenüs und Safe-Area-Ränder aus Etappe 5 wurden nicht umgebaut. Nachgemessen in v1.36: Kampfkacheln 76 px, Listenzeilen 60 px hoch, Ränder werden über `E.top`/`E.bot` berücksichtigt – ob das am echten Gerät passt, ist ungeprüft.
 - Handgebaute Endformen über die Starter hinaus.
 - Aufteilen der großen Dateien (`data.js`, `battle.js`, `menu.js`) in kleinere Module.
-- Balance-Korrekturen aus dem Bericht – bewusst offen, bis Rückmeldung aus einem echten Spieltest vorliegt.
+- Weitere Balance-Korrekturen (Normal-Typen, Sturmläufer, Blitzleviathan, Sturmmanta) – offen, bis Rückmeldung aus einem echten Spieltest vorliegt.
 
 ## Empfehlungen
 

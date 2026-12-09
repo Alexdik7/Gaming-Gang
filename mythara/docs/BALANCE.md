@@ -43,7 +43,7 @@ Sicherheitschef Dorn          world/maps.js         3    24   29 %   71 %   90 %
 Generaldirektorin Varn        story/kap3b.js        5    26   14 %   57 %   91 %    13.1    9 %   
 Torfstecher Hauke             world/moor.js         3    29   95 %  100 %  100 %     8.9   61 %   
 Irrlichtjägerin Frida         world/moor.js         4    29   20 %   58 %   88 %    11.9   13 %   
-Hallenmeisterin Ebba          story/arena.js        5    32   10 %   37 %   95 %    12.0    7 %   SCHWER [hitze]
+Hallenmeisterin Ebba          story/arena.js        5    31   18 %   56 %   95 %    11.9   15 %    [hitze]
 Kristallsammler Ottfried      world/moor.js         4    34   75 %   97 %  100 %    11.7   62 %   
 Tovin                         world/moor.js         2    34   92 %  100 %  100 %     6.5   65 %   
 Die Kristallräuber            world/moor.js         4    35   33 %   59 %   96 %    10.0   26 %   
@@ -98,47 +98,47 @@ Dornenwald        Flora        85      521    92 %       64 %                   
 Sonnenernte       Flora       140      165    95 %       61 %                       38 %
 Felslawine        Fels         85     2378    82 %       60 %                       56 %
 Orkanstoß         Sturm        90      798    84 %       60 %                       52 %
-Blitznetz         Funke        65     5063    94 %       58 %                       41 %
+Blitznetz         Funke        65     5016    94 %       59 %                       41 %
 Tiefenwoge        Flut        140      165    92 %       58 %                       26 %
 Gezeitenbruch     Flut         90     1433    85 %       57 %                       51 %
 Morgenglanz       Licht       150       80    93 %       55 %                       35 %
-Erdstoß           Fels         70     7171    88 %       54 %                       49 %
+Erdstoß           Fels         70     7185    88 %       55 %                       49 %
 Finsterklaue      Schatten     75     1953    92 %       54 %                       38 %
-Saatregen         Flora        55     2003    94 %       53 %                       51 %
-Flammenrad        Glut         60     2840    93 %       53 %                       42 %
+Saatregen         Flora        55     2009    94 %       53 %                       51 %
+Flammenrad        Glut         60     2866    93 %       53 %                       42 %
 Prismastrahl      Licht        85      139    93 %       53 %                       34 %
-Wirbelwind        Sturm        75     4159    89 %       52 %                       41 %
+Wirbelwind        Sturm        75     4128    89 %       52 %                       41 %
 Feuersturm        Glut         90      813    85 %       52 %                       42 %
 Sonnenlanze       Licht        80     1793    88 %       51 %                       42 %
+Wurzelgriff       Flora        70     3301    95 %       51 %                       34 %
 Moorschlag        Flora        75      475    87 %       51 %                       48 %
-Wurzelgriff       Flora        70     3243    95 %       51 %                       34 %
-Zucken            Funke        45     2727    98 %       50 %                       55 %
-Sturzflut         Flut         75     4881    88 %       49 %                       37 %
+Zucken            Funke        45     2725    98 %       50 %                       55 %
+Sturzflut         Flut         75     4927    87 %       50 %                       37 %
 Steinwurf         Fels         50     6286    93 %       48 %                       45 %
-Sturzflug         Sturm        60     2920    93 %       46 %                       42 %
+Sturzflug         Sturm        60     2908    93 %       47 %                       42 %
+Wellenschlag      Flut         60     2764    91 %       45 %                       37 %
 Nebelhauch        Schatten     50     1521    98 %       45 %                       28 %
-Lohe              Glut         75     3428    90 %       45 %                       29 %
-Wellenschlag      Flut         60     2739    92 %       45 %                       36 %
-Schattenbiss      Schatten     55     2620    98 %       44 %                       31 %
-Spritzer          Flut         45     3136    99 %       44 %                       38 %
+Schattenbiss      Schatten     55     2621    98 %       44 %                       31 %
+Lohe              Glut         75     3360    89 %       44 %                       27 %
+Spritzer          Flut         45     3136    98 %       44 %                       38 %
 Magmasturz        Glut        140      209    96 %       43 %                       24 %
-Glutfunke         Glut         45     1334    99 %       43 %                       33 %
-Böe               Sturm        45     4876    99 %       43 %                       41 %
+Glutfunke         Glut         45     1389    99 %       43 %                       33 %
+Böe               Sturm        45     4869    99 %       43 %                       41 %
 Urgewalt          Normal       95      982    90 %       41 %                       37 %
 Wuchtschlag       Normal       75      613    91 %       41 %                       16 %
-Blattklinge       Flora        45     4399    99 %       38 %                       39 %
-Lichtstrahl       Licht        55     1596    98 %       38 %                       20 %
-Rempler           Normal       40     4609    98 %       23 %                       27 %
-Kratzer           Normal       40     1678    99 %       21 %                       16 %
-Blitzstart        Normal       40     2251    98 %       15 %                       49 %
+Blattklinge       Flora        45     4409    99 %       38 %                       39 %
+Lichtstrahl       Licht        55     1488    98 %       37 %                       20 %
+Rempler           Normal       40     4612    98 %       23 %                       27 %
+Kratzer           Normal       40     1676    99 %       21 %                       16 %
+Blitzstart        Normal       40     2252    98 %       15 %                       49 %
 ```
 
-Statusattacken (Einsätze): Einigeln 2149, Schlaflied 1501, Knurren 1398, Heilglanz 1300, Deckung 1033, Nachtschleier 673, Giftsporen 531, Starrblick 473
+Statusattacken (Einsätze): Einigeln 2140, Schlaflied 1501, Knurren 1412, Heilglanz 1300, Deckung 1032, Nachtschleier 729, Giftsporen 531, Starrblick 473
 
 Kaum oder nie gewählt (unter 40 Einsätze): Urkraftstoß
 
 ## 5. Zusammenfassung
 
-- 44 feste Gegner gerechnet, davon auffällig schwer: Hallenmeisterin Ebba (max 32, 37 %).
+- 44 feste Gegner gerechnet, davon auffällig schwer: keiner.
 - Auffällig leicht: keiner.
 - Längste Kämpfe: Hüterin Maelis 16 Runden, Okan und Hedda 16 Runden, Händler Voss 15 Runden, Hallenmeisterin Runhild 14 Runden, Generaldirektorin Varn 13 Runden.
