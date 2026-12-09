@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.25.0:** Werkzeuge: `node mythara/tools/balance.mjs [--hart]` (sammelt alle festen Gegner-Teams per Regex aus dem Quelltext und ermittelt das nötige Level eines Musterteams) und `node mythara/tools/check.mjs` (Verweise in Arten/Attacken/Fundorten/Items, `sw.js`-Liste, Erreichbarkeit jeder Art). Dafür liegen die Moor-Daten jetzt in `js/data/moor_data.js` (ohne Oberfläche). Sammelbuch: A oder Antippen zeigt Fundorte und Entwicklungsweg (`dexInfo` in menu.js, verzweigte Wege in `ALT`). Angleichungen: Arena-Schüler 2/3 etwas stärker, Torfstecher Hauke stärker, Okan + Hedda Level 51–53. Hinweis: Die Fundtabelle `WILD.aue` gehört zur Karte Helix-Außenposten.
+
 **v1.24.0:** Doppelkampf nutzt jetzt dieselben Attacken-Abläufe wie der Einzelkampf (`Duo.anim` baut einen Adapter für `moveFx`: `a`, `pos`, `vfx`, `shape`, `flash`; Formen über `drawShapeOf` aus battle.js; Anlauf/Sprung über `a.dash`/`a.jump`/`a.to`). Endformen heben sich ab: `third()` verschiebt die Farben (`mixHex`) und setzt `shards` (kreisende Kristallsplitter + Lichtkranz in beasts.js), auch für Starter-Endformen und Moor-Endformen.
 
 **v1.23.0:** Mit Freunden per Code (`friends` in extras.js, Optionen → „Mit Freunden“): Tausch-Code `MYT.` (Mythe verlässt den Spielstand, Trageitem zurück in den Beutel, benutzte Codes in `state.codes` – eigener oder schon eingelöster Code wird abgelehnt), Kampf-Code `MYK.` (Team als Gegner, Einzel oder Doppel über `G.duelMons`). Eingaben werden mit `valid()` geprüft.
