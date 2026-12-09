@@ -8,10 +8,12 @@ import * as K4 from './kap2b.js';
 
 export function goal(s) {
   const f = s.flags;
+  if (!f.salzwacht && !f.orden_6 && s.map === 'kuestenweg') return { t: 'Die Funkenhalle', d: 'Salzwacht lässt Hüter nur mit dem Funkenorden ein. Die Funkenhalle (gelbes Dach) steht im Nordosten des Küstenwegs. Thema: Funke – Gegner um Level 12 bis 14.' };
   if (!f.salzwacht) return { t: 'Die Küstenstraße', d: 'Verlasse Erlenfurt über die Oststraße (hinter der Markthalle) und folge der Küste bis Salzwacht.' };
   if (!f.k2start) return { t: 'Maelis’ Ruf', d: 'Maelis wartet im Hafenamt von Salzwacht (grünes Dach).' };
   if (!f.schwimmen) return { t: 'Das erloschene Leuchtfeuer', d: f.lichtItem ? 'Bring das Licht zu Leuchtturmwärter Oll (rot-weißer Turm).' : 'Drei Pläne: Brigga (Hafenamt), Kron (Helix-Kontor) oder Kapitänin Nessa (Südsteg). Wärter Oll wartet im Turm.' };
   if (!f.insel) return { t: 'Die Gezeiteninsel', d: 'Stell dich am Hafen ans Wasser und drück A für den Wellenritt. Der Schrein liegt auf der Insel im Südosten.' };
+  if (!f.see && !f.orden_2) return { t: 'Die Gezeitenhalle', d: 'Auf die offene See darf nur, wer den Gezeitenorden trägt. Hallenmeister Korv prüft dich in der Gezeitenhalle von Salzwacht. Thema: Flut – Gegner um Level 15 bis 17.' };
   return K4.goal(s);
 }
 export function onMap(G, id) { if (id === 'salzwacht') G.state.flags.salzwacht = true; K4.onMap(G, id); }

@@ -45,8 +45,22 @@ export const HALLEN = {
     win: ['Malve klopft sich die Erde von den Händen und lächelt.', 'Malve: Gut gewachsen. Nimm einen Spruch mit, den ich jedem Lehrling ins Beet lege:'],
     verse: '„Was du pflanzt, gehört dir nicht.\nEs gehört dem, der nach dir kommt.“',
     town: f => (f.ende ? ['Malve: Der Berg ist ruhig, höre ich. Dann lohnt es sich wieder, Bäume zu pflanzen.'] : f.erlenfurt ? ['Malve: In Erlenfurt führt Ylva die Windhalle. Sie war einmal so ungeduldig wie du. Hör ihr zu – sie hat es gelernt.'] : ['Malve: Mit meinem Orden lässt Jost dich an den Pass. Dahinter liegt Erlenfurt, und in Erlenfurt wartet Ylva mit der Windhalle.']) },
+  6: { who: 'Tjark', fac: 'freie', bonus: 'klarbeere', top: 49,
+    met: ['Tjark: Besuch! Vorsicht an der linken Spule, die beißt. Die rechte auch. Eigentlich beißen alle.', 'Tjark: Ich war Maschinist bei Helix, bis ich gemerkt habe, dass die ihre Blitze aus dem Boden saugen statt aus dem Himmel. Seitdem baue ich hier – mit Seewind und Geduld.'],
+    react: f => (f.pumpe === 'kaputt' ? ['Tjark: Du hast die Pumpe am Pass zerlegt, höre ich. Sauber war das nicht. Aber gründlich. Gefällt mir.'] : f.pumpe === 'aus' ? ['Tjark: Die Pumpe am Pass hast du abgeschaltet, statt sie zu zerschlagen. Das ist Handwerk. Respekt.'] : f.pumpe ? ['Tjark: Gedrosselt hast du die Pumpe am Pass. Halb an, halb aus. Na ja. Ein Funke kennt kein Halb.'] : ['Tjark: Dich kenne ich noch nicht. Das ändern wir jetzt.']),
+    good: f => f.pumpe === 'aus', tip: 'Tjark: Ein Tipp vom Maschinisten: Funke prallt an Fels einfach ab – gar keine Wirkung. Wer einen Stein im Team hat, steht bei mir trocken. Flut und Sturm dagegen leiten prächtig.',
+    win: ['Tjark wischt sich die rußigen Finger an der Schürze ab und grinst.', 'Tjark: Das hat geknistert! Nimm einen Spruch mit, der bei mir über der Werkbank hängt:'],
+    verse: '„Ein Funke fragt nicht, ob er darf.\nEr fragt nur, was als Nächstes brennt.“',
+    town: f => (f.ende ? ['Tjark: Seit der Berg ruhig ist, laden meine Spulen wieder gleichmäßig. Wusste ich doch, dass das zusammenhängt.'] : f.salzwacht ? ['Tjark: In Salzwacht sitzt Korv in der Gezeitenhalle. Alter Seebär. Ohne seinen Orden lässt Nessa dich nicht aufs offene Wasser.'] : ['Tjark: Mit meinem Orden kommst du durchs Stadttor von Salzwacht. Grüß Korv von mir – und sag ihm, seine Halle tropft.']) },
+  7: { who: 'Gunda', fac: 'gilde', bonus: 'kraftband', top: 51,
+    met: ['Gunda: Du hast meine Wand eingerissen. Gut. Dafür steht sie da.', 'Gunda: Dieser Hohlweg ist älter als die Gilde. Die ersten Hüter haben ihn mit ihren Mythen in den Berg geschlagen – Brocken für Brocken. Wer hier durch will, soll wissen, wie sich das anfühlt.'],
+    react: f => (f.pumpe7 ? ['Gunda: Von der Küste kommt Kunde über die Großpumpe. Du triffst Entscheidungen, die anderen zu schwer sind. Der Berg mag solche Leute.'] : ['Gunda: Du redest wenig. Der Berg auch. Fangen wir an.']),
+    good: f => !!f.brecher, tip: 'Gunda: Ein Rat, in Stein gemeißelt: Meine Mythen sind Fels. Flut und Flora brechen sie auf. Funke kannst du dir sparen – der prallt einfach ab.',
+    win: ['Gunda legt eine Hand flach auf den Boden, als höre sie auf etwas.', 'Gunda: Der Berg hat nichts dagegen. Dann nimm mit, was er jedem sagt, der lange genug stillhält:'],
+    verse: '„Was fest steht, muss nicht laut sein.\nWas laut ist, steht selten fest.“',
+    town: f => (f.ende ? ['Gunda: Ignarok schläft wieder. Ich spüre es in den Sohlen. Danke.'] : f.glutheim ? ['Gunda: In Glutheim führt Ebba die Schlackenhalle. Sie schmilzt, was ich aufschichte. Wir verstehen uns trotzdem.'] : ['Gunda: Mit meinem Orden lässt dich die Torwache nach Glutheim. Der Rat dort redet viel. Hör trotzdem zu.']) },
 };
-const N = h => ({ name: 'Hallenmeister' + (h.who === 'Korv' ? ' ' : 'in ') + h.who });
+const N = h => ({ name: 'Hallenmeister' + (h.who === 'Korv' || h.who === 'Tjark' ? ' ' : 'in ') + h.who });
 // Vor dem Kampf: einmalige Vorstellung, Reaktion auf Entscheidungen, Rat bei gutem Ruf oder passender Entscheidung
 export async function vorKampf(G, n) { const h = HALLEN[n], f = G.state.flags; if (!f['halle_' + n]) { f['halle_' + n] = true; await say(h.met, N(h)); } await say(h.react(f), N(h)); if (h.good(f) || (G.state.rep?.[h.fac] || 0) >= 2) await say(h.tip, N(h)); }
 // Nach dem Sieg: Strophe, Ruf, Bonus bei passender Entscheidung

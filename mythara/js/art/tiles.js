@@ -14,9 +14,9 @@ const PAL = {
 const RGB = Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, v.map(h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; })]));
 
 // Ganze Karte als ein Bild malen. rows: Zeichenzeilen. Liefert { base, water[] (Liste Wasserfelder) }
-export function paintGround(rows, seed = 1, indoor = false) {
+export function paintGround(rows, seed = 1, indoor = false, terr = null) {
   const w = rows[0].length, h = rows.length, p = new Px(w * T, h * T);
-  const at = (tx, ty) => TERRAIN[rows[ty < 0 ? 0 : ty >= h ? h - 1 : ty][tx < 0 ? 0 : tx >= w ? w - 1 : tx]] || 'grass';
+  const at = (tx, ty) => { const c = rows[ty < 0 ? 0 : ty >= h ? h - 1 : ty][tx < 0 ? 0 : tx >= w ? w - 1 : tx]; return terr?.[c] || TERRAIN[c] || 'grass'; };
   // Pixel → Gelände mit verwackelter Grenze (drinnen gerade Kanten)
   const ter = (x, y) => { if (indoor) return at(x >> 4, y >> 4); const wx = (vn(x, y, 9, seed) - 0.5) * 7 + (hash(x, y, seed) - 0.5) * 1.6, wy = (vn(x, y, 9, seed + 7) - 0.5) * 7 + (hash(y, x, seed) - 0.5) * 1.6; return at(Math.floor((x + wx) / T), Math.floor((y + wy) / T)); };
   const W = w * T, H = h * T, map = new Array(W * H);

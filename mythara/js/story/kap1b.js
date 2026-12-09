@@ -18,6 +18,7 @@ export function goal(s) {
   if (!f.pass) return { t: 'Der gesperrte Pass', d: f.jost ? 'Drei Angebote: Seile von Idun (Station), ein Sprengsatz von Brakk (Lindenhain) oder Okans geheimer Pfad.' : 'Hüter Jost bewacht den Weg nach Erlenfurt im Norden des Lindenpfads.' };
   if (!f.erlenfurt) return { t: 'Über den Grat', d: 'Folge dem Erlenpass nach Norden bis Erlenfurt.' };
   if (!f.zugang) return { t: 'Drei Stimmen', d: 'Sela (Gildenhalle), Vey (Helix-Station) und Soot (Keller hinter dem Dornbusch) – wer öffnet dir den Weg zum Außenposten?' };
+  if (!f.kap1 && !f.orden_1) return { t: 'Die Windhalle', d: 'Die Wache lässt nur Träger des Windordens zum Außenposten. Die Windhalle von Hallenmeisterin Ylva steht in Erlenfurt. Thema: Sturm – Gegner um Level 10 bis 12.' };
   if (!f.kap1) return { t: 'Die Ätherpumpe', d: 'Der Außenposten liegt nördlich von Erlenfurt. Etwas Großes ist vom Berg gekommen.' };
   return null;
 }

@@ -11,6 +11,7 @@ export function goal(s) {
   const f = s.flags; if (!f.kap2) return null;
   if (!f.reise) return { t: 'Der dritte Wächter', d: 'Maelis im Hafenamt von Salzwacht hat etwas für die weite Reise.' };
   if (!f.brecher) return { t: 'Zurück nach Hause', d: 'Reise nach Lindenhain (SELECT → Windreise) und sprich mit Dorfälteste Runa.' };
+  if (!f.glutheim && !f.orden_7 && s.map === 'hohlweg') return { t: 'Die Felsenhalle', d: 'Die Torwache von Glutheim will den Felsenorden sehen. Die Felsenhalle steht auf halbem Weg im Hohlweg, östlich der Straße. Thema: Fels – Gegner um Level 19 bis 21.' };
   if (!f.glutheim) return { t: 'Der alte Hohlweg', d: 'Zerschlage die Felsen am Südausgang von Lindenhain (davor A drücken) und folge dem Hohlweg nach Süden.' };
   if (!f.rat) { const n = (f.hedda ? 1 : 0) + (f.krull ? 1 : 0) + (f.voss ? 1 : 0); return { t: `Der Rat von Glutheim (${n}/3)`, d: n >= 2 ? 'Du hast genug Stimmen. Sprich mit Ratsvorsteherin Alma im Ratshaus (goldenes Dach).' : 'Überzeuge mindestens zwei: Schmiedin Hedda (Schmiede), Bergmann Krull (Haus im Osten), Händler Voss (Ratshaus).' }; }
   return K6.goal(s);

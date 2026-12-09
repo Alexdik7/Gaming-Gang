@@ -51,7 +51,7 @@ Dazu: Level-Kurve der Hauptgeschichte anheben (Finale um Level 40), Hüterprüfu
 | Etappe | Inhalt |
 |---|---|
 | W1.1 ✅ v1.38 | Arena-Baukasten: Themen-Räume je Typ (Boden, Wände, Licht, Wetter, Musik), Halle 1 Flora am Lindenpfad als Pflicht-Tor |
-| W1.2 | Halle 3 Funke und Halle 5 Fels, Tore in Kapitel 1 und 2, vorhandene Hallen 2 und 4 werden Pflicht |
+| W1.2 ✅ v1.39 | Funkenhalle (Küstenweg, Lichter-Rätsel) und Felsenhalle (Hohlweg, Felsbrecher-Rätsel), Tore in Kapitel 1–3: Windorden → Außenposten, Funkenorden → Salzwacht, Gezeitenorden → See, Felsenorden → Glutheim |
 | W1.3 | Halle 8 Licht, Moor als Pflichtstrecke, Hallen 6 und 7 als Tore in Kapitel 3 |
 | W1.4 | Level-Kurve, Nebenaufgaben als Tore, Liga, Nachholweg für fertige Spielstände, Durchlauf-Test |
 | W2.1 | Reise nach Ysmar, neuer Kachelsatz und Figuren, erste Stadt, erste 15 Mythen |

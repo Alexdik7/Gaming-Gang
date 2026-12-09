@@ -17,9 +17,9 @@ export class World {
   get s() { return this.G.state; }
   load(id, x, y, dir = 'down') {
     const M = MAPS[id], s = this.s; this.id = id; this.M = M; s.map = id;
-    this.rows = M.rows.map((r, yy) => [...r].map((c, xx) => ((c === 'b' && s.flags[`cut:${id}:${xx},${yy}`]) || (c === 'r' && s.flags[`brk:${id}:${xx},${yy}`]) ? '.' : c)));
+    this.rows = M.rows.map((r, yy) => [...r].map((c, xx) => ((c === 'b' && s.flags[`cut:${id}:${xx},${yy}`]) || (c === 'r' && s.flags[`brk:${id}:${xx},${yy}`]) ? (M.terr && c === 'r' ? '=' : '.') : c)));
     this.w = this.rows[0].length; this.h = this.rows.length;
-    if (!GC.has(id)) GC.set(id, paintGround(M.rows, M.seed || 1, !!M.indoor)); this.ground = GC.get(id);
+    if (!GC.has(id)) GC.set(id, paintGround(M.rows, M.seed || 1, !!M.indoor, M.terr)); this.ground = GC.get(id);
     this.p = { x, y, px: x * T, py: y * T, dir, moving: false, k: 0, fx: x, fy: y, ph: 0, jump: 0, ride: !M.indoor && !!s.riding };
     this.npcs = (M.npcs || []).filter(n => !n.show || n.show(s)).map(n => ({ ...n, px: n.x * T, py: n.y * T, ox: n.x, oy: n.y, moving: false, k: 0, ph: 0, wt: rnd(1, 4) }));
     this.items = (M.items || []).filter(i => !s.flags[i.id] && (!i.show || i.show(s)));
@@ -123,7 +123,7 @@ export class World {
     const p = this.p, lead = this.G.lead(), sp = this.G.species(lead.sp), h = { x: p.px, y: p.py, sp, ph: 0, face: x < p.x ? 'left' : 'right' }; this.helper = h; sfx.cry(sp.cry * 0.7);
     await tween(0.18, k => { h.x = p.px - (x * T - p.px) * k * 0.4; h.y = p.py - (y * T - p.py) * k * 0.4; });
     await tween(0.16, k => { h.x = p.px + (x * T - p.px) * (k * 1.1 - 0.4); h.y = p.py + (y * T - p.py) * (k * 1.1 - 0.4); h.ph = 1; }, easeOut);
-    sfx.strong(); E.shake = 0.8; this.rows[y][x] = '.'; this.s.flags[`brk:${this.id}:${x},${y}`] = true;
+    sfx.strong(); E.shake = 0.8; this.rows[y][x] = this.M.terr ? '=' : '.'; this.s.flags[`brk:${this.id}:${x},${y}`] = true;
     for (let i = 0; i < 30; i++) { const a = rnd(6.28), v = rnd(30, 130); this.parts.push({ x: x * T + 8, y: y * T + 9, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50, g: 260, l: rnd(0.4, 0.9), ml: 0.9, c: ['#8e8ea4', '#5a5a6a', '#b8b8c8', '#d9c39a'][i % 4], z: 3 }); }
     await tween(0.3, k => { h.x = p.px + (x * T - p.px) * 0.7 * (1 - k); h.y = p.py + (y * T - p.py) * 0.7 * (1 - k) - Math.sin(k * Math.PI) * 6; });
     this.helper = null; toast(`${lead.name} hat den Fels zertrümmert!`);
