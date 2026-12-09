@@ -14,7 +14,7 @@ export function goal(s) {
   if (!f.glutheim && !f.orden_7 && s.map === 'hohlweg') return { t: 'Die Felsenhalle', d: 'Die Torwache von Glutheim will den Felsenorden sehen. Die Felsenhalle steht auf halbem Weg im Hohlweg, östlich der Straße. Thema: Fels – Gegner um Level 19 bis 21.' };
   if (!f.glutheim) return { t: 'Der alte Hohlweg', d: 'Zerschlage die Felsen am Südausgang von Lindenhain (davor A drücken) und folge dem Hohlweg nach Süden.' };
   if (!f.rat) { const n = (f.hedda ? 1 : 0) + (f.krull ? 1 : 0) + (f.voss ? 1 : 0); return { t: `Der Rat von Glutheim (${n}/3)`, d: n >= 2 ? 'Du hast genug Stimmen. Sprich mit Ratsvorsteherin Alma im Ratshaus (goldenes Dach).' : 'Überzeuge mindestens zwei: Schmiedin Hedda (Schmiede), Bergmann Krull (Haus im Osten), Händler Voss (Ratshaus).' }; }
-  const offenTor = s => [[3, 'Schlackenorden (Ebba, Glutheim)'], [4, 'Nebelorden (Runhild, Torfstedt – Windreise ins Nebelmoor, dann nach Osten)'], [8, 'Kristallorden (Lioba, Kristallschlucht – südlich des Nebelmoors)']].filter(([n]) => !f['orden_' + n]).map(x => x[1]);
+  const offenTor = s => [[3, 'Schlackenorden (Ebba, Glutheim)'], [4, 'Nebelorden (Runhild, Torfstedt – Windreise ins Nebelmoor, dann nach Osten)'], [8, f.raeuber ? 'Kristallorden (Lioba, Kristallschlucht – südlich des Nebelmoors)' : 'Kristallorden (Lioba, Kristallschlucht – vorher mit Tovin aus Torfstedt die Kristallräuber vertreiben)']].filter(([n]) => !f['orden_' + n]).map(x => x[1]);
   if (!f.zAnkunft && !f.kap3 && offenTor(s).length) return { t: `Die drei Schlösser (${3 - offenTor(s).length}/3)`, d: `Das Tor der Helix-Zentrale öffnet sich nur mit den Orden der drei Hallen des Südens. Es ${offenTor(s).length === 1 ? 'fehlt' : 'fehlen'}: ${offenTor(s).join(' · ')}.` };
   return K6.goal(s);
 }

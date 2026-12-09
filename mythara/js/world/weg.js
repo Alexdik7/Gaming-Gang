@@ -5,7 +5,8 @@ import { MAPS } from './maps.js';
 import { label } from '../ui/ui.js';
 
 const HALLEN = [5, 1, 6, 2, 7, 3, 4, 8], SUED = [3, 4, 8];
-const halle = (s, L) => { const n = L.find(n => !s.flags['orden_' + n]); return n ? 'arena' + n : null; };
+// Die Kristallhalle öffnet erst nach der Nebenaufgabe: erst zu Tovin nach Torfstedt, dann zu den Räubern in die Schlucht
+const halle = (s, L) => { const n = L.find(n => !s.flags['orden_' + n]), f = s.flags; return !n ? null : n === 8 && !f.raeuber ? (f.tovinMoor ? 'schlucht' : 'torfstedt') : 'arena' + n; };
 // Titel der Ziel-Anzeige (Anfang genügt) → Zielkarte
 const ZIEL = [
   ['Ein besonderer Tag', 'home'], ['Der erste Bund', 'hueterhaus'], ['Tovin wartet', 'lindenhain'], ['Der Bericht', 'station'],
@@ -20,12 +21,14 @@ const ZIEL = [
 ];
 export function zielKarte(q, s) { if (!q) return null; const z = ZIEL.find(z => q.t.startsWith(z[0])); return z ? (typeof z[1] === 'function' ? z[1](s) : z[1]) : null; }
 
+const NPC_TOR = { zentrale: ['kern', 'varn'] }; // Übergänge, die über ein Gespräch laufen (Aufzug bei Varn)
 // Übergänge einer Karte: Ausgänge, Haustüren, Fußmatte nach draußen
 function edges(id) {
   const M = MAPS[id], L = []; if (!M) return L;
   for (const e of M.exits || []) if (e.to) L.push({ to: e.to, x: e.x, y: e.y, w: e.w || 1, h: e.h || 1 });
   for (const b of M.houses || []) if (b.to) L.push({ to: b.to, x: b.x + b.door, y: b.y + b.h, w: 1, h: 1, door: true });
   if (M.back) { let mx = M.rows[0].length >> 1, my = M.rows.length - 1; M.rows.forEach((r, y) => { const x = r.indexOf('m'); if (x >= 0) { mx = x; my = y; } }); L.push({ to: M.back.to, x: mx, y: my, w: 1, h: 1 }); }
+  const nt = NPC_TOR[id], n = nt && (M.npcs || []).find(n => n.id === nt[1]); if (n) L.push({ to: nt[0], x: n.x, y: n.y + 1, w: 1, h: 1 });
   return L;
 }
 const FLUG = ['lindenhain', 'erlenfurt', 'salzwacht', 'glutheim', 'nebelmoor', 'torfstedt'];

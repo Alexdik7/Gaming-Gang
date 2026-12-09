@@ -53,7 +53,7 @@ Dazu: Level-Kurve der Hauptgeschichte anheben (Finale um Level 40), Hüterprüfu
 | W1.1 ✅ v1.38 | Arena-Baukasten: Themen-Räume je Typ (Boden, Wände, Licht, Wetter, Musik), Halle 1 Flora am Lindenpfad als Pflicht-Tor |
 | W1.2 ✅ v1.39 | Funkenhalle (Küstenweg, Lichter-Rätsel) und Felsenhalle (Hohlweg, Felsbrecher-Rätsel), Tore in Kapitel 1–3: Windorden → Außenposten, Funkenorden → Salzwacht, Gezeitenorden → See, Felsenorden → Glutheim |
 | W1.3 ✅ v1.40 | Kristallhalle (Licht, Merk-Rätsel) in der Kristallschlucht; Tor der Zentrale verlangt Schlacken-, Nebel- und Kristallorden – Moor und Torfstedt sind damit Pflicht; Level-Kurve Kapitel 3 angehoben |
-| W1.4 | Level-Kurve, Nebenaufgaben als Tore, Liga, Nachholweg für fertige Spielstände, Durchlauf-Test |
+| W1.4 ✅ v1.41–1.42 | Minikarte mit Wegweiser, Nachholweg (Level 30 in der Zentrale), Kristallräuber als Pflicht-Nebenaufgabe, Liga mit acht Orden und Level 38–47, Durchlauf-Test `tools/durchlauf.cjs` – Welt 1 ist damit abgeschlossen |
 | W2.1 | Reise nach Ysmar, neuer Kachelsatz und Figuren, erste Stadt, erste 15 Mythen |
 | W2.2–W2.5 | Je zwei Arenen mit Gebiet, Geschichte, Mythen und einer neuen Funktion |
 | W2.6 | Finale Ysmar, Liga 2 |

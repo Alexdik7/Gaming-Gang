@@ -1,0 +1,44 @@
+// Durchlauf-Test der Hauptgeschichte (Welt 1): geht die Kette der Ziele Schritt für Schritt durch, indem die Flags gesetzt werden,
+// die das Spiel an dieser Stelle setzt. Geprüft wird je Schritt: stimmt das angezeigte Ziel, kennt die Minikarte eine Zielkarte,
+// gibt es einen Weg dorthin (zu Fuß oder per Windreise), und sind alle Pflicht-Tore vorher zu und nachher offen.
+// Kein Ersatz für echtes Spielen: Kämpfe, Dialoge und Laufwege werden hier nicht gespielt.
+// Aufruf: node mythara/tools/durchlauf.cjs   (Server: cd mythara && python3 -m http.server 8056)
+const { chromium } = require('playwright');
+const SCHRITTE = [ // [Flags, die jetzt dazukommen, erwarteter Anfang des Ziel-Titels, Karte, auf der man dabei steht]
+  [{}, 'Ein besonderer Tag', 'lindenhain'], [{ intro: 1 }, 'Der erste Bund', 'lindenhain'], [{ starter: 1 }, 'Tovin wartet', 'lindenhain'], [{ tovin1: 1 }, 'Der Bericht', 'lindenhain'],
+  [{ reiten: 1 }, 'Die Rankenhalle', 'lindenpfad'], [{ orden_5: 1 }, 'Der gesperrte Pass', 'lindenpfad'], [{ jost: 1, pass: 'gilde' }, 'Über den Grat', 'erlenpass'],
+  [{ erlenfurt: 1 }, 'Drei Stimmen', 'erlenfurt'], [{ zugang: 'gilde' }, 'Die Windhalle', 'erlenfurt'], [{ orden_1: 1 }, 'Die Ätherpumpe', 'erlenfurt'],
+  [{ pumpe: 'aus', kap1: 1 }, 'Die Funkenhalle', 'kuestenweg'], [{ orden_6: 1 }, 'Die Küstenstraße', 'kuestenweg'], [{ salzwacht: 1 }, 'Maelis’ Ruf', 'salzwacht'],
+  [{ k2start: 1 }, 'Das erloschene Leuchtfeuer', 'salzwacht'], [{ licht: 'gilde', schwimmen: 1 }, 'Die Gezeiteninsel', 'salzwacht'], [{ insel: 1 }, 'Die Gezeitenhalle', 'salzwacht'],
+  [{ orden_2: 1 }, 'Hinaus aufs Meer', 'salzwacht'], [{ see: 1 }, 'Die Großpumpe', 'see'], [{ pumpe7: 'aus', kap2: 1 }, 'Der dritte Wächter', 'salzwacht'],
+  [{ reise: 1 }, 'Zurück nach Hause', 'salzwacht'], [{ brecher: 1 }, 'Die Felsenhalle', 'hohlweg'], [{ orden_7: 1 }, 'Der alte Hohlweg', 'hohlweg'],
+  [{ glutheim: 1 }, 'Der Rat von Glutheim (0/3)', 'glutheim'], [{ hedda: 1, krull: 1, rat: 'gilde' }, 'Die drei Schlösser (0/3)', 'glutheim'],
+  [{ orden_3: 1 }, 'Die drei Schlösser (1/3)', 'glutheim'], [{ orden_4: 1 }, 'Die drei Schlösser (2/3)', 'torfstedt'], [{ tovinMoor: 1, raeuber: 1 }, 'Die drei Schlösser (2/3)', 'schlucht'],
+  [{ orden_8: 1 }, 'Die Zentrale', 'glutheim'], [{ zAnkunft: 1, varn: 'duell' }, 'Unter dem Berg', 'zentrale'], [{ kap3: 1, ende: 'siegel' }, 'Nach der Geschichte', 'lindenhain'],
+];
+// Pflicht-Tore: [Karte, Ziel, Schritt-Titel, ab dem es offen sein muss]
+const TORE = [['lindenpfad', 'erlenpass', 'Der gesperrte Pass'], ['erlenfurt', 'aussenposten', 'Die Ätherpumpe'], ['kuestenweg', 'salzwacht', 'Die Küstenstraße'], ['salzwacht', 'see', 'Hinaus aufs Meer'],
+  ['hohlweg', 'glutheim', 'Der alte Hohlweg'], ['schlucht', 'arena8', 'Die drei Schlösser (2/3)#2'], ['glutheim', 'zentrale', 'Die Zentrale']];
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:8056/?dev&map=lindenhain&x=13&y=14'); await p.waitForTimeout(1800);
+  const out = await p.evaluate(async ({ SCHRITTE, TORE }) => {
+    const { MAPS } = await import('/js/world/maps.js'), W = await import('/js/world/weg.js'), s = MY.state, f = s.flags, log = [], bad = [];
+    for (const k of Object.keys(f)) delete f[k]; f.lv12 = 1; f.lv30 = 1;
+    const tor = (map, to) => { const e = [...(MAPS[map].exits || []), ...(MAPS[map].houses || [])].find(e => e.to === to); return !e.gate || e.gate(s); };
+    const offen = {}, seen = {};
+    for (const [add, titel, karte] of SCHRITTE) {
+      Object.assign(f, add); MY.world.load(karte, MAPS[karte].back ? 5 : 13, MAPS[karte].back ? 5 : 14);
+      const q = MY.goal(), z = W.zielKarte(q, s), wg = W.wegweiser(MY.world, s, q);
+      seen[titel] = (seen[titel] || 0) + 1; const key = titel + (seen[titel] > 1 ? '#' + seen[titel] : '');
+      const ok = q && q.t.startsWith(titel), weg = !!wg && (wg.x !== undefined || wg.hier || wg.flug);
+      log.push(`${ok ? '✓' : '✗'} ${titel.padEnd(28)} Ziel-Karte ${String(z).padEnd(13)} ${weg ? (wg.flug ? 'Windreise ' + wg.flug : wg.hier ? 'ist hier' : 'Weg ✓') : 'KEIN WEG'}`);
+      if (!ok) bad.push(`Ziel: erwartet „${titel}“, angezeigt „${q && q.t}“`); if (!z || !MAPS[z]) bad.push(`keine Zielkarte für „${q && q.t}“`); if (!weg) bad.push(`kein Weg für „${titel}“ von ${karte}`);
+      for (const [map, to, ab] of TORE) { if (ab === key) offen[map + to] = true; const o = tor(map, to); if (o !== !!offen[map + to]) bad.push(`Tor ${map}→${to} bei „${key}“: ${o ? 'offen' : 'zu'}, erwartet ${offen[map + to] ? 'offen' : 'zu'}`); }
+    }
+    return { log, bad };
+  }, { SCHRITTE, TORE });
+  console.log(out.log.join('\n')); for (const x of [...out.bad, ...errs]) console.log('FEHLER', x);
+  console.log(out.bad.length || errs.length ? `${out.bad.length + errs.length} Fehler` : `Alles in Ordnung: ${SCHRITTE.length} Schritte, ${TORE.length} Tore.`);
+  await b.close(); process.exit(out.bad.length || errs.length ? 1 : 0);
+})();

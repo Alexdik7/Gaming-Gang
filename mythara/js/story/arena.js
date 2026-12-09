@@ -79,10 +79,11 @@ export const TORE = [{ map: 'lindenpfad', to: 'erlenpass', n: 5, frei: s => s.fl
   { map: 'kuestenweg', to: 'salzwacht', n: 6, frei: s => s.flags.salzwacht, deny: 'Am Stadttor von Salzwacht hängt ein Schild: „Einlass für Hüter nur mit dem Funkenorden.“ Die Funkenhalle (gelbes Dach) steht im Nordosten des Küstenwegs.' },
   { map: 'salzwacht', to: 'see', n: 2, frei: s => s.flags.see, deny: 'Kapitänin Nessa ruft vom Steg: „Auf die offene See nur mit dem Gezeitenorden! Korv prüft dich in der Gezeitenhalle hier in Salzwacht.“' },
   { map: 'hohlweg', to: 'glutheim', n: 7, frei: s => s.flags.glutheim, deny: 'Ein Torwächter von Glutheim versperrt den Weg: „Der Rat empfängt nur, wer den Felsenorden trägt. Die Felsenhalle steht hier im Hohlweg, ein Stück zurück nach Norden.“' },
+  { map: 'schlucht', to: 'arena8', ok: s => s.flags.raeuber || s.flags.orden_8, deny: 'An der Tür hängt ein Zettel: „Geschlossen, solange im Kristallkranz gegraben wird. Wer die Räuber vertreibt, ist willkommen. – Lioba“ Allein gegen zwei? Tovin in Torfstedt weiß vielleicht Rat.' },
   { map: 'glutheim', to: 'zentrale', ns: [3, 4, 8], frei: s => s.flags.zAnkunft || s.flags.kap3, deny: s => `Das Tor der Zentrale trägt drei Ätherschlösser – eines je Halle des Südens. Dir ${offenTor(s).length === 1 ? 'fehlt' : 'fehlen'} noch: ${offenTor(s).join(', ')}.` }];
-export const SUED = [[3, 'Schlackenorden (Ebba, Glutheim)'], [4, 'Nebelorden (Runhild, Torfstedt – Windreise ins Nebelmoor, dann nach Osten)'], [8, 'Kristallorden (Lioba, Kristallschlucht – südlich des Nebelmoors)']];
+export const SUED = [[3, 'Schlackenorden (Ebba, Glutheim)'], [4, 'Nebelorden (Runhild, Torfstedt – Windreise ins Nebelmoor, dann nach Osten)'], [8, 'Kristallorden (Lioba, Kristallschlucht – südlich des Nebelmoors; vorher mit Tovin aus Torfstedt die Kristallräuber vertreiben)']];
 export const offenTor = s => SUED.filter(([n]) => !s.flags['orden_' + n]).map(x => x[1]);
-for (const t of TORE) for (const e of [...(MAPS[t.map]?.exits || []), ...(MAPS[t.map]?.houses || [])]) if (e.to === t.to) { e.gate = s => !!((t.ns || [t.n]).every(n => s.flags['orden_' + n]) || t.frei(s)); e.gateDeny = t.deny; }
+for (const t of TORE) for (const e of [...(MAPS[t.map]?.exits || []), ...(MAPS[t.map]?.houses || [])]) if (e.to === t.to) { e.gate = t.ok ? s => !!t.ok(s) : s => !!((t.ns || [t.n]).every(n => s.flags['orden_' + n]) || t.frei(s)); e.gateDeny = t.deny; }
 export async function talk(G, n) {
   const A = ARENEN.find(a => n.id?.startsWith(a.id + '_')); if (!A) return false;
   const s = G.state, f = s.flags, N = { name: n.name }, key = A.id + '_r';
