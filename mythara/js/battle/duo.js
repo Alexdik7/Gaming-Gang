@@ -12,8 +12,8 @@ import { music } from '../audio/music.js';
 import { learnMove } from '../ui/learn.js';
 import { transition, drawShapeOf, evolveTeam } from './battle.js';
 import { moveFx } from './moves_fx.js';
+import { STG, damage } from './rules.js';
 
-const STG = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
 const slot = m => ({ m, b: new Beast(specOf(m)), a: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, stg: { atk: 0, def: 0, acc: 0 }, hp: m.hp, grd: 0, grdN: 0, chg: null, brk: 0 });
 
 class Duo {
@@ -98,11 +98,8 @@ class Duo {
       return this.msg(`${{ atk: 'Angriff', def: 'Verteidigung', acc: 'Genauigkeit' }[M.e.stat]} von ${tgS.m.name} ${M.e.by > 0 ? 'steigt' : 'sinkt'}!`, 0.4);
     }
     if (abH === 'rueckenwind' && Math.random() < 0.12) { await this.lunge(sl, 0.5); return this.msg(`${he.name} weicht mit Rückenwind aus!`, 0.4); }
-    const phys = M.k === 'phys', at = stat(me, phys ? 1 : 3) * (phys ? STG(sl.stg.atk) * (me.status === 'brand' ? 0.7 : 1) : 1), df = stat(he, phys ? 2 : 4) * (phys ? STG(ts.stg.def) : 1);
-    const e = eff(M.t, SPECIES[he.sp].types), stab = SPECIES[me.sp].types.includes(M.t) ? 1.5 : 1, hA = holdOf(me), crit = abH !== 'steinhaut' && Math.random() < (abM === 'nachtjaeger' ? 1 / 7 : 1 / 14) * (hA.k === 'kralle' ? 2 : 1);
     const prev = this.hitOn.get(ts), ally = prev && prev.sl !== sl && mine.includes(prev.sl), cb = ally ? COMBO[prev.t + '>' + M.t] : null, follow = cb ? 1.3 : ally && side === 'p' ? 1.2 : 1;
-    const mul = (hA.k === 'kraft' ? 1.1 : hA.k === 'type' && hA.type === M.t ? 1.2 : 1) * (holdOf(he).k === 'schutz' ? 0.9 : 1) * wxMul(this.wx, M.t) * (abM === 'notkraft' && stab > 1 && me.hp < maxHp(me) / 3 ? 1.4 : 1) * (phys && abH === 'steinhaut' ? 0.9 : 1) * follow * cw * (ts.grd ? 0.25 : 1);
-    const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * mul * (crit ? 1.5 : 1) * (0.85 + Math.random() * 0.15)));
+    const { phys, e, crit, dmg } = damage({ me, he, M, atk: sl.stg.atk, def: ts.stg.def, wx: this.wx, mul: follow * cw * (ts.grd ? 0.25 : 1) });
     const tough = abH === 'zaeh' && he.hp === maxHp(he) && dmg >= he.hp && he.hp > 1, bd = he.bond || 0, loyal = !tough && side === 'f' && dmg >= he.hp && he.hp > 1 && bd >= 50 && Math.random() < (bd >= 80 ? 0.18 : 0.1);
     if (e === 0) { await this.lunge(sl, 0.5); sfx.bump(); return this.msg(`Es hat keine Wirkung auf ${he.name}!`, 0.4); }
     this.hitOn.set(ts, { sl, t: M.t });

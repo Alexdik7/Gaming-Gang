@@ -127,7 +127,7 @@ export const HOLD_SHOP = [['heilbeere', 80], ['klarbeere', 90], ['flinkfeder', 5
 Object.assign(MOVES, {
   felslawine: { n: 'Felslawine', t: 'fels', k: 'phys', p: 85, a: 85, fx: 'rock' }, donnerschlag: { n: 'Donnerschlag', t: 'funke', k: 'spez', p: 80, a: 90, fx: 'spark', st: ['starre', 0.2] },
   finsterklaue: { n: 'Finsterklaue', t: 'schatten', k: 'phys', p: 75, a: 95, fx: 'dark' }, sonnenlanze: { n: 'Sonnenlanze', t: 'licht', k: 'spez', p: 80, a: 90, fx: 'light' },
-  wuchtschlag: { n: 'Wuchtschlag', t: 'normal', k: 'phys', p: 65, a: 95, fx: 'hit' }, nebelhauch: { n: 'Nebelhauch', t: 'schatten', k: 'spez', p: 50, a: 100, fx: 'dark', st: ['schlaf', 0.1] },
+  wuchtschlag: { n: 'Wuchtschlag', t: 'normal', k: 'phys', p: 75, a: 95, fx: 'hit' }, nebelhauch: { n: 'Nebelhauch', t: 'schatten', k: 'spez', p: 50, a: 100, fx: 'dark', st: ['schlaf', 0.1] },
 });
 Object.assign(SPECIES, {
   nebelluchs: sp('Nebelluchs', ['schatten'], [50, 58, 44, 56, 48, 72], { plan: 'quad', main: '#a8b0c8', belly: '#eef0f8', accent: '#5a5f80', glow: '#d8e0ff', ears: 'point', tail: 'fluff', pattern: 'spots', size: 0.84 }, [[1, 'kratzer'], [1, 'nachtschleier'], [8, 'nebelhauch'], [13, 'schattenbiss'], [18, 'starrblick']], { evo: ['schleierluchs', 26], lore: 'Man sieht ihn nur, wenn man nichts sieht. Im Nebel streift er lautlos um die Passhütten.', cry: 620 }),
@@ -157,7 +157,7 @@ WILD.see.push(['kieselkrabbe', 16, 13, 16, 'night']);
 export const FISH = [['silberling', 40, 0], ['quellmolch', 30, 0], ['tangling', 22, 0], ['kieselkrabbe', 14, 1, 'night'], ['tropfling', 16, 0, 'wx:regen'], ['wogenross', 8, 2], ['korallin', 8, 1], ['sturmrochen', 5, 3, 'wx:sturm'], ['mondbarsch', 2, 6, 'night']];
 
 // ---------------------------------------------------------------- Erweiterung v1.14: neue Baupläne (insect, drake, ghost), dritte Stufen, verzweigte Entwicklungen (`branch(m)` wählt die Form)
-MOVES.urgewalt = { n: 'Urgewalt', t: 'normal', k: 'phys', p: 85, a: 90, fx: 'hit' };
+MOVES.urgewalt = { n: 'Urgewalt', t: 'normal', k: 'phys', p: 95, a: 90, fx: 'hit' };
 Object.assign(SPECIES, {
   summling: sp('Summling', ['normal'], [42, 44, 40, 40, 42, 62], { plan: 'insect', main: '#f2c84a', belly: '#fff4c8', accent: '#5a4a3a', glow: '#e8f8ff', wings: true, pattern: 'stripes', size: 0.66 }, [[1, 'rempler'], [1, 'knurren'], [6, 'boe'], [11, 'wuchtschlag'], [16, 'giftsporen']], { evo: ['brummkoenig', 20], lore: 'Summt immer denselben Ton. Imker stimmen ihre Flöten nach ihm.', cry: 1300 }),
   brummkoenig: sp('Brummkönig', ['normal', 'sturm'], [76, 86, 70, 62, 70, 92], { plan: 'insect', main: '#e8b030', belly: '#fff4c8', accent: '#3a2a2a', glow: '#e8f8ff', wings: true, pattern: 'stripes', tail: 'spike', horn: 'crown', size: 1.06 }, [[1, 'wuchtschlag'], [1, 'boe'], [1, 'giftsporen'], [20, 'sturzflug'], [28, 'urgewalt'], [34, 'wirbelwind']], { lore: 'Führt Schwärme, die den Himmel verdunkeln. Wo er landet, blüht im nächsten Jahr alles doppelt.', cry: 420 }),
@@ -282,15 +282,15 @@ for (const k of ['urwaldhirsch', 'sonnenfuchs', 'tiefenotter', 'pelzkoloss', 'do
 Object.assign(MOVES, {
   deckung: { n: 'Deckung', t: 'normal', k: 'stat', p: 0, a: 100, fx: 'buff', pri: 2, ap: 8, e: { guard: 1, self: true } },
   blitzstart: { n: 'Blitzstart', t: 'normal', k: 'phys', p: 40, a: 100, fx: 'hit', pri: 1, brk: true, ap: 15 },
-  urkraftstoss: { n: 'Urkraftstoß', t: 'normal', k: 'phys', p: 120, a: 95, fx: 'hit', charge: true, ap: 5 },
-  sonnenernte: { n: 'Sonnenernte', t: 'flora', k: 'spez', p: 120, a: 95, fx: 'leaf', charge: true, wx: 'hitze', ap: 5 },
-  magmasturz: { n: 'Magmasturz', t: 'glut', k: 'spez', p: 120, a: 95, fx: 'fire', charge: true, wx: 'hitze', ap: 5, st: ['brand', 0.2] },
-  tiefenwoge: { n: 'Tiefenwoge', t: 'flut', k: 'spez', p: 120, a: 95, fx: 'water', charge: true, wx: 'regen', ap: 5 },
-  himmelssturz: { n: 'Himmelssturz', t: 'sturm', k: 'phys', p: 120, a: 95, fx: 'wind', charge: true, wx: 'sturm', ap: 5 },
-  bergsturz: { n: 'Bergsturz', t: 'fels', k: 'phys', p: 125, a: 90, fx: 'rock', charge: true, ap: 5 },
-  gewitterlanze: { n: 'Gewitterlanze', t: 'funke', k: 'spez', p: 120, a: 95, fx: 'spark', charge: true, wx: 'sturm', ap: 5, st: ['starre', 0.2] },
-  nachtschlund: { n: 'Nachtschlund', t: 'schatten', k: 'spez', p: 120, a: 95, fx: 'dark', charge: true, wx: 'nebel', ap: 5 },
-  morgenglanz: { n: 'Morgenglanz', t: 'licht', k: 'spez', p: 125, a: 90, fx: 'light', charge: true, ap: 5 },
+  urkraftstoss: { n: 'Urkraftstoß', t: 'normal', k: 'phys', p: 140, a: 95, fx: 'hit', charge: true, ap: 5 },
+  sonnenernte: { n: 'Sonnenernte', t: 'flora', k: 'spez', p: 140, a: 95, fx: 'leaf', charge: true, wx: 'hitze', ap: 5 },
+  magmasturz: { n: 'Magmasturz', t: 'glut', k: 'spez', p: 140, a: 95, fx: 'fire', charge: true, wx: 'hitze', ap: 5, st: ['brand', 0.2] },
+  tiefenwoge: { n: 'Tiefenwoge', t: 'flut', k: 'spez', p: 140, a: 95, fx: 'water', charge: true, wx: 'regen', ap: 5 },
+  himmelssturz: { n: 'Himmelssturz', t: 'sturm', k: 'phys', p: 140, a: 95, fx: 'wind', charge: true, wx: 'sturm', ap: 5 },
+  bergsturz: { n: 'Bergsturz', t: 'fels', k: 'phys', p: 150, a: 90, fx: 'rock', charge: true, ap: 5 },
+  gewitterlanze: { n: 'Gewitterlanze', t: 'funke', k: 'spez', p: 140, a: 95, fx: 'spark', charge: true, wx: 'sturm', ap: 5, st: ['starre', 0.2] },
+  nachtschlund: { n: 'Nachtschlund', t: 'schatten', k: 'spez', p: 140, a: 95, fx: 'dark', charge: true, wx: 'nebel', ap: 5 },
+  morgenglanz: { n: 'Morgenglanz', t: 'licht', k: 'spez', p: 150, a: 90, fx: 'light', charge: true, ap: 5 },
 });
 export const CHARGE = { normal: 'urkraftstoss', flora: 'sonnenernte', glut: 'magmasturz', flut: 'tiefenwoge', sturm: 'himmelssturz', fels: 'bergsturz', funke: 'gewitterlanze', schatten: 'nachtschlund', licht: 'morgenglanz' };
 // Duo-Kombos im Doppelkampf: trifft erst Typ A, dann vom Partner Typ B dasselbe Ziel in derselben Runde, wirkt B × 1,3.

@@ -8,6 +8,7 @@ import { Vfx, RAMP } from './vfx.js';
 import { drawBg, bgTheme } from './bg.js';
 import { SPECIES, MOVES, TYPES, ITEMS, STATUS, ABIL, STATN, eff } from '../data/data.js';
 import { FELD } from '../world/feld.js';
+import { STG, damage, pickMove } from './rules.js';
 import { moveNote, stat, maxHp, gainXp, mkMon, ap, apMax, useAp, catchRate, specOf, monName, catchP, abilOf, holdOf, bondUp } from '../data/mon.js';
 import { WX, wxOf, wxMul, wxAcc, drawWx } from '../world/wx.js';
 import { nameEntry } from '../intro.js';
@@ -15,7 +16,6 @@ import { panel, label, font, wrap, COL, choose, say, ask, selFrame, pointer } fr
 import { music } from '../audio/music.js';
 import { learnMove } from '../ui/learn.js';
 
-const STG = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
 const FXC = { hit: ['#ffffff', '#ffe9a8'], slash: ['#ffffff', '#cfe8ff'], leaf: ['#63bd68', '#b8f08a', '#f2e060'], fire: ['#ffd040', '#f07a2a', '#e8401a'], water: ['#9ad4ff', '#3a9cf0', '#e8f8ff'], wind: ['#e0f8ff', '#8ad8e8', '#ffffff'], rock: ['#b09060', '#8a6a48', '#d8c098'], spark: ['#fff8a0', '#f2d040', '#ffffff'], dark: ['#8060b8', '#3a2a58', '#c8a8ff'], light: ['#fff8d0', '#ffe890', '#ffffff'], roar: ['#ffffff'], buff: ['#ffb24a', '#ffe9a8'], heal: ['#7dffb0', '#e8fff0'] };
 
 class Battle {
@@ -88,21 +88,7 @@ class Battle {
   aimHit(miss) { const A = this.aim, d = miss ? 99 : Math.abs(this.aimR() - A.target), g = d < 2.2 ? 3 : d < 5 ? 2 : d < 9 ? 1 : 0, G2 = [['Daneben…', 1, '#a0a0a0'], ['Gut!', 1.3, '#7ad05a'], ['Super!', 1.7, '#3aa8ff'], ['PERFEKT!', 2.4, '#ffd23a']][g]; A.q = g; A.rr = this.aimR(); A.k = 0; A.pop = G2; (g === 3 ? sfx.get : g ? sfx.ok : sfx.bump)(); const t = this.pos('f'); if (g === 3) { this.flash = 0.25; tween(0.3, k => (this.flash = 0.25 * (1 - k))); for (let i = 0; i < 22; i++) { const an = i / 22 * 6.28; this.vfx.add({ kind: 'spark', x: t.x, y: t.y - 38, vx: Math.cos(an) * 110, vy: Math.sin(an) * 80, l: 0.5, s0: 2, ramp: i % 2 ? ['#ffd23a'] : ['#ffffff'] }); } } tween(0.55, k => (A.k = k)).then(() => { this.mode = 'wait'; const r = this.aimRes; this.aim = null; r({ grade: g, mult: G2[1] }); }); }
   evolve() { return evolveTeam(this.G); }
   // Gegner-Verhalten: Wilde handeln meist aus dem Bauch, Trainer und Hallenmeister wägen ab – K.o. suchen, Zustände nur wenn sinnvoll, heilen bei wenig KP, Deckung gegen gesammelte Kraft.
-  aiMove() {
-    const F = this.F, P = this.P, tp = SPECIES[P.sp].types, smart = this.o.boss || this.o.epic ? 0.92 : this.o.trainer ? 0.7 : 0.3;
-    if (Math.random() > smart) { const ok = F.moves.filter(id => !MOVES[id].p || eff(MOVES[id].t, tp) > 0), L = ok.length ? ok : F.moves; return L[Math.floor(Math.random() * L.length)]; }
-    const est = M => { const ph = M.k === 'phys'; return (((2 * F.lvl / 5 + 2) * M.p * stat(F, ph ? 1 : 3) * (ph ? STG(this.stg.f.atk) : 1) / (stat(P, ph ? 2 : 4) * (ph ? STG(this.stg.p.def) : 1))) / 50 + 2) * 1.25 * (SPECIES[F.sp].types.includes(M.t) ? 1.5 : 1) * eff(M.t, tp) * wxMul(this.wx, M.t); };
-    const imm = st => (st === 'brand' && tp.includes('glut')) || (st === 'starre' && tp.includes('funke')) || (st === 'gift' && tp.includes('flora')), fk = F.hp / maxHp(F);
-    let best = F.moves[0], bs = -1e9;
-    for (const id of F.moves) { const M = MOVES[id], e = M.e || {}; let sc;
-      if (M.p) { const now = !M.charge || M.wx === this.wx, d = est(M) * (M.charge ? (now ? 0.75 : 0.5) : 1) * Math.min(100, M.a) / 100; sc = Math.min(d, P.hp) / maxHp(P) * 100 + (d >= P.hp && now ? 60 + (M.pri ? 20 : 0) : 0) + (M.brk && this.chg.p ? 50 : 0); }
-      else if (e.guard) sc = this.grdN.f ? 2 : this.chg.p ? 120 : 9;
-      else if (e.status) sc = P.status || imm(e.status) ? 0 : fk > 0.5 ? 48 : 22;
-      else if (e.heal) sc = fk < 0.4 ? 90 : fk < 0.6 ? 35 : 0;
-      else { const st = this.stg[e.self ? 'f' : 'p'][e.stat]; sc = Math.abs(st) >= 2 ? 0 : this.turn < 2 && fk > 0.6 ? 34 : 14; }
-      sc *= rnd(0.85, 1.15); if (sc > bs) { bs = sc; best = id; } }
-    return best;
-  }
+  aiMove() { return pickMove({ F: this.F, P: this.P, stgF: this.stg.f, stgP: this.stg.p, wx: this.wx, turn: this.turn, pCharging: !!this.chg.p, grdN: this.grdN.f, smart: this.o.boss || this.o.epic ? 0.92 : this.o.trainer ? 0.7 : 0.3 }); }
   async attack(side, id) {
     const me = side === 'p' ? this.P : this.F, he = side === 'p' ? this.F : this.P, o = side === 'p' ? 'f' : 'p', M = MOVES[id], A = this.a[side];
     if (me.hp <= 0) return;
@@ -126,9 +112,7 @@ class Battle {
       const tg = M.e.self ? side : o, st = this.stg[tg]; st[M.e.stat] = Math.max(-4, Math.min(4, st[M.e.stat] + M.e.by));
       return this.msg(`${{ atk: 'Angriff', def: 'Verteidigung', acc: 'Genauigkeit' }[M.e.stat]} von ${(M.e.self ? me : he).name} ${M.e.by > 0 ? 'steigt' : 'sinkt'}!`, 0.5);
     }
-    const phys = M.k === 'phys', at = stat(me, phys ? 1 : 3) * (phys ? STG(this.stg[side].atk) * (me.status === 'brand' ? 0.7 : 1) : 1), df = stat(he, phys ? 2 : 4) * (phys ? STG(this.stg[o].def) : 1);
-    const e = eff(M.t, SPECIES[he.sp].types), stab = SPECIES[me.sp].types.includes(M.t) ? 1.5 : 1, crit = abH !== 'steinhaut' && Math.random() < (abM === 'nachtjaeger' ? 1 / 7 : 1 / 14) * (holdOf(me).k === 'kralle' ? 2 : 1), hA = holdOf(me), hold = (hA.k === 'kraft' ? 1.1 : hA.k === 'type' && hA.type === M.t ? 1.2 : 1) * (holdOf(he).k === 'schutz' ? 0.9 : 1) * wxMul(this.wx, M.t), nk = abM === 'notkraft' && stab > 1 && me.hp < maxHp(me) / 3 ? 1.4 : 1;
-    const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * nk * hold * cw * (this.grd[o] ? 0.25 : 1) * (phys && abH === 'steinhaut' ? 0.9 : 1) * (crit ? 1.5 : 1) * rnd(0.85, 1))), tough = abH === 'zaeh' && he.hp === maxHp(he) && dmg >= he.hp && he.hp > 1, bd = he.bond || 0, loyal = !tough && o === 'p' && dmg >= he.hp && he.hp > 1 && bd >= 50 && Math.random() < (bd >= 80 ? 0.18 : 0.1);
+    const { phys, e, crit, nk, dmg } = damage({ me, he, M, atk: this.stg[side].atk, def: this.stg[o].def, wx: this.wx, mul: cw * (this.grd[o] ? 0.25 : 1) }), tough = abH === 'zaeh' && he.hp === maxHp(he) && dmg >= he.hp && he.hp > 1, bd = he.bond || 0, loyal = !tough && o === 'p' && dmg >= he.hp && he.hp > 1 && bd >= 50 && Math.random() < (bd >= 80 ? 0.18 : 0.1);
     if (e === 0) { await this.lunge(side, 0.5); sfx.bump(); return this.msg(`Es hat keine Wirkung auf ${he.name}!`, 0.5); }
     if (await moveFx(this, id, side, o) === false) await this.lunge(side, 1, () => this.fx(M.fx, o, side));
     he.hp = tough || loyal ? 1 : Math.max(0, he.hp - dmg); const big = e > 1 || crit; (big ? sfx.strong : sfx.hit)(); E.shake = big ? 0.8 : 0.4; this.pop = { side: o, n: dmg, k: 0, big }; tween(0.9, k => (this.pop.k = k)).then(() => (this.pop = null));
