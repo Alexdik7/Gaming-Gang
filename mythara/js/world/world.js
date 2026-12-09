@@ -80,11 +80,13 @@ export class World {
     const ex = (M.exits || []).find(e => p.y >= e.y && p.y < e.y + (e.h || 1) && p.x >= e.x && p.x < e.x + (e.w || 1));
     if (ex?.to) return this.warp(ex.to, ex.tx + (ex.h ? 0 : p.x - ex.x), ex.ty + (ex.h ? p.y - ex.y : 0), p.dir);
     // Glatteis (M.glatt): auf Eis rutscht die Figur weiter, bis etwas im Weg ist
-    if (M.glatt && c === 'e') { const [dx, dy] = DX[p.dir]; if (!this.solid(p.x + dx, p.y + dy)) { p.fx = p.x + dx; p.fy = p.y + dy; p.k = 0; p.moving = true; p.slide = true; p.run = false; if (!M.indoor) p.ride = false; this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 30 + rnd(-8, 8), vy: -dy * 30 - rnd(2, 10), l: 0.3, ml: 0.3, c: '#ffffff', z: 2 }); return; } if (p.slide) sfx.bump(); }
+    const strom = { 1: 'up', 2: 'down', 3: 'left', 4: 'right' }[c]; if (strom) p.dir = strom; // Strömung: trägt die Figur in Pfeilrichtung
+    if ((M.glatt && c === 'e') || strom) { const [dx, dy] = DX[p.dir]; if (!this.solid(p.x + dx, p.y + dy)) { p.fx = p.x + dx; p.fy = p.y + dy; p.k = 0; p.moving = true; p.slide = true; p.run = false; if (!M.indoor) p.ride = false; this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 30 + rnd(-8, 8), vy: -dy * 30 - rnd(2, 10), l: 0.3, ml: 0.3, c: '#ffffff', z: 2 }); return; } if (p.slide) sfx.bump(); }
     p.slide = false;
     if (p.swim && c !== '~') { p.swim = false; sfx.step(); for (let i = 0; i < 8; i++) this.parts.push({ x: p.px + rnd(2, 14), y: p.py + 12, vx: rnd(-30, 30), vy: rnd(-50, -20), g: 160, l: 0.4, ml: 0.4, c: '#bfe6ff', z: 2 }); }
     if (c === '~' && M.wildWater && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < 0.06) { this.busy = true; await this.G.wild?.(M.wildWater); this.busy = false; }
     if (c === ':') { for (let i = 0; i < 3; i++) this.parts.push({ x: p.px + rnd(2, 14), y: p.py + 12, vx: rnd(-20, 20), vy: rnd(-40, -15), g: 90, l: 0.4, ml: 0.4, c: '#8fd870', z: 2 }); if (M.wild && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < (p.ride ? 0.05 : 0.11)) { this.busy = true; await this.G.wild?.(M.wild); this.busy = false; } }
+    if (M.wildAll && M.wild && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < M.wildAll) { this.busy = true; await this.G.wild?.(M.wild); this.busy = false; } // Höhlen: Begegnungen auf jedem Schritt
     this.s.steps = (this.s.steps || 0) + 1; await this.G.onStep?.(this);
   }
   async warp(to, x, y, dir) { this.busy = true; sfx.whoosh(); await fadeTo(1, 0.22); this.load(to, x, y, dir); await fadeTo(0, 0.25); this.busy = false; this.G.autosave?.(); }
@@ -98,6 +100,7 @@ export class World {
     if (n) hud.hint = n.beast ? 'Ansehen' : 'Sprechen'; else if (this.items.some(i => i.x === x && i.y === y)) hud.hint = 'Aufheben'; else if (t?.text) hud.hint = 'Lesen';
     else if (this.ch(x, y) === 'b') hud.hint = this.s.flags.schneiden ? 'Schneiden' : 'Ansehen';
     else if (this.ch(x, y) === 'r') hud.hint = this.s.flags.brecher ? 'Zerschlagen' : 'Ansehen';
+    else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') hud.hint = this.s.flags.eisbohrer ? 'Eisfischen' : 'Ansehen';
     else if (this.ch(x, y) === '~' && !this.p.swim && this.s.flags.schwimmen && !this.solid(x, y, true) ) hud.hint = 'Wellenritt';
   }
   async interact() {
@@ -107,6 +110,7 @@ export class World {
     else { const it = this.items.find(i => i.x === x && i.y === y), t = this.thingAt(x, y);
       if (it) { s.flags[it.id] = true; this.items = this.items.filter(i => i !== it); await this.G.give(it.item, it.n); }
       else if (t?.text) await say(t.text);
+      else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') { if (s.flags.eisbohrer) { this.busy = false; await this.fish(); } else await say('Ein Loch im Eis, frisch gesägt. Darunter zieht etwas Silbernes vorbei. Ohne Eisangel kommst du nicht heran.'); }
       else if (this.ch(x, y) === '~' && !this.p.swim) { if (s.flags.schwimmen) await this.swimStart(x, y); else await say('Das Wasser ist tief und die Strömung stark. Ohne Hilfe kommst du hier nicht weiter.'); }
       else if (this.ch(x, y) === 'r') { if (s.flags.brecher) await this.smash(x, y); else await say('Ein schwerer Felsbrocken. Mit bloßen Händen bewegst du den nicht.'); }
       else if (this.ch(x, y) === 'b') { if (s.flags.schneiden) await this.cut(x, y); else await say('Ein dichter Dornbusch versperrt den Weg. Mit der richtigen Feldkraft ließe er sich zerschneiden.'); }
@@ -140,7 +144,7 @@ export class World {
   async fish() {
     const [x, y] = this.front(), s = this.s; if (this.ch(x, y) !== '~' || this.p.swim) return say('Hier gibt es nichts zu angeln. Stell dich ans Ufer und schau aufs Wasser.');
     this.busy = true;
-    toast('Du wirfst die Angel aus …');
+    toast(this.M.fisch ? 'Du lässt die Schnur ins Eisloch …' : 'Du wirfst die Angel aus …');
     await wait(1.2 + Math.random() * 2.6);
     sfx.bump();
     E.shake = 0.4;
@@ -148,10 +152,10 @@ export class World {
     let hit = false;
     await tween(0.75, () => { if (pressed('a') || input.tap) hit = true; });
     if (!hit) { this.busy = false; return say('Zu langsam – der Haken ist leer.'); }
-    const night = this.night(), L = FISH.filter(e => !e[3] || (e[3].startsWith('wx:') ? s.wx === e[3].slice(3) : (e[3] === 'night') === night)), tot = L.reduce((a, e) => a + e[1], 0);
+    const night = this.night(), ci = this.M.fisch ? 4 : 3, L = (this.M.fisch || FISH).filter(e => !e[ci] || (e[ci].startsWith('wx:') ? s.wx === e[ci].slice(3) : (e[ci] === 'night') === night)), tot = L.reduce((a, e) => a + e[1], 0);
     let r = Math.random() * tot, e = L[0];
     for (const f of L) { r -= f[1]; if (r <= 0) { e = f; break; } }
-    const avg = s.team.reduce((a, m) => a + m.lvl, 0) / Math.max(1, s.team.length), lvl = Math.max(4, Math.min(45, Math.round(avg * 0.75) + e[2] + Math.floor(Math.random() * 3)));
+    const avg = s.team.reduce((a, m) => a + m.lvl, 0) / Math.max(1, s.team.length), lvl = this.M.fisch ? e[2] + Math.floor(Math.random() * (e[3] - e[2] + 1)) : Math.max(4, Math.min(45, Math.round(avg * 0.75) + e[2] + Math.floor(Math.random() * 3)));
     sfx.get(); await say('Etwas hängt am Haken!'); await this.G.fight({ foes: [mkMon(e[0], lvl)], wild: true }); this.busy = false;
   }
   async swimStart(x, y) {
@@ -219,6 +223,7 @@ export class World {
         c.fillRect(X + 7, Y + 10 + b, 2, 1);
         }
       if (ch === '~') c.drawImage(waterFrame(Math.abs(wf + x + y * 2)), X, Y);
+      else if (ch >= '1' && ch <= '4') { c.drawImage(waterFrame(Math.abs(wf + x + y * 2)), X, Y); const [ax, ay] = DX[{ 1: 'up', 2: 'down', 3: 'left', 4: 'right' }[ch]], k = (t * 1.2 + (x + y) * 0.25) % 1, mx = X + 8 + ax * (k * 4 - 2), my = Y + 8 + ay * (k * 4 - 2); for (const [col, o] of [['rgba(16,40,90,.55)', 1], ['rgba(255,255,255,.92)', 0]]) { c.fillStyle = col; c.beginPath(); c.moveTo(mx + ax * 5, my + ay * 5 + o); c.lineTo(mx - ax * 3 + ay * 5, my - ay * 3 + ax * 5 + o); c.lineTo(mx - ax * 1, my - ay * 1 + o); c.lineTo(mx - ax * 3 - ay * 5, my - ay * 3 - ax * 5 + o); c.closePath(); c.fill(); } }
       else if (ch === 'B') { c.fillStyle = '#8a5a34'; c.fillRect(X, Y, 16, 16); c.fillStyle = '#b47e4e'; for (let i = 0; i < 4; i++) c.fillRect(X, Y + i * 4, 16, 3); c.fillStyle = '#5a3a20'; c.fillRect(X, Y, 1, 16); c.fillRect(X + 15, Y, 1, 16); }
       else if (ch === ',' && SNOW) { /* im Schnee blüht nichts */ }
       else if (ch === ',') c.drawImage(obj('flower', (x * 3 + y) % 4 * 2 + (Math.floor(t * 1.5 + x) % 2)), X, Y);

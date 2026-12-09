@@ -104,7 +104,7 @@ export function goal(s) {
 }
 export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name }, A = YS_HALLEN.find(a => n.id?.startsWith(a.id + '_'));
-  if (A && n.beast) { const i = +n.id.slice(-1), m = f.ys_h10 || 0;
+  if (A && A.n === 10 && n.beast) { const i = +n.id.slice(-1), m = f.ys_h10 || 0;
     if (m >> i & 1) { await say('Der Dochtling brennt ruhig und sieht dir nach.'); return true; }
     f.ys_h10 = m | 1 << i; sfx.get(); E.shake = 0.2; const k = [0, 1, 2].filter(b => f.ys_h10 >> b & 1).length;
     if (f.ys_h10 === 7) { await fadeTo(0.5, 0.2, A.col); await fadeTo(0, 0.6, A.col); await say(['Der dritte Dochtling flammt auf. Auf einmal ist die ganze Halle hell – jeder Gang, jede Mauer.', 'Oben, hinter der Lücke in der Mauer, hebt Solveig die Hand.']); }
@@ -112,10 +112,11 @@ export async function talk(G, n, W) {
     return true; }
   if (A && n.id.endsWith('_boss')) { const who = A.boss.name.split(' ')[1];
     if (f['orden_' + A.n]) { const c = await choose(['Reden', 'Die Zeile noch einmal hören', 'Rückkampf'], { title: A.boss.name, cancel: true, w: 200 }); if (c === null) return true;
-      if (c === 0) await say(A.n === 9 ? ['Eirik: Mein Vater hat diese Halle gebaut, als der Fjord im Sommer noch offen war. Damals musste man das Eis hier drin künstlich kühlen.', 'Eirik: Heute müsste ich heizen, wenn ich es loswerden wollte.'] : ['Solveig: Die Wachenden sind keine Fremden. Die Hälfte von Glimmvik legt nachts Holz in ihre Feuer.', 'Solveig: Sie haben Angst vor dem Wasser. Ich habe Angst vor einem Wächter, der zwölf Winter nicht geschlafen hat. Wir haben beide recht. Das ist das Schlimme.'], N);
+      if (c === 0) await say(A.reden ? A.reden(s) : A.n === 9 ? ['Eirik: Mein Vater hat diese Halle gebaut, als der Fjord im Sommer noch offen war. Damals musste man das Eis hier drin künstlich kühlen.', 'Eirik: Heute müsste ich heizen, wenn ich es loswerden wollte.'] : ['Solveig: Die Wachenden sind keine Fremden. Die Hälfte von Glimmvik legt nachts Holz in ihre Feuer.', 'Solveig: Sie haben Angst vor dem Wasser. Ich habe Angst vor einem Wächter, der zwölf Winter nicht geschlafen hat. Wir haben beide recht. Das ist das Schlimme.'], N);
       else if (c === 1) await say([`${who} sagt sie leise:`, A.lied, `Zeilen des Lieds unter dem Eis: ${ysOrden(s)}/8`], N);
       else if (await ask(`${who}: Ein Rückkampf? Gern. (Kampf beginnen?)`, N)) { const won = await G.duel({ ...A.boss, team: A.boss.team.map(([sp, l]) => [sp, l + 6]), reward: 2500, lose: 'Wieder du. Gut so.' }); if (won) s.team.forEach(restore); }
       return true; }
+    if (A.sperre?.(s)) { await say(A.sperre(s), N); return true; } // Hallen aus späteren Etappen (ysmar3.js) bringen sperre/nach/reden selbst mit
     if (A.n === 10 && f.ys_h10 !== 7) { await say(`Solveig: Ich höre dich, aber ich sehe dich nicht. Weck erst die drei Dochtlinge in den Gängen. (${[0, 1, 2].filter(b => (f.ys_h10 || 0) >> b & 1).length}/3)`, N); return true; }
     if (!await ask(A.boss.pre + ' (Kampf um den Orden beginnen?)', N)) return true;
     if (!await G.duel(A.boss)) return true;
@@ -124,6 +125,7 @@ export async function talk(G, n, W) {
     if (A.n === 9) { f.schlitten = true; sfx.get();
       await say(['Eirik: Und noch etwas. Hinter dem Firnweg liegt blankes Eis, da kommst du zu Fuß nicht rüber.', 'Eirik gibt dir einen SCHLITTEN aus Birkenholz, die Kufen mit Robbenfell bespannt.', 'Eirik: Lauf einfach aufs Eis. Du rutschst geradeaus, bis etwas im Weg ist. Lenken kannst du erst, wenn du stehst. Wie im Leben.'], N);
       await say(['Eirik: Ragna sammelt die Zeilen des alten Lieds. Meine Halle hütet die erste:', A.lied, 'Eirik: Mein Großvater hat sie anders gesungen. „Wer wacht, der friert. Wer schläft, der hält.“ Irgendwann hat jemand ein Wort getauscht. Sag das Ragna.'], N); }
+    else if (A.nach) await A.nach(G, N);
     else { await say(['Solveig: Du willst wissen, wer die Eiswächter wach hält. Geh hinaus und schau dich um: Jedes Wachfeuer in dieser Stadt gehört dazu.', 'Solveig: Die Wachenden glauben, der Fjord ertrinkt, wenn die Wächter schlafen. Vor zwölf Wintern gab es ein Tauwetter, das hat das halbe Unterdorf mitgenommen. Seitdem brennen die Feuer.', 'Solveig: Meine Halle hütet die zweite Zeile:', A.lied, 'Solveig: Ein Licht für JEDEN. Auch für die unter dem Eis. Sie halten sie wach – aber leuchten tut ihnen keiner. Im Stollen hinter der Stadt singt es seit Wochen lauter. Ragna muss das wissen.'], N); }
     toast(`Orden von Ysmar: ${ysOrden(s)}/8`); G.autosave(); return true; }
   if (n.id === 'ragna' && f.ys_ragna) {
