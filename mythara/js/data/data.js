@@ -277,6 +277,33 @@ for (const [from, id, name, types, lvl, rig, moves, lore] of [
 // Kristallsplitter auch für die früher gebauten Endformen
 for (const k of ['urwaldhirsch', 'sonnenfuchs', 'tiefenotter', 'pelzkoloss', 'donnermarder', 'himmelsgrat']) if (SPECIES[k]) { SPECIES[k].shards = TYPES[SPECIES[k].types[SPECIES[k].types.length - 1]].c; SPECIES[k].rig.shards = SPECIES[k].shards; }
 
+// ---------------------------------------------------------------- Kampftaktik (v1.30)
+// Deckung (Vorrang, fängt Schaden ab), Blitzstart (Vorrang, unterbricht Kraftsammeln), Aufladeattacken (eine Runde sammeln; im passenden Wetter sofort, aber schwächer).
+Object.assign(MOVES, {
+  deckung: { n: 'Deckung', t: 'normal', k: 'stat', p: 0, a: 100, fx: 'buff', pri: 2, ap: 8, e: { guard: 1, self: true } },
+  blitzstart: { n: 'Blitzstart', t: 'normal', k: 'phys', p: 40, a: 100, fx: 'hit', pri: 1, brk: true, ap: 15 },
+  urkraftstoss: { n: 'Urkraftstoß', t: 'normal', k: 'phys', p: 120, a: 95, fx: 'hit', charge: true, ap: 5 },
+  sonnenernte: { n: 'Sonnenernte', t: 'flora', k: 'spez', p: 120, a: 95, fx: 'leaf', charge: true, wx: 'hitze', ap: 5 },
+  magmasturz: { n: 'Magmasturz', t: 'glut', k: 'spez', p: 120, a: 95, fx: 'fire', charge: true, wx: 'hitze', ap: 5, st: ['brand', 0.2] },
+  tiefenwoge: { n: 'Tiefenwoge', t: 'flut', k: 'spez', p: 120, a: 95, fx: 'water', charge: true, wx: 'regen', ap: 5 },
+  himmelssturz: { n: 'Himmelssturz', t: 'sturm', k: 'phys', p: 120, a: 95, fx: 'wind', charge: true, wx: 'sturm', ap: 5 },
+  bergsturz: { n: 'Bergsturz', t: 'fels', k: 'phys', p: 125, a: 90, fx: 'rock', charge: true, ap: 5 },
+  gewitterlanze: { n: 'Gewitterlanze', t: 'funke', k: 'spez', p: 120, a: 95, fx: 'spark', charge: true, wx: 'sturm', ap: 5, st: ['starre', 0.2] },
+  nachtschlund: { n: 'Nachtschlund', t: 'schatten', k: 'spez', p: 120, a: 95, fx: 'dark', charge: true, wx: 'nebel', ap: 5 },
+  morgenglanz: { n: 'Morgenglanz', t: 'licht', k: 'spez', p: 125, a: 90, fx: 'light', charge: true, ap: 5 },
+});
+export const CHARGE = { normal: 'urkraftstoss', flora: 'sonnenernte', glut: 'magmasturz', flut: 'tiefenwoge', sturm: 'himmelssturz', fels: 'bergsturz', funke: 'gewitterlanze', schatten: 'nachtschlund', licht: 'morgenglanz' };
+// Duo-Kombos im Doppelkampf: trifft erst Typ A, dann vom Partner Typ B dasselbe Ziel in derselben Runde, wirkt B × 1,3.
+export const COMBO = { 'flut>funke': 'Leitfähig', 'flora>glut': 'Entfacht', 'sturm>glut': 'Angefacht', 'flut>sturm': 'Sturmflut', 'fels>sturm': 'Sandsturm', 'schatten>licht': 'Zwielicht', 'glut>flut': 'Dampfstoß', 'funke>flut': 'Leitfähig' };
+// Wer was lernt, folgt festen Regeln aus den Grundwerten: Endformen eine Aufladeattacke ihres ersten Typs, standfeste Arten Deckung, besonders flinke Blitzstart.
+export function tactics() { const pre = {}; for (const k in SPECIES) if (SPECIES[k].evo) pre[SPECIES[k].evo[0]] = k;
+  for (const [id, S] of Object.entries(SPECIES)) { if (S._tac) continue; S._tac = 1; const b = S.b, L = S.learn, top = L.reduce((a, x) => Math.max(a, x[0]), 1), has = m => L.some(x => x[1] === m), sum = b.reduce((a, v) => a + v, 0), add = (l, m) => { if (!has(m)) L.push([l, m]); };
+    if (!S.evo && !S.branch && (pre[id] || sum >= 400)) add(Math.max(top + 4, 40), CHARGE[S.types[0]]);
+    if (b[2] + b[4] > (b[1] + b[3]) * 1.08) add(pre[id] ? 22 : 16, 'deckung'); else if (b[5] >= Math.max(b[1], b[2], b[3], b[4]) * 1.12) add(pre[id] ? 20 : 14, 'blitzstart');
+    L.sort((x, y) => x[0] - y[0]); }
+}
+tactics();
+
 // ---------------------------------------------------------------- Individualisierung (v1.29)
 // Jede Art bekommt eigene Proportionen (wx breit, hy hoch), eine Augen-Art, eine Bewegungsart und – je nach Stufe – Rückenzier und Muster.
 // Die Werte ergeben sich fest aus Name, Stufe und Typ (kein Zufall zur Laufzeit); was im Bauplan ausdrücklich steht, bleibt.

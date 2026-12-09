@@ -74,7 +74,7 @@ async function finale(G, n, W) {
   for (const t of why) await say(t);
   if (f.rat === 'gilde') { await say('Falk und die Aschenwacht sind hinter dir abgestiegen. „Wir halten dir den Rücken frei. Und das hier ist für deine Mythen.“'); s.team.forEach(restore); sfx.heal(); toast('Dein Team ist ausgeruht.'); }
   const boss = mkMon('ignarok', lvl); boss.hp = Math.floor(maxHp(boss) * k);
-  const r = await G.fight({ foes: [boss], boss: 'Glutbote Ignarok' }); if (r !== 'win') return;
+  const r = await G.fight({ foes: [boss], boss: 'Glutbote Ignarok', wx: 'hitze' }); if (r !== 'win') return;
   await say(['Ignarok sinkt in die Knie. Die Lava auf seinem Rücken erstarrt zu Stein, Riss für Riss.', 'Der gespaltene Schrein beginnt zu singen. Ein Ton von den Bergen. Einer vom Meer. Einer aus der Tiefe. Drei Wächter – wach, alle drei, zum ersten Mal seit Menschengedenken.', 'Varn: Das ist es. Das ist alles, was noch da ist. Entscheide du. Ich habe meine Entscheidungen schon getroffen, und sieh, wohin sie geführt haben.']);
   const bund = akten(s) >= 2 && (f.pumpe7 !== 'kaputt' || f.tovinAlly) && Math.min(s.rep.gilde || 0, s.rep.helix || 0, s.rep.freie || 0) >= -5;
   const opts = [

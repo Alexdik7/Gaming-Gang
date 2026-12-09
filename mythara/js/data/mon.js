@@ -37,3 +37,15 @@ export function gainXp(m, amt) {
     const e = SPECIES[m.sp].evo; if (e && m.lvl >= e[1]) ev.push({ t: 'evo', to: SPECIES[m.sp].branch?.(m) || e[0] }); }
   return ev;
 }
+
+// Kampfrolle einer Art (aus Grundwerten und Lernliste) – nur zur Orientierung im Team und im Sammelbuch
+export const roleOf = m => { const S = SPECIES[m.sp || m], b = S.b, off = Math.max(b[1], b[3]), def = (b[2] + b[4]) / 2, st = S.learn.filter(x => MOVES[x[1]].k === 'stat').length;
+  if (S.learn.some(x => MOVES[x[1]].e?.heal) && def >= off * 0.9) return 'Unterstützer';
+  if (st >= 3) return 'Taktiker';
+  if (b[2] + b[4] > (b[1] + b[3]) * 1.08 || b[0] > off * 1.3) return 'Verteidiger';
+  if (b[5] >= off * 1.12 && b[5] > def * 1.15) return 'Sturmläufer';
+  if (off > def * 1.2) return 'Angreifer';
+  return 'Allrounder'; };
+const WXN = { regen: 'Regen', hitze: 'Hitze', sturm: 'Sturm', nebel: 'Nebel' }, STN = { brand: 'Brand', gift: 'Gift', starre: 'Starre', schlaf: 'Schlaf' };
+// Kurzer Hinweis zu besonderen Attacken (Deckung, Aufladen, Vorrang, Zustand); sonst null
+export const moveNote = M => (M.e?.guard ? 'Vorrang: fängt fast allen Schaden ab, selten zweimal.' : M.charge ? 'Sammelt erst eine Runde Kraft.' + (M.wx ? ` Bei ${WXN[M.wx]} sofort, dafür schwächer.` : '') : M.pri ? 'Schlägt zuerst zu' + (M.brk ? ' und unterbricht das Kraftsammeln.' : '.') : M.e?.status ? `Versucht, den Gegner in ${STN[M.e.status]} zu versetzen.` : null);

@@ -10,19 +10,19 @@ export const ARENEN = [
   { n: 1, id: 'arena1', town: 'erlenfurt', house: { x: 11, y: 23, w: 5, h: 4, door: 2, roof: '#8ad8e8', wall: '#e8f0f4' }, name: 'Windhalle', orden: 'Windorden', stein: 'sturmstein', col: '#8ad8e8',
     riddle: 'Der Wind trägt den Samen.\nDer Samen trinkt den Regen.\nSprich die Wächter in dieser Reihenfolge an.', order: ['flatterik', 'spross', 'wellox'],
     pupils: [['Schülerin Fenja', 'girl', [['flatterik', 11], ['wirbelin', 11]], 120], ['Schüler Lasse', 'kid', [['gischtmoewe', 12], ['schwalbling', 12]], 130]],
-    boss: { name: 'Hallenmeisterin Ylva', look: 'ranger', team: [['wirbelin', 13], ['schwalbling', 13], ['flatterik', 15]], reward: 600, pre: 'Ylva: Wer den Wind lesen kann, verliert sich nicht. Zeig mir, was du gelesen hast.', lose: 'Der Wind hat gedreht. Zu deinen Gunsten.' } },
+    boss: { wx: 'sturm', name: 'Hallenmeisterin Ylva', look: 'ranger', team: [['wirbelin', 13], ['schwalbling', 13], ['flatterik', 15]], reward: 600, pre: 'Ylva: Wer den Wind lesen kann, verliert sich nicht. Zeig mir, was du gelesen hast.', lose: 'Der Wind hat gedreht. Zu deinen Gunsten.' } },
   { n: 2, id: 'arena2', town: 'salzwacht', house: { x: 30, y: 18, w: 5, h: 4, door: 2, roof: '#3a9cf0', wall: '#e0ecf4' }, name: 'Gezeitenhalle', orden: 'Gezeitenorden', stein: 'flutstein', col: '#3a9cf0',
     riddle: 'Zuerst der, den das Wasser fürchtet.\nDann das Wasser selbst.\nZuletzt der, den es löscht.', order: ['funkmaus', 'quellmolch', 'glutling'],
     pupils: [['Matrose Ingmar', 'smith', [['quellmolch', 21], ['zwickling', 21]], 220], ['Taucherin Svea', 'girl', [['silberling', 22], ['blitzaal', 22]], 240]],
-    boss: { name: 'Hallenmeister Korv', look: 'elder', team: [['tangling', 21], ['wogenross', 22], ['korallin', 22], ['wellox', 24]], reward: 1200, pre: 'Korv: Die Flut fragt nicht, ob du bereit bist. Ich auch nicht.', lose: 'Ebbe. Für mich. Gut gemacht.' } },
+    boss: { wx: 'regen', name: 'Hallenmeister Korv', look: 'elder', team: [['tangling', 21], ['wogenross', 22], ['korallin', 22], ['wellox', 24]], reward: 1200, pre: 'Korv: Die Flut fragt nicht, ob du bereit bist. Ich auch nicht.', lose: 'Ebbe. Für mich. Gut gemacht.' } },
   { n: 3, id: 'arena3', town: 'glutheim', house: { x: 11, y: 15, w: 5, h: 4, door: 2, roof: '#f07a3a', wall: '#d8c8b8' }, name: 'Schlackenhalle', orden: 'Schlackenorden', stein: 'glutstein', col: '#f07a3a',
     riddle: 'Die Glut weicht der Flut.\nDie Flut weicht dem Blatt.\nBeginne bei dem, der zuerst weicht.', order: ['aschmolch', 'silberling', 'tangling'],
     pupils: [['Kumpel Rasmus', 'smith', [['glutling', 29], ['aschmolch', 29]], 320], ['Schürerin Dagny', 'mum', [['russfalter', 30], ['schlackenbock', 30]], 340]],
-    boss: { name: 'Hallenmeisterin Ebba', look: 'smith', team: [['flimmerechse', 28], ['schlackennatter', 29], ['glutling', 29], ['russfalter', 30], ['glimmko', 32]], reward: 2000, pre: 'Ebba: In dieser Halle ist noch jeder ins Schwitzen gekommen. Du bist dran.', lose: 'Ausgebrannt. Ich, nicht du. Respekt.' } },
+    boss: { wx: 'hitze', name: 'Hallenmeisterin Ebba', look: 'smith', team: [['flimmerechse', 28], ['schlackennatter', 29], ['glutling', 29], ['russfalter', 30], ['glimmko', 32]], reward: 2000, pre: 'Ebba: In dieser Halle ist noch jeder ins Schwitzen gekommen. Du bist dran.', lose: 'Ausgebrannt. Ich, nicht du. Respekt.' } },
   { n: 4, id: 'arena4', town: 'torfstedt', house: { x: 17, y: 4, w: 5, h: 4, door: 2, roof: '#8060b8', wall: '#d8d0e0' }, name: 'Nebelhalle', orden: 'Nebelorden', stein: 'schattenstein', col: '#8060b8',
     riddle: 'Zuerst, was im Dunkeln leuchtet.\nDann, was im Dunkeln wächst.\nZuletzt das Dunkel selbst.', order: ['laternchen', 'dornschrecke', 'wispel'],
     pupils: [['Moorgängerin Tjorven', 'girl', [['sumpfling', 33], ['wispel', 33]], 420], ['Nebelrufer Malte', 'ranger', [['nebelkranich', 34], ['torfkroete', 34]], 440]],
-    boss: { name: 'Hallenmeisterin Runhild', look: 'elder', team: [['sumpfling', 35], ['nebelkranich', 36], ['irrmoor', 36], ['nebelluchs', 37], ['wispel', 38]], reward: 3000, pre: 'Runhild: Im Nebel sieht man nur, was man mitgebracht hat. Zeig mir, was du mitgebracht hast.', lose: 'Der Nebel lichtet sich. Für dich.' } },
+    boss: { wx: 'nebel', name: 'Hallenmeisterin Runhild', look: 'elder', team: [['sumpfling', 35], ['nebelkranich', 36], ['irrmoor', 36], ['nebelluchs', 37], ['wispel', 38]], reward: 3000, pre: 'Runhild: Im Nebel sieht man nur, was man mitgebracht hat. Zeig mir, was du mitgebracht hast.', lose: 'Der Nebel lichtet sich. Für dich.' } },
 ];
 export const orden = s => ARENEN.filter(a => s.flags['orden_' + a.n]).length;
 // Karten und Gebäude anlegen

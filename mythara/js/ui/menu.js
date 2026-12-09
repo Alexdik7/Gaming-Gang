@@ -4,7 +4,7 @@ import { Beast } from '../art/beasts.js';
 import { actor } from '../art/actors.js';
 import { drawIcon } from '../art/icons.js';
 import { SPECIES, ITEMS, TYPES, WILD, FISH } from '../data/data.js';
-import { maxHp } from '../data/mon.js';
+import { maxHp, roleOf } from '../data/mon.js';
 import { MAPS } from '../world/maps.js';
 import { panel, label, font, wrap, COL, choose, say, toast, selBox, selFrame, pointer, dark, SELINK } from './ui.js';
 import { teamScreen } from './team.js';
@@ -139,7 +139,7 @@ export function dexInfo(id, s) {
   const S = SPECIES[id], got = s.caught[id], where = [];
   for (const [key, L] of Object.entries(WILD)) for (const e of L) if (e[0] === id) { const names = Object.values(MAPS).filter(M => M.wild === key || M.wildWater === key).map(M => M.name + (M.wildWater === key && M.wild !== key ? ', Wasser' : '')); for (const n of names) { const t = n + COND(e[4]) + (e[1] <= 4 ? ' – selten' : ''); if (!where.includes(t)) where.push(t); } }
   if (FISH.some(e => e[0] === id)) where.push('mit der Angel' + COND(FISH.find(e => e[0] === id)[3])); if (SPECIAL[id]) where.unshift(SPECIAL[id]);
-  const from = Object.keys(SPECIES).find(k => SPECIES[k].evo?.[0] === id) || Object.keys(ALT).find(k => ALT[k][0] === id), out = [`${S.name}\n\nFundorte:\n` + (where.length ? where.slice(0, 7).map(w => '• ' + w).join('\n') : from ? '• nur durch Entwicklung' : '• unbekannt')];
+  const from = Object.keys(SPECIES).find(k => SPECIES[k].evo?.[0] === id) || Object.keys(ALT).find(k => ALT[k][0] === id), out = [`${S.name}\nKampfrolle: ${roleOf(id)}\n\nFundorte:\n` + (where.length ? where.slice(0, 7).map(w => '• ' + w).join('\n') : from ? '• nur durch Entwicklung' : '• unbekannt')];
   let evo = ''; if (from) evo += `Entsteht aus ${s.seen[from] || s.caught[from] ? SPECIES[from].name : '???'}${SPECIES[from].evo ? ' ab Level ' + SPECIES[from].evo[1] : ''}${ALT[from]?.[0] === id ? ', ' + ALT[from][1] : ''}.\n`;
   if (S.evo) { const to = S.evo[0], A = ALT[id], nm = k => (s.seen[k] || s.caught[k] ? SPECIES[k].name : 'einer unbekannten Form'); evo += !got ? 'Schließe einen Bund, um den Entwicklungsweg zu erfahren.' : A ? `Entwickelt sich ab Level ${S.evo[1]}: ${A[1]} zu ${nm(A[0])}, sonst zu ${nm(to)}.` : `Entwickelt sich ab Level ${S.evo[1]} zu ${nm(to)}.`; } else if (got) evo += 'Entwickelt sich nicht weiter.';
   if (evo) out.push(`${S.name} – Entwicklung\n\n${evo.trim()}`);

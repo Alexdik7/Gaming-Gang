@@ -83,7 +83,7 @@ async function finale(G, n, W) {
   if (f.licht === 'gilde') { k *= 0.85; await say('Am Horizont blinkt die Wächterflamme, ruhig und warm. Der Bote dreht den Kopf danach.'); }
   if (f.logbuch === 'gilde') await say('Hinter dir Rufe: Briggas Hafenwache entert die Plattform. Niemand fällt dir in den Rücken.');
   boss.hp = Math.floor(maxHp(boss) * k);
-  const r = await G.fight({ foes: [boss], boss: 'Gezeitenbote Maregon' }); if (r !== 'win') return;
+  const r = await G.fight({ foes: [boss], boss: 'Gezeitenbote Maregon', wx: 'regen' }); if (r !== 'win') return;
   await say(['Maregon sinkt auf das Deck. Die Leitungen um seinen Hals hängen schlaff.', f.tovinAlly ? 'Tovin steht schon am Schaltpult: „Sag mir, welcher Hebel!“' : 'Am Schaltpult steht niemand mehr. Die Hebel gehören dir.', 'Kron: Fassen Sie nichts an! Lassen Sie mich wenigstens rechnen!']);
   const opts = [{ label: 'Notabschaltung', k: 'aus', desc: 'Pumpe 7 steht still. Die Küste verliert viel Licht – aber der Wächter kann schlafen.' }, { label: 'Umbau zum Gezeitenwerk', k: 'umbau', off: !(f.tovinAlly || (s.rep.helix || 0) >= 3), desc: f.tovinAlly || (s.rep.helix || 0) >= 3 ? 'Die Pumpe saugt nicht mehr, sie lässt Ebbe und Flut durch sich hindurch. Halber Ertrag, im Takt des Wächters. Braucht jemanden bei Helix, der mitzieht.' : 'Dafür bräuchtest du jemanden bei Helix, der mitzieht – Tovin oder einen guten Ruf beim Konsortium.' }, { label: 'Versenken', k: 'kaputt', desc: 'Acht Stelzen, acht Sprengbolzen. Endgültig. Helix wird dich an der ganzen Küste jagen.' }];
   let c = null; while (c === null) c = await choose(opts, { title: 'Großpumpe 7', w: 190 });

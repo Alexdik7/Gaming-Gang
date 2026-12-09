@@ -2,7 +2,7 @@
 // Besonderheit „Nachsetzen“: Greifen beide eigenen Mythen in einer Runde dasselbe Ziel an, trifft der zweite Angriff 20 % stärker.
 import { E, input, pressed, push, pop, sfx, tween, wait, fadeTo, easeOut } from '../engine.js';
 import { Beast } from '../art/beasts.js';
-import { SPECIES, MOVES, TYPES, STATUS, eff } from '../data/data.js';
+import { SPECIES, MOVES, TYPES, STATUS, COMBO, eff } from '../data/data.js';
 import { stat, maxHp, gainXp, ap, useAp, specOf, monName, abilOf, holdOf, bondUp } from '../data/mon.js';
 import { panel, label, font, wrap, COL, choose } from '../ui/ui.js';
 import { Vfx } from './vfx.js';
@@ -14,11 +14,11 @@ import { transition, drawShapeOf, evolveTeam } from './battle.js';
 import { moveFx } from './moves_fx.js';
 
 const STG = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
-const slot = m => ({ m, b: new Beast(specOf(m)), a: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, stg: { atk: 0, def: 0, acc: 0 }, hp: m.hp });
+const slot = m => ({ m, b: new Beast(specOf(m)), a: { in: 0, act: 0, hurt: 0, faint: 0, x: 0 }, stg: { atk: 0, def: 0, acc: 0 }, hp: m.hp, grd: 0, grdN: 0, chg: null, brk: 0 });
 
 class Duo {
   constructor(G, o, res) {
-    this.G = G; this.o = o; this.res = res; this.modal = true; this.s = G.state; this.vfx = new Vfx(); this.theme = bgTheme(G); this.wx = wxOf(G); this.text = ''; this.n = 0; this.mode = 'wait'; this.dmg = null; this.cur = -1; this.in = { dark: 0 }; this.shapes = []; this.flash = 0; this.parts = [];
+    this.G = G; this.o = o; this.res = res; this.modal = true; this.s = G.state; this.vfx = new Vfx(); this.theme = bgTheme(G); this.wx = o.wx !== undefined ? o.wx : wxOf(G); this.text = ''; this.n = 0; this.mode = 'wait'; this.dmg = null; this.cur = -1; this.in = { dark: 0 }; this.shapes = []; this.flash = 0; this.parts = [];
     // Partnerkampf: eigene Spitzen-Mythe + die Mythe eines Verbündeten (der selbst entscheidet)
     if (o.partner) { this.P = [slot(this.s.team.find(m => m.hp > 0)), Object.assign(slot(o.partner.mons[0]), { ai: true })]; this.pq = o.partner.mons.slice(1); } else this.P = this.s.team.filter(m => m.hp > 0).slice(0, 2).map(slot);
     this.F = o.foes.slice(0, 2).map(slot); this.fq = o.foes.slice(2); this.claimed = new Set();
@@ -40,11 +40,11 @@ class Duo {
     sfx.cry(SPECIES[this.F[0].m.sp].cry); await wait(0.3); if (this.wx) await this.msg(WX[this.wx].msg);
     let result = null;
     while (!result) {
-      const acts = []; this.claimed.clear();
-      for (let i = 0; i < this.P.length; i++) { const sl = this.P[i]; if (sl.gone || sl.m.hp <= 0) continue; if (sl.ai) { acts.push(this.ai(i, 'p')); continue; } this.cur = i; acts.push(await this.pick(i)); }
+      const acts = []; this.claimed.clear(); for (const sl of [...this.P, ...this.F]) { sl.grd = 0; sl.brk = 0; }
+      for (let i = 0; i < this.P.length; i++) { const sl = this.P[i]; if (sl.gone || sl.m.hp <= 0) continue; if (sl.chg) { acts.push({ t: 'move', side: 'p', sl, id: sl.chg, ti: sl.chgT }); continue; } if (sl.ai) { acts.push(this.ai(i, 'p')); continue; } this.cur = i; acts.push(await this.pick(i)); }
       this.cur = -1; for (const j of this.alive('f')) acts.push(this.ai(j));
       const spd = a => (a.t === 'switch' ? 1e6 : stat(a.sl.m, 5) * (a.sl.m.status === 'starre' ? 0.5 : 1) * (holdOf(a.sl.m).k === 'flink' ? 1.15 : 1) + Math.random());
-      acts.forEach(a => (a.v = spd(a))); acts.sort((a, b) => b.v - a.v); this.hitOn = new Map();
+      acts.forEach(a => (a.v = spd(a) + (a.t === 'move' ? (MOVES[a.id].pri || 0) * 1e5 : 0))); acts.sort((a, b) => b.v - a.v); this.hitOn = new Map();
       for (const a of acts) { if (result) break; if (a.t === 'switch') await this.swap(a.i, a.to); else await this.attack(a); result = await this.faints(); }
       if (!result) { await this.tick(); result = await this.faints(); }
     }
@@ -56,7 +56,7 @@ class Duo {
     for (;;) {
       this.text = `Was soll ${m.name} tun?`; this.n = 999; const bench = this.bench(), tg = this.alive('f');
       if (!m.moves.some(id => ap(m, id) > 0)) return { t: 'move', side: 'p', sl, id: 'ringen', ti: tg[0] };
-      const items = m.moves.map(id => { const M = MOVES[id]; return { label: M.n, right: `${TYPES[M.t].n}${M.p ? ' ' + M.p : ''} · ${ap(m, id)}`, off: ap(m, id) <= 0 }; }); if (bench.length) items.push({ label: 'Wechseln' });
+      const items = m.moves.map(id => { const M = MOVES[id]; return { label: M.n + (M.charge ? ' (lädt)' : M.pri ? ' (Vorrang)' : ''), right: `${TYPES[M.t].n}${M.p ? ' ' + M.p : ''} · ${ap(m, id)}`, off: ap(m, id) <= 0 }; }); if (bench.length) items.push({ label: 'Wechseln' });
       const c = await choose(items, { title: `${m.name} – Attacke wählen`, w: 210 });
       if (c === m.moves.length) { const b = await choose(bench.map(x => ({ label: `${x.name}  Lv ${x.lvl}`, right: `${Math.ceil(x.hp)}/${maxHp(x)}` })), { title: 'Wen einwechseln?', cancel: true, w: 200 }); if (b === null) continue; this.claimed.add(bench[b]); return { t: 'switch', sl, i, to: bench[b] }; }
       const id = m.moves[c], M = MOVES[id]; let ti = tg[0];
@@ -65,8 +65,9 @@ class Duo {
     }
   }
   ai(j, side = 'f') {
-    const mine = side === 'f' ? this.F : this.P, other = side === 'f' ? this.P : this.F, sl = mine[j], m = sl.m, tg = this.alive(side === 'f' ? 'p' : 'f'); let best = null, bs = -1;
-    for (const id of m.moves) for (const ti of tg) { const M = MOVES[id], he = other[ti].m, sc = (M.p ? M.p * eff(M.t, SPECIES[he.sp].types) * (SPECIES[m.sp].types.includes(M.t) ? 1.5 : 1) : 30) * (0.7 + Math.random() * 0.6); if (sc > bs) { bs = sc; best = { id, ti }; } }
+    const mine = side === 'f' ? this.F : this.P, other = side === 'f' ? this.P : this.F, sl = mine[j], m = sl.m, tg = this.alive(side === 'f' ? 'p' : 'f'); let best = null, bs = -1; if (sl.chg) return { t: 'move', side, sl, id: sl.chg, ti: sl.chgT };
+    const danger = other.some(x => !x.gone && x.m.hp > 0 && x.chg), fk = m.hp / maxHp(m), nd = M => (M.e?.guard ? (sl.grdN ? 1 : danger ? 150 : 8) : M.e?.heal ? (fk < 0.4 ? 120 : 0) : 30);
+    for (const id of m.moves) for (const ti of tg) { const M = MOVES[id], he = other[ti].m, sc = (M.p ? M.p * (M.charge && M.wx !== this.wx ? 0.55 : 1) * eff(M.t, SPECIES[he.sp].types) * (SPECIES[m.sp].types.includes(M.t) ? 1.5 : 1) : M.e?.status && he.status ? 0 : nd(M)) * (0.7 + Math.random() * 0.6); if (sc > bs) { bs = sc; best = { id, ti }; } }
     return { t: 'move', side, sl, id: best ? best.id : 'ringen', ti: best ? best.ti : tg[0] };
   }
   shape(o, dur) { const sh = { k: 0, seed: Math.random() * 99, ...o }; this.shapes.push(sh); return tween(dur, k => (sh.k = k)).then(() => (this.shapes = this.shapes.filter(x => x !== sh))); }
@@ -80,11 +81,18 @@ class Duo {
     let ti = a.ti; if (!T[ti] || T[ti].gone || T[ti].m.hp <= 0) ti = T.findIndex(s => !s.gone && s.m.hp > 0); if (ti < 0) return; const ts = T[ti], he = ts.m, M = MOVES[a.id], p = this.where(ts);
     if (me.status === 'schlaf') { if (--me.sleep > 0) return this.msg(`${me.name} schläft tief und fest.`, 0.35); delete me.status; await this.msg(`${me.name} wacht auf!`, 0.3); }
     if (me.status === 'starre' && Math.random() < 0.25) return this.msg(`${me.name} ist starr und kann sich nicht rühren!`, 0.4);
-    if (side === 'p' && a.id !== 'ringen') useAp(me, a.id); await this.msg(`${me.name} setzt ${M.n} ein!`, 0.15);
-    if (Math.random() * 100 > M.a * STG(sl.stg.acc) * wxAcc(this.wx, M.t)) { await this.lunge(sl, 0.5); return this.msg('Daneben!', 0.4); }
+    const rel = sl.chg === a.id; sl.chg = null; if (!M.e?.guard) sl.grdN = 0; if (sl.brk) { sl.brk = 0; return this.msg(`${me.name} wurde aus dem Takt gebracht und muss sich neu sammeln!`, 0.4); }
+    if (side === 'p' && a.id !== 'ringen' && !rel) useAp(me, a.id);
+    if (M.charge && !rel && !(M.wx && M.wx === this.wx)) { sl.chg = a.id; sl.chgT = ti; const q = this.where(sl), col = TYPES[M.t].c; sfx.whoosh(); this.vfx.ring(q.x, q.y - 36, col, 40, 0.5, 0.9, 3); this.vfx.sparks(q.x, q.y - 36, 12, [col, '#ffffff'], 110); await this.lunge(sl, 0.3); return this.msg(`${me.name} sammelt Kraft für ${M.n}!`, 0.4); }
+    const cw = M.charge && !rel ? 0.75 : 1; if (cw < 1) await this.msg(`${WX[this.wx].n} lädt ${M.n} sofort auf!`, 0.25);
+    await this.msg(`${me.name} setzt ${M.n} ein!`, 0.15);
+    if (!M.e?.guard && Math.random() * 100 > M.a * STG(sl.stg.acc) * wxAcc(this.wx, M.t)) { await this.lunge(sl, 0.5); return this.msg('Daneben!', 0.4); }
     const abM = abilOf(me), abH = abilOf(he);
     if (M.k === 'stat') {
-      if (await this.anim(a.id, side, sl, ts) === false) await this.lunge(sl, 0.5); if (M.e?.status) return this.inflict(ts, M.e.status, true);
+      if (await this.anim(a.id, side, sl, ts) === false) await this.lunge(sl, 0.5);
+      if (M.e?.guard) { if (Math.random() < 1 / (1 << sl.grdN)) { sl.grd = 1; sl.grdN++; const q = this.where(sl); this.vfx.ring(q.x, q.y - 36, '#ffe9a8', 36, 0.4, 0.9, 3); return this.msg(`${me.name} geht in Deckung!`, 0.35); } sl.grdN = 0; return this.msg(`${me.name} findet keine Deckung mehr!`, 0.4); }
+      if (ts.grd && !M.e?.self && !M.e?.heal) return this.msg(`${he.name} ist in Deckung – es zeigt keine Wirkung.`, 0.4);
+      if (M.e?.status) return this.inflict(ts, M.e.status, true);
       if (M.e?.heal) { me.hp = Math.min(maxHp(me), me.hp + Math.floor(maxHp(me) * M.e.heal)); sfx.heal(); await this.hpTo(sl); return this.msg(`${me.name} erholt sich.`, 0.4); }
       const tgS = M.e.self ? sl : ts; tgS.stg[M.e.stat] = Math.max(-4, Math.min(4, tgS.stg[M.e.stat] + M.e.by));
       return this.msg(`${{ atk: 'Angriff', def: 'Verteidigung', acc: 'Genauigkeit' }[M.e.stat]} von ${tgS.m.name} ${M.e.by > 0 ? 'steigt' : 'sinkt'}!`, 0.4);
@@ -92,20 +100,22 @@ class Duo {
     if (abH === 'rueckenwind' && Math.random() < 0.12) { await this.lunge(sl, 0.5); return this.msg(`${he.name} weicht mit Rückenwind aus!`, 0.4); }
     const phys = M.k === 'phys', at = stat(me, phys ? 1 : 3) * (phys ? STG(sl.stg.atk) * (me.status === 'brand' ? 0.7 : 1) : 1), df = stat(he, phys ? 2 : 4) * (phys ? STG(ts.stg.def) : 1);
     const e = eff(M.t, SPECIES[he.sp].types), stab = SPECIES[me.sp].types.includes(M.t) ? 1.5 : 1, hA = holdOf(me), crit = abH !== 'steinhaut' && Math.random() < (abM === 'nachtjaeger' ? 1 / 7 : 1 / 14) * (hA.k === 'kralle' ? 2 : 1);
-    const follow = side === 'p' && this.hitOn.has(ti) && this.hitOn.get(ti) !== sl ? 1.2 : 1; if (side === 'p') this.hitOn.set(ti, sl);
-    const mul = (hA.k === 'kraft' ? 1.1 : hA.k === 'type' && hA.type === M.t ? 1.2 : 1) * (holdOf(he).k === 'schutz' ? 0.9 : 1) * wxMul(this.wx, M.t) * (abM === 'notkraft' && stab > 1 && me.hp < maxHp(me) / 3 ? 1.4 : 1) * (phys && abH === 'steinhaut' ? 0.9 : 1) * follow;
+    const prev = this.hitOn.get(ts), ally = prev && prev.sl !== sl && mine.includes(prev.sl), cb = ally ? COMBO[prev.t + '>' + M.t] : null, follow = cb ? 1.3 : ally && side === 'p' ? 1.2 : 1;
+    const mul = (hA.k === 'kraft' ? 1.1 : hA.k === 'type' && hA.type === M.t ? 1.2 : 1) * (holdOf(he).k === 'schutz' ? 0.9 : 1) * wxMul(this.wx, M.t) * (abM === 'notkraft' && stab > 1 && me.hp < maxHp(me) / 3 ? 1.4 : 1) * (phys && abH === 'steinhaut' ? 0.9 : 1) * follow * cw * (ts.grd ? 0.25 : 1);
     const dmg = Math.max(1, Math.floor((((2 * me.lvl / 5 + 2) * M.p * at / df) / 50 + 2) * 1.25 * stab * e * mul * (crit ? 1.5 : 1) * (0.85 + Math.random() * 0.15)));
     const tough = abH === 'zaeh' && he.hp === maxHp(he) && dmg >= he.hp && he.hp > 1, bd = he.bond || 0, loyal = !tough && side === 'f' && dmg >= he.hp && he.hp > 1 && bd >= 50 && Math.random() < (bd >= 80 ? 0.18 : 0.1);
     if (e === 0) { await this.lunge(sl, 0.5); sfx.bump(); return this.msg(`Es hat keine Wirkung auf ${he.name}!`, 0.4); }
+    this.hitOn.set(ts, { sl, t: M.t });
     if (await this.anim(a.id, side, sl, ts) === false) { await this.lunge(sl, 1); const col = TYPES[M.t].c; this.vfx.burst(p.x, p.y - 36, 20, [col, '#ffffff'], 120, 5); this.vfx.ring(p.x, p.y - 36, col, 34, 0.35, 0.8, 3); this.vfx.sparks(p.x, p.y - 36, 10, [col, '#ffffff'], 150); }
     he.hp = tough || loyal ? 1 : Math.max(0, he.hp - dmg); const big = e > 1 || crit; (big ? sfx.strong : sfx.hit)(); E.shake = big ? 0.8 : 0.4; const d = (this.dmg = { x: p.x, y: p.y - 70, n: dmg, k: 0, big }); tween(0.9, k => (d.k = k)).then(() => { if (this.dmg === d) this.dmg = null; });
     const H = ts.a; tween(0.45, k => { H.hurt = (1 - k) * (Math.floor(k * 8) % 2 ? 0.2 : 0.9); H.x = Math.sin(k * 30) * 4 * (1 - k); }).then(() => { H.hurt = 0; H.x = 0; });
     await this.hpTo(ts);
-    if (follow > 1) await this.msg('Nachsetzen! Der zweite Angriff trifft härter.', 0.3); if (crit) await this.msg('Volltreffer!', 0.3); if (e > 1) await this.msg('Das ist sehr wirksam!', 0.35); else if (e < 1) await this.msg('Das ist wenig wirksam …', 0.35);
+    if (ts.grd) await this.msg(`${he.name} fängt den Angriff in der Deckung ab!`, 0.3); if (M.brk && ts.chg && he.hp > 0) { ts.chg = null; ts.brk = 1; await this.msg(`${he.name} verliert die gesammelte Kraft!`, 0.35); }
+    if (cb) await this.msg(`Duo-Kombo „${cb}“! Der Angriff trifft deutlich härter.`, 0.4); else if (follow > 1) await this.msg('Nachsetzen! Der zweite Angriff trifft härter.', 0.3); if (crit) await this.msg('Volltreffer!', 0.3); if (e > 1) await this.msg('Das ist sehr wirksam!', 0.35); else if (e < 1) await this.msg('Das ist wenig wirksam …', 0.35);
     if (tough) await this.msg(`${he.name} hält dank Zähigkeit durch!`, 0.4); if (loyal) await this.msg(`${he.name} hält durch, um dich nicht zu enttäuschen!`, 0.4);
     if (he.hp > 0 && he.hp < maxHp(he) / 2 && holdOf(he).k === 'beere') { delete he.item; he.hp = Math.min(maxHp(he), he.hp + Math.floor(maxHp(he) / 4)); sfx.heal(); await this.hpTo(ts); await this.msg(`${he.name} frisst die Heilbeere.`, 0.35); }
     const touch = { glutpelz: 'brand', sporenhaut: 'gift', statik: 'starre' }[abH]; if (phys && touch && me.hp > 0 && !me.status && Math.random() < 0.2) await this.inflict(sl, touch);
-    if (M.st && he.hp > 0 && !he.status && Math.random() < M.st[1]) await this.inflict(ts, M.st[0]);
+    if (M.st && he.hp > 0 && !he.status && !ts.grd && Math.random() < M.st[1]) await this.inflict(ts, M.st[0]);
   }
   async inflict(sl, st, say) {
     const m = sl.m, types = SPECIES[m.sp].types, immune = (st === 'brand' && types.includes('glut')) || (st === 'starre' && types.includes('funke')) || (st === 'gift' && types.includes('flora')) || abilOf(m) === 'lichthuelle';
