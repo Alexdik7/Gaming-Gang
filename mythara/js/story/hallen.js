@@ -38,12 +38,19 @@ export const HALLEN = {
     win: ['Runhild schließt die Augen. Der Nebel in der Halle sinkt, als würde er sich setzen.', 'Runhild: Die letzte Strophe singt man leise. Sie ist die einzige, die eine Warnung ist:'],
     verse: '„Und wer die drei aus ihrem Takt bringt,\nden führt der Nebel heim – oder nie.“',
     town: f => (f.ordenAlle ? ['Runhild: Vier Strophen, vier Orden. Jetzt kennst du das Lied so gut wie ich. Sing es jemandem vor, bevor du so alt bist wie ich.'] : ['Runhild: Drei Strophen liegen bei Ylva, Korv und Ebba. Jede hält ihre für die wichtigste. Recht haben alle drei.']) },
+  5: { who: 'Malve', fac: 'gilde', bonus: 'heilkraut', top: 48,
+    met: ['Malve: Ah. Maelis hat geschrieben, dass du kommst. Sie schreibt selten – also bist du ihr wichtig.', 'Malve: Diese Halle ist die erste, die ein Hüter betritt. Nicht, weil sie leicht ist. Sondern weil hier alles anfängt: mit etwas Kleinem, das wachsen will.'],
+    react: f => (f.falke === 'frei' ? ['Malve: Den Jungvogel hast du fliegen lassen, erzählt man sich an der Station. Das hätte nicht jeder getan.', 'Malve: Wer loslassen kann, darf bei mir auch zupacken. Fang an.'] : f.falke ? ['Malve: Der Jungvogel sitzt jetzt in einem Käfig, höre ich. Gut versorgt, sicher. Und er wird nie erfahren, wie hoch er gekommen wäre.', 'Malve: Ich urteile nicht. Ich gieße nur. Fang an.'] : ['Malve: Du bist noch ein unbeschriebenes Blatt. Schön. Die sind mir die liebsten.']),
+    good: f => f.falke === 'frei', tip: 'Malve: Ein Gärtnerinnen-Rat: Meine Mythen sind Flora. Glut, Sturm und Flora selbst machen ihnen zu schaffen. Mit Flut und Fels beißt du auf Holz.',
+    win: ['Malve klopft sich die Erde von den Händen und lächelt.', 'Malve: Gut gewachsen. Nimm einen Spruch mit, den ich jedem Lehrling ins Beet lege:'],
+    verse: '„Was du pflanzt, gehört dir nicht.\nEs gehört dem, der nach dir kommt.“',
+    town: f => (f.ende ? ['Malve: Der Berg ist ruhig, höre ich. Dann lohnt es sich wieder, Bäume zu pflanzen.'] : f.erlenfurt ? ['Malve: In Erlenfurt führt Ylva die Windhalle. Sie war einmal so ungeduldig wie du. Hör ihr zu – sie hat es gelernt.'] : ['Malve: Mit meinem Orden lässt Jost dich an den Pass. Dahinter liegt Erlenfurt, und in Erlenfurt wartet Ylva mit der Windhalle.']) },
 };
 const N = h => ({ name: 'Hallenmeister' + (h.who === 'Korv' ? ' ' : 'in ') + h.who });
 // Vor dem Kampf: einmalige Vorstellung, Reaktion auf Entscheidungen, Rat bei gutem Ruf oder passender Entscheidung
 export async function vorKampf(G, n) { const h = HALLEN[n], f = G.state.flags; if (!f['halle_' + n]) { f['halle_' + n] = true; await say(h.met, N(h)); } await say(h.react(f), N(h)); if (h.good(f) || (G.state.rep?.[h.fac] || 0) >= 2) await say(h.tip, N(h)); }
 // Nach dem Sieg: Strophe, Ruf, Bonus bei passender Entscheidung
-export async function nachSieg(G, n) { const h = HALLEN[n], s = G.state, f = s.flags; await say(h.win, N(h)); sfx.get(); await say(h.verse); f['strophe_' + n] = true; s.rep[h.fac] = (s.rep[h.fac] || 0) + 1; toast(`Lied der Sturmwächter: Strophe ${strophen(s)}/4`); if (h.good(f)) { await say(`${h.who}: Und weil du getan hast, was du getan hast – das hier gehört dir.`, N(h)); await G.give(h.bonus, 1, true); } }
+export async function nachSieg(G, n) { const h = HALLEN[n], s = G.state, f = s.flags; await say(h.win, N(h)); sfx.get(); await say(h.verse); f['strophe_' + n] = true; s.rep[h.fac] = (s.rep[h.fac] || 0) + 1; if (n <= 4) toast(`Lied der Sturmwächter: Strophe ${strophen(s)}/4`); if (h.good(f)) { await say(`${h.who}: Und weil du getan hast, was du getan hast – das hier gehört dir.`, N(h)); await G.give(h.bonus, 1, true); } }
 export const strophen = s => [1, 2, 3, 4].filter(i => s.flags['strophe_' + i]).length;
 export const lied = s => [1, 2, 3, 4].map(i => (s.flags['strophe_' + i] ? HALLEN[i].verse : '„… … …“ (diese Strophe fehlt dir noch)'));
 export const stadtText = (G, n) => HALLEN[n].town(G.state.flags);

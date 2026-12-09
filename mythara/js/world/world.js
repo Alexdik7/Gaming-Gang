@@ -63,6 +63,7 @@ export class World {
     p.dir = d; const [dx, dy] = DX[d], nx = p.x + dx, ny = p.y + dy;
     const b = this.houseAt(nx, ny); if (b && d === 'up' && nx === b.x + b.door && ny === b.y + b.h - 1) { if (b.need && !s.flags[b.need]) { this.deny(b.deny); return; } return this.enter(b); }
     const ex = (this.M.exits || []).find(e => ny >= e.y && ny < e.y + (e.h || 1) && nx >= e.x && nx < e.x + (e.w || 1)); if (ex && (!ex.to || (ex.need && !s.flags[ex.need]))) { this.deny(ex.deny); return; }
+    if (ex?.gate && !ex.gate(s)) { this.deny(ex.gateDeny); return; }
     if (this.solid(nx, ny)) { if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }
     p.run = !p.ride && !!(input.held.b || input.run); p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
     if (p.run || p.ride) for (let i = 0; i < 2; i++) this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 20 + rnd(-8, 8), vy: -dy * 20 - rnd(4, 14), l: 0.35, ml: 0.35, c: this.ch(p.x, p.y) === '=' ? '#d9c39a' : '#bfe6a8', z: 2 });
@@ -274,7 +275,7 @@ export class World {
     return L;
   }
   ambientCol() {
-    if (this.M.indoor) return [236, 224, 205];
+    if (this.M.indoor) return this.M.tint || [236, 224, 205];
     const t = this.s.time, K = [[0, [86, 96, 168]], [5, [92, 100, 170]], [6.5, [255, 196, 170]], [8, [255, 255, 255]], [17, [255, 250, 240]], [19, [255, 176, 130]], [20.5, [110, 112, 180]], [24, [86, 96, 168]]];
     for (let i = 0; i < K.length - 1; i++) if (t >= K[i][0] && t <= K[i + 1][0]) { const k = (t - K[i][0]) / (K[i + 1][0] - K[i][0]); return K[i][1].map((v, j) => Math.round(v + (K[i + 1][1][j] - v) * k)); }
     return [255, 255, 255];

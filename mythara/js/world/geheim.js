@@ -49,7 +49,7 @@ function pick(g, R, ok, solid, far = []) {
     exits: [{ x: 6, y: 12, w: 1, to: 'erlenpass', tx: 1, ty: 1 }] }; }
 
 // Bewohner, die auf Entscheidungen reagieren
-const orden = f => [1, 2, 3, 4].filter(n => f['orden_' + n]).length;
+const orden = f => [1, 2, 3, 4, 5, 6, 7, 8].filter(n => f['orden_' + n]).length;
 const STIMMEN = {
   lindenhain: ['Altbauer Henrik', 'elder', (s, f) => [
     f.pumpe === 'aus' ? 'Henrik: Du hast die Pumpe am Außenposten abgestellt, heißt es. Der Teich ist seit Tagen klar. Ich habe es nachgeprüft. Zweimal.' : f.pumpe === 'drossel' ? 'Henrik: Halbe Kraft für die Pumpe, sagen sie. Der Teich ist halb klar. Ich bin halb zufrieden.' : f.pumpe === 'kaputt' ? 'Henrik: Den Knall vom Außenposten hat man bis hierher gehört. Der Teich ist klar – aber Brakks Leute grüßen im Dorf keinen mehr.' : 'Henrik: Früher roch der Wind hier nach Linden. Jetzt riecht er nach Regen, der nicht kommen will.',
@@ -64,7 +64,7 @@ const STIMMEN = {
     f.ende === 'siegel' ? 'Bero: Seit der Schacht versiegelt ist, fällt kaum noch Asche. Ich fege jetzt Laub. Laub! In Glutheim!' : f.ende === 'bund' ? 'Bero: Drei Parteien, ein Vertrag. Gestritten wird weiter – aber jetzt an einem Tisch statt an drei Zäunen.' : f.ende === 'speicher' ? 'Bero: Varns Speicher brummt Tag und Nacht. Die Asche ist weg. Das Brummen bleibt.' : f.ende === 'feuer' ? 'Bero: Von der Zentrale steht nur noch das Tor. Die Kinder spielen dort Wächter und Räuber.' : null,
     f.mal_hitze ? 'Bero: Das Glutmal glüht wieder. Die Kumpel legen jetzt morgens die Hand darauf. Für Glück im Schacht.' : 'Bero: Im Hohlweg steht ein Stein mit einer Flamme. Bei großer Hitze glüht er von innen, sagen die Kumpel.']],
   torfstedt: ['Torfmädchen Imke', 'girl', (s, f) => { const n = orden(f); return [
-    n === 0 ? 'Imke: Du hast noch gar keinen Orden? Die Hallen stehen doch allen offen!' : n < 4 ? `Imke: ${n === 1 ? 'Ein Orden' : n + ' Orden'}! Zeig mal! … Die sind ja schwerer, als sie aussehen.` : 'Imke: Alle vier Orden! Wenn ich groß bin, will ich die auch. Oder wenigstens einen. Den mit dem Nebel.',
+    n === 0 ? 'Imke: Du hast noch gar keinen Orden? Die Hallen stehen doch allen offen!' : n < 5 ? `Imke: ${n === 1 ? 'Ein Orden' : n + ' Orden'}! Zeig mal! … Die sind ja schwerer, als sie aussehen.` : 'Imke: So viele Orden! Wenn ich groß bin, will ich die auch. Oder wenigstens einen. Den mit dem Nebel.',
     f.kammer ? 'Imke: Du warst in der Kammer unter dem Pass? Oma sagt, die gibt es gar nicht. Oma sagt viel.' : 'Imke: Fels-Mythen riechen, wo etwas vergraben ist. Und manchmal glitzert der Boden, wenn man nah genug dran ist. Dann A drücken!']; }],
 };
 

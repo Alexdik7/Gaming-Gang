@@ -14,6 +14,7 @@ const reload = W => W.load(W.id, W.p.x, W.p.y, W.p.dir);
 
 export function goal(s) {
   const f = s.flags;
+  if (!f.orden_5 && !f.erlenfurt) return { t: 'Die Rankenhalle', d: 'Ohne Orden lässt Hüter Jost niemanden an den Pass. Die Rankenhalle (grünes Dach) steht im Norden des Lindenpfads neben der Station. Thema: Flora.' };
   if (!f.pass) return { t: 'Der gesperrte Pass', d: f.jost ? 'Drei Angebote: Seile von Idun (Station), ein Sprengsatz von Brakk (Lindenhain) oder Okans geheimer Pfad.' : 'Hüter Jost bewacht den Weg nach Erlenfurt im Norden des Lindenpfads.' };
   if (!f.erlenfurt) return { t: 'Über den Grat', d: 'Folge dem Erlenpass nach Norden bis Erlenfurt.' };
   if (!f.zugang) return { t: 'Drei Stimmen', d: 'Sela (Gildenhalle), Vey (Helix-Station) und Soot (Keller hinter dem Dornbusch) – wer öffnet dir den Weg zum Außenposten?' };
