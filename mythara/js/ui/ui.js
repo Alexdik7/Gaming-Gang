@@ -42,7 +42,7 @@ export const say = (t, o = {}) => new Promise(res => push(new Dialog((Array.isAr
 // ---------------------------------------------------------------- Auswahl (große Zeilen für den Daumen)
 class Choice {
   constructor(items, o, res) { this.items = items.map(i => (typeof i === 'string' ? { label: i } : i)); this.o = o; this.res = res; this.i = 0; this.modal = true; this.in = 0; tween(0.16, k => (this.in = k), easeOut); }
-  geo() { const rh = 20, w = Math.min(E.LW - 24, this.o.w || 150), vis = Math.min(this.items.length, Math.max(4, Math.floor((E.LH - 90 - E.top) / rh))), h = vis * rh + 10 + (this.o.title ? 16 : 0), x = (E.LW - w) / 2, y = Math.max(10, (E.LH - h) / 2 - 20); this.sc = Math.max(Math.min(this.sc || 0, this.i), this.i - vis + 1, 0); return { rh, w, h, x, y: Math.max(y, 6 + E.top), y0: Math.max(y, 6 + E.top) + 5 + (this.o.title ? 16 : 0), vis, sc: this.sc }; }
+  geo() { const rh = 23, w = Math.min(E.LW - 24, this.o.w || 150), vis = Math.min(this.items.length, Math.max(4, Math.floor((E.LH - 90 - E.top) / rh))), h = vis * rh + 10 + (this.o.title ? 16 : 0), x = (E.LW - w) / 2, y = Math.max(10, (E.LH - h) / 2 - 20); this.sc = Math.max(Math.min(this.sc || 0, this.i), this.i - vis + 1, 0); return { rh, w, h, x, y: Math.max(y, 6 + E.top), y0: Math.max(y, 6 + E.top) + 5 + (this.o.title ? 16 : 0), vis, sc: this.sc }; }
   update() {
     const n = this.items.length, g = this.geo();
     if (pressed('down')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('up')) { this.i = (this.i + n - 1) % n; sfx.blip(); }
@@ -56,7 +56,7 @@ class Choice {
     panel(c, g.x, g.y + (1 - this.in) * 8, g.w, g.h);
     if (this.o.title) label(c, this.o.title, g.x + g.w / 2, g.y + 6, 8.5, COL.gold, 'center', 700);
     if (g.sc > 0) label(c, '▲', g.x + g.w - 12, g.y + 5, 6, COL.teal, 'center'); if (g.sc + g.vis < this.items.length) label(c, '▼', g.x + g.w - 12, g.y + g.h - 9, 6, COL.teal, 'center');
-    this.items.forEach((it, k) => { if (k < g.sc || k >= g.sc + g.vis) return; const y = g.y0 + (k - g.sc) * g.rh; if (k === this.i) { selBox(c, g.x + 4, y + 1, g.w - 8, g.rh - 2, 5); pointer(c, g.x + 8, y + g.rh / 2); dark(c, it.label, g.x + 18, y + 5.5, 9.5, it.off ? '#8a7a58' : SELINK); if (it.right) dark(c, it.right, g.x + g.w - 10, y + 6, 8, '#6a4a10', 'right'); } else { label(c, it.label, g.x + 18, y + 5.5, 9.5, it.off ? COL.dim : COL.ink); if (it.right) label(c, it.right, g.x + g.w - 10, y + 6, 8, COL.gold, 'right'); } });
+    this.items.forEach((it, k) => { if (k < g.sc || k >= g.sc + g.vis) return; const y = g.y0 + (k - g.sc) * g.rh; if (k === this.i) { selBox(c, g.x + 4, y + 1, g.w - 8, g.rh - 2, 5); pointer(c, g.x + 8, y + g.rh / 2); dark(c, it.label, g.x + 18, y + 7, 9.5, it.off ? '#8a7a58' : SELINK); if (it.right) dark(c, it.right, g.x + g.w - 10, y + 7.5, 8, '#6a4a10', 'right'); } else { label(c, it.label, g.x + 18, y + 7, 9.5, it.off ? COL.dim : COL.ink); if (it.right) label(c, it.right, g.x + g.w - 10, y + 7.5, 8, COL.gold, 'right'); } });
     const d = this.items[this.i].desc; if (d) { c.font = font(8, 500); const ls = wrap(c, d, E.LW - 40); panel(c, 10, g.y + g.h + 6, E.LW - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, k) => label(c, l, 20, g.y + g.h + 11 + k * 10.5, 8, COL.dim, 'left', 500)); }
     c.globalAlpha = 1;
   }
