@@ -48,7 +48,7 @@ export class World {
     for (const q of this.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; q.l -= dt; } this.parts = this.parts.filter(q => q.l > 0);
     this.ambient(dt); this.updNpcs(dt);
     if (p.moving) {
-      const dur = p.ride ? 0.105 : p.run ? 0.15 : 0.23; p.k += dt / dur; p.ph = Math.floor(p.k * 2 + p.steps * 2) % 4;
+      const dur = p.slide ? 0.085 : p.ride ? 0.105 : p.run ? 0.15 : 0.23; p.k += dt / dur; p.ph = Math.floor(p.k * 2 + p.steps * 2) % 4;
       const k = Math.min(1, p.k); p.px = (p.x + (p.fx - p.x) * k) * T; p.py = (p.y + (p.fy - p.y) * k) * T;
       if (k >= 1) { p.x = p.fx; p.y = p.fy; p.moving = false; p.steps++; this.arrive(); }
     } else if (!this.busy && top() === this) this.control();
@@ -67,6 +67,7 @@ export class World {
     const b = this.houseAt(nx, ny); if (b && d === 'up' && nx === b.x + b.door && ny === b.y + b.h - 1) { if (b.need && !s.flags[b.need]) { this.deny(b.deny); return; } if (b.gate && !b.gate(s)) { this.deny(typeof b.gateDeny === 'function' ? b.gateDeny(s) : b.gateDeny); return; } return this.enter(b); }
     const ex = (this.M.exits || []).find(e => ny >= e.y && ny < e.y + (e.h || 1) && nx >= e.x && nx < e.x + (e.w || 1)); if (ex && (!ex.to || (ex.need && !s.flags[ex.need]))) { this.deny(ex.deny); return; }
     if (ex?.gate && !ex.gate(s)) { this.deny(ex.gateDeny); return; }
+    if (this.M.glatt && !this.M.indoor && this.ch(nx, ny) === 'e' && !s.flags.schlitten) { this.deny('Blankes Eis, glatt wie Glas. Ohne Schlitten rutschst du hier nur aus.'); return; }
     if (this.solid(nx, ny)) { if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }
     p.run = !p.ride && !!(input.held.b || input.run); p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
     if (p.run || p.ride) for (let i = 0; i < 2; i++) this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 20 + rnd(-8, 8), vy: -dy * 20 - rnd(4, 14), l: 0.35, ml: 0.35, c: this.ch(p.x, p.y) === '=' ? '#d9c39a' : '#bfe6a8', z: 2 });
@@ -78,6 +79,9 @@ export class World {
     if (c === 'm' && M.back) return this.warp(M.back.to, M.back.x, M.back.y, 'down');
     const ex = (M.exits || []).find(e => p.y >= e.y && p.y < e.y + (e.h || 1) && p.x >= e.x && p.x < e.x + (e.w || 1));
     if (ex?.to) return this.warp(ex.to, ex.tx + (ex.h ? 0 : p.x - ex.x), ex.ty + (ex.h ? p.y - ex.y : 0), p.dir);
+    // Glatteis (M.glatt): auf Eis rutscht die Figur weiter, bis etwas im Weg ist
+    if (M.glatt && c === 'e') { const [dx, dy] = DX[p.dir]; if (!this.solid(p.x + dx, p.y + dy)) { p.fx = p.x + dx; p.fy = p.y + dy; p.k = 0; p.moving = true; p.slide = true; p.run = false; if (!M.indoor) p.ride = false; this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 30 + rnd(-8, 8), vy: -dy * 30 - rnd(2, 10), l: 0.3, ml: 0.3, c: '#ffffff', z: 2 }); return; } if (p.slide) sfx.bump(); }
+    p.slide = false;
     if (p.swim && c !== '~') { p.swim = false; sfx.step(); for (let i = 0; i < 8; i++) this.parts.push({ x: p.px + rnd(2, 14), y: p.py + 12, vx: rnd(-30, 30), vy: rnd(-50, -20), g: 160, l: 0.4, ml: 0.4, c: '#bfe6ff', z: 2 }); }
     if (c === '~' && M.wildWater && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < 0.06) { this.busy = true; await this.G.wild?.(M.wildWater); this.busy = false; }
     if (c === ':') { for (let i = 0; i < 3; i++) this.parts.push({ x: p.px + rnd(2, 14), y: p.py + 12, vx: rnd(-20, 20), vy: rnd(-40, -15), g: 90, l: 0.4, ml: 0.4, c: '#8fd870', z: 2 }); if (M.wild && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < (p.ride ? 0.05 : 0.11)) { this.busy = true; await this.G.wild?.(M.wild); this.busy = false; } }
@@ -269,16 +273,20 @@ export class World {
       const ph = p.moving ? Math.floor(p.k * 4 + p.steps * 2) % 4 : 0, m = mount(p.dir, ph), bob = p.moving && ph % 2 ? -1 : 0, r = actor(look, p.dir, 'ride', 0);
       if (p.dir === 'up') { c.drawImage(m, x - 10, y - 12); c.drawImage(r, x - 4, y - 28 + bob); } else if (p.dir === 'down') { c.drawImage(r, x - 4, y - 30 + bob); c.drawImage(m, x - 10, y - 12); c.drawImage(r, 0, 0, 24, 19, x - 4, y - 30 + bob, 24, 19); }
       else { c.drawImage(m, x - 10, y - 12); c.drawImage(r, x - 4 + (p.dir === 'left' ? 2 : -2), y - 30 + bob); }
-    } else c.drawImage(actor(look, p.dir, p.moving ? (p.run ? 'run' : 'walk') : 'idle', p.moving ? p.ph : Math.floor(E.t * 1.3) % 2), x - 4, y - 17);
+    } else { if (p.slide && !this.M.indoor) { c.fillStyle = '#6a4a30'; const v = p.dir === 'up' || p.dir === 'down'; c.fillRect(x + (v ? 2 : -2), y - (v ? 6 : 1), v ? 12 : 20, v ? 9 : 3); c.fillStyle = '#c8a070'; c.fillRect(x + (v ? 3 : -1), y - (v ? 5 : 1), v ? 10 : 18, v ? 7 : 1); }
+      c.drawImage(actor(look, p.dir, p.moving && !p.slide ? (p.run ? 'run' : 'walk') : 'idle', p.moving && !p.slide ? p.ph : Math.floor(E.t * 1.3) % 2), x - 4, y - 17); }
   }
   // ---------------------------------------------------------------- Licht (weich, volle Auflösung): Tageszeit, Wolkenschatten, Lampen
   lights() {
     const L = [], cx = this.cam.x, cy = this.cam.y;
     for (const b of this.houses) for (const [lx, ly] of b.art.lights) L.push([b.x * T + b.art.ox + lx + 2 - cx, b.y * T + b.art.oy + ly + 2 - cy, 34, '#ffd27a']);
     for (const o of this.things) { if (o.t === 'lamp') L.push([o.x * T + 8 - cx, o.y * T - 12 - cy, 62, '#ffe2a0']); if (o.t === 'stove') L.push([o.x * T + 8 - cx, o.y * T + 10 - cy, 44, '#ff9a50']); if (o.t === 'shrine') L.push([o.x * T + 16 - cx, o.y * T - 4 - cy, 40, '#58d8e8']); if (o.t === 'machine') L.push([o.x * T + 16 - cx, o.y * T + 6 - cy, 30, '#7af0c8']); }
+    for (const n of this.npcs) if (n.glow?.(this.s)) L.push([n.px + 8 - cx, n.py + 4 - cy, 58, '#ffd27a']);
     return L;
   }
+  dunkel() { const M = this.M; return !!M.dunkel && !M.dunkel(this.s); } // dunkle Halle: nur Lichter und die eigene Laterne zeigen den Weg
   ambientCol() {
+    if (this.dunkel()) return [14, 14, 30];
     if (this.M.indoor) return this.M.tint || [236, 224, 205];
     const t = this.s.time, K = [[0, [86, 96, 168]], [5, [92, 100, 170]], [6.5, [255, 196, 170]], [8, [255, 255, 255]], [17, [255, 250, 240]], [19, [255, 176, 130]], [20.5, [110, 112, 180]], [24, [86, 96, 168]]];
     for (let i = 0; i < K.length - 1; i++) if (t >= K[i][0] && t <= K[i + 1][0]) { const k = (t - K[i][0]) / (K[i + 1][0] - K[i][0]); return K[i][1].map((v, j) => Math.round(v + (K[i + 1][1][j] - v) * k)); }
@@ -287,8 +295,8 @@ export class World {
   drawLight(c, w, h) {
     const f = w / E.LW, a = this.ambientCol(), dark = 1 - (a[0] + a[1] + a[2]) / 765; c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgb(${a})`; c.fillRect(0, 0, w, h);
     if (!this.M.indoor && dark < 0.15) { c.fillStyle = 'rgba(120,130,160,.16)'; for (let i = 0; i < 5; i++) { const x = ((E.t * 9 + i * 173 - this.cam.x * 0.6) % (E.LW + 240) + E.LW + 240) % (E.LW + 240) - 120, y = ((i * 131 - this.cam.y * 0.6) % (E.LH + 160) + E.LH + 160) % (E.LH + 160) - 80; c.beginPath(); c.ellipse(x * f, y * f, 70 * f, 34 * f, 0.3, 0, 7); c.fill(); c.beginPath(); c.ellipse((x + 50) * f, (y + 18) * f, 50 * f, 26 * f, 0.3, 0, 7); c.fill(); } }
-    if (dark > 0.12 || this.M.indoor) { c.globalCompositeOperation = 'lighter'; const k = this.M.indoor ? 0.22 : Math.min(1, dark * 2.4);
-      const all = [...this.lights(), ...(this.M.indoor ? [] : [[this.p.px + 8 - this.cam.x, this.p.py + 2 - this.cam.y, 46, '#b8c8ff']])];
+    if (dark > 0.12 || this.M.indoor) { c.globalCompositeOperation = 'lighter'; const dk = this.dunkel(), k = dk ? 1.15 : this.M.indoor ? 0.22 : Math.min(1, dark * 2.4);
+      const all = [...this.lights(), ...(dk ? [[this.p.px + 8 - this.cam.x, this.p.py + 2 - this.cam.y, 30, '#ffe2a0']] : this.M.indoor ? [] : [[this.p.px + 8 - this.cam.x, this.p.py + 2 - this.cam.y, 46, '#b8c8ff']])];
       for (const [x, y, r, col] of all) { const g = c.createRadialGradient(x * f, y * f, 0, x * f, y * f, r * f); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = k * 0.85; c.fillStyle = g; c.fillRect((x - r) * f, (y - r) * f, r * 2 * f, r * 2 * f); }
       c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
     // Vignette
@@ -310,6 +318,6 @@ export class World {
     c.save(); c.translate(34, E.top - 2); panel(c, E.LW - 86, 12, 46, 20, { r: 10, line: 'rgba(255,255,255,.2)', top: 'rgba(20,26,48,.6)', bot: 'rgba(12,16,32,.6)' });
     c.fillStyle = night ? '#cfd8ff' : '#f2c14e'; c.beginPath(); c.arc(E.LW - 75, 22, 4, 0, 7); c.fill(); if (night) { c.fillStyle = 'rgba(16,22,44,1)'; c.beginPath(); c.arc(E.LW - 73, 20.5, 3.4, 0, 7); c.fill(); }
     label(c, `${hh}:${mm}`, E.LW - 66, 17.5, 8.5, COL.ink, 'left', 700);
-    c.restore(); hud.quest = this.G.goal?.() || null; drawMini(c, this, this.s, hud.quest); drawHud(c);
+    c.restore(); hud.quest = this.G.goal?.() || null; if (this.M.raetsel) mini.rect = null; else drawMini(c, this, this.s, hud.quest); drawHud(c); // Rätselhallen: keine Minikarte, sie würde die Lösung verraten
   }
 }

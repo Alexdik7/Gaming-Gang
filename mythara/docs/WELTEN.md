@@ -55,7 +55,8 @@ Dazu: Level-Kurve der Hauptgeschichte anheben (Finale um Level 40), Hüterprüfu
 | W1.3 ✅ v1.40 | Kristallhalle (Licht, Merk-Rätsel) in der Kristallschlucht; Tor der Zentrale verlangt Schlacken-, Nebel- und Kristallorden – Moor und Torfstedt sind damit Pflicht; Level-Kurve Kapitel 3 angehoben |
 | W1.4 ✅ v1.41–1.42 | Minikarte mit Wegweiser, Nachholweg (Level 30 in der Zentrale), Kristallräuber als Pflicht-Nebenaufgabe, Liga mit acht Orden und Level 38–47, Durchlauf-Test `tools/durchlauf.cjs` – Welt 1 ist damit abgeschlossen |
 | W2.1 ✅ v1.43 | Reise nach Ysmar (Fähre ab Salzwacht, braucht Abspann + 8 Orden), Schnee-Kachelsatz und Pelz-Figuren, Stadt Fjordholm, Firnweg, Typ Frost, erste 15 Mythen |
-| W2.2–W2.5 | Je zwei Arenen mit Gebiet, Geschichte, Mythen und einer neuen Funktion |
+| W2.2 ✅ v1.44 | Schollenhalle (Frost, Eis-Rutschrätsel) in Fjordholm, neue Funktion Schlitten, Firnpass mit den Wachenden, Lampenstadt Glimmvik, Laternenhalle (Schatten, dunkler Irrgarten), 11 Mythen, Liedzeilen 1–2 |
+| W2.3–W2.5 | Je zwei Arenen mit Gebiet, Geschichte, Mythen und einer neuen Funktion (nächste: Stollen von Glimmvik, Eisfischen) |
 | W2.6 | Finale Ysmar, Liga 2 |
 | W3.1–W3.6 | Solmere im gleichen Aufbau |
 
