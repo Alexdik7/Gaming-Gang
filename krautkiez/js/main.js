@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } f
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -272,11 +272,13 @@ $('phone').addEventListener('click', (e) => {
 
 // ---------- Schleife ----------
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(sim.s)); } catch {} }
-let last = performance.now(), acc = 0, saveT = 0, holdT = 0;
+let last = performance.now(), acc = 0, saveT = 0, holdT = 0, slow = 0;
 const STEP = 1 / 60;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  // Auto-Qualität: 3 s lang unter ~40 Bilder/s → eine Stufe runter
+  if (running && !document.hidden) { slow = dt > 0.025 ? slow + dt : Math.max(0, slow - dt * 2); if (slow > 3) { slow = 0; view.lower(); } }
   if (music) music.tick(sim.chase ? 'chase' : sim.s.t >= 20.5 * 60 || sim.s.t < 6 * 60 ? 'night' : 'day');
   if (running && !phoneOpen && !modal) {
     let ix = inp.x, iz = inp.z;

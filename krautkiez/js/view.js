@@ -228,12 +228,21 @@ export class View {
 
   resize() {
     const w = innerWidth, h = innerHeight, a = w / h;
-    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.maxPr ?? 2));
     this.r.setSize(w, h, false);
     const hh = Math.max(6.2, 4.5 / a), c = this.cam;
     c.left = -hh * a; c.right = hh * a; c.top = hh; c.bottom = -hh;
     c.updateProjectionMatrix();
     this.hh = hh;
+  }
+  // Grafikstufe senken, wenn das Gerät nicht hinterherkommt: 2 → 1.5 → 1 (ohne weiche Schatten)
+  lower() {
+    const pr = this.maxPr ?? 2;
+    if (pr <= 1) return false;
+    this.maxPr = pr > 1.5 ? 1.5 : 1;
+    if (this.maxPr === 1) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    this.resize();
+    return true;
   }
   project(x, y, z) {
     const v = new T.Vector3(x, y, z).project(this.cam);
