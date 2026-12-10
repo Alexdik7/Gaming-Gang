@@ -175,8 +175,8 @@ export class View {
     const CC = [0xd9603b, 0x3fa7a0, 0xe2b33a, 0x4f78b8, 0x8a4fd0, 0x5c9a4a];
     HBLOCKS.slice(0, 4).forEach((b, i) => {
       const wd = b[2] - b[0], dp = b[3] - b[1], long = wd > dp, n = Math.round((long ? dp : wd) / 2.4) || 1;
-      for (let k = 0; k < n; k++) for (let l = 0; l < 1 + ((i + k) % 2); l++) {
-        const c = box(w, CC[(i * 2 + k + l) % 6], long ? wd : 2.3, 2.3, long ? 2.3 : dp, long ? (b[0] + b[2]) / 2 : b[0] + 1.2 + k * 2.4, 1.15 + l * 2.32, long ? b[1] + 1.2 + k * 2.4 : (b[1] + b[3]) / 2);
+      for (let k = 0; k < n; k++) for (let l = 0; l < 1; l++) { // nur eine Lage: höhere Stapel verdecken die Figur
+        const c = box(w, CC[(i * 2 + k + l) % 6], long ? wd : 2.3, 1.9, long ? 2.3 : dp, long ? (b[0] + b[2]) / 2 : b[0] + 1.2 + k * 2.4, 0.95 + l * 2.32, long ? b[1] + 1.2 + k * 2.4 : (b[1] + b[3]) / 2);
         box(c, 0x14181c, long ? 0.02 : 1.01, 0.9, long ? 1.01 : 0.02, long ? 0.5 : 0, 0, long ? 0 : 0.5).castShadow = false;
       }
     });

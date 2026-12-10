@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } f
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.9.0';
+const VERSION = '0.9.1';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}

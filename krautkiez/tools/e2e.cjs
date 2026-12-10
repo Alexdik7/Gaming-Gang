@@ -66,7 +66,7 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await p.evaluate(() => { KK.sim.s.orders = []; KK.sim.s.t = 10.2 * 60; });
   // Hafen
   await p.evaluate(() => { const S = KK.sim; S.s.ups.bike = 1; S.thugs[0].x = 33; S.thugs[0].z = 5; S.thugs[0].dir = -Math.PI / 2; S.thugs[0].wp = 0; S.s.cust.hinnerk.known = true; S.newOrder('hinnerk'); const o = S.s.orders.find((o) => o.who === 'hinnerk'); S.accept(o.id); o.spot = 12; });
-  await walk(28.5, 4.6); await p.evaluate(() => KK.step(0.4)); await shot('19-hafen');
+  await walk(29.5, 6.2); await p.evaluate(() => KK.step(0.2)); await shot('19-hafen');
   await walk(37, 12); await p.evaluate(() => { KK.sim.rob = null; KK.sim.thugs.forEach((t) => (t.cool = 9999)); KK.step(0.3); }); await shot('20-hafen2');
   await p.evaluate(() => { KK.sim.s.orders = []; KK.sim.rob = null; KK.sim.s.bags.hof.n = 6; }); // die Bande darf im Test zugreifen – Bestand danach wiederherstellen
   // Park
