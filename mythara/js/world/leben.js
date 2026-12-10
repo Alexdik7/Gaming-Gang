@@ -1,4 +1,4 @@
-// Leben in den Städten: jede Stadt (Freiluft-Karte mit mindestens drei Häusern) bekommt automatisch Kleinkram vor den Häusern,
+// Leben in den Städten: jede Stadt (Freiluft-Karte mit mindestens zwei Häusern) bekommt automatisch Kleinkram vor den Häusern,
 // einen Marktstand am Weg, zwei zahme Mythen und zwei Spaziergänger. Alles wird beim Laden einmal fest berechnet (gleicher Ort bei jedem Start);
 // ein Wege-Test stellt sicher, dass kein Gegenstand etwas absperrt. IDs beginnen mit lb_.
 import { MAPS } from './maps.js';
@@ -22,7 +22,7 @@ const WELT = {
 };
 const num = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 for (const [id, M] of Object.entries(MAPS)) {
-  if (M.indoor || (M.houses || []).length < 3 || M.raetsel) continue;
+  if (M.indoor || (M.houses || []).length < 2 || M.raetsel) continue;
   const Wd = WELT[M.welt || 1], rows = M.rows, H = rows.length, W = rows[0].length; let seed = num(id); const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   M.things ||= []; M.npcs ||= [];
   const haus = (x, y) => M.houses.some(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h), ding = (x, y) => M.things.some(t => { const [w, h] = GROSS[t.t] || [1, 1]; return x >= t.x && x < t.x + w && y >= t.y && y < t.y + h; });

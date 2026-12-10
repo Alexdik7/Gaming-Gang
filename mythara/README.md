@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.60.0 (mehr Detail in der Landschaft):** Alle Freiluft-Karten bekommen Bodendetails je Geländeart: Wiese (Blumen, Pilze, Klee, Steinchen, Laub, Grasbüschel), Weg (Kiesel, Wagenspuren, Pfützen), Sand (Muscheln, Knochen, dürres Gestrüpp, Scherben, Windrippen), Schnee (Tierspuren, Zweige, verschneite Steine, Eisglitzern, Wehen). Stadtleben jetzt schon ab zwei Häusern – auch Reusvik, Hochrast, Tempelhof, Kratersee, Lindenpfad und Glockensteig haben Bewohner, zahme Mythen und Kleinkram.
+
 **v1.59.0 (mehr Anspruch, Abwechslung, Leben – Teil 4):** Die acht Hallen von Vaelis sind größer: Zwischen Tür und Rätselraum liegt jetzt eine Vorhalle mit eigenem Grundriss je Halle (Säulengang, Wasserbecken, Zickzack-Gang, Irrgang, Hecken zum Schneiden, Spulenreihen, Felsbrocken zum Zerschlagen, Lichthof). Im Doppelkampf entscheiden Gegner im fordernden Modus fast ohne Zufall und greifen angeschlagene Ziele zuerst an.
 
 **v1.58.0 (mehr Anspruch, Abwechslung, Leben – Teil 3):** Leben in den Städten: Zwölf Städte bekommen automatisch Kleinkram vor den Häusern (Fässer, Blumentöpfe, Bänke, Heuballen, Holzstapel, Tonkrüge), einen Marktstand am Weg, zwei zahme Mythen, die herumlaufen und sich ansprechen lassen, und zwei Spaziergänger mit wechselnden Sätzen je Welt (in Solmere nach dem Finale eigene Nacht-Sätze). Ein Wege-Test beim Platzieren stellt sicher, dass nichts abgesperrt wird.
