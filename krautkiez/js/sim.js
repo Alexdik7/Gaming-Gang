@@ -140,9 +140,11 @@ export class Sim {
     c.mode = 'patrol'; c.cool = cool; this.chase = null;
   }
   bust() {
-    const s = this.s, C = BAL.cop, lost = this.total(s.bags);
+    const s = this.s, C = BAL.cop, lost = Math.min(C.carry, this.total(s.bags));
     const fine = Math.min(s.money, Math.round(Math.max(C.minFine, s.money * C.fine) * (this.perk('fine') ? 0.5 : 1)));
-    s.bags = {}; s.money -= fine; s.stat.busts++; this.td.spent += fine;
+    let take = C.carry; // man trägt höchstens so viel bei sich – der Rest liegt sicher zuhause
+    for (const k of Object.keys(s.bags).sort((a, b) => prod(a).mul - prod(b).mul)) { const n = Math.min(take, s.bags[k].n); s.bags[k].n -= n; take -= n; }
+    s.money -= fine; s.stat.busts++; this.td.spent += fine;
     this.busy = null; this.heat = 0; this.endChase(C.cool);
     this.emit('bust', { fine, lost });
   }
@@ -381,8 +383,8 @@ export class Sim {
   }
   sleep() {
     const s = this.s;
-    for (const o of s.orders) if (o.st === 'on') this.miss(o, true);
-    s.orders = [];
+    for (const o of s.orders) if (o.st === 'on' && !o.big) this.miss(o, true);
+    s.orders = s.orders.filter((o) => o.big && o.st === 'on');
     for (let i = 0; i < BAL.nightGrow; i++) this.grow(1, true);
     const sd = this.perk('seedDay'), bd = this.perk('bagsDay');
     if (sd) s.seeds.hof = (s.seeds.hof || 0) + sd;
@@ -399,7 +401,7 @@ export class Sim {
   }
   miss(o, quiet) {
     const c = this.s.cust[o.who];
-    c.rel = clamp(c.rel + BAL.relMiss, 0, 100);
+    c.rel = clamp(c.rel + (o.big ? BAL.big.relMiss : BAL.relMiss), 0, 100);
     if (!quiet) this.s.orders.splice(this.s.orders.indexOf(o), 1);
     this.msg(o.who, 'Wo warst du? Ich hab ewig gewartet …');
   }
@@ -478,9 +480,18 @@ export class Sim {
     const pk = freeSpots.filter((i) => (i >= PARK_SPOT) === !!P[o.who].park);
     if (pk.length) freeSpots = pk;
     o.spot = freeSpots[Math.floor(this.rng() * freeSpots.length)];
-    o.st = 'on'; o.until = this.abs + BAL.deadline;
+    o.st = 'on'; o.until = this.abs + (o.big ? BAL.big.time : BAL.deadline);
     this.emit('accept', { who: o.who });
     return true;
+  }
+  haggleP(o) { return Math.min(0.92, 0.3 + this.s.cust[o.who].rel / 140); }
+  haggle(id) {
+    const s = this.s, o = s.orders.find((o) => o.id === id && o.st === 'offer' && !o.hag);
+    if (!o) return null;
+    if (this.rng() < this.haggleP(o)) { o.hag = 1; o.pay = Math.round(o.pay * BAL.haggle); this.emit('haggle', { ok: true, who: o.who, pay: o.pay }); return true; }
+    s.orders.splice(s.orders.indexOf(o), 1); this.addRel(o.who, -3);
+    this.msg(o.who, 'So viel? Nee, dann lass mal.'); this.emit('haggle', { ok: false, who: o.who });
+    return false;
   }
   decline(id) {
     const s = this.s, i = s.orders.findIndex((o) => o.id === id && o.st === 'offer');
@@ -531,9 +542,9 @@ export class Sim {
       pot.water = Math.max(0, pot.water - dr * dt);
     }
   }
-  newOrder(force) {
+  newOrder(force, big) {
     const s = this.s;
-    if (s.orders.length >= 3 + this.perk('slots')) return;
+    if (!big && s.orders.filter((o) => !o.big).length >= 3 + this.perk('slots')) return;
     const open = s.orders.map((o) => o.who);
     const pool = PEOPLE.filter((p) => s.cust[p.id].known && !open.includes(p.id));
     if (!pool.length) return;
@@ -541,10 +552,12 @@ export class Sim {
     if (open.includes(p.id)) return;
     const like = STRAINS[p.like].rank <= this.rank && s.seen[p.like] ? p.like : 'hof';
     const c = s.cust[p.id], [a, b] = p.size;
-    const n = Math.min(a + Math.floor(this.rng() * (b - a + 1) * (0.5 + c.rel / 100)), b);
-    const pay = Math.round(n * STRAINS[like].price * p.pay * (1 + c.rel / 250) * this.evf('pay'));
-    s.orders.push({ id: s.oid++, who: p.id, strain: like, n, pay, st: 'offer', until: this.abs + 90, spot: 0 });
-    this.msg(p.id, `Hast du ${n}× ${STRAINS[like].name} für mich? Ich zahl ${pay} €.`);
+    const B = BAL.big, night = s.t >= BAL.nightFrom;
+    const n = big ? B.n[0] + Math.floor(this.rng() * (B.n[1] - B.n[0] + 1)) : Math.min(a + Math.floor(this.rng() * (b - a + 1) * (0.5 + c.rel / 100)), b);
+    const pay = Math.round(n * STRAINS[like].price * p.pay * (1 + c.rel / 250) * this.evf('pay') * (big ? B.pay : night ? BAL.nightPay : 1));
+    s.orders.push({ id: s.oid++, who: p.id, strain: like, n, pay, st: 'offer', until: this.abs + (big ? 240 : 90), spot: 0, big: !!big, night: night && !big });
+    this.msg(p.id, big ? `Großauftrag: Ich brauche ${n}× ${STRAINS[like].name} für eine Feier. ${pay} € – du hast einen ganzen Tag Zeit.`
+      : `Hast du ${n}× ${STRAINS[like].name} für mich? Ich zahl ${pay} €${night ? ' – Nachtzuschlag inklusive' : ''}.`);
   }
   tick(dt) {
     const s = this.s;
@@ -566,6 +579,11 @@ export class Sim {
     const inHours = s.t >= BAL.orderHours[0] && s.t < BAL.orderHours[1];
     if (s.stat.packed > 0 && inHours) {
       if (s.stat.deals === 0 && !s.orders.length) this.newOrder('benno');
+      if ((s.bigDay || 0) < s.day && s.t > 10 * 60 && this.rank >= BAL.big.rank) {
+        s.bigDay = s.day;
+        const best = PEOPLE.filter((p) => s.cust[p.id].known && !s.orders.some((o) => o.who === p.id)).sort((a, b) => s.cust[b.id].rel - s.cust[a.id].rel)[0];
+        if (best && this.rng() < BAL.big.chance) this.newOrder(best.id, true);
+      }
       this.orderT -= dt;
       if (this.orderT <= 0) {
         this.orderT = (BAL.orderEvery[0] + this.rng() * (BAL.orderEvery[1] - BAL.orderEvery[0])) * this.evf('order');

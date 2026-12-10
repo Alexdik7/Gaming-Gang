@@ -19,7 +19,10 @@ export const BAL = {
   relDeal: 7, relMiss: -12, relQual: 6,
   sampleBase: 0.45,      // Chance, dass eine Probe überzeugt
   // Polizei: Streife mit Sichtkegel. Verdacht steigt nur, wenn man mit Ware gesehen wird.
-  cop: { speed: 1.5, chase: 3.4, range: 6.5, half: 0.62, rise: 9, perBag: 1.5, decay: 5, catch: 0.95, lose: 11, loseT: 3, homeT: 2.5, cool: 25, fine: 0.25, minFine: 20, second: 3 },
+  cop: { speed: 1.5, chase: 3.4, range: 6.5, half: 0.62, rise: 9, perBag: 1.5, decay: 5, catch: 0.95, lose: 11, loseT: 3, homeT: 2.5, cool: 25, carry: 10, fine: 0.25, minFine: 20, second: 3 },
+  haggle: 1.2,           // „Mehr verlangen“: Preis ×1.2, Erfolgschance 0.3 + Beziehung/140
+  nightFrom: 22 * 60, nightPay: 1.15, // Nachtzuschlag auf Anfragen ab 22 Uhr
+  big: { rank: 3, chance: 0.6, n: [10, 16], pay: 1.3, time: 1440, relMiss: -20 }, // Großauftrag: 1 Versuch pro Tag ab 10 Uhr
   friend: 60,            // ab dieser Beziehung gilt der Vorteil des Kunden
   gift: 6,               // Beziehung pro Geschenk (1× pro Tag und Kunde)
   fertYield: 1.25, pestEvery: 260, pestDmg: 0.006,

@@ -111,3 +111,7 @@ body.chase #vig { box-shadow: inset 0 0 90px 30px #ff2a2099; animation: blink .5
 .pill.evt { display: none; background: #fff3c4; font-size: 13.5px; padding: 3px 9px; }
 .rep .evt { background: #fff3c4; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px; text-align: center; margin-top: 4px; }
 .rep .evt small { font-weight: 600; }
+
+.card .col { display: flex; flex-direction: column; gap: 5px; align-items: stretch; text-align: center; }
+.btn.hag { background: var(--gold); color: var(--ink); font-size: 12.5px; padding: 6px 8px; }
+.fl.s { font-size: 15px; color: #fff8d8; }

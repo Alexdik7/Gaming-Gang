@@ -154,10 +154,11 @@ test('Polizei: Alarm, Festnahme kostet Ware und Geld; Flucht nach Hause', () => 
   const x = sim.p.x, z = sim.p.z;
   for (let i = 0; i < 300 && sim.chase; i++) { go(sim, x, z); sim.tick(1 / 30); }
   assert.equal(sim.s.stat.busts, 1); assert.equal(sim.s.money, 150); assert.equal(sim.total(sim.s.bags), 0);
+  sim.s.bags.hof = { n: 30, q: 1 }; sim.bust(); assert.equal(sim.s.bags.hof.n, 20, 'höchstens 10 Tütchen weg');
   // Flucht
   sim.s.bags.hof = { n: 2, q: 1 }; c.cool = 0; sim.alarm(c);
   go(sim, 0, -3); run(sim, 4);
-  assert.ok(!sim.chase && sim.s.stat.busts === 1 && sim.s.bags.hof.n === 2, 'entkommen');
+  assert.ok(!sim.chase && sim.s.stat.busts === 2 && sim.s.bags.hof.n === 2, 'entkommen');
 });
 
 test('Mischtisch: Zutat veredelt Ware, Lieblingsmischung zahlt mehr', () => {
@@ -285,4 +286,23 @@ test('Tagesereignisse: erst ab Tag 3, Faktoren wirken', () => {
   sim.s.event = 'markt'; assert.equal(sim.price({ kind: 'item', price: 100 }), 80);
   sim.s.event = 'razzia'; run(sim, 1); assert.equal(sim.cops.length, 2);
   sim.s.event = null; run(sim, 1); assert.equal(sim.cops.length, 1); assert.equal(sim.evf('pay'), 1);
+});
+
+test('Verhandeln, Nachtzuschlag, Großauftrag', () => {
+  let sim = new Sim(null, () => 0.01);
+  sim.s.stat.packed = 1; sim.s.t = 12 * 60; sim.newOrder('benno');
+  let o = sim.s.orders[0]; const pay = o.pay;
+  assert.equal(sim.haggle(o.id), true); assert.equal(o.pay, Math.round(pay * 1.2)); assert.equal(sim.haggle(o.id), null, 'nur einmal');
+  sim = new Sim(null, () => 0.99); sim.s.t = 12 * 60; sim.newOrder('benno');
+  const r = sim.s.cust.benno.rel; assert.equal(sim.haggle(sim.s.orders[0].id), false);
+  assert.equal(sim.s.orders.length, 0); assert.ok(sim.s.cust.benno.rel < r);
+  const day = new Sim(null, () => 0.5), night = new Sim(null, () => 0.5);
+  day.s.t = 12 * 60; night.s.t = 23 * 60; day.newOrder('benno'); night.newOrder('benno');
+  assert.ok(night.s.orders[0].pay > day.s.orders[0].pay && night.s.orders[0].night);
+  // Großauftrag bleibt über Nacht
+  sim = new Sim(null, () => 0.5); sim.s.t = 12 * 60; sim.newOrder('benno', true);
+  o = sim.s.orders[0]; assert.ok(o.big && o.n >= 10); sim.accept(o.id);
+  sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
+  assert.ok(sim.s.orders.includes(o), 'über Nacht offen');
+  run(sim, 1200); assert.ok(!sim.s.orders.includes(o), 'läuft nach einem Tag ab');
 });

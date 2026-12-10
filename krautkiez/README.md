@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v0.7.0)
+## Spielablauf (v0.8.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -23,6 +23,9 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 15. **Kontakte pflegen (v0.6):** Handy → Kontakte → 🎁 schenkt ein Tütchen (1× pro Tag). Ab Beziehung 60 wird der Kunde zum Freund und gibt einen dauerhaften Vorteil (Rabatt, Trinkgeld, Gratis-Samen, halbe Strafen …).
 16. **Ziele (v0.7):** 15 Ziele der Reihe nach mit Belohnungen (Handy → Ziele), vom ersten Deal bis zum Krautbaron.
 17. **Tagesereignisse (v0.7):** Ab Tag 3 zufällig Straßenfest, Großkontrolle, Regentag, Hitzewelle oder Sonderangebot.
+18. **Verhandeln (v0.8):** „+20 %“ bei einer Anfrage – Erfolgschance steigt mit der Beziehung, bei Misserfolg springt der Kunde ab.
+19. **Großaufträge und Nachtzuschlag (v0.8):** Ab Rang 3 gelegentlich 10–16 Tütchen mit einem Tag Zeit (📦, +30 %); Anfragen ab 22 Uhr zahlen 15 % mehr (🌙).
+20. **Fairere Kontrollen (v0.8):** Bei einer Festnahme sind höchstens 10 Tütchen weg.
 
 Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
 
@@ -47,5 +50,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v0.5** Park als zweites Gebiet (`PARK`, `CIRCLES`, Treffpunkte ab `PARK_SPOT`), Tagesbericht (`s.today`), Musik
 - ✅ **v0.6** Pflege (Dünger `pot.fert`, Schädlinge `pot.pest`) und Kontaktpflege (`sim.gift`, Vorteile `PEOPLE[].perk` über `sim.perk(k)`)
 - ✅ **v0.7** Ziele (`QUESTS`, `sim.quest/questCheck`, `s.q`) und Tagesereignisse (`EVENTS`, `s.event`, Faktoren über `sim.evf(k)`)
-- **v0.8** Versteck und Tragelimit, Großkunden, Rivale
+- ✅ **v0.8** Verhandeln (`sim.haggle`), Großaufträge (`o.big`, `BAL.big`), Nachtzuschlag, Tragelimit bei Festnahme (`BAL.cop.carry`)
+- **v0.9** Neues Viertel (Hafen) mit Rivalen, Fahrrad für weite Wege
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } f
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -86,7 +86,7 @@ function events() {
     else if (e.t === 'msg') { SFX.msg(); if (!phoneOpen) toast(`<b>${person(e.who).name}:</b> ${e.text}`); }
     else if (e.t === 'wage') toast(`Lohn gezahlt: <b>−${e.wage} €</b>`);
     else if (e.t === 'hire') toast(`<b>${CREW[e.k].name}</b> ist jetzt im Team!`, true);
-    else if (e.t === 'cash') { SFX.cash(); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
+    else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
@@ -99,6 +99,7 @@ function events() {
     else if (e.t === 'friend') { SFX.rank(); toast(`<b>${person(e.who).name}</b> ist jetzt ein Freund:<br>${person(e.who).perkText}`, true); }
     else if (e.t === 'gift') { SFX.done(); toast(`${person(e.who).name} freut sich über ${prod(e.k).name} ♥`); }
     else if (e.t === 'quest') { SFX.rank(); toast(`Ziel geschafft: <b>${e.text}</b><br>Belohnung: ${rwText(e.rw)}` + (e.last ? '<br>👑 Du bist der Krautbaron!' : ''), true); }
+    else if (e.t === 'haggle') { if (e.ok) { SFX.cash(); toast(`${person(e.who).name} zahlt <b>${e.pay} €</b>. Gut verhandelt!`); } else SFX.no(); }
     else if (e.t === 'ripe') beep(1040, 0.1, 'sine', 0.06);
     if (phoneOpen) renderPhone();
   }
@@ -194,8 +195,8 @@ function renderPhone() {
     h += `<div class="h">Abgepackt dabei: ${stock}</div>`;
     for (const o of s.orders) {
       const p = person(o.who), left = Math.max(0, Math.ceil(o.until - sim.abs)), have = sim.have(o.strain);
-      h += `<div class="card ${o.st}">${av(o.who)}<div class="g">${p.name}: ${o.n}× ${STRAINS[o.strain].name} für <b>${o.pay} €</b><small>${o.st === 'offer' ? `Angebot noch ${left} min · du hast ${have}` : `Wartet draußen · noch ${left} min`}</small></div>` +
-        (o.st === 'offer' ? `<button class="btn" data-acc="${o.id}">Annehmen</button><button class="btn no" data-dec="${o.id}">✕</button>` : '') + '</div>';
+      h += `<div class="card ${o.st}">${av(o.who)}<div class="g">${p.name}: ${o.n}× ${STRAINS[o.strain].name} für <b>${o.pay} €</b>${o.big ? ' 📦' : o.night ? ' 🌙' : ''}<small>${o.st === 'offer' ? `Angebot noch ${left} min · du hast ${have}` : `Wartet draußen · noch ${left} min`}</small></div>` +
+        (o.st === 'offer' ? `<div class="col"><button class="btn" data-acc="${o.id}">Annehmen</button>${o.hag ? '<small>✔ verhandelt</small>' : `<button class="btn hag" data-hag="${o.id}">+20 % (${Math.round(sim.haggleP(o) * 100)} %)</button>`}</div><button class="btn no" data-dec="${o.id}">✕</button>` : '') + '</div>';
     }
     if (!s.orders.length) h += `<div class="card"><div class="g">Gerade keine Anfragen.<small>Kunden schreiben zwischen 9 und 24 Uhr, sobald du Ware abgepackt hast.</small></div></div>`;
     h += '<div class="h">Nachrichten</div>';
@@ -236,7 +237,7 @@ function renderPhone() {
       h += `<div class="card${done ? ' on' : i === s.q ? ' offer' : ''}"><div class="g">${done ? '✔ ' : ''}${q.text}<small>${done ? 'Erledigt' : `${Math.min(v, max)}/${max} · Belohnung: ${rwText(q.rw)}`}</small></div></div>`;
     });
     h += `<div class="h">Mehr</div><div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
-    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Pflege: Dünger (+25 % Ertrag) im Shop; Schädlinge 🐛 sofort entfernen, sonst sinkt die Qualität.<br>8b. Park (durch das Tor in der Hecke): dort warten neue Kunden – und die Streife kommt nicht hin.<br>9. Polizei: Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
+    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Pflege: Dünger (+25 % Ertrag) im Shop; Schädlinge 🐛 sofort entfernen, sonst sinkt die Qualität.<br>8b. Park (durch das Tor in der Hecke): dort warten neue Kunden – und die Streife kommt nicht hin.<br>9. Verhandeln: „+20 %“ bei einer Anfrage – klappt eher bei guter Beziehung, sonst springt der Kunde ab. Ab 22 Uhr gibt es Nachtzuschlag 🌙, ab Rang 3 Großaufträge 📦 mit einem Tag Zeit.<br>10. Polizei: Bei einer Festnahme sind höchstens 10 Tütchen weg – der Rest liegt zuhause.<br> Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
     <div class="card"><div class="g">Musik<small>Leise Hintergrundmusik</small></div><button class="btn no" data-music="1">${musicOn ? 'An' : 'Aus'}</button></div>
     <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;
   }
@@ -256,6 +257,7 @@ $('phone').addEventListener('click', (e) => {
   if (d.tab) tab = d.tab;
   else if (d.acc) { if (sim.accept(+d.acc)) beep(760, 0.1); }
   else if (d.dec) sim.decline(+d.dec);
+  else if (d.hag) { sim.haggle(+d.hag); events(); }
   else if (d.buy) { if (sim.buy(d.buy)) SFX.cash(); }
   else if (d.music) { musicOn = !musicOn; localStorage.setItem('kk.music', musicOn ? '1' : '0'); if (music) music.on = musicOn; }
   else if (d.gift) { if (!sim.gift(d.gift)) return; events(); }
@@ -293,6 +295,9 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 addEventListener('resize', () => view.resize());
+// iPhone-Web-App meldet die Bildgröße manchmal verspätet: mehrfach nachmessen
+const relayout = () => [80, 350, 1000].forEach((ms) => setTimeout(() => view.resize(), ms));
+addEventListener('pageshow', relayout); document.addEventListener('visibilitychange', () => { if (!document.hidden) relayout(); });
 addEventListener('orientationchange', () => setTimeout(() => view.resize(), 300));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); ac?.suspend(); } else ac?.resume(); last = performance.now(); });
 addEventListener('pagehide', persist);
