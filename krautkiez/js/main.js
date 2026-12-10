@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } f
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -113,6 +113,7 @@ function events() {
 }
 
 let invKey = '';
+const ICON = { plant: '🌱', water: '💧', harvest: '✂️', pack: '📦', mix: '🧪', fill: '🚰', deal: '🤝', sample: '🎁', sleep: '😴', pest: '🐛', fert: '🧴' };
 let shownM = null, lastM = null, actLabel = '';
 function hud() {
   const s = sim.s;
@@ -152,7 +153,7 @@ function hud() {
   // Aktionsknopf
   const A = sim.action();
   act.classList.toggle('none', !A);
-  if (A) { if (A.label !== actLabel) { actLabel = A.label; act.textContent = A.label; act.classList.remove('swap'); void act.offsetWidth; act.classList.add('swap'); } act.disabled = !A.ok; }
+  if (A) { if (A.label !== actLabel) { actLabel = A.label; act.textContent = (ICON[A.do] ? ICON[A.do] + ' ' : '') + A.label; act.classList.remove('swap'); void act.offsetWidth; act.classList.add('swap'); } act.disabled = !A.ok; }
   const why = $('why'); why.textContent = A && !A.ok ? A.why : ''; why.classList.toggle('on', !!(A && !A.ok && A.why));
   // Fortschritt
   const pr = $('prog');
@@ -329,7 +330,8 @@ function frame(now) {
     if ((saveT += dt) > 10) { saveT = 0; persist(); }
     events();
   }
-  view.update(running && !phoneOpen && !modal ? dt : 0);
+  view.demo = !running;
+  view.update(running && !phoneOpen && !modal ? dt : 0, dt);
   hud();
 }
 requestAnimationFrame(frame);
@@ -345,7 +347,7 @@ function start() {
   if (running) return;
   running = true;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); music = new Music(ac); music.on = musicOn; } catch {}
-  $('splash').classList.add('off');
+  $('splash').classList.add('off'); document.body.classList.add('run');
   last = performance.now();
 }
 $('start').addEventListener('click', start);

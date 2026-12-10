@@ -1,6 +1,6 @@
 // Krautkiez – Effekte: Partikel (ein InstancedMesh) und Leben in der Umgebung.
 import * as T from 'three';
-import { PARK, POND, STREET } from './data.js';
+import { PARK, POND, HARBOR } from './data.js';
 
 export class Fx {
   constructor(sc, n = 120) {
@@ -87,6 +87,14 @@ export class Ambient {
       const m = new T.Mesh(new T.RingGeometry(0.86, 1, 28), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
       m.rotation.x = -Math.PI / 2; m.ph = i / 3; m.c = [POND[0] + [-1, 0.9, 0.2][i], POND[1] + [0.6, -0.8, 1.4][i]]; m.position.set(m.c[0], 0.135, m.c[1]); sc.add(m); return m;
     });
+    // Hafen: Wellenstreifen und Möwen
+    this.waveM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false });
+    this.waves = Array.from({ length: 16 }, (_, i) => { const m = new T.Mesh(new T.PlaneGeometry(2.2 + R() * 2.5, 0.12), this.waveM); m.rotation.x = -Math.PI / 2; m.c = i < 11 ? [HARBOR.x0 - 2 + R() * 38, HARBOR.z1 + 1.6 + R() * 12] : [HARBOR.x1 + 1.8 + R() * 10, R() * 20]; m.ph = R() * 6; m.position.set(m.c[0], -0.24, m.c[1]); sc.add(m); return m; });
+    const gm = new T.MeshBasicMaterial({ color: 0xf6f6f2, side: T.DoubleSide });
+    this.gulls = [0, 1, 2].map((i) => {
+      const g = new T.Group(); g.w = [-1, 1].map((s) => { const p = new T.Group(); const w = new T.Mesh(new T.PlaneGeometry(0.55, 0.16), gm); w.position.x = s * 0.27; w.rotation.x = -Math.PI / 2; p.add(w); g.add(p); return p; });
+      const b = new T.Mesh(new T.SphereGeometry(0.09, 6, 5), gm); b.scale.z = 2.2; g.add(b); g.ph = i * 2.1; g.r = 4 + i * 1.6; sc.add(g); return g;
+    });
     // Wolkenschatten
     this.cloudM = new T.MeshBasicMaterial({ color: 0x10202a, transparent: true, opacity: 0, depthWrite: false });
     this.clouds = [0, 1, 2].map((i) => {
@@ -108,6 +116,13 @@ export class Ambient {
     this.glowM.opacity = night * (0.65 + Math.sin(t * 3) * 0.25);
     for (const m of this.glow) { m.visible = night > 0.05; m.position.set(m.c[0] + Math.sin(t * 0.4 + m.ph) * 1.2, 0.7 + Math.sin(t * 0.9 + m.ph * 2) * 0.35, m.c[1] + Math.cos(t * 0.33 + m.ph) * 1.2); }
     for (const m of this.rings) { const k = (t * 0.28 + m.ph) % 1; m.scale.setScalar(0.25 + k * (rain ? 0.8 : 1.3)); m.material.opacity = (1 - k) * 0.4 * (0.4 + day * 0.6); }
+    for (const m of this.waves) { m.position.x = m.c[0] + Math.sin(t * 0.35 + m.ph) * 0.8; m.scale.x = 0.6 + 0.4 * Math.sin(t * 0.7 + m.ph); }
+    this.waveM.opacity = 0.12 + 0.22 * day;
+    for (const g of this.gulls) {
+      const a = t * 0.32 + g.ph, x = 35 + Math.cos(a) * g.r * 1.5, z = 19 + Math.sin(a) * g.r;
+      g.rotation.y = Math.atan2(x - g.position.x, z - g.position.z); g.position.set(x, 6.5 + Math.sin(t * 0.5 + g.ph) * 0.6, z);
+      const f = Math.sin(t * 5 + g.ph) * 0.45; g.w[0].rotation.z = f; g.w[1].rotation.z = -f; g.visible = day > 0.3;
+    }
     this.cloudM.opacity = 0.085 * day * (rain ? 0 : 1);
     for (const m of this.clouds) { m.position.x += dt * 0.9; if (m.position.x > 62) m.position.x = -42; }
   }
