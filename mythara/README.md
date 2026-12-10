@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.59.0 (mehr Anspruch, Abwechslung, Leben – Teil 4):** Die acht Hallen von Vaelis sind größer: Zwischen Tür und Rätselraum liegt jetzt eine Vorhalle mit eigenem Grundriss je Halle (Säulengang, Wasserbecken, Zickzack-Gang, Irrgang, Hecken zum Schneiden, Spulenreihen, Felsbrocken zum Zerschlagen, Lichthof). Im Doppelkampf entscheiden Gegner im fordernden Modus fast ohne Zufall und greifen angeschlagene Ziele zuerst an.
+
 **v1.58.0 (mehr Anspruch, Abwechslung, Leben – Teil 3):** Leben in den Städten: Zwölf Städte bekommen automatisch Kleinkram vor den Häusern (Fässer, Blumentöpfe, Bänke, Heuballen, Holzstapel, Tonkrüge), einen Marktstand am Weg, zwei zahme Mythen, die herumlaufen und sich ansprechen lassen, und zwei Spaziergänger mit wechselnden Sätzen je Welt (in Solmere nach dem Finale eigene Nacht-Sätze). Ein Wege-Test beim Platzieren stellt sicher, dass nichts abgesperrt wird.
 
 **v1.57.0 (mehr Anspruch, Abwechslung, Leben – Teil 2):** Die vier kleinen Hallen von Vaelis, die bisher alle dasselbe Reihenfolge-Rätsel hatten, haben jetzt je ein eigenes: Windhalle (Windfahnen in die Richtung des Windes drehen), Gezeitenhalle (Wächter nur bei Ebbe oder Flut ansprechen – die Gezeit wechselt alle sechs Schritte), Schlackenhalle (Ofen auf genau 13 Schaufeln Glut bringen: +6, −4, +9), Nebelhalle (Logik-Rätsel: nur einer von drei Wächtern sagt die Wahrheit, drei Sätze). Alle 24 Hallen bekommen innen ein eigenes Bodenmuster (sechs Arten), eine Bodenkante und Banner an der Rückwand in ihrer Hallenfarbe.

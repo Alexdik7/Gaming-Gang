@@ -17,12 +17,24 @@ export const THEMA = {
   licht: { floor: 'x', path: 'o', tint: [255, 252, 232], deko: ['shrine', 'lamp'], sagt: 'Kein Schatten, nirgends: Kristalle werfen das Licht von Wand zu Wand. Eine Halle des Typs Licht.' },
   schatten: { floor: 'c', tint: [186, 174, 228], deko: ['lamp', 'lamp'], sagt: 'Gedämpftes Licht auf dunklem Teppich: eine Halle des Typs Schatten.' },
 };
+// Vorhallen (Zeilen 10–15): jede Halle hat einen eigenen Grundriss zwischen Tür und Rätselraum. '.' = Boden der Halle.
+const VOR = {
+  sturm: ['XXXX...XXXX', '...........', '.X.X.X.X.X.', '...........', '.X.X.X.X.X.', '...........'],
+  flut: ['~~~~...~~~~', '~~.......~~', '~...~~~...~', '~...~~~...~', '~~.......~~', '~~~~...~~~~'],
+  glut: ['XXXXXXXX..X', 'X.........X', 'X..XXXXXXXX', 'X.........X', 'XXXXXXXX..X', 'X.........X'],
+  schatten: ['XXX.XXXXXXX', 'X.........X', 'X.XXXXXXX.X', 'X....X....X', 'XXXX.X.XXXX', 'X.........X'],
+  flora: ['bbbbbbb.bbb', '...........', 'bbb.bbbbbbb', '...........', 'bbbbbbb.bbb', '...........'],
+  funke: ['XXXXX.XXXXX', '...........', '.XX.XXX.XX.', '...........', '.XX.XXX.XX.', '...........'],
+  fels: ['XXXXXrXXXXX', '...........', 'XXrXXXXXrXX', '...........', 'XXXXXrXXXXX', '...........'],
+  licht: ['XX.......XX', 'X...XXX...X', '....XXX....', 'X...XXX...X', 'XX.......XX', 'XXX.....XXX'],
+};
 const mk = (w, h, th = {}) => { const g = Array.from({ length: h }, () => Array(w).fill(th.floor || 'o')); g[0].fill('W');
   if (th.path) for (let y = 2; y < h; y++) g[y][w >> 1] = th.path;
   if (th.side) for (let y = 2; y < h - 2; y++) g[y][0] = g[y][w - 1] = th.side;
   if (th.tall) for (const [x, y] of [[1, 8], [2, 8], [3, 8], [2, 9], [3, 9], [7, 8], [8, 8], [9, 8], [7, 9], [8, 9]]) g[y][x] = ':';
   if (th === THEMA.fels) { g[2] = [...'XXXXXrXXXXX']; g[4] = [...'XXrXXXXXrXX']; }
-  g[h - 1][w >> 1] = 'm'; return g.map(r => r.join('')); };
+  const V = VOR[Object.keys(THEMA).find(k => THEMA[k] === th)]; if (V && h >= 17) V.forEach((r, i) => (g[10 + i] = [...r].map(c => (c === '.' ? th.floor || 'o' : c)))); // Vorhalle je Thema
+  g[h - 1].fill(' '); g[h - 1][w >> 1] = 'm'; return g.map(r => r.join('')); };
 export const ARENEN = [
   { n: 5, id: 'arena5', town: 'lindenpfad', thema: 'flora', house: { x: 17, y: 2, w: 5, h: 4, door: 1, roof: '#5ab85a', wall: '#eef0d8' }, name: 'Rankenhalle', orden: 'Rankenorden', stein: 'florastein', col: '#7cd86a',
     riddle: 'Erst keimt der Spross.\nDann kriecht die Natter durchs Schilf.\nZuletzt wächst Moos über den Stein.\nSprich die Wächter in dieser Reihenfolge an.', order: ['spross', 'schilfnatter', 'mooskiesel'],
@@ -62,9 +74,9 @@ export const orden = s => ARENEN.filter(a => s.flags['orden_' + a.n]).length;
 for (const A of ARENEN) {
   const T = MAPS[A.town];
   if (!T) continue;
-  (T.houses ||= []).push({ ...A.house, to: A.id, tx: 5, ty: 9 });
+  (T.houses ||= []).push({ ...A.house, to: A.id, tx: 5, ty: 15 });
   (T.things ||= []).push({ t: 'sign', x: A.house.x - 1, y: A.house.y + A.house.h, text: `${A.name.toUpperCase()}\nArena von ${T.name}. ${A.puzzle === 'fels' ? 'Wer sich den Weg freischlägt' : 'Wer das Rätsel der Wächter löst'}, darf um den Orden kämpfen.` });
-  const th = THEMA[A.thema] || {}; A.boss.epic = true; MAPS[A.id] = { name: A.name, indoor: true, tint: th.tint, terr: A.puzzle === 'fels' ? { r: 'path' } : null, music: 'arena', seed: 300 + A.n, rows: mk(11, 11, th), back: { to: A.town, x: A.house.x + A.house.door, y: A.house.y + A.house.h },
+  const th = THEMA[A.thema] || {}; A.boss.epic = true; MAPS[A.id] = { name: A.name, indoor: true, tint: th.tint, terr: A.puzzle === 'fels' ? { r: 'path' } : null, music: 'arena', seed: 300 + A.n, rows: mk(11, 17, th), back: { to: A.town, x: A.house.x + A.house.door, y: A.house.y + A.house.h },
     things: [{ t: 'sign', x: th.path ? 4 : 5, y: 7, text: (th.sagt ? th.sagt + '\n' : '') + A.riddle }, { t: 'lamp', x: 1, y: 1 }, { t: 'lamp', x: 9, y: 1 }, { t: (th.deko || ['plant'])[0], x: A.thema === 'funke' || A.thema === 'licht' ? 1 : 0, y: 9 }, { t: (th.deko || ['plant', 'plant'])[1], x: 10, y: 9 }, ...(A.thema === 'licht' ? [{ t: 'lamp', x: 3, y: 1 }, { t: 'lamp', x: 7, y: 1 }, { t: 'lamp', x: 0, y: 5 }, { t: 'lamp', x: 10, y: 6 }, { t: 'lamp', x: 0, y: 9 }] : []), ...(A.thema === 'flora' ? [{ t: 'flower', x: 3, y: 1 }, { t: 'flower', x: 7, y: 1 }, { t: 'bush', x: 0, y: 4 }, { t: 'bush', x: 10, y: 4 }] : [])],
     npcs: [
       { id: A.id + '_boss', look: A.boss.look, x: 5, y: 1, dir: 'down', name: A.boss.name },
