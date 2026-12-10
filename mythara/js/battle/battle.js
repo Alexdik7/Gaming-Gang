@@ -127,7 +127,7 @@ class Battle {
   aimHit(miss) { const A = this.aim, d = miss ? 99 : Math.abs(this.aimR() - A.target), g = d < 2.2 ? 3 : d < 5 ? 2 : d < 9 ? 1 : 0, G2 = [['Daneben…', 1, '#a0a0a0'], ['Gut!', 1.3, '#7ad05a'], ['Super!', 1.7, '#3aa8ff'], ['PERFEKT!', 2.4, '#ffd23a']][g]; A.q = g; A.rr = this.aimR(); A.k = 0; A.pop = G2; (g === 3 ? sfx.get : g ? sfx.ok : sfx.bump)(); const t = this.pos('f'); if (g === 3) { this.flash = 0.25; tween(0.3, k => (this.flash = 0.25 * (1 - k))); for (let i = 0; i < 22; i++) { const an = i / 22 * 6.28; this.vfx.add({ kind: 'spark', x: t.x, y: t.y - 38, vx: Math.cos(an) * 110, vy: Math.sin(an) * 80, l: 0.5, s0: 2, ramp: i % 2 ? ['#ffd23a'] : ['#ffffff'] }); } } tween(0.55, k => (A.k = k)).then(() => { this.mode = 'wait'; const r = this.aimRes; this.aim = null; r({ grade: g, mult: G2[1] }); }); }
   evolve() { return evolveTeam(this.G); }
   // Gegner-Verhalten: Wilde handeln meist aus dem Bauch, Trainer und Hallenmeister wägen ab – K.o. suchen, Zustände nur wenn sinnvoll, heilen bei wenig KP, Deckung gegen gesammelte Kraft.
-  aiMove() { return pickMove({ F: this.F, P: this.P, stgF: this.stg.f, stgP: this.stg.p, wx: this.wx, turn: this.turn, pCharging: !!this.chg.p, grdN: this.grdN.f, smart: this.o.boss || this.o.epic ? 0.92 : this.o.trainer ? 0.7 : 0.3 }); }
+  aiMove() { return pickMove({ F: this.F, P: this.P, stgF: this.stg.f, stgP: this.stg.p, wx: this.wx, turn: this.turn, pCharging: !!this.chg.p, grdN: this.grdN.f, smart: this.s.flags.leicht ? (this.o.boss || this.o.epic ? 0.92 : this.o.trainer ? 0.7 : 0.3) : this.o.boss || this.o.epic || this.o.trainer?.chef ? 1 : this.o.trainer ? 0.9 : 0.45 }); }
   async attack(side, id) {
     const me = side === 'p' ? this.P : this.F, he = side === 'p' ? this.F : this.P, o = side === 'p' ? 'f' : 'p', M = MOVES[id], A = this.a[side];
     if (me.hp <= 0) return;
@@ -285,7 +285,7 @@ class Battle {
         const m = await this.pick(ms.map(id => { const M = MOVES[id], left = ap(this.P, id); return { kind: 'move', id, l: M.n, c: TYPES[M.t].c, type: TYPES[M.t].n, ap: left, apMax: apMax(id), e: M.p ? eff(M.t, SPECIES[this.F.sp].types) : null, off: left <= 0 }; }), true, Math.min(this.moveSel || 0, ms.length - 1));
         if (m !== null) { this.moveSel = m; return { t: 'move', id: ms[m] }; }
       }
-      if (c === 1) { if (!nb.length) { await this.msg('Nichts Passendes im Beutel.', 0.5); continue; } const i = await this.listPick({ title: 'Beutel', kind: 'bag', rows: nb.map(k => ({ k })), cancel: 'B: zurück' }); if (i !== null) return { t: 'item', k: nb[i] }; }
+      if (c === 1) { if (!this.s.flags.leicht && (this.o.boss || this.o.trainer?.chef) && (this.itemN || 0) >= 3) { await this.msg('Hallenregel: In diesem Kampf sind nur 3 Items erlaubt.', 0.5); continue; } if (!nb.length) { await this.msg('Nichts Passendes im Beutel.', 0.5); continue; } const i = await this.listPick({ title: 'Beutel', kind: 'bag', rows: nb.map(k => ({ k })), cancel: 'B: zurück' }); if (i !== null) { this.itemN = (this.itemN || 0) + 1; return { t: 'item', k: nb[i] }; } }
       if (c === 2) { if (!others) { await this.msg('Niemand sonst kann kämpfen.', 0.5); continue; } const i = await this.teamPick({ title: 'Wechseln zu …', cancel: 'B: zurück' }); if (i !== null) return { t: 'switch', i }; }
       if (c === 3) return { t: 'flee' };
     }
