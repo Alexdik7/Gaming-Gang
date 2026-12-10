@@ -18,6 +18,7 @@ const set = (id, y, x, c) => { const r = MAPS[id].rows; r[y] = r[y].slice(0, x) 
 const HAUS = { roof: '#d89048', wall: '#f0dcb0' };
 
 let lauf = 0, laufMax = 1; // Sanduhr-Lauf der Morgenhalle (nur im Speicher)
+export const durstMax = s => (s.flags.schattentuch ? 72 : 36); // Schattentuch (Halle 20) verdoppelt die Reichweite
 const DURST = 36; // Schritte, die ein voller Wasserschlauch reicht
 const KRUG = [8, 5, 3], krug = s => (typeof s.flags.so_h18 === 'string' && s.flags.so_h18 !== 'ok' ? s.flags.so_h18.split('.').map(Number) : [8, 0, 0]);
 
@@ -42,8 +43,8 @@ export const SO_HALLEN = [
     async nach(G, N) { await say(['Naila: Draußen läuten sie wieder. Hörst du? Die Glöckner. Seit sechzig Jahren versuchen sie, Solvane wachzuläuten.', 'Naila: Meine Halle hütet die zweite Stunde. Hör genau hin, was darin steht:', this.stunde, 'Naila: Ein Kind hat ihn gebeten. Und er hat zugehört. Sag mir: Klingt das nach jemandem, der einfach eingeschlafen ist?', 'Naila: Erzähl das Zafira. Und sag den Glöcknern nichts davon. Wer sechzig Jahre geläutet hat, will nicht hören, dass niemand schläft.']); } },
 ];
 export const soOrden = s => SO_HALLEN.filter(a => s.flags['orden_' + a.n]).length;
-const pupil = (A, i, x, y, dir) => { const [name, look, team, reward, pre, lose] = A.pupils[i]; return { id: A.id + '_p' + i, look, x, y, dir, name, sight: 4, trainer: { team, reward, pre, lose, after: `${name.split(' ')[1]}: Geh nur. ${A.boss.name.split(' ')[1]} wartet.` } }; };
-const hall = (A, town, back, rows, extra) => { MAPS[A.id] = { name: A.name, indoor: true, welt: 3, raetsel: true, tint: [255, 236, 196], music: 'arena', rows, back: { to: town, x: back[0], y: back[1] }, ...extra }; };
+export const pupil = (A, i, x, y, dir) => { const [name, look, team, reward, pre, lose] = A.pupils[i]; return { id: A.id + '_p' + i, look, x, y, dir, name, sight: 4, trainer: { team, reward, pre, lose, after: `${name.split(' ')[1]}: Geh nur. ${A.boss.name.split(' ')[1]} wartet.` } }; };
+export const hall = (A, town, back, rows, extra) => { MAPS[A.id] = { name: A.name, indoor: true, welt: 3, raetsel: true, tint: [255, 236, 196], music: 'arena', rows, back: { to: town, x: back[0], y: back[1] }, ...extra }; };
 
 // ---------------------------------------------------------------- Safrana: Morgenhalle (Sanduhr-Lauf)
 const H17 = ['WWWWWWWWWWWWW', 'xxxxxxxxxxxxx', 'XXXXXXXxXXXXX', 'XxxxXxxxxxxxX', 'XxXxXxXXXXXxX', 'XxXxxxXxxxXxX', 'XxXXXXXxXxXxX', 'XxxxxxxxXxxxX', 'XXXxXXXXXXXxX', 'XxxxXxxxxxXxX', 'XxXXXxXXXxXxX', 'XxxxxxXxxxxxX', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', 'xxxxxxmxxxxxx'];
@@ -70,10 +71,10 @@ const BRUNNEN = [[11, 42], [22, 34], [4, 25], [22, 16], [4, 7]];
   R(g, 4, 39, 6, 4, ':'); R(g, 15, 40, 7, 3, ':'); R(g, 7, 30, 9, 4, ':'); R(g, 8, 21, 9, 4, ':'); R(g, 7, 12, 9, 4, ':'); R(g, 16, 4, 6, 3, ':');
   for (const [x, y] of [[23, 40], [3, 32], [18, 31], [22, 23], [6, 22], [3, 14], [18, 13], [22, 5], [8, 6]]) g[y][x] = 'P'; for (const [x, y] of [[10, 38], [17, 29], [10, 20], [17, 11], [15, 3], [20, 26]]) g[y][x] = 'r';
   MAPS.karawanenstrasse = so({ name: 'Karawanenstraße', sub: 'Solmere – sechs Stunden ohne Schatten', rows: done(g), seed: 621, music: 'route', wild: 'karawanenstrasse',
-    vorrat: s => ({ k: Math.max(0, 1 - (s.durst || 0) / DURST) }),
+    vorrat: s => ({ k: Math.max(0, 1 - (s.durst || 0) / durstMax(s)) }),
     async schritt(G, W) { const s = G.state, p = W.p, b = BRUNNEN.find(([x, y]) => Math.abs(x - p.x) <= 2 && Math.abs(y - p.y) <= 2);
       if (b) { if (s.durst > 0) { sfx.heal?.(); toast('Wasserschlauch gefüllt'); } s.durst = 0; s.brunnen = b; return; }
-      s.durst = (s.durst || 0) + 1; if (s.durst === DURST - 10) toast('Der Schlauch wird leicht …'); if (s.durst < DURST) return;
+      s.durst = (s.durst || 0) + 1; if (s.durst === durstMax(s) - 10) toast('Der Schlauch wird leicht …'); if (s.durst < durstMax(s)) return;
       const [bx, by] = s.brunnen || BRUNNEN[0]; sfx.bump(); await say(['Der Wasserschlauch ist leer. Die Luft flirrt. Deine Knie geben nach.', 'Jemand hebt dich hoch. Als du die Augen aufmachst, sitzt du am letzten Brunnen. Ein Brunnenwächter schüttelt den Kopf – freundlich.']);
       await fadeTo(1, 0.3); s.durst = 0; W.load('karawanenstrasse', bx, by + 1, 'down'); await fadeTo(0, 0.3); },
     things: [...BRUNNEN.map(([x, y]) => ({ t: 'well', x, y, text: 'Ein Brunnen der Karawanenstraße. Das Wasser steht tief, aber es steht. Dein Wasserschlauch füllt sich.' })),
@@ -86,11 +87,11 @@ const BRUNNEN = [[11, 42], [22, 34], [4, 25], [22, 16], [4, 7]];
     ],
     exits: [{ x: 12, y: 45, w: 2, to: 'duenenweg', tx: 12, ty: 1 }, { x: 12, y: 0, w: 2, to: 'qasr', tx: 12, ty: 24 }] }); }
 // ---------------------------------------------------------------- Qasr: Stadt der Zisternen
-{ const A = SO_HALLEN[1], g = mk(26, 26); border(g, 'T', 'P'); R(g, 12, 2, 2, 24, '='); R(g, 2, 12, 22, 2, '='); R(g, 6, 9, 1, 3, '='); R(g, 18, 9, 1, 3, '='); R(g, 6, 14, 1, 2, '='); R(g, 12, 0, 2, 2, 'X'); R(g, 16, 16, 6, 4, '~');
+{ const A = SO_HALLEN[1], g = mk(26, 26); border(g, 'T', 'P'); R(g, 12, 2, 2, 24, '='); R(g, 2, 12, 22, 2, '='); R(g, 6, 9, 1, 3, '='); R(g, 18, 9, 1, 3, '='); R(g, 6, 14, 1, 2, '='); R(g, 16, 16, 6, 4, '~');
   for (const [x, y] of [[3, 3], [22, 3], [10, 5], [15, 5], [3, 22], [22, 22], [15, 17], [22, 17]]) g[y][x] = 'T'; for (const [x, y] of [[9, 16], [10, 21]]) g[y][x] = 'r';
   MAPS.qasr = so({ name: 'Qasr', sub: 'Solmere – Stadt der Zisternen', rows: done(g), seed: 622, music: 'town', wildWater: 'qasr_zisterne',
     houses: [{ x: 4, y: 5, w: 5, h: 4, door: 2, roof: '#3a9cf0', wall: '#f0e8d8', to: A.id, tx: 6, ty: 13 }, { x: 16, y: 5, w: 5, h: 4, door: 2, roof: '#a83a2a', wall: '#f0dcb0', to: 'qs_karawanserei', tx: 4, ty: 6 }, { x: 4, y: 16, w: 5, h: 4, door: 2, ...HAUS, to: 'qs_laden', tx: 4, ty: 6 }],
-    things: [{ t: 'sign', x: 14, y: 22, text: 'QASR\n„Wer Wasser hat, hat Zeit.“' }, { t: 'sign', x: 9, y: 9, text: 'BRUNNENHALLE\nArena von Qasr. Wer vier Maß abmessen kann, darf um den Orden kämpfen.' }, { t: 'sign', x: 14, y: 3, text: 'ZUR ALTEN SONNENSTRASSE – GESPERRT\nDie Glöckner haben das Tor verrammelt. Kein Durchgang, bis der Rat der Brunnen entscheidet. (Die Geschichte von Solmere geht hier bald weiter.)' },
+    things: [{ t: 'sign', x: 14, y: 22, text: 'QASR\n„Wer Wasser hat, hat Zeit.“' }, { t: 'sign', x: 9, y: 9, text: 'BRUNNENHALLE\nArena von Qasr. Wer vier Maß abmessen kann, darf um den Orden kämpfen.' }, { t: 'sign', x: 14, y: 3, text: 'ZUR ALTEN SONNENSTRASSE\nNach Norden: Mirabad, die Stadt der Spiegel. Durchlass nur mit dem Brunnenorden – Beschluss des Rats der Brunnen.' },
       { t: 'well', x: 11, y: 11, dry: true, text: 'Der Marktbrunnen von Qasr. Trocken. Jemand hat Blumen aus Papier hineingestellt.' }, { t: 'well', x: 14, y: 14, dry: true, text: 'Trocken. Auf dem Rand steht mit Kreide eine Jahreszahl. Sie ist vierzig Jahre alt.' }, { t: 'sign', x: 15, y: 20, text: 'DIE OFFENE ZISTERNE\nDas letzte Wasser von Qasr, das den Himmel sieht. Baden verboten. Angeln geduldet.' },
       { t: 'machine', x: 19, y: 11, text: 'Die große Glocke von Qasr auf einem Bronzegestell. Sie schwingt noch nach. Sie schwingt immer noch nach.' }],
     npcs: [
