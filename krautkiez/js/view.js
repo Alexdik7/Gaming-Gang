@@ -3,6 +3,7 @@ import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP } from './data.js';
 
+const HOLD = { water: 'can', fill: 'can', harvest: 'scis', pack: 'bag', deal: 'bag', sample: 'bag', mix: 'bag', plant: 'seed', pest: 'spray', fert: 'fert' };
 const EL = 52 * Math.PI / 180, TMP = new T.Color(), STEM = new T.CylinderGeometry(0.55, 1.25, 1, 8);
 const mats = new Map();
 const M = (c, o) => {
@@ -80,6 +81,22 @@ export function figure(look, cap, seed = -1) {
   });
   g.head = head; g.ph = Math.random() * 6; g.mv = 0; g.bz = 0; g.sq = 0; g.sqT = 9; g.k = 1; g.blink = 1 + Math.random() * 4;
   g.pop = (k = 1) => { g.sq = k; g.sqT = 0; };
+  // Werkzeug in der rechten Hand – wird beim ersten Gebrauch gebaut
+  const hand = new T.Group(); hand.position.set(0.1, -0.6, 0.02); hand.rotation.x = 1.3; hand.scale.setScalar(1.7); g.arms[1].add(hand); g.tools = {}; g.tool = '';
+  const TOOL = {
+    cash: (t) => { box(t, 0x8fd06a, 0.2, 0.11, 0.02, 0, 0.06, 0.1); box(t, 0xdff3d0, 0.07, 0.07, 0.025, 0, 0.06, 0.1); },
+    can: (t) => { mesh('cyl', 0x3f8fd0, 0.11, 0.2, 0.11, 0, 0.02, 0.06, t); const sp = box(t, 0x3f8fd0, 0.045, 0.045, 0.24, 0, 0.08, 0.24); sp.rotation.x = -0.5; box(t, 0x2f6fa8, 0.1, 0.03, 0.06, 0, 0.14, 0.34); box(t, 0x2f6fa8, 0.03, 0.16, 0.03, 0, 0.1, -0.08); t.rotation.x = 0.45; },
+    scis: (t) => { for (const s of [-1, 1]) { const b = box(t, 0xd5d9de, 0.025, 0.02, 0.26, 0, 0.02, 0.16); b.rotation.y = s * 0.28; mesh('cyl', 0xf08a3c, 0.035, 0.02, 0.035, s * 0.05, 0.02, 0.0, t); } },
+    bag: (t) => { box(t, 0xeaf6e0, 0.15, 0.17, 0.05, 0, 0.04, 0.1); box(t, 0x5aa84a, 0.11, 0.08, 0.055, 0, 0.01, 0.1); },
+    seed: (t) => { box(t, 0xb98a55, 0.14, 0.17, 0.1, 0, 0.03, 0.08); box(t, 0x6dbb58, 0.08, 0.06, 0.105, 0, 0.03, 0.08); },
+    spray: (t) => { mesh('cyl', 0xf2f0ea, 0.055, 0.2, 0.055, 0, 0.04, 0.08, t); box(t, 0xd8342a, 0.07, 0.06, 0.13, 0, 0.17, 0.11); },
+    fert: (t) => { box(t, 0xf08a3c, 0.15, 0.2, 0.1, 0, 0.04, 0.08); box(t, 0xfff3c4, 0.09, 0.07, 0.105, 0, 0.06, 0.08); },
+  };
+  g.hold = (n) => {
+    if (n === g.tool) return; g.tool = n;
+    if (n && !g.tools[n]) { const t = new T.Group(); TOOL[n](t); t.traverse((o) => (o.castShadow = false)); hand.add(t); g.tools[n] = t; }
+    for (const k in g.tools) g.tools[k].visible = k === n;
+  };
   g.anim = (dt, moving, busy) => {
     const e = Math.min(1, dt * 10);
     g.mv += ((moving ? 1 : 0) - g.mv) * e; g.bz += ((busy ? 1 : 0) - g.bz) * e;
@@ -373,6 +390,12 @@ export class View {
     let d = p.dir - pl.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
     pl.rotation.y += d * Math.min(1, dt * 14);
     pl.anim(dt, p.moving, !!sim.busy);
+    { const b = sim.busy, n = b ? HOLD[b.do] || '' : ''; pl.hold(n);
+      if (n === 'can' || n === 'spray') { const h = pl.tools[n]; if (h) h.rotation.z = Math.sin(this.t * 9) * 0.12; }
+      if (b && (b.do === 'water' || b.do === 'pest') && b.tg && POT_POS[b.tg.i] && (this.dripT = (this.dripT || 0) - dt) < 0) {
+        this.dripT = 0.07; const q = POT_POS[b.tg.i], k = 0.6, x = p.x + (q[0] - p.x) * k, z = p.z + (q[1] - p.z) * k;
+        this.fx.burst(x, b.do === 'water' ? 1.0 : 1.15, z, b.do === 'water' ? { n: 2, cols: [0x7fd0ff, 0xbfe8ff], spd: 0.35, up: 0.2, grav: 7, life: 0.4, size: 0.045, spread: 0.06 } : { n: 2, cols: [0xffffff, 0xe6f4ff], spd: 0.7, up: 0.4, grav: 1, life: 0.35, size: 0.04, spread: 0.1 });
+      } }
     const out = p.z > 0.4, fast = out && s.ups.bike;
     if (p.moving && (this.stepT += dt * (fast ? 1.7 : 1)) > 0.27) { this.stepT = 0; if (out) this.fx.burst(p.x, 0.06, p.z, { n: fast ? 3 : 2, col: 0xe2dccd, spd: 0.5, up: 0.7, grav: 1.6, life: 0.42, size: 0.075 }); }
     if (s.ups.bike && !this.bike) {
@@ -448,6 +471,7 @@ export class View {
     this.ringOn = !!tg;
     // Leute
     const seen = new Set();
+    const bz = sim.busy, dealId = bz && bz.tg ? (bz.do === 'deal' ? bz.tg.o?.who : bz.do === 'sample' ? bz.tg.w?.id : null) : null;
     const place = (id, x, z, moving, dirX, kind) => {
       const n = this.npcView(id); seen.add(id);
       const ry = moving ? (dirX > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(p.x - x, p.z - z);
@@ -455,7 +479,7 @@ export class View {
       n.visible = true; n.position.set(x, 0, z); n.k += (1 - n.k) * Math.min(1, dt * 9);
       let dr = ry - n.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); n.rotation.y += dr * Math.min(1, dt * 8);
       n.wave = kind === 'e' && Math.hypot(p.x - x, p.z - z) > 2.2 && Math.hypot(p.x - x, p.z - z) < 9;
-      n.anim(dt, moving, false);
+      const give = id === dealId; n.anim(dt, moving && !give, give); n.hold(give ? (sim.busy.do === 'deal' ? 'cash' : '') : '');
       n.q.visible = kind === 'q'; n.e.visible = kind === 'e';
       const bob = 2.25 + Math.sin(this.t * 4 + x) * 0.07; n.q.position.y = n.e.position.y = bob;
     };
@@ -515,6 +539,7 @@ export class View {
       f.position.set(m.x, 0, m.z);
       f.rotation.y = k === 'packer' ? Math.PI / 2 : (m.dir ?? 0);
       f.anim(dt, !!m.moving, k === 'packer' ? !!m.busy : k === 'gardener' && !m.moving && m.tg >= 0);
+      f.hold(k === 'gardener' ? 'can' : k === 'packer' && m.busy ? 'bag' : '');
     }
     for (const it of SHOP) if (it.kind === 'biz' && s.ups[it.id] && !(this.biz ||= {})[it.id]) {
       const g = this.biz[it.id] = new T.Group(); g.position.set(it.x, 0, 0); this.sc.add(g);
@@ -544,7 +569,7 @@ export class View {
       this.rain.visible = rain;
       if (rain) {
         const a = this.rain.geometry.attributes.position;
-        this.rainP.forEach((d, i) => { d[1] -= dt * 16; if (d[1] < 0) d[1] += 14; const x = this.ct.x + d[0], z = this.ct.z + d[2]; a.setXYZ(i * 2, x, d[1], z); a.setXYZ(i * 2 + 1, x + 0.08, d[1] + 0.7, z); });
+        this.rainP.forEach((d, i) => { d[1] -= dt * 16; const x = this.ct.x + d[0], z = this.ct.z + d[2]; if (d[1] < 0) { d[1] += 14; if (i % 7 === 0 && z > 0.4) this.fx.burst(x, 0.05, z, { n: 2, cols: [0xdff0ff, 0xbcdcf5], spd: 0.7, up: 1.1, grav: 7, life: 0.22, size: 0.035 }); } a.setXYZ(i * 2, x, d[1], z); a.setXYZ(i * 2 + 1, x + 0.08, d[1] + 0.7, z); });
         a.needsUpdate = true;
       }
     }

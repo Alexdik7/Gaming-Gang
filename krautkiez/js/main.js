@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '1.6.0';
+const VERSION = '1.9.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -199,7 +199,7 @@ function hud() {
   // Fortschritt
   const pr = $('prog');
   if (sim.busy) {
-    const p = view.project(sim.p.x, 2.3, sim.p.z);
+    const p = view.project(sim.p.x, -0.45, sim.p.z);
     pr.style.display = 'block'; pr.style.left = p.x + 'px'; pr.style.top = p.y + 'px';
     pr.firstElementChild.style.width = Math.min(100, sim.busy.t / sim.busy.dur * 100) + '%';
   } else pr.style.display = 'none';

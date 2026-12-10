@@ -6,6 +6,8 @@ import { E, input, pressed, tween, wait, easeOut, sfx, hash, rnd, fadeTo, top } 
 import { paintGround, obj as obj0, waterFrame, snowy, dry, T } from '../art/tiles.js';
 import { house, stilVon } from '../art/haus.js';
 import { schmuck } from '../art/halle.js';
+import { details } from '../art/boden.js';
+import { stube } from '../art/stube.js';
 let SNOW = false, SAND = false; const obj = (n, v) => (n === 'well' ? obj0('well', v) : SAND ? (n === 'tree' ? obj0('palm', v) : n === 'pine' ? obj0('cactus', v) : 'bush tall'.includes(n) ? dry(obj0(n, v)) : obj0(n, v)) : SNOW && 'tree pine bush rock fence tall sign lamp stump crate'.includes(n) ? snowy(obj0(n, v), n === 'tall' ? 1 : 3) : obj0(n, v)); // Ysmar: verschneite Fassungen
 import { actor, mount, critter } from '../art/actors.js';
 import { MAPS } from './maps.js';
@@ -23,7 +25,7 @@ export class World {
     const M = MAPS[id], s = this.s; this.id = id; this.M = M; s.map = id;
     this.rows = M.rows.map((r, yy) => [...r].map((c, xx) => ((c === 'b' && s.flags[`cut:${id}:${xx},${yy}`]) || (c === 'r' && s.flags[`brk:${id}:${xx},${yy}`]) ? (M.terr && c === 'r' ? '=' : '.') : c)));
     this.w = this.rows[0].length; this.h = this.rows.length;
-    if (!GC.has(id)) { const g = paintGround(M.rows, M.seed || 1, !!M.indoor, M.terr); if (M.indoor && /arena|halle\d/.test(id)) schmuck(g.base, M.rows, id, Object.values(MAPS).flatMap(m => m.houses || []).find(h => h.to === id)?.roof || '#c8a850'); GC.set(id, g); } this.ground = GC.get(id);
+    if (!GC.has(id)) { const g = paintGround(M.rows, M.seed || 1, !!M.indoor, M.terr); if (M.indoor && /arena|halle\d/.test(id)) schmuck(g.base, M.rows, id, Object.values(MAPS).flatMap(m => m.houses || []).find(h => h.to === id)?.roof || '#c8a850'); else if (M.indoor) stube(g.base, M, id); if (!M.indoor && !M.sea) details(g.base, M, M.seed || 1); GC.set(id, g); } this.ground = GC.get(id);
     this.p = { x, y, px: x * T, py: y * T, dir, moving: false, k: 0, fx: x, fy: y, ph: 0, jump: 0, ride: !M.indoor && !!s.riding };
     this.npcs = (M.npcs || []).filter(n => !n.show || n.show(s)).map(n => ({ ...n, px: n.x * T, py: n.y * T, ox: n.x, oy: n.y, moving: false, k: 0, ph: 0, wt: rnd(1, 4) }));
     this.items = (M.items || []).filter(i => !s.flags[i.id] && (!i.show || i.show(s)));

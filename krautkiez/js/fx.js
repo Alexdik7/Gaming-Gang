@@ -112,6 +112,15 @@ export class Ambient {
       g.rotation.y = dir > 0 ? 0 : Math.PI; g.dir = dir; g.vmax = 3.4 + (x * 7 % 5 + 5) % 5 * 0.25; g.v = g.vmax; g.wait = 0; g.L = L;
       g.position.set(x, -0.01, dir > 0 ? 6.5 : 4.3); sc.add(g); return g;
     });
+    // Pfützen bei Regen: glänzende Flecken mit Tropfenringen
+    this.wet = 0; this.pudM = new T.MeshBasicMaterial({ color: 0xa9cdea, transparent: true, opacity: 0, depthWrite: false });
+    this.dropM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+    const pg = new T.CircleGeometry(1, 18), rg = new T.RingGeometry(0.8, 1, 18);
+    this.puddles = Array.from({ length: 16 }, (_, i) => {
+      const band = i % 3, x = -24 + R() * 44, z = band === 0 ? 0.9 + R() * 1.8 : band === 1 ? 3.7 + R() * 3.4 : 8.1 + R() * 1.6;
+      const m = new T.Mesh(pg, this.pudM); m.rotation.x = -Math.PI / 2; m.rotation.z = R() * 3; m.position.set(x, 0.014, z); m.scale.set(0.5 + R() * 0.7, 0.3 + R() * 0.35, 1); m.renderOrder = 1; m.visible = false; sc.add(m);
+      m.ring = new T.Mesh(rg, this.dropM); m.ring.position.z = 0.002; m.ring.ph = R(); m.ring.o = [R() * 1.2 - 0.6, R() * 1.2 - 0.6]; m.add(m.ring); return m;
+    });
     // Wolkenschatten
     this.cloudM = new T.MeshBasicMaterial({ color: 0x10202a, transparent: true, opacity: 0, depthWrite: false });
     this.clouds = [0, 1, 2].map((i) => {
@@ -143,13 +152,20 @@ export class Ambient {
     this.beamM.opacity = (1 - day) * 0.3; this.lightM.color.setHex(day < 0.5 ? 0xfff0b0 : 0xd9d6c8);
     for (const g of this.cars) {
       const x = g.position.x, z = g.position.z; let stop = false;
-      for (const o of this.obst) { const d = (o[0] - x) * g.dir; if (d > 0 && d < 3.6 && Math.abs(o[1] - z) < 1.15) stop = true; }
+      for (const o of this.obst) { const d = (o[0] - x) * g.dir; if (d > -1.3 && d < 3.6 && Math.abs(o[1] - z) < 1.15) stop = true; }
       for (const o of this.cars) if (o !== g && o.dir === g.dir) { const d = (o.position.x - x) * g.dir; if (d > 0 && d < 4.2) stop = true; }
       g.v += ((stop ? 0 : g.vmax) - g.v) * Math.min(1, dt * (stop ? 6 : 1.6));
       g.wait = stop && g.v < 0.3 ? g.wait + dt : 0; if (g.wait > 1.6) { g.wait = -4; this.honk = true; }
       g.position.x += g.v * g.dir * dt; if (g.position.x * g.dir > 44) g.position.x = -27 * g.dir;
       const k = Math.max(0, Math.min(1, (25.5 - Math.abs(g.position.x)) / 2.5)); g.visible = k > 0; g.scale.setScalar(k || 0.001);
       g.position.y = -0.01 + Math.abs(Math.sin(this.t * 9 + g.L)) * 0.012 * (g.v / g.vmax);
+    }
+    this.wet += ((rain ? 1 : 0) - this.wet) * Math.min(1, dt * 0.5);
+    this.pudM.opacity = this.wet * 0.42; this.dropM.opacity = this.wet * 0.5;
+    for (const m of this.puddles) {
+      m.visible = this.wet > 0.02; if (!m.visible) continue;
+      const k = (t * 1.3 + m.ring.ph) % 1, r = 0.08 + k * 0.3; m.ring.visible = rain && k < 0.8;
+      m.ring.scale.set(r / m.scale.x, r / m.scale.y, 1); m.ring.position.x = m.ring.o[0] * (((t * 1.3 + m.ring.ph) | 0) % 3 - 1) * 0.5; m.ring.position.y = m.ring.o[1] * 0.4;
     }
     this.cloudM.opacity = 0.085 * day * (rain ? 0 : 1);
     for (const m of this.clouds) { m.position.x += dt * 0.9; if (m.position.x > 62) m.position.x = -42; }
