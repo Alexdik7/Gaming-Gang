@@ -1,6 +1,6 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
-import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS } from './data.js';
+import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER } from './data.js';
 
 const EL = 52 * Math.PI / 180;
 const mats = new Map();
@@ -296,9 +296,16 @@ export class View {
     });
     // Zubehör
     this.pile.visible = sim.total(s.buds) > 0;
+    if (this.mixG) this.mixG.visible = !!s.ups.mixer;
     const nb = Math.min(8, sim.total(s.bags));
     while (this.bagPile.children.length < nb) { const i = this.bagPile.children.length; box(this.bagPile, 0xdff3d0, 0.14, 0.05, 0.18, (i % 2) * 0.17, 0.03 + Math.floor(i / 2) * 0.055, 0); }
     while (this.bagPile.children.length > nb) this.bagPile.remove(this.bagPile.children.at(-1));
+    if (s.ups.mixer && !this.mixG) {
+      const g = this.mixG = new T.Group(); g.position.set(MIXER[0], 0, MIXER[1]); this.sc.add(g);
+      box(g, 0x5a6a7a, 1.5, 0.86, 1.3, 0, 0.43, 0); box(g, 0xd9dee2, 1.6, 0.06, 1.4, 0, 0.89, 0);
+      mesh('cyl', 0xf2f0ea, 0.26, 0.16, 0.26, -0.25, 1.0, 0.1, g); mesh('cyl', 0x8fd060, 0.21, 0.04, 0.21, -0.25, 1.08, 0.1, g);
+      [0xf5e04a, 0x6fe0c0, 0xf0a030, 0xf0503a].forEach((c, i) => { mesh('cyl', c, 0.09, 0.24, 0.09, 0.45, 1.04, -0.42 + i * 0.27, g); mesh('cyl', 0x30343a, 0.095, 0.04, 0.095, 0.45, 1.18, -0.42 + i * 0.27, g); });
+    }
     if (s.ups.lamp && !this.lampG) {
       const g = this.lampG = new T.Group(); this.sc.add(g);
       box(g, 0x30343a, 4.4, 0.08, 0.5, -1.0, 2.1, -5.1);

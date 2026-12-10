@@ -1,10 +1,15 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
-import { BAL, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE } from './data.js';
+import { BAL, MIX, MIXER, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const P = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
 export const person = (id) => P[id];
+// Produkt-Schlüssel: 'hof' oder 'hof+zit' (Sorte + Mischung)
+export const prod = (key) => {
+  const [k, m] = key.split('+'), st = STRAINS[k], mx = MIX[m];
+  return { strain: k, mix: m || null, name: mx ? mx.name + '-' + st.name : st.name, col: mx ? mx.col : st.bud, mul: mx ? mx.mul : 1 };
+};
 export const fmtTime = (t) => {
   const m = Math.floor(t) % 1440;
   return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -35,7 +40,8 @@ export class Sim {
     this.orderT = 6;
     this.walkers = [];
     for (const p of PEOPLE) if (!p.via && !p.start) this.walkers.push(this.newWalker(p.id));
-    s.stat.busts ||= 0;
+    s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
+    for (const k in s.bags) s.seen[k.split('+')[0]] = 1;
     this.heat = 0; this.chase = null; this.cops = [this.newCop(0)];
     if (!s.msgs.length) this.msg('benno', 'Hey! Wenn du was Grünes hast, schreib ich dir. Zieh erst mal was hoch.');
   }
@@ -43,6 +49,14 @@ export class Sim {
   // ---------- Hilfen ----------
   get rank() { let r = 0; for (let i = 0; i < RANKS.length; i++) if (this.s.xp >= RANKS[i].xp) r = i; return r + 1; }
   get abs() { return this.s.day * 1440 + this.s.t; }
+  have(strain) { let n = 0; for (const k in this.s.bags) if (k.split('+')[0] === strain) n += this.s.bags[k].n; return n; }
+  mixSel() {
+    const s = this.s;
+    if (s.ing[s.selMix] > 0) return s.selMix;
+    for (const k in MIX) if (s.ing[k] > 0) return (s.selMix = k);
+    return null;
+  }
+  plainBud() { return Object.keys(this.s.buds).find((k) => !k.includes('+') && this.s.buds[k].n > 0); }
   get canMax() { return this.s.ups.can2 ? 14 : BAL.canMax; }
   total(o) { let n = 0; for (const k in o) n += o[k].n ?? o[k]; return n; }
   emit(t, d) { this.ev.push({ t, ...d }); }
@@ -128,6 +142,7 @@ export class Sim {
     const inDoor = Math.abs(x) <= ROOM.door - R && z >= ROOM.z1 - R - 0.2 && z <= STREET.z0 + R + 0.1;
     const inStreet = x >= STREET.x0 && x <= STREET.x1 && z >= STREET.z0 + R && z <= STREET.z1;
     if (!inRoom && !inDoor && !inStreet) return false;
+    if (s.ups.mixer && x > 2.2 && z > -1.75 && z < 0.1) return false;
     for (const b of BLOCKS) if (x > b[0] - R && x < b[2] + R && z > b[1] - R && z < b[3] + R) return false;
     for (let i = 0; i < s.pots.length; i++) {
       const dx = x - POT_POS[i][0], dz = z - POT_POS[i][1];
@@ -158,6 +173,7 @@ export class Sim {
     tryT(SINK[0], SINK[1] + 0.9, { kind: 'sink' });
     tryT(TABLE[0] - 0.9, TABLE[1], { kind: 'table' });
     tryT(BED[0] + 1.2, BED[1], { kind: 'bed' });
+    if (s.ups.mixer) tryT(MIXER[0] - 1.25, MIXER[1], { kind: 'mixer' });
     for (const o of s.orders) if (o.st === 'on') tryT(SPOTS[o.spot][0], SPOTS[o.spot][1], { kind: 'deal', o }, 1.7);
     for (const w of this.walkers) if (!s.cust[w.id].known) tryT(w.x, w.z, { kind: 'walker', w }, 1.7);
     return best;
@@ -191,11 +207,16 @@ export class Sim {
       if (!this.total(s.buds)) return no('Abpacken', 'Erst ernten');
       if (s.baggies <= 0) return no('Abpacken', 'Keine Tütchen – Handy-Shop');
       a.label = 'Abpacken'; a.do = 'pack';
+    } else if (t.kind === 'mixer') {
+      if (!this.plainBud()) return no('Mischen', 'Du brauchst lose, ungemischte Ware');
+      const m = this.mixSel();
+      if (!m) return no('Mischen', 'Keine Zutaten – kauf welche im Handy');
+      a.label = MIX[m].name + ' mischen'; a.do = 'mix';
     } else if (t.kind === 'bed') {
       if (s.t < BAL.sleepFrom) return no('Schlafen', 'Erst ab 20 Uhr');
       a.label = 'Schlafen'; a.do = 'sleep';
     } else if (t.kind === 'deal') {
-      const o = t.o, have = s.bags[o.strain]?.n || 0;
+      const o = t.o, have = this.have(o.strain);
       a.label = `Übergeben (${o.n}× ${STRAINS[o.strain].name})`;
       if (have < o.n) return no(a.label, `Du hast nur ${have} abgepackt`);
       a.do = 'deal';
@@ -232,10 +253,14 @@ export class Sim {
       const pot = s.pots[tg.i], st = STRAINS[pot.strain];
       if (pot.g < 1) return;
       const q = clamp(pot.care, 0.1, 1), n = Math.max(2, Math.round(st.yield * (0.55 + 0.45 * q)));
-      this.addStock(s.buds, pot.strain, n, q);
+      this.addStock(s.buds, pot.strain, n, q); s.seen[pot.strain] = 1;
       this.emit('harvest', { strain: pot.strain, n, q });
       Object.assign(pot, { strain: null, g: 0, water: 0, care: 1 });
       s.stat.harvested++; this.xp(3);
+    } else if (b.do === 'mix') {
+      const k = this.plainBud(), m = this.mixSel();
+      if (!k || !m) return;
+      s.buds[k].n--; s.ing[m]--; this.addStock(s.buds, k + '+' + m, 1, s.buds[k].q); s.stat.mixed++;
     } else if (b.do === 'fill') s.can = this.canMax;
     else if (b.do === 'pack') {
       const k = Object.keys(s.buds).find((k) => s.buds[k].n > 0);
@@ -250,19 +275,29 @@ export class Sim {
     const r0 = this.rank;
     this.s.xp += n;
     if (this.rank > r0) {
-      const news = SHOP.filter((i) => (i.rank ?? STRAINS[i.strain]?.rank) === this.rank).map((i) => i.name || STRAINS[i.strain].name + '-Samen');
+      const news = SHOP.filter((i) => (i.rank ?? STRAINS[i.strain]?.rank ?? MIX[i.mix]?.rank) === this.rank).map((i) => i.name || (i.mix ? MIX[i.mix].name + '-Zutat' : STRAINS[i.strain].name + '-Samen'));
       this.emit('rank', { rank: this.rank, name: RANKS[this.rank - 1].name, news });
     }
   }
   deal(o) {
-    const s = this.s, c = s.cust[o.who], b = s.bags[o.strain];
-    if (!s.orders.includes(o) || !b || b.n < o.n) return;
-    b.n -= o.n;
-    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q));
+    const s = this.s, c = s.cust[o.who], fav = P[o.who].mix;
+    if (!s.orders.includes(o) || this.have(o.strain) < o.n) return;
+    // beste Mischungen zuerst abgeben (Lieblingsmischung ganz vorn)
+    const score = (k) => prod(k).mul + (prod(k).mix === fav ? 1 : 0);
+    const keys = Object.keys(s.bags).filter((k) => k.split('+')[0] === o.strain && s.bags[k].n > 0).sort((x, y) => score(y) - score(x));
+    let left = o.n, q = 0, mul = 0, favN = 0;
+    for (const k of keys) {
+      const n = Math.min(left, s.bags[k].n);
+      s.bags[k].n -= n; left -= n; q += s.bags[k].q * n; mul += prod(k).mul * n;
+      if (fav && prod(k).mix === fav) favN += n;
+    }
+    const b = { q: q / o.n }, favF = favN / o.n;
+    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF));
+    c.rel = clamp(c.rel + Math.round(4 * favF), 0, 100);
     s.money += pay; s.stat.earned += pay; s.stat.deals++; c.deals++;
     c.rel = clamp(c.rel + BAL.relDeal + Math.round(BAL.relQual * b.q), 0, 100);
     s.orders.splice(s.orders.indexOf(o), 1);
-    this.emit('cash', { amt: pay, who: o.who, x: SPOTS[o.spot][0], z: SPOTS[o.spot][1], q: b.q });
+    this.emit('cash', { amt: pay, who: o.who, x: SPOTS[o.spot][0], z: SPOTS[o.spot][1], q: b.q, fav: favF > 0 });
     this.xp(o.n * 4 + STRAINS[o.strain].rank * 2);
     if (this.seenBy()) this.alarm(this.seenBy());
     if (c.rel >= 35) for (const p of PEOPLE) if (p.via === o.who && !s.cust[p.id].known) this.meet(p.id);
@@ -282,7 +317,7 @@ export class Sim {
     const q = s.bags[k].q;
     s.bags[k].n--; c.tried = s.day;
     if (this.seenBy()) this.alarm(this.seenBy());
-    const bonus = P[w.id].like === k ? 0.25 : 0;
+    const bonus = (P[w.id].like === prod(k).strain ? 0.25 : 0) + (P[w.id].mix && P[w.id].mix === prod(k).mix ? 0.2 : 0);
     if (this.rng() < BAL.sampleBase + 0.3 * q + bonus) this.meet(w.id);
     else this.emit('no', { text: P[w.id].name + ': „Hm, nicht so meins. Vielleicht morgen.“' });
   }
@@ -319,9 +354,10 @@ export class Sim {
     if (i < 0) return false;
     s.orders.splice(i, 1); return true;
   }
-  price(it) { return it.kind === 'seed' ? STRAINS[it.strain].seed : it.price; }
+  price(it) { return it.kind === 'seed' ? STRAINS[it.strain].seed : it.kind === 'ing' ? MIX[it.mix].pack : it.price; }
   canBuy(it) {
-    const s = this.s, rk = it.kind === 'seed' ? STRAINS[it.strain].rank : it.rank;
+    const s = this.s, rk = it.kind === 'seed' ? STRAINS[it.strain].rank : it.kind === 'ing' ? MIX[it.mix].rank : it.rank;
+    if (it.kind === 'ing' && !s.ups.mixer) return 'Erst Mischtisch';
     if (this.rank < rk) return 'Ab Rang ' + rk;
     if (it.kind === 'up' && s.ups[it.id]) return 'Gekauft';
     if (it.need && !s.ups[it.need]) return 'Erst ' + SHOP.find((x) => x.id === it.need).name;
@@ -333,6 +369,7 @@ export class Sim {
     if (!it || this.canBuy(it)) return false;
     s.money -= this.price(it);
     if (it.kind === 'seed') s.seeds[it.strain] = (s.seeds[it.strain] || 0) + it.n;
+    if (it.kind === 'ing') s.ing[it.mix] = (s.ing[it.mix] || 0) + it.n;
     if (it.give) for (const k in it.give) s[k] += it.give[k];
     if (it.kind === 'up') {
       s.ups[it.id] = 1;
@@ -364,7 +401,7 @@ export class Sim {
     if (!pool.length) return;
     const p = force ? P[force] : pool[Math.floor(this.rng() * pool.length)];
     if (open.includes(p.id)) return;
-    const like = STRAINS[p.like].rank <= this.rank && s.bags[p.like] !== undefined ? p.like : 'hof';
+    const like = STRAINS[p.like].rank <= this.rank && s.seen[p.like] ? p.like : 'hof';
     const c = s.cust[p.id], [a, b] = p.size;
     const n = Math.min(a + Math.floor(this.rng() * (b - a + 1) * (0.5 + c.rel / 100)), b);
     const pay = Math.round(n * STRAINS[like].price * p.pay * (1 + c.rel / 250));
@@ -416,6 +453,8 @@ export class Sim {
       if (!o) return 'Warte auf eine Nachricht (Kunden schreiben 9–24 Uhr)';
       return o.st === 'offer' ? 'Öffne das Handy und nimm Bennos Anfrage an' : 'Bring die Ware zu Benno – folge dem Pfeil';
     }
+    if (this.rank >= 2 && !s.ups.mixer) return 'Kauf im Handy-Shop den Mischtisch – Mischungen bringen mehr Geld';
+    if (s.ups.mixer && !st.mixed) return 'Kauf Zutaten und veredle lose Ware am Mischtisch (vorn rechts)';
     if (PEOPLE.filter((p) => s.cust[p.id].known).length < 2) return 'Gewinne neue Kunden: biete Passanten eine Probe an';
     const nx = RANKS[this.rank];
     return nx ? `Nächster Rang: ${nx.name} (${s.xp}/${nx.xp})` : 'Der Kiez gehört dir!';

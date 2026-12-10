@@ -39,6 +39,11 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await walk(SP[0] + 0.6, SP[1] + 0.7); await p.waitForTimeout(700); await shot('4-uebergabe'); await press();
   s = await p.evaluate(() => KK.sim.s);
   ok(s.stat.deals === 1 && s.money > 50, 'deal: ' + s.money);
+  // Mischtisch
+  await p.evaluate(() => { const s = KK.sim.s; s.xp = 70; s.money += 200; KK.sim.buy('mixer'); KK.sim.buy('ing_zit'); s.money -= 108; });
+  await walk(1.95, -0.8); await press(); await press();
+  ok((await p.evaluate(() => KK.sim.s.buds['hof+zit']?.n)) === 2, 'mischen');
+  await shot('9-mischen');
   // Polizei: mit Ware vor die Streife
   await p.evaluate(() => { const c = KK.sim.cops[0], q = KK.sim.p; c.x = 4; c.z = 1.8; c.dir = Math.PI / 2; c.wp = 1; q.x = 7.5; q.z = 2.2; KK.step(1.5); q.x = c.x + 3.5; });
   await shot('7-polizei');

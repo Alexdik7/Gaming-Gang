@@ -1,12 +1,12 @@
 // Krautkiez – Start, Eingabe, HUD, Handy. Die Regeln stehen in sim.js.
-import { Sim, person, fmtTime } from './sim.js';
+import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
-import { BAL, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
+import { BAL, MIX, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -82,7 +82,7 @@ function events() {
     if (e.t === 'done') (SFX[e.do] || SFX.done)();
     else if (e.t === 'no') { toast(e.text); SFX.no(); }
     else if (e.t === 'msg') { SFX.msg(); if (!phoneOpen) toast(`<b>${person(e.who).name}:</b> ${e.text}`); }
-    else if (e.t === 'cash') { SFX.cash(); floater(e.x, 2.2, e.z, '+' + e.amt + ' €', 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
+    else if (e.t === 'cash') { SFX.cash(); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
@@ -116,8 +116,9 @@ function hud() {
   const chips = [];
   for (const k in STRAINS) if (s.seeds[k] > 0) chips.push(`<button class="chip${sim.seedSel() === k ? ' sel' : ''}" data-seed="${k}"><i style="background:${hex(STRAINS[k].col)}"></i>Samen ${s.seeds[k]}</button>`);
   chips.push(`<div class="chip${s.can ? '' : ' zero'}">💧 ${s.can}/${sim.canMax}</div>`);
-  for (const k in s.buds) if (s.buds[k].n > 0) chips.push(`<div class="chip"><i style="background:${hex(STRAINS[k].bud)}"></i>${s.buds[k].n} g lose</div>`);
-  for (const k in s.bags) if (s.bags[k].n > 0) chips.push(`<div class="chip"><i style="background:${hex(STRAINS[k].bud)};border-radius:3px"></i>${s.bags[k].n}× ${STRAINS[k].name}</div>`);
+  for (const k in s.buds) if (s.buds[k].n > 0) chips.push(`<div class="chip"><i style="background:${hex(prod(k).col)}"></i>${s.buds[k].n} g ${prod(k).mix ? prod(k).name : 'lose'}</div>`);
+  for (const k in MIX) if (s.ing[k] > 0) chips.push(`<button class="chip${sim.mixSel() === k ? ' sel' : ''}" data-mix="${k}"><i style="background:${hex(MIX[k].col)};border-radius:2px;transform:rotate(45deg)"></i>${MIX[k].name} ${s.ing[k]}</button>`);
+  for (const k in s.bags) if (s.bags[k].n > 0) chips.push(`<div class="chip"><i style="background:${hex(prod(k).col)};border-radius:3px"></i>${s.bags[k].n}× ${prod(k).name}</div>`);
   chips.push(`<div class="chip${s.baggies ? '' : ' zero'}">Tütchen ${s.baggies}</div>`);
   const html = chips.join('');
   if (html !== invKey) { invKey = html; $('inv').innerHTML = html; }
@@ -150,7 +151,7 @@ function hud() {
     d.lastElementChild.textContent = `${person(o.who).name} · ${left} min`;
   });
 }
-$('inv').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } });
+$('inv').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } const m = e.target.closest('[data-mix]'); if (m) { sim.s.selMix = m.dataset.mix; beep(640, 0.05); } });
 
 // ---------- Handy ----------
 const TABS = [['msg', 'Aufträge'], ['shop', 'Shop'], ['ppl', 'Kontakte'], ['more', 'Mehr']];
@@ -161,10 +162,10 @@ function renderPhone() {
   let h = '';
   if (tab === 'msg') {
     s.unread = 0;
-    const stock = Object.keys(s.bags).filter((k) => s.bags[k].n > 0).map((k) => `${s.bags[k].n}× ${STRAINS[k].name}`).join(', ') || 'nichts';
+    const stock = Object.keys(s.bags).filter((k) => s.bags[k].n > 0).map((k) => `${s.bags[k].n}× ${prod(k).name}`).join(', ') || 'nichts';
     h += `<div class="h">Abgepackt dabei: ${stock}</div>`;
     for (const o of s.orders) {
-      const p = person(o.who), left = Math.max(0, Math.ceil(o.until - sim.abs)), have = s.bags[o.strain]?.n || 0;
+      const p = person(o.who), left = Math.max(0, Math.ceil(o.until - sim.abs)), have = sim.have(o.strain);
       h += `<div class="card ${o.st}">${av(o.who)}<div class="g">${p.name}: ${o.n}× ${STRAINS[o.strain].name} für <b>${o.pay} €</b><small>${o.st === 'offer' ? `Angebot noch ${left} min · du hast ${have}` : `Wartet draußen · noch ${left} min`}</small></div>` +
         (o.st === 'offer' ? `<button class="btn" data-acc="${o.id}">Annehmen</button><button class="btn no" data-dec="${o.id}">✕</button>` : '') + '</div>';
     }
@@ -174,21 +175,22 @@ function renderPhone() {
   } else if (tab === 'shop') {
     h += `<div class="h">Guthaben: ${s.money} €</div>`;
     for (const it of SHOP) {
-      const st = it.kind === 'seed' ? STRAINS[it.strain] : null, why = sim.canBuy(it);
-      const name = st ? st.name + '-Samen' : it.name;
-      const desc = st ? `Wächst ~${Math.round(st.grow / 60 * 10) / 10} Std. · ~${st.yield} g · ${st.price} €/Tütchen · hast ${s.seeds[it.strain] || 0}` : it.desc;
-      h += `<div class="card"><div class="av" style="background:${st ? hex(st.bud) : '#e6dfcd'}"></div><div class="g">${name}<small>${desc}</small></div><button class="btn" data-buy="${it.id}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : sim.price(it) + ' €'}</button></div>`;
+      const st = it.kind === 'seed' ? STRAINS[it.strain] : null, mx = it.kind === 'ing' ? MIX[it.mix] : null, why = sim.canBuy(it);
+      if (mx && !s.ups.mixer) continue;
+      const name = st ? st.name + '-Samen' : mx ? mx.name + '-Zutat ×' + it.n : it.name;
+      const desc = st ? `Wächst ~${Math.round(st.grow / 60 * 10) / 10} Std. · ~${st.yield} g · ${st.price} €/Tütchen · hast ${s.seeds[it.strain] || 0}` : mx ? `+${Math.round((mx.mul - 1) * 100)} % Preis je Tütchen · hast ${s.ing[it.mix] || 0}` : it.desc;
+      h += `<div class="card"><div class="av" style="background:${st ? hex(st.bud) : mx ? hex(mx.col) : '#e6dfcd'}"></div><div class="g">${name}<small>${desc}</small></div><button class="btn" data-buy="${it.id}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : sim.price(it) + ' €'}</button></div>`;
     }
   } else if (tab === 'ppl') {
     const known = PEOPLE.filter((p) => s.cust[p.id].known);
     for (const p of known) {
       const c = s.cust[p.id];
-      h += `<div class="card">${av(p.id)}<div class="g">${p.name}<small>Mag ${STRAINS[p.like].name} · ${c.deals} Deals · Beziehung ${c.rel}/100</small><div class="rel"><b style="width:${c.rel}%"></b></div></div></div>`;
+      h += `<div class="card">${av(p.id)}<div class="g">${p.name}<small>Mag ${STRAINS[p.like].name}${p.mix ? ', am liebsten ' + MIX[p.mix].name : ''} · ${c.deals} Deals · Beziehung ${c.rel}/100</small><div class="rel"><b style="width:${c.rel}%"></b></div></div></div>`;
     }
     h += `<div class="card"><div class="g">Noch ${PEOPLE.length - known.length} Unbekannte im Kiez<small>Passanten mit „?“ eine Probe anbieten – oder gute Kunden empfehlen dich weiter (Beziehung 35).</small></div></div>`;
   } else {
     h += `<div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
-    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Polizei: Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
+    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Polizei: Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
     <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;
   }
   body.innerHTML = h;

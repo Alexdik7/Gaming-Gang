@@ -1,8 +1,8 @@
 // Regeltests ohne Browser: node --test krautkiez/tools/test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Sim } from '../js/sim.js';
-import { POT_POS, SINK, TABLE, BED, SPOTS, BAL, SHOP, STRAINS, PEOPLE } from '../js/data.js';
+import { Sim, prod } from '../js/sim.js';
+import { POT_POS, SINK, TABLE, BED, SPOTS, MIXER, MIX, BAL, SHOP, STRAINS, PEOPLE } from '../js/data.js';
 
 function rng(seed = 1) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const run = (sim, sec) => { for (let i = 0; i < sec * 30; i++) sim.tick(1 / 30); };
@@ -158,4 +158,24 @@ test('Polizei: Alarm, Festnahme kostet Ware und Geld; Flucht nach Hause', () => 
   sim.s.bags.hof = { n: 2, q: 1 }; c.cool = 0; sim.alarm(c);
   go(sim, 0, -3); run(sim, 4);
   assert.ok(!sim.chase && sim.s.stat.busts === 1 && sim.s.bags.hof.n === 2, 'entkommen');
+});
+
+test('Mischtisch: Zutat veredelt Ware, Lieblingsmischung zahlt mehr', () => {
+  const sim = new Sim(null, rng());
+  sim.s.money = 500; sim.s.xp = 100;
+  assert.ok(!sim.buy('ing_zit'), 'Zutaten erst mit Tisch');
+  assert.ok(sim.buy('mixer')); assert.ok(sim.buy('ing_zit')); assert.equal(sim.s.ing.zit, 5);
+  sim.s.buds.hof = { n: 4, q: 1 };
+  go(sim, MIXER[0] - 1.25, MIXER[1]);
+  assert.ok(sim.free(sim.p.x, sim.p.z)); assert.ok(!sim.free(MIXER[0], MIXER[1]));
+  doAct(sim); doAct(sim);
+  assert.equal(sim.s.buds['hof+zit'].n, 2); assert.equal(sim.s.buds.hof.n, 2); assert.equal(sim.s.ing.zit, 3);
+  assert.equal(prod('hof+zit').name, 'Zitrus-Hofgrün');
+  go(sim, TABLE[0] - 0.9, TABLE[1]); while (sim.action()?.ok) doAct(sim);
+  assert.equal(sim.have('hof'), 4);
+  // Mira liebt Zitrus
+  const pay = (who) => { sim.s.orders = [{ id: 99, who, strain: 'hof', n: 2, pay: 100, st: 'on', until: sim.abs + 99, spot: 0 }]; const m = sim.s.money; sim.cops[0].cool = 99; sim.deal(sim.s.orders[0]); return sim.s.money - m; };
+  const a = pay('mira'); assert.equal(sim.s.bags['hof+zit'].n, 0, 'Mischung zuerst');
+  const b = pay('mira');
+  assert.ok(a > b * 1.4, `Mischung ${a} > pur ${b}`);
 });
