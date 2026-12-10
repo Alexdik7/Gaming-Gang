@@ -1,8 +1,9 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
+import { Fx, Ambient } from './fx.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP } from './data.js';
 
-const EL = 52 * Math.PI / 180;
+const EL = 52 * Math.PI / 180, TMP = new T.Color();
 const mats = new Map();
 const M = (c, o) => {
   const k = c + (o ? JSON.stringify(o) : '');
@@ -17,6 +18,7 @@ function mesh(g, mat, sx, sy, sz, x = 0, y = 0, z = 0, par) {
   if (par) par.add(m);
   return m;
 }
+const turn = (f, to, dt) => { let d = to - f.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); f.rotation.y += d * Math.min(1, dt * 9); };
 const box = (par, c, sx, sy, sz, x, y, z) => mesh('box', c, sx, sy, sz, x, y, z, par);
 
 function marker(ch, bg, fg = '#fff') {
@@ -36,10 +38,12 @@ function marker(ch, bg, fg = '#fff') {
 export function figure(look, cap) {
   const g = new T.Group(), skin = look.skin;
   g.body = box(g, look.top, 0.52, 0.62, 0.3, 0, 0.98, 0);
-  const head = mesh('sph', skin, 0.23, 0.24, 0.23, 0, 1.52, 0, g);
-  const hair = mesh('sph', look.hair, 0.25, 0.2, 0.25, 0, 1.6, -0.03, g);
-  if (cap) { hair.scale.set(0.25, 0.16, 0.25); box(g, look.hair, 0.3, 0.05, 0.22, 0, 1.6, 0.2); }
-  for (const sx of [-0.09, 0.09]) mesh('sph', 0x1a1a22, 0.035, 0.045, 0.03, sx, 1.54, 0.21, g).castShadow = false;
+  const hg = new T.Group(); g.add(hg);
+  const head = mesh('sph', skin, 0.23, 0.24, 0.23, 0, 1.52, 0, hg);
+  const hair = mesh('sph', look.hair, 0.25, 0.2, 0.25, 0, 1.6, -0.03, hg);
+  if (cap) { hair.scale.set(0.25, 0.16, 0.25); box(hg, look.hair, 0.3, 0.05, 0.22, 0, 1.6, 0.2); }
+  const eyes = [-0.09, 0.09].map((sx) => { const e = mesh('sph', 0x1a1a22, 0.035, 0.045, 0.03, sx, 1.54, 0.21, hg); e.castShadow = false; return e; });
+  box(g, look.leg, 0.53, 0.07, 0.31, 0, 0.7, 0);
   g.legs = [-1, 1].map((s) => {
     const p = new T.Group(); p.position.set(s * 0.14, 0.68, 0); g.add(p);
     box(p, look.leg, 0.2, 0.62, 0.22, 0, -0.31, 0); box(p, 0x2a2a2e, 0.21, 0.1, 0.3, 0, -0.63, 0.04);
@@ -50,20 +54,31 @@ export function figure(look, cap) {
     box(p, look.top, 0.15, 0.36, 0.18, 0, -0.16, 0); box(p, skin, 0.13, 0.2, 0.15, 0, -0.42, 0);
     return p;
   });
-  g.head = head; g.ph = Math.random() * 6;
+  g.head = head; g.ph = Math.random() * 6; g.mv = 0; g.bz = 0; g.sq = 0; g.sqT = 9; g.k = 1; g.blink = 1 + Math.random() * 4;
+  g.pop = (k = 1) => { g.sq = k; g.sqT = 0; };
   g.anim = (dt, moving, busy) => {
-    g.ph += dt * (moving ? 11 : 2.2);
-    const sw = moving ? Math.sin(g.ph) * 0.7 : 0;
+    const e = Math.min(1, dt * 10);
+    g.mv += ((moving ? 1 : 0) - g.mv) * e; g.bz += ((busy ? 1 : 0) - g.bz) * e;
+    g.ph += dt * (2.2 + 8.8 * g.mv);
+    const sw = Math.sin(g.ph) * 0.7 * g.mv, wk = Math.sin(g.ph * 6) * 0.25;
     g.legs[0].rotation.x = sw; g.legs[1].rotation.x = -sw;
-    g.arms[0].rotation.x = busy ? -1.3 + Math.sin(g.ph * 6) * 0.25 : -sw * 0.8;
-    g.arms[1].rotation.x = busy ? -1.3 - Math.sin(g.ph * 6) * 0.25 : sw * 0.8;
-    g.body.position.y = 0.98 + (moving ? Math.abs(Math.sin(g.ph)) * 0.04 : Math.sin(g.ph) * 0.008);
+    g.arms[0].rotation.x = -sw * 0.8 * (1 - g.bz) + (-1.3 + wk) * g.bz;
+    g.arms[1].rotation.x = sw * 0.8 * (1 - g.bz) + (-1.3 - wk) * g.bz;
+    g.arms[0].rotation.z = -0.06 - 0.05 * g.mv; g.arms[1].rotation.z = 0.06 + 0.05 * g.mv;
+    const by = Math.abs(Math.sin(g.ph)) * 0.045 * g.mv + Math.sin(g.ph) * 0.01 * (1 - g.mv);
+    g.body.position.y = 0.98 + by; g.body.rotation.x = 0.13 * g.mv + 0.1 * g.bz;
+    hg.position.set(0, by * 1.2, 0.07 * g.mv + 0.05 * g.bz); hg.rotation.x = 0.16 * g.bz; hg.rotation.z = Math.sin(g.ph * 0.5) * 0.04 * (1 - g.mv);
+    if ((g.blink -= dt) < 0) g.blink = 2.2 + Math.random() * 3.5;
+    const ey = g.blink < 0.11 ? 0.006 : 0.045; eyes[0].scale.y = eyes[1].scale.y = ey;
+    g.sqT += dt;
+    const s = g.sqT < 1.2 ? g.sq * Math.exp(-g.sqT * 6) * Math.cos(g.sqT * 17) : 0;
+    g.scale.set(g.k * (1 - s * 0.1), g.k * (1 + s * 0.2), g.k * (1 - s * 0.1));
   };
   return g;
 }
 
 function tree(par, x, z, s = 1) {
-  const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); par.add(g);
+  const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); par.add(g); (par.trees ||= []).push(g);
   mesh('cyl', 0x6a4a30, 0.16, 1.4, 0.16, 0, 0.7, 0, g);
   mesh('sph', 0x3f8f45, 1.0, 0.9, 1.0, 0, 2.0, 0, g);
   mesh('sph', 0x55a84d, 0.7, 0.65, 0.7, 0.4, 2.5, 0.2, g);
@@ -105,7 +120,8 @@ export class View {
     this.ring = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.85, depthWrite: false }), 0.5, 0.02, 0.5);
     this.ring.castShadow = this.ring.receiveShadow = false; sc.add(this.ring);
     this.lampG = null;
-    this.t = 0;
+    this.t = 0; this.lead = new T.Vector3(); this.zoom = 1; this.shake = 0; this.stepT = 0;
+    this.fx = new Fx(sc); this.amb = new Ambient(sc, this.world.trees || []);
     this.resize();
   }
 
@@ -266,6 +282,26 @@ export class View {
     this.resize();
     return true;
   }
+  // Rückmeldung zu Ereignissen aus der Simulation (Partikel, Nachfedern, Kamera)
+  on(e) {
+    const p = this.sim.p, fx = this.fx, fxp = [p.x + Math.sin(p.dir) * 0.8, 0, p.z + Math.cos(p.dir) * 0.8];
+    if (e.t === 'done') {
+      this.player.pop(0.5);
+      if (e.do === 'plant') fx.burst(fxp[0], 0.6, fxp[2], { n: 9, cols: [0x5a3f2a, 0x7a5a3c, 0x6dbb58], spd: 1.3, up: 2.2, life: 0.5, size: 0.06 });
+      else if (e.do === 'harvest') fx.burst(fxp[0], 1.3, fxp[2], { n: 16, cols: [0x5aa84a, 0x8fd06a, 0xffd23f], spd: 1.8, up: 2.6, grav: 6, life: 0.7, size: 0.07, spread: 0.3 });
+      else if (e.do === 'pack' || e.do === 'mix') fx.burst(fxp[0], 1.1, fxp[2], { n: 6, cols: [0xffffff, 0xdff3d0], spd: 0.9, up: 1.6, life: 0.4, size: 0.045 });
+      else if (e.do === 'fill') fx.burst(fxp[0], 1.1, fxp[2], { n: 10, cols: [0x7fd0ff, 0xbfe8ff], spd: 1, up: 1.8, life: 0.5, size: 0.05 });
+      else if (e.do === 'pest') fx.burst(fxp[0], 1.2, fxp[2], { n: 8, col: 0x2a1f1a, spd: 2, up: 2, life: 0.5, size: 0.04 });
+    } else if (e.t === 'cash' && !e.runner) {
+      fx.burst(e.x, 1.4, e.z, { n: 18, cols: [0xffd23f, 0xfff2a0, 0x39c16c], spd: 2.2, up: 4, grav: 10, life: 0.8, size: 0.07 });
+      this.npcs.get(e.who)?.pop(1); this.zoom = 1.045;
+    } else if (e.t === 'bust' || e.t === 'rob') this.shake = 1;
+    else if (e.t === 'alarm' || e.t === 'thug') this.shake = 0.6;
+    else if (e.t === 'rank' || e.t === 'quest' || e.t === 'friend' || e.t === 'turf' || e.t === 'contact') {
+      fx.burst(p.x, 2.2, p.z, { n: e.t === 'contact' ? 14 : 34, cols: [0xff6f91, 0xffd23f, 0x39c16c, 0x4fb4ff, 0xb48cff], spd: 2.6, up: 4.5, grav: 7, life: 1.1, size: 0.07, spread: 0.3 });
+      this.player.pop(1); if (e.t !== 'contact') this.zoom = 1.06;
+    }
+  }
   project(x, y, z) {
     const v = new T.Vector3(x, y, z).project(this.cam);
     return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
@@ -280,6 +316,8 @@ export class View {
     let d = p.dir - pl.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
     pl.rotation.y += d * Math.min(1, dt * 14);
     pl.anim(dt, p.moving, !!sim.busy);
+    const out = p.z > 0.4, fast = out && s.ups.bike;
+    if (p.moving && (this.stepT += dt * (fast ? 1.7 : 1)) > 0.27) { this.stepT = 0; if (out) this.fx.burst(p.x, 0.06, p.z, { n: fast ? 3 : 2, col: 0xe2dccd, spd: 0.5, up: 0.7, grav: 1.6, life: 0.42, size: 0.075 }); }
     if (s.ups.bike && !this.bike) {
       const b = this.bike = new T.Group(); pl.add(b);
       for (const z of [-0.5, 0.5]) { const wh = mesh('cyl', 0x1a1a1f, 0.3, 0.06, 0.3, 0, 0.3, z, b); wh.rotation.z = Math.PI / 2; (b.wheels ||= []).push(wh); }
@@ -300,15 +338,23 @@ export class View {
         this.sc.add(f);
       }
       const ch = sim.rob === t;
-      f.visible = t.on; f.position.set(t.x, 0, t.z); f.rotation.y = t.dir || 0; f.anim(dt * (ch ? 1.6 : 1), !!t.moving, false);
+      f.visible = t.on; f.position.set(t.x, 0, t.z); turn(f, t.dir || 0, dt); f.anim(dt * (ch ? 1.6 : 1), !!t.moving, false);
       f.cone.visible = t.cool <= 0 && !ch; f.ex.visible = ch; f.ex.position.y = 2.3 + Math.abs(Math.sin(this.t * 9)) * 0.15;
     });
     // Kamera
     const tz = p.z < 0.3 ? Math.max(p.z, -3.4) : p.z;
-    this.ct.x += (p.x - this.ct.x) * Math.min(1, dt * 6);
-    this.ct.z += (tz - 0.6 - this.ct.z) * Math.min(1, dt * 6);
-    this.cam.position.set(this.ct.x, Math.sin(EL) * 40, this.ct.z + Math.cos(EL) * 40);
-    this.cam.lookAt(this.ct.x, 0, this.ct.z);
+    const ld = p.moving && p.z > 0.3 ? 1.5 : 0, ce = 1 - Math.exp(-dt * 5);
+    this.lead.x += (Math.sin(p.dir) * ld - this.lead.x) * (1 - Math.exp(-dt * 2.2));
+    this.lead.z += (Math.cos(p.dir) * ld - this.lead.z) * (1 - Math.exp(-dt * 2.2));
+    this.ct.x += (p.x + this.lead.x - this.ct.x) * ce;
+    this.ct.z += (tz + this.lead.z - 0.6 - this.ct.z) * ce;
+    this.shake = Math.max(0, this.shake - dt * 1.8);
+    const sh = this.shake * this.shake * 0.5, sx0 = Math.sin(this.t * 61) * sh, sz0 = Math.cos(this.t * 47) * sh;
+    this.cam.position.set(this.ct.x + sx0, Math.sin(EL) * 40, this.ct.z + sz0 + Math.cos(EL) * 40);
+    this.cam.lookAt(this.ct.x + sx0, 0, this.ct.z + sz0);
+    this.zoom += (1 - this.zoom) * (1 - Math.exp(-dt * 5));
+    const zk = this.zoom + (sim.chase ? 0.0 : 0);
+    if (Math.abs(this.cam.zoom - zk) > 0.0005) { this.cam.zoom = zk; this.cam.updateProjectionMatrix(); }
     // Töpfe
     while (this.pots.length < s.pots.length) this.pots.push(this.potView(this.pots.length));
     s.pots.forEach((pot, i) => {
@@ -317,12 +363,17 @@ export class View {
       g.bar.visible = !!pot.strain; g.mark.visible = pot.g >= 1;
       g.bug.visible = g.bugs.visible = !!pot.pest && pot.g < 1; g.sign.visible = !!pot.fert;
       g.bugs.rotation.y = this.t * 2.5; g.bug.position.y = 2.1 + Math.abs(Math.sin(this.t * 6)) * 0.12;
-      g.soil.material.color.setHex(pot.water > BAL.dryAt ? 0x3f2a1c : 0x6e5238);
-      if (!pot.strain) return;
+      g.soil.material.color.lerp(TMP.setHex(pot.water > BAL.dryAt ? 0x3f2a1c : 0x6e5238), Math.min(1, dt * 4));
+      if (g.lw !== undefined && pot.water > g.lw + 0.04 && dt) { g.pp = 0; this.fx.burst(g.position.x, 1.1, g.position.z, { n: 10, cols: [0x7fd0ff, 0xbfe8ff, 0x4fb4ff], spd: 0.9, up: 1.2, grav: 7, life: 0.55, size: 0.05, spread: 0.25 }); }
+      g.lw = pot.water; g.pp = Math.min(2, (g.pp ?? 2) + dt);
+      if (!pot.strain) { g.gs = 0; return; }
       g.fill.scale.x = 0.7 * pot.water + 0.001; g.fill.position.x = -0.35 * (1 - pot.water);
       g.fill.material.color.setHex(pot.water < BAL.dryAt ? 0xff5a4f : 0x4fb4ff);
-      const sc = 0.22 + 0.78 * pot.g;
-      g.plant.scale.set(sc, sc * (1 + Math.sin(this.t * 1.7 + i) * 0.015), sc);
+      g.gs = g.gs === undefined ? pot.g : g.gs + (pot.g - g.gs) * Math.min(1, dt * 3);
+      const pk = g.pp < 1.2 ? Math.exp(-g.pp * 5) * Math.cos(g.pp * 15) * 0.16 : 0;
+      const sc = 0.22 + 0.78 * g.gs;
+      g.plant.scale.set(sc * (1 - pk * 0.6), sc * (1 + pk + Math.sin(this.t * 1.7 + i) * 0.015), sc * (1 - pk * 0.6));
+      if (pot.g >= 1) { const gl = 0.25 + Math.sin(this.t * 3 + i) * 0.2; g.buds[0].material.emissiveIntensity = gl; if (dt && Math.random() < dt * 1.4) this.fx.burst(g.position.x, 1.5, g.position.z, { n: 1, col: 0xfff2a0, spd: 0.25, up: 0.8, grav: -0.6, life: 0.8, size: 0.045, spread: 0.35 }); }
       g.plant.rotation.z = Math.sin(this.t * 1.3 + i * 2) * 0.03;
       const dry = pot.water < BAL.dryAt && pot.g < 1;
       g.leafM.color.lerp(new T.Color(dry ? 0xb8a94a : STRAINS[pot.strain].col), Math.min(1, dt * 2));
@@ -333,13 +384,16 @@ export class View {
     // Aktionsring
     const tg = sim.target();
     this.ring.visible = !!tg;
-    if (tg) { this.ring.position.set(tg.x, 0.04, tg.z); const k = 0.55 + Math.sin(this.t * 5) * 0.05; this.ring.scale.set(k, 0.02, k); }
+    if (tg) { const rp = this.ring.position, re = this.ringOn ? 1 - Math.exp(-dt * 18) : 1; rp.set(rp.x + (tg.x - rp.x) * re, 0.04, rp.z + (tg.z - rp.z) * re); const k = 0.55 + Math.sin(this.t * 5) * 0.05; this.ring.scale.set(k, 0.02, k); }
+    this.ringOn = !!tg;
     // Leute
     const seen = new Set();
     const place = (id, x, z, moving, dirX, kind) => {
       const n = this.npcView(id); seen.add(id);
-      n.visible = true; n.position.set(x, 0, z);
-      n.rotation.y = moving ? (dirX > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(p.x - x, p.z - z);
+      const ry = moving ? (dirX > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(p.x - x, p.z - z);
+      if (!n.visible) { n.rotation.y = ry; n.k = 0.01; }
+      n.visible = true; n.position.set(x, 0, z); n.k += (1 - n.k) * Math.min(1, dt * 9);
+      let dr = ry - n.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); n.rotation.y += dr * Math.min(1, dt * 8);
       n.anim(dt, moving, false);
       n.q.visible = kind === 'q'; n.e.visible = kind === 'e';
       const bob = 2.25 + Math.sin(this.t * 4 + x) * 0.07; n.q.position.y = n.e.position.y = bob;
@@ -362,7 +416,7 @@ export class View {
     }
     sim.cops.forEach((c, i) => {
       const f = this.cops[i], ch = c.mode === 'chase';
-      f.position.set(c.x, 0, c.z); f.rotation.y = c.dir; f.anim(dt * (ch ? 1.6 : 1), c.moving, false);
+      f.position.set(c.x, 0, c.z); turn(f, c.dir, dt); f.anim(dt * (ch ? 1.6 : 1), c.moving, false);
       f.cone.visible = c.cool <= 0;
       f.cone.material.color.setHex(ch ? 0xff3b30 : c.sees && sim.heat > 0 ? 0xff9a3b : 0xfff2a0);
       f.cone.material.opacity = ch ? 0.3 + Math.sin(this.t * 14) * 0.12 : c.sees ? 0.34 : 0.2;
@@ -443,6 +497,7 @@ export class View {
     const night = 1 - day;
     for (const l of this.lamps) { l.b.material.emissiveIntensity = night * 2; l.glow.material.opacity = night * 0.28; }
     for (const wn of this.world.wins || []) wn.material.emissiveIntensity = night * 0.9;
+    this.fx.update(dt); this.amb.update(dt, day, rain);
     this.r.render(this.sc, this.cam);
   }
 }

@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } f
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -21,6 +21,7 @@ let ac = null;
 function beep(f, d = 0.08, type = 'triangle', vol = 0.12, slide = 0) {
   if (!ac) return;
   const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  f *= 0.97 + Math.random() * 0.06;
   o.type = type; o.frequency.setValueAtTime(f, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
@@ -81,7 +82,9 @@ const stars = (q) => '★'.repeat(Math.max(1, Math.round(q * 5))).padEnd(5, '☆
 function events() {
   for (const e of sim.ev.splice(0)) {
     const p = sim.p;
-    if (e.t === 'done') (SFX[e.do] || SFX.done)();
+    view.on(e);
+    if (e.t === 'start') beep(380, 0.04, 'sine', 0.05);
+    else if (e.t === 'done') (SFX[e.do] || SFX.done)();
     else if (e.t === 'no') { toast(e.text); SFX.no(); }
     else if (e.t === 'msg') { SFX.msg(); if (!phoneOpen) toast(`<b>${person(e.who).name}:</b> ${e.text}`); }
     else if (e.t === 'wage') toast(`Lohn gezahlt: <b>−${e.wage} €</b>`);
@@ -90,7 +93,7 @@ function events() {
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
-    else if (e.t === 'day') { report(e); persist(); }
+    else if (e.t === 'day') { modal = true; persist(); document.body.classList.add('sleep'); beep(330, 0.5, 'sine', 0.06, 0.5); setTimeout(() => { report(e); document.body.classList.remove('sleep'); }, 700); }
     else if (e.t === 'warn') toast('👁 Die Streife beobachtet dich – raus aus dem Sichtkegel!');
     else if (e.t === 'alarm') { toast('🚨 <b>Polizei!</b> Lauf nach Hause oder häng sie ab!', true); siren(); }
     else if (e.t === 'bust') { toast(`Erwischt! ${e.lost ? e.lost + ' Tütchen weg, ' : ''}<b>${e.fine} € Strafe</b>`, true); SFX.no(); }
@@ -110,9 +113,14 @@ function events() {
 }
 
 let invKey = '';
+let shownM = null, lastM = null, actLabel = '';
 function hud() {
   const s = sim.s;
-  $('hMoney').textContent = s.money + ' €';
+  const hm = $('hMoney');
+  if (shownM === null) shownM = s.money;
+  if (lastM !== s.money) { if (lastM !== null) { hm.classList.remove('pop', 'neg'); void hm.offsetWidth; hm.classList.add('pop'); if (s.money < lastM) hm.classList.add('neg'); } lastM = s.money; }
+  if (shownM !== s.money) { const d = s.money - shownM; shownM = Math.abs(d) <= 1 ? s.money : Math.round(shownM + Math.sign(d) * Math.max(1, Math.abs(d) * 0.16)); }
+  hm.textContent = shownM.toLocaleString('de-DE') + ' €';
   $('hTime').textContent = `Tag ${s.day} · ${fmtTime(s.t)}`;
   const r = sim.rank, a = RANKS[r - 1].xp, b = RANKS[r]?.xp;
   $('hRank').textContent = 'Rang ' + r;
@@ -144,7 +152,7 @@ function hud() {
   // Aktionsknopf
   const A = sim.action();
   act.classList.toggle('none', !A);
-  if (A) { act.textContent = A.label; act.disabled = !A.ok; }
+  if (A) { if (A.label !== actLabel) { actLabel = A.label; act.textContent = A.label; act.classList.remove('swap'); void act.offsetWidth; act.classList.add('swap'); } act.disabled = !A.ok; }
   const why = $('why'); why.textContent = A && !A.ok ? A.why : ''; why.classList.toggle('on', !!(A && !A.ok && A.why));
   // Fortschritt
   const pr = $('prog');
@@ -268,8 +276,11 @@ function renderPhone() {
   }
   body.innerHTML = h;
 }
+function fresh() { const b = $('phBody'); b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh'); b.scrollTop = 0; }
 function openPhone(on) {
-  phoneOpen = on; $('phone').hidden = !on;
+  phoneOpen = on; const ph = $('phone');
+  if (on) { ph.classList.remove('out'); ph.hidden = false; fresh(); }
+  else { ph.classList.add('out'); beep(520, 0.04); setTimeout(() => { if (!phoneOpen) ph.hidden = true; }, 170); }
   inp.id = null; inp.x = inp.z = 0; stick.style.display = 'none';
   if (on) { if (sim.s.orders.some((o) => o.st === 'offer')) tab = 'msg'; renderPhone(); beep(660, 0.05); }
 }
@@ -279,7 +290,7 @@ $('phone').addEventListener('click', (e) => {
   if (e.target === $('phone')) return openPhone(false);
   const t = e.target.closest('button'); if (!t) return;
   const d = t.dataset;
-  if (d.tab) tab = d.tab;
+  if (d.tab) { if (tab !== d.tab) { tab = d.tab; fresh(); beep(600, 0.04); } }
   else if (d.acc) { if (sim.accept(+d.acc)) beep(760, 0.1); }
   else if (d.dec) sim.decline(+d.dec);
   else if (d.hag) { sim.haggle(+d.hag); events(); }

@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v1.2.0)
+## Spielablauf (v1.3.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -61,5 +61,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v1.0** Abschluss: Abspann `finale()` in main.js (`s.won` = Tag des Sieges), Statistik `statRows()` (`s.stat.best` = bester Tag), Balance mit dem Bot gestreckt (Ränge, Ausbauten, Löhne, Endziel 50.000 €)
 - ✅ **v1.1** Läden: Shop-Art `biz` (`income`, `x`, `col`, `icon`), `sim.bizIncome`, Auszahlung in `sleep` (Ereignis `day` mit `biz`), Stände in view.js (`this.biz`)
 - ✅ **v1.2** Markt: `BAL.market`, `sim.demand(sorte)`, `s.hot`/`s.sold`, `rollHot()` in `sleep`
+- ✅ **v1.3** Feinschliff: `js/fx.js` (`Fx` = Partikel als ein InstancedMesh, `Ambient` = Gras, Blumen, Schmetterlinge, Glühwürmchen, Teichwellen, Wolkenschatten, wiegende Bäume), `view.on(e)` für Rückmeldung zu Ereignissen, Figuren mit weichen Übergängen/Blinzeln/Nachfedern (`g.pop`), Kamera mit Vorausblick/Zoom-Stoß/Wackeln, Geldzähler, Handy- und Berichts-Animationen, Schlaf-Blende `#fade`
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest
