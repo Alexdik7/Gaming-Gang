@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v0.4.0)
+## Spielablauf (v0.5.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -17,6 +17,8 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 9. **Mischtisch (v0.3):** Ab Rang 2 im Shop. Lose Ware + Zutat (Zitrus, Minz, Honig, Feuer) = Mischung mit +25 bis +90 % Preis. Jeder Kunde hat eine Lieblingsmischung (Handy → Kontakte): +15 % Geld und mehr Beziehung.
 10. **Team (v0.4):** Handy → Team. Gärtnerin Paula gießt, Packer Emre packt ab, Läufer Nico liefert angenommene Aufträge (behält 20 %). Ablöse + Tageslohn; ohne Lohn kündigen alle.
 11. **Nebenzimmer (v0.4):** Ab Rang 4 im Shop – Durchgang zwischen Spüle und Packtisch, Platz für insgesamt 12 Töpfe.
+12. **Park (v0.5):** Durch das Tor in der Hecke gegenüber. Sechs neue Kunden (14 insgesamt), eigene Treffpunkte, keine Streife.
+13. **Tagesbericht + Musik (v0.5):** Nach dem Schlafen Einnahmen/Ausgaben des Tages; leise Musik für Tag, Nacht und Verfolgung (Handy → Mehr).
 
 Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
 
@@ -26,6 +28,7 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 | `js/data.js` | Alle Regler (`BAL`), Sorten, Shop, Kundschaft, Welt-Koordinaten |
 | `js/sim.js` | Regeln ohne DOM: `Sim.tick/move/act`, Handy-Befehle, Ereignisliste `ev` |
 | `js/view.js` | three.js-Darstellung (Welt, Figuren, Pflanzen, Tageslicht) |
+| `js/music.js` | Hintergrundmusik per WebAudio (`SONGS`: day/night/chase) |
 | `js/main.js` | Eingabe, HUD, Handy, Ton, Speichern (`kk.save`), Testzugang `window.KK` |
 
 ## Prüfen
@@ -37,5 +40,7 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v0.2** Polizei: Streife mit Sichtkegel, Verdacht, Verfolgung (`sim.police`, `BAL.cop`, `COP_ROUTE`)
 - ✅ **v0.3** Mischtisch: `MIX` in data.js, Produkt-Schlüssel `sorte+mischung` über `prod(key)`, `sim.have(sorte)`
 - ✅ **v0.4** Nebenzimmer (`ROOM2`, Shop-Art `pot`) und Team (`CREW`, `sim.crewTick`, `sim.cw`, `hire/fire`)
-- **v0.5** Größerer Kiez mit mehreren Vierteln, Lieferanten als Kontakte, Geldwäsche-Läden
+- ✅ **v0.5** Park als zweites Gebiet (`PARK`, `CIRCLES`, Treffpunkte ab `PARK_SPOT`), Tagesbericht (`s.today`), Musik
+- **v0.6** Pflege-Tiefe: Dünger, Schädlinge, Trockengestell; Versteck gegen Kontrollen
+- **v0.7** Story-Aufträge und Rivalen, weitere Viertel
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

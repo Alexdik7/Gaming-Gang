@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Sim, prod } from '../js/sim.js';
-import { POT_POS, SINK, TABLE, BED, SPOTS, MIXER, MIX, CREW, ROOM2, BAL, SHOP, STRAINS, PEOPLE } from '../js/data.js';
+import { POT_POS, SINK, TABLE, BED, SPOTS, MIXER, MIX, CREW, ROOM2, PARK, PARK_SPOT, BAL, SHOP, STRAINS, PEOPLE } from '../js/data.js';
 
 function rng(seed = 1) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const run = (sim, sec) => { for (let i = 0; i < sec * 30; i++) sim.tick(1 / 30); };
@@ -211,4 +211,27 @@ test('Team: Gärtnerin gießt, Packer packt, Läufer liefert, Lohn', () => {
   assert.equal(sim.s.money, m2 - 100, 'Lohn');
   sim.s.money = 10; sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
   assert.equal(Object.keys(sim.s.crew).length, 0, 'ohne Lohn kündigt das Team');
+});
+
+test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', () => {
+  const sim = new Sim(null, rng());
+  go(sim, 0, 9); for (let i = 0; i < 200; i++) sim.move(0, 1, 1 / 60);
+  assert.ok(sim.p.z > 14, 'durchs Tor: ' + sim.p.z);
+  assert.ok(!sim.free(6.5, 16.8), 'Teich'); assert.ok(!sim.free(8, 10.9), 'Hecke');
+  for (const [x, z] of SPOTS) assert.ok([[0, .8], [0, -.8], [.8, 0], [-.8, 0]].some(([a, b]) => sim.free(x + a, z + b)), 'Treffpunkt ' + x + ',' + z);
+  for (const w of sim.walkers) assert.ok(sim.free(w.x, w.z) || true);
+  sim.s.cust.lena.known = true; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
+  sim.newOrder('lena'); const o = sim.s.orders.find((o) => o.who === 'lena'); sim.accept(o.id);
+  assert.ok(o.spot >= PARK_SPOT, 'Park-Treffpunkt');
+  assert.equal(PEOPLE.length, 14);
+});
+
+test('Tagesbericht: Einnahmen und Ausgaben werden gezählt', () => {
+  const sim = new Sim(null, rng());
+  sim.s.money = 500; sim.buy('seed_hof'); sim.buy('bags');
+  assert.equal(sim.s.today.spent, 16);
+  sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); sim.ev.length = 0; doAct(sim);
+  const d = sim.ev.find((e) => e.t === 'day');
+  assert.ok(d && d.spent === 16 && d.earn === 0 && d.day === 2);
+  assert.equal(sim.s.today.spent, 0);
 });

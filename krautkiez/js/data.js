@@ -84,6 +84,12 @@ export const PEOPLE = [
   { id: 'tarek', name: 'Tarek', like: 'purp', size: [2, 4], pay: 1.1, via: 'mira', mix: 'honig', look: { top: 0x8a4fd0, leg: 0x22252e, hair: 0x101014, skin: 0xb9855c }, say: 'Mira schickt mich. Gute Ware?' },
   { id: 'omaelse', name: 'Oma Else', like: 'hof', mix: 'honig', size: [1, 2], pay: 1.3, look: { top: 0xb98fb0, leg: 0x6b5a6b, hair: 0xdedede, skin: 0xf0cdb5 }, say: 'Für meine Knie, junger Mann.' },
   { id: 'jo', name: 'Jo', like: 'gold', size: [2, 5], pay: 1.2, via: 'tarek', mix: 'feuer', look: { top: 0x1f1f24, leg: 0x1f1f24, hair: 0xc23b3b, skin: 0xe2b08c }, say: 'Tarek sagt, du hast das Beste im Kiez.' },
+  { id: 'bruno', name: 'Bruno', like: 'hof', mix: 'zit', size: [2, 4], pay: 1.1, park: true, look: { top: 0x7a5a3c, leg: 0x3d4b5c, hair: 0x4a3426, skin: 0xd9a57c }, say: 'Der Hund braucht Auslauf, ich brauch Entspannung.' },
+  { id: 'lena', name: 'Lena', like: 'purp', mix: 'minz', size: [2, 4], pay: 1.2, park: true, look: { top: 0xff6f91, leg: 0x1f1f24, hair: 0x5a3a22, skin: 0xf0c8a4 }, say: 'Nach dem Laufen genau das Richtige.' },
+  { id: 'kim', name: 'Kim', like: 'hof', mix: 'feuer', size: [2, 5], pay: 1.0, via: 'suse', look: { top: 0x4fb4ff, leg: 0x34495e, hair: 0x15151a, skin: 0xe9c09c }, say: 'Suse sagt, du lieferst sogar in den Park?' },
+  { id: 'prof', name: 'Prof. Ahn', like: 'gold', mix: 'honig', size: [2, 5], pay: 1.4, park: true, look: { top: 0x6b5a4a, leg: 0x3a3a3a, hair: 0xbdbdbd, skin: 0xe2b08c }, say: 'Rein zu Forschungszwecken, versteht sich.' },
+  { id: 'vera', name: 'Vera', like: 'purp', mix: 'honig', size: [3, 6], pay: 1.25, via: 'kim', park: true, look: { top: 0xf2f2f2, leg: 0xc23b3b, hair: 0x2a6f6a, skin: 0xf3d0b0 }, say: 'Kim schwärmt von dir. Ich male besser damit.' },
+  { id: 'graf', name: 'Der Graf', like: 'gold', mix: 'feuer', size: [4, 8], pay: 1.5, via: 'doc', park: true, look: { top: 0x5a1f3a, leg: 0x1a1a1f, hair: 0x101014, skin: 0xe6c7b0 }, say: 'Der Doc bürgt für Sie. Enttäuschen Sie mich nicht.' },
   { id: 'doc', name: 'Doc', like: 'gold', mix: 'minz', size: [3, 6], pay: 1.35, look: { top: 0xf2f2f2, leg: 0x3d4b5c, hair: 0x5a4632, skin: 0xe9c09c }, say: 'Diskretion ist alles. Verstanden?' },
 ];
 
@@ -95,7 +101,14 @@ export const POT_POS = [[-3.1, -5.1], [-1.7, -5.1], [-0.3, -5.1], [1.1, -5.1], [
   [5.3, -5.1], [6.7, -5.1], [8.1, -5.1], [9.5, -5.1], [9.8, -3.3], [9.8, -1.6]];
 export const MIXER = [3.2, -0.65];
 export const SINK = [3.2, -5.2], TABLE = [3.15, -2.3], BED = [-2.9, -1.1];
-export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5, 2.1], [18, 8.9]];
+export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5, 2.1], [18, 8.9],
+  [-11, 14], [-6, 20.3], [0.5, 16.5], [12.5, 20.6], [11.5, 12.8]]; // ab Index 7: Park
+export const PARK_SPOT = 7;
+// Park hinter der Hecke: Tor in der Mitte, Teich und Bäume als runde Hindernisse [x, z, r]
+export const PARK = { x0: -16, x1: 16, z0: 11.6, z1: 22, gate: 1.7 };
+export const POND = [6.5, 16.8, 3.1];
+export const PARK_TREES = [[-14.5, 12.6], [-13.8, 20.8], [-8.5, 17], [-2.8, 13.2], [14.6, 15.2], [14.2, 21], [3, 21.2], [-4.5, 21.3]];
+export const CIRCLES = [POND, ...PARK_TREES.map(([x, z]) => [x, z, 0.45]), [-9, 12.3, 0.7], [1.5, 19.2, 0.7]];
 // Hindernisse als Rechtecke [x0, z0, x1, z1]
 export const BLOCKS = [
   [2.3, -5.9, 4, -4.6],   // Spüle

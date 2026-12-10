@@ -13,6 +13,7 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   const shot = async (n) => { await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, n + '.png') }); };
   await shot('0-titel');
   await p.tap('#start'); await p.waitForTimeout(600);
+  await p.evaluate(() => KK.sim.cops.forEach((c) => (c.cool = 9999))); // Streife erst im Polizei-Teil aktiv
   const ok = (c, m) => { if (!c) throw new Error(m); };
   // pflanzen + gießen über die echten Knöpfe
   const walk = (x, z) => p.evaluate(([x, z]) => { const s = KK.sim; s.p.x = x; s.p.z = z; }, [x, z]);
@@ -49,8 +50,12 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await walk(6.5, -2.4); await p.evaluate(() => KK.step(2.5)); await shot('10-nebenzimmer');
   await p.tap('#phoneBtn'); await p.tap('[data-tab="crew"]'); await shot('11-team'); await p.tap('#phClose');
   await p.evaluate(() => { KK.sim.s.crew = {}; });
+  // Park
+  await p.evaluate(() => { KK.sim.s.cust.lena.known = true; KK.sim.newOrder('lena'); const o = KK.sim.s.orders.find((o) => o.who === 'lena'); KK.sim.accept(o.id); });
+  await walk(1, 15.5); await p.evaluate(() => KK.step(1)); await shot('12-park');
+  await p.evaluate(() => { KK.sim.s.orders = []; });
   // Polizei: mit Ware vor die Streife
-  await p.evaluate(() => { const c = KK.sim.cops[0], q = KK.sim.p; c.x = 4; c.z = 1.8; c.dir = Math.PI / 2; c.wp = 1; q.x = 7.5; q.z = 2.2; KK.step(1.5); q.x = c.x + 3.5; });
+  await p.evaluate(() => { const c = KK.sim.cops[0], q = KK.sim.p; c.cool = 0; c.x = 4; c.z = 1.8; c.dir = Math.PI / 2; c.wp = 1; q.x = 7.5; q.z = 2.2; KK.step(1.5); q.x = c.x + 3.5; });
   await shot('7-polizei');
   ok((await p.evaluate(() => KK.sim.heat)) > 10, 'Verdacht steigt');
   await p.evaluate(() => { const c = KK.sim.cops[0], q = KK.sim.p; KK.sim.alarm(c); q.x = c.x + 4; KK.step(0.3); });
@@ -58,6 +63,10 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await p.evaluate(() => { const q = KK.sim.p; q.x = 0; q.z = -3; KK.step(4); });
   ok(!(await p.evaluate(() => KK.sim.chase)), 'Flucht nach Hause');
   await p.evaluate(() => { KK.sim.s.t = 22.5 * 60; }); await walk(-5, 2); await shot('5-nacht');
+  // Schlafen -> Tagesbericht
+  await p.evaluate(() => { KK.sim.endChase(0); KK.sim.heat = 0; }); await walk(-1.7, -1.1); await press();
+  await p.waitForSelector('#repOk'); await shot('13-bericht'); await p.tap('#repOk');
+  ok((await p.evaluate(() => KK.sim.s.day)) === 2, 'neuer Tag');
   // Speichern + Laden
   await p.evaluate(() => KK.persist()); await p.reload(); await p.waitForFunction(() => window.KK);
   ok((await p.evaluate(() => KK.sim.s.stat.deals)) === 1, 'Spielstand geladen');

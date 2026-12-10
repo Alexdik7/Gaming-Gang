@@ -1,6 +1,6 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
-import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW } from './data.js';
+import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES } from './data.js';
 
 const EL = 52 * Math.PI / 180;
 const mats = new Map();
@@ -112,7 +112,7 @@ export class View {
   buildWorld() {
     const sc = this.sc, w = new T.Group(); sc.add(w); this.world = w; w.houses = [];
     const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
-    flat(0x6fa85c, -40, -16, 40, 26, -0.02);                               // Wiese
+    flat(0x6fa85c, -40, -16, 40, 36, -0.02);                               // Wiese
     flat(0xb9b4a8, -26, 0, 26, STREET.roadZ0);                              // Gehweg vorn
     flat(0x4a4d55, -26, STREET.roadZ0, 26, STREET.roadZ1, -0.06);           // Straße
     flat(0xb9b4a8, -26, STREET.roadZ1, 26, STREET.z1 + 0.3);                // Gehweg hinten
@@ -121,8 +121,20 @@ export class View {
       box(w, 0xa39e92, 0.05, 0.02, STREET.roadZ0, x, 0.005, STREET.roadZ0 / 2).castShadow = false;
     }
     box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ0); box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ1);
-    box(w, 0x3f7a40, 52, 0.7, 0.6, 0, 0.35, STREET.z1 + 0.7);               // Hecke
-    for (let i = 0; i < 9; i++) tree(w, -22 + i * 5.5 + (i % 2), 13.5 + (i % 3) * 1.4, 0.9 + (i % 3) * 0.15);
+    for (const s of [-1, 1]) box(w, 0x3f7a40, 26 - PARK.gate, 0.7, 0.6, s * (PARK.gate + (26 - PARK.gate) / 2), 0.35, STREET.z1 + 0.7); // Hecke mit Tor
+    for (const s of [-1, 1]) { box(w, 0x8e8a80, 0.4, 1.3, 0.4, s * (PARK.gate + 0.2), 0.65, STREET.z1 + 0.7); mesh('sph', 0xc9c4b8, 0.26, 0.26, 0.26, s * (PARK.gate + 0.2), 1.45, STREET.z1 + 0.7, w); }
+    // Park
+    flat(0x7dba62, PARK.x0 - 0.6, PARK.z0 - 0.4, PARK.x1 + 0.6, PARK.z1 + 0.6, 0.0);
+    flat(0xd9c9a0, -1.3, STREET.z1, 1.3, 19, 0.012); flat(0xd9c9a0, -14, 12.2, 14, 13.4, 0.012); flat(0xd9c9a0, -14, 19.6, 14, 20.9, 0.012); flat(0xd9c9a0, -14.6, 12.2, -13.4, 20.9, 0.012); flat(0xd9c9a0, 13, 12.2, 14.2, 20.9, 0.012);
+    const rim = mesh('cyl', 0xcfc7b0, POND[2] + 0.3, 0.12, POND[2] + 0.3, POND[0], 0.05, POND[1], w); rim.castShadow = false;
+    this.pond = mesh('cyl', new T.MeshLambertMaterial({ color: 0x4f9fd8, emissive: 0x1f4f7a, emissiveIntensity: 0.3 }), POND[2], 0.14, POND[2], POND[0], 0.05, POND[1], w); this.pond.castShadow = false;
+    for (const [x, z] of [[5.2, 16], [7.6, 18.1], [8.2, 15.6]]) { const l = mesh('cyl', 0x4f9a4a, 0.36, 0.16, 0.36, x, 0.06, z, w); l.castShadow = false; }
+    for (const [i, [x, z]] of PARK_TREES.entries()) tree(w, x, z, 0.85 + (i % 3) * 0.12);
+    for (const [x, z] of [[-9, 12.3], [1.5, 19.2]]) { mesh('cyl', 0xcfc7b0, 0.7, 0.3, 0.7, x, 0.15, z, w); for (let k = 0; k < 6; k++) mesh('sph', [0xff6f91, 0xffd23f, 0xf2f2f2][k % 3], 0.16, 0.16, 0.16, x + Math.sin(k) * 0.4, 0.42, z + Math.cos(k) * 0.4, w); }
+    for (const [x, z] of [[-5, 13.9], [4, 13.9], [-10, 19.2], [9.5, 21.4]]) { box(w, 0x7a5a3c, 1.6, 0.1, 0.45, x, 0.45, z); box(w, 0x7a5a3c, 1.6, 0.4, 0.08, x, 0.7, z + 0.22); }
+    box(w, 0x3f7a40, 34, 0.7, 0.6, 0, 0.35, PARK.z1 + 0.9); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x0 - 0.9, 0.35, 17); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x1 + 0.9, 0.35, 17);
+    for (let i = 0; i < 8; i++) tree(w, -21 + i * 6 + (i % 2), 25.5 + (i % 3) * 1.3, 1 + (i % 3) * 0.15);
+    for (const x of [-24, -20, 20, 24]) tree(w, x, 14 + (x % 3), 1);
     // Zimmer
     const R = ROOM;
     flat(0xc79a62, R.x0, R.z0, R.x1, R.z1, 0.02);
@@ -155,11 +167,11 @@ export class View {
     for (const h of H) house(w, ...h);
     // Laternen
     this.lamps = [];
-    for (const x of [-18, -6, 6, 18]) {
-      mesh('cyl', 0x30343a, 0.06, 3, 0.06, x, 1.5, STREET.roadZ0 - 0.3, w);
-      const b = mesh('sph', new T.MeshLambertMaterial({ color: 0xfff2c0, emissive: 0xffd070, emissiveIntensity: 0 }), 0.2, 0.2, 0.2, x, 3.05, STREET.roadZ0 - 0.3, w);
+    for (const [x, lz] of [[-18, 2.9], [-6, 2.9], [6, 2.9], [18, 2.9], [-7, 16.6], [0.2, 20.2], [11.5, 13.6]]) {
+      mesh('cyl', 0x30343a, 0.06, 3, 0.06, x, 1.5, lz, w);
+      const b = mesh('sph', new T.MeshLambertMaterial({ color: 0xfff2c0, emissive: 0xffd070, emissiveIntensity: 0 }), 0.2, 0.2, 0.2, x, 3.05, lz, w);
       b.castShadow = false;
-      const glow = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false }), 2.6, 0.01, 2.6, x, 0.03, STREET.roadZ0 - 0.3, w);
+      const glow = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false }), 2.6, 0.01, 2.6, x, 0.03, lz, w);
       glow.castShadow = glow.receiveShadow = false;
       this.lamps.push({ b, glow });
     }

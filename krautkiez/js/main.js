@@ -1,18 +1,20 @@
 // Krautkiez – Start, Eingabe, HUD, Handy. Die Regeln stehen in sim.js.
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
+import { Music } from './music.js';
 import { BAL, MIX, CREW, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
 let sim = new Sim(save);
 const view = new View($('game'), sim);
-let running = false, phoneOpen = false, tab = 'msg';
+let running = false, phoneOpen = false, tab = 'msg', music = null, modal = false;
+let musicOn = localStorage.getItem('kk.music') !== '0';
 
 // ---------- Ton ----------
 let ac = null;
@@ -88,7 +90,7 @@ function events() {
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
-    else if (e.t === 'day') { toast(`Tag ${e.day} – guten Morgen!`, true); persist(); }
+    else if (e.t === 'day') { report(e); persist(); }
     else if (e.t === 'warn') toast('👁 Die Streife beobachtet dich – raus aus dem Sichtkegel!');
     else if (e.t === 'alarm') { toast('🚨 <b>Polizei!</b> Lauf nach Hause oder häng sie ab!', true); siren(); }
     else if (e.t === 'bust') { toast(`Erwischt! ${e.lost ? e.lost + ' Tütchen weg, ' : ''}<b>${e.fine} € Strafe</b>`, true); SFX.no(); }
@@ -155,6 +157,21 @@ function hud() {
 }
 $('inv').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } const m = e.target.closest('[data-mix]'); if (m) { sim.s.selMix = m.dataset.mix; beep(640, 0.05); } });
 
+function report(e) {
+  modal = true;
+  const net = e.earn - e.spent;
+  $('repBody').innerHTML = `<h2>Tag ${e.day - 1} geschafft</h2>
+    <div class="row"><span>Einnahmen</span><b class="pos">+${e.earn} €</b></div>
+    <div class="row"><span>Ausgaben</span><b class="neg">−${e.spent} €</b></div>
+    <div class="row sum"><span>Tagesergebnis</span><b class="${net < 0 ? 'neg' : 'pos'}">${net < 0 ? '−' : '+'}${Math.abs(net)} €</b></div>
+    <div class="row"><span>Deals</span><b>${e.deals}</b></div>
+    <div class="row"><span>Kontakte</span><b>${e.contacts}/${PEOPLE.length}</b></div>
+    <div class="row"><span>Kasse</span><b>${e.money} €</b></div>
+    <button class="btn" id="repOk">Guten Morgen, Tag ${e.day}!</button>`;
+  $('report').hidden = false;
+  $('repOk').addEventListener('click', () => { $('report').hidden = true; modal = false; last = performance.now(); });
+}
+
 // ---------- Handy ----------
 const TABS = [['msg', 'Aufträge'], ['shop', 'Shop'], ['crew', 'Team'], ['ppl', 'Kontakte'], ['more', 'Mehr']];
 function renderPhone() {
@@ -201,7 +218,8 @@ function renderPhone() {
     h += `<div class="card"><div class="g">Noch ${PEOPLE.length - known.length} Unbekannte im Kiez<small>Passanten mit „?“ eine Probe anbieten – oder gute Kunden empfehlen dich weiter (Beziehung 35).</small></div></div>`;
   } else {
     h += `<div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
-    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Polizei: Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
+    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Park (durch das Tor in der Hecke): dort warten neue Kunden – und die Streife kommt nicht hin.<br>9. Polizei: Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
+    <div class="card"><div class="g">Musik<small>Leise Hintergrundmusik</small></div><button class="btn no" data-music="1">${musicOn ? 'An' : 'Aus'}</button></div>
     <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;
   }
   body.innerHTML = h;
@@ -221,6 +239,7 @@ $('phone').addEventListener('click', (e) => {
   else if (d.acc) { if (sim.accept(+d.acc)) beep(760, 0.1); }
   else if (d.dec) sim.decline(+d.dec);
   else if (d.buy) { if (sim.buy(d.buy)) SFX.cash(); }
+  else if (d.music) { musicOn = !musicOn; localStorage.setItem('kk.music', musicOn ? '1' : '0'); if (music) music.on = musicOn; }
   else if (d.hire) { if (sim.hire(d.hire)) SFX.rank(); }
   else if (d.fire) { if (t.dataset.sure) sim.fire(d.fire); else { t.dataset.sure = 1; t.textContent = 'Sicher?'; return; } }
   else if (d.reset) {
@@ -237,7 +256,8 @@ const STEP = 1 / 60;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (running && !phoneOpen) {
+  if (music) music.tick(sim.chase ? 'chase' : sim.s.t >= 20.5 * 60 || sim.s.t < 6 * 60 ? 'night' : 'day');
+  if (running && !phoneOpen && !modal) {
     let ix = inp.x, iz = inp.z;
     if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
     if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
@@ -249,19 +269,19 @@ function frame(now) {
     if ((saveT += dt) > 10) { saveT = 0; persist(); }
     events();
   }
-  view.update(running && !phoneOpen ? dt : 0);
+  view.update(running && !phoneOpen && !modal ? dt : 0);
   hud();
 }
 requestAnimationFrame(frame);
 addEventListener('resize', () => view.resize());
 addEventListener('orientationchange', () => setTimeout(() => view.resize(), 300));
-document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); last = performance.now(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); ac?.suspend(); } else ac?.resume(); last = performance.now(); });
 addEventListener('pagehide', persist);
 
 function start() {
   if (running) return;
   running = true;
-  try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {}
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); music = new Music(ac); music.on = musicOn; } catch {}
   $('splash').classList.add('off');
   last = performance.now();
 }

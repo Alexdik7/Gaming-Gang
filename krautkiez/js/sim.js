@@ -1,5 +1,5 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
-import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE } from './data.js';
+import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -41,6 +41,7 @@ export class Sim {
     this.walkers = [];
     for (const p of PEOPLE) if (!p.via && !p.start) this.walkers.push(this.newWalker(p.id));
     s.crew ||= {}; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false } };
+    s.today ||= { earn: 0, spent: 0, deals: 0 };
     s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
     for (const k in s.bags) s.seen[k.split('+')[0]] = 1;
     this.heat = 0; this.chase = null; this.cops = [this.newCop(0)];
@@ -58,6 +59,7 @@ export class Sim {
     return null;
   }
   plainBud() { return Object.keys(this.s.buds).find((k) => !k.includes('+') && this.s.buds[k].n > 0); }
+  get td() { return this.s.today; }
   get canMax() { return this.s.ups.can2 ? 14 : BAL.canMax; }
   total(o) { let n = 0; for (const k in o) n += o[k].n ?? o[k]; return n; }
   emit(t, d) { this.ev.push({ t, ...d }); }
@@ -73,8 +75,8 @@ export class Sim {
     c.q = (c.q * c.n + q * n) / (c.n + n); c.n += n;
   }
   newWalker(id) {
-    const far = this.rng() < 0.5;
-    return { id, x: -20 + this.rng() * 40, z: far ? 8.4 + this.rng() * 1.2 : 1.2 + this.rng() * 1.4, v: (this.rng() < 0.5 ? -1 : 1) * (1.1 + this.rng() * 0.6), stop: 0 };
+    const far = this.rng() < 0.5, park = P[id].park, lim = park ? 14.5 : 21;
+    return { id, lim, x: (this.rng() * 2 - 1) * (lim - 1), z: park ? (far ? 19.8 + this.rng() * 1 : 12.4 + this.rng() * 0.5) : far ? 8.4 + this.rng() * 1.2 : 1.2 + this.rng() * 1.4, v: (this.rng() < 0.5 ? -1 : 1) * (1.1 + this.rng() * 0.6), stop: 0 };
   }
 
   // ---------- Polizei ----------
@@ -96,7 +98,7 @@ export class Sim {
   bust() {
     const s = this.s, C = BAL.cop, lost = this.total(s.bags);
     const fine = Math.min(s.money, Math.max(C.minFine, Math.round(s.money * C.fine)));
-    s.bags = {}; s.money -= fine; s.stat.busts++;
+    s.bags = {}; s.money -= fine; s.stat.busts++; this.td.spent += fine;
     this.busy = null; this.heat = 0; this.endChase(C.cool);
     this.emit('bust', { fine, lost });
   }
@@ -144,7 +146,10 @@ export class Sim {
     const r2 = s.ups.room2;
     const inRoom2 = r2 && x >= ROOM2.x0 + R && x <= ROOM2.x1 - R && z >= ROOM.z0 + R && z <= ROOM.z1 - R;
     const inDoor2 = r2 && x >= ROOM.x1 - R - 0.1 && x <= ROOM2.x0 + R + 0.1 && z >= ROOM2.dz0 && z <= ROOM2.dz1;
-    if (!inRoom && !inDoor && !inStreet && !inRoom2 && !inDoor2) return false;
+    const inPark = x >= PARK.x0 && x <= PARK.x1 && z >= PARK.z0 && z <= PARK.z1;
+    const inGate = Math.abs(x) <= PARK.gate - R && z >= STREET.z1 - 0.1 && z <= PARK.z0 + 0.1;
+    if (!inRoom && !inDoor && !inStreet && !inRoom2 && !inDoor2 && !inPark && !inGate) return false;
+    if (z > PARK.z0 - 1) for (const c of CIRCLES) { const dx = x - c[0], dz = z - c[1], r = c[2] + R; if (dx * dx + dz * dz < r * r) return false; }
     if (s.ups.mixer && x > 2.2 && x < 4 && z > -1.45 && z < 0.1) return false;
     for (const b of BLOCKS) if (x > b[0] - R && x < b[2] + R && z > b[1] - R && z < b[3] + R) return false;
     for (let i = 0; i < s.pots.length; i++) {
@@ -297,7 +302,7 @@ export class Sim {
     const b = { q: q / o.n }, favF = favN / o.n;
     const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner ? 1 - CREW.runner.cut : 1));
     c.rel = clamp(c.rel + Math.round(4 * favF), 0, 100);
-    s.money += pay; s.stat.earned += pay; s.stat.deals++; c.deals++;
+    s.money += pay; s.stat.earned += pay; s.stat.deals++; c.deals++; this.td.earn += pay; this.td.deals++;
     c.rel = clamp(c.rel + BAL.relDeal + Math.round(BAL.relQual * b.q), 0, 100);
     s.orders.splice(s.orders.indexOf(o), 1);
     this.emit('cash', { amt: pay, who: o.who, x: SPOTS[o.spot][0], z: SPOTS[o.spot][1], q: b.q, fav: favF > 0, runner: !!runner });
@@ -332,10 +337,11 @@ export class Sim {
     s.day++; s.t = BAL.dayStart;
     const jobs = Object.keys(s.crew), wage = jobs.reduce((n, k) => n + CREW[k].wage, 0);
     if (wage > s.money) { s.crew = {}; this.emit('no', { text: 'Du konntest den Lohn nicht zahlen – dein Team hat gekündigt.' }); }
-    else if (wage) { s.money -= wage; this.emit('wage', { wage }); }
+    else if (wage) { s.money -= wage; this.td.spent += wage; this.emit('wage', { wage }); }
     this.p.x = BED[0] + 1.3; this.p.z = BED[1];
     this.heat = 0; this.endChase(0);
-    this.emit('day', { day: s.day });
+    this.emit('day', { day: s.day, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
+    s.today = { earn: 0, spent: 0, deals: 0 };
   }
   miss(o, quiet) {
     const c = this.s.cust[o.who];
@@ -354,7 +360,7 @@ export class Sim {
   }
   hire(k) {
     if (!CREW[k] || this.canHire(k)) return false;
-    this.s.money -= CREW[k].hire; this.s.crew[k] = 1;
+    this.s.money -= CREW[k].hire; this.td.spent += CREW[k].hire; this.s.crew[k] = 1;
     this.emit('hire', { k });
     return true;
   }
@@ -414,7 +420,9 @@ export class Sim {
     const s = this.s, o = s.orders.find((o) => o.id === id && o.st === 'offer');
     if (!o) return false;
     const used = s.orders.filter((x) => x.st === 'on').map((x) => x.spot);
-    const freeSpots = SPOTS.map((_, i) => i).filter((i) => !used.includes(i));
+    let freeSpots = SPOTS.map((_, i) => i).filter((i) => !used.includes(i));
+    const pk = freeSpots.filter((i) => (i >= PARK_SPOT) === !!P[o.who].park);
+    if (pk.length) freeSpots = pk;
     o.spot = freeSpots[Math.floor(this.rng() * freeSpots.length)];
     o.st = 'on'; o.until = this.abs + BAL.deadline;
     this.emit('accept', { who: o.who });
@@ -439,7 +447,7 @@ export class Sim {
   buy(id) {
     const s = this.s, it = SHOP.find((x) => x.id === id);
     if (!it || this.canBuy(it)) return false;
-    s.money -= this.price(it);
+    s.money -= this.price(it); this.td.spent += this.price(it);
     if (it.kind === 'seed') s.seeds[it.strain] = (s.seeds[it.strain] || 0) + it.n;
     if (it.kind === 'pot') s.pots.push({ strain: null, g: 0, water: 0, care: 1 });
     if (it.kind === 'ing') s.ing[it.mix] = (s.ing[it.mix] || 0) + it.n;
@@ -494,7 +502,7 @@ export class Sim {
     for (const w of this.walkers) {
       if (w.stop > 0) { w.stop -= dt; continue; }
       w.x += w.v * dt;
-      if (w.x > 21 && w.v > 0 || w.x < -21 && w.v < 0) w.v = -w.v;
+      if (w.x > w.lim && w.v > 0 || w.x < -w.lim && w.v < 0) w.v = -w.v;
     }
     // Anfragen
     const inHours = s.t >= BAL.orderHours[0] && s.t < BAL.orderHours[1];
