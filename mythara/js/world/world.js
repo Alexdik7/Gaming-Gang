@@ -13,7 +13,7 @@ import { drawMini, mini } from './weg.js';
 import { say, drawHud, drawControls, hud, banner, toast, label, panel, COL } from '../ui/ui.js';
 
 const DX = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
-const SOLID = 'TPbrfX~WO ', SIZE = { table: [2, 1], machine: [2, 1], shrine: [2, 1], bed: [1, 2] };
+const SOLID = 'TPbrfX~WO ', SIZE = { stall: [2, 1], table: [2, 1], machine: [2, 1], shrine: [2, 1], bed: [1, 2] };
 const GC = new Map();
 
 export class World {
@@ -249,7 +249,7 @@ export class World {
       else if (ch === ':') { const near = Math.abs(p.px - x * T) < 10 && Math.abs(p.py - y * T) < 10 && p.moving; D.push([y * T + 15.5, obj('tall', ((Math.floor(t * 2.2 + x * 1.3 + y) % 3) + (near ? 1 : 0)) + 4 * ((x * 5 + y * 3) % 4)), X, Y]); }
     }
     for (const b of this.houses) D.push([(b.y + b.h) * T - 2, b.art.img, b.x * T + b.art.ox - cx, b.y * T + b.art.oy - cy]);
-    for (const o of this.things) { const s = obj(o.t, o.t === 'machine' || o.t === 'stove' ? Math.floor(t * 3) % 4 : o.dry ? 1 : 0); D.push([(o.y + o.hh) * T - 1, s, o.x * T - cx + ((o.w * T - s.width) >> 1), (o.y + o.hh) * T - s.height - cy]); }
+    for (const o of this.things) { const s = obj(o.t, o.t === 'machine' || o.t === 'stove' ? Math.floor(t * 3) % 4 : o.dry ? 1 : o.v || 0); D.push([(o.y + o.hh) * T - 1, s, o.x * T - cx + ((o.w * T - s.width) >> 1), (o.y + o.hh) * T - s.height - cy]); }
     for (const i of this.items) D.push([i.y * T + 14, null, i.x * T - cx, i.y * T - cy, 'item']);
     for (const n of this.npcs) { if (n.beast) { const sp = this.G.species(n.beast); D.push([n.py + 14, critter(sp.main, sp.accent, Math.floor(t * 2) % 2), n.px - 2 - cx, n.py - 3 - cy]); } else D.push([n.py + 14, actor(n.look, n.dir, n.moving ? 'walk' : 'idle', n.moving ? n.ph : Math.floor(t * 1.2 + n.x) % 2), n.px - 4 - cx, n.py - 17 - cy - (n.big ? 0 : 0)]); }
     D.push([p.py + 14.2, null, 0, 0, 'player']);
