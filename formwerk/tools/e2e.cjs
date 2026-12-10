@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const out = process.argv[2];
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: out ? 2 : 1 });
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: out ? 2 : 1 });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   const shot = async (n) => { if (out) { await p.waitForTimeout(350); await p.screenshot({ path: `${out}/${n}.png` }); } };
   const tap = (sel) => p.click(sel), txt = (s) => p.textContent(s), ok = (c, m) => { if (!c) throw new Error(m); };
@@ -22,6 +22,13 @@ const out = process.argv[2];
   await tap('[data-a=addex]'); await p.fill('[data-c=q]', 'plank'); await shot('08-bibliothek'); await tap('.ex'); await shot('09-uebung'); await tap('[data-a=pickex]');
   const n = await p.evaluate(() => FW.S().plans[0].days[0].items.length); ok(n === 7, 'Übung nicht hinzugefügt: ' + n);
   await tap('[data-a=tab][data-p=home]'); await tap('[data-a=start]');
+  // Übersicht im Kreis: Übung öffnen, Sätze ändern, überspringen, umsortieren
+  await tap('[data-a=wov]'); ok((await p.$$('.ring .rn')).length === 7, 'Kreis unvollständig'); await shot('10a-uebersicht');
+  await tap('.rn[data-i="2"]'); await tap('[data-a=wmod][data-k=sets][data-d="1"]'); await tap('[data-a=wmod][data-k=tgt][data-d="1"]'); await shot('10b-uebung-gross');
+  const o0 = await p.evaluate(() => { const it = FW.S().cur.items[2]; return [it.sets.length, it.ex]; });
+  await tap('[data-a=wsk]'); ok(await p.evaluate(() => FW.S().cur.items[2].skip === 1), 'nicht übersprungen'); await tap('[data-a=wsk]');
+  await tap('.sh [data-a=wmv][data-d="-1"]'); ok(await p.evaluate((x) => FW.S().cur.items[1].ex === x, o0[1]), 'nicht umsortiert');
+  await tap('[data-a=close]'); await tap('.rc');
   // Training: alles durchklicken
   let sets = 0, shots = 0;
   for (let i = 0; i < 80; i++) {

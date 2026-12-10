@@ -46,3 +46,12 @@ test('Kalorien, Bestwert und Trend', () => {
   assert.equal(metric({ sets: [{ v: 40, done: 1 }, { v: 55, done: 1 }] }, by.plank).v, 55);
   assert.equal(trend([10, 10, 10, 12, 12, 13]), 1); assert.equal(trend([12, 12, 10, 10]), -1); assert.equal(trend([10]), 0);
 });
+
+test('Jede Übung hat eine eigene 3D-Bewegung, Beschreibungen finden die passende', async () => {
+  const A = await import('../js/anim.js'), { EXERCISES: E } = await import('../js/exercises.js'), M = A._test.MOVES;
+  for (const e of E) assert.ok(M[A._test.BY_ID[e.id]] || M[A._test.BY_PAT[e.p]], 'keine Bewegung: ' + e.id);
+  for (const k of Object.keys(A._test.WORDS)) assert.ok(M[k], 'Schlüsselwort ohne Bewegung: ' + k);
+  assert.equal(A.guess('Sandsack vom Boden heben wie beim Kreuzheben')[0].k, 'deadlift');
+  assert.equal(A.guess('Liegestütze mit engen Händen')[0].k, 'pushclose');
+  assert.equal(A.moveOf({ mv: 'squat' }), M.squat);
+});
