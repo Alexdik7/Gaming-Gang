@@ -88,3 +88,11 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #splash p { margin: 0; font-size: 17px; opacity: .9; }
 #start { margin-top: 12px; padding: 16px 44px; border-radius: 22px; background: var(--gold); color: var(--ink); border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); font-size: 22px; font-weight: 900; }
 #splash small { opacity: .55; font-weight: 500; margin-top: 10px; }
+
+.pill.heat { display: none; align-items: center; gap: 6px; background: #ffe9a8; }
+.pill.heat i { width: 54px; height: 9px; border-radius: 5px; background: #0002; overflow: hidden; display: block; }
+.pill.heat b { display: block; height: 100%; background: linear-gradient(90deg, #ffb13b, #ff3b30); }
+.pill.heat.chase { background: var(--red); color: #fff; animation: blink .5s infinite alternate; }
+@keyframes blink { to { filter: brightness(1.35); } }
+#vig { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 30px #ff2a2000; transition: box-shadow .3s; }
+body.chase #vig { box-shadow: inset 0 0 90px 30px #ff2a2099; animation: blink .5s infinite alternate; }

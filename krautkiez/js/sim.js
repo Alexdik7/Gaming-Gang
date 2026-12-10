@@ -1,5 +1,5 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
-import { BAL, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS } from './data.js';
+import { BAL, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -35,6 +35,8 @@ export class Sim {
     this.orderT = 6;
     this.walkers = [];
     for (const p of PEOPLE) if (!p.via && !p.start) this.walkers.push(this.newWalker(p.id));
+    s.stat.busts ||= 0;
+    this.heat = 0; this.chase = null; this.cops = [this.newCop(0)];
     if (!s.msgs.length) this.msg('benno', 'Hey! Wenn du was Grünes hast, schreib ich dir. Zieh erst mal was hoch.');
   }
 
@@ -58,6 +60,65 @@ export class Sim {
   newWalker(id) {
     const far = this.rng() < 0.5;
     return { id, x: -20 + this.rng() * 40, z: far ? 8.4 + this.rng() * 1.2 : 1.2 + this.rng() * 1.4, v: (this.rng() < 0.5 ? -1 : 1) * (1.1 + this.rng() * 0.6), stop: 0 };
+  }
+
+  // ---------- Polizei ----------
+  newCop(i) {
+    const st = i * 2;
+    return { i, x: COP_ROUTE[st][0], z: COP_ROUTE[st][1], wp: (st + 1) % 4, dir: Math.PI / 2, mode: 'patrol', cool: 0, lost: 0, sees: false };
+  }
+  seenBy() { return this.cops.find((c) => c.sees); }
+  alarm(c) {
+    if (this.chase) return;
+    this.chase = c; c.mode = 'chase'; c.lost = 0; this.heat = 100; this.homeT = 0;
+    this.emit('alarm', {});
+  }
+  endChase(cool) {
+    const c = this.chase;
+    if (!c) return;
+    c.mode = 'patrol'; c.cool = cool; this.chase = null;
+  }
+  bust() {
+    const s = this.s, C = BAL.cop, lost = this.total(s.bags);
+    const fine = Math.min(s.money, Math.max(C.minFine, Math.round(s.money * C.fine)));
+    s.bags = {}; s.money -= fine; s.stat.busts++;
+    this.busy = null; this.heat = 0; this.endChase(C.cool);
+    this.emit('bust', { fine, lost });
+  }
+  police(dt) {
+    const s = this.s, C = BAL.cop, p = this.p, out = p.z > 0.2;
+    if (this.cops.length < 2 && this.rank >= C.second) this.cops.push(this.newCop(1));
+    for (const c of this.cops) {
+      let tx, tz, sp = C.speed;
+      if (c.mode === 'chase') { tx = out ? p.x : 0; tz = out ? p.z : 1.2; sp = C.chase; }
+      else { tx = COP_ROUTE[c.wp][0]; tz = COP_ROUTE[c.wp][1]; }
+      const dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz);
+      if (d > 0.25) {
+        c.x += dx / d * sp * dt; c.z = Math.max(0.9, c.z + dz / d * sp * dt);
+        let da = Math.atan2(dx, dz) - c.dir; da = Math.atan2(Math.sin(da), Math.cos(da));
+        c.dir += da * Math.min(1, dt * (c.mode === 'chase' ? 10 : 3));
+        c.moving = true;
+      } else { c.moving = false; if (c.mode === 'patrol') c.wp = (c.wp + (c.i ? 3 : 1)) % 4; }
+      c.cool -= dt;
+      const px = p.x - c.x, pz = p.z - c.z, pd = Math.hypot(px, pz);
+      let ang = Math.atan2(px, pz) - c.dir; ang = Math.atan2(Math.sin(ang), Math.cos(ang));
+      c.sees = c.cool <= 0 && out && pd < C.range && Math.abs(ang) < C.half;
+      c.pd = pd;
+    }
+    if (this.chase) {
+      const c = this.chase;
+      if (out && c.pd < C.catch) return this.bust();
+      if (!out) this.homeT += dt; else this.homeT = 0;
+      c.lost = c.pd > C.lose ? c.lost + dt : 0;
+      if (this.homeT > C.homeT || c.lost > C.loseT) { this.endChase(12); this.heat = 35; this.emit('escape', {}); this.xp(4); }
+      return;
+    }
+    const goods = this.total(s.bags), h0 = this.heat;
+    if (goods > 0 && this.seenBy()) this.heat += (C.rise + C.perBag * Math.min(goods, 10)) * dt;
+    else this.heat -= C.decay * dt;
+    this.heat = clamp(this.heat, 0, 100);
+    if (h0 < 30 && this.heat >= 30) this.emit('warn', {});
+    if (this.heat >= 100) this.alarm(this.seenBy() || this.cops[0]);
   }
 
   // ---------- Bewegung ----------
@@ -203,6 +264,7 @@ export class Sim {
     s.orders.splice(s.orders.indexOf(o), 1);
     this.emit('cash', { amt: pay, who: o.who, x: SPOTS[o.spot][0], z: SPOTS[o.spot][1], q: b.q });
     this.xp(o.n * 4 + STRAINS[o.strain].rank * 2);
+    if (this.seenBy()) this.alarm(this.seenBy());
     if (c.rel >= 35) for (const p of PEOPLE) if (p.via === o.who && !s.cust[p.id].known) this.meet(p.id);
   }
   meet(id) {
@@ -219,6 +281,7 @@ export class Sim {
     if (!k) return;
     const q = s.bags[k].q;
     s.bags[k].n--; c.tried = s.day;
+    if (this.seenBy()) this.alarm(this.seenBy());
     const bonus = P[w.id].like === k ? 0.25 : 0;
     if (this.rng() < BAL.sampleBase + 0.3 * q + bonus) this.meet(w.id);
     else this.emit('no', { text: P[w.id].name + ': „Hm, nicht so meins. Vielleicht morgen.“' });
@@ -230,6 +293,7 @@ export class Sim {
     for (let i = 0; i < BAL.nightGrow; i++) this.grow(1);
     s.day++; s.t = BAL.dayStart;
     this.p.x = BED[0] + 1.3; this.p.z = BED[1];
+    this.heat = 0; this.endChase(0);
     this.emit('day', { day: s.day });
   }
   miss(o, quiet) {
@@ -314,6 +378,7 @@ export class Sim {
       if (this.busy.t >= this.busy.dur) { const b = this.busy; this.busy = null; this.finish(b); }
     }
     s.t += dt * BAL.minPerSec;
+    this.police(dt);
     this.grow(dt);
     for (const w of this.walkers) {
       if (w.stop > 0) { w.stop -= dt; continue; }
@@ -341,6 +406,7 @@ export class Sim {
 
   goal() {
     const s = this.s, st = s.stat;
+    if (this.chase) return 'Polizei! Lauf nach Hause oder häng sie ab';
     if (!st.planted) return 'Geh zu einem Topf und pflanze einen Samen';
     if (!st.watered) return 'Gieße die Pflanze';
     if (!st.harvested) return s.pots.some((p) => p.g >= 1) ? 'Ernte die reife Pflanze' : 'Halte die Erde feucht, bis die Pflanze reif ist';

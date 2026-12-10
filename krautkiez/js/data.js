@@ -18,6 +18,8 @@ export const BAL = {
   deadline: 200,         // Spielminuten Zeit für eine Lieferung
   relDeal: 7, relMiss: -12, relQual: 6,
   sampleBase: 0.45,      // Chance, dass eine Probe überzeugt
+  // Polizei: Streife mit Sichtkegel. Verdacht steigt nur, wenn man mit Ware gesehen wird.
+  cop: { speed: 1.5, chase: 3.4, range: 6.5, half: 0.62, rise: 9, perBag: 1.5, decay: 5, catch: 0.95, lose: 11, loseT: 3, homeT: 2.5, cool: 25, fine: 0.25, minFine: 20, second: 3 },
   dur: { plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6 },
 };
 
@@ -75,3 +77,4 @@ export const BLOCKS = [
   [2.4, -3.4, 4, -1.8],   // Packtisch
   [-4, -2.0, -1.9, -0.2], // Bett
 ];
+export const COP_ROUTE = [[-20, 1.8], [20, 1.8], [20, 8.9], [-20, 8.9]];

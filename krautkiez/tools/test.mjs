@@ -130,3 +130,32 @@ test('Wirtschaft: Bot spielt 3 Tage und macht Gewinn', () => {
   assert.ok(sim.s.money > 150, 'Geld: ' + sim.s.money);
   assert.ok(sim.rank >= 2);
 });
+
+test('Polizei: Verdacht nur mit Ware im Sichtkegel, zuhause sicher', () => {
+  const sim = new Sim(null, rng());
+  const c = sim.cops[0];
+  const front = () => go(sim, c.x + Math.sin(c.dir) * 3, c.z + Math.cos(c.dir) * 3);
+  for (let i = 0; i < 60; i++) { front(); sim.tick(1 / 30); }
+  assert.equal(sim.heat, 0, 'ohne Ware kein Verdacht');
+  sim.s.bags.hof = { n: 4, q: 1 };
+  for (let i = 0; i < 60; i++) { front(); sim.tick(1 / 30); }
+  assert.ok(sim.heat > 20 && !sim.chase, 'Verdacht steigt: ' + sim.heat);
+  go(sim, 0, -3); run(sim, 30);
+  assert.equal(sim.heat, 0, 'zuhause klingt es ab');
+});
+
+test('Polizei: Alarm, Festnahme kostet Ware und Geld; Flucht nach Hause', () => {
+  const sim = new Sim(null, rng());
+  const c = sim.cops[0];
+  sim.s.bags.hof = { n: 4, q: 1 }; sim.s.money = 200;
+  go(sim, c.x + Math.sin(c.dir) * 5, c.z + Math.cos(c.dir) * 5);
+  for (let i = 0; i < 600 && !sim.chase; i++) { go(sim, c.x + Math.sin(c.dir) * 5, c.z + Math.cos(c.dir) * 5); sim.tick(1 / 30); }
+  assert.ok(sim.chase, 'Alarm');
+  const x = sim.p.x, z = sim.p.z;
+  for (let i = 0; i < 300 && sim.chase; i++) { go(sim, x, z); sim.tick(1 / 30); }
+  assert.equal(sim.s.stat.busts, 1); assert.equal(sim.s.money, 150); assert.equal(sim.total(sim.s.bags), 0);
+  // Flucht
+  sim.s.bags.hof = { n: 2, q: 1 }; c.cool = 0; sim.alarm(c);
+  go(sim, 0, -3); run(sim, 4);
+  assert.ok(!sim.chase && sim.s.stat.busts === 1 && sim.s.bags.hof.n === 2, 'entkommen');
+});

@@ -6,7 +6,7 @@ import { BAL, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -24,6 +24,7 @@ function beep(f, d = 0.08, type = 'triangle', vol = 0.12, slide = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
 }
+const siren = () => [0, 1, 2, 3].forEach((i) => setTimeout(() => beep(i % 2 ? 620 : 820, 0.2, 'square', 0.06), i * 210));
 const SFX = {
   done: () => beep(520, 0.07), plant: () => beep(300, 0.12, 'sine', 0.15, 1.6), water: () => beep(900, 0.18, 'sine', 0.08, 0.5),
   cash: () => { beep(880, 0.08, 'square', 0.07); setTimeout(() => beep(1320, 0.14, 'square', 0.07), 80); },
@@ -86,6 +87,10 @@ function events() {
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
     else if (e.t === 'day') { toast(`Tag ${e.day} – guten Morgen!`, true); persist(); }
+    else if (e.t === 'warn') toast('👁 Die Streife beobachtet dich – raus aus dem Sichtkegel!');
+    else if (e.t === 'alarm') { toast('🚨 <b>Polizei!</b> Lauf nach Hause oder häng sie ab!', true); siren(); }
+    else if (e.t === 'bust') { toast(`Erwischt! ${e.lost ? e.lost + ' Tütchen weg, ' : ''}<b>${e.fine} € Strafe</b>`, true); SFX.no(); }
+    else if (e.t === 'escape') { toast('Entkommen! Die Streife hat dich verloren.', true); SFX.done(); }
     else if (e.t === 'ripe') beep(1040, 0.1, 'sine', 0.06);
     if (phoneOpen) renderPhone();
   }
@@ -102,6 +107,11 @@ function hud() {
   $('goal').textContent = sim.goal();
   const badge = $('badge'), n = s.orders.filter((o) => o.st === 'offer').length;
   badge.textContent = n || ''; badge.classList.toggle('on', n > 0);
+  const heat = $('hHeat');
+  heat.style.display = sim.heat > 1 || sim.chase ? 'flex' : 'none';
+  heat.classList.toggle('chase', !!sim.chase);
+  $('hHeatB').style.width = sim.heat + '%';
+  document.body.classList.toggle('chase', !!sim.chase);
   // Inventar
   const chips = [];
   for (const k in STRAINS) if (s.seeds[k] > 0) chips.push(`<button class="chip${sim.seedSel() === k ? ' sel' : ''}" data-seed="${k}"><i style="background:${hex(STRAINS[k].col)}"></i>Samen ${s.seeds[k]}</button>`);
@@ -178,7 +188,7 @@ function renderPhone() {
     h += `<div class="card"><div class="g">Noch ${PEOPLE.length - known.length} Unbekannte im Kiez<small>Passanten mit „?“ eine Probe anbieten – oder gute Kunden empfehlen dich weiter (Beziehung 35).</small></div></div>`;
   } else {
     h += `<div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
-    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.</small></div></div>
+    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Polizei: Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
     <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;
   }
   body.innerHTML = h;

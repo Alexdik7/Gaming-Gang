@@ -99,7 +99,7 @@ export class View {
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
     sc.add(sun, sun.target);
     this.buildWorld();
-    this.pots = []; this.npcs = new Map();
+    this.pots = []; this.npcs = new Map(); this.cops = [];
     const pl = this.player = figure({ top: 0x2f9e5b, leg: 0x2c3447, hair: 0x23262b, skin: 0xe6b58f }, true);
     sc.add(pl);
     this.ring = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.85, depthWrite: false }), 0.5, 0.02, 0.5);
@@ -274,6 +274,26 @@ export class View {
     for (const w of sim.walkers) place(w.id, w.x, w.z, w.stop <= 0, w.v, s.cust[w.id].tried === s.day ? '' : 'q');
     for (const o of s.orders) if (o.st === 'on') place(o.who, SPOTS[o.spot][0], SPOTS[o.spot][1], false, 0, 'e');
     for (const [id, n] of this.npcs) if (!seen.has(id)) n.visible = false;
+    // Polizei
+    while (this.cops.length < sim.cops.length) {
+      const f = figure({ top: 0x2b4a9a, leg: 0x1c2a4a, hair: 0x16223c, skin: 0xe2b08c }, true);
+      box(f, 0xf2d23a, 0.12, 0.12, 0.04, 0.12, 1.1, 0.16);
+      const C = BAL.cop, pts = [0, 0, 0], idx = [];
+      for (let i = 0; i <= 14; i++) { const a = -C.half + 2 * C.half * i / 14; pts.push(Math.sin(a) * C.range, 0, Math.cos(a) * C.range); if (i) idx.push(0, i, i + 1); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setIndex(idx);
+      f.cone = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xfff2a0, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }));
+      f.cone.position.y = 0.06; f.cone.renderOrder = 2; f.add(f.cone);
+      f.ex = marker('!', '#ff5a4f'); f.ex.position.y = 2.3; f.add(f.ex);
+      this.sc.add(f); this.cops.push(f);
+    }
+    sim.cops.forEach((c, i) => {
+      const f = this.cops[i], ch = c.mode === 'chase';
+      f.position.set(c.x, 0, c.z); f.rotation.y = c.dir; f.anim(dt * (ch ? 1.6 : 1), c.moving, false);
+      f.cone.visible = c.cool <= 0;
+      f.cone.material.color.setHex(ch ? 0xff3b30 : c.sees && sim.heat > 0 ? 0xff9a3b : 0xfff2a0);
+      f.cone.material.opacity = ch ? 0.3 + Math.sin(this.t * 14) * 0.12 : c.sees ? 0.34 : 0.2;
+      f.ex.visible = ch; f.ex.position.y = 2.3 + Math.abs(Math.sin(this.t * 9)) * 0.15;
+    });
     // Zubehör
     this.pile.visible = sim.total(s.buds) > 0;
     const nb = Math.min(8, sim.total(s.bags));

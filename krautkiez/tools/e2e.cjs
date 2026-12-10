@@ -39,6 +39,14 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await walk(SP[0] + 0.6, SP[1] + 0.7); await p.waitForTimeout(700); await shot('4-uebergabe'); await press();
   s = await p.evaluate(() => KK.sim.s);
   ok(s.stat.deals === 1 && s.money > 50, 'deal: ' + s.money);
+  // Polizei: mit Ware vor die Streife
+  await p.evaluate(() => { const c = KK.sim.cops[0], q = KK.sim.p; c.x = 4; c.z = 1.8; c.dir = Math.PI / 2; c.wp = 1; q.x = 7.5; q.z = 2.2; KK.step(1.5); q.x = c.x + 3.5; });
+  await shot('7-polizei');
+  ok((await p.evaluate(() => KK.sim.heat)) > 10, 'Verdacht steigt');
+  await p.evaluate(() => { const c = KK.sim.cops[0], q = KK.sim.p; KK.sim.alarm(c); q.x = c.x + 4; KK.step(0.3); });
+  await shot('8-alarm');
+  await p.evaluate(() => { const q = KK.sim.p; q.x = 0; q.z = -3; KK.step(4); });
+  ok(!(await p.evaluate(() => KK.sim.chase)), 'Flucht nach Hause');
   await p.evaluate(() => { KK.sim.s.t = 22.5 * 60; }); await walk(-5, 2); await shot('5-nacht');
   // Speichern + Laden
   await p.evaluate(() => KK.persist()); await p.reload(); await p.waitForFunction(() => window.KK);

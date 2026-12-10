@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v0.1.0)
+## Spielablauf (v0.2.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -12,6 +12,8 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 5. Passanten mit „?“ eine Probe anbieten, um neue Kontakte zu gewinnen.
 6. Mit Rängen kommen neue Sorten und Ausbauten (mehr Töpfe, Lampe, große Kanne, Tropfschlauch).
 7. Ab 20 Uhr schlafen – über Nacht wachsen die Pflanzen weiter.
+
+8. **Polizei (v0.2):** Eine Streife läuft durch den Kiez (ab Rang 3 zwei). Der gelbe Kegel ist ihr Blick: Mit Ware darin steigt der Verdacht, ein Deal oder eine Probe im Kegel löst sofort Alarm aus. Bei Alarm nach Hause laufen oder abhängen – wer erwischt wird, verliert alle Tütchen und 25 % des Geldes.
 
 Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
 
@@ -29,7 +31,7 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - Bei jeder Änderung `CACHE` in `sw.js` erhöhen.
 
 ## Fahrplan
-- **v0.2** Polizei: Streife mit Sichtkegel, Verdacht, Durchsuchung; Deals außer Sicht abwickeln
+- ✅ **v0.2** Polizei: Streife mit Sichtkegel, Verdacht, Verfolgung (`sim.police`, `BAL.cop`, `COP_ROUTE`)
 - **v0.3** Mischtisch: Zutaten ergeben neue Sorten mit Effekten und höheren Preisen
 - **v0.4** Zweite Wohnung/Lagerhalle, Mitarbeiter (Gärtner, Läufer)
 - **v0.5** Größerer Kiez mit mehreren Vierteln, Lieferanten als Kontakte, Geldwäsche-Läden
