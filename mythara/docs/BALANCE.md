@@ -52,38 +52,38 @@ Zentral-Wache                 world/maps.js         2    32   38 %   69 %  100 %
 Die Kristallräuber            world/moor.js         4    32   26 %   48 %   90 %    11.0   15 %   
 Sicherheitschef Dorn          world/maps.js         3    33   39 %   91 %   98 %     9.1   49 %   
 Generaldirektorin Varn        story/kap3b.js        4    34   22 %   71 %  100 %    12.9   22 %   
-Schlittenführer Halvar        world/ysmar.js        3    36   67 %   97 %  100 %     6.8   59 %   
-Jägerin Thora                 world/ysmar.js        4    38   59 %   97 %   98 %     8.6   55 %   
+Schlittenführer Halvar        world/ysmar.js        3    36   70 %   96 %  100 %     7.7   56 %   
+Jägerin Thora                 world/ysmar.js        4    38   60 %   95 %   99 %     8.7   54 %   
 Bergmann Krull                story/nachspiel.js    4    40   84 %   95 %  100 %    11.4   59 %   
-Räumerin Gerd                 world/ysmar2.js       3    40  100 %  100 %  100 %     6.4   78 %   leicht
+Räumerin Gerd                 world/ysmar2.js       3    40  100 %  100 %  100 %     6.3   81 %   leicht
 Schmiedin Hedda               story/nachspiel.js    4    41   96 %   99 %  100 %    10.0   55 %   leicht
-Hallenmeister Eirik           world/ysmar2.js       4    41   78 %   95 %  100 %    10.6   51 %   
-Bergführer Torleif            world/ysmar2.js       3    41   91 %   99 %  100 %     7.4   57 %   
+Hallenmeister Eirik           world/ysmar2.js       4    41   68 %   96 %   99 %    10.4   50 %   
+Bergführer Torleif            world/ysmar2.js       3    41   91 %   97 %  100 %     7.6   55 %   
 Händler Voss                  story/nachspiel.js    5    42   62 %   98 %  100 %    12.8   41 %   
-Hornrufer Skalde              world/ysmar2.js       3    42   74 %   95 %   99 %     7.6   55 %   
-Hallenmeisterin Solveig       world/ysmar2.js       4    45   70 %   92 %   98 %    10.7   47 %    [nebel]
+Hornrufer Skalde              world/ysmar2.js       3    42   71 %   95 %  100 %     7.5   53 %   
+Hallenmeisterin Solveig       world/ysmar2.js       4    45   75 %   93 %   96 %    11.3   43 %    [nebel]
 Hauer Sten                    world/ysmar3.js       2    46  100 %  100 %  100 %     6.2   69 %   leicht
 Hüterin Maelis                story/nachspiel.js    6    47   26 %   75 %   93 %    15.8   24 %   
 Okan und Hedda                story/nachspiel.js    6    47   35 %   52 %   83 %    15.3   18 %   
-Wachende Yrsa                 world/ysmar3.js       3    47   88 %   92 %   98 %     8.7   46 %   
-Hallenmeister Bjarki          world/ysmar3.js       5    48   59 %   72 %   81 %    15.0   31 %   
-Feuermeister Hakon            world/ysmar3.js       4    49   91 %   97 %  100 %     9.7   48 %   
-Hallenmeisterin Ran           world/ysmar3.js       5    53   82 %   92 %   99 %    10.8   39 %    [regen]
-Eiswanderer Runolf            world/ysmar4.js       3    53   91 %   97 %  100 %     7.5   51 %   
-Fährtenleserin Asa            world/ysmar4.js       3    54   93 %  100 %   99 %     9.1   43 %   
-Wachender Ulf                 world/ysmar4.js       3    55   96 %  100 %  100 %     6.2   66 %   leicht
-Hallenmeister Torvald         world/ysmar4.js       5    57   78 %   94 %   98 %    11.1   41 %    [sturm]
-Steigräumer Sverre            world/ysmar5.js       3    59   92 %   98 %  100 %     6.4   62 %   
-Hallenmeisterin Liv           world/ysmar4.js       5    60   75 %   90 %   96 %    14.4   37 %   
-Gratgängerin Ronja            world/ysmar5.js       3    60   93 %   98 %   99 %     8.0   57 %   
-Wachender Bo                  world/ysmar5.js       3    61   98 %   99 %   99 %     8.2   51 %   leicht
-Hallenmeister Arvid           world/ysmar5.js       5    63   60 %   68 %   92 %    12.7   25 %    [sturm]
-Wachmeisterin Sigrun          world/ysmar5.js       5    66   73 %   94 %   99 %    11.5   42 %   
-Feuermeister Hakon            world/ysmar6.js       5    69   78 %   97 %   99 %    10.9   46 %   
-Abt Vetle                     world/ysmar6.js       5    70   89 %   95 %   96 %    14.7   35 %   
-Wachmeisterin Sigrun          world/ysmar6.js       5    71   49 %   65 %   76 %    12.9   23 %   
+Wachende Yrsa                 world/ysmar3.js       3    47   92 %   89 %   99 %     8.7   48 %   
+Hallenmeister Bjarki          world/ysmar3.js       5    48   59 %   71 %   83 %    15.0   33 %   
+Feuermeister Hakon            world/ysmar3.js       4    49   93 %   98 %  100 %     9.9   46 %   
+Hallenmeisterin Ran           world/ysmar3.js       5    53   78 %   92 %   99 %    10.7   41 %    [regen]
+Eiswanderer Runolf            world/ysmar4.js       3    53   95 %  100 %   99 %     7.0   56 %   
+Fährtenleserin Asa            world/ysmar4.js       3    54   94 %   98 %  100 %     8.8   44 %   
+Wachender Ulf                 world/ysmar4.js       3    55   98 %  100 %  100 %     6.4   68 %   leicht
+Hallenmeister Torvald         world/ysmar4.js       5    57   83 %   89 %   97 %    11.5   36 %    [sturm]
+Steigräumer Sverre            world/ysmar5.js       3    59   95 %   99 %  100 %     6.1   64 %   
+Hallenmeisterin Liv           world/ysmar4.js       5    60   71 %   88 %   98 %    14.1   36 %   
+Gratgängerin Ronja            world/ysmar5.js       3    60   94 %   99 %  100 %     8.3   55 %   
+Wachender Bo                  world/ysmar5.js       3    61   97 %  100 %  100 %     8.0   51 %   leicht
+Hallenmeister Arvid           world/ysmar5.js       5    63   54 %   69 %   92 %    12.7   24 %    [sturm]
+Wachmeisterin Sigrun          world/ysmar5.js       5    66   72 %   90 %   98 %    11.5   42 %   
+Feuermeister Hakon            world/ysmar6.js       5    69   88 %   95 %   99 %    11.4   43 %   
+Abt Vetle                     world/ysmar6.js       5    70   86 %   97 %   97 %    14.5   34 %   
+Wachmeisterin Sigrun          world/ysmar6.js       5    71   57 %   73 %   83 %    12.3   26 %   
 Kameltreiber Yusuf            world/solmere.js      3    74  100 %  100 %  100 %     6.5   75 %   leicht
-Sprecherin Ragna              world/ysmar6.js       6    74   44 %   64 %   72 %    15.3   13 %   
+Sprecherin Ragna              world/ysmar6.js       6    74   42 %   59 %   78 %    15.4   13 %   
 Falknerin Samira              world/solmere.js      4    76   77 %   93 %   95 %    11.6   31 %   
 Brunnenwächter Omar           world/solmere.js      3    77   99 %  100 %  100 %     5.2   72 %   leicht
 Karawanenwächter Idris        world/solmere2.js     3    78  100 %  100 %  100 %     6.2   82 %   leicht
@@ -98,7 +98,14 @@ Spiegeljäger Nadim            world/solmere3.js     3    86   98 %   98 %  100 
 Hallenmeisterin Samira        world/solmere3.js     5    87   70 %   82 %   95 %    14.3   32 %   
 Pilgerin Layla                world/solmere3.js     3    87   98 %  100 %  100 %     7.2   57 %   leicht
 Begegnung                     world/solmere3.js     1    87  100 %  100 %  100 %     3.5   80 %   leicht
+Salzträger Rafiq              world/solmere4.js     3    89  100 %  100 %  100 %     6.9   78 %   leicht
 Hallenmeister Tarek           world/solmere3.js     5    90   66 %   83 %   81 %    13.8   24 %   
+Brunnensucherin Lina          world/solmere4.js     3    90  100 %  100 %   99 %     7.5   64 %   leicht
+Glöckner Jamal                world/solmere4.js     3    92   90 %   97 %   97 %     8.7   47 %   
+Begegnung                     world/solmere4.js     1    92  100 %  100 %  100 %     3.0   86 %   leicht
+Hallenmeisterin Yasmin        world/solmere4.js     5    93   88 %   98 %   97 %    10.6   67 %   
+Glöcknerin Aziza              world/solmere4.js     3    93   88 %   96 %   98 %     8.9   45 %   
+Großglöckner Harun            world/solmere4.js     5    96   75 %   86 %   91 %    12.4   27 %   
 ```
 
 Auffällig: SCHWER = unter 40 % bei gleichem Level · zäh = unter 60 % selbst mit +3 · leicht = über 95 % mit −3.
@@ -107,99 +114,100 @@ Auffällig: SCHWER = unter 40 % bei gleichem Level · zäh = unter 60 % selbst m
 
 ### Level 20
 
-Stärkste: Hjarnir 96 %, Sturmmanta 95 %, Gezeitenross 93 %, Blitzleviathan 93 %, Weltensegler 90 %, Klingenfürstin 87 %, Mangrovendrache 87 %, Sternmeduse 86 %, Moorahn 84 %, Scherenkönig 83 %
+Stärkste: Hjarnir 94 %, Blitzleviathan 93 %, Molenkoloss 91 %, Mangrovendrache 91 %, Gezeitenross 91 %, Sturmmanta 89 %, Irrlichtfalter 86 %, Scherenkönig 85 %, Urfarn 84 %, Nebelfürst 84 %
 
-Schwächste: Pelzling 2 %, Körnling 8 %, Schluchtflatter 9 %, Hoppling 12 %, Schollenkneifer 13 %, Flockenfink 15 %, Zunderwelpe 15 %, Flockel 15 %, Krugmolch 15 %, Eisstint 16 %
+Schwächste: Pelzling 0 %, Böenkitz 9 %, Staubspatz 9 %, Hoppling 9 %, Körnling 10 %, Summling 11 %, Glutling 11 %, Flatterik 11 %, Glutohr 13 %, Zunderwelpe 14 %
 
-Nach Typ: Fels 59 % (62), Funke 56 % (29), Flora 56 % (32), Flut 56 % (64), Licht 54 % (39), Schatten 53 % (47), Sturm 50 % (53), Glut 49 % (29), Frost 46 % (41), Sand 43 % (24), Normal 42 % (22)
+Nach Typ: Fels 59 % (64), Flut 58 % (66), Flora 56 % (32), Funke 56 % (31), Schatten 55 % (47), Licht 53 % (39), Sturm 48 % (55), Frost 48 % (41), Glut 47 % (29), Normal 41 % (22), Sand 40 % (27)
 
-Nach Kampfrolle: Unterstützer 59 % (9), Angreifer 54 % (85), Verteidiger 54 % (42), Allrounder 50 % (50), Taktiker 41 % (8), Sturmläufer 40 % (52)
+Nach Kampfrolle: Unterstützer 57 % (9), Verteidiger 56 % (45), Angreifer 54 % (87), Allrounder 50 % (50), Taktiker 42 % (8), Sturmläufer 39 % (53)
 
 ### Level 50
 
-Stärkste: Blitzleviathan 94 %, Sturmmanta 94 %, Himmelsgrat 93 %, Donneraal 89 %, Gezeitenross 87 %, Nordschwinge 86 %, Silberhecht 85 %, Lunarflosse 85 %, Urwaldhirsch 84 %, Sonnenwächter 83 %
+Stärkste: Urwaldhirsch 97 %, Blitzleviathan 94 %, Sturmmanta 93 %, Firnpanther 88 %, Hjarnir 88 %, Samumgeist 87 %, Weltensegler 86 %, Gezeitenross 85 %, Lunarflosse 82 %, Scherenkönig 82 %
 
-Schwächste: Pelzling 0 %, Flockel 2 %, Summling 9 %, Höckerling 10 %, Glimmko 11 %, Flockenfink 12 %, Gratling 12 %, Schilfnatter 13 %, Dünenotter 13 %, Glanzling 14 %
+Schwächste: Pelzling 0 %, Glutohr 4 %, Summling 6 %, Dattelkern 8 %, Flockenfink 11 %, Flatterik 11 %, Frostflosse 11 %, Eisstint 12 %, Körnling 13 %, Nebelluchs 13 %
 
-Nach Typ: Fels 60 % (62), Flut 56 % (64), Funke 56 % (29), Licht 53 % (39), Flora 53 % (32), Schatten 51 % (47), Sturm 49 % (53), Glut 49 % (29), Frost 48 % (41), Normal 45 % (22), Sand 44 % (24)
+Nach Typ: Fels 59 % (64), Licht 55 % (39), Flut 55 % (66), Flora 54 % (32), Funke 53 % (31), Schatten 52 % (47), Glut 49 % (29), Frost 49 % (41), Sturm 49 % (55), Normal 46 % (22), Sand 43 % (27)
 
-Nach Kampfrolle: Verteidiger 56 % (42), Angreifer 55 % (85), Unterstützer 53 % (9), Allrounder 49 % (50), Sturmläufer 40 % (52), Taktiker 33 % (8)
+Nach Kampfrolle: Unterstützer 58 % (9), Angreifer 55 % (87), Verteidiger 54 % (45), Allrounder 50 % (50), Sturmläufer 38 % (53), Taktiker 38 % (8)
 
 Hinweis: Auf Level 20 treten Grund- und Endformen gegeneinander an (jede Art, wie sie ist) – Grundformen stehen darum unten. Aussagekräftig sind Ausreißer innerhalb derselben Stufe.
 
 ## 3. Fähigkeiten (Siegquote im Turnier)
 
-statik 53 % (1232 Kämpfe), sporenhaut 52 % (1482 Kämpfe), notkraft 52 % (7022 Kämpfe), lichthuelle 52 % (1563 Kämpfe), quellkraft 52 % (2759 Kämpfe), steinhaut 50 % (4166 Kämpfe), rueckenwind 46 % (1145 Kämpfe), nachtjaeger 46 % (1551 Kämpfe), glutpelz 45 % (1399 Kämpfe), zaeh 41 % (1235 Kämpfe)
+quellkraft 55 % (2775 Kämpfe), sporenhaut 55 % (1431 Kämpfe), lichthuelle 51 % (1575 Kämpfe), steinhaut 51 % (4470 Kämpfe), statik 50 % (1151 Kämpfe), notkraft 49 % (7288 Kämpfe), nachtjaeger 49 % (1539 Kämpfe), rueckenwind 47 % (1188 Kämpfe), glutpelz 44 % (1423 Kämpfe), zaeh 43 % (1258 Kämpfe)
 
 ## 4. Attacken (aus allen simulierten Kämpfen, ab 40 Einsätzen)
 
 ```
 Attacke           Typ       Stärke Einsätze  trifft  Ø Schaden (Anteil Ziel-KP)  K.o.-Anteil
-Gewitterlanze     Funke       140      520    96 %       78 %                       63 %
-Sonnenernte       Flora       140      705    94 %       75 %                       57 %
-Polarglanz        Frost        95      880    88 %       71 %                       61 %
-Donnerschlag      Funke        80     4066    88 %       70 %                       64 %
-Ewigfrost         Frost       150       96    83 %       69 %                       57 %
-Nachtschlund      Schatten    140      398    94 %       67 %                       53 %
-Prismastrahl      Licht        85       71    93 %       64 %                       47 %
-Gletscherbruch    Frost       100     2761    85 %       63 %                       48 %
-Felslawine        Fels         85     9320    83 %       63 %                       65 %
-Schneetreiben     Frost        80     1265    92 %       62 %                       44 %
-Tiefenwoge        Flut        140     1343    95 %       61 %                       42 %
-Dornenwald        Flora        85     1409    90 %       60 %                       63 %
-Bergsturz         Fels        150      458    90 %       60 %                       57 %
-Gezeitenbruch     Flut         90     3082    85 %       60 %                       53 %
-Glutsand          Sand         80      805    95 %       60 %                       55 %
-Himmelssturz      Sturm       140      988    94 %       59 %                       44 %
-Treibsand         Sand         75     1267    93 %       58 %                       52 %
-Erdstoß           Fels         70    12672    88 %       58 %                       53 %
-Moorschlag        Flora        75      304    89 %       58 %                       46 %
-Blitznetz         Funke        65     5995    93 %       58 %                       40 %
-Urkraftstoß       Normal      140      145    93 %       58 %                       47 %
-Wurzelgriff       Flora        70     7024    94 %       57 %                       45 %
-Sturzflut         Flut         75     9205    89 %       56 %                       46 %
-Orkanstoß         Sturm        90     3508    85 %       55 %                       46 %
-Eislanze          Frost        75     4010    93 %       55 %                       44 %
-Flammenrad        Glut         60     3998    94 %       55 %                       44 %
-Saatregen         Flora        55     2913    94 %       54 %                       56 %
-Magmasturz        Glut        140      547    95 %       54 %                       31 %
-Morgenglanz       Licht       150      383    90 %       54 %                       42 %
-Dünenwalze        Sand        100     1252    83 %       53 %                       50 %
-Feuersturm        Glut         90     2283    85 %       53 %                       41 %
-Steinwurf         Fels         50     8328    93 %       51 %                       49 %
-Zucken            Funke        45     3077    98 %       51 %                       55 %
-Finsterklaue      Schatten     75     6932    93 %       51 %                       37 %
-Mittagsglast      Sand         95     1573    88 %       50 %                       40 %
-Lohe              Glut         75     5840    89 %       50 %                       34 %
-Wirbelwind        Sturm        75     6871    89 %       49 %                       42 %
-Glutfunke         Glut         45     1759    99 %       48 %                       42 %
-Wellenschlag      Flut         60     4344    92 %       48 %                       42 %
-Sonnenlanze       Licht        80     4984    89 %       47 %                       43 %
-Sturzflug         Sturm        60     4504    94 %       47 %                       38 %
-Eissplitter       Frost        45     1011    99 %       45 %                       30 %
-Nebelhauch        Schatten     50     2174    95 %       45 %                       30 %
-Dünenschlag       Sand         45      480    98 %       44 %                       27 %
-Spritzer          Flut         45     3801    98 %       43 %                       40 %
-Sandwirbel        Sand         40      480    98 %       43 %                       29 %
-Schattenbiss      Schatten     55     4246    98 %       43 %                       31 %
-Wüstensturm       Sand        150      272    91 %       42 %                       22 %
-Frosthauch        Frost        40      988    98 %       41 %                       31 %
-Böe               Sturm        45     5750    98 %       41 %                       39 %
-Lichtstrahl       Licht        55     3713    98 %       41 %                       22 %
-Wuchtschlag       Normal       75     1023    94 %       39 %                       27 %
-Urgewalt          Normal       95     3824    88 %       39 %                       38 %
-Blattklinge       Flora        45     5919    99 %       37 %                       35 %
-Rempler           Normal       40     5852    98 %       23 %                       27 %
-Kratzer           Normal       40     1966    99 %       22 %                       19 %
-Blitzstart        Normal       40     4134    97 %       14 %                       55 %
+Sonnenernte       Flora       140      805    95 %       77 %                       58 %
+Gewitterlanze     Funke       140      551    95 %       76 %                       61 %
+Polarglanz        Frost        95      879    90 %       73 %                       62 %
+Prismastrahl      Licht        85       70    94 %       70 %                       48 %
+Donnerschlag      Funke        80     4398    89 %       69 %                       62 %
+Ewigfrost         Frost       150       72    93 %       68 %                       52 %
+Tiefenwoge        Flut        140     1486    95 %       64 %                       43 %
+Nachtschlund      Schatten    140      386    96 %       64 %                       53 %
+Gletscherbruch    Frost       100     2729    85 %       62 %                       49 %
+Felslawine        Fels         85    10473    83 %       62 %                       64 %
+Schneetreiben     Frost        80     1286    93 %       61 %                       45 %
+Moorschlag        Flora        75      334    90 %       60 %                       49 %
+Dornenwald        Flora        85     1462    90 %       60 %                       65 %
+Gezeitenbruch     Flut         90     3363    84 %       59 %                       55 %
+Erdstoß           Fels         70    13171    88 %       59 %                       53 %
+Urkraftstoß       Normal      140      151    92 %       58 %                       44 %
+Himmelssturz      Sturm       140     1076    94 %       58 %                       44 %
+Glutsand          Sand         80     1163    94 %       58 %                       54 %
+Bergsturz         Fels        150      560    91 %       58 %                       49 %
+Blitznetz         Funke        65     5987    94 %       58 %                       41 %
+Wurzelgriff       Flora        70     7977    94 %       58 %                       47 %
+Saatregen         Flora        55     3130    94 %       56 %                       59 %
+Sturzflut         Flut         75    10132    89 %       56 %                       46 %
+Treibsand         Sand         75     1798    94 %       56 %                       48 %
+Eislanze          Frost        75     3973    92 %       55 %                       44 %
+Orkanstoß         Sturm        90     4611    84 %       54 %                       44 %
+Flammenrad        Glut         60     4109    94 %       54 %                       43 %
+Feuersturm        Glut         90     2246    85 %       53 %                       43 %
+Dünenwalze        Sand        100     2004    84 %       53 %                       47 %
+Morgenglanz       Licht       150      404    90 %       52 %                       36 %
+Zucken            Funke        45     3131    98 %       51 %                       54 %
+Finsterklaue      Schatten     75     7691    93 %       50 %                       36 %
+Magmasturz        Glut        140      584    94 %       50 %                       29 %
+Lohe              Glut         75     5868    88 %       50 %                       33 %
+Mittagsglast      Sand         95     1687    88 %       48 %                       38 %
+Wirbelwind        Sturm        75     7415    89 %       48 %                       42 %
+Steinwurf         Fels         50     9908    92 %       48 %                       43 %
+Sonnenlanze       Licht        80     5291    88 %       48 %                       42 %
+Wellenschlag      Flut         60     4489    92 %       48 %                       42 %
+Glutfunke         Glut         45     1714    99 %       47 %                       41 %
+Eissplitter       Frost        45     1063    98 %       47 %                       34 %
+Sturzflug         Sturm        60     4662    94 %       46 %                       38 %
+Nebelhauch        Schatten     50     2150    96 %       45 %                       31 %
+Dünenschlag       Sand         45      501    99 %       44 %                       26 %
+Wüstensturm       Sand        150      319    91 %       43 %                       24 %
+Spritzer          Flut         45     3937    98 %       43 %                       39 %
+Schattenbiss      Schatten     55     4391    98 %       43 %                       32 %
+Böe               Sturm        45     5659    98 %       41 %                       39 %
+Sandwirbel        Sand         40      502   100 %       41 %                       28 %
+Frosthauch        Frost        40      986    98 %       40 %                       30 %
+Lichtstrahl       Licht        55     4546    97 %       39 %                       19 %
+Wuchtschlag       Normal       75     1118    93 %       39 %                       25 %
+Urgewalt          Normal       95     4243    89 %       38 %                       37 %
+Blattklinge       Flora        45     6068    99 %       37 %                       35 %
+Ringen            Normal       30       44   100 %       24 %                       25 %
+Rempler           Normal       40     5851    98 %       23 %                       27 %
+Kratzer           Normal       40     1975    99 %       22 %                       19 %
+Blitzstart        Normal       40     4286    97 %       14 %                       54 %
 ```
 
-Statusattacken (Einsätze): Einigeln 3468, Heilglanz 2628, Deckung 2511, Knurren 1723, Schlaflied 1527, Starrblick 1198, Nachtschleier 872, Giftsporen 582, Raureif 525, Flimmerluft 192
+Statusattacken (Einsätze): Heilglanz 3822, Einigeln 3548, Deckung 2728, Schlaflied 1877, Knurren 1705, Starrblick 1214, Nachtschleier 894, Giftsporen 574, Raureif 531, Flimmerluft 503
 
 Kaum oder nie gewählt (unter 40 Einsätze): –
 
 ## 5. Zusammenfassung
 
-- 90 feste Gegner gerechnet, davon auffällig schwer: keiner.
-- Auffällig leicht: Torfstecher Hauke (max 27), Tovin (max 31), Räumerin Gerd (max 40), Schmiedin Hedda (max 41), Hauer Sten (max 46), Wachender Ulf (max 55), Wachender Bo (max 61), Kameltreiber Yusuf (max 74), Brunnenwächter Omar (max 77), Karawanenwächter Idris (max 78), Glöckner Zaid (max 80), Ruinengräber Hamid (max 83), Spiegeljäger Nadim (max 86), Pilgerin Layla (max 87), Begegnung (max 87).
+- 97 feste Gegner gerechnet, davon auffällig schwer: keiner.
+- Auffällig leicht: Torfstecher Hauke (max 27), Tovin (max 31), Räumerin Gerd (max 40), Schmiedin Hedda (max 41), Hauer Sten (max 46), Wachender Ulf (max 55), Wachender Bo (max 61), Kameltreiber Yusuf (max 74), Brunnenwächter Omar (max 77), Karawanenwächter Idris (max 78), Glöckner Zaid (max 80), Ruinengräber Hamid (max 83), Spiegeljäger Nadim (max 86), Pilgerin Layla (max 87), Begegnung (max 87), Salzträger Rafiq (max 89), Brunnensucherin Lina (max 90), Begegnung (max 92).
 - Längste Kämpfe: Hallenmeisterin Lioba 17 Runden, Hallenmeisterin Runhild 16 Runden, Hüterin Maelis 16 Runden, Sprecherin Ragna 15 Runden, Okan und Hedda 15 Runden.
