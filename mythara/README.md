@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.61.0 (Innenräume je Welt):** Wohnhäuser, Läden und Gasthöfe sehen innen nicht mehr gleich aus. Vaelis: Dielen in drei Tönen, fünf Wandfarben, Sprossenfenster mit Vorhang, Bilder. Ysmar: dunkle Bohlen, Blockwand, kleine Frostfenster, Geweih, Fell am Boden. Solmere: Tonfliesen mit blauen Einsprengseln, Putzwand mit Kachelband, Gitterfenster, Wandteppiche, gewebter Teppich. Dazu Lichtfleck unter jedem Fenster und eine Fußmatte an der Tür. Rein optisch (`js/art/stube.js`), Keller/Labore/Hallen bleiben unverändert.
+
 **v1.60.0 (mehr Detail in der Landschaft):** Alle Freiluft-Karten bekommen Bodendetails je Geländeart: Wiese (Blumen, Pilze, Klee, Steinchen, Laub, Grasbüschel), Weg (Kiesel, Wagenspuren, Pfützen), Sand (Muscheln, Knochen, dürres Gestrüpp, Scherben, Windrippen), Schnee (Tierspuren, Zweige, verschneite Steine, Eisglitzern, Wehen). Stadtleben jetzt schon ab zwei Häusern – auch Reusvik, Hochrast, Tempelhof, Kratersee, Lindenpfad und Glockensteig haben Bewohner, zahme Mythen und Kleinkram.
 
 **v1.59.0 (mehr Anspruch, Abwechslung, Leben – Teil 4):** Die acht Hallen von Vaelis sind größer: Zwischen Tür und Rätselraum liegt jetzt eine Vorhalle mit eigenem Grundriss je Halle (Säulengang, Wasserbecken, Zickzack-Gang, Irrgang, Hecken zum Schneiden, Spulenreihen, Felsbrocken zum Zerschlagen, Lichthof). Im Doppelkampf entscheiden Gegner im fordernden Modus fast ohne Zufall und greifen angeschlagene Ziele zuerst an.
