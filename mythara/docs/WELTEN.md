@@ -64,7 +64,7 @@ Dazu: Level-Kurve der Hauptgeschichte anheben (Finale um Level 40), Hüterprüfu
 | W3.2 ✅ v1.51 | Morgenhalle (Sand, Sanduhr-Lauf), Wasserschlauch + Brunnen auf der Karawanenstraße, die Glöckner, Stadt Qasr, Brunnenhalle (Flut, Krug-Rätsel), 8 Mythen, Stunden 1–2 |
 | W3.3 ✅ v1.52 | Alte Sonnenstraße, Spiegelstadt Mirabad, Mittagshalle (Licht, Spiegel-Rätsel), Handspiegel gegen Luftspiegelungen, Schattenschlucht, Schattenhalle (Schatten, Kammern ohne Licht), Schattentuch, 6 Mythen, Stunden 3–4 (Leila und ihre Mutter) |
 | W3.4 ✅ v1.53 | Salzpfanne (zwei Brunnen, Schattentuch), Salzsiederstadt Tamrit, Salzhalle (Fels, Tafeln ordnen), Weckglocke gegen schlafende Mythen, Glockensteig, Glockenhalle (Sturm, stille Platten), 6 Mythen, Stunden 5–6 (zerstoßene Tafeln; der Großglöckner weiß es) |
-| W3.5 | zwei Hallen, Aufstieg zum Sonnentempel, Frage: schläft Solvane – oder wurde er gebeten? |
+| W3.5 ✅ v1.54 | Sonnentreppe, Pilgerstation Hochrast, Zenithalle (Glut, Tragjoch ausgleichen), Rußglas (dreimal hinaufsehen), Lichttreppe, Tempelhof, Abendgarten (Flora, vier Fragen), 5 Mythen, Stunden 7–8 – alle acht Hallen von Solmere stehen |
 
 Der Spruch von den acht Stunden (je Halle eine Zeile, `A.stunde`): 1 „Am Morgen trug er sie hinauf, und keiner sah ihm nach.“ · 2 „Am Vormittag bat ihn ein Kind: Geh langsamer.“ · 3 „Am Mittag bat ihn die Stadt: Bleib stehen.“ · 4 „Er blieb. Wer trägt, darf nicht absetzen.“ · 5 „Am Nachmittag vergaßen sie, dass sie gebeten hatten.“ · 6 „Am Abend wollten sie ihn wecken – doch er schlief nicht.“ · 7 „Er hält. Seit hundert Jahren hält er.“ · 8 „Sag ihm, dass er absetzen darf.“ Auflösung: Solvane schläft nicht, er hält die Sonne, weil man ihn darum bat – und niemand hat ihn je entlassen.
 
