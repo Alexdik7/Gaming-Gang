@@ -11,6 +11,7 @@ import { teamScreen } from './team.js';
 import { feldMenu } from '../world/feld.js';
 import { ARENEN } from '../story/arena.js';
 import { rast } from '../world/ysmar4.js';
+import { YS_HALLEN } from '../world/ysmar2.js';
 import { exportCode, importCode, friends, HILFE } from '../story/extras.js';
 import { music } from '../audio/music.js';
 import { REP } from '../story/kap1b.js';
@@ -66,7 +67,7 @@ const ICON = {
 };
 // ---------------------------------------------------------------- Hauptmenü
 class Main extends Screen {
-  constructor(G, res) { super(res); this.G = G; this.i = G.menuI || 0; this.items = [['team', 'Mythen', `${G.state.team.length}/6 im Team`], ['bag', 'Beutel', 'Tränke und Steine'], ['map', 'Karte', 'Vaelis – Lindenmark'], ['dex', 'Sammelbuch', `${Object.keys(G.state.caught).length} gebunden`], ['pass', 'Hüterpass', G.state.name], ['save', 'Speichern', 'Spielstand sichern'], ['opt', 'Optionen', 'Musik, Steuerung'], ['exit', 'Schließen', '']]; }
+  constructor(G, res) { super(res); this.G = G; this.i = G.menuI || 0; this.items = [['team', 'Mythen', `${G.state.team.length}/6 im Team`], ['bag', 'Beutel', 'Tränke und Steine'], ['map', 'Karte', G.state.flags.welt === 2 ? 'Ysmar – der Norden' : 'Vaelis – Lindenmark'], ['dex', 'Sammelbuch', `${Object.keys(G.state.caught).length} gebunden`], ['pass', 'Hüterpass', G.state.name], ['save', 'Speichern', 'Spielstand sichern'], ['opt', 'Optionen', 'Musik, Steuerung'], ['exit', 'Schließen', '']]; }
   rects() { const y0 = 34 + E.top, w = (E.LW - 30) / 2, h = Math.min(44, (E.LH - y0 - 24) / 4 - 6); return this.items.map((_, i) => ({ x: 10 + (i % 2) * (w + 10), y: y0 + (i >> 1) * (h + 6), w, h })); }
   update() {
     const n = this.items.length;
@@ -117,16 +118,26 @@ class Bag extends Screen {
 // ---------------------------------------------------------------- Karte der Lindenmark
 const NODES = [['lindenhain', 58, 208, 'Dein Heimatdorf unter den alten Linden.'], ['lindenpfad', 72, 162, 'Waldweg mit Hüterstation. Hohes Gras, Dornbüsche, ein alter Schrein.'], ['erlenpass', 100, 112, 'Steiler Bergweg über den Grat.'], ['erlenfurt', 128, 72, 'Stadt am Fluss: Gilde, Helix und die Freien unter einem Dach.'], ['aussenposten', 132, 34, 'Helix-Gelände mit der Ätherpumpe.'], ['kuestenweg', 160, 70, 'Küstenstraße zwischen Klippe und Brandung.'], ['salzwacht', 190, 60, 'Hafenstadt mit Leuchtturm. Davor liegt die Gezeiteninsel.'], ['see', 214, 110, 'Offene See mit Riff und Wrack.'], ['plattform', 218, 160, 'Großpumpe 7 auf Stelzen.'], ['hohlweg', 54, 232, 'Schlucht südlich von Lindenhain. Felsbrocken versperren Abzweige.'], ['glutheim', 80, 236, 'Bergstadt am Fuß des Glutbergs.'], ['zentrale', 110, 232, 'Die Helix-Zentrale an der Flanke des Glutbergs.'], ['nebelmoor', 150, 188, 'Moor im Südosten. Nebel, Irrlichter und Wege, die sich verlaufen.'], ['torfstedt', 178, 184, 'Dorf am Moorrand mit Laden, Gasthof und der Nebelhalle.'], ['schlucht', 150, 220, 'Kristallschlucht unter dem Moor. Am Ende ruht der Moorahn.']];
 const rootMap = id => { let m = MAPS[id], n = id; while (m?.back) { n = m.back.to; m = MAPS[n]; } return n; };
+const NODES_YS = [['fjordholm', 120, 216, 'Hafenstadt am Fjord. Hier legt die Fähre aus Salzwacht an.'], ['firnweg', 122, 186, 'Verschneiter Weg nach Norden. Hohes Gras unter dem Schnee.'], ['firnpass', 108, 156, 'Pass mit blankem Eisfeld. Nur mit Schlitten.'], ['glimmvik', 92, 128, 'Die Stadt der tausend Lampen am Fuß des Berges.'], ['stollen', 100, 100, 'Dunkler Stollen durch den Berg. Hier stand das Große Horn.'], ['reusvik', 126, 80, 'Fischerdorf am Spiegelsee. An den Eislöchern beißt es.'], ['ewigeis', 134, 52, 'Eis, das nie getaut hat. Mittendrin die Harschhalle.'], ['hochwacht', 152, 26, 'Kloster über dem Ewigen Eis. Hier liegt die Urschrift des Lieds.']];
 class MapScr extends Screen {
-  constructor(G, res) { super(res); this.G = G; this.here = rootMap(G.state.map); this.i = Math.max(0, NODES.findIndex(n => n[0] === this.here)); }
-  update() { const n = NODES.length; if (pressed('up') || pressed('right')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('down') || pressed('left')) { this.i = (this.i + n - 1) % n; sfx.blip(); } if (input.tap) { const g = this.geo(), t = input.tap, r = NODES.findIndex(nd => Math.hypot(t.x - g.x - nd[1] * g.s, t.y - g.y - nd[2] * g.s) < 16); if (r >= 0) { if (r === this.i) return this.fly(); this.i = r; sfx.blip(); return; } } if (pressed('a')) return this.fly(); if (this.back()) this.close(); }
+  constructor(G, res) { super(res); this.G = G; this.here = rootMap(G.state.map); this.ys = MAPS[this.here]?.welt === 2; this.i = Math.max(0, this.N.findIndex(n => n[0] === this.here)); }
+  get N() { return this.ys ? NODES_YS : NODES; }
+  flip() { if (!this.G.state.flags.ysmar) return; this.ys = !this.ys; this.i = Math.max(0, this.N.findIndex(n => n[0] === this.here)); sfx.blip(); }
+  update() { const n = this.N.length; if (pressed('select') || (input.tap && this.G.state.flags.ysmar && input.tap.y < this.geo().y + 16 && input.tap.y > this.geo().y - 4)) return this.flip(); if (pressed('up') || pressed('right')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('down') || pressed('left')) { this.i = (this.i + n - 1) % n; sfx.blip(); } if (input.tap) { const g = this.geo(), t = input.tap, r = this.N.findIndex(nd => Math.hypot(t.x - g.x - nd[1] * g.s, t.y - g.y - nd[2] * g.s) < 16); if (r >= 0) { if (r === this.i) return this.fly(); this.i = r; sfx.blip(); return; } } if (pressed('a')) return this.fly(); if (this.back()) this.close(); }
   // Schnellreise: A oder zweites Antippen auf einem Ort, den der Gildenfalke anfliegt
   canFly(id) { const s = this.G.state, W = this.G.world; return s.flags.reise && !W.M.indoor && !W.p.swim && id !== W.id && (s.visited || {})[id] && TRAVEL.some(t => t[0] === id); }
-  fly() { const id = NODES[this.i][0], s = this.G.state; if (!this.canFly(id)) { sfx.bump(); toast(!s.flags.reise ? 'Für die Windreise brauchst du die Sturmpfeife.' : !TRAVEL.some(t => t[0] === id) ? 'Diesen Ort fliegt der Falke nicht an.' : !(s.visited || {})[id] ? 'Dort warst du noch nicht.' : id === this.G.world.id ? 'Du bist schon hier.' : 'Nur im Freien und an Land.'); return; } this.G.flyTo = TRAVEL.find(t => t[0] === id); this.close(); }
+  fly() { const id = this.N[this.i][0], s = this.G.state; if (!this.canFly(id)) { sfx.bump(); toast(!s.flags.reise ? 'Für die Windreise brauchst du die Sturmpfeife.' : !TRAVEL.some(t => t[0] === id) ? 'Diesen Ort fliegt der Falke nicht an.' : !(s.visited || {})[id] ? 'Dort warst du noch nicht.' : id === this.G.world.id ? 'Du bist schon hier.' : 'Nur im Freien und an Land.'); return; } this.G.flyTo = TRAVEL.find(t => t[0] === id); this.close(); }
   geo() { const y = 30 + E.top, h = E.LH - y - 78, s = Math.min((E.LW - 20) / 240, h / 240); return { x: (E.LW - 240 * s) / 2, y, s, h: 240 * s }; }
   drawUI(c) {
-    const g = this.geo(), s = this.G.state, vis = s.visited || {}; this.head(c, 'Karte', this.canFly(NODES[this.i][0]) ? 'A: Windreise hierher' : 'Lindenmark', 'map');
+    const g = this.geo(), s = this.G.state, vis = s.visited || {}; this.head(c, 'Karte', this.canFly(this.N[this.i][0]) ? 'A: Windreise hierher' : this.ys ? 'Ysmar' : 'Lindenmark', 'map');
     c.save(); c.translate(g.x, g.y); c.scale(g.s, g.s); c.beginPath(); c.roundRect(0, 0, 240, 240, 8); c.clip();
+    if (this.ys) { c.fillStyle = '#dce8f4'; c.fillRect(0, 0, 240, 240); c.fillStyle = '#c4d6ea'; for (let i = 0; i < 60; i++) { c.beginPath(); c.arc((i * 73) % 240, (i * 41) % 240, 9 + i % 5, 0, 7); c.fill(); }
+      c.fillStyle = '#3a78c0'; c.beginPath(); c.moveTo(0, 240); c.lineTo(0, 226); c.bezierCurveTo(60, 214, 96, 232, 112, 222); c.lineTo(128, 200); c.lineTo(138, 224); c.bezierCurveTo(170, 236, 200, 216, 240, 228); c.lineTo(240, 240); c.fill();
+      for (let i = 0; i < 11; i++) { const x = 20 + i * 20, y = 104 + (i % 3) * 5 - Math.abs(i - 5) * 2; if (i === 4) continue; c.fillStyle = '#7a8498'; c.beginPath(); c.moveTo(x - 14, y + 13); c.lineTo(x, y - 13); c.lineTo(x + 14, y + 13); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x - 6, y - 2); c.lineTo(x, y - 13); c.lineTo(x + 6, y - 2); c.fill(); }
+      c.fillStyle = '#9cd0ec'; c.beginPath(); c.ellipse(126, 70, 26, 9, 0, 0, 7); c.fill(); c.fillStyle = '#bce4f6'; c.beginPath(); c.ellipse(134, 46, 44, 12, -0.15, 0, 7); c.fill();
+      c.fillStyle = '#2f6a50'; for (let i = 0; i < 26; i++) { const x = 20 + (i * 53) % 200, y = 150 + (i * 29) % 60; if (Math.abs(x - 118) < 16) continue; c.beginPath(); c.moveTo(x - 4, y + 5); c.lineTo(x, y - 6); c.lineTo(x + 4, y + 5); c.fill(); }
+      c.strokeStyle = '#8a7a68'; c.lineWidth = 3; c.setLineDash([]); c.beginPath(); NODES_YS.forEach((n, i) => (i ? c.lineTo(n[1], n[2]) : c.moveTo(n[1], n[2]))); c.stroke();
+    } else {
     c.fillStyle = '#3f8a56'; c.fillRect(0, 0, 240, 240); c.fillStyle = '#35784a'; for (let i = 0; i < 70; i++) { c.beginPath(); c.arc((i * 73) % 240, (i * 41) % 240, 9 + i % 5, 0, 7); c.fill(); }
     c.fillStyle = '#8a8e98';
     for (let i = 0; i < 9; i++) { const x = 40 + i * 14, y = 118 - Math.abs(i - 4) * 3; c.beginPath(); c.moveTo(x - 12, y + 12); c.lineTo(x, y - 12); c.lineTo(x + 12, y + 12); c.fill(); c.fillStyle = '#e8ecf4'; c.beginPath(); c.moveTo(x - 4, y - 4); c.lineTo(x, y - 12); c.lineTo(x + 4, y - 4); c.fill(); c.fillStyle = '#8a8e98'; }
@@ -144,7 +155,7 @@ class MapScr extends Screen {
     c.lineWidth = 3;
     c.setLineDash([]);
     c.beginPath();
-    NODES.slice(0, 5).forEach((n, i) => (i ? c.lineTo(n[1], n[2]) : c.moveTo(n[1], n[2])));
+    this.N.slice(0, 5).forEach((n, i) => (i ? c.lineTo(n[1], n[2]) : c.moveTo(n[1], n[2])));
     c.stroke();
     c.beginPath();
     c.moveTo(128, 72);
@@ -183,9 +194,10 @@ class MapScr extends Screen {
     c.lineTo(150, 188);
     c.lineTo(178, 184);
     c.stroke();
-    NODES.forEach((n, i) => { const seen = vis[n[0]] || n[0] === this.here, on = i === this.i; c.fillStyle = '#1a1626'; c.beginPath(); c.arc(n[1], n[2], 7, 0, 7); c.fill(); c.fillStyle = seen ? (/hain|furt|wacht/.test(n[0]) ? '#f2c14e' : '#f4f1e8') : '#5a6078'; c.beginPath(); c.arc(n[1], n[2], 5, 0, 7); c.fill(); if (on) { c.strokeStyle = COL.teal; c.lineWidth = 2; c.beginPath(); c.arc(n[1], n[2], 10 + Math.sin(E.t * 5), 0, 7); c.stroke(); } if (n[0] === this.here) { const b = Math.sin(E.t * 6) * 2; c.fillStyle = '#f05a5a'; c.beginPath(); c.moveTo(n[1], n[2] - 8 + b); c.lineTo(n[1] - 5, n[2] - 18 + b); c.lineTo(n[1] + 5, n[2] - 18 + b); c.fill(); } });
-    c.restore(); c.lineWidth = 1;
-    const n = NODES[this.i], seen = vis[n[0]] || n[0] === this.here, y = g.y + g.h + 6;
+    }
+    c.setLineDash([]); this.N.forEach((n, i) => { const seen = vis[n[0]] || n[0] === this.here, on = i === this.i; c.fillStyle = '#1a1626'; c.beginPath(); c.arc(n[1], n[2], 7, 0, 7); c.fill(); c.fillStyle = seen ? (/hain|furt|wacht|holm|vik/.test(n[0]) ? '#f2c14e' : '#f4f1e8') : '#5a6078'; c.beginPath(); c.arc(n[1], n[2], 5, 0, 7); c.fill(); if (on) { c.strokeStyle = COL.teal; c.lineWidth = 2; c.beginPath(); c.arc(n[1], n[2], 10 + Math.sin(E.t * 5), 0, 7); c.stroke(); } if (n[0] === this.here) { const b = Math.sin(E.t * 6) * 2; c.fillStyle = '#f05a5a'; c.beginPath(); c.moveTo(n[1], n[2] - 8 + b); c.lineTo(n[1] - 5, n[2] - 18 + b); c.lineTo(n[1] + 5, n[2] - 18 + b); c.fill(); } });
+    c.restore(); c.lineWidth = 1; if (s.flags.ysmar) { c.fillStyle = 'rgba(10,14,30,.72)'; c.beginPath(); c.roundRect(g.x + 4, g.y + 4, 112, 12, 4); c.fill(); label(c, `SELECT: ${this.ys ? 'Lindenmark' : 'Ysmar'} zeigen`, g.x + 9, g.y + 6.5, 6.5, '#ffffff', 'left', 700); }
+    const n = this.N[this.i], seen = vis[n[0]] || n[0] === this.here, y = g.y + g.h + 6;
     panel(c, 10, y, E.LW - 20, 44, { r: 7 });
     label(c, seen ? MAPS[n[0]]?.name || 'Salzwacht' : '???', 20, y + 6, 10, COL.gold, 'left', 700);
     if (n[0] === this.here) label(c, 'Du bist hier', E.LW - 20, y + 7.5, 7, COL.red, 'right', 700);
@@ -279,7 +291,8 @@ class Pass extends Screen {
     [['sturmsiegel', '#58d8e8'], ['helixpass', '#b07ae8'], ['tunnelkarte', '#f06a6a']].forEach(([k, col], i) => { c.fillStyle = s.bag[k] ? col : 'rgba(0,0,0,.35)'; c.beginPath(); const x = 66 + i * 16, y = y0 + 97; c.moveTo(x, y - 6); c.lineTo(x + 5, y); c.lineTo(x, y + 6); c.lineTo(x - 5, y); c.fill(); });
     label(c, 'Orden', 122, y0 + 93, 6, 'rgba(255,255,255,.65)', 'left', 700);
     ARENEN.forEach((A, i) => { const x = 148 + (i % 4) * 11, y = y0 + 92 + (i >> 2) * 10; c.fillStyle = s.flags['orden_' + A.n] ? A.col : 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(x, y, 4.2, 0, 7); c.fill(); if (s.flags['orden_' + A.n]) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - 1.2, y - 1.2, 1.3, 0, 7); c.fill(); } });
-    let y = y0 + 120; label(c, 'Ruf in Vaelis', 12, y, 8.5, COL.gold, 'left', 800); y += 14;
+    if (s.flags.ysmar) { label(c, 'Ysmar', 122, y0 + 113, 6, 'rgba(255,255,255,.65)', 'left', 700); for (let i = 0; i < 8; i++) { const A = YS_HALLEN[i], on = A && s.flags['orden_' + A.n], x = 148 + i * 10.5, yy = y0 + 114; c.fillStyle = on ? A.col : 'rgba(0,0,0,.35)'; c.beginPath(); c.moveTo(x, yy - 4.6); c.lineTo(x + 4.2, yy); c.lineTo(x, yy + 4.6); c.lineTo(x - 4.2, yy); c.fill(); if (on) { c.fillStyle = '#ffffff'; c.fillRect(x - 1.5, yy - 2, 1.4, 1.4); } } }
+    let y = y0 + (s.flags.ysmar ? 128 : 120); label(c, 'Ruf in Vaelis', 12, y, 8.5, COL.gold, 'left', 800); y += 14;
     Object.entries(REP).forEach(([k, n], i) => { const v = s.rep[k] || 0, col = ['#6ad88a', '#b07ae8', '#f06a6a'][i], bw = W - 110; label(c, n, 12, y, 7.5, COL.ink, 'left', 600); c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.roundRect(90, y + 2, bw, 5, 2.5); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(90 + bw / 2, y, 1, 9); c.fillStyle = col; const d = Math.max(-1, Math.min(1, v / 6)) * bw / 2; c.fillRect(d > 0 ? 90 + bw / 2 : 90 + bw / 2 + d, y + 2, Math.abs(d), 5); label(c, (v > 0 ? '+' : '') + v, W - 12, y, 7.5, col, 'right', 800); y += 14; });
     y += 4; label(c, 'Deine Entscheidungen', 12, y, 8.5, COL.gold, 'left', 800); y += 13;
     const L = [];

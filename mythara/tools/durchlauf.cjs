@@ -1,4 +1,4 @@
-// Durchlauf-Test der Hauptgeschichte (Welt 1): geht die Kette der Ziele Schritt für Schritt durch, indem die Flags gesetzt werden,
+// Durchlauf-Test der Hauptgeschichte (Welt 1 und Ysmar): geht die Kette der Ziele Schritt für Schritt durch, indem die Flags gesetzt werden,
 // die das Spiel an dieser Stelle setzt. Geprüft wird je Schritt: stimmt das angezeigte Ziel, kennt die Minikarte eine Zielkarte,
 // gibt es einen Weg dorthin (zu Fuß oder per Windreise), und sind alle Pflicht-Tore vorher zu und nachher offen.
 // Kein Ersatz für echtes Spielen: Kämpfe, Dialoge und Laufwege werden hier nicht gespielt.
@@ -15,10 +15,16 @@ const SCHRITTE = [ // [Flags, die jetzt dazukommen, erwarteter Anfang des Ziel-T
   [{ glutheim: 1 }, 'Der Rat von Glutheim (0/3)', 'glutheim'], [{ hedda: 1, krull: 1, rat: 'gilde' }, 'Die drei Schlösser (0/3)', 'glutheim'],
   [{ orden_3: 1 }, 'Die drei Schlösser (1/3)', 'glutheim'], [{ orden_4: 1 }, 'Die drei Schlösser (2/3)', 'torfstedt'], [{ tovinMoor: 1, raeuber: 1 }, 'Die drei Schlösser (2/3)', 'schlucht'],
   [{ orden_8: 1 }, 'Die Zentrale', 'glutheim'], [{ zAnkunft: 1, varn: 'duell' }, 'Unter dem Berg', 'zentrale'], [{ kap3: 1, ende: 'siegel' }, 'Nach der Geschichte', 'lindenhain'],
+  // Welt 2 – Ysmar
+  [{ erz: 1 }, 'Die Fähre nach Ysmar', 'salzwacht'], [{ ysmar: true, welt: 2 }, 'Ankunft in Ysmar', 'fjordholm'], [{ ys_ragna: true }, 'Die Schollenhalle', 'fjordholm'], [{ orden_9: 1, schlitten: 1 }, 'Über den Firnpass', 'firnweg'],
+  [{ 't:fp_rufer': 1 }, 'Nach Glimmvik', 'firnpass'], [{ ys_glimmvik: 1 }, 'Die Laternenhalle', 'glimmvik'], [{ orden_10: 1 }, 'Die Erzhalle', 'glimmvik'], [{ orden_11: 1, eisbohrer: 1 }, 'Das Große Horn', 'glimmvik'],
+  [{ ys_horn: 'still', ys_hakon: 1 }, 'Zum Spiegelsee', 'stollen'], [{ ys_reusvik: 1 }, 'Die Reusenhalle', 'reusvik'], [{ orden_12: 1 }, 'Ins Ewige Eis', 'reusvik'], [{ ys_ewigeis: 1 }, 'Die Harschhalle', 'ewigeis'],
+  [{ orden_13: 1, lagerfeuer: 1 }, 'Nach Hochwacht', 'ewigeis'], [{ ys_hochwacht: 1 }, 'Die Prismenhalle', 'hochwacht'], [{ orden_14: 1 }, 'Die Urschrift', 'hochwacht'], [{ ys_vetle: 1 }, 'Das Lied unter dem Eis (6/8)', 'hochwacht'],
 ];
 // Pflicht-Tore: [Karte, Ziel, Schritt-Titel, ab dem es offen sein muss]
 const TORE = [['lindenpfad', 'erlenpass', 'Der gesperrte Pass'], ['erlenfurt', 'aussenposten', 'Die Ätherpumpe'], ['kuestenweg', 'salzwacht', 'Die Küstenstraße'], ['salzwacht', 'see', 'Hinaus aufs Meer'],
-  ['hohlweg', 'glutheim', 'Der alte Hohlweg'], ['schlucht', 'arena8', 'Die drei Schlösser (2/3)#2'], ['glutheim', 'zentrale', 'Die Zentrale']];
+  ['hohlweg', 'glutheim', 'Der alte Hohlweg'], ['schlucht', 'arena8', 'Die drei Schlösser (2/3)#2'], ['glutheim', 'zentrale', 'Die Zentrale'],
+  ['firnweg', 'firnpass', 'Über den Firnpass'], ['glimmvik', 'stollen', 'Das Große Horn'], ['reusvik', 'ewigeis', 'Ins Ewige Eis'], ['ewigeis', 'hochwacht', 'Nach Hochwacht']];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8056/?dev&map=lindenhain&x=13&y=14'); await p.waitForTimeout(1800);

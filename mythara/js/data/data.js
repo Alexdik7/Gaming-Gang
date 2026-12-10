@@ -6,7 +6,7 @@ export const TYPES = {
 };
 // stark gegen / schwach gegen
 const S = { frost: ['flora', 'sturm'], flora: ['flut', 'fels'], glut: ['flora', 'schatten', 'frost'], flut: ['glut', 'fels'], sturm: ['flora', 'flut'], fels: ['glut', 'funke', 'sturm', 'frost'], funke: ['flut', 'sturm'], schatten: ['licht', 'normal'], licht: ['schatten'] };
-const Wk = { frost: ['glut', 'flut', 'frost'], flora: ['glut', 'flora', 'sturm'], glut: ['flut', 'glut', 'fels'], flut: ['flora', 'flut', 'funke'], sturm: ['fels', 'funke'], fels: ['flora', 'flut'], funke: ['flora', 'fels', 'funke'], schatten: ['schatten'], licht: ['licht', 'fels'], normal: ['fels'] };
+const Wk = { frost: ['glut', 'frost'], flora: ['glut', 'flora', 'sturm'], glut: ['flut', 'glut', 'fels'], flut: ['flora', 'flut', 'funke'], sturm: ['fels', 'funke'], fels: ['flora', 'flut'], funke: ['flora', 'fels', 'funke'], schatten: ['schatten'], licht: ['licht', 'fels'], normal: ['fels'] };
 // keine Wirkung: Funke prallt an Fels ab, Normal-Attacken gehen durch Schatten-Mythen hindurch
 export const IMMUNE = { funke: ['fels'], normal: ['schatten'] };
 export const eff = (atk, defs) => defs.reduce((m, d) => m * (IMMUNE[atk]?.includes(d) ? 0 : S[atk]?.includes(d) ? 2 : Wk[atk]?.includes(d) ? 0.5 : 1), 1);
