@@ -1,0 +1,52 @@
+// node formwerk/tools/e2e.cjs [Bildordner] – Durchlauf: Ziel wählen → Plan → Training → Auswertung.
+// Server: cd formwerk && python3 -m http.server 8057
+const { chromium } = require('playwright');
+const out = process.argv[2];
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: out ? 2 : 1 });
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  const shot = async (n) => { if (out) { await p.waitForTimeout(350); await p.screenshot({ path: `${out}/${n}.png` }); } };
+  const tap = (sel) => p.click(sel), txt = (s) => p.textContent(s), ok = (c, m) => { if (!c) throw new Error(m); };
+  await p.goto('http://localhost:8057/'); await p.evaluate(() => localStorage.clear()); await p.reload();
+  await shot('01-start');
+  await tap('[data-a=wiz]'); await shot('02-ziele');
+  await tap('[data-a=wgoal][data-id=calis]'); await shot('03-schwerpunkt');
+  await tap('[data-a=wfocus][data-id=grund]');
+  await tap('[data-a=wset][data-k=lvl][data-v="2"]'); await tap('[data-a=weq][data-id=park]'); await shot('04-rahmen');
+  await tap('[data-a=wstep][data-s="3"]'); await shot('05-vorschlag');
+  await tap('[data-a=wtake]'); await shot('06-heute');
+  ok((await txt('h2')).includes('Ganzkörper A'), 'Plan nicht aktiv');
+  // Plan anpassen: Satz-Zahl ändern, Übung hinzufügen
+  await tap('[data-a=go][data-p=plan]'); await p.fill('[data-c=item][data-k=sets][data-i="0"]', '2'); await p.dispatchEvent('[data-c=item][data-k=sets][data-i="0"]', 'change');
+  await shot('07-plan');
+  await tap('[data-a=addex]'); await p.fill('[data-c=q]', 'plank'); await shot('08-bibliothek'); await tap('.ex'); await shot('09-uebung'); await tap('[data-a=pickex]');
+  const n = await p.evaluate(() => FW.S().plans[0].days[0].items.length); ok(n === 7, 'Übung nicht hinzugefügt: ' + n);
+  await tap('[data-a=tab][data-p=home]'); await tap('[data-a=start]');
+  // Training: alles durchklicken
+  let sets = 0, shots = 0;
+  for (let i = 0; i < 80; i++) {
+    if (await p.$('[data-a=wsave]')) break;
+    if (await p.$('[data-a=rskip]:visible')) { if (shots === 1) { await shot('11-pause'); shots++; } await tap('[data-a=rskip]'); continue; }
+    if (await p.$('[data-a=setdone]')) { if (!shots) { await shot('10-training'); shots++; } if (sets === 1) await tap('[data-a=stp][data-k=v][data-d="1"]'); await tap('[data-a=setdone]'); sets++; continue; }
+    if (await p.$('[data-a=hstart]')) { if (shots < 4) { await tap('[data-a=hstart]'); await p.waitForTimeout(1300); await shot('12-timer'); shots = 4; await tap('[data-a=hstop]'); } else await tap('[data-a=hskip]'); sets++; continue; }
+    if (await p.$('[data-a=wnext]')) { await tap('[data-a=wnext]'); continue; }
+    throw new Error('Training hängt');
+  }
+  ok(sets > 15, 'zu wenige Sätze: ' + sets);
+  await p.evaluate(() => { FW.S().cur.start -= 52 * 60000; }); await tap('[data-a=rpe][data-v="7"]'); await shot('13-fertig');
+  await tap('[data-a=wsave]'); await shot('14-einheit');
+  const s = await p.evaluate(() => FW.S().log[0]); ok(s && s.kcal > 150 && s.rpe === 7 && s.items.length === 7, 'Einheit falsch: ' + JSON.stringify(s && [s.kcal, s.rpe]));
+  ok(await p.evaluate(() => FW.S().plans[0].next === 1 && !FW.S().cur), 'nächster Tag nicht gesetzt');
+  // zweite Einheit (älter) für die Kurven, dann Auswertung
+  await p.evaluate(() => { const S = FW.S(), a = JSON.parse(JSON.stringify(S.log[0])); for (let k = 1; k <= 5; k++) { const c = JSON.parse(JSON.stringify(a)); c.id = 'o' + k; c.date -= k * 4 * 864e5; c.kcal -= k * 12; c.dur -= k * 120; c.items.forEach((it) => it.sets.forEach((x) => x.v = Math.max(1, x.v - k))); S.log.unshift(c); } FW.go('stats'); });
+  await shot('15-fortschritt'); await tap('.ex'); await shot('16-kurve'); await tap('[data-a=close]');
+  await tap('[data-a=tab][data-p=lib]'); await tap('[data-a=go][data-p=skills]'); await tap('[data-a=skill][data-id=klimmzug]'); await shot('17-skills');
+  await tap('.step span[data-id=front_lever]'); await shot('18-figur'); await tap('[data-a=close]');
+  // eigene Übung
+  await tap('[data-a=go][data-p=lib]'); await tap('[data-a=newex]'); await p.fill('#nx_n', 'Sandsack tragen'); await tap('[data-a=saveex]');
+  ok(await p.evaluate(() => FW.S().custom.length === 1), 'eigene Übung fehlt');
+  // Neuladen behält alles
+  await p.reload(); ok(await p.evaluate(() => FW.S().log.length === 6 && FW.S().plans.length === 1), 'Speichern klappt nicht');
+  ok(!errs.length, 'Fehler in der Konsole: ' + errs.join(' | '));
+  console.log('e2e ok ·', sets, 'Sätze ·', s.kcal, 'kcal'); await b.close();
+})().catch((e) => { console.error('e2e FEHLER:', e.message); process.exit(1); });

@@ -1,0 +1,387 @@
+// Formwerk – Oberfläche. Seiten werden als HTML-Text gebaut, Klicks laufen über data-a.
+import { EXERCISES } from './exercises.js';
+import { MUS, EQ, CAT, LVL, EQ_SETS, GOALS, SKILLS, generate, defItem } from './plans.js';
+import * as ST from './stats.js';
+import { S, load, save, exportCode, importCode, reset } from './store.js';
+import { figure, figInit } from './anim.js';
+
+const VERSION = '0.2.0';
+const $ = (q) => document.querySelector(q);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
+let U = { page: 'home', arg: {}, f: { q: '', c: '', m: '', e: '' }, stat: 'load' };
+let BY = {};
+const all = () => EXERCISES.concat(S.custom);
+const reindex = () => { BY = Object.fromEntries(all().map((e) => [e.id, e])); };
+const X = (id) => BY[id] || { id, n: 'Gelöschte Übung', m: 'ganz', e: 'none', t: 0, l: 1, c: 'k', p: 'custom', h: '' };
+
+// ---------- Helfer ----------
+const pad = (n) => String(n).padStart(2, '0');
+const fmt = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60); };
+const dur = (s) => s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min' : Math.max(1, Math.round(s / 60)) + ' min';
+const day = (ts) => new Date(ts).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+const isMin = (it) => it.t && X(it.ex).p === 'cardio';
+const tgt = (it) => it.t ? (isMin(it) ? Math.round(it.tgt / 60) + ' min' : it.tgt + ' s') : it.tgt + ' Wdh';
+const kg = (w) => (Math.round(w * 100) / 100).toString().replace('.', ',');
+const line = (it) => `${it.sets} × ${tgt(it)}${it.w ? ' · ' + kg(it.w) + ' kg' : ''}`;
+const val = (m) => m.unit === 's' ? fmt(m.v) : m.unit === 'kg' ? kg(Math.round(m.v * 2) / 2) + ' kg' : Math.round(m.v) + ' Wdh';
+const plan = (id) => S.plans.find((p) => p.id === id);
+const active = () => plan(S.active) || S.plans[0] || null;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 2600); }
+
+/** Bild oder Figur einer Übung. Zwei Fotos wechseln als kleine Animation. */
+function media(e, cls = '') {
+  if (e.img) return `<div class="media ph ${cls}"><img src="img/ex/${e.id}_0.jpg" alt="" loading="lazy">${e.img > 1 && cls ? `<img class="b" src="img/ex/${e.id}_1.jpg" alt="" loading="lazy">` : ''}</div>`;
+  return `<div class="media fig ${cls}">${figure(e, !!cls)}</div>`;
+}
+const chip = (t, c = '') => `<span class="chip ${c}">${esc(t)}</span>`;
+const tags = (e) => chip(CAT[e.c], 'c-' + e.c) + chip(MUS[e.m]) + chip(EQ[e.e]) + chip(LVL[e.l]) + chip(e.t ? 'auf Zeit' : 'Wiederholungen');
+
+// ---------- Ton ----------
+let ac = null;
+function beep(freqs, len = 0.13) {
+  if (!S.profile.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== 'running') ac.resume();
+    freqs.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * (len + 0.05);
+      o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02);
+    });
+  } catch (e) { /* kein Ton */ }
+}
+let lock = null;
+async function wake(on) { try { if (on && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } else if (!on && lock) { lock.release(); lock = null; } } catch (e) { /* nicht verfügbar */ } }
+
+// ---------- Navigation ----------
+const TABS = [['home', 'Heute', '◉'], ['plans', 'Pläne', '▤'], ['lib', 'Übungen', '◈'], ['stats', 'Fortschritt', '◢']];
+function go(page, arg = {}) { U.page = page; U.arg = arg; closeSheet(); render(); main.scrollTop = 0; }
+function render() {
+  const full = ['workout', 'finish'].includes(U.page);
+  tabs.style.display = full ? 'none' : '';
+  const root = { home: 'home', plans: 'plans', plan: 'plans', wizard: 'plans', lib: 'lib', skills: 'lib', stats: 'stats', session: 'stats', profile: 'home' }[U.page];
+  tabs.innerHTML = TABS.map(([p, n, i]) => `<button data-a="tab" data-p="${p}" class="${root === p ? 'on' : ''}"><i>${i}</i>${n}</button>`).join('');
+  main.className = 'pg-' + U.page;
+  main.innerHTML = PAGES[U.page]();
+  wake(full);
+}
+const head = (t, back, right = '') => `<header class="hd">${back ? `<button class="ic" data-a="go" data-p="${back}">‹</button>` : ''}<h1>${esc(t)}</h1>${right}</header>`;
+
+const PAGES = {};
+
+// ---------- Heute ----------
+PAGES.home = () => {
+  const p = active(), gear = `<button class="ic" data-a="go" data-p="profile">⚙</button>`;
+  if (!p) return head('Formwerk', '', gear) + `
+    <section class="hero"><div class="logo">F</div><h2>Dein Training, dein Plan.</h2>
+    <p>Wähle ein Ziel, bekomme einen passenden Trainingsplan und lass dich Satz für Satz durchs Training führen.</p>
+    <button class="btn big" data-a="wiz">Ziel wählen</button>
+    <button class="btn ghost" data-a="go" data-p="lib">Übungen ansehen</button></section>`;
+  const d = p.days[p.next % p.days.length], w0 = ST.weekStart(Date.now()), wk = S.log.filter((s) => s.date >= w0);
+  const sum = (f) => wk.reduce((a, s) => a + f(s), 0);
+  return head('Heute', '', gear) + (S.cur ? `<button class="banner" data-a="resume">▶ Laufendes Training fortsetzen<small>${esc(S.cur.name)}</small></button>` : '') + `
+    <section class="card next">
+      <small>${esc(p.name)}</small><h2>${esc(d.name)}</h2>
+      <div class="daysel">${p.days.map((x, i) => `<button data-a="pickday" data-i="${i}" class="${i === p.next % p.days.length ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
+      <ol class="prev">${d.items.map((it) => `<li data-a="ex" data-id="${it.ex}">${media(X(it.ex))}<span><b>${esc(X(it.ex).n)}</b><small>${line(it)}</small></span></li>`).join('')}</ol>
+      <button class="btn big" data-a="start" ${d.items.length ? '' : 'disabled'}>Training starten</button>
+      <button class="btn ghost" data-a="go" data-p="plan" data-id="${p.id}">Plan anpassen</button>
+    </section>
+    <section class="tiles"><div><b>${wk.length}</b>Einheiten</div><div><b>${Math.round(sum((s) => s.dur) / 60)}</b>Minuten</div><div><b>${sum((s) => s.kcal)}</b>kcal</div><div><b>${sum(ST.load)}</b>Belastung</div></section>
+    <p class="hint">Diese Woche · Belastung = Anstrengung × Minuten</p>`;
+};
+
+// ---------- Ziel-Auswahl ----------
+PAGES.wizard = () => {
+  const w = S.wiz, G = GOALS.find((g) => g.id === w.goal), F = G && G.focus.find((f) => f.id === w.focus);
+  const crumbs = `<div class="crumbs"><button data-a="wstep" data-s="0" class="${w.step === 0 ? 'on' : ''}">${G ? G.icon + ' ' + G.n : '1 Ziel'}</button><button data-a="wstep" data-s="1" ${G ? '' : 'disabled'} class="${w.step === 1 ? 'on' : ''}">${F ? esc(F.n.replace('Skill: ', '')) : '2 Schwerpunkt'}</button><button data-a="wstep" data-s="2" ${F ? '' : 'disabled'} class="${w.step === 2 ? 'on' : ''}">3 Rahmen</button><button data-a="wstep" data-s="3" ${F ? '' : 'disabled'} class="${w.step === 3 ? 'on' : ''}">4 Plan</button></div>`;
+  let b = '';
+  if (w.step === 0) b = `<p class="lead">Was willst du erreichen?</p>` + GOALS.map((g) => `<button class="opt ${g.star ? 'star' : ''}" data-a="wgoal" data-id="${g.id}"><i>${g.icon}</i><span><b>${g.n}${g.star ? ' <em>Schwerpunkt</em>' : ''}</b><small>${g.d}</small></span></button>`).join('');
+  else if (w.step === 1) b = `<p class="lead">${G.n}: Worauf liegt der Schwerpunkt?</p>` + G.focus.map((f) => `<button class="opt" data-a="wfocus" data-id="${f.id}"><span><b>${f.n}</b><small>${f.d}</small></span></button>`).join('');
+  else if (w.step === 2) b = `
+    <p class="lead">Dein Stand</p><div class="seg">${[1, 2, 3].map((l) => `<button data-a="wset" data-k="lvl" data-v="${l}" class="${w.lvl === l ? 'on' : ''}">${LVL[l]}</button>`).join('')}</div>
+    <p class="lead">Trainingstage pro Woche</p><div class="seg">${[2, 3, 4, 5, 6].map((l) => `<button data-a="wset" data-k="days" data-v="${l}" class="${w.days === l ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <p class="lead">Was hast du zur Verfügung?</p><div class="grid2">${EQ_SETS.map((s) => `<button class="opt sm ${w.set === s.id ? 'on' : ''}" data-a="weq" data-id="${s.id}"><span><b>${s.n}</b><small>${s.d}</small></span></button>`).join('')}</div>
+    <div class="chips">${Object.keys(EQ).filter((k) => k !== 'none').map((k) => `<button class="chip ${w.eq.includes(k) ? 'on' : ''}" data-a="wtog" data-id="${k}">${EQ[k]}</button>`).join('')}</div>
+    <button class="btn big" data-a="wstep" data-s="3">Plan vorschlagen</button>`;
+  else {
+    const p = generate({ ...w, done: S.skills }, all()); U.draft = p;
+    b = `<section class="card"><small>Vorschlag</small><h2>${esc(p.name)}</h2><p class="hint">${p.info}</p>
+      ${p.days.map((d) => `<h3>${esc(d.name)}</h3><ol class="prev">${d.items.map((it) => `<li data-a="ex" data-id="${it.ex}">${media(X(it.ex))}<span><b>${esc(X(it.ex).n)}</b><small>${line(it)}</small></span></li>`).join('')}</ol>`).join('')}
+      </section><button class="btn big" data-a="wtake">Plan übernehmen</button><p class="hint">Danach kannst du jede Übung, Sätze, Wiederholungen, Zeiten und Gewichte frei anpassen.</p>`;
+  }
+  return head('Neuer Plan', 'plans') + crumbs + b;
+};
+
+// ---------- Pläne ----------
+PAGES.plans = () => head('Pläne') + (S.plans.length ? S.plans.map((p) => `<button class="opt ${p.id === S.active ? 'on' : ''}" data-a="go" data-p="plan" data-id="${p.id}"><span><b>${esc(p.name)}${p.id === S.active ? ' <em>aktiv</em>' : ''}</b><small>${esc(p.info || '')} · ${p.days.length} ${p.days.length === 1 ? 'Tag' : 'Tage'}</small></span><i>›</i></button>`).join('') : `<p class="empty">Noch kein Plan. Lass dir einen vorschlagen oder bau dir einen eigenen.</p>`) + `
+  <button class="btn big" data-a="wiz">＋ Plan vorschlagen lassen</button><button class="btn ghost" data-a="newplan">＋ Leerer Plan</button>`;
+
+PAGES.plan = () => {
+  const p = plan(U.arg.id); if (!p) return PAGES.plans();
+  const di = Math.min(U.arg.day || 0, p.days.length - 1), d = p.days[di];
+  const num = (k, i, v, step = 1) => `<input type="number" inputmode="decimal" step="${step}" min="0" value="${v}" data-c="item" data-k="${k}" data-i="${i}">`;
+  return head('Plan anpassen', 'plans') + `
+    <input class="title" value="${esc(p.name)}" data-c="pname" placeholder="Name des Plans">
+    <div class="daysel">${p.days.map((x, i) => `<button data-a="eday" data-i="${i}" class="${i === di ? 'on' : ''}">${esc(x.name)}</button>`).join('')}<button data-a="addday">＋ Tag</button></div>
+    ${d ? `<div class="row"><input class="sub" value="${esc(d.name)}" data-c="dname" placeholder="Name des Tages"><button class="ic danger" data-a="delday" title="Tag löschen">🗑</button></div>
+    ${d.items.map((it, i) => { const e = X(it.ex); return `<div class="item">
+      <div class="ih" >${media(e)}<b data-a="ex" data-id="${e.id}">${esc(e.n)}</b><button class="ic" data-a="mv" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'}>↑</button><button class="ic" data-a="mv" data-i="${i}" data-d="1" ${i < d.items.length - 1 ? '' : 'disabled'}>↓</button><button class="ic danger" data-a="rm" data-i="${i}">✕</button></div>
+      <div class="ir"><label>Sätze${num('sets', i, it.sets)}</label>
+      <label><button class="mode" data-a="mode" data-i="${i}">${it.t ? (isMin(it) ? 'Minuten' : 'Sekunden') : 'Wdh'} ⇄</button>${num('tgt', i, isMin(it) ? Math.round(it.tgt / 60) : it.tgt)}</label>
+      <label>kg${num('w', i, it.w, 0.5)}</label><label>Pause s${num('rest', i, it.rest, 5)}</label></div></div>`; }).join('')}
+    <button class="btn ghost" data-a="addex">＋ Übung hinzufügen</button>` : ''}
+    <div class="sp"></div>
+    ${p.id === S.active ? '' : `<button class="btn" data-a="setactive">Als aktiven Plan setzen</button>`}
+    <button class="btn ghost danger" data-a="delplan">Plan löschen</button>`;
+};
+
+// ---------- Übungen ----------
+const libList = () => {
+  const f = U.f, q = f.q.trim().toLowerCase();
+  const l = all().filter((e) => (!f.c || e.c === f.c) && (!f.m || e.m === f.m) && (!f.e || e.e === f.e) && (!q || e.n.toLowerCase().includes(q)));
+  return `<p class="hint">${l.length} Übungen</p>` + l.map((e) => `<button class="ex" data-a="ex" data-id="${e.id}">${media(e)}<span><b>${esc(e.n)}</b><small>${MUS[e.m]} · ${EQ[e.e]} · ${LVL[e.l]}</small></span><i>${e.t ? '⏱' : ''}</i></button>`).join('');
+};
+PAGES.lib = () => {
+  const f = U.f, pk = U.arg.pick, sel = (k, o, all) => `<select data-c="filter" data-k="${k}"><option value="">${all}</option>${Object.entries(o).map(([v, n]) => `<option value="${v}" ${f[k] === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  return head(pk ? 'Übung wählen' : 'Übungen', pk ? 'plan' : '', pk ? '' : `<button class="ic" data-a="newex">＋</button>`) + `
+    ${pk ? '' : `<div class="seg"><button class="on">Bibliothek</button><button data-a="go" data-p="skills">Skill-Pfade</button></div>`}
+    <input class="search" type="search" placeholder="Suchen …" value="${esc(f.q)}" data-c="q" autocapitalize="off">
+    <div class="chips">${[['', 'Alle'], ...Object.entries(CAT)].map(([v, n]) => `<button class="chip ${f.c === v ? 'on' : ''}" data-a="fcat" data-v="${v}">${n}</button>`).join('')}</div>
+    <div class="row">${sel('m', MUS, 'Alle Muskeln')}${sel('e', EQ, 'Alle Geräte')}</div>
+    <div id="liblist">${libList()}</div>`;
+};
+PAGES.skills = () => head('Skill-Pfade') + `<div class="seg"><button data-a="go" data-p="lib">Bibliothek</button><button class="on">Skill-Pfade</button></div>
+  <p class="hint">Stufe für Stufe zum Ziel. Hake ab, was du sauber kannst – neue Calisthenics-Pläne setzen dann an der richtigen Stelle an.</p>` +
+  Object.entries(SKILLS).map(([k, s]) => { const n = s.chain.filter((id) => S.skills[id]).length; return `<section class="card"><h2>${s.n}</h2><div class="bar"><i style="width:${n / s.chain.length * 100}%"></i></div>
+    ${s.chain.map((id, i) => `<div class="step ${S.skills[id] ? 'done' : ''}"><button class="tick" data-a="skill" data-id="${id}">${S.skills[id] ? '✓' : i + 1}</button><span data-a="ex" data-id="${id}"><b>${esc(X(id).n)}</b><small>${LVL[X(id).l]}${X(id).t ? ' · auf Zeit' : ''}</small></span></div>`).join('')}</section>`; }).join('');
+
+// ---------- Fortschritt ----------
+function bars(vals, labels) {
+  const mx = Math.max(1, ...vals);
+  return `<div class="bars">${vals.map((v, i) => `<div><span>${v || ''}</span><i style="height:${Math.round(v / mx * 100)}%"></i><small>${labels[i]}</small></div>`).join('')}</div>`;
+}
+function chart(pts) {
+  if (pts.length < 2) return `<p class="hint">Nach der zweiten Einheit siehst du hier deine Kurve.</p>`;
+  const W = 320, H = 130, v = pts.map((p) => p.v), lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1;
+  const xy = pts.map((p, i) => [12 + i * (W - 24) / (pts.length - 1), H - 18 - (p.v - lo) / sp * (H - 40)]);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><polyline points="${xy.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === xy.length - 1 ? 5 : 3}"/>`).join('')}<text x="12" y="${H - 2}">${day(pts[0].d)}</text><text x="${W - 12}" y="${H - 2}" text-anchor="end">${day(pts[pts.length - 1].d)}</text><text x="${W - 12}" y="12" text-anchor="end">Bestwert ${val({ v: hi, unit: pts[0].unit })}</text></svg>`;
+}
+const ARROW = { 1: ['▲', 'up', 'besser'], 0: ['●', 'eq', 'gleich'], '-1': ['▼', 'dn', 'schwächer'] };
+PAGES.stats = () => {
+  if (!S.log.length) return head('Fortschritt') + `<p class="empty">Noch keine Einheit gespeichert. Nach deinem ersten Training findest du hier Verlauf, Kalorien, Belastung und deine Entwicklung je Übung.</p>`;
+  const now = ST.weekStart(Date.now()), W = 7 * 864e5, wk = [...Array(8)].map((_, i) => now - (7 - i) * W);
+  const F = { load: ['Belastung', ST.load], kcal: ['kcal', (s) => s.kcal], min: ['Minuten', (s) => Math.round(s.dur / 60)], vol: ['Gewicht (kg)', ST.volume] };
+  const vals = wk.map((w) => S.log.filter((s) => s.date >= w - 36e5 && s.date < w + W - 36e5).reduce((a, s) => a + F[U.stat][1](s), 0));
+  const tr = ST.trend(vals.slice(-4)), ids = [...new Set(S.log.flatMap((s) => s.items.map((i) => i.ex)))];
+  const rows = ids.map((id) => ({ id, se: ST.series(S.log, id, BY) })).filter((r) => r.se.length).sort((a, b) => b.se[b.se.length - 1].d - a.se[a.se.length - 1].d);
+  const tot = (f) => S.log.reduce((a, s) => a + f(s), 0);
+  return head('Fortschritt') + `
+    <section class="tiles"><div><b>${S.log.length}</b>Einheiten</div><div><b>${Math.round(tot((s) => s.dur) / 3600 * 10) / 10}</b>Stunden</div><div><b>${tot((s) => s.kcal).toLocaleString('de-DE')}</b>kcal</div><div><b>${Math.round(tot(ST.volume) / 100) / 10}</b>Tonnen</div></section>
+    <section class="card"><div class="seg sm">${Object.entries(F).map(([k, f]) => `<button data-a="stat" data-k="${k}" class="${U.stat === k ? 'on' : ''}">${f[0]}</button>`).join('')}</div>
+    ${bars(vals, wk.map((w) => new Date(w).getDate() + '.' + (new Date(w).getMonth() + 1) + '.'))}
+    <p class="hint">Je Woche, letzte 8 Wochen · Tendenz <span class="${ARROW[tr][1]}">${ARROW[tr][0]} ${ARROW[tr][2]}</span></p></section>
+    <h3>Entwicklung je Übung</h3>
+    ${rows.map((r) => { const t = ST.trend(r.se.map((x) => x.v)), l = r.se[r.se.length - 1]; return `<button class="ex" data-a="ex" data-id="${r.id}">${media(X(r.id))}<span><b>${esc(X(r.id).n)}</b><small>${val(l)}${l.unit === 'kg' ? ' geschätzte Maximalkraft' : ''} · ${r.se.length}×</small></span><i class="${ARROW[t][1]}">${ARROW[t][0]}</i></button>`; }).join('')}
+    <h3>Verlauf</h3>
+    ${[...S.log].reverse().map((s) => `<button class="opt" data-a="go" data-p="session" data-id="${s.id}"><span><b>${esc(s.name)}</b><small>${day(s.date)} · ${dur(s.dur)} · ${s.kcal} kcal · Anstrengung ${s.rpe}/10</small></span><i>›</i></button>`).join('')}`;
+};
+PAGES.session = () => {
+  const s = S.log.find((x) => x.id === U.arg.id); if (!s) return PAGES.stats();
+  return head(s.name, 'stats') + `<p class="hint">${day(s.date)} · ${esc(s.plan || '')}</p>
+    <section class="tiles"><div><b>${dur(s.dur).replace(' min', '')}</b>Minuten</div><div><b>${s.kcal}</b>kcal</div><div><b>${s.rpe}/10</b>Anstrengung</div><div><b>${ST.load(s)}</b>Belastung</div></section>
+    ${s.items.map((it) => `<div class="item"><div class="ih" data-a="ex" data-id="${it.ex}">${media(X(it.ex))}<b>${esc(X(it.ex).n)}</b></div><div class="done">${it.sets.filter((x) => x.done).map((x) => chip(it.t ? fmt(x.v) : x.v + (x.w ? ' × ' + kg(x.w) + ' kg' : ' Wdh'))).join('') || chip('ausgelassen')}</div></div>`).join('')}
+    <button class="btn ghost danger" data-a="delsession">Einheit löschen</button>`;
+};
+
+// ---------- Profil ----------
+PAGES.profile = () => head('Einstellungen', 'home') + `
+  <section class="card"><label class="fld">Körpergewicht in kg<input type="number" inputmode="decimal" value="${S.profile.kg}" data-c="kg"></label><p class="hint">Wird nur für die Kalorien-Schätzung gebraucht.</p>
+  <label class="fld chk"><input type="checkbox" ${S.profile.sound ? 'checked' : ''} data-c="sound"> Signaltöne für Timer und Pausen</label></section>
+  <section class="card"><h3>Sicherung</h3><p class="hint">Alles liegt nur auf diesem Gerät. Mit dem Code kannst du deine Daten sichern oder auf ein anderes Gerät bringen.</p>
+  <button class="btn" data-a="export">Sicherungs-Code kopieren</button><textarea id="code" placeholder="Code hier einfügen …"></textarea><button class="btn ghost" data-a="import">Code laden</button></section>
+  <button class="btn ghost danger" data-a="reset">Alles zurücksetzen</button><p class="hint">Formwerk ${VERSION} · Übungsfotos: free-exercise-db (gemeinfrei)</p>`;
+
+// ---------- Übungs-Blatt ----------
+function closeSheet() { sheet.className = ''; sheet.innerHTML = ''; }
+function openSheet(html) { sheet.innerHTML = `<div class="sh"><button class="ic close" data-a="close">✕</button>${html}</div>`; sheet.className = 'on'; }
+function exSheet(id) {
+  const e = X(id), se = ST.series(S.log, id, BY), pk = U.page === 'lib' && U.arg.pick;
+  openSheet(`${media(e, 'anim')}<h2>${esc(e.n)}</h2><div class="chips">${tags(e)}</div><p>${esc(e.h || '')}</p>
+    ${se.length ? `<h3>Deine Entwicklung</h3>${chart(se)}` : ''}
+    ${pk ? `<button class="btn big" data-a="pickex" data-id="${id}">Zum Plan hinzufügen</button>` : ''}
+    ${e.own ? `<button class="btn ghost danger" data-a="delex" data-id="${id}">Eigene Übung löschen</button>` : ''}`);
+}
+function newExSheet() {
+  const sel = (id, o) => `<select id="${id}">${Object.entries(o).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>`;
+  openSheet(`<h2>Eigene Übung</h2><label class="fld">Name<input id="nx_n" placeholder="z. B. Sandsack-Kniebeuge"></label>
+    <div class="row"><label class="fld">Bereich${sel('nx_c', CAT)}</label><label class="fld">Art${sel('nx_t', { 0: 'Wiederholungen', 1: 'auf Zeit' })}</label></div>
+    <div class="row"><label class="fld">Muskel${sel('nx_m', MUS)}</label><label class="fld">Gerät${sel('nx_e', EQ)}</label></div>
+    <label class="fld">Stufe${sel('nx_l', { 1: LVL[1], 2: LVL[2], 3: LVL[3] })}</label>
+    <label class="fld">Hinweis zur Ausführung<textarea id="nx_h" placeholder="Worauf achten?"></textarea></label>
+    <button class="btn big" data-a="saveex">Speichern</button>`);
+}
+
+// ---------- Training ----------
+const cur = () => S.cur;
+function lastSets(id) { for (let i = S.log.length - 1; i >= 0; i--) { const it = S.log[i].items.find((x) => x.ex === id); if (it && it.sets.some((x) => x.done)) return it.sets.filter((x) => x.done); } return null; }
+function startWorkout() {
+  const p = active(), di = p.next % p.days.length, d = p.days[di];
+  S.cur = { plan: p.id, pname: p.name, di, name: d.name, start: Date.now(), i: 0, rest: 0, hold: 0,
+    items: d.items.map((it) => { const l = lastSets(it.ex), w = l && !it.t ? l[l.length - 1].w || it.w : it.w; return { ex: it.ex, t: it.t, tgt: it.tgt, rest: it.rest, w0: w, sets: [...Array(it.sets)].map(() => ({ v: it.tgt, w, done: 0 })) }; }) };
+  seek(0); save(); beep([660]); go('workout');
+}
+const setIdx = (it) => it.sets.findIndex((x) => !x.done);
+function seek(i) { const c = cur(); c.i = i; c.hold = 0; const it = c.items[i], k = setIdx(it); c.in = k < 0 ? null : { v: it.sets[k].v, w: it.sets[k].w }; }
+function nextOpen(from) { const c = cur(), n = c.items.length; for (let k = 1; k <= n; k++) { const j = (from + k) % n; if (setIdx(c.items[j]) >= 0) return j; } return -1; }
+function logSet(v) {
+  const c = cur(), it = c.items[c.i], k = setIdx(it); if (k < 0) return;
+  Object.assign(it.sets[k], { v, w: it.t ? 0 : c.in.w, done: 1 });
+  it.sets.slice(k + 1).forEach((x) => { if (!it.t) x.w = c.in.w; });
+  c.hold = 0;
+  const more = setIdx(it) >= 0, nx = more ? c.i : nextOpen(c.i);
+  if (nx < 0) { c.rest = 0; save(); return go('finish'); }
+  c.rest = it.rest ? Date.now() + it.rest * 1000 : 0; c.restAll = it.rest; c.beeped = 0;
+  seek(nx); save(); render();
+}
+PAGES.workout = () => {
+  const c = cur(); if (!c) return PAGES.home();
+  const it = c.items[c.i], e = X(it.ex), k = setIdx(it), l = lastSets(it.ex), n = c.items.length, done = it.sets.filter((x) => x.done);
+  const stp = (key, v, step, unit) => `<div class="stp"><button data-a="stp" data-k="${key}" data-d="${-step}">−</button><label><input type="number" inputmode="decimal" value="${v}" data-c="win" data-k="${key}"><small>${unit}</small></label><button data-a="stp" data-k="${key}" data-d="${step}">＋</button></div>`;
+  let body;
+  if (k < 0) body = `<p class="ok">Alle Sätze erledigt ✓</p><button class="btn big" data-a="wnext">${nextOpen(c.i) < 0 ? 'Training abschließen' : 'Nächste Übung'}</button>`;
+  else if (it.t) body = `<div class="clock ${c.hold ? 'run' : ''}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle id="ring" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><b id="hold">${fmt(it.tgt)}</b><small id="holdmsg">Ziel ${tgt(it)}</small></div>
+      ${c.hold ? `<button class="btn big stop" data-a="hstop">Stopp &amp; eintragen</button>` : `<button class="btn big" data-a="hstart">▶ Timer starten</button><button class="btn ghost" data-a="hskip">Ohne Timer abhaken (${tgt(it)})</button>`}`;
+  else body = `<div class="stps">${stp('v', c.in.v, 1, 'Wiederholungen')}${stp('w', kg(c.in.w).replace(',', '.'), 2.5, ['none', 'bar', 'dip', 'ring'].includes(e.e) ? 'kg Zusatzgewicht' : 'kg')}</div><button class="btn big" data-a="setdone">Satz fertig ✓</button>`;
+  return `<header class="hd w"><button class="ic" data-a="wquit">✕</button><h1>${esc(c.name)}</h1><b id="wclock">${fmt((Date.now() - c.start) / 1000)}</b></header>
+    <div class="dots">${c.items.map((x, i) => `<button data-a="wjump" data-i="${i}" class="${i === c.i ? 'on' : ''} ${setIdx(x) < 0 ? 'dd' : ''}">${i + 1}</button>`).join('')}</div>
+    <div id="rest" class="rest" style="display:none"><div><small>Pause</small><b id="restt">0:00</b></div><div class="rbar"><i id="restbar"></i></div><button data-a="radd">+15 s</button><button data-a="rskip">Weiter</button></div>
+    <section class="wcard">${media(e, 'anim')}
+      <small class="cnt">Übung ${c.i + 1} von ${n}</small><h2 data-a="ex" data-id="${e.id}">${esc(e.n)}</h2><p class="cue">${esc(e.h || '')}</p>
+      <div class="setline"><b>${k < 0 ? '' : `Satz ${k + 1} von ${it.sets.length}`}</b><span>Ziel ${tgt(it)}${l ? ' · zuletzt ' + (it.t ? fmt(Math.max(...l.map((x) => x.v))) : l.map((x) => x.v).join('/') + (l[0].w ? ' @ ' + kg(l[0].w) + ' kg' : '')) : ''}</span></div>
+      ${body}
+      <div class="done">${done.map((x, i) => `<button class="chip on" data-a="undo" data-i="${i}">${it.t ? fmt(x.v) : x.v + (x.w ? ' × ' + kg(x.w) : '')} ✓</button>`).join('')}${k >= 0 ? `<button class="chip" data-a="addset">＋ Satz</button>` : ''}</div>
+    </section>
+    <footer class="wf"><button class="btn ghost" data-a="wprev" ${c.i ? '' : 'disabled'}>‹ Zurück</button><button class="btn ghost" data-a="wend">Beenden</button><button class="btn ghost" data-a="wskip">Überspringen ›</button></footer>`;
+};
+const RPE = ['', 'sehr leicht', 'sehr leicht', 'leicht', 'leicht', 'mittel', 'mittel', 'anstrengend', 'hart', 'sehr hart', 'alles gegeben'];
+PAGES.finish = () => {
+  const c = cur(); if (!c) return PAGES.home();
+  c.end = c.end || Date.now(); c.rpe = c.rpe || 6;
+  const n = c.items.reduce((a, it) => a + it.sets.filter((x) => x.done).length, 0);
+  return head('Geschafft!') + `<section class="hero fin"><div class="logo">✓</div><h2>${esc(c.name)}</h2><p>${dur((c.end - c.start) / 1000)} · ${n} Sätze</p></section>
+    <section class="card"><h3>Wie anstrengend war es?</h3><div class="rpe">${[...Array(10)].map((_, i) => `<button data-a="rpe" data-v="${i + 1}" class="${c.rpe === i + 1 ? 'on' : ''}">${i + 1}</button>`).join('')}</div><p class="hint" id="rpet">${c.rpe} – ${RPE[c.rpe]}</p></section>
+    <button class="btn big" data-a="wsave" ${n ? '' : 'disabled'}>Einheit speichern</button><button class="btn ghost" data-a="resume">Zurück ins Training</button><button class="btn ghost danger" data-a="wdrop">Verwerfen</button>`;
+};
+function saveWorkout() {
+  const c = cur(), s = { id: 's' + c.start.toString(36), date: c.start, plan: c.pname, name: c.name, dur: Math.round((c.end - c.start) / 1000), rpe: c.rpe, items: c.items.map((it) => ({ ex: it.ex, t: it.t, sets: it.sets.map((x) => ({ v: x.v, w: x.w, done: x.done })) })) };
+  s.kcal = ST.kcal(s, S.profile.kg, BY);
+  const prs = s.items.filter((it) => { const m = ST.metric(it, BY[it.ex]), old = ST.series(S.log, it.ex, BY); return m && old.length && old[0].unit === m.unit && m.v > Math.max(...old.map((x) => x.v)) * 1.001; }).map((it) => X(it.ex).n);
+  S.log.push(s);
+  const p = plan(c.plan);
+  if (p) { p.next = (c.di + 1) % p.days.length; const d = p.days[c.di]; if (d) c.items.forEach((it) => { const pi = d.items.find((x) => x.ex === it.ex), ds = it.sets.filter((x) => x.done); if (pi && !it.t && ds.length) pi.w = ds[ds.length - 1].w; }); }
+  S.cur = null; save(); beep([523, 659, 784]);
+  go('session', { id: s.id });
+  toast(prs.length ? '🏆 Neuer Bestwert: ' + prs.slice(0, 2).join(', ') : `Gespeichert · ${s.kcal} kcal`);
+}
+
+// Uhr, Pause und Halte-Timer laufen über Zeitstempel – so stimmen sie auch nach einem App-Wechsel.
+function tick() {
+  const c = cur(); if (!c || U.page !== 'workout') return;
+  const now = Date.now(), cl = $('#wclock'); if (cl) cl.textContent = fmt((now - c.start) / 1000);
+  const r = $('#rest');
+  if (r) {
+    const left = (c.rest - now) / 1000;
+    if (c.rest && left > 0) {
+      r.style.display = ''; $('#restt').textContent = fmt(Math.ceil(left)); $('#restbar').style.width = Math.max(0, Math.min(100, left / (c.restAll || 1) * 100)) + '%';
+      const s = Math.ceil(left); if (s <= 3 && c.beeped !== s) { c.beeped = s; beep([440], 0.07); }
+    } else { if (c.rest) { c.rest = 0; beep([880, 880]); save(); } r.style.display = 'none'; }
+  }
+  const h = $('#hold');
+  if (h && c.hold) {
+    const it = c.items[c.i], el = (now - c.hold) / 1000, left = it.tgt - el;
+    h.textContent = left > 0 ? fmt(Math.ceil(left)) : '+' + fmt(-left);
+    $('#ring').style.strokeDashoffset = Math.max(0, left / it.tgt * 100);
+    const s = Math.ceil(left);
+    if (left > 0 && s <= 3 && c.hb !== s) { c.hb = s; beep([440], 0.07); }
+    if (left <= 0 && !c.hgoal) { c.hgoal = 1; beep([659, 784, 1047]); $('#holdmsg').textContent = 'Ziel erreicht! Lang genug.'; h.parentNode.classList.add('goal'); }
+  }
+}
+
+// ---------- Aktionen ----------
+const curDay = () => { const p = plan(U.arg.id); return p.days[Math.min(U.arg.day || 0, p.days.length - 1)]; };
+const A = {
+  tab: (d) => go(d.p), go: (d) => go(d.p, d.id ? { id: d.id } : U.page === 'lib' && d.p === 'plan' ? U.arg.pick : {}),
+  close: closeSheet, ex: (d) => exSheet(d.id),
+  wiz: () => { S.wiz = S.wiz && S.wiz.eq ? { ...S.wiz, step: 0 } : { step: 0, goal: null, focus: null, lvl: 1, days: 3, set: 'nix', eq: [] }; go('wizard'); },
+  wstep: (d) => { S.wiz.step = +d.s; render(); main.scrollTop = 0; },
+  wgoal: (d) => { const g = GOALS.find((x) => x.id === d.id); Object.assign(S.wiz, { goal: d.id, focus: g.focus.length === 1 ? g.focus[0].id : null, step: g.focus.length === 1 ? 2 : 1 }); render(); main.scrollTop = 0; },
+  wfocus: (d) => { Object.assign(S.wiz, { focus: d.id, step: 2 }); render(); main.scrollTop = 0; },
+  wset: (d) => { S.wiz[d.k] = +d.v; render(); },
+  weq: (d) => { S.wiz.set = d.id; S.wiz.eq = [...EQ_SETS.find((s) => s.id === d.id).eq]; render(); },
+  wtog: (d) => { const q = S.wiz.eq, i = q.indexOf(d.id); i < 0 ? q.push(d.id) : q.splice(i, 1); S.wiz.set = ''; render(); },
+  wtake: () => { S.plans.push(U.draft); S.active = U.draft.id; save(); go('home'); toast('Plan übernommen'); },
+  newplan: () => { const p = { id: 'p' + Date.now().toString(36), name: 'Mein Plan', info: 'Eigener Plan', next: 0, days: [{ name: 'Tag 1', items: [] }] }; S.plans.push(p); if (!S.active) S.active = p.id; save(); go('plan', { id: p.id }); },
+  pickday: (d) => { active().next = +d.i; save(); render(); },
+  eday: (d) => { U.arg.day = +d.i; render(); },
+  addday: () => { const p = plan(U.arg.id); p.days.push({ name: 'Tag ' + (p.days.length + 1), items: [] }); U.arg.day = p.days.length - 1; save(); render(); },
+  delday: () => { const p = plan(U.arg.id); if (p.days.length < 2) return toast('Ein Plan braucht mindestens einen Tag'); if (!confirm('Diesen Tag löschen?')) return; p.days.splice(U.arg.day || 0, 1); p.next = 0; U.arg.day = 0; save(); render(); },
+  mv: (d) => { const it = curDay().items, i = +d.i, j = i + +d.d; [it[i], it[j]] = [it[j], it[i]]; save(); render(); },
+  rm: (d) => { curDay().items.splice(+d.i, 1); save(); render(); },
+  mode: (d) => { const it = curDay().items[+d.i]; it.t = it.t ? 0 : 1; it.tgt = it.t ? (isMin(it) ? 600 : 30) : 10; save(); render(); },
+  addex: () => go('lib', { pick: { id: U.arg.id, day: U.arg.day || 0 } }),
+  pickex: (d) => { const pk = U.arg.pick, p = plan(pk.id); p.days[pk.day].items.push(defItem(X(d.id), p.lvl || 2, 'acc', p.goal || 'muskel')); save(); go('plan', pk); toast('Hinzugefügt'); },
+  setactive: () => { S.active = U.arg.id; save(); render(); toast('Aktiver Plan gewechselt'); },
+  delplan: () => { if (!confirm('Diesen Plan wirklich löschen?')) return; S.plans = S.plans.filter((p) => p.id !== U.arg.id); if (S.active === U.arg.id) S.active = S.plans[0] ? S.plans[0].id : null; save(); go('plans'); },
+  fcat: (d) => { U.f.c = d.v; render(); },
+  skill: (d) => { S.skills[d.id] ? delete S.skills[d.id] : S.skills[d.id] = 1; save(); render(); },
+  newex: newExSheet,
+  saveex: () => { const n = $('#nx_n').value.trim(); if (!n) return toast('Bitte einen Namen eingeben'); S.custom.push({ id: 'x' + Date.now().toString(36), n, own: 1, p: 'custom', c: $('#nx_c').value, t: +$('#nx_t').value, m: $('#nx_m').value, e: $('#nx_e').value, l: +$('#nx_l').value, h: $('#nx_h').value.trim() }); reindex(); save(); closeSheet(); render(); toast('Übung gespeichert'); },
+  delex: (d) => { if (!confirm('Übung löschen? Sie verschwindet auch aus deinen Plänen.')) return; S.custom = S.custom.filter((e) => e.id !== d.id); S.plans.forEach((p) => p.days.forEach((x) => x.items = x.items.filter((i) => i.ex !== d.id))); reindex(); save(); closeSheet(); render(); },
+  stat: (d) => { U.stat = d.k; render(); },
+  delsession: () => { if (!confirm('Diese Einheit löschen?')) return; S.log = S.log.filter((s) => s.id !== U.arg.id); save(); go('stats'); },
+  export: async () => { const t = exportCode(); $('#code').value = t; try { await navigator.clipboard.writeText(t); toast('Code kopiert'); } catch (e) { $('#code').select(); toast('Code markiert – jetzt kopieren'); } },
+  import: () => { try { importCode($('#code').value.trim()); reindex(); go('home'); toast('Daten geladen'); } catch (e) { toast('Das ist kein gültiger Code'); } },
+  reset: () => { if (confirm('Wirklich alle Pläne und den ganzen Verlauf löschen?')) { reset(); reindex(); go('home'); } },
+  // Training
+  start: startWorkout, resume: () => { S.cur.end = 0; go('workout'); },
+  stp: (d) => { const c = cur(); c.in[d.k] = Math.max(0, Math.round((+c.in[d.k] + +d.d) * 100) / 100); save(); render(); },
+  setdone: () => { beep([784]); logSet(cur().in.v); },
+  hstart: () => { const c = cur(); c.hold = Date.now(); c.hgoal = 0; c.hb = 0; c.rest = 0; save(); beep([660]); render(); },
+  hstop: () => { const c = cur(); logSet(Math.max(1, Math.round((Date.now() - c.hold) / 1000))); },
+  hskip: () => logSet(cur().items[cur().i].tgt),
+  radd: () => { const c = cur(); c.rest += 15000; c.restAll += 15; save(); }, rskip: () => { cur().rest = 0; save(); tick(); },
+  wjump: (d) => { seek(+d.i); save(); render(); },
+  wprev: () => { seek(cur().i - 1); save(); render(); },
+  wskip: () => { const c = cur(), nx = nextOpen(c.i); if (nx < 0 || nx === c.i) return go('finish'); seek(nx); save(); render(); },
+  wnext: () => { const nx = nextOpen(cur().i); if (nx < 0) return go('finish'); seek(nx); save(); render(); },
+  undo: (d) => { const c = cur(), it = c.items[c.i]; it.sets.filter((x) => x.done)[+d.i].done = 0; it.sets.sort((a, b) => b.done - a.done); seek(c.i); save(); render(); },
+  addset: () => { const c = cur(), it = c.items[c.i]; it.sets.push({ v: it.tgt, w: c.in ? c.in.w : it.w0, done: 0 }); save(); render(); },
+  wend: () => go('finish'), wquit: () => go('home'),
+  rpe: (d) => { cur().rpe = +d.v; save(); render(); },
+  wsave: saveWorkout,
+  wdrop: () => { if (confirm('Dieses Training verwerfen?')) { S.cur = null; save(); go('home'); } },
+};
+const C = {
+  pname: (el) => { plan(U.arg.id).name = el.value.trim() || 'Plan'; }, dname: (el) => { curDay().name = el.value.trim() || 'Tag'; },
+  item: (el, d) => { const it = curDay().items[+d.i]; let v = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); if (d.k === 'tgt' && isMin(it)) v *= 60; if (d.k === 'sets') v = Math.max(1, Math.min(20, Math.round(v))); it[d.k] = v; },
+  filter: (el, d) => { U.f[d.k] = el.value; $('#liblist').innerHTML = libList(); return 1; },
+  kg: (el) => { S.profile.kg = Math.max(30, Math.min(250, parseFloat(el.value.replace(',', '.')) || 75)); }, sound: (el) => { S.profile.sound = el.checked ? 1 : 0; },
+  win: (el, d) => { cur().in[d.k] = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); return 1; },
+};
+document.addEventListener('click', (ev) => {
+  if (ev.target === sheet) return closeSheet();
+  const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
+  A[el.dataset.a](el.dataset, el);
+});
+document.addEventListener('change', (ev) => { const el = ev.target, k = el.dataset.c; if (!k || k === 'q') return; const keep = C[k](el, el.dataset); save(); if (!keep && k !== 'pname' && k !== 'dname') render(); });
+document.addEventListener('input', (ev) => { if (ev.target.dataset.c === 'q') { U.f.q = ev.target.value; $('#liblist').innerHTML = libList(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'finish'].includes(U.page)) wake(true); });
+window.addEventListener('pagehide', save);
+
+load(); reindex();
+if (S.cur) U.page = 'workout';
+render(); setInterval(tick, 200); figInit((id) => BY[id]);
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then((r) => { r.update(); let re = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!re && !S.cur) { re = true; location.reload(); } }); }).catch(() => {});
+window.FW = { S: () => S, go, A, X, all, generate, tick, U: () => U };
