@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -48,6 +48,7 @@ function ambience(dt) {
   const s = sim.s, p = sim.p, h = s.t / 60, day = h > 6 && h < 20.5, rain = s.event === 'regen', out = p.z > 0.4, harb = p.x > 21;
   const tgt = (rain ? (out ? 0.05 : 0.02) : 0) + (harb ? 0.014 + Math.sin(performance.now() / 1400) * 0.008 : 0);
   noiseG.gain.setTargetAtTime(running && !document.hidden ? tgt : 0, ac.currentTime, 0.4);
+  if (view.amb.honk) { view.amb.honk = false; if (running && out && !harb) { beep(420, 0.16, 'square', 0.03); setTimeout(() => beep(420, 0.22, 'square', 0.03), 210); } }
   if (!running || phoneOpen || modal) return;
   if (day && !rain && (ambT.bird -= dt) < 0) { ambT.bird = 2.5 + Math.random() * 6; const f = 2300 + Math.random() * 1400, v = out ? 0.022 : 0.008, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) setTimeout(() => beep(f * (1 + i * 0.06), 0.07, 'sine', v, 1.25), i * 110); }
   if (!day && (ambT.cricket -= dt) < 0) { ambT.cricket = 0.9 + Math.random() * 1.6; for (let i = 0; i < 4; i++) setTimeout(() => beep(4300, 0.03, 'sine', out ? 0.012 : 0.004), i * 55); }

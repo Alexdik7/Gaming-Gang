@@ -95,6 +95,23 @@ export class Ambient {
       const g = new T.Group(); g.w = [-1, 1].map((s) => { const p = new T.Group(); const w = new T.Mesh(new T.PlaneGeometry(0.55, 0.16), gm); w.position.x = s * 0.27; w.rotation.x = -Math.PI / 2; p.add(w); g.add(p); return p; });
       const b = new T.Mesh(new T.SphereGeometry(0.09, 6, 5), gm); b.scale.z = 2.2; g.add(b); g.ph = i * 2.1; g.r = 4 + i * 1.6; sc.add(g); return g;
     });
+    // Autos auf der Straße: zwei Spuren, bremsen vor Leuten, Licht bei Nacht
+    this.obst = []; this.honk = false;
+    this.lightM = new T.MeshBasicMaterial({ color: 0xfff0b0 }); this.beamM = new T.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: 0, depthWrite: false });
+    const tail = new T.MeshBasicMaterial({ color: 0xd8342a }), glass = new T.MeshLambertMaterial({ color: 0x24303c }), tyre = new T.MeshLambertMaterial({ color: 0x1c1d21 });
+    const wheelG = new T.CylinderGeometry(0.2, 0.2, 0.16, 10), beamG = new T.CircleGeometry(1, 16);
+    const B = (g, m, sx, sy, sz, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; };
+    this.cars = [[0xd9483b, 1, -20, 0], [0x3f8fd0, -1, 6, 0], [0xf2c14e, 1, 9, 1], [0xe9e6dc, -1, -17, 2], [0x4fae6a, 1, 38, 0]].map(([col, dir, x, kind]) => {
+      const g = new T.Group(), m = new T.MeshLambertMaterial({ color: col }), L = kind === 2 ? 2.5 : 2, h = kind === 2 ? 0.95 : 0.42;
+      B(g, m, L, h, 1, 0, 0.3 + h / 2, 0);
+      if (kind === 2) B(g, glass, 0.06, 0.4, 0.8, L / 2, 0.85, 0); else { B(g, glass, L * 0.5, 0.36, 0.86, -0.12, 0.9, 0); B(g, m, L * 0.46, 0.05, 0.9, -0.12, 1.1, 0); }
+      if (kind === 1) B(g, new T.MeshLambertMaterial({ color: 0x23262b }), 0.3, 0.12, 0.4, -0.12, 1.18, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const w = new T.Mesh(wheelG, tyre); w.rotation.x = Math.PI / 2; w.position.set(sx * L * 0.31, 0.2, sz * 0.46); g.add(w); }
+      for (const sz of [-0.32, 0.32]) { B(g, this.lightM, 0.05, 0.12, 0.2, L / 2, 0.5, sz).castShadow = false; B(g, tail, 0.05, 0.1, 0.2, -L / 2, 0.52, sz).castShadow = false; }
+      const beam = new T.Mesh(beamG, this.beamM); beam.rotation.x = -Math.PI / 2; beam.scale.set(1.9, 0.9, 1); beam.position.set(L / 2 + 1.7, 0.03, 0); beam.renderOrder = 1; g.add(beam);
+      g.rotation.y = dir > 0 ? 0 : Math.PI; g.dir = dir; g.vmax = 3.4 + (x * 7 % 5 + 5) % 5 * 0.25; g.v = g.vmax; g.wait = 0; g.L = L;
+      g.position.set(x, -0.01, dir > 0 ? 6.5 : 4.3); sc.add(g); return g;
+    });
     // Wolkenschatten
     this.cloudM = new T.MeshBasicMaterial({ color: 0x10202a, transparent: true, opacity: 0, depthWrite: false });
     this.clouds = [0, 1, 2].map((i) => {
@@ -122,6 +139,17 @@ export class Ambient {
       const a = t * 0.32 + g.ph, x = 35 + Math.cos(a) * g.r * 1.5, z = 19 + Math.sin(a) * g.r;
       g.rotation.y = Math.atan2(x - g.position.x, z - g.position.z); g.position.set(x, 6.5 + Math.sin(t * 0.5 + g.ph) * 0.6, z);
       const f = Math.sin(t * 5 + g.ph) * 0.45; g.w[0].rotation.z = f; g.w[1].rotation.z = -f; g.visible = day > 0.3;
+    }
+    this.beamM.opacity = (1 - day) * 0.3; this.lightM.color.setHex(day < 0.5 ? 0xfff0b0 : 0xd9d6c8);
+    for (const g of this.cars) {
+      const x = g.position.x, z = g.position.z; let stop = false;
+      for (const o of this.obst) { const d = (o[0] - x) * g.dir; if (d > 0 && d < 3.6 && Math.abs(o[1] - z) < 1.15) stop = true; }
+      for (const o of this.cars) if (o !== g && o.dir === g.dir) { const d = (o.position.x - x) * g.dir; if (d > 0 && d < 4.2) stop = true; }
+      g.v += ((stop ? 0 : g.vmax) - g.v) * Math.min(1, dt * (stop ? 6 : 1.6));
+      g.wait = stop && g.v < 0.3 ? g.wait + dt : 0; if (g.wait > 1.6) { g.wait = -4; this.honk = true; }
+      g.position.x += g.v * g.dir * dt; if (g.position.x * g.dir > 44) g.position.x = -27 * g.dir;
+      const k = Math.max(0, Math.min(1, (25.5 - Math.abs(g.position.x)) / 2.5)); g.visible = k > 0; g.scale.setScalar(k || 0.001);
+      g.position.y = -0.01 + Math.abs(Math.sin(this.t * 9 + g.L)) * 0.012 * (g.v / g.vmax);
     }
     this.cloudM.opacity = 0.085 * day * (rain ? 0 : 1);
     for (const m of this.clouds) { m.position.x += dt * 0.9; if (m.position.x > 62) m.position.x = -42; }

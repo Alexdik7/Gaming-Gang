@@ -167,10 +167,10 @@ export class View {
     const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
     flat(0x6fa85c, -40, -16, 60, 36, -0.02);                               // Wiese
     flat(0xb9b4a8, -26, 0, 26, STREET.roadZ0);                              // Gehweg vorn
-    flat(0x4a4d55, -26, STREET.roadZ0, 26, STREET.roadZ1, -0.06);           // Straße
+    flat(0x4a4d55, -26, STREET.roadZ0, 26, STREET.roadZ1, -0.008);           // Straße
     flat(0xb9b4a8, -26, STREET.roadZ1, 26, STREET.z1 + 0.3);                // Gehweg hinten
     for (let x = -25; x < 26; x += 2.6) {                                   // Fugen + Mittelstreifen
-      box(w, 0xe8e2c6, 1.3, 0.02, 0.16, x, -0.045, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
+      box(w, 0xe8e2c6, 1.3, 0.02, 0.16, x, -0.012, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
       box(w, 0xa39e92, 0.05, 0.02, STREET.roadZ0, x, 0.005, STREET.roadZ0 / 2).castShadow = false;
     }
     box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ0); box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ1);
@@ -214,7 +214,7 @@ export class View {
     this.bedLamp = mesh('sph', new T.MeshLambertMaterial({ color: 0xfff2c0, emissive: 0xffc860, emissiveIntensity: 0 }), 0.14, 0.14, 0.14, BED[0] - 0.8, 1.08, BED[1] - 0.85, w); this.bedLamp.castShadow = false;
     this.bedGlow = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false }), 1.9, 0.01, 1.9, BED[0] - 0.4, 0.05, BED[1], w); this.bedGlow.castShadow = this.bedGlow.receiveShadow = false;
     // Straße: Zebrastreifen, Gullys, Hydrant, Briefkasten
-    for (let x = -1.2; x <= 1.21; x += 0.6) box(w, 0xf2f0ea, 0.34, 0.02, STREET.roadZ1 - STREET.roadZ0 - 0.5, x, -0.045, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
+    for (let x = -1.2; x <= 1.21; x += 0.6) box(w, 0xf2f0ea, 0.34, 0.02, STREET.roadZ1 - STREET.roadZ0 - 0.5, x, -0.012, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
     for (const [x, z] of [[-9, 4.3], [12.5, 6.6], [-17, 6.2]]) { mesh('cyl', 0x34373e, 0.42, 0.02, 0.42, x, -0.048, z, w).castShadow = false; mesh('cyl', 0x4a4d55, 0.3, 0.022, 0.3, x, -0.047, z, w).castShadow = false; }
     mesh('cyl', 0xd9342b, 0.13, 0.5, 0.13, 9.2, 0.25, 0.2, w); mesh('sph', 0xd9342b, 0.15, 0.12, 0.15, 9.2, 0.52, 0.2, w); box(w, 0xd9342b, 0.4, 0.1, 0.1, 9.2, 0.34, 0.2);
     box(w, 0xe2b33a, 0.5, 0.6, 0.3, -5.4, 0.9, 0.16); box(w, 0x30343a, 0.08, 0.6, 0.08, -5.4, 0.3, 0.16); box(w, 0x14181c, 0.3, 0.04, 0.02, -5.4, 1.0, 0.32).castShadow = false;
@@ -558,6 +558,7 @@ export class View {
     const night = 1 - day;
     for (const l of this.lamps) { l.b.material.emissiveIntensity = night * 2; l.glow.material.opacity = night * 0.28; }
     for (const wn of this.world.wins || []) wn.material.emissiveIntensity = night * 0.9;
+    { const ob = this.amb.obst; ob.length = 0; ob.push([sim.p.x, sim.p.z]); for (const w of sim.walkers) ob.push([w.x, w.z]); for (const c of sim.cops) ob.push([c.x, c.z]); }
     this.fx.update(dt); this.amb.update(rdt, day, rain);
     this.world.glowM.opacity = night * 0.2; this.bedLamp.material.emissiveIntensity = night * 2.2; this.bedGlow.material.opacity = night * 0.22;
     this.ship.position.y = -0.2 + Math.sin(this.rt * 0.8) * 0.07; this.ship.rotation.z = Math.sin(this.rt * 0.6) * 0.01;
