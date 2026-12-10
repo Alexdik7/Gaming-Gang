@@ -2,12 +2,12 @@
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
 import { Music } from './music.js';
-import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
+import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '1.3.0';
+const VERSION = '1.6.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -34,6 +34,27 @@ const SFX = {
   msg: () => { beep(700, 0.06, 'sine'); setTimeout(() => beep(940, 0.09, 'sine'), 90); },
   no: () => beep(180, 0.12, 'sawtooth', 0.06), rank: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.16, 'triangle', 0.12), i * 110)),
 };
+
+// Klangkulisse: Vögel, Grillen, Möwen, Schritte, Regen- und Hafenrauschen
+let noiseG = null; const ambT = { bird: 2, cricket: 1, step: 0, gull: 4 };
+function ambience(dt) {
+  if (!ac) return;
+  if (!noiseG) {
+    const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(); src.buffer = b; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100;
+    noiseG = ac.createGain(); noiseG.gain.value = 0; src.connect(f).connect(noiseG).connect(ac.destination); src.start();
+  }
+  const s = sim.s, p = sim.p, h = s.t / 60, day = h > 6 && h < 20.5, rain = s.event === 'regen', out = p.z > 0.4, harb = p.x > 21;
+  const tgt = (rain ? (out ? 0.05 : 0.02) : 0) + (harb ? 0.014 + Math.sin(performance.now() / 1400) * 0.008 : 0);
+  noiseG.gain.setTargetAtTime(running && !document.hidden ? tgt : 0, ac.currentTime, 0.4);
+  if (view.amb.honk) { view.amb.honk = false; if (running && out && !harb) { beep(420, 0.16, 'square', 0.03); setTimeout(() => beep(420, 0.22, 'square', 0.03), 210); } }
+  if (!running || phoneOpen || modal) return;
+  if (day && !rain && (ambT.bird -= dt) < 0) { ambT.bird = 2.5 + Math.random() * 6; const f = 2300 + Math.random() * 1400, v = out ? 0.022 : 0.008, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) setTimeout(() => beep(f * (1 + i * 0.06), 0.07, 'sine', v, 1.25), i * 110); }
+  if (!day && (ambT.cricket -= dt) < 0) { ambT.cricket = 0.9 + Math.random() * 1.6; for (let i = 0; i < 4; i++) setTimeout(() => beep(4300, 0.03, 'sine', out ? 0.012 : 0.004), i * 55); }
+  if (harb && day && (ambT.gull -= dt) < 0) { ambT.gull = 5 + Math.random() * 8; beep(1500, 0.28, 'sawtooth', 0.012, 0.62); setTimeout(() => beep(1400, 0.3, 'sawtooth', 0.01, 0.6), 330); }
+  if (p.moving && !(s.ups.bike && out) && (ambT.step -= dt) < 0) { ambT.step = 0.3; beep(out ? 110 : 190, 0.035, 'triangle', 0.03, 0.6); }
+}
 
 // ---------- Eingabe ----------
 const inp = { x: 0, z: 0, id: null, ox: 0, oy: 0, hold: false };
@@ -113,9 +134,30 @@ function events() {
 }
 
 let invKey = '';
+const ICON = { plant: '🌱', water: '💧', harvest: '✂️', pack: '📦', mix: '🧪', fill: '🚰', deal: '🤝', sample: '🎁', sleep: '😴', pest: '🐛', fert: '🧴' };
 let shownM = null, lastM = null, actLabel = '';
+// Minikarte: Kiez von oben, eigener Punkt, wartende Kunden, Streife und Bande
+const mini = $('mini'), mc = mini.getContext('2d'); let miniN = 0;
+mini.addEventListener('click', () => { mini.classList.toggle('big'); beep(600, 0.04); });
+function drawMini() {
+  const s = sim.s, W = mini.width, H = mini.height, k = W / 75, X = (x) => (x + 27) * k, Z = (z) => (z + 7) * (H / 31);
+  const R = (c, x0, z0, x1, z1) => { mc.fillStyle = c; mc.fillRect(X(x0), Z(z0), (x1 - x0) * k, Z(z1) - Z(z0)); };
+  const dot = (x, z, c, r = 5, ring = '#14181c') => { mc.beginPath(); mc.arc(X(x), Z(z), r, 0, 7); mc.fillStyle = c; mc.fill(); mc.lineWidth = 2; mc.strokeStyle = ring; mc.stroke(); };
+  R('#6fa85c', -27, -7, 48, 24); R('#a59f93', -27, -6.5, 47, 0); R('#b9b4a8', -26, 0, 26, STREET.z1); R('#4a4d55', -26, STREET.roadZ0, 26, STREET.roadZ1);
+  R('#8fca72', PARK.x0, PARK.z0, PARK.x1, PARK.z1); R('#d9c9a0', -1.3, STREET.z1, 1.3, 19); R('#d9c9a0', -14, 12.2, 14, 13.4); R('#d9c9a0', -14, 19.6, 14, 20.9);
+  mc.beginPath(); mc.arc(X(POND[0]), Z(POND[1]), POND[2] * k, 0, 7); mc.fillStyle = '#4f9fd8'; mc.fill();
+  R('#2f7fb8', HARBOR.x0 - 1, HARBOR.z1 + 0.8, 48, 24); R('#8d9299', HARBOR.x0, -0.2, HARBOR.x1 + 0.8, HARBOR.z1 + 0.8); R('#2f7fb8', HARBOR.x1 + 0.8, -7, 48, 24);
+  R('#f2d9a0', ROOM.x0, ROOM.z0, s.ups.room2 ? ROOM2.x1 : ROOM.x1, ROOM.z1); mc.strokeStyle = '#14181c'; mc.lineWidth = 2; mc.strokeRect(X(ROOM.x0), Z(ROOM.z0), ((s.ups.room2 ? ROOM2.x1 : ROOM.x1) - ROOM.x0) * k, Z(ROOM.z1) - Z(ROOM.z0));
+  for (const it of SHOP) if (it.kind === 'biz' && s.ups[it.id]) dot(it.x, -1, hex(it.col), 4);
+  for (const t of sim.thugs) if (t.on) dot(t.x, t.z, '#c23bd0', 4);
+  for (const c of sim.cops) dot(c.x, c.z, c.mode === 'chase' ? '#ff3b30' : '#3b6ae0', 4);
+  const pulse = 1 + Math.sin(performance.now() / 180) * 0.25;
+  for (const o of s.orders) if (o.st === 'on') dot(SPOTS[o.spot][0], SPOTS[o.spot][1], '#39c16c', 5 * pulse, '#fff');
+  dot(sim.p.x, sim.p.z, '#fff', 5.5);
+}
 function hud() {
   const s = sim.s;
+  if (miniN++ % 5 === 0) drawMini();
   const hm = $('hMoney');
   if (shownM === null) shownM = s.money;
   if (lastM !== s.money) { if (lastM !== null) { hm.classList.remove('pop', 'neg'); void hm.offsetWidth; hm.classList.add('pop'); if (s.money < lastM) hm.classList.add('neg'); } lastM = s.money; }
@@ -152,7 +194,7 @@ function hud() {
   // Aktionsknopf
   const A = sim.action();
   act.classList.toggle('none', !A);
-  if (A) { if (A.label !== actLabel) { actLabel = A.label; act.textContent = A.label; act.classList.remove('swap'); void act.offsetWidth; act.classList.add('swap'); } act.disabled = !A.ok; }
+  if (A) { if (A.label !== actLabel) { actLabel = A.label; act.textContent = (ICON[A.do] ? ICON[A.do] + ' ' : '') + A.label; act.classList.remove('swap'); void act.offsetWidth; act.classList.add('swap'); } act.disabled = !A.ok; }
   const why = $('why'); why.textContent = A && !A.ok ? A.why : ''; why.classList.toggle('on', !!(A && !A.ok && A.why));
   // Fortschritt
   const pr = $('prog');
@@ -329,7 +371,9 @@ function frame(now) {
     if ((saveT += dt) > 10) { saveT = 0; persist(); }
     events();
   }
-  view.update(running && !phoneOpen && !modal ? dt : 0);
+  ambience(dt);
+  view.demo = !running;
+  view.update(running && !phoneOpen && !modal ? dt : 0, dt);
   hud();
 }
 requestAnimationFrame(frame);
@@ -345,7 +389,7 @@ function start() {
   if (running) return;
   running = true;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); music = new Music(ac); music.on = musicOn; } catch {}
-  $('splash').classList.add('off');
+  $('splash').classList.add('off'); document.body.classList.add('run');
   last = performance.now();
 }
 $('start').addEventListener('click', start);

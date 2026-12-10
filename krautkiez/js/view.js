@@ -3,7 +3,7 @@ import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP } from './data.js';
 
-const EL = 52 * Math.PI / 180, TMP = new T.Color();
+const EL = 52 * Math.PI / 180, TMP = new T.Color(), STEM = new T.CylinderGeometry(0.55, 1.25, 1, 8);
 const mats = new Map();
 const M = (c, o) => {
   const k = c + (o ? JSON.stringify(o) : '');
@@ -19,6 +19,16 @@ function mesh(g, mat, sx, sy, sz, x = 0, y = 0, z = 0, par) {
   return m;
 }
 const turn = (f, to, dt) => { let d = to - f.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); f.rotation.y += d * Math.min(1, dt * 9); };
+// Gefingertes Blatt als eine flache Geometrie (zeigt nach +Y, Fläche nach +Z)
+const LEAF = (() => {
+  const pos = [], F = [[-1.25, 0.5], [-0.62, 0.82], [0, 1], [0.62, 0.82], [1.25, 0.5]];
+  for (const [a, len] of F) {
+    const dx = Math.sin(a), dy = Math.cos(a), w = 0.1 * len, m = 0.42 * len, px = dy, py = -dx;
+    const A = [0, 0], B = [dx * m + px * w, dy * m + py * w], C = [dx * len, dy * len], D = [dx * m - px * w, dy * m - py * w];
+    for (const q of [A, B, C, A, C, D]) pos.push(q[0], q[1], Math.hypot(q[0], q[1]) * -0.12);
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
+})();
 const box = (par, c, sx, sy, sz, x, y, z) => mesh('box', c, sx, sy, sz, x, y, z, par);
 
 function marker(ch, bg, fg = '#fff') {
@@ -35,7 +45,8 @@ function marker(ch, bg, fg = '#fff') {
   return s;
 }
 
-export function figure(look, cap) {
+const ACC = [0xd9603b, 0x3fa7a0, 0xe2b33a, 0x4f78b8, 0x8a4fd0, 0xf2f0ea, 0x30343a];
+export function figure(look, cap, seed = -1) {
   const g = new T.Group(), skin = look.skin;
   g.body = box(g, look.top, 0.52, 0.62, 0.3, 0, 0.98, 0);
   const hg = new T.Group(); g.add(hg);
@@ -44,6 +55,19 @@ export function figure(look, cap) {
   if (cap) { hair.scale.set(0.25, 0.16, 0.25); box(hg, look.hair, 0.3, 0.05, 0.22, 0, 1.6, 0.2); }
   const eyes = [-0.09, 0.09].map((sx) => { const e = mesh('sph', 0x1a1a22, 0.035, 0.045, 0.03, sx, 1.54, 0.21, hg); e.castShadow = false; return e; });
   box(g, look.leg, 0.53, 0.07, 0.31, 0, 0.7, 0);
+  box(hg, 0x7a2f2f, 0.09, 0.016, 0.02, 0, 1.44, 0.222).castShadow = false;
+  g.hs = 1;
+  if (seed >= 0) {
+    const hs = seed % 5, ac = Math.floor(seed / 5) % 4, c = ACC[seed % ACC.length];
+    if (hs === 1) mesh('sph', look.hair, 0.26, 0.32, 0.2, 0, 1.4, -0.1, hg);
+    else if (hs === 2) mesh('sph', look.hair, 0.12, 0.12, 0.12, 0, 1.82, -0.08, hg);
+    else if (hs === 3) { mesh('cyl', c, 0.34, 0.03, 0.34, 0, 1.68, 0, hg); mesh('cyl', c, 0.2, 0.16, 0.2, 0, 1.76, 0, hg); }
+    else if (hs === 4) mesh('sph', c, 0.255, 0.17, 0.255, 0, 1.65, -0.01, hg);
+    if (ac === 1) box(g, c, 0.36, 0.42, 0.16, 0, 1.02, -0.22);
+    else if (ac === 2) { box(g, c, 0.14, 0.24, 0.3, 0.34, 0.74, 0); const st = box(g, 0x3a2a1c, 0.04, 0.72, 0.32, 0.05, 1.05, 0); st.rotation.z = 0.5; st.castShadow = false; }
+    else if (ac === 3) box(g, c, 0.42, 0.1, 0.34, 0, 1.31, 0);
+    g.hs = 0.94 + (seed % 7) * 0.02;
+  }
   g.legs = [-1, 1].map((s) => {
     const p = new T.Group(); p.position.set(s * 0.14, 0.68, 0); g.add(p);
     box(p, look.leg, 0.2, 0.62, 0.22, 0, -0.31, 0); box(p, 0x2a2a2e, 0.21, 0.1, 0.3, 0, -0.63, 0.04);
@@ -65,6 +89,8 @@ export function figure(look, cap) {
     g.arms[0].rotation.x = -sw * 0.8 * (1 - g.bz) + (-1.3 + wk) * g.bz;
     g.arms[1].rotation.x = sw * 0.8 * (1 - g.bz) + (-1.3 - wk) * g.bz;
     g.arms[0].rotation.z = -0.06 - 0.05 * g.mv; g.arms[1].rotation.z = 0.06 + 0.05 * g.mv;
+    g.wv = (g.wv || 0) + ((g.wave ? 1 : 0) - (g.wv || 0)) * e;
+    if (g.wv > 0.01) { g.arms[1].rotation.x += (Math.PI - g.arms[1].rotation.x) * g.wv; g.arms[1].rotation.z += (0.3 + Math.sin(g.ph * 3.2) * 0.4) * g.wv; }
     const by = Math.abs(Math.sin(g.ph)) * 0.045 * g.mv + Math.sin(g.ph) * 0.01 * (1 - g.mv);
     g.body.position.y = 0.98 + by; g.body.rotation.x = 0.13 * g.mv + 0.1 * g.bz;
     hg.position.set(0, by * 1.2, 0.07 * g.mv + 0.05 * g.bz); hg.rotation.x = 0.16 * g.bz; hg.rotation.z = Math.sin(g.ph * 0.5) * 0.04 * (1 - g.mv);
@@ -72,7 +98,8 @@ export function figure(look, cap) {
     const ey = g.blink < 0.11 ? 0.006 : 0.045; eyes[0].scale.y = eyes[1].scale.y = ey;
     g.sqT += dt;
     const s = g.sqT < 1.2 ? g.sq * Math.exp(-g.sqT * 6) * Math.cos(g.sqT * 17) : 0;
-    g.scale.set(g.k * (1 - s * 0.1), g.k * (1 + s * 0.2), g.k * (1 - s * 0.1));
+    const kk = g.k * g.hs;
+    g.scale.set(kk * (1 - s * 0.1), kk * (1 + s * 0.2), kk * (1 - s * 0.1));
   };
   return g;
 }
@@ -87,11 +114,21 @@ function tree(par, x, z, s = 1) {
 function house(par, x0, x1, col, roof, h) {
   const w = x1 - x0, g = new T.Group(); g.position.set((x0 + x1) / 2, 0, -3); par.add(g); par.houses.push(g);
   box(g, col, w - 0.2, h, 6, 0, h / 2, 0);
-  box(g, roof, w, 0.3, 6.3, 0, h + 0.15, 0);
+  box(g, roof, w, 0.3, 6.3, 0, h + 0.15, 0); box(g, roof, w * 0.94, 0.16, 2.6, 0, h + 0.38, 0);
+  box(g, 0x6a5a50, 0.6, 0.9, 0.6, w * 0.26, h + 0.7, -1.2); box(g, 0x3a3430, 0.72, 0.1, 0.72, w * 0.26, h + 1.18, -1.2);
+  box(g, 0x00000, w - 0.18, 0.5, 0.04, 0, 0.25, 3.0).material = M(new T.Color(col).multiplyScalar(0.72).getHex());
+  par.glowM ||= new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false });
   const n = Math.max(1, Math.floor(w / 2.4));
   for (let i = 0; i < n; i++) {
     const x = -w / 2 + (i + 0.5) * (w / n);
-    if (i === Math.floor(n / 2)) { box(g, 0x4a3426, 0.9, 1.8, 0.1, x, 0.9, 3.02); continue; }
+    if (i === Math.floor(n / 2)) {
+      box(g, 0x4a3426, 0.9, 1.8, 0.1, x, 0.9, 3.02); box(g, 0xe9e2d2, 1.08, 0.1, 0.14, x, 1.86, 3.03); box(g, 0xb9b4a8, 1.3, 0.12, 0.44, x, 0.06, 3.2);
+      mesh('sph', 0xffd23f, 0.045, 0.045, 0.045, x + 0.3, 0.95, 3.09, g).castShadow = false; box(g, 0x3a2a1e, 0.5, 0.5, 0.03, x, 1.3, 3.08).castShadow = false;
+      continue;
+    }
+    box(g, 0xe9e2d2, 0.05, 0.9, 0.1, x, 1.6, 3.03).castShadow = false; box(g, 0xe9e2d2, 0.9, 0.05, 0.1, x, 1.6, 3.03).castShadow = false;
+    if ((i + Math.round(x0)) % 2 === 0) { box(g, 0x7a5a3c, 0.98, 0.14, 0.22, x, 0.98, 3.14); for (let k = 0; k < 4; k++) mesh('sph', [0xff6f91, 0xffd23f, 0xf2f2f2, 0xb48cff][(k + i) % 4], 0.09, 0.09, 0.09, x - 0.33 + k * 0.22, 1.1, 3.14, g).castShadow = false; }
+    const gl = mesh('box', par.glowM, 1.3, 0.01, 1.7, x, 0.04, 4.1, g); gl.castShadow = gl.receiveShadow = false;
     const win = box(g, new T.MeshLambertMaterial({ color: 0x9fc6d8, emissive: 0xffc860, emissiveIntensity: 0 }), 0.9, 0.9, 0.08, x, 1.6, 3.02);
     win.castShadow = false; (par.wins ||= []).push(win);
     box(g, 0xe9e2d2, 1.05, 0.1, 0.16, x, 1.1, 3.04);
@@ -130,10 +167,10 @@ export class View {
     const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
     flat(0x6fa85c, -40, -16, 60, 36, -0.02);                               // Wiese
     flat(0xb9b4a8, -26, 0, 26, STREET.roadZ0);                              // Gehweg vorn
-    flat(0x4a4d55, -26, STREET.roadZ0, 26, STREET.roadZ1, -0.06);           // Straße
+    flat(0x4a4d55, -26, STREET.roadZ0, 26, STREET.roadZ1, -0.008);           // Straße
     flat(0xb9b4a8, -26, STREET.roadZ1, 26, STREET.z1 + 0.3);                // Gehweg hinten
     for (let x = -25; x < 26; x += 2.6) {                                   // Fugen + Mittelstreifen
-      box(w, 0xe8e2c6, 1.3, 0.02, 0.16, x, -0.045, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
+      box(w, 0xe8e2c6, 1.3, 0.02, 0.16, x, -0.012, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
       box(w, 0xa39e92, 0.05, 0.02, STREET.roadZ0, x, 0.005, STREET.roadZ0 / 2).castShadow = false;
     }
     box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ0); box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ1);
@@ -164,6 +201,23 @@ export class View {
     win.castShadow = false; box(w, 0xf4efe2, 2.0, 0.08, 0.14, 2.0, 1.26, R.z0 + 0.05);
     box(w, 0x9b4a3f, 2.4, 0.02, 1.5, 0.2, 0.03, -2.2).castShadow = false;   // Teppich
     box(w, 0x8a6a48, 4.6, 0.08, 0.5, -1.0, 2.2, R.z0 + 0.25);               // Wandbrett über den Töpfen
+    [[0xd9603b, 0.12, 0.34], [0x4f78b8, 0.1, 0.4], [0xe2b33a, 0.12, 0.3], [0x3fa7a0, 0.1, 0.36]].forEach(([c, bw, bh], k) => box(w, c, bw, bh, 0.3, -3.0 + k * 0.14, 2.24 + bh / 2, R.z0 + 0.25));
+    for (const [x, c] of [[-1.9, 0xb5d9a0], [-1.5, 0xe8c98a], [0.6, 0xd9a0c8]]) { mesh('cyl', c, 0.1, 0.24, 0.1, x, 2.36, R.z0 + 0.25, w); mesh('cyl', 0x8a6a48, 0.105, 0.04, 0.105, x, 2.5, R.z0 + 0.25, w); }
+    mesh('cyl', 0xb5623c, 0.12, 0.16, 0.12, -0.4, 2.32, R.z0 + 0.25, w); mesh('sph', 0x4f9a4a, 0.13, 0.2, 0.13, -0.4, 2.52, R.z0 + 0.25, w);
+    for (const [x, c, c2] of [[-3.64, 0x2f5a7a, 0xffd23f], [3.52, 0x7a2f5a, 0x8fd06a]]) { box(w, 0xf4efe2, 0.64, 0.84, 0.03, x, 1.5, R.z0 + 0.02).castShadow = false; box(w, c, 0.56, 0.76, 0.03, x, 1.5, R.z0 + 0.035).castShadow = false; mesh('sph', c2, 0.17, 0.17, 0.02, x, 1.58, R.z0 + 0.05, w).castShadow = false; }
+    for (const x of [1.0, 3.0]) box(w, 0xd9603b, 0.26, 1.16, 0.08, x, 1.78, R.z0 + 0.08).castShadow = false;
+    box(w, 0x6a5038, 2.3, 0.06, 0.1, 2.0, 2.4, R.z0 + 0.08).castShadow = false;
+    const ck = mesh('cyl', 0xf4efe2, 0.2, 0.04, 0.2, 3.55, 2.35, R.z0 + 0.04, w); ck.rotation.x = Math.PI / 2; ck.castShadow = false;
+    box(w, 0x14181c, 0.03, 0.15, 0.02, 3.55, 2.41, R.z0 + 0.07).castShadow = false; box(w, 0x14181c, 0.1, 0.03, 0.02, 3.6, 2.35, R.z0 + 0.07).castShadow = false;
+    box(w, 0x6f8f5a, 1.3, 0.02, 0.6, 0, 0.012, 0.75).castShadow = false; box(w, 0x86a86e, 1.1, 0.02, 0.4, 0, 0.016, 0.75).castShadow = false; // Fußmatte
+    mesh('cyl', 0x30343a, 0.05, 0.2, 0.05, BED[0] - 0.8, 0.9, BED[1] - 0.85, w);
+    this.bedLamp = mesh('sph', new T.MeshLambertMaterial({ color: 0xfff2c0, emissive: 0xffc860, emissiveIntensity: 0 }), 0.14, 0.14, 0.14, BED[0] - 0.8, 1.08, BED[1] - 0.85, w); this.bedLamp.castShadow = false;
+    this.bedGlow = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false }), 1.9, 0.01, 1.9, BED[0] - 0.4, 0.05, BED[1], w); this.bedGlow.castShadow = this.bedGlow.receiveShadow = false;
+    // Straße: Zebrastreifen, Gullys, Hydrant, Briefkasten
+    for (let x = -1.2; x <= 1.21; x += 0.6) box(w, 0xf2f0ea, 0.34, 0.02, STREET.roadZ1 - STREET.roadZ0 - 0.5, x, -0.012, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
+    for (const [x, z] of [[-9, 4.3], [12.5, 6.6], [-17, 6.2]]) { mesh('cyl', 0x34373e, 0.42, 0.02, 0.42, x, -0.048, z, w).castShadow = false; mesh('cyl', 0x4a4d55, 0.3, 0.022, 0.3, x, -0.047, z, w).castShadow = false; }
+    mesh('cyl', 0xd9342b, 0.13, 0.5, 0.13, 9.2, 0.25, 0.2, w); mesh('sph', 0xd9342b, 0.15, 0.12, 0.15, 9.2, 0.52, 0.2, w); box(w, 0xd9342b, 0.4, 0.1, 0.1, 9.2, 0.34, 0.2);
+    box(w, 0xe2b33a, 0.5, 0.6, 0.3, -5.4, 0.9, 0.16); box(w, 0x30343a, 0.08, 0.6, 0.08, -5.4, 0.3, 0.16); box(w, 0x14181c, 0.3, 0.04, 0.02, -5.4, 1.0, 0.32).castShadow = false;
     // Spüle
     box(w, 0xe9e4d8, 1.6, 0.9, 1.1, SINK[0], 0.45, SINK[1] - 0.05); box(w, 0x9aa7b0, 0.9, 0.06, 0.7, SINK[0], 0.92, SINK[1] - 0.05);
     mesh('cyl', 0xc9d2d8, 0.04, 0.4, 0.04, SINK[0], 1.1, SINK[1] - 0.45, w);
@@ -198,7 +252,7 @@ export class View {
     });
     for (const z of [9.5, 17.5]) box(w, 0xf2a23a, 0.7, 9, 0.7, 43.5, 4.5, z);
     box(w, 0xf2a23a, 1, 0.8, 9.5, 43.5, 9.2, 13.5); box(w, 0xf2a23a, 0.6, 0.6, 12, 43.5, 9.9, 16); box(w, 0x30343a, 0.08, 4, 0.08, 43.5, 7.6, 21.2);
-    const ship = new T.Group(); ship.position.set(34, -0.2, 25); w.add(ship);
+    const ship = this.ship = new T.Group(); ship.position.set(34, -0.2, 25); w.add(ship);
     box(ship, 0x7a2f2a, 16, 2.2, 4.4, 0, 1.0, 0); box(ship, 0xf2f0ea, 4, 2.4, 3.2, -5, 3.2, 0); box(ship, 0x30343a, 0.9, 1.6, 0.9, -5.5, 5.1, 0);
     for (let k = 0; k < 4; k++) box(ship, CC[k], 2.3, 1.4, 3.4, -1 + k * 2.6, 2.8, 0);
     for (let x = HB.x0 + 2; x < HB.x1; x += 4) mesh('cyl', 0x30343a, 0.2, 0.5, 0.2, x, 0.25, HB.z1 + 0.3, w);
@@ -221,7 +275,7 @@ export class View {
   potView(i) {
     const g = new T.Group(); g.position.set(POT_POS[i][0], 0, POT_POS[i][1]); this.sc.add(g);
     const pot = mesh('cyl', 0xb5623c, 0.42, 0.5, 0.42, 0, 0.25, 0, g); pot.geometry = new T.CylinderGeometry(1, 0.78, 1, 16);
-    mesh('cyl', 0x9a5232, 0.46, 0.08, 0.46, 0, 0.5, 0, g);
+    mesh('cyl', 0x9a5232, 0.46, 0.08, 0.46, 0, 0.5, 0, g); mesh('cyl', 0x8a4a2e, 0.5, 0.04, 0.5, 0, 0.02, 0, g); mesh('cyl', 0xc97a52, 0.425, 0.03, 0.425, 0, 0.36, 0, g).castShadow = false;
     g.soil = mesh('cyl', new T.MeshLambertMaterial({ color: 0x5a3f2a }), 0.38, 0.04, 0.38, 0, 0.52, 0, g);
     g.plant = new T.Group(); g.plant.position.y = 0.54; g.add(g.plant);
     const bar = new T.Group(); bar.position.set(0, 0.16, 0.56); bar.rotation.x = -(Math.PI / 2 - EL); g.add(bar);
@@ -239,23 +293,26 @@ export class View {
     g.plant.clear(); g.strain = k;
     if (!k) return;
     const st = STRAINS[k];
-    g.leafM = new T.MeshLambertMaterial({ color: st.col });
-    mesh('cyl', 0x4f7a34, 0.035, 1.2, 0.035, 0, 0.6, 0, g.plant);
-    for (let l = 0; l < 4; l++) for (let a = 0; a < 5; a++) {
-      const ang = a * 1.257 + l * 0.6, rad = 0.36 - l * 0.06, y = 0.3 + l * 0.27;
-      const leaf = mesh('cone', g.leafM, 0.09, 0.5 - l * 0.06, 0.03, Math.sin(ang) * rad * 0.55, y, Math.cos(ang) * rad * 0.55, g.plant);
-      leaf.rotation.set(Math.cos(ang) * 1.15, 0, -Math.sin(ang) * 1.15);
+    g.leafM = new T.MeshLambertMaterial({ color: st.col, side: T.DoubleSide });
+    const stem = mesh('cyl', 0x4f7a34, 0.035, 1.2, 0.035, 0, 0.6, 0, g.plant); stem.geometry = STEM;
+    g.leaves = [];
+    for (let l = 0; l < 5; l++) for (let a = 0; a < 4; a++) {
+      const ang = a * 1.571 + l * 0.8, y = 0.2 + l * 0.24, sc = 0.52 - l * 0.065;
+      const leaf = new T.Mesh(LEAF, g.leafM); leaf.castShadow = true; leaf.receiveShadow = true;
+      leaf.position.set(Math.sin(ang) * 0.03, y, Math.cos(ang) * 0.03); leaf.scale.set(sc, sc, sc);
+      leaf.rotation.order = 'YXZ'; leaf.rotation.y = ang; leaf.tilt = 1.02 - l * 0.09; leaf.rotation.x = leaf.tilt; leaf.l = l; leaf.ph = a + l * 1.7;
+      g.plant.add(leaf); g.leaves.push(leaf);
     }
     g.buds = [];
     const bm = new T.MeshLambertMaterial({ color: st.bud, emissive: st.bud, emissiveIntensity: 0.15 });
     for (const [x, y, z, s] of [[0, 1.28, 0, 0.13], [0.16, 1.0, 0.1, 0.09], [-0.15, 0.95, -0.08, 0.09], [0.05, 0.75, -0.18, 0.08], [-0.1, 0.7, 0.17, 0.08]])
-      g.buds.push(mesh('sph', bm, s, s * 1.5, s, x, y, z, g.plant));
+      { const b = mesh('sph', bm, s, s * 1.5, s, x, y, z, g.plant); b.bs = s; g.buds.push(b); }
   }
 
   npcView(id) {
     let n = this.npcs.get(id);
     if (!n) {
-      n = figure(PEOPLE.find((p) => p.id === id).look);
+      n = figure(PEOPLE.find((p) => p.id === id).look, false, PEOPLE.findIndex((p) => p.id === id) * 7 + 3);
       n.q = marker('?', '#8f96a3'); n.q.position.y = 2.25; n.add(n.q);
       n.e = marker('€', '#39c16c'); n.e.position.y = 2.25; n.add(n.e);
       n.lx = null;
@@ -307,9 +364,9 @@ export class View {
     return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
   }
 
-  update(dt) {
+  update(dt, rdt = dt) {
     const sim = this.sim, s = sim.s, p = sim.p;
-    this.t += dt;
+    this.t += dt; this.rt = (this.rt || 0) + rdt;
     // Spieler
     const pl = this.player;
     pl.position.set(p.x, 0, p.z);
@@ -348,6 +405,7 @@ export class View {
     this.lead.z += (Math.cos(p.dir) * ld - this.lead.z) * (1 - Math.exp(-dt * 2.2));
     this.ct.x += (p.x + this.lead.x - this.ct.x) * ce;
     this.ct.z += (tz + this.lead.z - 0.6 - this.ct.z) * ce;
+    if (this.demo) { this.ct.x = Math.sin(this.rt * 0.12) * 9; this.ct.z = 5 + Math.cos(this.rt * 0.09) * 3; }
     this.shake = Math.max(0, this.shake - dt * 1.8);
     const sh = this.shake * this.shake * 0.5, sx0 = Math.sin(this.t * 61) * sh, sz0 = Math.cos(this.t * 47) * sh;
     this.cam.position.set(this.ct.x + sx0, Math.sin(EL) * 40, this.ct.z + sz0 + Math.cos(EL) * 40);
@@ -378,7 +436,9 @@ export class View {
       const dry = pot.water < BAL.dryAt && pot.g < 1;
       g.leafM.color.lerp(new T.Color(dry ? 0xb8a94a : STRAINS[pot.strain].col), Math.min(1, dt * 2));
       const bs = Math.max(0, (pot.g - 0.7) / 0.3);
-      for (const b of g.buds) b.visible = bs > 0;
+      for (const b of g.buds) { b.visible = bs > 0; const k = b.bs * (0.4 + 0.6 * bs); b.scale.set(k, k * 1.5, k); }
+      g.dr = (g.dr || 0) + ((dry ? 1 : 0) - (g.dr || 0)) * Math.min(1, dt * 2);
+      for (const lf of g.leaves) { lf.visible = g.gs >= lf.l * 0.17 - 0.02; lf.rotation.x = lf.tilt + g.dr * 0.5 + Math.sin(this.t * 1.6 + lf.ph) * 0.045; }
       g.mark.position.y = 2.1 + Math.sin(this.t * 4) * 0.08;
     });
     // Aktionsring
@@ -394,6 +454,7 @@ export class View {
       if (!n.visible) { n.rotation.y = ry; n.k = 0.01; }
       n.visible = true; n.position.set(x, 0, z); n.k += (1 - n.k) * Math.min(1, dt * 9);
       let dr = ry - n.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); n.rotation.y += dr * Math.min(1, dt * 8);
+      n.wave = kind === 'e' && Math.hypot(p.x - x, p.z - z) > 2.2 && Math.hypot(p.x - x, p.z - z) < 9;
       n.anim(dt, moving, false);
       n.q.visible = kind === 'q'; n.e.visible = kind === 'e';
       const bob = 2.25 + Math.sin(this.t * 4 + x) * 0.07; n.q.position.y = n.e.position.y = bob;
@@ -497,7 +558,10 @@ export class View {
     const night = 1 - day;
     for (const l of this.lamps) { l.b.material.emissiveIntensity = night * 2; l.glow.material.opacity = night * 0.28; }
     for (const wn of this.world.wins || []) wn.material.emissiveIntensity = night * 0.9;
-    this.fx.update(dt); this.amb.update(dt, day, rain);
+    { const ob = this.amb.obst; ob.length = 0; ob.push([sim.p.x, sim.p.z]); for (const w of sim.walkers) ob.push([w.x, w.z]); for (const c of sim.cops) ob.push([c.x, c.z]); }
+    this.fx.update(dt); this.amb.update(rdt, day, rain);
+    this.world.glowM.opacity = night * 0.2; this.bedLamp.material.emissiveIntensity = night * 2.2; this.bedGlow.material.opacity = night * 0.22;
+    this.ship.position.y = -0.2 + Math.sin(this.rt * 0.8) * 0.07; this.ship.rotation.z = Math.sin(this.rt * 0.6) * 0.01;
     this.r.render(this.sc, this.cam);
   }
 }
