@@ -10,6 +10,7 @@ import { panel, label, font, wrap, COL, choose, say, toast, selBox, selFrame, po
 import { teamScreen } from './team.js';
 import { feldMenu } from '../world/feld.js';
 import { ARENEN } from '../story/arena.js';
+import { rast } from '../world/ysmar4.js';
 import { exportCode, importCode, friends, HILFE } from '../story/extras.js';
 import { music } from '../audio/music.js';
 import { REP } from '../story/kap1b.js';
@@ -309,9 +310,11 @@ export async function gadget(G) {
   const items = [{ k: 'ride', label: W.p.ride ? 'Absteigen' : 'Windläufer rufen', off: !can, desc: can ? 'Böe trägt dich schneller durchs Land. Auch mit B.' : s.flags.reiten ? 'Hier kannst du nicht reiten.' : 'Dafür brauchst du die Windpfeife.' }];
   if (s.flags.reise) items.push({ k: 'fly', label: 'Windreise', off: !fly, desc: fly ? 'Ein Gildenfalke trägt dich zu einem Ort, den du schon besucht hast.' : 'Nur im Freien und an Land.' });
   if (s.team.length) items.push({ k: 'feld', label: '★ Feldkräfte', desc: 'Je nach Typ können deine Mythen in der Welt helfen: Wetter rufen, Mythen anlocken, Fundstücke aufspüren …' });
+  if (s.flags.lagerfeuer) { const ok = !W.M.indoor && W.M.welt === 2 && !W.p.swim, rest = (s.rastAb || 0) - (s.steps || 0); items.push({ k: 'rast', label: 'Lagerfeuer', off: !ok || rest > 0, desc: !ok ? 'Nur draußen im Schnee von Ysmar.' : rest > 0 ? `Das Holz ist verbraucht – noch etwa ${rest} Schritte.` : 'Rasten: Dein Team erholt sich, und du kannst bis zur Nacht oder zum Morgen warten.' }); }
   items.push({ k: 'map', label: 'Karte', desc: 'Wo bin ich?' }, { k: 'goal', label: 'Aktuelles Ziel', desc: q ? `${q.t}: ${q.d}` : 'Kein Ziel.' }, { k: 'save', label: 'Schnell speichern', desc: 'Sichert deinen Spielstand sofort.' }, { k: 'x', label: 'Schließen' });
   const c = await choose(items, { title: `Hüterkompass · ${tag}`, cancel: true, w: 170 }), k = c === null ? 'x' : items[c].k;
   if (k === 'feld') return feldMenu(G);
+  if (k === 'rast') return rast(G);
   if (k === 'ride') return W.toggleRide();
   if (k === 'map') { await open(MapScr, G); return doFly(G); } if (k === 'goal' && q) return say(`${q.t}\n${q.d}`);
   if (k === 'save') { G.autosave(); sfx.ok(); toast('Gespeichert'); }

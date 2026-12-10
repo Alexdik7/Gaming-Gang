@@ -11,7 +11,7 @@ import { drawMini, mini } from './weg.js';
 import { say, drawHud, drawControls, hud, banner, toast, label, panel, COL } from '../ui/ui.js';
 
 const DX = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
-const SOLID = 'TPbrfX~W ', SIZE = { table: [2, 1], machine: [2, 1], shrine: [2, 1], bed: [1, 2] };
+const SOLID = 'TPbrfX~WO ', SIZE = { table: [2, 1], machine: [2, 1], shrine: [2, 1], bed: [1, 2] };
 const GC = new Map();
 
 export class World {
@@ -69,7 +69,7 @@ export class World {
     if (ex?.gate && !ex.gate(s)) { this.deny(ex.gateDeny); return; }
     if (this.M.glatt && !this.M.indoor && this.ch(nx, ny) === 'e' && !s.flags.schlitten) { this.deny('Blankes Eis, glatt wie Glas. Ohne Schlitten rutschst du hier nur aus.'); return; }
     if (this.solid(nx, ny)) { if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }
-    p.run = !p.ride && !!(input.held.b || input.run); p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
+    p.run = !p.ride && !!(input.held.b || input.run); p.ox = p.x; p.oy = p.y; p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
     if (p.run || p.ride) for (let i = 0; i < 2; i++) this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 20 + rnd(-8, 8), vy: -dy * 20 - rnd(4, 14), l: 0.35, ml: 0.35, c: this.ch(p.x, p.y) === '=' ? '#d9c39a' : '#bfe6a8', z: 2 });
     if ((p.steps + 1) % 2 === 0) sfx.step();
   }
@@ -77,6 +77,12 @@ export class World {
   async arrive() {
     const p = this.p, c = this.ch(p.x, p.y), M = this.M;
     if (c === 'm' && M.back) return this.warp(M.back.to, M.back.x, M.back.y, 'down');
+    // Dünnes Eis (M.duenn, Kachel 'd'): bricht hinter der Figur zu einem Loch 'O'. Erst wenn alles gebrochen ist, gilt die Halle als gelöst.
+    if (M.duenn && !M.duenn.fest(this.s) && this.ch(p.ox, p.oy) === 'd' && (p.ox !== p.x || p.oy !== p.y)) { this.rows[p.oy][p.ox] = 'O'; sfx.bump(); for (let i = 0; i < 7; i++) this.parts.push({ x: p.ox * T + rnd(2, 14), y: p.oy * T + rnd(4, 12), vx: rnd(-30, 30), vy: rnd(-55, -20), g: 170, l: 0.45, ml: 0.45, c: i % 2 ? '#ffffff' : '#bfe6ff', z: 2 });
+      const frei = () => { this.rows = M.rows.map(r => [...r]); };
+      if (!this.rows.some(r => r.includes('d'))) { this.busy = true; frei(); await M.duenn.voll(this.G, this); this.busy = false; }
+      else if (c !== 'd') { frei(); sfx.bump(); toast('Es ist noch dünnes Eis übrig – alles friert wieder zu.'); }
+      else if (Object.values(DX).every(([dx, dy]) => this.solid(p.x + dx, p.y + dy))) { this.busy = true; await say('Rundherum nur noch Wasser. Du springst hinein, watest zum Eingang zurück – und hinter dir friert alles wieder zu.'); await fadeTo(1, 0.2); this.load(this.id, M.duenn.start[0], M.duenn.start[1], 'up'); await fadeTo(0, 0.25); this.busy = false; return; } }
     const ex = (M.exits || []).find(e => p.y >= e.y && p.y < e.y + (e.h || 1) && p.x >= e.x && p.x < e.x + (e.w || 1));
     if (ex?.to) return this.warp(ex.to, ex.tx + (ex.h ? 0 : p.x - ex.x), ex.ty + (ex.h ? p.y - ex.y : 0), p.dir);
     // Glatteis (M.glatt): auf Eis rutscht die Figur weiter, bis etwas im Weg ist
@@ -223,6 +229,8 @@ export class World {
         c.fillRect(X + 7, Y + 10 + b, 2, 1);
         }
       if (ch === '~') c.drawImage(waterFrame(Math.abs(wf + x + y * 2)), X, Y);
+      else if (ch === 'O') { c.drawImage(waterFrame(Math.abs(wf + x + y * 2)), X, Y); c.fillStyle = 'rgba(4,12,40,.74)'; c.fillRect(X, Y, 16, 16); c.fillStyle = '#e4f6ff'; c.fillRect(X, Y, 16, 1); c.fillRect(X, Y, 1, 16); c.fillStyle = '#78b4dc'; c.fillRect(X, Y + 15, 16, 1); c.fillRect(X + 15, Y, 1, 16); c.fillStyle = '#ffffff'; c.fillRect(X + 3 + (x * 5 + y) % 7, Y + 4 + (x + y * 3) % 6, 3, 2); }
+      else if (ch === 'd' && this.M.duenn && !this.M.duenn.fest(this.s)) { const k = (x * 7 + y * 13) % 4; c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(X + 1, Y + 1, 14, 14); c.fillStyle = '#3a78b0'; c.fillRect(X + 3 + k, Y + 2, 1, 5); c.fillRect(X + 4 + k, Y + 6, 4, 1); c.fillRect(X + 8 + k, Y + 7, 1, 5); c.fillRect(X + 2, Y + 11 - k, 4, 1); c.fillRect(X + 10, Y + 3 + k, 3, 1); }
       else if (ch >= '1' && ch <= '4') { c.drawImage(waterFrame(Math.abs(wf + x + y * 2)), X, Y); const [ax, ay] = DX[{ 1: 'up', 2: 'down', 3: 'left', 4: 'right' }[ch]], k = (t * 1.2 + (x + y) * 0.25) % 1, mx = X + 8 + ax * (k * 4 - 2), my = Y + 8 + ay * (k * 4 - 2); for (const [col, o] of [['rgba(16,40,90,.55)', 1], ['rgba(255,255,255,.92)', 0]]) { c.fillStyle = col; c.beginPath(); c.moveTo(mx + ax * 5, my + ay * 5 + o); c.lineTo(mx - ax * 3 + ay * 5, my - ay * 3 + ax * 5 + o); c.lineTo(mx - ax * 1, my - ay * 1 + o); c.lineTo(mx - ax * 3 - ay * 5, my - ay * 3 - ax * 5 + o); c.closePath(); c.fill(); } }
       else if (ch === 'B') { c.fillStyle = '#8a5a34'; c.fillRect(X, Y, 16, 16); c.fillStyle = '#b47e4e'; for (let i = 0; i < 4; i++) c.fillRect(X, Y + i * 4, 16, 3); c.fillStyle = '#5a3a20'; c.fillRect(X, Y, 1, 16); c.fillRect(X + 15, Y, 1, 16); }
       else if (ch === ',' && SNOW) { /* im Schnee blüht nichts */ }

@@ -22,6 +22,7 @@ export const LOOKS = {
   oll: { skin: '#e8c0a0', hair: '#f0f0f0', style: 'short', top: '#3a5a8a', bottom: '#4a4a54', hat: '#2a3a5a' },
   // Ysmar (Welt 2): Pelzkapuzen und dicke Mäntel
   ys_ragna: { skin: '#f0d0b8', hair: '#e8e4dc', style: 'long', top: '#3a6a9a', bottom: '#3a3040', cape: '#2a4a70', fur: '#f4f0e8' },
+  ys_abt: { skin: '#e8c8b0', hair: '#f0ece4', style: 'short', top: '#6a5a3a', bottom: '#4a4030', cape: '#8a7448', fur: '#f4f0e8' },
   ys_mann: { skin: '#e8c0a0', hair: '#8a5a34', style: 'short', top: '#7a5a42', bottom: '#3a3030', fur: '#e8dcc8' },
   ys_frau: { skin: '#f0d0b8', hair: '#c8a050', style: 'pony', top: '#8a3a4a', bottom: '#3a3040', fur: '#f4f0e8' },
   ys_kind: { skin: '#f0d0b8', hair: '#e8c040', style: 'short', top: '#3a8a8a', bottom: '#3a3a4a', fur: '#f4f0e8', small: true },

@@ -5,7 +5,7 @@ import { hash } from '../engine.js';
 const T = 16;
 const vn = (x, y, sc, s = 0) => { const X = x / sc, Y = y / sc, xi = Math.floor(X), yi = Math.floor(Y), fx = X - xi, fy = Y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 // Geländearten: Zeichen → Art. Feste Objekte (Baum, Busch …) stehen auf Gras.
-export const TERRAIN = { '.': 'grass', ',': 'grass', ':': 'grass', T: 'grass', P: 'grass', b: 'grass', r: 'grass', f: 'grass', '=': 'path', s: 'sand', '~': 'water', B: 'water', X: 'rock', o: 'wood', W: 'wall', c: 'carpet', x: 'stone', m: 'wood', e: 'ice', 1: 'water', 2: 'water', 3: 'water', 4: 'water', ' ': 'void', L: 'grass', '^': 'grass' };
+export const TERRAIN = { '.': 'grass', ',': 'grass', ':': 'grass', T: 'grass', P: 'grass', b: 'grass', r: 'grass', f: 'grass', '=': 'path', s: 'sand', '~': 'water', B: 'water', X: 'rock', o: 'wood', W: 'wall', c: 'carpet', x: 'stone', m: 'wood', e: 'ice', d: 'ice', O: 'ice', 1: 'water', 2: 'water', 3: 'water', 4: 'water', ' ': 'void', L: 'grass', '^': 'grass' };
 const PAL = {
   grass: ['#2f7d4a', '#3a9455', '#48a85c', '#63bd68'], path: ['#b08a5a', '#c9a473', '#d9b887', '#e6cba0'], sand: ['#d8c080', '#e8d498', '#f2e2b0', '#faf0cc'],
   water: ['#1f5fa8', '#2a78c4', '#3a92dc', '#62b4ee'], rock: ['#5a5a6a', '#74748a', '#8e8ea4', '#a8a8bc'], wood: ['#8a5a34', '#a06c40', '#b47e4e', '#c8925e'],
