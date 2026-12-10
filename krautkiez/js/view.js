@@ -569,7 +569,7 @@ export class View {
       this.rain.visible = rain;
       if (rain) {
         const a = this.rain.geometry.attributes.position;
-        this.rainP.forEach((d, i) => { d[1] -= dt * 16; if (d[1] < 0) d[1] += 14; const x = this.ct.x + d[0], z = this.ct.z + d[2]; a.setXYZ(i * 2, x, d[1], z); a.setXYZ(i * 2 + 1, x + 0.08, d[1] + 0.7, z); });
+        this.rainP.forEach((d, i) => { d[1] -= dt * 16; const x = this.ct.x + d[0], z = this.ct.z + d[2]; if (d[1] < 0) { d[1] += 14; if (i % 7 === 0 && z > 0.4) this.fx.burst(x, 0.05, z, { n: 2, cols: [0xdff0ff, 0xbcdcf5], spd: 0.7, up: 1.1, grav: 7, life: 0.22, size: 0.035 }); } a.setXYZ(i * 2, x, d[1], z); a.setXYZ(i * 2 + 1, x + 0.08, d[1] + 0.7, z); });
         a.needsUpdate = true;
       }
     }
