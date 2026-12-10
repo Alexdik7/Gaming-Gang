@@ -24,7 +24,7 @@ export function paintGround(rows, seed = 1, indoor = false, terr = null) {
   const W = w * T, H = h * T, map = new Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) map[y * W + x] = ter(x, y);
   const m = (x, y) => map[(y < 0 ? 0 : y >= H ? H - 1 : y) * W + (x < 0 ? 0 : x >= W ? W - 1 : x)];
-  const soft = terr && terr['.'] === 'snow' ? 'snow' : 'grass'; // das weiche Gelände, das über Wege und Ufer lappt
+  const soft = terr && terr['.'] === 'snow' ? 'snow' : terr && terr['.'] === 'sand' ? 'sand' : 'grass'; // das weiche Gelände, das über Wege und Ufer lappt
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const k = m(x, y), C = RGB[k]; let i = 1;
     if (k === 'snow') { const n = vn(x, y, 26, seed + 3) * 0.65 + vn(x, y, 7, seed + 4) * 0.35; i = n > 0.6 ? 3 : n < 0.3 ? 1 : 2; const b = hash(x, y, seed + 5); if (b > 0.985) i = 3; else if (b < 0.012) i = 0; }
@@ -65,6 +65,14 @@ export function snowy(cv, cap = 3) {
   for (const [x, y] of top) for (let k = 0; k < cap - ((x * 7 + y * 3) % 2); k++) { const j = ((y + k) * w + x) * 4; if (y + k < h - 2 && d[j + 3] > 200) { const c = k === cap - 1 ? [196, 214, 236] : [250, 252, 255]; d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; } }
   g.putImageData(im, 0, 0); SN.set(cv, o); return o;
 }
+// Wüsten-Fassung eines Sprites (Solmere): Grün wird zu trockenem Ocker
+const DR = new Map();
+export function dry(cv) {
+  if (!cv || !cv.getContext) return cv; if (DR.has(cv)) return DR.get(cv); const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const g = o.getContext('2d'); g.drawImage(cv, 0, 0);
+  const im = g.getImageData(0, 0, o.width, o.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2]; if (gg > r + 12 && gg > b + 6) { d[i] = Math.min(255, Math.round(gg * 0.95 + 30)); d[i + 1] = Math.round(gg * 0.78 + 14); d[i + 2] = Math.round(b * 0.5 + 10); } }
+  g.putImageData(im, 0, 0); DR.set(cv, o); return o;
+}
 // ---------------------------------------------------------------- Objekt-Sprites (einmal erzeugt)
 const C = {};
 const G = ramp('#3d9a56'), G2 = ramp('#2f8a62'), G3 = ramp('#5aa848'), BR = ramp('#7a5236'), ST = ramp('#8a8a9c');
@@ -73,6 +81,11 @@ export function obj(name, v = 0) {
   const key = name + v; if (C[key]) return C[key];
   let s;
   if (name === 'tree') s = sprite(34, 46, p => { const R = [G, G2, G3][v % 3]; p.rect(15, 32, 4, 12, BR[1]); p.rect(15, 32, 1, 12, BR[3]); p.rect(18, 34, 1, 10, BR[0]); p.poly([[13, 45], [17, 40], [21, 45]], BR, { t: 1 }); leafBlob(p, 17, 27, 13, 9, R, v * 7 + 1); leafBlob(p, 10, 20, 9, 8, R, v * 7 + 2); leafBlob(p, 24, 19, 9, 8, R, v * 7 + 3); leafBlob(p, 17, 12, 11, 10, R, v * 7 + 4); });
+  else if (name === 'palm') s = sprite(34, 46, p => { const R = [ramp('#3aa05a'), ramp('#4aa848'), ramp('#2f9a6a')][v % 3], lean = [2, -2, 0][v % 3]; for (let i = 0; i < 26; i++) { const x = 16 + Math.round(lean * (1 - i / 26) * (1 - i / 26) * 2), y = 44 - i; p.rect(x, y, 3, 1, BR[i % 4 === 0 ? 0 : 2]); p.set(x, y, BR[3]); } p.poly([[13, 45], [17, 41], [21, 45]], BR, { t: 1 });
+    for (const [dx, dy, l] of [[-1, -0.25, 15], [1, -0.25, 15], [-1, 0.35, 13], [1, 0.35, 13], [-0.5, -0.9, 11], [0.5, -0.9, 11], [-0.9, 0.9, 9], [0.9, 0.9, 9]]) for (let k = 0; k < l; k++) { const t = k / l, x = 17 + dx * k, y = 17 + dy * k + t * t * 7; p.rect(x, y, 2, 2, R[t < 0.4 ? 3 : 2]); p.set(x, y + 2, R[0]); if (k % 2) p.set(x, y - 1, R[4]); }
+    p.ell(17, 18, 3, 2, BR); p.set(15, 20, [200, 140, 60]); p.set(19, 20, [200, 140, 60]); });
+  else if (name === 'cactus') s = sprite(28, 46, p => { const R = ramp(v % 2 ? '#4a9a58' : '#3f8f62'); p.ell(14, 44, 6, 2, ramp('#c8a868')); p.rect(11, 16, 6, 28, R[2]); p.rect(11, 16, 2, 28, R[3]); p.rect(16, 16, 1, 28, R[0]); p.ell(14, 16, 3, 3, R); p.rect(5, 26, 6, 3, R[2]); p.rect(5, 19, 3, 9, R[2]); p.rect(5, 19, 1, 9, R[3]); p.ell(6, 19, 1.5, 2, R); p.rect(17, 31, 6, 3, R[2]); p.rect(20, 23, 3, 10, R[2]); p.rect(22, 23, 1, 10, R[0]); p.ell(21, 23, 1.5, 2, R); for (let y = 18; y < 42; y += 4) { p.set(13, y, [240, 236, 200]); p.set(15, y + 2, [240, 236, 200]); } p.set(14, 12, [250, 120, 150]); p.set(13, 13, [250, 150, 170]); p.set(15, 13, [240, 90, 130]); });
+  else if (name === 'sundial') s = sprite(16, 24, p => { const S = ramp('#d8c090'); p.ell(8, 19, 7, 4, S); p.ell(8, 17, 7, 4, S, { sh: 1 }); for (let i = 0; i < 8; i++) { const a = i * 0.785; p.set(8 + Math.cos(a) * 5, 17 + Math.sin(a) * 2.6, [120, 84, 40]); } p.poly([[8, 17], [8, 4], [11, 17]], ramp('#e8b040'), { t: 1 }); p.set(8, 3, [255, 240, 160]); p.set(8, 18, [90, 60, 30]); });
   else if (name === 'pine') s = sprite(28, 46, p => { const R = ramp('#2a7a5a'); p.rect(12, 36, 4, 9, BR[1]); p.rect(12, 36, 1, 9, BR[3]); for (let i = 0; i < 4; i++) { const y = 34 - i * 8, w = 13 - i * 2.5; p.poly([[14 - w, y], [14, y - 13], [14 + w, y]], R, { t: 2 }); for (let k = 0; k < w; k++) p.set(14 - w + 2 + k * 2 + (i % 2), y - 1 - (k % 3), R[k < w / 2 ? 4 : 0]); } });
   else if (name === 'bush') s = sprite(16, 16, p => { leafBlob(p, 8, 10, 7, 5, G3, 31); leafBlob(p, 5, 7, 4, 4, G3, 32); leafBlob(p, 11, 7, 4, 4, G3, 33); p.set(4, 6, [240, 90, 110]); p.set(11, 9, [240, 90, 110]); p.set(8, 5, [250, 130, 140]); });
   else if (name === 'mal') s = sprite(16, 16, p => { p.ell(8, 12, 6, 3, ST); p.ell(8, 7, 4, 6, ST, { sh: 1 }); for (const [x, y] of [[8, 4], [7, 6], [9, 6], [8, 8], [6, 9], [10, 9]]) p.set(x, y, '#9fe8ff'); });

@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'js');
 const { SPECIES, MOVES, eff } = await import(join(root, 'data/data.js'));
 const { mkMon, stat, maxHp, grown } = await import(join(root, 'data/mon.js'));
-await import(join(root, 'data/moor_data.js')); await import(join(root, 'data/ysmar_data.js'));
+await import(join(root, 'data/moor_data.js')); await import(join(root, 'data/ysmar_data.js')); await import(join(root, 'data/solmere_data.js'));
 
 // Musterteams: Starter + drei früh fangbare Linien (je nach Starter leicht anders)
 const TEAMS = { Glut: ['glimmko', 'flatterik', 'mooskiesel', 'quellmolch'], Flora: ['spross', 'funkmaus', 'gratbock', 'nachtkauz'], Flut: ['wellox', 'pelzling', 'wirbelin', 'schilfnatter'] };

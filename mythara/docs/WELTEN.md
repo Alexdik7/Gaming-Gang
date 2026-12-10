@@ -60,6 +60,9 @@ Dazu: Level-Kurve der Hauptgeschichte anheben (Finale um Level 40), Hüterprüfu
 | W2.4 ✅ v1.46 | Ewiges Eis hinter dem Spiegelsee, Harschhalle (Sturm, dünnes Eis), neue Funktion Lagerfeuer-Rast, Kloster Hochwacht, Prismenhalle (Licht, Lichterkreis), Abt Vetle und die Urschrift, 8 Mythen, Liedzeilen 5–6 |
 | W2.5 ✅ v1.48 | Gipfelsteig, Nordlichthalle (Funke, Lichtfolge), Kratersee mit Lager der Wachenden, Wachfeuerhalle (Glut, Flamme tragen), neue Funktion Tauchen unter dem Eis, der Eiswächter hinter dem Eis, 8 Mythen, Liedzeilen 7–8 – alle 8 Hallen von Ysmar stehen |
 | W2.6 ✅ v1.49 | Finale Ysmar: Rat am Kratersee, Entscheidung über die Feuer, Eiswächter Hjarnir, zwei Enden, Thing von Ysmar (Liga 2), Ausblick Solmere – WELT 2 FERTIG |
-| W3.1–W3.6 | Solmere im gleichen Aufbau |
+| W3.1 ✅ v1.50 | Solmere „Die Stunde, die nicht vergeht“: Schiff ab Fjordholm, Hafenstadt Safrana, Stundenmeisterin Zafira, Dünenweg, Typ Sand, 18 Mythen, stehende Mittagssonne, Wüsten-Aussehen |
+| W3.2 | Karawanenstraße + Stadt Qasr, Hallen 17 und 18 (Stundengläser), neue Funktion (Vorschlag: Karawanen-Ritt / Wasserschlauch) |
+| W3.3–W3.5 | je zwei Hallen, neue Orte entlang der alten Sonnenstraße, Frage: schläft Solvane – oder wurde er gebeten? |
+| W3.6 | Sonnentempel, Finale Solmere, Liga 3 |
 
 Das ist Arbeit für viele Sitzungen. Jede Etappe bleibt spielbar und wird einzeln veröffentlicht.

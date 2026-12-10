@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const base = join(dirname(fileURLToPath(import.meta.url)), '..'), root = join(base, 'js');
-const D = await import(join(root, 'data/data.js')), err = []; await import(join(root, 'data/moor_data.js')); await import(join(root, 'data/ysmar_data.js'));
+const D = await import(join(root, 'data/data.js')), err = []; await import(join(root, 'data/moor_data.js')); await import(join(root, 'data/ysmar_data.js')); await import(join(root, 'data/solmere_data.js'));
 for (const [k, S] of Object.entries(D.SPECIES)) { for (const [l, id] of S.learn) if (!D.MOVES[id]) err.push(`Art ${k}: Attacke ${id} fehlt`); if (!S.learn.some(([l, id]) => l <= 1 && D.MOVES[id]?.p)) err.push(`Art ${k}: keine Schadens-Attacke auf Level 1`); if (S.evo && !D.SPECIES[S.evo[0]]) err.push(`Art ${k}: Entwicklung ${S.evo[0]} fehlt`); for (const t of S.types) if (!D.TYPES[t]) err.push(`Art ${k}: Typ ${t} fehlt`); if (S.b.length !== 6) err.push(`Art ${k}: Werte unvollständig`); if (!S.lore) err.push(`Art ${k}: kein Text`); }
 for (const [t, L] of Object.entries(D.WILD)) for (const e of L) { if (!D.SPECIES[e[0]]) err.push(`Fundort ${t}: Art ${e[0]} fehlt`); if (e[2] > e[3]) err.push(`Fundort ${t}: Level ${e[0]} verdreht`); }
 for (const e of D.FISH) if (!D.SPECIES[e[0]]) err.push(`Angel: Art ${e[0]} fehlt`);
@@ -17,7 +17,7 @@ for (const k of Object.keys(D.SPECIES)) if (!reach.has(k)) err.push(`Art ${k}: n
 // ---------------------------------------------------------------- erweiterte Prüfungen (v1.31)
 const warn = [], M2 = await import(join(root, 'data/mon.js')), WXS = ['regen', 'sturm', 'hitze', 'nebel'], PLANS = ['quad', 'biped', 'bird', 'blob', 'serpent', 'fish', 'crab', 'insect', 'drake', 'ghost'], FXS = ['hit', 'slash', 'leaf', 'fire', 'water', 'wind', 'rock', 'spark', 'dark', 'light', 'roar', 'buff', 'heal'], HEX = /^#[0-9a-f]{6}$/i;
 // doppelte IDs im Quelltext (ein zweiter Eintrag überschreibt den ersten stillschweigend)
-{ const dsrc = ['data/data.js', 'data/moor_data.js', 'data/ysmar_data.js'].map(f => readFileSync(join(root, f), 'utf8')).join('\n'), seen = {}; const count = (kind, id) => { const k = kind + ':' + id; seen[k] = (seen[k] || 0) + 1; if (seen[k] === 2) err.push(`${kind} ${id}: doppelt definiert`); };
+{ const dsrc = ['data/data.js', 'data/moor_data.js', 'data/ysmar_data.js', 'data/solmere_data.js'].map(f => readFileSync(join(root, f), 'utf8')).join('\n'), seen = {}; const count = (kind, id) => { const k = kind + ':' + id; seen[k] = (seen[k] || 0) + 1; if (seen[k] === 2) err.push(`${kind} ${id}: doppelt definiert`); };
   for (const m of dsrc.matchAll(/(?:^|[\s{,])([a-z0-9_]+): \{ n: '/g)) count('Attacke', m[1]); for (const m of dsrc.matchAll(/MOVES\.([a-z0-9_]+) = \{/g)) count('Attacke', m[1]);
   for (const m of dsrc.matchAll(/(?:^|[\s{,])([a-z0-9_]+): sp\('/g)) count('Art', m[1]); for (const m of dsrc.matchAll(/SPECIES\.([a-z0-9_]+) = sp\(/g)) count('Art', m[1]); for (const m of dsrc.matchAll(/third\('[a-z0-9_]+', '([a-z0-9_]+)'/g)) count('Art', m[1]); }
 { const names = {}; for (const [k, S] of Object.entries(D.SPECIES)) { if (names[S.name]) err.push(`Art ${k}: Name „${S.name}“ gibt es schon (${names[S.name]})`); names[S.name] = k; } const mn = {}; for (const [k, M] of Object.entries(D.MOVES)) { if (mn[M.n]) err.push(`Attacke ${k}: Name „${M.n}“ gibt es schon (${mn[M.n]})`); mn[M.n] = k; } }

@@ -21,6 +21,12 @@ export const LOOKS = {
   nessa: { skin: '#b07850', hair: '#2a2a3a', style: 'long', top: '#c83a3a', bottom: '#3a3030', hat: '#a82a2a' },
   oll: { skin: '#e8c0a0', hair: '#f0f0f0', style: 'short', top: '#3a5a8a', bottom: '#4a4a54', hat: '#2a3a5a' },
   // Ysmar (Welt 2): Pelzkapuzen und dicke Mäntel
+  so_mann: { skin: '#b07850', hair: '#2a2028', style: 'short', top: '#f0e8d8', bottom: '#8a6a4a', scarf: '#c84a3a' },
+  so_frau: { skin: '#b88058', hair: '#2a2028', style: 'long', top: '#d87a3a', bottom: '#f0e0c0', scarf: '#f0d060' },
+  so_kind: { skin: '#b88058', hair: '#3a2a28', style: 'short', top: '#3aa0a8', bottom: '#f0e0c0', small: true },
+  so_zafira: { skin: '#a87048', hair: '#e8e4dc', style: 'pony', top: '#3a4a8a', bottom: '#2a2a44', cape: '#f0c040' },
+  so_kapitaen: { skin: '#b07850', hair: '#5a5a66', style: 'short', top: '#a83a2a', bottom: '#2a2a34', scarf: '#f0e8d8' },
+  so_waechter: { skin: '#a87048', hair: '#2a2028', style: 'short', top: '#f0c040', bottom: '#8a5a2a', cape: '#f0e8d8' },
   ys_ragna: { skin: '#f0d0b8', hair: '#e8e4dc', style: 'long', top: '#3a6a9a', bottom: '#3a3040', cape: '#2a4a70', fur: '#f4f0e8' },
   ys_abt: { skin: '#e8c8b0', hair: '#f0ece4', style: 'short', top: '#6a5a3a', bottom: '#4a4030', cape: '#8a7448', fur: '#f4f0e8' },
   ys_mann: { skin: '#e8c0a0', hair: '#8a5a34', style: 'short', top: '#7a5a42', bottom: '#3a3030', fur: '#e8dcc8' },

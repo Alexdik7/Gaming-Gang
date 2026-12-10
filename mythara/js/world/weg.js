@@ -9,7 +9,7 @@ const HALLEN = [5, 1, 6, 2, 7, 3, 4, 8], SUED = [3, 4, 8];
 const halle = (s, L) => { const n = L.find(n => !s.flags['orden_' + n]), f = s.flags; return !n ? null : n === 8 && !f.raeuber ? (f.tovinMoor ? 'schlucht' : 'torfstedt') : 'arena' + n; };
 // Titel der Ziel-Anzeige (Anfang genügt) → Zielkarte
 const ZIEL = [
-  ['Ankunft in Ysmar', 'ys_langhaus'], ['Die Schollenhalle', 'ys_halle9'], ['Über den Firnpass', 'firnpass'], ['Nach Glimmvik', 'glimmvik'], ['Die Laternenhalle', 'ys_halle10'], ['Die Erzhalle', 'ys_halle11'], ['Das Große Horn', 'stollen'], ['Zum Spiegelsee', 'reusvik'], ['Die Reusenhalle', 'ys_halle12'], ['Ins Ewige Eis', 'ewigeis'], ['Die Harschhalle', 'ys_halle13'], ['Nach Hochwacht', 'hochwacht'], ['Die Prismenhalle', 'ys_halle14'], ['Die Urschrift', 'hw_saal'], ['Die achte Zeile', 'ys_halle16'], ['Der Rat am Kratersee', 'kratersee'], ['Der Eiswächter', 'kratersee'], ['Das Thing von Ysmar', 'ys_langhaus'], ['Ein Schiff aus dem Süden', 'ys_langhaus'], ['Stimme von Ysmar', 'kratersee'], ['Der Gipfelsteig', 'gipfelsteig'], ['Die Nordlichthalle', 'ys_halle15'], ['Zum Kratersee', 'kratersee'], ['Die Wachfeuerhalle', 'ys_halle16'], ['Unter das Eis', 'kratersee'], ['Das Lied unter dem Eis', 'kratersee'], ['Der Firnweg', 'firnweg'], ['Die Fähre nach Ysmar', 'salzwacht'],
+  ['Das Schiff nach Solmere', 'fjordholm'], ['Ankunft in Solmere', 'so_stundenhaus'], ['Der Dünenweg', 'duenenweg'], ['Ankunft in Ysmar', 'ys_langhaus'], ['Die Schollenhalle', 'ys_halle9'], ['Über den Firnpass', 'firnpass'], ['Nach Glimmvik', 'glimmvik'], ['Die Laternenhalle', 'ys_halle10'], ['Die Erzhalle', 'ys_halle11'], ['Das Große Horn', 'stollen'], ['Zum Spiegelsee', 'reusvik'], ['Die Reusenhalle', 'ys_halle12'], ['Ins Ewige Eis', 'ewigeis'], ['Die Harschhalle', 'ys_halle13'], ['Nach Hochwacht', 'hochwacht'], ['Die Prismenhalle', 'ys_halle14'], ['Die Urschrift', 'hw_saal'], ['Die achte Zeile', 'ys_halle16'], ['Der Rat am Kratersee', 'kratersee'], ['Der Eiswächter', 'kratersee'], ['Das Thing von Ysmar', 'ys_langhaus'], ['Ein Schiff aus dem Süden', 'ys_langhaus'], ['Stimme von Ysmar', 'kratersee'], ['Der Gipfelsteig', 'gipfelsteig'], ['Die Nordlichthalle', 'ys_halle15'], ['Zum Kratersee', 'kratersee'], ['Die Wachfeuerhalle', 'ys_halle16'], ['Unter das Eis', 'kratersee'], ['Das Lied unter dem Eis', 'kratersee'], ['Der Firnweg', 'firnweg'], ['Die Fähre nach Ysmar', 'salzwacht'],
   ['Ein besonderer Tag', 'home'], ['Der erste Bund', 'hueterhaus'], ['Tovin wartet', 'lindenhain'], ['Der Bericht', 'station'],
   ['Der Jungvogel', s => (s.flags.falkeTrag === 'gilde' ? 'station' : 'lindenhain')], ['Die Rankenhalle', 'arena5'],
   ['Der gesperrte Pass', s => (s.flags.pass ? 'erlenpass' : 'lindenpfad')], ['Über den Grat', 'erlenfurt'], ['Drei Stimmen', 'erlenfurt'],
@@ -32,7 +32,7 @@ function edges(id) {
   const nt = NPC_TOR[id], n = nt && (M.npcs || []).find(n => n.id === nt[1]); if (n) L.push({ to: nt[0], x: n.x, y: n.y + 1, w: 1, h: 1 });
   return L;
 }
-const FLUG = ['fjordholm', 'glimmvik', 'reusvik', 'hochwacht', 'kratersee', 'lindenhain', 'erlenfurt', 'salzwacht', 'glutheim', 'nebelmoor', 'torfstedt'];
+const FLUG = ['safrana', 'fjordholm', 'glimmvik', 'reusvik', 'hochwacht', 'kratersee', 'lindenhain', 'erlenfurt', 'salzwacht', 'glutheim', 'nebelmoor', 'torfstedt'];
 // Erster Übergang auf dem kürzesten Weg von Karte a nach Karte b (Breitensuche über alle Karten)
 function hop(a, b) {
   const prev = new Map([[a, null]]), q = [a];
@@ -53,11 +53,12 @@ export function wegweiser(W, s, q) {
 // ---------------------------------------------------------------- Zeichnen
 const FARBE = { '.': '#5fae5a', ',': '#66b45e', ':': '#3f8f48', T: '#24663a', P: '#1f5a3c', b: '#2f7a40', f: '#7a5a34', r: '#8a8a98', '=': '#d8c296', s: '#e6d8a0', '~': '#3a86d0', B: '#a07848', X: '#6c6c80', o: '#b08050', W: '#3a3448', c: '#b05858', x: '#9a9aaa', m: '#e0a040', ' ': '#10121c', L: '#5fae5a', '^': '#5fae5a' };
 const FARBE_S = { ...FARBE, '.': '#e6eef6', ',': '#e6eef6', ':': '#c4d8ea', T: '#4a7a78', P: '#3f6e70', b: '#8fb0b8', r: '#9aa0b0', f: '#8a7a70', '=': '#8a8088', e: '#a8dcf2' }; // Schnee-Karten
+const FARBE_W = { ...FARBE, '.': '#f0dca0', ',': '#f0dca0', ':': '#d8b860', T: '#4a9a58', P: '#5a9a60', b: '#c8a850', r: '#a09880', f: '#a08060', '=': '#d0a870' }; // Wüsten-Karten
 const BILD = new Map();
 function bild(W) {
   const key = W.id; if (BILD.has(key) && BILD.get(key).rows === W.M.rows) return BILD.get(key).cv;
   const cv = document.createElement('canvas'); cv.width = W.w; cv.height = W.h; const g = cv.getContext('2d');
-  W.M.rows.forEach((r, y) => [...r].forEach((ch, x) => { g.fillStyle = (W.M.snow ? FARBE_S : FARBE)[ch] || '#5fae5a'; g.fillRect(x, y, 1, 1); }));
+  W.M.rows.forEach((r, y) => [...r].forEach((ch, x) => { g.fillStyle = (W.M.snow ? FARBE_S : W.M.sand ? FARBE_W : FARBE)[ch] || '#5fae5a'; g.fillRect(x, y, 1, 1); }));
   for (const b of W.M.houses || []) { g.fillStyle = '#e8e0d0'; g.fillRect(b.x, b.y, b.w, b.h); g.fillStyle = b.roof || '#b05040'; g.fillRect(b.x, b.y, b.w, Math.max(1, b.h - 1)); g.fillStyle = '#3a2a1c'; g.fillRect(b.x + b.door, b.y + b.h - 1, 1, 1); }
   BILD.set(key, { rows: W.M.rows, cv }); return cv;
 }

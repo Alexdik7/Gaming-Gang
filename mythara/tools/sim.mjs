@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const base = join(dirname(fileURLToPath(import.meta.url)), '..'), root = join(base, 'js');
-const { SPECIES, MOVES, TYPES } = await import(join(root, 'data/data.js')); await import(join(root, 'data/moor_data.js')); await import(join(root, 'data/ysmar_data.js'));
+const { SPECIES, MOVES, TYPES } = await import(join(root, 'data/data.js')); await import(join(root, 'data/moor_data.js')); await import(join(root, 'data/ysmar_data.js')); await import(join(root, 'data/solmere_data.js'));
 const { mkMon, maxHp, grown, abilOf, roleOf } = await import(join(root, 'data/mon.js'));
 const { STG, damage, pickMove, speedOf, statusImmune } = await import(join(root, 'battle/rules.js'));
 const { wxAcc } = await import(join(root, 'world/wx.js'));

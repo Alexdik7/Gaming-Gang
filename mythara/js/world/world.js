@@ -3,8 +3,8 @@ import { FISH } from '../data/data.js';
 import { mkMon } from '../data/mon.js';
 import { rollWx, drawWx } from './wx.js';
 import { E, input, pressed, tween, wait, easeOut, sfx, hash, rnd, fadeTo, top } from '../engine.js';
-import { paintGround, obj as obj0, house, waterFrame, snowy, T } from '../art/tiles.js';
-let SNOW = false; const obj = (n, v) => (SNOW && 'tree pine bush rock fence tall sign lamp stump crate'.includes(n) ? snowy(obj0(n, v), n === 'tall' ? 1 : 3) : obj0(n, v)); // Ysmar: verschneite Fassungen
+import { paintGround, obj as obj0, house, waterFrame, snowy, dry, T } from '../art/tiles.js';
+let SNOW = false, SAND = false; const obj = (n, v) => (SAND ? (n === 'tree' ? obj0('palm', v) : n === 'pine' ? obj0('cactus', v) : 'bush tall'.includes(n) ? dry(obj0(n, v)) : obj0(n, v)) : SNOW && 'tree pine bush rock fence tall sign lamp stump crate'.includes(n) ? snowy(obj0(n, v), n === 'tall' ? 1 : 3) : obj0(n, v)); // Ysmar: verschneite Fassungen
 import { actor, mount, critter } from '../art/actors.js';
 import { MAPS } from './maps.js';
 import { drawMini, mini } from './weg.js';
@@ -26,7 +26,7 @@ export class World {
     this.npcs = (M.npcs || []).filter(n => !n.show || n.show(s)).map(n => ({ ...n, px: n.x * T, py: n.y * T, ox: n.x, oy: n.y, moving: false, k: 0, ph: 0, wt: rnd(1, 4) }));
     this.items = (M.items || []).filter(i => !s.flags[i.id] && (!i.show || i.show(s)));
     this.things = (M.things || []).filter(t => !t.show || t.show(s)).map(t => ({ ...t, w: (SIZE[t.t] || [1, 1])[0], hh: (SIZE[t.t] || [1, 1])[1] }));
-    SNOW = !!M.snow; this.houses = (M.houses || []).map(b => ({ ...b, art: M.snow ? { ...house(b), img: snowy(house(b).img, 4) } : house(b) }));
+    SNOW = !!M.snow; SAND = !!M.sand; this.houses = (M.houses || []).map(b => ({ ...b, art: M.snow ? { ...house(b), img: snowy(house(b).img, 4) } : house(b) }));
     this.p.swim = this.ch(x, y) === '~'; if (this.p.swim) this.p.ride = false;
     this.parts = []; this.centerCam(true);
     if (!M.indoor && !this.quiet) banner(M.name, M.sub);
@@ -44,7 +44,7 @@ export class World {
   }
   // ---------------------------------------------------------------- Ablauf
   update(dt) {
-    const s = this.s, p = this.p; s.time = (s.time + dt / 30) % 24; s.play = (s.play || 0) + dt;
+    const s = this.s, p = this.p; s.time = (s.time + dt / 30) % 24; if (this.M.welt === 3 && !s.flags.so_nacht) s.time = 12.5; // Solmere: die Sonne steht still s.play = (s.play || 0) + dt;
     for (const q of this.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; q.l -= dt; } this.parts = this.parts.filter(q => q.l > 0);
     this.ambient(dt); this.updNpcs(dt);
     if (p.moving) {
