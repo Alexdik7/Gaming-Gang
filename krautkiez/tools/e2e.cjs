@@ -88,7 +88,7 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   ok((await p.evaluate(() => KK.sim.s.day)) === 2, 'neuer Tag');
   // Läden
   await p.evaluate(() => { const S = KK.sim; S.s.money = 40000; S.s.xp = 9000; S.buy('spaeti'); S.buy('imbiss'); S.buy('club'); S.s.t = 12 * 60; KK.sim.cops.forEach((c) => (c.cool = 9999)); });
-  ok((await p.evaluate(() => KK.sim.bizIncome)) === 3100, 'Läden gekauft'); await walk(9, 8.6); await p.evaluate(() => KK.step(0.5)); await shot('23-laeden');
+  ok((await p.evaluate(() => KK.sim.bizIncome)) === 3100, 'Läden gekauft'); await walk(-11, 4.5); await p.evaluate(() => KK.step(0.5)); await shot('23-laeden');
   await p.tap('#phoneBtn'); await p.tap('[data-tab="shop"]'); await p.evaluate(() => document.querySelector('[data-buy="spaeti"]').scrollIntoView({ block: 'center' })); await shot('24-ladenshop'); await p.tap('#phClose');
   await p.evaluate(() => { const S = KK.sim; S.s.q = 17; S.s.stat.earned = 50000; S.s.cust && Object.values(S.s.cust).forEach((c) => (c.known = true)); S.questCheck(); });
   await p.waitForSelector('#report.fin #repOk'); await shot('21-baron'); ok(await p.evaluate(() => KK.sim.s.won > 0), 'Krautbaron');

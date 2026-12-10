@@ -76,9 +76,9 @@ export const SHOP = [
   { id: 'lamp', kind: 'up', name: 'Pflanzenlampe', desc: 'Pflanzen wachsen 30 % schneller', price: 400, rank: 3 },
   { id: 'can2', kind: 'up', name: 'Große Gießkanne', desc: '14 statt 8 Füllungen', price: 70, rank: 2 },
   { id: 'drip', kind: 'up', name: 'Tropfschlauch', desc: 'Erde trocknet nur halb so schnell', price: 650, rank: 4 },
-  { id: 'spaeti', kind: 'biz', name: 'Späti „Eck 24“', desc: 'Dein erster Laden: bringt jeden Morgen 300 €', price: 3000, rank: 4, income: 300, x: -8, col: 0x3f8fd0, icon: '🏪' },
-  { id: 'imbiss', kind: 'biz', name: 'Imbiss „Zur Kurve“', desc: 'Bringt jeden Morgen 800 €', price: 9000, rank: 5, income: 800, x: 9, col: 0xd9603b, icon: '🌭', need: 'spaeti' },
-  { id: 'club', kind: 'biz', name: 'Club „Tiefgrün“', desc: 'Bringt jeden Morgen 2000 €', price: 24000, rank: 6, income: 2000, x: 16.5, col: 0x8a4fd0, icon: '🪩', need: 'imbiss' },
+  { id: 'spaeti', kind: 'biz', name: 'Späti „Eck 24“', desc: 'Dein erster Laden: bringt jeden Morgen 300 €', price: 3000, rank: 4, income: 300, x: -8.1, col: 0x3f8fd0, icon: '🏪' },
+  { id: 'imbiss', kind: 'biz', name: 'Imbiss „Zur Kurve“', desc: 'Bringt jeden Morgen 800 €', price: 9000, rank: 5, income: 800, x: 14.5, col: 0xd9603b, icon: '🌭', need: 'spaeti' },
+  { id: 'club', kind: 'biz', name: 'Club „Tiefgrün“', desc: 'Bringt jeden Morgen 2000 €', price: 24000, rank: 6, income: 2000, x: -15.5, col: 0x8a4fd0, icon: '🪩', need: 'imbiss' },
 ];
 
 // Team: einmalige Ablöse + Tageslohn (wird morgens abgezogen).

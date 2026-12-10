@@ -402,12 +402,12 @@ export class View {
       f.anim(dt, !!m.moving, k === 'packer' ? !!m.busy : k === 'gardener' && !m.moving && m.tg >= 0);
     }
     for (const it of SHOP) if (it.kind === 'biz' && s.ups[it.id] && !(this.biz ||= {})[it.id]) {
-      const g = this.biz[it.id] = new T.Group(); g.position.set(it.x, 0, STREET.z1 + 0.85); this.sc.add(g);
-      box(g, 0xf2ead6, 3.2, 2.2, 0.9, 0, 1.1, 0); box(g, 0x30343a, 3.4, 0.16, 1.1, 0, 2.28, 0);
-      box(g, it.col, 3.4, 0.12, 1.0, 0, 1.95, -0.75).rotation.x = -0.35;
-      box(g, 0x9fd0e6, 1.5, 0.9, 0.06, -0.6, 1.15, -0.47).castShadow = false; box(g, 0x6a5038, 0.7, 1.5, 0.06, 1.0, 0.75, -0.47).castShadow = false;
-      box(g, new T.MeshBasicMaterial({ color: it.col }), 2.2, 0.36, 0.08, 0, 2.6, 0).castShadow = false;
-      const m = marker(it.icon, '#fff8e0', '#14181c'); m.position.y = 3.4; g.add(m);
+      const g = this.biz[it.id] = new T.Group(); g.position.set(it.x, 0, 0); this.sc.add(g);
+      const aw = box(g, it.col, 5.4, 0.1, 1.1, 0, 2.3, 0.5); aw.rotation.x = 0.32;
+      for (let i = -2; i <= 2; i++) box(g, 0xfff8e0, 0.54, 0.11, 1.1, i * 1.08, 2.305, 0.5).rotation.x = 0.32;
+      box(g, 0x30343a, 3.4, 0.5, 0.1, 0, 2.82, 0.06); box(g, new T.MeshBasicMaterial({ color: it.col }), 3.1, 0.3, 0.06, 0, 2.82, 0.12).castShadow = false;
+      box(g, 0x7a5a3c, 1.5, 0.7, 0.5, -1.7, 0.35, 0.5); box(g, it.col, 1.3, 0.2, 0.4, -1.7, 0.8, 0.5);
+      const m = marker(it.icon, '#fff8e0', '#14181c'); m.position.set(0, 3.7, 0.3); g.add(m);
     }
     if (s.ups.lamp && !this.lampG) {
       const g = this.lampG = new T.Group(); this.sc.add(g);
