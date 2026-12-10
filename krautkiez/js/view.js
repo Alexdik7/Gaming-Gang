@@ -190,6 +190,10 @@ export class View {
     const bm = (c, w, z) => { const m = new T.Mesh(GEO.box, new T.MeshBasicMaterial({ color: c })); m.scale.set(w, 0.1, 0.01); m.position.z = z; bar.add(m); return m; };
     bm(0x14181c, 0.78, 0); g.fill = bm(0x4fb4ff, 0.7, 0.01); g.bar = bar;
     g.mark = marker('✂', '#ffd23f', '#3a2a00'); g.mark.position.y = 2.1; g.add(g.mark);
+    g.bug = marker('!', '#ff5a4f'); g.bug.position.y = 2.1; g.add(g.bug);
+    g.bugs = new T.Group(); g.bugs.position.y = 1.0; g.add(g.bugs);
+    for (let k = 0; k < 5; k++) mesh('sph', 0x2a1f1a, 0.05, 0.04, 0.05, Math.sin(k * 1.3) * 0.34, (k % 3) * 0.22, Math.cos(k * 1.3) * 0.34, g.bugs).castShadow = false;
+    g.sign = box(g, 0xf2f0ea, 0.16, 0.2, 0.03, 0.3, 0.68, 0.22); box(g.sign, 0x39c16c, 0.6, 0.5, 1.2, 0, 0, 0.2).castShadow = false;
     g.strain = null;
     return g;
   }
@@ -257,6 +261,8 @@ export class View {
       const g = this.pots[i];
       if (g.strain !== pot.strain) this.buildPlant(g, pot.strain);
       g.bar.visible = !!pot.strain; g.mark.visible = pot.g >= 1;
+      g.bug.visible = g.bugs.visible = !!pot.pest && pot.g < 1; g.sign.visible = !!pot.fert;
+      g.bugs.rotation.y = this.t * 2.5; g.bug.position.y = 2.1 + Math.abs(Math.sin(this.t * 6)) * 0.12;
       g.soil.material.color.setHex(pot.water > BAL.dryAt ? 0x3f2a1c : 0x6e5238);
       if (!pot.strain) return;
       g.fill.scale.x = 0.7 * pot.water + 0.001; g.fill.position.x = -0.35 * (1 - pot.water);

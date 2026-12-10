@@ -20,7 +20,10 @@ export const BAL = {
   sampleBase: 0.45,      // Chance, dass eine Probe überzeugt
   // Polizei: Streife mit Sichtkegel. Verdacht steigt nur, wenn man mit Ware gesehen wird.
   cop: { speed: 1.5, chase: 3.4, range: 6.5, half: 0.62, rise: 9, perBag: 1.5, decay: 5, catch: 0.95, lose: 11, loseT: 3, homeT: 2.5, cool: 25, fine: 0.25, minFine: 20, second: 3 },
-  dur: { mix: 0.45, plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6 },
+  friend: 60,            // ab dieser Beziehung gilt der Vorteil des Kunden
+  gift: 6,               // Beziehung pro Geschenk (1× pro Tag und Kunde)
+  fertYield: 1.25, pestEvery: 260, pestDmg: 0.006,
+  dur: { pest: 1.1, fert: 0.6, mix: 0.45, plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6 },
 };
 
 export const STRAINS = {
@@ -52,6 +55,7 @@ export const SHOP = [
   { id: 'seed_purp', kind: 'seed', strain: 'purp', n: 1 },
   { id: 'seed_gold', kind: 'seed', strain: 'gold', n: 1 },
   { id: 'bags', kind: 'item', name: 'Tütchen ×10', desc: 'Zum Abpacken am Tisch', price: 6, rank: 1, give: { baggies: 10 } },
+  { id: 'fert', kind: 'item', name: 'Dünger ×5', desc: '+25 % Ertrag für eine Pflanze', price: 15, rank: 2, give: { fert: 5 } },
   { id: 'mixer', kind: 'up', name: 'Mischtisch', desc: 'Lose Ware mit Zutaten veredeln – mehr Geld pro Tütchen', price: 80, rank: 2 },
   { id: 'ing_zit', kind: 'ing', mix: 'zit', n: 5 },
   { id: 'ing_minz', kind: 'ing', mix: 'minz', n: 5 },
@@ -77,20 +81,20 @@ export const CREW = {
 // Kundschaft. like = Lieblingssorte, size = Bestellmenge, pay = Zahlfaktor,
 // via = wer empfiehlt (ab Beziehung 35). Ohne via: per Probe auf der Straße gewinnen.
 export const PEOPLE = [
-  { id: 'benno', name: 'Benno', like: 'hof', size: [1, 2], pay: 1.0, start: true, look: { top: 0xd9603b, leg: 0x33415c, hair: 0x3a2a1c, skin: 0xe8b890 }, say: 'Na, Nachbar? Hast du was da?' },
-  { id: 'mira', name: 'Mira', like: 'hof', size: [1, 3], pay: 1.05, via: 'benno', mix: 'zit', look: { top: 0x3fa7a0, leg: 0x2b2b33, hair: 0x7a2f1d, skin: 0xf0c8a4 }, say: 'Benno meinte, du bist zuverlässig.' },
-  { id: 'kalle', name: 'Kalle', like: 'hof', mix: 'minz', size: [2, 3], pay: 0.95, look: { top: 0x5c6b7a, leg: 0x4a3b2a, hair: 0x15151a, skin: 0xc9966b }, say: 'Nicht schlecht, die Probe.' },
-  { id: 'suse', name: 'Suse', like: 'purp', mix: 'zit', size: [1, 3], pay: 1.15, look: { top: 0xe2b33a, leg: 0x34495e, hair: 0xe7d28a, skin: 0xf3d0b0 }, say: 'Okay, du hast mich überzeugt.' },
-  { id: 'tarek', name: 'Tarek', like: 'purp', size: [2, 4], pay: 1.1, via: 'mira', mix: 'honig', look: { top: 0x8a4fd0, leg: 0x22252e, hair: 0x101014, skin: 0xb9855c }, say: 'Mira schickt mich. Gute Ware?' },
-  { id: 'omaelse', name: 'Oma Else', like: 'hof', mix: 'honig', size: [1, 2], pay: 1.3, look: { top: 0xb98fb0, leg: 0x6b5a6b, hair: 0xdedede, skin: 0xf0cdb5 }, say: 'Für meine Knie, junger Mann.' },
-  { id: 'jo', name: 'Jo', like: 'gold', size: [2, 5], pay: 1.2, via: 'tarek', mix: 'feuer', look: { top: 0x1f1f24, leg: 0x1f1f24, hair: 0xc23b3b, skin: 0xe2b08c }, say: 'Tarek sagt, du hast das Beste im Kiez.' },
-  { id: 'bruno', name: 'Bruno', like: 'hof', mix: 'zit', size: [2, 4], pay: 1.1, park: true, look: { top: 0x7a5a3c, leg: 0x3d4b5c, hair: 0x4a3426, skin: 0xd9a57c }, say: 'Der Hund braucht Auslauf, ich brauch Entspannung.' },
-  { id: 'lena', name: 'Lena', like: 'purp', mix: 'minz', size: [2, 4], pay: 1.2, park: true, look: { top: 0xff6f91, leg: 0x1f1f24, hair: 0x5a3a22, skin: 0xf0c8a4 }, say: 'Nach dem Laufen genau das Richtige.' },
-  { id: 'kim', name: 'Kim', like: 'hof', mix: 'feuer', size: [2, 5], pay: 1.0, via: 'suse', look: { top: 0x4fb4ff, leg: 0x34495e, hair: 0x15151a, skin: 0xe9c09c }, say: 'Suse sagt, du lieferst sogar in den Park?' },
-  { id: 'prof', name: 'Prof. Ahn', like: 'gold', mix: 'honig', size: [2, 5], pay: 1.4, park: true, look: { top: 0x6b5a4a, leg: 0x3a3a3a, hair: 0xbdbdbd, skin: 0xe2b08c }, say: 'Rein zu Forschungszwecken, versteht sich.' },
-  { id: 'vera', name: 'Vera', like: 'purp', mix: 'honig', size: [3, 6], pay: 1.25, via: 'kim', park: true, look: { top: 0xf2f2f2, leg: 0xc23b3b, hair: 0x2a6f6a, skin: 0xf3d0b0 }, say: 'Kim schwärmt von dir. Ich male besser damit.' },
-  { id: 'graf', name: 'Der Graf', like: 'gold', mix: 'feuer', size: [4, 8], pay: 1.5, via: 'doc', park: true, look: { top: 0x5a1f3a, leg: 0x1a1a1f, hair: 0x101014, skin: 0xe6c7b0 }, say: 'Der Doc bürgt für Sie. Enttäuschen Sie mich nicht.' },
-  { id: 'doc', name: 'Doc', like: 'gold', mix: 'minz', size: [3, 6], pay: 1.35, look: { top: 0xf2f2f2, leg: 0x3d4b5c, hair: 0x5a4632, skin: 0xe9c09c }, say: 'Diskretion ist alles. Verstanden?' },
+  { id: 'benno', perk: { seedDay: 1 }, perkText: 'Schenkt dir jeden Morgen einen Hofgrün-Samen', name: 'Benno', like: 'hof', size: [1, 2], pay: 1.0, start: true, look: { top: 0xd9603b, leg: 0x33415c, hair: 0x3a2a1c, skin: 0xe8b890 }, say: 'Na, Nachbar? Hast du was da?' },
+  { id: 'mira', perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Mira', like: 'hof', size: [1, 3], pay: 1.05, via: 'benno', mix: 'zit', look: { top: 0x3fa7a0, leg: 0x2b2b33, hair: 0x7a2f1d, skin: 0xf0c8a4 }, say: 'Benno meinte, du bist zuverlässig.' },
+  { id: 'kalle', perk: { bagsDay: 5 }, perkText: 'Bringt dir jeden Morgen 5 Tütchen', name: 'Kalle', like: 'hof', mix: 'minz', size: [2, 3], pay: 0.95, look: { top: 0x5c6b7a, leg: 0x4a3b2a, hair: 0x15151a, skin: 0xc9966b }, say: 'Nicht schlecht, die Probe.' },
+  { id: 'suse', perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Suse', like: 'purp', mix: 'zit', size: [1, 3], pay: 1.15, look: { top: 0xe2b33a, leg: 0x34495e, hair: 0xe7d28a, skin: 0xf3d0b0 }, say: 'Okay, du hast mich überzeugt.' },
+  { id: 'tarek', perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Tarek', like: 'purp', size: [2, 4], pay: 1.1, via: 'mira', mix: 'honig', look: { top: 0x8a4fd0, leg: 0x22252e, hair: 0x101014, skin: 0xb9855c }, say: 'Mira schickt mich. Gute Ware?' },
+  { id: 'omaelse', perk: { heat: 1 }, perkText: 'Lenkt die Streife ab: Verdacht klingt doppelt so schnell ab', name: 'Oma Else', like: 'hof', mix: 'honig', size: [1, 2], pay: 1.3, look: { top: 0xb98fb0, leg: 0x6b5a6b, hair: 0xdedede, skin: 0xf0cdb5 }, say: 'Für meine Knie, junger Mann.' },
+  { id: 'jo', perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Jo', like: 'gold', size: [2, 5], pay: 1.2, via: 'tarek', mix: 'feuer', look: { top: 0x1f1f24, leg: 0x1f1f24, hair: 0xc23b3b, skin: 0xe2b08c }, say: 'Tarek sagt, du hast das Beste im Kiez.' },
+  { id: 'bruno', perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Bruno', like: 'hof', mix: 'zit', size: [2, 4], pay: 1.1, park: true, look: { top: 0x7a5a3c, leg: 0x3d4b5c, hair: 0x4a3426, skin: 0xd9a57c }, say: 'Der Hund braucht Auslauf, ich brauch Entspannung.' },
+  { id: 'lena', perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Lena', like: 'purp', mix: 'minz', size: [2, 4], pay: 1.2, park: true, look: { top: 0xff6f91, leg: 0x1f1f24, hair: 0x5a3a22, skin: 0xf0c8a4 }, say: 'Nach dem Laufen genau das Richtige.' },
+  { id: 'kim', perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Kim', like: 'hof', mix: 'feuer', size: [2, 5], pay: 1.0, via: 'suse', look: { top: 0x4fb4ff, leg: 0x34495e, hair: 0x15151a, skin: 0xe9c09c }, say: 'Suse sagt, du lieferst sogar in den Park?' },
+  { id: 'prof', perk: { grow: 0.12 }, perkText: 'Anbau-Tipps: Pflanzen wachsen 12 % schneller', name: 'Prof. Ahn', like: 'gold', mix: 'honig', size: [2, 5], pay: 1.4, park: true, look: { top: 0x6b5a4a, leg: 0x3a3a3a, hair: 0xbdbdbd, skin: 0xe2b08c }, say: 'Rein zu Forschungszwecken, versteht sich.' },
+  { id: 'vera', perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Vera', like: 'purp', mix: 'honig', size: [3, 6], pay: 1.25, via: 'kim', park: true, look: { top: 0xf2f2f2, leg: 0xc23b3b, hair: 0x2a6f6a, skin: 0xf3d0b0 }, say: 'Kim schwärmt von dir. Ich male besser damit.' },
+  { id: 'graf', perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Der Graf', like: 'gold', mix: 'feuer', size: [4, 8], pay: 1.5, via: 'doc', park: true, look: { top: 0x5a1f3a, leg: 0x1a1a1f, hair: 0x101014, skin: 0xe6c7b0 }, say: 'Der Doc bürgt für Sie. Enttäuschen Sie mich nicht.' },
+  { id: 'doc', perk: { fine: 1 }, perkText: 'Guter Anwalt: Strafen halbiert', name: 'Doc', like: 'gold', mix: 'minz', size: [3, 6], pay: 1.35, look: { top: 0xf2f2f2, leg: 0x3d4b5c, hair: 0x5a4632, skin: 0xe9c09c }, say: 'Diskretion ist alles. Verstanden?' },
 ];
 
 // Welt-Geometrie (Meter). x nach rechts, z zur Kamera hin.

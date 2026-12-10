@@ -235,3 +235,34 @@ test('Tagesbericht: Einnahmen und Ausgaben werden gezählt', () => {
   assert.ok(d && d.spent === 16 && d.earn === 0 && d.day === 2);
   assert.equal(sim.s.today.spent, 0);
 });
+
+test('Pflege: Dünger erhöht Ertrag, Schädlinge senken Qualität bis man sie entfernt', () => {
+  const grown = (fert) => {
+    const sim = new Sim(null, () => 0.999); sim.s.fert = fert ? 1 : 0;
+    go(sim, POT_POS[0][0], POT_POS[0][1] + 0.9); doAct(sim); doAct(sim); doAct(sim);
+    if (fert) { assert.equal(sim.action().do, 'fert'); doAct(sim); assert.equal(sim.s.fert, 0); }
+    sim.s.pots[0].g = 1; doAct(sim); return sim.s.buds.hof.n;
+  };
+  assert.ok(grown(true) > grown(false));
+  const sim = new Sim(null, () => 0.999);
+  go(sim, POT_POS[0][0], POT_POS[0][1] + 0.9); doAct(sim); doAct(sim); doAct(sim);
+  sim.s.pots[0].pest = true; sim.s.pots[0].water = 1; run(sim, 20);
+  assert.ok(sim.s.pots[0].care < 0.9);
+  assert.equal(sim.action().do, 'pest'); doAct(sim); assert.ok(!sim.s.pots[0].pest);
+});
+
+test('Kontakte pflegen: Geschenk 1× pro Tag, Freund ab 60 bringt Vorteil', () => {
+  const sim = new Sim(null, rng());
+  assert.ok(!sim.gift('benno'), 'ohne Ware kein Geschenk');
+  sim.s.bags.hof = { n: 5, q: 1 }; sim.s.cust.benno.rel = 55;
+  assert.equal(sim.perk('seedDay'), 0);
+  assert.ok(sim.gift('benno')); assert.ok(!sim.gift('benno'), 'nur einmal pro Tag');
+  assert.equal(sim.s.bags.hof.n, 4); assert.ok(sim.s.cust.benno.rel >= 60);
+  assert.ok(sim.ev.some((e) => e.t === 'friend')); assert.equal(sim.perk('seedDay'), 1);
+  const seeds = sim.s.seeds.hof; sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
+  assert.equal(sim.s.seeds.hof, seeds + 1, 'Benno schenkt einen Samen');
+  assert.ok(sim.gift('benno'), 'am nächsten Tag wieder');
+  sim.s.cust.mira.known = true; sim.s.cust.mira.rel = 70;
+  assert.equal(sim.price({ kind: 'item', price: 100 }), 90, 'Rabatt');
+  for (const p of PEOPLE) assert.ok(p.perk && p.perkText, p.id);
+});

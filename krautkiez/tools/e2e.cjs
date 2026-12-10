@@ -50,6 +50,11 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await walk(6.5, -2.4); await p.evaluate(() => KK.step(2.5)); await shot('10-nebenzimmer');
   await p.tap('#phoneBtn'); await p.tap('[data-tab="crew"]'); await shot('11-team'); await p.tap('#phClose');
   await p.evaluate(() => { KK.sim.s.crew = {}; });
+  // Pflege + Kontakte
+  await p.evaluate(() => { const s = KK.sim.s; s.pots[0].pest = true; s.pots[1].fert = true; s.pots[0].g = s.pots[1].g = 0.6; s.cust.benno.rel = 58; s.cust.mira.known = true; s.cust.mira.rel = 30; });
+  await walk(-2.4, -4.0); await shot('14-pflege');
+  await p.tap('#phoneBtn'); await p.tap('[data-tab="ppl"]'); await p.tap('[data-gift="benno"]'); await shot('15-kontakte'); await p.tap('#phClose');
+  ok((await p.evaluate(() => KK.sim.perk('seedDay'))) === 1, 'Benno ist Freund');
   // Park
   await p.evaluate(() => { KK.sim.s.cust.lena.known = true; KK.sim.newOrder('lena'); const o = KK.sim.s.orders.find((o) => o.who === 'lena'); KK.sim.accept(o.id); });
   await walk(1, 15.5); await p.evaluate(() => KK.step(1)); await shot('12-park');

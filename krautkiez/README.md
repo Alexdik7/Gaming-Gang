@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v0.5.0)
+## Spielablauf (v0.6.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -19,6 +19,8 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 11. **Nebenzimmer (v0.4):** Ab Rang 4 im Shop – Durchgang zwischen Spüle und Packtisch, Platz für insgesamt 12 Töpfe.
 12. **Park (v0.5):** Durch das Tor in der Hecke gegenüber. Sechs neue Kunden (14 insgesamt), eigene Treffpunkte, keine Streife.
 13. **Tagesbericht + Musik (v0.5):** Nach dem Schlafen Einnahmen/Ausgaben des Tages; leise Musik für Tag, Nacht und Verfolgung (Handy → Mehr).
+14. **Pflege (v0.6):** Dünger (+25 % Ertrag) und Schädlinge, die man sofort entfernen muss. Die Gärtnerin kümmert sich auch um Schädlinge.
+15. **Kontakte pflegen (v0.6):** Handy → Kontakte → 🎁 schenkt ein Tütchen (1× pro Tag). Ab Beziehung 60 wird der Kunde zum Freund und gibt einen dauerhaften Vorteil (Rabatt, Trinkgeld, Gratis-Samen, halbe Strafen …).
 
 Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
 
@@ -41,6 +43,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v0.3** Mischtisch: `MIX` in data.js, Produkt-Schlüssel `sorte+mischung` über `prod(key)`, `sim.have(sorte)`
 - ✅ **v0.4** Nebenzimmer (`ROOM2`, Shop-Art `pot`) und Team (`CREW`, `sim.crewTick`, `sim.cw`, `hire/fire`)
 - ✅ **v0.5** Park als zweites Gebiet (`PARK`, `CIRCLES`, Treffpunkte ab `PARK_SPOT`), Tagesbericht (`s.today`), Musik
-- **v0.6** Pflege-Tiefe: Dünger, Schädlinge, Trockengestell; Versteck gegen Kontrollen
+- ✅ **v0.6** Pflege (Dünger `pot.fert`, Schädlinge `pot.pest`) und Kontaktpflege (`sim.gift`, Vorteile `PEOPLE[].perk` über `sim.perk(k)`)
 - **v0.7** Story-Aufträge und Rivalen, weitere Viertel
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest
