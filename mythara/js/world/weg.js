@@ -9,7 +9,7 @@ const HALLEN = [5, 1, 6, 2, 7, 3, 4, 8], SUED = [3, 4, 8];
 const halle = (s, L) => { const n = L.find(n => !s.flags['orden_' + n]), f = s.flags; return !n ? null : n === 8 && !f.raeuber ? (f.tovinMoor ? 'schlucht' : 'torfstedt') : 'arena' + n; };
 // Titel der Ziel-Anzeige (Anfang genügt) → Zielkarte
 const ZIEL = [
-  ['Ankunft in Ysmar', 'ys_langhaus'], ['Die Schollenhalle', 'ys_halle9'], ['Über den Firnpass', 'firnpass'], ['Nach Glimmvik', 'glimmvik'], ['Die Laternenhalle', 'ys_halle10'], ['Die Erzhalle', 'ys_halle11'], ['Das Große Horn', 'stollen'], ['Zum Spiegelsee', 'reusvik'], ['Die Reusenhalle', 'ys_halle12'], ['Ins Ewige Eis', 'ewigeis'], ['Die Harschhalle', 'ys_halle13'], ['Nach Hochwacht', 'hochwacht'], ['Die Prismenhalle', 'ys_halle14'], ['Die Urschrift', 'hw_saal'], ['Das Lied unter dem Eis', 'hochwacht'], ['Der Firnweg', 'firnweg'], ['Die Fähre nach Ysmar', 'salzwacht'],
+  ['Ankunft in Ysmar', 'ys_langhaus'], ['Die Schollenhalle', 'ys_halle9'], ['Über den Firnpass', 'firnpass'], ['Nach Glimmvik', 'glimmvik'], ['Die Laternenhalle', 'ys_halle10'], ['Die Erzhalle', 'ys_halle11'], ['Das Große Horn', 'stollen'], ['Zum Spiegelsee', 'reusvik'], ['Die Reusenhalle', 'ys_halle12'], ['Ins Ewige Eis', 'ewigeis'], ['Die Harschhalle', 'ys_halle13'], ['Nach Hochwacht', 'hochwacht'], ['Die Prismenhalle', 'ys_halle14'], ['Die Urschrift', 'hw_saal'], ['Der Gipfelsteig', 'gipfelsteig'], ['Die Nordlichthalle', 'ys_halle15'], ['Zum Kratersee', 'kratersee'], ['Die Wachfeuerhalle', 'ys_halle16'], ['Unter das Eis', 'kratersee'], ['Das Lied unter dem Eis', 'kratersee'], ['Der Firnweg', 'firnweg'], ['Die Fähre nach Ysmar', 'salzwacht'],
   ['Ein besonderer Tag', 'home'], ['Der erste Bund', 'hueterhaus'], ['Tovin wartet', 'lindenhain'], ['Der Bericht', 'station'],
   ['Der Jungvogel', s => (s.flags.falkeTrag === 'gilde' ? 'station' : 'lindenhain')], ['Die Rankenhalle', 'arena5'],
   ['Der gesperrte Pass', s => (s.flags.pass ? 'erlenpass' : 'lindenpfad')], ['Über den Grat', 'erlenfurt'], ['Drei Stimmen', 'erlenfurt'],
@@ -32,7 +32,7 @@ function edges(id) {
   const nt = NPC_TOR[id], n = nt && (M.npcs || []).find(n => n.id === nt[1]); if (n) L.push({ to: nt[0], x: n.x, y: n.y + 1, w: 1, h: 1 });
   return L;
 }
-const FLUG = ['fjordholm', 'glimmvik', 'reusvik', 'hochwacht', 'lindenhain', 'erlenfurt', 'salzwacht', 'glutheim', 'nebelmoor', 'torfstedt'];
+const FLUG = ['fjordholm', 'glimmvik', 'reusvik', 'hochwacht', 'kratersee', 'lindenhain', 'erlenfurt', 'salzwacht', 'glutheim', 'nebelmoor', 'torfstedt'];
 // Erster Übergang auf dem kürzesten Weg von Karte a nach Karte b (Breitensuche über alle Karten)
 function hop(a, b) {
   const prev = new Map([[a, null]]), q = [a];

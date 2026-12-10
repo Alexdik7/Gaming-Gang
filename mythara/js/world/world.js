@@ -81,7 +81,7 @@ export class World {
     if (M.duenn && !M.duenn.fest(this.s) && this.ch(p.ox, p.oy) === 'd' && (p.ox !== p.x || p.oy !== p.y)) { this.rows[p.oy][p.ox] = 'O'; sfx.bump(); for (let i = 0; i < 7; i++) this.parts.push({ x: p.ox * T + rnd(2, 14), y: p.oy * T + rnd(4, 12), vx: rnd(-30, 30), vy: rnd(-55, -20), g: 170, l: 0.45, ml: 0.45, c: i % 2 ? '#ffffff' : '#bfe6ff', z: 2 });
       const frei = () => { this.rows = M.rows.map(r => [...r]); };
       if (!this.rows.some(r => r.includes('d'))) { this.busy = true; frei(); await M.duenn.voll(this.G, this); this.busy = false; }
-      else if (c !== 'd') { frei(); sfx.bump(); toast('Es ist noch dünnes Eis übrig – alles friert wieder zu.'); }
+      else if (c !== 'd') { frei(); sfx.bump(); toast('Eis übrig – alles friert wieder zu'); }
       else if (Object.values(DX).every(([dx, dy]) => this.solid(p.x + dx, p.y + dy))) { this.busy = true; await say('Rundherum nur noch Wasser. Du springst hinein, watest zum Eingang zurück – und hinter dir friert alles wieder zu.'); await fadeTo(1, 0.2); this.load(this.id, M.duenn.start[0], M.duenn.start[1], 'up'); await fadeTo(0, 0.25); this.busy = false; return; } }
     const ex = (M.exits || []).find(e => p.y >= e.y && p.y < e.y + (e.h || 1) && p.x >= e.x && p.x < e.x + (e.w || 1));
     if (ex?.to) return this.warp(ex.to, ex.tx + (ex.h ? 0 : p.x - ex.x), ex.ty + (ex.h ? p.y - ex.y : 0), p.dir);
@@ -93,6 +93,7 @@ export class World {
     if (c === '~' && M.wildWater && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < 0.06) { this.busy = true; await this.G.wild?.(M.wildWater); this.busy = false; }
     if (c === ':') { for (let i = 0; i < 3; i++) this.parts.push({ x: p.px + rnd(2, 14), y: p.py + 12, vx: rnd(-20, 20), vy: rnd(-40, -15), g: 90, l: 0.4, ml: 0.4, c: '#8fd870', z: 2 }); if (M.wild && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < (p.ride ? 0.05 : 0.11)) { this.busy = true; await this.G.wild?.(M.wild); this.busy = false; } }
     if (M.wildAll && M.wild && !((this.s.veil || 0) > (this.s.steps || 0)) && Math.random() < M.wildAll) { this.busy = true; await this.G.wild?.(M.wild); this.busy = false; } // Höhlen: Begegnungen auf jedem Schritt
+    await M.schritt?.(this.G, this); // Karten mit eigener Schrittlogik (z. B. Flamme tragen in der Wachfeuerhalle)
     this.s.steps = (this.s.steps || 0) + 1; await this.G.onStep?.(this);
   }
   async warp(to, x, y, dir) { this.busy = true; sfx.whoosh(); await fadeTo(1, 0.22); this.load(to, x, y, dir); await fadeTo(0, 0.25); this.busy = false; this.G.autosave?.(); }
@@ -106,7 +107,7 @@ export class World {
     if (n) hud.hint = n.beast ? 'Ansehen' : 'Sprechen'; else if (this.items.some(i => i.x === x && i.y === y)) hud.hint = 'Aufheben'; else if (t?.text) hud.hint = 'Lesen';
     else if (this.ch(x, y) === 'b') hud.hint = this.s.flags.schneiden ? 'Schneiden' : 'Ansehen';
     else if (this.ch(x, y) === 'r') hud.hint = this.s.flags.brecher ? 'Zerschlagen' : 'Ansehen';
-    else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') hud.hint = this.s.flags.eisbohrer ? 'Eisfischen' : 'Ansehen';
+    else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') hud.hint = this.M.tauch && this.s.flags.tauchen ? 'Eisloch' : this.s.flags.eisbohrer ? 'Eisfischen' : 'Ansehen';
     else if (this.ch(x, y) === '~' && !this.p.swim && this.s.flags.schwimmen && !this.solid(x, y, true) ) hud.hint = 'Wellenritt';
   }
   async interact() {
@@ -116,7 +117,7 @@ export class World {
     else { const it = this.items.find(i => i.x === x && i.y === y), t = this.thingAt(x, y);
       if (it) { s.flags[it.id] = true; this.items = this.items.filter(i => i !== it); await this.G.give(it.item, it.n); }
       else if (t?.text) await say(t.text);
-      else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') { if (s.flags.eisbohrer) { this.busy = false; await this.fish(); } else await say('Ein Loch im Eis, frisch gesägt. Darunter zieht etwas Silbernes vorbei. Ohne Eisangel kommst du nicht heran.'); }
+      else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') { if (this.M.tauch && s.flags.tauchen && await this.M.tauch(this.G, this)) { /* getaucht */ } else if (s.flags.eisbohrer) { this.busy = false; await this.fish(); } else await say('Ein Loch im Eis, frisch gesägt. Darunter zieht etwas Silbernes vorbei. Ohne Eisangel kommst du nicht heran.'); }
       else if (this.ch(x, y) === '~' && !this.p.swim) { if (s.flags.schwimmen) await this.swimStart(x, y); else await say('Das Wasser ist tief und die Strömung stark. Ohne Hilfe kommst du hier nicht weiter.'); }
       else if (this.ch(x, y) === 'r') { if (s.flags.brecher) await this.smash(x, y); else await say('Ein schwerer Felsbrocken. Mit bloßen Händen bewegst du den nicht.'); }
       else if (this.ch(x, y) === 'b') { if (s.flags.schneiden) await this.cut(x, y); else await say('Ein dichter Dornbusch versperrt den Weg. Mit der richtigen Feldkraft ließe er sich zerschneiden.'); }

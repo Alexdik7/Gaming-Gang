@@ -5,9 +5,9 @@ export const WX = {
   hitze: { n: 'Hitze', c: '#ff9a4a', msg: 'Die Luft flirrt vor Hitze. Glut-Attacken werden stärker, Flut-Attacken schwächer.' },
   nebel: { n: 'Nebel', c: '#d8dce8', msg: 'Dichter Nebel. Schatten-Attacken werden stärker, alle Attacken treffen schlechter.' },
 };
-const REGION = [[/fjord|firn|glimm|reusvik|ewigeis|hochwacht/, { nebel: 2, sturm: 2, klar: 7 }], [/moor|schlucht/, { nebel: 5, regen: 3, klar: 3 }], [/kuesten|salzwacht|see|plattform/, { regen: 3, sturm: 2, nebel: 1, klar: 4 }], [/hohlweg|glutheim/, { hitze: 4, nebel: 1, klar: 4 }], [/erlenpass|aussenposten/, { sturm: 3, nebel: 2, regen: 1, klar: 4 }], [/./, { regen: 2, nebel: 1, klar: 6 }]];
+const REGION = [[/fjord|firn|glimm|reusvik|ewigeis|hochwacht|gipfelsteig|kratersee/, { nebel: 2, sturm: 2, klar: 7 }], [/moor|schlucht/, { nebel: 5, regen: 3, klar: 3 }], [/kuesten|salzwacht|see|plattform/, { regen: 3, sturm: 2, nebel: 1, klar: 4 }], [/hohlweg|glutheim/, { hitze: 4, nebel: 1, klar: 4 }], [/erlenpass|aussenposten/, { sturm: 3, nebel: 2, regen: 1, klar: 4 }], [/./, { regen: 2, nebel: 1, klar: 6 }]];
 export function rollWx(s, id, indoor) {
-  if (indoor || !s.flags.starter) return; const T = REGION.find(r => r[0].test(id))[1]; if (s.wx !== undefined && Math.random() > 0.35 && !(/fjord|firn|glimm|reusvik|ewigeis|hochwacht/.test(id) && s.wx && !T[s.wx])) return; // Ysmar: kein Regen aus dem Süden mitbringen
+  if (indoor || !s.flags.starter) return; const T = REGION.find(r => r[0].test(id))[1]; if (s.wx !== undefined && Math.random() > 0.35 && !(/fjord|firn|glimm|reusvik|ewigeis|hochwacht|gipfelsteig|kratersee/.test(id) && s.wx && !T[s.wx])) return; // Ysmar: kein Regen aus dem Süden mitbringen
   const sum = Object.values(T).reduce((a, b) => a + b, 0); let r = Math.random() * sum;
   for (const k in T) { if ((r -= T[k]) < 0) { s.wx = k === 'klar' ? null : k; return; } }
 }

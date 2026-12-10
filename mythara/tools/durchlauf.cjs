@@ -19,12 +19,13 @@ const SCHRITTE = [ // [Flags, die jetzt dazukommen, erwarteter Anfang des Ziel-T
   [{ erz: 1 }, 'Die Fähre nach Ysmar', 'salzwacht'], [{ ysmar: true, welt: 2 }, 'Ankunft in Ysmar', 'fjordholm'], [{ ys_ragna: true }, 'Die Schollenhalle', 'fjordholm'], [{ orden_9: 1, schlitten: 1 }, 'Über den Firnpass', 'firnweg'],
   [{ 't:fp_rufer': 1 }, 'Nach Glimmvik', 'firnpass'], [{ ys_glimmvik: 1 }, 'Die Laternenhalle', 'glimmvik'], [{ orden_10: 1 }, 'Die Erzhalle', 'glimmvik'], [{ orden_11: 1, eisbohrer: 1 }, 'Das Große Horn', 'glimmvik'],
   [{ ys_horn: 'still', ys_hakon: 1 }, 'Zum Spiegelsee', 'stollen'], [{ ys_reusvik: 1 }, 'Die Reusenhalle', 'reusvik'], [{ orden_12: 1 }, 'Ins Ewige Eis', 'reusvik'], [{ ys_ewigeis: 1 }, 'Die Harschhalle', 'ewigeis'],
-  [{ orden_13: 1, lagerfeuer: 1 }, 'Nach Hochwacht', 'ewigeis'], [{ ys_hochwacht: 1 }, 'Die Prismenhalle', 'hochwacht'], [{ orden_14: 1 }, 'Die Urschrift', 'hochwacht'], [{ ys_vetle: 1 }, 'Das Lied unter dem Eis (6/8)', 'hochwacht'],
+  [{ orden_13: 1, lagerfeuer: 1 }, 'Nach Hochwacht', 'ewigeis'], [{ ys_hochwacht: 1 }, 'Die Prismenhalle', 'hochwacht'], [{ orden_14: 1 }, 'Die Urschrift', 'hochwacht'], [{ ys_vetle: 1 }, 'Der Gipfelsteig', 'hochwacht'],
+  [{ ys_gipfelsteig: 1 }, 'Die Nordlichthalle', 'gipfelsteig'], [{ orden_15: 1 }, 'Zum Kratersee', 'gipfelsteig'], [{ ys_kratersee: 1 }, 'Die Wachfeuerhalle', 'kratersee'], [{ orden_16: 1, tauchen: 1 }, 'Unter das Eis', 'kratersee'], [{ ys_auge: 1 }, 'Das Lied unter dem Eis (8/8)', 'kratersee'],
 ];
 // Pflicht-Tore: [Karte, Ziel, Schritt-Titel, ab dem es offen sein muss]
 const TORE = [['lindenpfad', 'erlenpass', 'Der gesperrte Pass'], ['erlenfurt', 'aussenposten', 'Die Ätherpumpe'], ['kuestenweg', 'salzwacht', 'Die Küstenstraße'], ['salzwacht', 'see', 'Hinaus aufs Meer'],
   ['hohlweg', 'glutheim', 'Der alte Hohlweg'], ['schlucht', 'arena8', 'Die drei Schlösser (2/3)#2'], ['glutheim', 'zentrale', 'Die Zentrale'],
-  ['firnweg', 'firnpass', 'Über den Firnpass'], ['glimmvik', 'stollen', 'Das Große Horn'], ['reusvik', 'ewigeis', 'Ins Ewige Eis'], ['ewigeis', 'hochwacht', 'Nach Hochwacht']];
+  ['firnweg', 'firnpass', 'Über den Firnpass'], ['glimmvik', 'stollen', 'Das Große Horn'], ['reusvik', 'ewigeis', 'Ins Ewige Eis'], ['ewigeis', 'hochwacht', 'Nach Hochwacht'], ['hochwacht', 'gipfelsteig', 'Der Gipfelsteig'], ['gipfelsteig', 'kratersee', 'Zum Kratersee']];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8056/?dev&map=lindenhain&x=13&y=14'); await p.waitForTimeout(1800);
