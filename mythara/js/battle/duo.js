@@ -83,10 +83,10 @@ class Duo {
   }
   ai(j, side = 'f') {
     const mine = side === 'f' ? this.F : this.P, other = side === 'f' ? this.P : this.F, sl = mine[j], m = sl.m, tg = this.alive(side === 'f' ? 'p' : 'f');
-    let best = null, bs = -1;
+    let best = null, bs = -1; const hart = side === 'f' && !this.G.state.flags.leicht;
     if (sl.chg) return { t: 'move', side, sl, id: sl.chg, ti: sl.chgT };
     const danger = other.some(x => !x.gone && x.m.hp > 0 && x.chg), fk = m.hp / maxHp(m), nd = M => (M.e?.guard ? (sl.grdN ? 1 : danger ? 150 : 8) : M.e?.heal ? (fk < 0.4 ? 120 : 0) : 30);
-    for (const id of m.moves) for (const ti of tg) { const M = MOVES[id], he = other[ti].m, sc = (M.p ? M.p * (M.charge && M.wx !== this.wx ? 0.55 : 1) * eff(M.t, SPECIES[he.sp].types) * (SPECIES[m.sp].types.includes(M.t) ? 1.5 : 1) : M.e?.status && he.status ? 0 : nd(M)) * (0.7 + Math.random() * 0.6); if (sc > bs) { bs = sc; best = { id, ti }; } }
+    for (const id of m.moves) for (const ti of tg) { const M = MOVES[id], he = other[ti].m, sc = (M.p ? M.p * (M.charge && M.wx !== this.wx ? 0.55 : 1) * eff(M.t, SPECIES[he.sp].types) * (SPECIES[m.sp].types.includes(M.t) ? 1.5 : 1) : M.e?.status && he.status ? 0 : nd(M)) * (hart ? (0.92 + Math.random() * 0.16) * (M.p ? 1.5 - 0.5 * he.hp / maxHp(he) : 1) : 0.7 + Math.random() * 0.6); if (sc > bs) { bs = sc; best = { id, ti }; } }
     return { t: 'move', side, sl, id: best ? best.id : 'ringen', ti: best ? best.ti : tg[0] };
   }
   shape(o, dur) { const sh = { k: 0, seed: Math.random() * 99, ...o }; this.shapes.push(sh); return tween(dur, k => (sh.k = k)).then(() => (this.shapes = this.shapes.filter(x => x !== sh))); }
