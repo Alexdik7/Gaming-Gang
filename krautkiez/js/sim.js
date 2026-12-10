@@ -1,5 +1,5 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
-import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE } from './data.js';
+import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, EVENTS, EVENT_NONE_W, QUESTS } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -41,7 +41,7 @@ export class Sim {
     this.walkers = [];
     for (const p of PEOPLE) if (!p.via && !p.start) this.walkers.push(this.newWalker(p.id));
     s.crew ||= {}; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false } };
-    s.today ||= { earn: 0, spent: 0, deals: 0 }; s.fert ||= 0;
+    s.today ||= { earn: 0, spent: 0, deals: 0 }; s.fert ||= 0; s.q ||= 0; s.event ||= null; this.questT = 0;
     s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
     for (const k in s.bags) s.seen[k.split('+')[0]] = 1;
     this.heat = 0; this.chase = null; this.cops = [this.newCop(0)];
@@ -60,6 +60,30 @@ export class Sim {
   }
   plainBud() { return Object.keys(this.s.buds).find((k) => !k.includes('+') && this.s.buds[k].n > 0); }
   get td() { return this.s.today; }
+  // Faktor des heutigen Tagesereignisses (Standard 1, bei Zählern 0)
+  evf(k, d = 1) { return EVENTS[this.s.event]?.[k] ?? d; }
+  rollEvent() {
+    const s = this.s;
+    if (s.day < 3) return (s.event = null);
+    const ks = Object.keys(EVENTS); let r = this.rng() * (EVENT_NONE_W + ks.reduce((n, k) => n + EVENTS[k].w, 0)) - EVENT_NONE_W;
+    s.event = null;
+    if (r >= 0) for (const k of ks) { if ((r -= EVENTS[k].w) < 0) { s.event = k; break; } }
+    return s.event;
+  }
+  quest() { const q = QUESTS[this.s.q]; if (!q) return null; const [v, max] = q.get(this); return { q, v: Math.min(v, max), max, i: this.s.q }; }
+  questCheck() {
+    const s = this.s;
+    for (let Q; (Q = this.quest()) && Q.v >= Q.max;) {
+      const rw = Q.q.rw; s.q++;
+      if (rw.money) s.money += rw.money;
+      if (rw.seeds) s.seeds.hof = (s.seeds.hof || 0) + rw.seeds;
+      if (rw.baggies) s.baggies += rw.baggies;
+      if (rw.fert) s.fert += rw.fert;
+      if (rw.ing) s.ing.zit = (s.ing.zit || 0) + rw.ing;
+      this.xp(25);
+      this.emit('quest', { text: Q.q.text, rw, last: s.q >= QUESTS.length });
+    }
+  }
   // Summe der Freundschafts-Vorteile (Kunden ab Beziehung BAL.friend)
   perk(k) { let n = 0; for (const p of PEOPLE) { const c = this.s.cust[p.id]; if (c.known && c.rel >= BAL.friend && p.perk?.[k]) n += p.perk[k]; } return n; }
   addRel(id, d) {
@@ -101,7 +125,7 @@ export class Sim {
 
   // ---------- Polizei ----------
   newCop(i) {
-    const st = i * 2;
+    const st = [0, 2, 1][i];
     return { i, x: COP_ROUTE[st][0], z: COP_ROUTE[st][1], wp: (st + 1) % 4, dir: Math.PI / 2, mode: 'patrol', cool: 0, lost: 0, sees: false };
   }
   seenBy() { return this.cops.find((c) => c.sees); }
@@ -124,9 +148,11 @@ export class Sim {
   }
   police(dt) {
     const s = this.s, C = BAL.cop, p = this.p, out = p.z > 0.2;
-    if (this.cops.length < 2 && this.rank >= C.second) this.cops.push(this.newCop(1));
+    const want = 1 + (this.rank >= C.second ? 1 : 0) + this.evf('cops', 0);
+    if (this.cops.length < want) this.cops.push(this.newCop(this.cops.length));
+    else if (this.cops.length > want && this.cops.at(-1) !== this.chase) this.cops.pop();
     for (const c of this.cops) {
-      let tx, tz, sp = C.speed;
+      let tx, tz, sp = C.speed * this.evf('copSpeed');
       if (c.mode === 'chase') { tx = out ? p.x : 0; tz = out ? p.z : 1.2; sp = C.chase; }
       else { tx = COP_ROUTE[c.wp][0]; tz = COP_ROUTE[c.wp][1]; }
       const dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz);
@@ -367,7 +393,8 @@ export class Sim {
     else if (wage) { s.money -= wage; this.td.spent += wage; this.emit('wage', { wage }); }
     this.p.x = BED[0] + 1.3; this.p.z = BED[1];
     this.heat = 0; this.endChase(0);
-    this.emit('day', { day: s.day, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
+    this.rollEvent();
+    this.emit('day', { day: s.day, event: s.event, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
     s.today = { earn: 0, spent: 0, deals: 0 };
   }
   miss(o, quiet) {
@@ -460,7 +487,7 @@ export class Sim {
     if (i < 0) return false;
     s.orders.splice(i, 1); return true;
   }
-  price(it) { return Math.max(1, Math.round(this.price0(it) * (1 - Math.min(0.3, this.perk('discount'))))); }
+  price(it) { return Math.max(1, Math.round(this.price0(it) * (1 - Math.min(0.3, this.perk('discount')) - this.evf('discount', 0)))); }
   price0(it) { return it.kind === 'pot' ? 180 + 60 * (this.s.pots.length - 6) : it.kind === 'seed' ? STRAINS[it.strain].seed : it.kind === 'ing' ? MIX[it.mix].pack : it.price; }
   canBuy(it) {
     const s = this.s, rk = it.kind === 'seed' ? STRAINS[it.strain].rank : it.kind === 'ing' ? MIX[it.mix].rank : it.rank;
@@ -491,7 +518,7 @@ export class Sim {
 
   // ---------- Zeit ----------
   grow(dt, night) {
-    const s = this.s, sp = (s.ups.lamp ? 1.3 : 1) * (1 + this.perk('grow')), dr = BAL.drain * (s.ups.drip ? 0.5 : 1);
+    const s = this.s, sp = (s.ups.lamp ? 1.3 : 1) * (1 + this.perk('grow')), dr = BAL.drain * (s.ups.drip ? 0.5 : 1) * this.evf('drain');
     for (const pot of s.pots) {
       if (!pot.strain) continue;
       if (pot.g < 1) {
@@ -515,7 +542,7 @@ export class Sim {
     const like = STRAINS[p.like].rank <= this.rank && s.seen[p.like] ? p.like : 'hof';
     const c = s.cust[p.id], [a, b] = p.size;
     const n = Math.min(a + Math.floor(this.rng() * (b - a + 1) * (0.5 + c.rel / 100)), b);
-    const pay = Math.round(n * STRAINS[like].price * p.pay * (1 + c.rel / 250));
+    const pay = Math.round(n * STRAINS[like].price * p.pay * (1 + c.rel / 250) * this.evf('pay'));
     s.orders.push({ id: s.oid++, who: p.id, strain: like, n, pay, st: 'offer', until: this.abs + 90, spot: 0 });
     this.msg(p.id, `Hast du ${n}× ${STRAINS[like].name} für mich? Ich zahl ${pay} €.`);
   }
@@ -528,6 +555,7 @@ export class Sim {
     s.t += dt * BAL.minPerSec;
     this.police(dt);
     this.crewTick(dt);
+    if ((this.questT += dt) > 0.5) { this.questT = 0; if (s.stat.deals) this.questCheck(); }
     this.grow(dt);
     for (const w of this.walkers) {
       if (w.stop > 0) { w.stop -= dt; continue; }
@@ -540,7 +568,7 @@ export class Sim {
       if (s.stat.deals === 0 && !s.orders.length) this.newOrder('benno');
       this.orderT -= dt;
       if (this.orderT <= 0) {
-        this.orderT = BAL.orderEvery[0] + this.rng() * (BAL.orderEvery[1] - BAL.orderEvery[0]);
+        this.orderT = (BAL.orderEvery[0] + this.rng() * (BAL.orderEvery[1] - BAL.orderEvery[0])) * this.evf('order');
         this.newOrder();
       }
     }
@@ -565,10 +593,8 @@ export class Sim {
       if (!o) return 'Warte auf eine Nachricht (Kunden schreiben 9–24 Uhr)';
       return o.st === 'offer' ? 'Öffne das Handy und nimm Bennos Anfrage an' : 'Bring die Ware zu Benno – folge dem Pfeil';
     }
-    if (this.rank >= 2 && !s.ups.mixer) return 'Kauf im Handy-Shop den Mischtisch – Mischungen bringen mehr Geld';
-    if (s.ups.mixer && !st.mixed) return 'Kauf Zutaten und veredle lose Ware am Mischtisch (vorn rechts)';
-    if (this.rank >= 3 && !Object.keys(s.crew).length) return 'Stell im Handy unter „Team“ Hilfe ein';
-    if (PEOPLE.filter((p) => s.cust[p.id].known).length < 2) return 'Gewinne neue Kunden: biete Passanten eine Probe an';
+    const Q = this.quest();
+    if (Q) return `${Q.q.text} (${Q.v}/${Q.max})`;
     const nx = RANKS[this.rank];
     return nx ? `Nächster Rang: ${nx.name} (${s.xp}/${nx.xp})` : 'Der Kiez gehört dir!';
   }

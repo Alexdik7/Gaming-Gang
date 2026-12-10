@@ -55,6 +55,10 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await walk(-2.4, -4.0); await shot('14-pflege');
   await p.tap('#phoneBtn'); await p.tap('[data-tab="ppl"]'); await p.tap('[data-gift="benno"]'); await shot('15-kontakte'); await p.tap('#phClose');
   ok((await p.evaluate(() => KK.sim.perk('seedDay'))) === 1, 'Benno ist Freund');
+  // Ereignis + Ziele
+  await p.evaluate(() => { KK.sim.s.event = 'regen'; }); await walk(-2, 1.6); await p.evaluate(() => KK.step(1)); await shot('16-regen');
+  await p.tap('#phoneBtn'); await p.tap('[data-tab="more"]'); await shot('17-ziele'); await p.tap('#phClose');
+  await p.evaluate(() => { KK.sim.s.event = null; });
   // Park
   await p.evaluate(() => { KK.sim.s.cust.lena.known = true; KK.sim.newOrder('lena'); const o = KK.sim.s.orders.find((o) => o.who === 'lena'); KK.sim.accept(o.id); });
   await walk(1, 15.5); await p.evaluate(() => KK.step(1)); await shot('12-park');

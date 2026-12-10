@@ -294,6 +294,7 @@ export class View {
     for (const o of s.orders) if (o.st === 'on') place(o.who, SPOTS[o.spot][0], SPOTS[o.spot][1], false, 0, 'e');
     for (const [id, n] of this.npcs) if (!seen.has(id)) n.visible = false;
     // Polizei
+    this.cops.forEach((f, i) => (f.visible = i < sim.cops.length));
     while (this.cops.length < sim.cops.length) {
       const f = figure({ top: 0x2b4a9a, leg: 0x1c2a4a, hair: 0x16223c, skin: 0xe2b08c }, true);
       box(f, 0xf2d23a, 0.12, 0.12, 0.04, 0.12, 1.1, 0.16);
@@ -355,7 +356,23 @@ export class View {
     const h = (s.t / 60) % 24, day = Math.max(0, Math.min(1, Math.min(h - 5.5, 21.5 - h) / 2));
     const dusk = Math.max(0, 1 - Math.abs(h - 20) / 2.2) * 0.8;
     const sunC = new T.Color(0xfff0d8).lerp(new T.Color(0xff9a55), dusk);
-    this.sun.color.copy(sunC); this.sun.intensity = 0.25 + 1.9 * day;
+    const rain = s.event === 'regen';
+    if (rain && !this.rain) {
+      const n = 260, pos = new Float32Array(n * 6);
+      this.rainP = Array.from({ length: n }, () => [Math.random() * 30 - 15, Math.random() * 14, Math.random() * 34 - 17]);
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3));
+      this.rain = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.55 })); this.rain.frustumCulled = false; this.sc.add(this.rain);
+    }
+    if (this.rain) {
+      this.rain.visible = rain;
+      if (rain) {
+        const a = this.rain.geometry.attributes.position;
+        this.rainP.forEach((d, i) => { d[1] -= dt * 16; if (d[1] < 0) d[1] += 14; const x = this.ct.x + d[0], z = this.ct.z + d[2]; a.setXYZ(i * 2, x, d[1], z); a.setXYZ(i * 2 + 1, x + 0.08, d[1] + 0.7, z); });
+        a.needsUpdate = true;
+      }
+    }
+    const dim = rain ? 0.6 : s.event === 'hitze' ? 1.12 : 1;
+    this.sun.color.copy(sunC); this.sun.intensity = (0.25 + 1.9 * day) * dim;
     this.hemi.intensity = 0.5 + 0.8 * day;
     this.hemi.color.set(0x8fa6ff).lerp(new T.Color(0xdfefff), day);
     this.sc.background.set(0x1c2a3a).lerp(new T.Color(0x6fa85c), day);

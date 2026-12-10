@@ -2,12 +2,12 @@
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
 import { Music } from './music.js';
-import { BAL, MIX, CREW, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
+import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -98,6 +98,7 @@ function events() {
     else if (e.t === 'pest') { toast('🐛 Schädlinge an einer Pflanze – schnell entfernen!'); SFX.no(); }
     else if (e.t === 'friend') { SFX.rank(); toast(`<b>${person(e.who).name}</b> ist jetzt ein Freund:<br>${person(e.who).perkText}`, true); }
     else if (e.t === 'gift') { SFX.done(); toast(`${person(e.who).name} freut sich über ${prod(e.k).name} ♥`); }
+    else if (e.t === 'quest') { SFX.rank(); toast(`Ziel geschafft: <b>${e.text}</b><br>Belohnung: ${rwText(e.rw)}` + (e.last ? '<br>👑 Du bist der Krautbaron!' : ''), true); }
     else if (e.t === 'ripe') beep(1040, 0.1, 'sine', 0.06);
     if (phoneOpen) renderPhone();
   }
@@ -114,6 +115,8 @@ function hud() {
   $('goal').textContent = sim.goal();
   const badge = $('badge'), n = s.orders.filter((o) => o.st === 'offer').length;
   badge.textContent = n || ''; badge.classList.toggle('on', n > 0);
+  const ev = $('hEvent'), E = EVENTS[s.event];
+  ev.style.display = E ? 'block' : 'none'; if (E) ev.textContent = E.icon + ' ' + E.name;
   const heat = $('hHeat');
   heat.style.display = sim.heat > 1 || sim.chase ? 'flex' : 'none';
   heat.classList.toggle('chase', !!sim.chase);
@@ -161,6 +164,7 @@ function hud() {
 }
 $('inv').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } const m = e.target.closest('[data-mix]'); if (m) { sim.s.selMix = m.dataset.mix; beep(640, 0.05); } });
 
+const rwText = (r) => [r.money && r.money + ' €', r.seeds && r.seeds + ' Samen', r.baggies && r.baggies + ' Tütchen', r.fert && r.fert + '× Dünger', r.ing && r.ing + '× Zitrus'].filter(Boolean).join(', ');
 function report(e) {
   modal = true;
   const net = e.earn - e.spent;
@@ -171,13 +175,14 @@ function report(e) {
     <div class="row"><span>Deals</span><b>${e.deals}</b></div>
     <div class="row"><span>Kontakte</span><b>${e.contacts}/${PEOPLE.length}</b></div>
     <div class="row"><span>Kasse</span><b>${e.money} €</b></div>
+    ${e.event ? `<div class="evt">${EVENTS[e.event].icon} Heute: <b>${EVENTS[e.event].name}</b><br><small>${EVENTS[e.event].text}</small></div>` : ''}
     <button class="btn" id="repOk">Guten Morgen, Tag ${e.day}!</button>`;
   $('report').hidden = false;
   $('repOk').addEventListener('click', () => { $('report').hidden = true; modal = false; last = performance.now(); });
 }
 
 // ---------- Handy ----------
-const TABS = [['msg', 'Aufträge'], ['shop', 'Shop'], ['crew', 'Team'], ['ppl', 'Kontakte'], ['more', 'Mehr']];
+const TABS = [['msg', 'Aufträge'], ['shop', 'Shop'], ['crew', 'Team'], ['ppl', 'Kontakte'], ['more', 'Ziele']];
 function renderPhone() {
   const s = sim.s, body = $('phBody');
   $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
@@ -222,7 +227,15 @@ function renderPhone() {
     }
     h += `<div class="card"><div class="g">Noch ${PEOPLE.length - known.length} Unbekannte im Kiez<small>🎁 = ein Tütchen schenken (1× pro Tag): stärkt die Beziehung. Ab 60 wird der Kunde zum Freund und bringt einen dauerhaften Vorteil.<br>Passanten mit „?“ eine Probe anbieten – oder gute Kunden empfehlen dich weiter (Beziehung 35).</small></div></div>`;
   } else {
-    h += `<div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
+    const E = EVENTS[s.event];
+    if (E) h += `<div class="card offer"><div class="g">${E.icon} Heute: ${E.name}<small>${E.text}</small></div></div>`;
+    h += '<div class="h">Ziele</div>';
+    QUESTS.forEach((q, i) => {
+      if (i > s.q + 2) return;
+      const done = i < s.q, [v, max] = q.get(sim);
+      h += `<div class="card${done ? ' on' : i === s.q ? ' offer' : ''}"><div class="g">${done ? '✔ ' : ''}${q.text}<small>${done ? 'Erledigt' : `${Math.min(v, max)}/${max} · Belohnung: ${rwText(q.rw)}`}</small></div></div>`;
+    });
+    h += `<div class="h">Mehr</div><div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
     <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Pflege: Dünger (+25 % Ertrag) im Shop; Schädlinge 🐛 sofort entfernen, sonst sinkt die Qualität.<br>8b. Park (durch das Tor in der Hecke): dort warten neue Kunden – und die Streife kommt nicht hin.<br>9. Polizei: Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
     <div class="card"><div class="g">Musik<small>Leise Hintergrundmusik</small></div><button class="btn no" data-music="1">${musicOn ? 'An' : 'Aus'}</button></div>
     <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;

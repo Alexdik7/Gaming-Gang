@@ -120,3 +120,33 @@ export const BLOCKS = [
   [-4, -2.0, -1.9, -0.2], // Bett
 ];
 export const COP_ROUTE = [[-20, 1.8], [20, 1.8], [20, 8.9], [-20, 8.9]];
+
+// Tagesereignisse (ab Tag 3 zufällig). Faktoren greifen in sim.js über sim.evf(k).
+export const EVENTS = {
+  fest:   { name: 'Straßenfest', icon: '🎉', text: 'Doppelt so viele Anfragen, Kunden zahlen 20 % mehr', w: 2, order: 0.5, pay: 1.2 },
+  razzia: { name: 'Großkontrolle', icon: '🚓', text: 'Eine zusätzliche Streife, alle sind schneller unterwegs', w: 2, cops: 1, copSpeed: 1.35 },
+  regen:  { name: 'Regentag', icon: '🌧', text: 'Erde trocknet nur halb so schnell, aber weniger Anfragen', w: 2, drain: 0.5, order: 1.4 },
+  hitze:  { name: 'Hitzewelle', icon: '☀️', text: 'Erde trocknet viel schneller, Kunden zahlen 10 % mehr', w: 2, drain: 1.6, pay: 1.1 },
+  markt:  { name: 'Sonderangebot', icon: '🏷', text: 'Alles im Shop 20 % günstiger', w: 2, discount: 0.2 },
+};
+export const EVENT_NONE_W = 5; // Gewicht für einen ganz normalen Tag
+
+// Ziele der Reihe nach: get(S) liefert [Stand, Ziel]. Belohnung wird automatisch gutgeschrieben.
+const known = (S, f = () => true) => PEOPLE.filter((p) => S.s.cust[p.id].known && f(p, S.s.cust[p.id])).length;
+export const QUESTS = [
+  { text: 'Schließe deinen ersten Deal ab', get: (S) => [S.s.stat.deals, 1], rw: { money: 20 } },
+  { text: 'Gewinne 3 Kontakte (Proben an Passanten mit „?“)', get: (S) => [known(S), 3], rw: { seeds: 3, baggies: 10 } },
+  { text: 'Verdiene insgesamt 300 €', get: (S) => [S.s.stat.earned, 300], rw: { money: 40 } },
+  { text: 'Kauf den Mischtisch und stelle 5 g Mischung her', get: (S) => [S.s.stat.mixed, 5], rw: { ing: 5 } },
+  { text: 'Besitze 6 Töpfe', get: (S) => [S.s.pots.length, 6], rw: { fert: 5 } },
+  { text: 'Mach einen Kunden zum Freund (🎁 im Handy)', get: (S) => [known(S, (p, c) => c.rel >= BAL.friend), 1], rw: { money: 80 } },
+  { text: 'Stell jemanden ins Team ein', get: (S) => [Object.keys(S.s.crew).length, 1], rw: { money: 100 } },
+  { text: 'Gewinne 2 Kunden im Park', get: (S) => [known(S, (p) => p.park), 2], rw: { seeds: 4, money: 60 } },
+  { text: 'Verdiene insgesamt 2.500 €', get: (S) => [S.s.stat.earned, 2500], rw: { money: 200 } },
+  { text: 'Baue das Nebenzimmer', get: (S) => [S.s.ups.room2 ? 1 : 0, 1], rw: { fert: 10, baggies: 30 } },
+  { text: 'Ernte Goldlunge', get: (S) => [S.s.seen.gold ? 1 : 0, 1], rw: { money: 300 } },
+  { text: 'Habe 5 Freunde', get: (S) => [known(S, (p, c) => c.rel >= BAL.friend), 5], rw: { money: 500 } },
+  { text: 'Besitze 12 Töpfe und ein volles Team', get: (S) => [S.s.pots.length + Object.keys(S.s.crew).length, 15], rw: { money: 600 } },
+  { text: 'Kenne alle 14 Leute im Kiez', get: (S) => [known(S), 14], rw: { money: 800 } },
+  { text: 'Verdiene insgesamt 20.000 € – werde Krautbaron', get: (S) => [S.s.stat.earned, 20000], rw: { money: 2000 } },
+];

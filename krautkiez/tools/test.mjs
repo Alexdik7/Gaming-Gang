@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Sim, prod } from '../js/sim.js';
-import { POT_POS, SINK, TABLE, BED, SPOTS, MIXER, MIX, CREW, ROOM2, PARK, PARK_SPOT, BAL, SHOP, STRAINS, PEOPLE } from '../js/data.js';
+import { POT_POS, SINK, TABLE, BED, SPOTS, MIXER, MIX, CREW, ROOM2, PARK, PARK_SPOT, BAL, SHOP, STRAINS, PEOPLE, EVENTS, QUESTS } from '../js/data.js';
 
 function rng(seed = 1) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const run = (sim, sec) => { for (let i = 0; i < sec * 30; i++) sim.tick(1 / 30); };
@@ -265,4 +265,24 @@ test('Kontakte pflegen: Geschenk 1× pro Tag, Freund ab 60 bringt Vorteil', () =
   sim.s.cust.mira.known = true; sim.s.cust.mira.rel = 70;
   assert.equal(sim.price({ kind: 'item', price: 100 }), 90, 'Rabatt');
   for (const p of PEOPLE) assert.ok(p.perk && p.perkText, p.id);
+});
+
+test('Ziele: Reihenfolge, Belohnung, Fortschritt', () => {
+  const sim = new Sim(null, rng());
+  assert.equal(sim.quest().i, 0);
+  Object.assign(sim.s.stat, { planted: 1, watered: 1, harvested: 1, packed: 1, deals: 1 }); const m = sim.s.money; run(sim, 1);
+  assert.equal(sim.s.q, 1); assert.equal(sim.s.money, m + 20);
+  assert.ok(sim.goal().includes('(1/3)'), sim.goal());
+  for (const q of QUESTS) { const [v, max] = q.get(sim); assert.ok(max > 0 && v >= 0 && q.text && q.rw); }
+});
+
+test('Tagesereignisse: erst ab Tag 3, Faktoren wirken', () => {
+  const sim = new Sim(null, rng(3));
+  sim.s.day = 2; assert.equal(sim.rollEvent(), null);
+  const seen = new Set(); sim.s.day = 5;
+  for (let i = 0; i < 300; i++) seen.add(sim.rollEvent());
+  for (const k in EVENTS) assert.ok(seen.has(k), k); assert.ok(seen.has(null));
+  sim.s.event = 'markt'; assert.equal(sim.price({ kind: 'item', price: 100 }), 80);
+  sim.s.event = 'razzia'; run(sim, 1); assert.equal(sim.cops.length, 2);
+  sim.s.event = null; run(sim, 1); assert.equal(sim.cops.length, 1); assert.equal(sim.evf('pay'), 1);
 });
