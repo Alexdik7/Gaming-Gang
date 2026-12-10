@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v1.4.0)
+## Spielablauf (v1.5.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -63,5 +63,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v1.2** Markt: `BAL.market`, `sim.demand(sorte)`, `s.hot`/`s.sold`, `rollHot()` in `sleep`
 - ✅ **v1.3** Feinschliff: `js/fx.js` (`Fx` = Partikel als ein InstancedMesh, `Ambient` = Gras, Blumen, Schmetterlinge, Glühwürmchen, Teichwellen, Wolkenschatten, wiegende Bäume), `view.on(e)` für Rückmeldung zu Ereignissen, Figuren mit weichen Übergängen/Blinzeln/Nachfedern (`g.pop`), Kamera mit Vorausblick/Zoom-Stoß/Wackeln, Geldzähler, Handy- und Berichts-Animationen, Schlaf-Blende `#fade`
 - ✅ **v1.4** Detail-Runde: Figuren mit Frisuren/Hüten/Taschen (`figure(look, cap, seed)`), wartende Kunden winken (`g.wave`), Häuser mit Schornstein, Blumenkästen, Türstufe und Fensterlicht auf dem Gehweg (`world.glowM`), Zimmer mit Regal-Deko, Postern, Uhr, Nachtlampe, Zebrastreifen/Gullys/Hydrant/Briefkasten, Hafen mit Wellen, Möwen und schaukelndem Schiff, Symbole auf dem Aktionsknopf (`ICON`), Startbild über der lebenden Welt (`view.demo`)
+- ✅ **v1.5** Pflanzen, Karte, Klang: gefingerte Blätter (`LEAF`, 5 Etagen wachsen mit, hängen bei Trockenheit, Blüten schwellen an), Untersetzer; Minikarte `#mini` (`drawMini()` in main.js, antippen vergrößert: Kunden grün, Streife blau, Bande violett, eigene Läden); Klangkulisse `ambience(dt)` (Vögel, Grillen, Möwen, Schritte, Regen-/Hafenrauschen).
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

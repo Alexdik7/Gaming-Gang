@@ -3,7 +3,7 @@ import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP } from './data.js';
 
-const EL = 52 * Math.PI / 180, TMP = new T.Color();
+const EL = 52 * Math.PI / 180, TMP = new T.Color(), STEM = new T.CylinderGeometry(0.55, 1.25, 1, 8);
 const mats = new Map();
 const M = (c, o) => {
   const k = c + (o ? JSON.stringify(o) : '');
@@ -19,6 +19,16 @@ function mesh(g, mat, sx, sy, sz, x = 0, y = 0, z = 0, par) {
   return m;
 }
 const turn = (f, to, dt) => { let d = to - f.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); f.rotation.y += d * Math.min(1, dt * 9); };
+// Gefingertes Blatt als eine flache Geometrie (zeigt nach +Y, Fläche nach +Z)
+const LEAF = (() => {
+  const pos = [], F = [[-1.25, 0.5], [-0.62, 0.82], [0, 1], [0.62, 0.82], [1.25, 0.5]];
+  for (const [a, len] of F) {
+    const dx = Math.sin(a), dy = Math.cos(a), w = 0.1 * len, m = 0.42 * len, px = dy, py = -dx;
+    const A = [0, 0], B = [dx * m + px * w, dy * m + py * w], C = [dx * len, dy * len], D = [dx * m - px * w, dy * m - py * w];
+    for (const q of [A, B, C, A, C, D]) pos.push(q[0], q[1], Math.hypot(q[0], q[1]) * -0.12);
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
+})();
 const box = (par, c, sx, sy, sz, x, y, z) => mesh('box', c, sx, sy, sz, x, y, z, par);
 
 function marker(ch, bg, fg = '#fff') {
@@ -265,7 +275,7 @@ export class View {
   potView(i) {
     const g = new T.Group(); g.position.set(POT_POS[i][0], 0, POT_POS[i][1]); this.sc.add(g);
     const pot = mesh('cyl', 0xb5623c, 0.42, 0.5, 0.42, 0, 0.25, 0, g); pot.geometry = new T.CylinderGeometry(1, 0.78, 1, 16);
-    mesh('cyl', 0x9a5232, 0.46, 0.08, 0.46, 0, 0.5, 0, g);
+    mesh('cyl', 0x9a5232, 0.46, 0.08, 0.46, 0, 0.5, 0, g); mesh('cyl', 0x8a4a2e, 0.5, 0.04, 0.5, 0, 0.02, 0, g); mesh('cyl', 0xc97a52, 0.425, 0.03, 0.425, 0, 0.36, 0, g).castShadow = false;
     g.soil = mesh('cyl', new T.MeshLambertMaterial({ color: 0x5a3f2a }), 0.38, 0.04, 0.38, 0, 0.52, 0, g);
     g.plant = new T.Group(); g.plant.position.y = 0.54; g.add(g.plant);
     const bar = new T.Group(); bar.position.set(0, 0.16, 0.56); bar.rotation.x = -(Math.PI / 2 - EL); g.add(bar);
@@ -283,17 +293,20 @@ export class View {
     g.plant.clear(); g.strain = k;
     if (!k) return;
     const st = STRAINS[k];
-    g.leafM = new T.MeshLambertMaterial({ color: st.col });
-    mesh('cyl', 0x4f7a34, 0.035, 1.2, 0.035, 0, 0.6, 0, g.plant);
-    for (let l = 0; l < 4; l++) for (let a = 0; a < 5; a++) {
-      const ang = a * 1.257 + l * 0.6, rad = 0.36 - l * 0.06, y = 0.3 + l * 0.27;
-      const leaf = mesh('cone', g.leafM, 0.09, 0.5 - l * 0.06, 0.03, Math.sin(ang) * rad * 0.55, y, Math.cos(ang) * rad * 0.55, g.plant);
-      leaf.rotation.set(Math.cos(ang) * 1.15, 0, -Math.sin(ang) * 1.15);
+    g.leafM = new T.MeshLambertMaterial({ color: st.col, side: T.DoubleSide });
+    const stem = mesh('cyl', 0x4f7a34, 0.035, 1.2, 0.035, 0, 0.6, 0, g.plant); stem.geometry = STEM;
+    g.leaves = [];
+    for (let l = 0; l < 5; l++) for (let a = 0; a < 4; a++) {
+      const ang = a * 1.571 + l * 0.8, y = 0.2 + l * 0.24, sc = 0.52 - l * 0.065;
+      const leaf = new T.Mesh(LEAF, g.leafM); leaf.castShadow = true; leaf.receiveShadow = true;
+      leaf.position.set(Math.sin(ang) * 0.03, y, Math.cos(ang) * 0.03); leaf.scale.set(sc, sc, sc);
+      leaf.rotation.order = 'YXZ'; leaf.rotation.y = ang; leaf.tilt = 1.02 - l * 0.09; leaf.rotation.x = leaf.tilt; leaf.l = l; leaf.ph = a + l * 1.7;
+      g.plant.add(leaf); g.leaves.push(leaf);
     }
     g.buds = [];
     const bm = new T.MeshLambertMaterial({ color: st.bud, emissive: st.bud, emissiveIntensity: 0.15 });
     for (const [x, y, z, s] of [[0, 1.28, 0, 0.13], [0.16, 1.0, 0.1, 0.09], [-0.15, 0.95, -0.08, 0.09], [0.05, 0.75, -0.18, 0.08], [-0.1, 0.7, 0.17, 0.08]])
-      g.buds.push(mesh('sph', bm, s, s * 1.5, s, x, y, z, g.plant));
+      { const b = mesh('sph', bm, s, s * 1.5, s, x, y, z, g.plant); b.bs = s; g.buds.push(b); }
   }
 
   npcView(id) {
@@ -423,7 +436,9 @@ export class View {
       const dry = pot.water < BAL.dryAt && pot.g < 1;
       g.leafM.color.lerp(new T.Color(dry ? 0xb8a94a : STRAINS[pot.strain].col), Math.min(1, dt * 2));
       const bs = Math.max(0, (pot.g - 0.7) / 0.3);
-      for (const b of g.buds) b.visible = bs > 0;
+      for (const b of g.buds) { b.visible = bs > 0; const k = b.bs * (0.4 + 0.6 * bs); b.scale.set(k, k * 1.5, k); }
+      g.dr = (g.dr || 0) + ((dry ? 1 : 0) - (g.dr || 0)) * Math.min(1, dt * 2);
+      for (const lf of g.leaves) { lf.visible = g.gs >= lf.l * 0.17 - 0.02; lf.rotation.x = lf.tilt + g.dr * 0.5 + Math.sin(this.t * 1.6 + lf.ph) * 0.045; }
       g.mark.position.y = 2.1 + Math.sin(this.t * 4) * 0.08;
     });
     // Aktionsring

@@ -161,3 +161,5 @@ body.sleep #fade { opacity: 1; }
 #vig { background: radial-gradient(ellipse at 50% 45%, #0000 62%, #0a141a38 100%); }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; } }
 #ui { opacity: 0; transition: opacity .5s; } body.run #ui { opacity: 1; }
+#mini { position: fixed; top: calc(var(--st) + 122px); right: calc(var(--sr) + 8px); width: 126px; height: 52px; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); background: #6fa85c; opacity: 0; pointer-events: none; transition: width .25s var(--out), height .25s var(--out), opacity .5s; z-index: 1; }
+body.run #mini { opacity: .94; pointer-events: auto; } #mini.big { width: min(300px, 78vw); height: min(124px, 32vw); }
