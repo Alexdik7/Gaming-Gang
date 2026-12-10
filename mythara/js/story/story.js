@@ -15,6 +15,7 @@ import * as YS2 from '../world/ysmar2.js';
 import * as YS3 from '../world/ysmar3.js';
 import * as YS4 from '../world/ysmar4.js';
 import * as YS5 from '../world/ysmar5.js';
+import * as YS6 from '../world/ysmar6.js';
 import * as GH from '../world/geheim.js';
 export { GH };
 export const onMap = (G, id) => { YS.onMap(G, id); YS2.onMap(G, id); YS3.onMap(G, id); YS4.onMap(G, id); YS5.onMap(G, id); MO.onMap(G, id); K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
@@ -25,7 +26,7 @@ const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ru
 
 // Aktuelles Ziel (Anzeige links oben)
 export function goal(s) {
-  const f = s.flags, ys = YS5.goal(s) || YS4.goal(s) || YS3.goal(s) || YS2.goal(s) || YS.goal(s); if (ys) return ys; const ns = NS.goal(s); if (ns) return ns;
+  const f = s.flags, ys = YS6.goal(s) || YS5.goal(s) || YS4.goal(s) || YS3.goal(s) || YS2.goal(s) || YS.goal(s); if (ys) return ys; const ns = NS.goal(s); if (ns) return ns;
   if (!f.intro) return { t: 'Ein besonderer Tag', d: 'Sprich mit Mama.' };
   if (!f.starter) return { t: 'Der erste Bund', d: 'Hüterin Maelis erwartet dich im Hüterhaus (grünes Dach).' };
   if (!f.tovin1) return { t: 'Tovin wartet', d: 'Dein Freund Tovin steht auf dem Dorfplatz.' };
@@ -38,6 +39,7 @@ export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name };
   if (await AR.talk(G, n, W)) return;
   if (await MO.talk(G, n, W)) return;
+  if (await YS6.talk(G, n, W)) return;
   if (await YS5.talk(G, n, W)) return;
   if (await YS4.talk(G, n, W)) return;
   if (await YS3.talk(G, n, W)) return;

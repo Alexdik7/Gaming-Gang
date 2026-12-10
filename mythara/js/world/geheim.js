@@ -3,7 +3,7 @@
 import { say, ask, toast } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
-import './ysmar5.js'; // Karten von Ysmar müssen stehen, bevor Verstecke verteilt werden
+import './ysmar6.js'; // Karten von Ysmar müssen stehen, bevor Verstecke verteilt werden
 
 const T = 16, SOLID = 'TPbrfX~W ', SZ = { table: [2, 1], machine: [2, 1], shrine: [2, 1], bed: [1, 2] }, K = (x, y) => x + ',' + y;
 // Karte → [Stufe der Fundstücke, Anzahl Verstecke]

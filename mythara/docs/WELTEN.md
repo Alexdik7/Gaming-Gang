@@ -59,7 +59,7 @@ Dazu: Level-Kurve der Hauptgeschichte anheben (Finale um Level 40), Hüterprüfu
 | W2.3 ✅ v1.45 | Erzhalle (Fels, Echo-Rätsel) in Glimmvik, neue Funktion Eisfischen, Stollen mit dem Großen Horn (Entscheidung still/laut), Reusvik am Spiegelsee, Reusenhalle (Flut, Strömungsrätsel), 10 Mythen, Liedzeilen 3–4 |
 | W2.4 ✅ v1.46 | Ewiges Eis hinter dem Spiegelsee, Harschhalle (Sturm, dünnes Eis), neue Funktion Lagerfeuer-Rast, Kloster Hochwacht, Prismenhalle (Licht, Lichterkreis), Abt Vetle und die Urschrift, 8 Mythen, Liedzeilen 5–6 |
 | W2.5 ✅ v1.48 | Gipfelsteig, Nordlichthalle (Funke, Lichtfolge), Kratersee mit Lager der Wachenden, Wachfeuerhalle (Glut, Flamme tragen), neue Funktion Tauchen unter dem Eis, der Eiswächter hinter dem Eis, 8 Mythen, Liedzeilen 7–8 – alle 8 Hallen von Ysmar stehen |
-| W2.6 | Finale Ysmar, Liga 2 |
+| W2.6 ✅ v1.49 | Finale Ysmar: Rat am Kratersee, Entscheidung über die Feuer, Eiswächter Hjarnir, zwei Enden, Thing von Ysmar (Liga 2), Ausblick Solmere – WELT 2 FERTIG |
 | W3.1–W3.6 | Solmere im gleichen Aufbau |
 
 Das ist Arbeit für viele Sitzungen. Jede Etappe bleibt spielbar und wird einzeln veröffentlicht.
