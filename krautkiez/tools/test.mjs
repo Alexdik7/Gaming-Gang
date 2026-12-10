@@ -330,3 +330,11 @@ test('Hafen: begehbar, Container blockieren, Fahrrad, Bande raubt, Einfluss', ()
   sim.s.stat.packed = 1; sim.s.t = 12 * 60; sim.newOrder('hinnerk'); const o = sim.s.orders.find((o) => o.who === 'hinnerk' && o.st === 'offer'); sim.accept(o.id);
   assert.ok(o.spot >= HARBOR_SPOT, 'Hafen-Treffpunkt');
 });
+
+test('Läden bringen jeden Morgen Geld', () => {
+  const sim = new Sim(null, () => 0.5); sim.s.xp = 9000; sim.s.money = 3000;
+  assert.equal(sim.buy('imbiss'), false, 'erst Späti');
+  assert.equal(sim.buy('spaeti'), true); assert.equal(sim.s.money, 0); assert.equal(sim.buy('spaeti'), false);
+  sim.s.t = 21 * 60; sim.sleep();
+  assert.equal(sim.s.money, 300); assert.equal(sim.ev.find((e) => e.t === 'day').biz, 300);
+});

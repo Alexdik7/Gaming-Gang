@@ -1,6 +1,6 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
-import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS } from './data.js';
+import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP } from './data.js';
 
 const EL = 52 * Math.PI / 180;
 const mats = new Map();
@@ -400,6 +400,14 @@ export class View {
       f.position.set(m.x, 0, m.z);
       f.rotation.y = k === 'packer' ? Math.PI / 2 : (m.dir ?? 0);
       f.anim(dt, !!m.moving, k === 'packer' ? !!m.busy : k === 'gardener' && !m.moving && m.tg >= 0);
+    }
+    for (const it of SHOP) if (it.kind === 'biz' && s.ups[it.id] && !(this.biz ||= {})[it.id]) {
+      const g = this.biz[it.id] = new T.Group(); g.position.set(it.x, 0, STREET.z1 + 0.85); this.sc.add(g);
+      box(g, 0xf2ead6, 3.2, 2.2, 0.9, 0, 1.1, 0); box(g, 0x30343a, 3.4, 0.16, 1.1, 0, 2.28, 0);
+      box(g, it.col, 3.4, 0.12, 1.0, 0, 1.95, -0.75).rotation.x = -0.35;
+      box(g, 0x9fd0e6, 1.5, 0.9, 0.06, -0.6, 1.15, -0.47).castShadow = false; box(g, 0x6a5038, 0.7, 1.5, 0.06, 1.0, 0.75, -0.47).castShadow = false;
+      box(g, new T.MeshBasicMaterial({ color: it.col }), 2.2, 0.36, 0.08, 0, 2.6, 0).castShadow = false;
+      const m = marker(it.icon, '#fff8e0', '#14181c'); m.position.y = 3.4; g.add(m);
     }
     if (s.ups.lamp && !this.lampG) {
       const g = this.lampG = new T.Group(); this.sc.add(g);

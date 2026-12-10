@@ -427,8 +427,9 @@ export class Sim {
     this.p.x = BED[0] + 1.3; this.p.z = BED[1];
     this.heat = 0; this.endChase(0);
     s.stat.best = Math.max(s.stat.best || 0, this.td.earn);
+    const biz = this.bizIncome; s.money += biz; s.stat.earned += biz; this.td.earn += biz;
     this.rollEvent();
-    this.emit('day', { day: s.day, event: s.event, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
+    this.emit('day', { day: s.day, biz, event: s.event, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
     s.today = { earn: 0, spent: 0, deals: 0 };
   }
   miss(o, quiet) {
@@ -533,11 +534,12 @@ export class Sim {
   }
   price(it) { return Math.max(1, Math.round(this.price0(it) * (1 - Math.min(0.3, this.perk('discount')) - this.evf('discount', 0)))); }
   price0(it) { return it.kind === 'pot' ? 300 + 120 * (this.s.pots.length - 6) : it.kind === 'seed' ? STRAINS[it.strain].seed : it.kind === 'ing' ? MIX[it.mix].pack : it.price; }
+  get bizIncome() { return SHOP.reduce((n, it) => n + (it.kind === 'biz' && this.s.ups[it.id] ? it.income : 0), 0); }
   canBuy(it) {
     const s = this.s, rk = it.kind === 'seed' ? STRAINS[it.strain].rank : it.kind === 'ing' ? MIX[it.mix].rank : it.rank;
     if (it.kind === 'ing' && !s.ups.mixer) return 'Erst Mischtisch';
     if (this.rank < rk) return 'Ab Rang ' + rk;
-    if (it.kind === 'up' && s.ups[it.id]) return 'Gekauft';
+    if ((it.kind === 'up' || it.kind === 'biz') && s.ups[it.id]) return 'Gekauft';
     if (it.kind === 'pot' && s.pots.length >= POT_POS.length) return 'Voll';
     if (it.need && !s.ups[it.need]) return 'Erst ' + SHOP.find((x) => x.id === it.need).name;
     if (s.money < this.price(it)) return 'Zu teuer';
@@ -551,6 +553,7 @@ export class Sim {
     if (it.kind === 'pot') s.pots.push({ strain: null, g: 0, water: 0, care: 1 });
     if (it.kind === 'ing') s.ing[it.mix] = (s.ing[it.mix] || 0) + it.n;
     if (it.give) for (const k in it.give) s[k] += it.give[k];
+    if (it.kind === 'biz') s.ups[it.id] = 1;
     if (it.kind === 'up') {
       s.ups[it.id] = 1;
       while (it.pots && s.pots.length < it.pots) s.pots.push({ strain: null, g: 0, water: 0, care: 1 });

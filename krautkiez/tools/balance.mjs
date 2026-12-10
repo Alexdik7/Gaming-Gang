@@ -10,7 +10,7 @@ const run = (sec) => { for (let i = 0; i < sec * 30; i++) { sim.cops.forEach((c)
 const at = (x, z) => { sim.p.x = x; sim.p.z = z; };
 const act = () => { if (!sim.action()?.ok) return false; sim.act(); run(1.3); return true; };
 const pot = (i) => { const [x, z] = POT_POS[i]; at(x, z + 0.9); if (!sim.free(x, z + 0.9)) at(x - 0.9, z); };
-const UPS = ['pot4', 'mixer', 'pot5', 'can2', 'pot6', 'bike', 'lamp', 'room2', 'potx', 'potx', 'potx', 'potx', 'potx', 'potx', 'drip'];
+const UPS = ['pot4', 'mixer', 'pot5', 'can2', 'pot6', 'bike', 'lamp', 'room2', 'potx', 'potx', 'potx', 'potx', 'potx', 'potx', 'drip', 'spaeti', 'imbiss', 'club'];
 const CREW = ['gardener', 'packer', 'runner'];
 console.log('Tag  Kasse  verdient  Rang  Töpfe  Kontakte  Freunde  Ziel');
 for (let d = 0; d < DAYS; d++) {

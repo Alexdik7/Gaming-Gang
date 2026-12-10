@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } f
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -177,7 +177,7 @@ $('inv').addEventListener('pointerdown', (e) => { const b = e.target.closest('[d
 const rwText = (r) => [r.money && r.money + ' €', r.seeds && r.seeds + ' Samen', r.baggies && r.baggies + ' Tütchen', r.fert && r.fert + '× Dünger', r.ing && r.ing + '× Zitrus'].filter(Boolean).join(', ');
 const statRows = () => { const s = sim.s, st = s.stat, row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;
   return row('Tage im Kiez', s.won || s.day) + row('Verdient', st.earned.toLocaleString('de-DE') + ' €') + row('Bester Tag', (st.best || 0).toLocaleString('de-DE') + ' €') + row('Deals', st.deals) + row('Geerntet', st.harvested) + row('Gemischt', st.mixed)
-    + row('Kontakte', PEOPLE.filter((p) => s.cust[p.id].known).length + '/' + PEOPLE.length) + row('Freunde', PEOPLE.filter((p) => s.cust[p.id].rel >= BAL.friend).length) + row('Festnahmen', st.busts) + row('Hafen-Einfluss', Math.round(s.turf) + ' %'); };
+    + row('Kontakte', PEOPLE.filter((p) => s.cust[p.id].known).length + '/' + PEOPLE.length) + row('Freunde', PEOPLE.filter((p) => s.cust[p.id].rel >= BAL.friend).length) + row('Läden', SHOP.filter((i) => i.kind === 'biz' && s.ups[i.id]).length + '/3') + row('Festnahmen', st.busts) + row('Hafen-Einfluss', Math.round(s.turf) + ' %'); };
 function finale() {
   if (modal) { setTimeout(finale, 600); return; }
   modal = true; if (phoneOpen) $('phClose').click();
@@ -190,6 +190,7 @@ function report(e) {
   const net = e.earn - e.spent;
   $('repBody').innerHTML = `<h2>Tag ${e.day - 1} geschafft</h2>
     <div class="row"><span>Einnahmen</span><b class="pos">+${e.earn} €</b></div>
+    ${e.biz ? `<div class="row"><span>davon aus Läden</span><b class="pos">+${e.biz} €</b></div>` : ''}
     <div class="row"><span>Ausgaben</span><b class="neg">−${e.spent} €</b></div>
     <div class="row sum"><span>Tagesergebnis</span><b class="${net < 0 ? 'neg' : 'pos'}">${net < 0 ? '−' : '+'}${Math.abs(net)} €</b></div>
     <div class="row"><span>Deals</span><b>${e.deals}</b></div>
@@ -225,9 +226,10 @@ function renderPhone() {
     for (const it of SHOP) {
       const st = it.kind === 'seed' ? STRAINS[it.strain] : null, mx = it.kind === 'ing' ? MIX[it.mix] : null, why = sim.canBuy(it);
       if (mx && !s.ups.mixer) continue;
+      if (it.id === 'spaeti') h += '<div class="h">Läden – Geld, das für dich arbeitet</div>';
       const name = st ? st.name + '-Samen' : mx ? mx.name + '-Zutat ×' + it.n : it.name;
       const desc = st ? `Wächst ~${Math.round(st.grow / 60 * 10) / 10} Std. · ~${st.yield} g · ${st.price} €/Tütchen · hast ${s.seeds[it.strain] || 0}` : mx ? `+${Math.round((mx.mul - 1) * 100)} % Preis je Tütchen · hast ${s.ing[it.mix] || 0}` : it.desc;
-      h += `<div class="card"><div class="av" style="background:${st ? hex(st.bud) : mx ? hex(mx.col) : '#e6dfcd'}"></div><div class="g">${name}<small>${desc}</small></div><button class="btn" data-buy="${it.id}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : sim.price(it) + ' €'}</button></div>`;
+      h += `<div class="card"><div class="av" style="background:${st ? hex(st.bud) : mx ? hex(mx.col) : it.col ? hex(it.col) : '#e6dfcd'};font-size:22px;line-height:40px;text-align:center">${it.icon || ''}</div><div class="g">${name}<small>${desc}</small></div><button class="btn" data-buy="${it.id}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : sim.price(it) + ' €'}</button></div>`;
     }
   } else if (tab === 'crew') {
     const wage = Object.keys(s.crew).reduce((n, k) => n + CREW[k].wage, 0);

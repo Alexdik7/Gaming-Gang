@@ -86,8 +86,11 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await p.evaluate(() => { KK.sim.endChase(0); KK.sim.heat = 0; }); await walk(-1.7, -1.1); await press();
   await p.waitForSelector('#repOk'); await shot('13-bericht'); await p.tap('#repOk');
   ok((await p.evaluate(() => KK.sim.s.day)) === 2, 'neuer Tag');
-  // Abspann
-  await p.evaluate(() => { const S = KK.sim; S.s.q = 16; S.s.stat.earned = 50000; S.s.cust && Object.values(S.s.cust).forEach((c) => (c.known = true)); S.questCheck(); });
+  // Läden
+  await p.evaluate(() => { const S = KK.sim; S.s.money = 40000; S.s.xp = 9000; S.buy('spaeti'); S.buy('imbiss'); S.buy('club'); S.s.t = 12 * 60; KK.sim.cops.forEach((c) => (c.cool = 9999)); });
+  ok((await p.evaluate(() => KK.sim.bizIncome)) === 3100, 'Läden gekauft'); await walk(9, 8.6); await p.evaluate(() => KK.step(0.5)); await shot('23-laeden');
+  await p.tap('#phoneBtn'); await p.tap('[data-tab="shop"]'); await p.evaluate(() => document.querySelector('[data-buy="spaeti"]').scrollIntoView({ block: 'center' })); await shot('24-ladenshop'); await p.tap('#phClose');
+  await p.evaluate(() => { const S = KK.sim; S.s.q = 17; S.s.stat.earned = 50000; S.s.cust && Object.values(S.s.cust).forEach((c) => (c.known = true)); S.questCheck(); });
   await p.waitForSelector('#report.fin #repOk'); await shot('21-baron'); ok(await p.evaluate(() => KK.sim.s.won > 0), 'Krautbaron');
   await p.tap('#repOk'); await p.tap('#phoneBtn'); await p.tap('[data-tab="more"]'); await p.evaluate(() => document.querySelector('.stats').scrollIntoView()); await shot('22-statistik'); await p.tap('#phClose');
   // Speichern + Laden

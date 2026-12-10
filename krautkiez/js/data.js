@@ -76,6 +76,9 @@ export const SHOP = [
   { id: 'lamp', kind: 'up', name: 'Pflanzenlampe', desc: 'Pflanzen wachsen 30 % schneller', price: 400, rank: 3 },
   { id: 'can2', kind: 'up', name: 'Große Gießkanne', desc: '14 statt 8 Füllungen', price: 70, rank: 2 },
   { id: 'drip', kind: 'up', name: 'Tropfschlauch', desc: 'Erde trocknet nur halb so schnell', price: 650, rank: 4 },
+  { id: 'spaeti', kind: 'biz', name: 'Späti „Eck 24“', desc: 'Dein erster Laden: bringt jeden Morgen 300 €', price: 3000, rank: 4, income: 300, x: -8, col: 0x3f8fd0, icon: '🏪' },
+  { id: 'imbiss', kind: 'biz', name: 'Imbiss „Zur Kurve“', desc: 'Bringt jeden Morgen 800 €', price: 9000, rank: 5, income: 800, x: 9, col: 0xd9603b, icon: '🌭', need: 'spaeti' },
+  { id: 'club', kind: 'biz', name: 'Club „Tiefgrün“', desc: 'Bringt jeden Morgen 2000 €', price: 24000, rank: 6, income: 2000, x: 16.5, col: 0x8a4fd0, icon: '🪩', need: 'imbiss' },
 ];
 
 // Team: einmalige Ablöse + Tageslohn (wird morgens abgezogen).
@@ -167,5 +170,6 @@ export const QUESTS = [
   { text: 'Gewinne 2 Kunden am Hafen (ganz im Osten)', get: (S) => [known(S, (p) => p.harbor), 2], rw: { money: 400 } },
   { text: 'Übernimm den Hafen: Einfluss 100 %', get: (S) => [S.s.turf, 100], rw: { money: 1000 } },
   { text: 'Kenne alle Leute im Kiez', get: (S) => [known(S), PEOPLE.length], rw: { money: 800 } },
+  { text: 'Kaufe einen Laden im Kiez (Shop, ab Rang 4)', get: (S) => [S.s.ups.spaeti ? 1 : 0, 1], rw: { money: 500 } },
   { text: 'Verdiene insgesamt 50.000 € – werde Krautbaron', get: (S) => [S.s.stat.earned, 50000], rw: { money: 2000 } },
 ];

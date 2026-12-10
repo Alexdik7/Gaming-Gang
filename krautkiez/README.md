@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v1.0.0)
+## Spielablauf (v1.1.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -29,6 +29,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 21. **Hafen (v0.9):** Ganz im Osten, mit Containern, Kran und Schiff. Vier neue, gut zahlende Kunden (18 insgesamt). Die Hafenbande (violetter Kegel) raubt dich aus, wenn sie dich mit Ware sieht. Jeder Deal dort bringt Einfluss; bei 50 % verschwindet ein Schläger, bei 100 % gehört der Hafen dir (+15 % Zahlung).
 22. **Fahrrad (v0.9):** Ab Rang 3 im Shop, draußen 50 % schneller.
 23. **Abschluss (v1.0):** Letztes Ziel: 50.000 € verdienen. Danach kommt der Abspann als Krautbaron mit Statistik; man kann weiterspielen. Die Statistik steht auch im Handy unter „Ziele“.
+24. **Läden (v1.1):** Im Shop ab Rang 4: Späti (3000 €, +300 €/Tag), Imbiss (9000 €, +800 €), Club (24.000 €, +2000 €). Sie stehen danach sichtbar an der Straße und zahlen jeden Morgen aus. Neues Ziel vor dem Finale: einen Laden kaufen.
 
 Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
 
@@ -57,5 +58,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v0.8** Verhandeln (`sim.haggle`), Großaufträge (`o.big`, `BAL.big`), Nachtzuschlag, Tragelimit bei Festnahme (`BAL.cop.carry`)
 - ✅ **v0.9** Hafen (`HARBOR`, `HBLOCKS`, Treffpunkte ab `HARBOR_SPOT`), Hafenbande (`sim.thugTick`, `sim.rob`, Einfluss `s.turf`), Fahrrad
 - ✅ **v1.0** Abschluss: Abspann `finale()` in main.js (`s.won` = Tag des Sieges), Statistik `statRows()` (`s.stat.best` = bester Tag), Balance mit dem Bot gestreckt (Ränge, Ausbauten, Löhne, Endziel 50.000 €)
+- ✅ **v1.1** Läden: Shop-Art `biz` (`income`, `x`, `col`, `icon`), `sim.bizIncome`, Auszahlung in `sleep` (Ereignis `day` mit `biz`), Stände in view.js (`this.biz`)
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest
