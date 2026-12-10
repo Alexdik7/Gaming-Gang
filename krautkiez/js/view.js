@@ -1,6 +1,6 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
-import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES } from './data.js';
+import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS } from './data.js';
 
 const EL = 52 * Math.PI / 180;
 const mats = new Map();
@@ -112,7 +112,7 @@ export class View {
   buildWorld() {
     const sc = this.sc, w = new T.Group(); sc.add(w); this.world = w; w.houses = [];
     const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
-    flat(0x6fa85c, -40, -16, 40, 36, -0.02);                               // Wiese
+    flat(0x6fa85c, -40, -16, 60, 36, -0.02);                               // Wiese
     flat(0xb9b4a8, -26, 0, 26, STREET.roadZ0);                              // Gehweg vorn
     flat(0x4a4d55, -26, STREET.roadZ0, 26, STREET.roadZ1, -0.06);           // Straße
     flat(0xb9b4a8, -26, STREET.roadZ1, 26, STREET.z1 + 0.3);                // Gehweg hinten
@@ -134,7 +134,7 @@ export class View {
     for (const [x, z] of [[-5, 13.9], [4, 13.9], [-10, 19.2], [9.5, 21.4]]) { box(w, 0x7a5a3c, 1.6, 0.1, 0.45, x, 0.45, z); box(w, 0x7a5a3c, 1.6, 0.4, 0.08, x, 0.7, z + 0.22); }
     box(w, 0x3f7a40, 34, 0.7, 0.6, 0, 0.35, PARK.z1 + 0.9); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x0 - 0.9, 0.35, 17); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x1 + 0.9, 0.35, 17);
     for (let i = 0; i < 8; i++) tree(w, -21 + i * 6 + (i % 2), 25.5 + (i % 3) * 1.3, 1 + (i % 3) * 0.15);
-    for (const x of [-24, -20, 20, 24]) tree(w, x, 14 + (x % 3), 1);
+    for (const x of [-24, -20, 19.5]) tree(w, x, 14 + (x % 3), 1);
     // Zimmer
     const R = ROOM;
     flat(0xc79a62, R.x0, R.z0, R.x1, R.z1, 0.02);
@@ -165,6 +165,28 @@ export class View {
     // Nachbarhäuser
     const H = [[-26, -19, 0xd9a273, 0x8a4a3a, 3.2], [-19, -12, 0xb9c7d0, 0x4f5a66, 3.8], [-12, -4.2, 0xe6d59a, 0x7a5a3c, 3.0], [4.2, 11, 0xcfa3a3, 0x6a3f3f, 3.6], [11, 18, 0xa9c9a0, 0x4a6a4a, 3.1], [18, 26, 0xd0c1e0, 0x5a4a6a, 3.9]];
     for (const h of H) house(w, ...h);
+    // Hafen
+    const HB = HARBOR;
+    flat(0x8d9299, HB.x0, -0.2, HB.x1 + 0.8, HB.z1 + 0.8, 0.016);
+    for (let x = HB.x0 + 3; x < HB.x1; x += 3) box(w, 0x7b8087, 0.05, 0.02, HB.z1, x, 0.022, HB.z1 / 2).castShadow = false;
+    box(w, 0xf2c544, HB.x1 - HB.x0, 0.02, 0.25, (HB.x0 + HB.x1) / 2, 0.024, HB.z1 + 0.5).castShadow = false;
+    this.sea = flat(new T.MeshLambertMaterial({ color: 0x2f7fb8, emissive: 0x123a5a, emissiveIntensity: 0.4 }), HB.x0 - 4, HB.z1 + 0.8, 64, 40, -0.25);
+    flat(this.sea.material, HB.x1 + 0.8, -16, 64, HB.z1 + 0.8, -0.25);
+    const CC = [0xd9603b, 0x3fa7a0, 0xe2b33a, 0x4f78b8, 0x8a4fd0, 0x5c9a4a];
+    HBLOCKS.slice(0, 4).forEach((b, i) => {
+      const wd = b[2] - b[0], dp = b[3] - b[1], long = wd > dp, n = Math.round((long ? dp : wd) / 2.4) || 1;
+      for (let k = 0; k < n; k++) for (let l = 0; l < 1 + ((i + k) % 2); l++) {
+        const c = box(w, CC[(i * 2 + k + l) % 6], long ? wd : 2.3, 2.3, long ? 2.3 : dp, long ? (b[0] + b[2]) / 2 : b[0] + 1.2 + k * 2.4, 1.15 + l * 2.32, long ? b[1] + 1.2 + k * 2.4 : (b[1] + b[3]) / 2);
+        box(c, 0x14181c, long ? 0.02 : 1.01, 0.9, long ? 1.01 : 0.02, long ? 0.5 : 0, 0, long ? 0 : 0.5).castShadow = false;
+      }
+    });
+    for (const z of [9.5, 17.5]) box(w, 0xf2a23a, 0.7, 9, 0.7, 43.5, 4.5, z);
+    box(w, 0xf2a23a, 1, 0.8, 9.5, 43.5, 9.2, 13.5); box(w, 0xf2a23a, 0.6, 0.6, 12, 43.5, 9.9, 16); box(w, 0x30343a, 0.08, 4, 0.08, 43.5, 7.6, 21.2);
+    const ship = new T.Group(); ship.position.set(34, -0.2, 25); w.add(ship);
+    box(ship, 0x7a2f2a, 16, 2.2, 4.4, 0, 1.0, 0); box(ship, 0xf2f0ea, 4, 2.4, 3.2, -5, 3.2, 0); box(ship, 0x30343a, 0.9, 1.6, 0.9, -5.5, 5.1, 0);
+    for (let k = 0; k < 4; k++) box(ship, CC[k], 2.3, 1.4, 3.4, -1 + k * 2.6, 2.8, 0);
+    for (let x = HB.x0 + 2; x < HB.x1; x += 4) mesh('cyl', 0x30343a, 0.2, 0.5, 0.2, x, 0.25, HB.z1 + 0.3, w);
+    house(w, 26.4, 36, 0x9aa3a8, 0x5a6a7a, 4.4); house(w, 36, 47, 0xb9856a, 0x6a4a3a, 5);
     // Laternen
     this.lamps = [];
     for (const [x, lz] of [[-18, 2.9], [-6, 2.9], [6, 2.9], [18, 2.9], [-7, 16.6], [0.2, 20.2], [11.5, 13.6]]) {
@@ -258,6 +280,29 @@ export class View {
     let d = p.dir - pl.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
     pl.rotation.y += d * Math.min(1, dt * 14);
     pl.anim(dt, p.moving, !!sim.busy);
+    if (s.ups.bike && !this.bike) {
+      const b = this.bike = new T.Group(); pl.add(b);
+      for (const z of [-0.5, 0.5]) { const wh = mesh('cyl', 0x1a1a1f, 0.3, 0.06, 0.3, 0, 0.3, z, b); wh.rotation.z = Math.PI / 2; (b.wheels ||= []).push(wh); }
+      box(b, 0xd9603b, 0.06, 0.06, 1.0, 0, 0.55, 0); box(b, 0xd9603b, 0.06, 0.5, 0.06, 0, 0.75, 0.45); box(b, 0x30343a, 0.5, 0.05, 0.05, 0, 1.0, 0.45); box(b, 0x30343a, 0.16, 0.05, 0.26, 0, 0.72, -0.2);
+    }
+    if (this.bike) { this.bike.visible = !!s.ups.bike && p.z > 0.5; if (p.moving) for (const wh of this.bike.wheels) wh.rotation.x += dt * 14; }
+    // Hafenbande
+    sim.thugs.forEach((t, i) => {
+      let f = (this.thugV ||= [])[i];
+      if (!f) {
+        f = this.thugV[i] = figure({ top: 0x5a1f2a, leg: 0x1a1a1f, hair: 0x1a1a1f, skin: 0xd9a57c }, true);
+        const C = BAL.cop, pts = [0, 0, 0], idx = [];
+        for (let k = 0; k <= 14; k++) { const a = -C.half + 2 * C.half * k / 14; pts.push(Math.sin(a) * C.range, 0, Math.cos(a) * C.range); if (k) idx.push(0, k, k + 1); }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setIndex(idx);
+        f.cone = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xc23bd0, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }));
+        f.cone.position.y = 0.07; f.cone.renderOrder = 2; f.add(f.cone);
+        f.ex = marker('!', '#c23bd0'); f.ex.position.y = 2.3; f.add(f.ex);
+        this.sc.add(f);
+      }
+      const ch = sim.rob === t;
+      f.visible = t.on; f.position.set(t.x, 0, t.z); f.rotation.y = t.dir || 0; f.anim(dt * (ch ? 1.6 : 1), !!t.moving, false);
+      f.cone.visible = t.cool <= 0 && !ch; f.ex.visible = ch; f.ex.position.y = 2.3 + Math.abs(Math.sin(this.t * 9)) * 0.15;
+    });
     // Kamera
     const tz = p.z < 0.3 ? Math.max(p.z, -3.4) : p.z;
     this.ct.x += (p.x - this.ct.x) * Math.min(1, dt * 6);

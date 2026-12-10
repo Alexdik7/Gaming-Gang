@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Sim, prod } from '../js/sim.js';
-import { POT_POS, SINK, TABLE, BED, SPOTS, MIXER, MIX, CREW, ROOM2, PARK, PARK_SPOT, BAL, SHOP, STRAINS, PEOPLE, EVENTS, QUESTS } from '../js/data.js';
+import { POT_POS, SINK, TABLE, BED, SPOTS, MIXER, MIX, CREW, ROOM2, PARK, PARK_SPOT, HARBOR, HARBOR_SPOT, HBLOCKS, THUG_ROUTE, BAL, SHOP, STRAINS, PEOPLE, EVENTS, QUESTS } from '../js/data.js';
 
 function rng(seed = 1) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const run = (sim, sec) => { for (let i = 0; i < sec * 30; i++) sim.tick(1 / 30); };
@@ -224,7 +224,7 @@ test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', ()
   sim.s.cust.lena.known = true; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
   sim.newOrder('lena'); const o = sim.s.orders.find((o) => o.who === 'lena'); sim.accept(o.id);
   assert.ok(o.spot >= PARK_SPOT, 'Park-Treffpunkt');
-  assert.equal(PEOPLE.length, 14);
+  assert.equal(PEOPLE.length, 18);
 });
 
 test('Tagesbericht: Einnahmen und Ausgaben werden gezählt', () => {
@@ -305,4 +305,28 @@ test('Verhandeln, Nachtzuschlag, Großauftrag', () => {
   sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
   assert.ok(sim.s.orders.includes(o), 'über Nacht offen');
   run(sim, 1200); assert.ok(!sim.s.orders.includes(o), 'läuft nach einem Tag ab');
+});
+
+test('Hafen: begehbar, Container blockieren, Fahrrad, Bande raubt, Einfluss', () => {
+  const sim = new Sim(null, rng());
+  go(sim, 20, 2); for (let i = 0; i < 240; i++) sim.move(1, 0, 1 / 60);
+  assert.ok(sim.p.x > 30, 'in den Hafen: ' + sim.p.x);
+  assert.ok(!sim.free(32, 9), 'Container'); assert.ok(!sim.free(47, 5), 'Wasser');
+  for (const [x, z] of [...SPOTS.slice(HARBOR_SPOT), ...THUG_ROUTE]) assert.ok(sim.free(x, z), 'frei ' + x + ',' + z);
+  const a = new Sim(null, rng()), b = new Sim(null, rng()); b.s.ups.bike = 1;
+  for (const S of [a, b]) { go(S, 0, 5); for (let i = 0; i < 60; i++) S.move(1, 0, 1 / 60); }
+  assert.ok(b.p.x > a.p.x * 1.4, 'Fahrrad schneller');
+  // Bande
+  const t = sim.thugs[0]; sim.s.bags.hof = { n: 14, q: 1 };
+  go(sim, t.x + Math.sin(t.dir) * 3, t.z + Math.cos(t.dir) * 3); sim.tick(1 / 30);
+  for (let i = 0; i < 300 && !sim.rob; i++) { go(sim, t.x + Math.sin(t.dir) * 3, t.z + Math.cos(t.dir) * 3); sim.tick(1 / 30); }
+  assert.ok(sim.rob, 'Bande verfolgt');
+  const x = sim.p.x, z = sim.p.z; for (let i = 0; i < 300 && sim.rob; i++) { go(sim, x, z); sim.tick(1 / 30); }
+  assert.equal(sim.s.bags.hof.n, 4, 'höchstens 10 geraubt');
+  // Einfluss
+  sim.s.cust.hinnerk.known = true; sim.s.bags.hof.n = 300; sim.cops.forEach((c) => (c.cool = 9999)); sim.thugs.forEach((q) => (q.cool = 9999));
+  for (let i = 0; i < 15; i++) { sim.s.orders = [{ id: 900 + i, who: 'hinnerk', strain: 'hof', n: 3, pay: 50, st: 'on', until: sim.abs + 99, spot: HARBOR_SPOT }]; sim.deal(sim.s.orders[0]); }
+  assert.equal(sim.s.turf, 100); sim.tick(1 / 30); assert.ok(sim.thugs.every((q) => !q.on), 'Bande weg');
+  sim.s.stat.packed = 1; sim.s.t = 12 * 60; sim.newOrder('hinnerk'); const o = sim.s.orders.find((o) => o.who === 'hinnerk' && o.st === 'offer'); sim.accept(o.id);
+  assert.ok(o.spot >= HARBOR_SPOT, 'Hafen-Treffpunkt');
 });

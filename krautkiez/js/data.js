@@ -23,6 +23,9 @@ export const BAL = {
   haggle: 1.2,           // „Mehr verlangen“: Preis ×1.2, Erfolgschance 0.3 + Beziehung/140
   nightFrom: 22 * 60, nightPay: 1.15, // Nachtzuschlag auf Anfragen ab 22 Uhr
   big: { rank: 3, chance: 0.6, n: [10, 16], pay: 1.3, time: 1440, relMiss: -20 }, // Großauftrag: 1 Versuch pro Tag ab 10 Uhr
+  thug: { speed: 1.3, chase: 3.7, catch: 0.95, lose: 10, loseT: 2.5, cool: 20 }, // Hafenbande
+  turf: { deal: 7, rob: -5, pay: 1.15 }, // Einfluss am Hafen: pro Deal +7; bei 100 gehört er dir (+15 % dort)
+  bike: 1.5,
   friend: 60,            // ab dieser Beziehung gilt der Vorteil des Kunden
   gift: 6,               // Beziehung pro Geschenk (1× pro Tag und Kunde)
   fertYield: 1.25, pestEvery: 260, pestDmg: 0.006,
@@ -69,6 +72,7 @@ export const SHOP = [
   { id: 'pot6', kind: 'up', name: '6. Topf', desc: 'Mehr Platz zum Anbauen', price: 260, rank: 4, pots: 6, need: 'pot5' },
   { id: 'room2', kind: 'up', name: 'Nebenzimmer', desc: 'Wand durchbrechen: Platz für 6 weitere Töpfe', price: 500, rank: 4, need: 'pot6' },
   { id: 'potx', kind: 'pot', name: 'Topf fürs Nebenzimmer', desc: 'Bis zu 12 Töpfe insgesamt', rank: 4, need: 'room2' },
+  { id: 'bike', kind: 'up', name: 'Fahrrad', desc: 'Draußen 50 % schneller – ideal für Park und Hafen', price: 180, rank: 3 },
   { id: 'lamp', kind: 'up', name: 'Pflanzenlampe', desc: 'Pflanzen wachsen 30 % schneller', price: 220, rank: 3 },
   { id: 'can2', kind: 'up', name: 'Große Gießkanne', desc: '14 statt 8 Füllungen', price: 70, rank: 2 },
   { id: 'drip', kind: 'up', name: 'Tropfschlauch', desc: 'Erde trocknet nur halb so schnell', price: 340, rank: 4 },
@@ -97,6 +101,10 @@ export const PEOPLE = [
   { id: 'prof', perk: { grow: 0.12 }, perkText: 'Anbau-Tipps: Pflanzen wachsen 12 % schneller', name: 'Prof. Ahn', like: 'gold', mix: 'honig', size: [2, 5], pay: 1.4, park: true, look: { top: 0x6b5a4a, leg: 0x3a3a3a, hair: 0xbdbdbd, skin: 0xe2b08c }, say: 'Rein zu Forschungszwecken, versteht sich.' },
   { id: 'vera', perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Vera', like: 'purp', mix: 'honig', size: [3, 6], pay: 1.25, via: 'kim', park: true, look: { top: 0xf2f2f2, leg: 0xc23b3b, hair: 0x2a6f6a, skin: 0xf3d0b0 }, say: 'Kim schwärmt von dir. Ich male besser damit.' },
   { id: 'graf', perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Der Graf', like: 'gold', mix: 'feuer', size: [4, 8], pay: 1.5, via: 'doc', park: true, look: { top: 0x5a1f3a, leg: 0x1a1a1f, hair: 0x101014, skin: 0xe6c7b0 }, say: 'Der Doc bürgt für Sie. Enttäuschen Sie mich nicht.' },
+  { id: 'hinnerk', perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Käpt’n Hinnerk', like: 'hof', mix: 'honig', size: [3, 6], pay: 1.25, harbor: true, look: { top: 0x1f3a5c, leg: 0x1a1f2a, hair: 0xe8e8e8, skin: 0xd9a57c }, say: 'Moin. Auf See braucht man was für die Nerven.' },
+  { id: 'dana', perk: { speed: 0.07 }, perkText: 'Zeigt dir Abkürzungen: du läufst 7 % schneller', name: 'Dana', like: 'purp', mix: 'feuer', size: [3, 6], pay: 1.3, harbor: true, look: { top: 0xf2a23a, leg: 0x3a4a5a, hair: 0x2a1a12, skin: 0xb9855c }, say: 'Nach zwölf Stunden im Kran kommt das wie gerufen.' },
+  { id: 'olli', perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Smutje Olli', like: 'gold', mix: 'minz', size: [3, 7], pay: 1.35, harbor: true, look: { top: 0xf2f2f2, leg: 0x2a2a2e, hair: 0xb04a2a, skin: 0xf0c8a4 }, say: 'Für die Kombüse. Rein zum Würzen, klar.' },
+  { id: 'zoe', perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'DJ Zoe', like: 'gold', mix: 'feuer', size: [5, 9], pay: 1.5, via: 'dana', harbor: true, look: { top: 0xff3ea5, leg: 0x15151a, hair: 0x35e0d0, skin: 0xe9c09c }, say: 'Dana sagt, du versorgst den Hafen. Mein Club braucht Nachschub.' },
   { id: 'doc', perk: { fine: 1 }, perkText: 'Guter Anwalt: Strafen halbiert', name: 'Doc', like: 'gold', mix: 'minz', size: [3, 6], pay: 1.35, look: { top: 0xf2f2f2, leg: 0x3d4b5c, hair: 0x5a4632, skin: 0xe9c09c }, say: 'Diskretion ist alles. Verstanden?' },
 ];
 
@@ -109,7 +117,13 @@ export const POT_POS = [[-3.1, -5.1], [-1.7, -5.1], [-0.3, -5.1], [1.1, -5.1], [
 export const MIXER = [3.2, -0.65];
 export const SINK = [3.2, -5.2], TABLE = [3.15, -2.3], BED = [-2.9, -1.1];
 export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5, 2.1], [18, 8.9],
-  [-11, 14], [-6, 20.3], [0.5, 16.5], [12.5, 20.6], [11.5, 12.8]]; // ab Index 7: Park
+  [-11, 14], [-6, 20.3], [0.5, 16.5], [12.5, 20.6], [11.5, 12.8], // ab Index 7: Park
+  [27, 3], [37, 6], [44.5, 13.5], [30, 17.5], [36.5, 11.8], [24, 7.5]]; // ab Index 12: Hafen
+export const HARBOR_SPOT = 12;
+// Hafen östlich der Straße: Container als Hindernisse [x0, z0, x1, z1], Bande läuft THUG_ROUTE ab
+export const HARBOR = { x0: 22, x1: 46, z0: 0.35, z1: 20 };
+export const HBLOCKS = [[30, 8, 35, 10.4], [39, 13.5, 41.4, 18.5], [25, 13, 27.4, 18], [33, 14, 38, 16.4], [22, 10.6, 26.3, 11.2], [43, 9, 44, 10], [43, 17, 44, 18]];
+export const THUG_ROUTE = [[26, 5], [42, 5], [42, 12.5], [28, 12.5]];
 export const PARK_SPOT = 7;
 // Park hinter der Hecke: Tor in der Mitte, Teich und Bäume als runde Hindernisse [x, z, r]
 export const PARK = { x0: -16, x1: 16, z0: 11.6, z1: 22, gate: 1.7 };
@@ -150,6 +164,8 @@ export const QUESTS = [
   { text: 'Ernte Goldlunge', get: (S) => [S.s.seen.gold ? 1 : 0, 1], rw: { money: 300 } },
   { text: 'Habe 5 Freunde', get: (S) => [known(S, (p, c) => c.rel >= BAL.friend), 5], rw: { money: 500 } },
   { text: 'Besitze 12 Töpfe und ein volles Team', get: (S) => [S.s.pots.length + Object.keys(S.s.crew).length, 15], rw: { money: 600 } },
-  { text: 'Kenne alle 14 Leute im Kiez', get: (S) => [known(S), 14], rw: { money: 800 } },
+  { text: 'Gewinne 2 Kunden am Hafen (ganz im Osten)', get: (S) => [known(S, (p) => p.harbor), 2], rw: { money: 400 } },
+  { text: 'Übernimm den Hafen: Einfluss 100 %', get: (S) => [S.s.turf, 100], rw: { money: 1000 } },
+  { text: 'Kenne alle Leute im Kiez', get: (S) => [known(S), PEOPLE.length], rw: { money: 800 } },
   { text: 'Verdiene insgesamt 20.000 € – werde Krautbaron', get: (S) => [S.s.stat.earned, 20000], rw: { money: 2000 } },
 ];

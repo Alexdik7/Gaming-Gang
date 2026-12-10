@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } f
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.8.1';
+const VERSION = '0.9.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -100,6 +100,10 @@ function events() {
     else if (e.t === 'gift') { SFX.done(); toast(`${person(e.who).name} freut sich über ${prod(e.k).name} ♥`); }
     else if (e.t === 'quest') { SFX.rank(); toast(`Ziel geschafft: <b>${e.text}</b><br>Belohnung: ${rwText(e.rw)}` + (e.last ? '<br>👑 Du bist der Krautbaron!' : ''), true); }
     else if (e.t === 'haggle') { if (e.ok) { SFX.cash(); toast(`${person(e.who).name} zahlt <b>${e.pay} €</b>. Gut verhandelt!`); } else SFX.no(); }
+    else if (e.t === 'thug') { toast('⚓ <b>Die Hafenbande!</b> Raus aus dem Hafen, sonst ist die Ware weg!', true); siren(); }
+    else if (e.t === 'rob') { toast(`Ausgeraubt: <b>${e.lost} Tütchen</b> weg, Einfluss sinkt.`, true); SFX.no(); }
+    else if (e.t === 'thugLost') toast('Die Bande hat aufgegeben.');
+    else if (e.t === 'turf') { SFX.rank(); toast('⚓ <b>Der Hafen gehört dir!</b> Die Bande ist weg, Hafenkunden zahlen 15 % mehr.', true); }
     else if (e.t === 'ripe') beep(1040, 0.1, 'sine', 0.06);
     if (phoneOpen) renderPhone();
   }
@@ -118,6 +122,9 @@ function hud() {
   badge.textContent = n || ''; badge.classList.toggle('on', n > 0);
   const ev = $('hEvent'), E = EVENTS[s.event];
   ev.style.display = E ? 'block' : 'none'; if (E) ev.textContent = E.icon + ' ' + E.name;
+  const tf = $('hTurf'), inH = sim.p.x > 21;
+  tf.style.display = inH || sim.rob ? 'block' : 'none'; if (inH) tf.textContent = s.turf >= 100 ? '⚓ Dein Hafen' : `⚓ Einfluss ${s.turf} %`;
+  document.body.classList.toggle('rob', !!sim.rob);
   const heat = $('hHeat');
   heat.style.display = sim.heat > 1 || sim.chase ? 'flex' : 'none';
   heat.classList.toggle('chase', !!sim.chase);
@@ -237,7 +244,7 @@ function renderPhone() {
       h += `<div class="card${done ? ' on' : i === s.q ? ' offer' : ''}"><div class="g">${done ? '✔ ' : ''}${q.text}<small>${done ? 'Erledigt' : `${Math.min(v, max)}/${max} · Belohnung: ${rwText(q.rw)}`}</small></div></div>`;
     });
     h += `<div class="h">Mehr</div><div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
-    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Pflege: Dünger (+25 % Ertrag) im Shop; Schädlinge 🐛 sofort entfernen, sonst sinkt die Qualität.<br>8b. Park (durch das Tor in der Hecke): dort warten neue Kunden – und die Streife kommt nicht hin.<br>9. Verhandeln: „+20 %“ bei einer Anfrage – klappt eher bei guter Beziehung, sonst springt der Kunde ab. Ab 22 Uhr gibt es Nachtzuschlag 🌙, ab Rang 3 Großaufträge 📦 mit einem Tag Zeit.<br>10. Polizei: Bei einer Festnahme sind höchstens 10 Tütchen weg – der Rest liegt zuhause.<br> Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
+    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Pflege: Dünger (+25 % Ertrag) im Shop; Schädlinge 🐛 sofort entfernen, sonst sinkt die Qualität.<br>8b. Park (durch das Tor in der Hecke): dort warten neue Kunden – und die Streife kommt nicht hin.<br>8c. Hafen (ganz im Osten, am besten mit Fahrrad): reiche Kunden, aber die Hafenbande (violetter Kegel) raubt dich aus, wenn sie dich mit Ware sieht. Jeder Deal dort bringt Einfluss – bei 100 % gehört der Hafen dir.<br>9. Verhandeln: „+20 %“ bei einer Anfrage – klappt eher bei guter Beziehung, sonst springt der Kunde ab. Ab 22 Uhr gibt es Nachtzuschlag 🌙, ab Rang 3 Großaufträge 📦 mit einem Tag Zeit.<br>10. Polizei: Bei einer Festnahme sind höchstens 10 Tütchen weg – der Rest liegt zuhause.<br> Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
     <div class="card"><div class="g">Musik<small>Leise Hintergrundmusik</small></div><button class="btn no" data-music="1">${musicOn ? 'An' : 'Aus'}</button></div>
     <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;
   }

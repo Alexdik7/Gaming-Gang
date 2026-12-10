@@ -64,6 +64,11 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await p.tap('#phoneBtn'); await p.tap('[data-tab="msg"]'); await shot('18-verhandeln');
   await p.tap('[data-hag]'); await p.tap('#phClose');
   await p.evaluate(() => { KK.sim.s.orders = []; KK.sim.s.t = 10.2 * 60; });
+  // Hafen
+  await p.evaluate(() => { const S = KK.sim; S.s.ups.bike = 1; S.thugs[0].x = 33; S.thugs[0].z = 5; S.thugs[0].dir = -Math.PI / 2; S.thugs[0].wp = 0; S.s.cust.hinnerk.known = true; S.newOrder('hinnerk'); const o = S.s.orders.find((o) => o.who === 'hinnerk'); S.accept(o.id); o.spot = 12; });
+  await walk(28.5, 4.6); await p.evaluate(() => KK.step(0.4)); await shot('19-hafen');
+  await walk(37, 12); await p.evaluate(() => { KK.sim.rob = null; KK.sim.thugs.forEach((t) => (t.cool = 9999)); KK.step(0.3); }); await shot('20-hafen2');
+  await p.evaluate(() => { KK.sim.s.orders = []; KK.sim.rob = null; KK.sim.s.bags.hof.n = 6; }); // die Bande darf im Test zugreifen – Bestand danach wiederherstellen
   // Park
   await p.evaluate(() => { KK.sim.s.cust.lena.known = true; KK.sim.newOrder('lena'); const o = KK.sim.s.orders.find((o) => o.who === 'lena'); KK.sim.accept(o.id); });
   await walk(1, 15.5); await p.evaluate(() => KK.step(1)); await shot('12-park');
@@ -71,7 +76,7 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   // Polizei: mit Ware vor die Streife
   await p.evaluate(() => { const c = KK.sim.cops[0], q = KK.sim.p; c.cool = 0; c.x = 4; c.z = 1.8; c.dir = Math.PI / 2; c.wp = 1; q.x = 7.5; q.z = 2.2; KK.step(1.5); q.x = c.x + 3.5; });
   await shot('7-polizei');
-  ok((await p.evaluate(() => KK.sim.heat)) > 10, 'Verdacht steigt');
+  ok((await p.evaluate(() => KK.sim.heat)) > 10, 'Verdacht steigt ' + JSON.stringify(await p.evaluate(() => ({ h: KK.sim.heat, bags: KK.sim.s.bags, p: KK.sim.p, c: KK.sim.cops[0], chase: !!KK.sim.chase }))));
   await p.evaluate(() => { const c = KK.sim.cops[0], q = KK.sim.p; KK.sim.alarm(c); q.x = c.x + 4; KK.step(0.3); });
   await shot('8-alarm');
   await p.evaluate(() => { const q = KK.sim.p; q.x = 0; q.z = -3; KK.step(4); });

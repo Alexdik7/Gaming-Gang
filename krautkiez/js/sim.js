@@ -1,5 +1,5 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
-import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, EVENTS, EVENT_NONE_W, QUESTS } from './data.js';
+import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -41,6 +41,7 @@ export class Sim {
     this.walkers = [];
     for (const p of PEOPLE) if (!p.via && !p.start) this.walkers.push(this.newWalker(p.id));
     s.crew ||= {}; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false } };
+    s.turf ||= 0; this.thugs = [0, 1].map((i) => ({ i, x: THUG_ROUTE[i * 2][0], z: THUG_ROUTE[i * 2][1], wp: (i * 2 + 1) % 4, dir: 0, cool: 0, lost: 0, on: true })); this.rob = null;
     s.today ||= { earn: 0, spent: 0, deals: 0 }; s.fert ||= 0; s.q ||= 0; s.event ||= null; this.questT = 0;
     s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
     for (const k in s.bags) s.seen[k.split('+')[0]] = 1;
@@ -119,8 +120,9 @@ export class Sim {
     c.q = (c.q * c.n + q * n) / (c.n + n); c.n += n;
   }
   newWalker(id) {
-    const far = this.rng() < 0.5, park = P[id].park, lim = park ? 14.5 : 21;
-    return { id, lim, x: (this.rng() * 2 - 1) * (lim - 1), z: park ? (far ? 19.8 + this.rng() * 1 : 12.4 + this.rng() * 0.5) : far ? 8.4 + this.rng() * 1.2 : 1.2 + this.rng() * 1.4, v: (this.rng() < 0.5 ? -1 : 1) * (1.1 + this.rng() * 0.6), stop: 0 };
+    const far = this.rng() < 0.5, park = P[id].park, hb = P[id].harbor;
+    const a = hb ? (far ? 29 : 24) : park ? -14.5 : -21, b = hb ? 44 : park ? 14.5 : 21;
+    return { id, a, b, x: a + 1 + this.rng() * (b - a - 2), z: hb ? (far ? 19 + this.rng() * 0.6 : 1.6 + this.rng() * 1) : park ? (far ? 19.8 + this.rng() * 1 : 12.4 + this.rng() * 0.5) : far ? 8.4 + this.rng() * 1.2 : 1.2 + this.rng() * 1.4, v: (this.rng() < 0.5 ? -1 : 1) * (1.1 + this.rng() * 0.6), stop: 0 };
   }
 
   // ---------- Polizei ----------
@@ -185,6 +187,31 @@ export class Sim {
     if (this.heat >= 100) this.alarm(this.seenBy() || this.cops[0]);
   }
 
+  // ---------- Hafenbande ----------
+  thugTick(dt) {
+    const s = this.s, T = BAL.thug, p = this.p, inH = p.x > HARBOR.x0 + 0.5, goods = this.total(s.bags) > 0;
+    const want = s.turf >= 100 ? 0 : s.turf >= 50 ? 1 : 2;
+    for (const t of this.thugs) {
+      t.on = t.i < want; if (!t.on) { if (this.rob === t) this.rob = null; continue; }
+      const ch = this.rob === t;
+      const tx = ch ? p.x : THUG_ROUTE[t.wp][0], tz = ch ? p.z : THUG_ROUTE[t.wp][1];
+      if (this.walkTo(t, Math.max(tx, HARBOR.x0 + 0.5), tz, ch ? T.chase : T.speed, dt) && !ch) t.wp = (t.wp + (t.i ? 3 : 1)) % 4;
+      t.cool -= dt;
+      t.sees = inH && this.copSees(t, p.x, p.z);
+      if (t.sees && goods && !this.rob) { this.rob = t; t.lost = 0; this.emit('thug', {}); }
+      if (ch) {
+        const d = Math.hypot(p.x - t.x, p.z - t.z);
+        t.lost = !inH || d > T.lose ? t.lost + dt : 0;
+        if (inH && d < T.catch) {
+          let take = BAL.cop.carry, lost = 0;
+          for (const k of Object.keys(s.bags).sort((a, b) => prod(b).mul - prod(a).mul)) { const n = Math.min(take, s.bags[k].n); s.bags[k].n -= n; take -= n; lost += n; }
+          s.turf = clamp(s.turf + BAL.turf.rob, 0, 100); this.busy = null; this.rob = null; t.cool = T.cool;
+          this.emit('rob', { lost });
+        } else if (t.lost > T.loseT || !goods) { this.rob = null; t.cool = 8; this.emit('thugLost', {}); }
+      }
+    }
+  }
+
   // ---------- Bewegung ----------
   free(x, z) {
     const s = this.s;
@@ -196,7 +223,9 @@ export class Sim {
     const inDoor2 = r2 && x >= ROOM.x1 - R - 0.1 && x <= ROOM2.x0 + R + 0.1 && z >= ROOM2.dz0 && z <= ROOM2.dz1;
     const inPark = x >= PARK.x0 && x <= PARK.x1 && z >= PARK.z0 && z <= PARK.z1;
     const inGate = Math.abs(x) <= PARK.gate - R && z >= STREET.z1 - 0.1 && z <= PARK.z0 + 0.1;
-    if (!inRoom && !inDoor && !inStreet && !inRoom2 && !inDoor2 && !inPark && !inGate) return false;
+    const inHarbor = x >= HARBOR.x0 && x <= HARBOR.x1 && z >= HARBOR.z0 + R && z <= HARBOR.z1;
+    if (!inRoom && !inDoor && !inStreet && !inRoom2 && !inDoor2 && !inPark && !inGate && !inHarbor) return false;
+    if (x > HARBOR.x0 - 1) for (const b of HBLOCKS) if (x > b[0] - R && x < b[2] + R && z > b[1] - R && z < b[3] + R) return false;
     if (z > PARK.z0 - 1) for (const c of CIRCLES) { const dx = x - c[0], dz = z - c[1], r = c[2] + R; if (dx * dx + dz * dz < r * r) return false; }
     if (s.ups.mixer && x > 2.2 && x < 4 && z > -1.45 && z < 0.1) return false;
     for (const b of BLOCKS) if (x > b[0] - R && x < b[2] + R && z > b[1] - R && z < b[3] + R) return false;
@@ -210,7 +239,7 @@ export class Sim {
     const p = this.p, l = Math.hypot(ix, iz);
     p.moving = false;
     if (this.busy || l < 0.08) return;
-    const k = Math.min(1, l) / l * BAL.speed * (1 + this.perk('speed')) * dt;
+    const k = Math.min(1, l) / l * BAL.speed * (1 + this.perk('speed')) * (this.s.ups.bike && p.z > 0.5 ? BAL.bike : 1) * dt;
     const nx = p.x + ix * k, nz = p.z + iz * k;
     if (this.free(nx, p.z)) p.x = nx;
     if (this.free(p.x, nz)) p.z = nz;
@@ -352,8 +381,9 @@ export class Sim {
       if (fav && prod(k).mix === fav) favN += n;
     }
     const b = { q: q / o.n }, favF = favN / o.n;
-    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner ? 1 - CREW.runner.cut : 1) * (1 + this.perk('tip')));
+    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner ? 1 - CREW.runner.cut : 1) * (1 + this.perk('tip')) * (P[o.who].harbor && s.turf >= 100 ? BAL.turf.pay : 1));
 
+    if (P[o.who].harbor && s.turf < 100) { s.turf = Math.min(100, s.turf + BAL.turf.deal); if (s.turf >= 100) { this.emit('turf', {}); this.msg('hinnerk', 'Die Bande hat sich verzogen. Der Hafen hört jetzt auf dich – und zahlt besser.'); } }
     s.money += pay; s.stat.earned += pay; s.stat.deals++; c.deals++; this.td.earn += pay; this.td.deals++;
     this.addRel(o.who, BAL.relDeal + Math.round(BAL.relQual * b.q) + Math.round(4 * favF));
     s.orders.splice(s.orders.indexOf(o), 1);
@@ -477,7 +507,8 @@ export class Sim {
     if (!o) return false;
     const used = s.orders.filter((x) => x.st === 'on').map((x) => x.spot);
     let freeSpots = SPOTS.map((_, i) => i).filter((i) => !used.includes(i));
-    const pk = freeSpots.filter((i) => (i >= PARK_SPOT) === !!P[o.who].park);
+    const zone = (i) => (i >= HARBOR_SPOT ? 2 : i >= PARK_SPOT ? 1 : 0), mine = P[o.who].harbor ? 2 : P[o.who].park ? 1 : 0;
+    const pk = freeSpots.filter((i) => zone(i) === mine);
     if (pk.length) freeSpots = pk;
     o.spot = freeSpots[Math.floor(this.rng() * freeSpots.length)];
     o.st = 'on'; o.until = this.abs + (o.big ? BAL.big.time : BAL.deadline);
@@ -568,12 +599,13 @@ export class Sim {
     s.t += dt * BAL.minPerSec;
     this.police(dt);
     this.crewTick(dt);
+    this.thugTick(dt);
     if ((this.questT += dt) > 0.5) { this.questT = 0; if (s.stat.deals) this.questCheck(); }
     this.grow(dt);
     for (const w of this.walkers) {
       if (w.stop > 0) { w.stop -= dt; continue; }
       w.x += w.v * dt;
-      if (w.x > w.lim && w.v > 0 || w.x < -w.lim && w.v < 0) w.v = -w.v;
+      if (w.x > w.b && w.v > 0 || w.x < w.a && w.v < 0) w.v = -w.v;
     }
     // Anfragen
     const inHours = s.t >= BAL.orderHours[0] && s.t < BAL.orderHours[1];
@@ -602,6 +634,7 @@ export class Sim {
   goal() {
     const s = this.s, st = s.stat;
     if (this.chase) return 'Polizei! Lauf nach Hause oder häng sie ab';
+    if (this.rob) return 'Die Hafenbande will deine Ware – raus aus dem Hafen!';
     if (!st.planted) return 'Geh zu einem Topf und pflanze einen Samen';
     if (!st.watered) return 'Gieße die Pflanze';
     if (!st.harvested) return s.pots.some((p) => p.g >= 1) ? 'Ernte die reife Pflanze' : 'Halte die Erde feucht, bis die Pflanze reif ist';
