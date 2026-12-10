@@ -4,7 +4,7 @@ import { mkMon } from '../data/mon.js';
 import { rollWx, drawWx } from './wx.js';
 import { E, input, pressed, tween, wait, easeOut, sfx, hash, rnd, fadeTo, top } from '../engine.js';
 import { paintGround, obj as obj0, house, waterFrame, snowy, dry, T } from '../art/tiles.js';
-let SNOW = false, SAND = false; const obj = (n, v) => (SAND ? (n === 'tree' ? obj0('palm', v) : n === 'pine' ? obj0('cactus', v) : 'bush tall'.includes(n) ? dry(obj0(n, v)) : obj0(n, v)) : SNOW && 'tree pine bush rock fence tall sign lamp stump crate'.includes(n) ? snowy(obj0(n, v), n === 'tall' ? 1 : 3) : obj0(n, v)); // Ysmar: verschneite Fassungen
+let SNOW = false, SAND = false; const obj = (n, v) => (n === 'well' ? obj0('well', v) : SAND ? (n === 'tree' ? obj0('palm', v) : n === 'pine' ? obj0('cactus', v) : 'bush tall'.includes(n) ? dry(obj0(n, v)) : obj0(n, v)) : SNOW && 'tree pine bush rock fence tall sign lamp stump crate'.includes(n) ? snowy(obj0(n, v), n === 'tall' ? 1 : 3) : obj0(n, v)); // Ysmar: verschneite Fassungen
 import { actor, mount, critter } from '../art/actors.js';
 import { MAPS } from './maps.js';
 import { drawMini, mini } from './weg.js';
@@ -242,7 +242,7 @@ export class World {
       else if (ch === ':') { const near = Math.abs(p.px - x * T) < 10 && Math.abs(p.py - y * T) < 10 && p.moving; D.push([y * T + 15.5, obj('tall', ((Math.floor(t * 2.2 + x * 1.3 + y) % 3) + (near ? 1 : 0)) + 4 * ((x * 5 + y * 3) % 4)), X, Y]); }
     }
     for (const b of this.houses) D.push([(b.y + b.h) * T - 2, b.art.img, b.x * T + b.art.ox - cx, b.y * T + b.art.oy - cy]);
-    for (const o of this.things) { const s = obj(o.t, o.t === 'machine' || o.t === 'stove' ? Math.floor(t * 3) % 4 : 0); D.push([(o.y + o.hh) * T - 1, s, o.x * T - cx + ((o.w * T - s.width) >> 1), (o.y + o.hh) * T - s.height - cy]); }
+    for (const o of this.things) { const s = obj(o.t, o.t === 'machine' || o.t === 'stove' ? Math.floor(t * 3) % 4 : o.dry ? 1 : 0); D.push([(o.y + o.hh) * T - 1, s, o.x * T - cx + ((o.w * T - s.width) >> 1), (o.y + o.hh) * T - s.height - cy]); }
     for (const i of this.items) D.push([i.y * T + 14, null, i.x * T - cx, i.y * T - cy, 'item']);
     for (const n of this.npcs) { if (n.beast) { const sp = this.G.species(n.beast); D.push([n.py + 14, critter(sp.main, sp.accent, Math.floor(t * 2) % 2), n.px - 2 - cx, n.py - 3 - cy]); } else D.push([n.py + 14, actor(n.look, n.dir, n.moving ? 'walk' : 'idle', n.moving ? n.ph : Math.floor(t * 1.2 + n.x) % 2), n.px - 4 - cx, n.py - 17 - cy - (n.big ? 0 : 0)]); }
     D.push([p.py + 14.2, null, 0, 0, 'player']);
@@ -325,6 +325,8 @@ export class World {
   // ---------------------------------------------------------------- Oberfläche
   drawUI(c) {
     if (this.M.snow) drawWx(c, 'schnee', E.LW, E.LH, E.t);
+    const vor = this.M.vorrat?.(this.s); // Solmere: Wasserschlauch / Sanduhr als kleiner Balken über der Figur
+    if (vor != null) { const x = Math.round(this.p.px - this.cam.x - 4), y = Math.round(this.p.py - this.cam.y - 24); c.fillStyle = 'rgba(20,16,30,.8)'; c.beginPath(); c.roundRect(x, y, 24, 5, 2); c.fill(); c.fillStyle = vor.col || (vor.k < 0.25 ? '#ff6a4a' : '#5ac0f0'); c.fillRect(x + 1, y + 1, Math.max(0, Math.round(22 * vor.k)), 3); }
     if (!this.M.indoor && this.s.wx) drawWx(c, this.s.wx, E.LW, E.LH, E.t);
     for (const n of this.npcs) if (n.alert) { const x = n.px - this.cam.x + 8, y = n.py - this.cam.y - 16 - Math.abs(Math.sin(E.t * 14)) * 3; c.fillStyle = '#ffffff'; c.strokeStyle = '#1a1626'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(x - 6, y - 8, 12, 14, 4); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 2, y + 6); c.lineTo(x, y + 10); c.lineTo(x + 2, y + 6); c.fill(); label(c, '!', x, y - 7, 11, '#d83a2a', 'center', 800); c.lineWidth = 1; }
     if (this.p.hidden) return;

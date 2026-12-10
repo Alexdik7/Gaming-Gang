@@ -61,8 +61,11 @@ Dazu: Level-Kurve der Hauptgeschichte anheben (Finale um Level 40), Hüterprüfu
 | W2.5 ✅ v1.48 | Gipfelsteig, Nordlichthalle (Funke, Lichtfolge), Kratersee mit Lager der Wachenden, Wachfeuerhalle (Glut, Flamme tragen), neue Funktion Tauchen unter dem Eis, der Eiswächter hinter dem Eis, 8 Mythen, Liedzeilen 7–8 – alle 8 Hallen von Ysmar stehen |
 | W2.6 ✅ v1.49 | Finale Ysmar: Rat am Kratersee, Entscheidung über die Feuer, Eiswächter Hjarnir, zwei Enden, Thing von Ysmar (Liga 2), Ausblick Solmere – WELT 2 FERTIG |
 | W3.1 ✅ v1.50 | Solmere „Die Stunde, die nicht vergeht“: Schiff ab Fjordholm, Hafenstadt Safrana, Stundenmeisterin Zafira, Dünenweg, Typ Sand, 18 Mythen, stehende Mittagssonne, Wüsten-Aussehen |
-| W3.2 | Karawanenstraße + Stadt Qasr, Hallen 17 und 18 (Stundengläser), neue Funktion (Vorschlag: Karawanen-Ritt / Wasserschlauch) |
+| W3.2 ✅ v1.51 | Morgenhalle (Sand, Sanduhr-Lauf), Wasserschlauch + Brunnen auf der Karawanenstraße, die Glöckner, Stadt Qasr, Brunnenhalle (Flut, Krug-Rätsel), 8 Mythen, Stunden 1–2 |
 | W3.3–W3.5 | je zwei Hallen, neue Orte entlang der alten Sonnenstraße, Frage: schläft Solvane – oder wurde er gebeten? |
+
+Der Spruch von den acht Stunden (je Halle eine Zeile, `A.stunde`): 1 „Am Morgen trug er sie hinauf, und keiner sah ihm nach.“ · 2 „Am Vormittag bat ihn ein Kind: Geh langsamer.“ · 3 „Am Mittag bat ihn die Stadt: Bleib stehen.“ · 4 „Er blieb. Wer trägt, darf nicht absetzen.“ · 5 „Am Nachmittag vergaßen sie, dass sie gebeten hatten.“ · 6 „Am Abend wollten sie ihn wecken – doch er schlief nicht.“ · 7 „Er hält. Seit hundert Jahren hält er.“ · 8 „Sag ihm, dass er absetzen darf.“ Auflösung: Solvane schläft nicht, er hält die Sonne, weil man ihn darum bat – und niemand hat ihn je entlassen.
+
 | W3.6 | Sonnentempel, Finale Solmere, Liga 3 |
 
 Das ist Arbeit für viele Sitzungen. Jede Etappe bleibt spielbar und wird einzeln veröffentlicht.
