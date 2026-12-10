@@ -1,12 +1,12 @@
 // Krautkiez – Start, Eingabe, HUD, Handy. Die Regeln stehen in sim.js.
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
-import { BAL, MIX, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
+import { BAL, MIX, CREW, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -82,7 +82,9 @@ function events() {
     if (e.t === 'done') (SFX[e.do] || SFX.done)();
     else if (e.t === 'no') { toast(e.text); SFX.no(); }
     else if (e.t === 'msg') { SFX.msg(); if (!phoneOpen) toast(`<b>${person(e.who).name}:</b> ${e.text}`); }
-    else if (e.t === 'cash') { SFX.cash(); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
+    else if (e.t === 'wage') toast(`Lohn gezahlt: <b>−${e.wage} €</b>`);
+    else if (e.t === 'hire') toast(`<b>${CREW[e.k].name}</b> ist jetzt im Team!`, true);
+    else if (e.t === 'cash') { SFX.cash(); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
@@ -154,7 +156,7 @@ function hud() {
 $('inv').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } const m = e.target.closest('[data-mix]'); if (m) { sim.s.selMix = m.dataset.mix; beep(640, 0.05); } });
 
 // ---------- Handy ----------
-const TABS = [['msg', 'Aufträge'], ['shop', 'Shop'], ['ppl', 'Kontakte'], ['more', 'Mehr']];
+const TABS = [['msg', 'Aufträge'], ['shop', 'Shop'], ['crew', 'Team'], ['ppl', 'Kontakte'], ['more', 'Mehr']];
 function renderPhone() {
   const s = sim.s, body = $('phBody');
   $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
@@ -181,6 +183,15 @@ function renderPhone() {
       const desc = st ? `Wächst ~${Math.round(st.grow / 60 * 10) / 10} Std. · ~${st.yield} g · ${st.price} €/Tütchen · hast ${s.seeds[it.strain] || 0}` : mx ? `+${Math.round((mx.mul - 1) * 100)} % Preis je Tütchen · hast ${s.ing[it.mix] || 0}` : it.desc;
       h += `<div class="card"><div class="av" style="background:${st ? hex(st.bud) : mx ? hex(mx.col) : '#e6dfcd'}"></div><div class="g">${name}<small>${desc}</small></div><button class="btn" data-buy="${it.id}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : sim.price(it) + ' €'}</button></div>`;
     }
+  } else if (tab === 'crew') {
+    const wage = Object.keys(s.crew).reduce((n, k) => n + CREW[k].wage, 0);
+    h += `<div class="h">Lohn pro Tag: ${wage} € · wird morgens abgezogen</div>`;
+    for (const k in CREW) {
+      const c = CREW[k], why = sim.canHire(k), on = !!s.crew[k];
+      h += `<div class="card${on ? ' on' : ''}"><div class="av" style="background:${hex(c.look.top)}"></div><div class="g">${c.name} · ${c.job}<small>${c.desc}<br>${c.hire} € Ablöse · ${c.wage} €/Tag</small></div>` +
+        (on ? `<button class="btn no" data-fire="${k}">Entlassen</button>` : `<button class="btn" data-hire="${k}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : 'Einstellen'}</button>`) + '</div>';
+    }
+    h += `<div class="card"><div class="g help">Tipp<small>Kannst du morgens den Lohn nicht zahlen, kündigt das ganze Team. Der Läufer liefert nur Aufträge aus, die du angenommen hast – wird er von der Streife gesehen, ist die Ware weg.</small></div></div>`;
   } else if (tab === 'ppl') {
     const known = PEOPLE.filter((p) => s.cust[p.id].known);
     for (const p of known) {
@@ -190,7 +201,7 @@ function renderPhone() {
     h += `<div class="card"><div class="g">Noch ${PEOPLE.length - known.length} Unbekannte im Kiez<small>Passanten mit „?“ eine Probe anbieten – oder gute Kunden empfehlen dich weiter (Beziehung 35).</small></div></div>`;
   } else {
     h += `<div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
-    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Polizei: Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
+    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Polizei: Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
     <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;
   }
   body.innerHTML = h;
@@ -210,6 +221,8 @@ $('phone').addEventListener('click', (e) => {
   else if (d.acc) { if (sim.accept(+d.acc)) beep(760, 0.1); }
   else if (d.dec) sim.decline(+d.dec);
   else if (d.buy) { if (sim.buy(d.buy)) SFX.cash(); }
+  else if (d.hire) { if (sim.hire(d.hire)) SFX.rank(); }
+  else if (d.fire) { if (t.dataset.sure) sim.fire(d.fire); else { t.dataset.sure = 1; t.textContent = 'Sicher?'; return; } }
   else if (d.reset) {
     if (t.dataset.sure) { localStorage.removeItem(KEY); location.reload(); return; }
     t.dataset.sure = 1; t.textContent = 'Wirklich?'; return;

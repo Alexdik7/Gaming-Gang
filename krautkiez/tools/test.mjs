@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Sim, prod } from '../js/sim.js';
-import { POT_POS, SINK, TABLE, BED, SPOTS, MIXER, MIX, BAL, SHOP, STRAINS, PEOPLE } from '../js/data.js';
+import { POT_POS, SINK, TABLE, BED, SPOTS, MIXER, MIX, CREW, ROOM2, BAL, SHOP, STRAINS, PEOPLE } from '../js/data.js';
 
 function rng(seed = 1) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const run = (sim, sec) => { for (let i = 0; i < sec * 30; i++) sim.tick(1 / 30); };
@@ -90,7 +90,7 @@ test('Shop: Rang-Sperre, Kauf, Ausbau', () => {
   sim.s.xp = 5000;
   assert.ok(sim.buy('pot4')); assert.equal(sim.s.pots.length, 4); assert.ok(!sim.buy('pot4'));
   assert.ok(!sim.buy('pot6')); assert.ok(sim.buy('pot5')); assert.ok(sim.buy('pot6')); assert.equal(sim.s.pots.length, 6);
-  for (const it of SHOP) assert.ok(it.kind === 'seed' ? STRAINS[it.strain] : it.price > 0);
+  for (const it of SHOP) assert.ok(sim.price(it) > 0, it.id);
 });
 
 test('Schlafen: neuer Tag, Pflanzen wachsen', () => {
@@ -178,4 +178,37 @@ test('Mischtisch: Zutat veredelt Ware, Lieblingsmischung zahlt mehr', () => {
   const a = pay('mira'); assert.equal(sim.s.bags['hof+zit'].n, 0, 'Mischung zuerst');
   const b = pay('mira');
   assert.ok(a > b * 1.4, `Mischung ${a} > pur ${b}`);
+});
+
+test('Nebenzimmer: Durchgang, bis zu 12 Töpfe', () => {
+  const sim = new Sim(null, rng());
+  sim.s.money = 9999; sim.s.xp = 5000;
+  assert.ok(!sim.free(6, -3)); assert.ok(!sim.buy('potx'));
+  for (const id of ['pot4', 'pot5', 'pot6', 'room2']) assert.ok(sim.buy(id), id);
+  assert.ok(sim.free(6, -3)); assert.ok(sim.free(4.1, -3.85));
+  go(sim, 3, -3.85); for (let i = 0; i < 90; i++) sim.move(1, 0, 1 / 60);
+  assert.ok(sim.p.x > 5, 'durch den Durchgang: ' + sim.p.x);
+  let n = 0; while (sim.buy('potx')) n++;
+  assert.equal(n, 6); assert.equal(sim.s.pots.length, 12);
+  for (let i = 6; i < 12; i++) assert.ok(sim.free(POT_POS[i][0], POT_POS[i][1] + 0.9) || sim.free(POT_POS[i][0] - 0.9, POT_POS[i][1]), 'Topf erreichbar ' + i);
+});
+
+test('Team: Gärtnerin gießt, Packer packt, Läufer liefert, Lohn', () => {
+  const sim = new Sim(null, rng());
+  sim.s.money = 2000; sim.s.xp = 5000;
+  for (const k in CREW) assert.ok(sim.hire(k), k);
+  assert.ok(!sim.hire('packer'));
+  go(sim, POT_POS[0][0], POT_POS[0][1] + 0.9); doAct(sim);
+  run(sim, 130);
+  assert.ok(sim.s.pots[0].g >= 1 && sim.s.pots[0].care > 0.9, 'Gärtnerin hält die Pflanze feucht: ' + JSON.stringify(sim.s.pots[0]));
+  sim.s.buds.hof = { n: 5, q: 1 }; run(sim, 12);
+  assert.equal(sim.s.bags.hof.n, 5, 'Packer');
+  sim.s.t = 12 * 60; sim.cops.forEach((c) => (c.cool = 999));
+  sim.newOrder('benno'); const o = sim.s.orders.find((o) => o.who === 'benno'); sim.accept(o.id);
+  const m = sim.s.money; run(sim, 25);
+  assert.equal(sim.s.stat.deals, 1, 'Läufer liefert'); assert.ok(sim.s.money > m);
+  sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); const m2 = sim.s.money; doAct(sim);
+  assert.equal(sim.s.money, m2 - 100, 'Lohn');
+  sim.s.money = 10; sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
+  assert.equal(Object.keys(sim.s.crew).length, 0, 'ohne Lohn kündigt das Team');
 });

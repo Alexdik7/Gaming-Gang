@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v0.3.0)
+## Spielablauf (v0.4.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -15,6 +15,8 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 8. **Polizei (v0.2):** Eine Streife läuft durch den Kiez (ab Rang 3 zwei). Der gelbe Kegel ist ihr Blick: Mit Ware darin steigt der Verdacht, ein Deal oder eine Probe im Kegel löst sofort Alarm aus. Bei Alarm nach Hause laufen oder abhängen – wer erwischt wird, verliert alle Tütchen und 25 % des Geldes.
 9. **Mischtisch (v0.3):** Ab Rang 2 im Shop. Lose Ware + Zutat (Zitrus, Minz, Honig, Feuer) = Mischung mit +25 bis +90 % Preis. Jeder Kunde hat eine Lieblingsmischung (Handy → Kontakte): +15 % Geld und mehr Beziehung.
+10. **Team (v0.4):** Handy → Team. Gärtnerin Paula gießt, Packer Emre packt ab, Läufer Nico liefert angenommene Aufträge (behält 20 %). Ablöse + Tageslohn; ohne Lohn kündigen alle.
+11. **Nebenzimmer (v0.4):** Ab Rang 4 im Shop – Durchgang zwischen Spüle und Packtisch, Platz für insgesamt 12 Töpfe.
 
 Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
 
@@ -34,6 +36,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 ## Fahrplan
 - ✅ **v0.2** Polizei: Streife mit Sichtkegel, Verdacht, Verfolgung (`sim.police`, `BAL.cop`, `COP_ROUTE`)
 - ✅ **v0.3** Mischtisch: `MIX` in data.js, Produkt-Schlüssel `sorte+mischung` über `prod(key)`, `sim.have(sorte)`
-- **v0.4** Zweite Wohnung/Lagerhalle, Mitarbeiter (Gärtner, Läufer)
+- ✅ **v0.4** Nebenzimmer (`ROOM2`, Shop-Art `pot`) und Team (`CREW`, `sim.crewTick`, `sim.cw`, `hire/fire`)
 - **v0.5** Größerer Kiez mit mehreren Vierteln, Lieferanten als Kontakte, Geldwäsche-Läden
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

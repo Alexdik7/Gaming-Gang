@@ -1,6 +1,6 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
-import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER } from './data.js';
+import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW } from './data.js';
 
 const EL = 52 * Math.PI / 180;
 const mats = new Map();
@@ -70,7 +70,7 @@ function tree(par, x, z, s = 1) {
   mesh('sph', 0x357a3d, 0.65, 0.6, 0.65, -0.45, 2.3, -0.2, g);
 }
 function house(par, x0, x1, col, roof, h) {
-  const w = x1 - x0, g = new T.Group(); g.position.set((x0 + x1) / 2, 0, -3); par.add(g);
+  const w = x1 - x0, g = new T.Group(); g.position.set((x0 + x1) / 2, 0, -3); par.add(g); par.houses.push(g);
   box(g, col, w - 0.2, h, 6, 0, h / 2, 0);
   box(g, roof, w, 0.3, 6.3, 0, h + 0.15, 0);
   const n = Math.max(1, Math.floor(w / 2.4));
@@ -110,7 +110,7 @@ export class View {
   }
 
   buildWorld() {
-    const sc = this.sc, w = new T.Group(); sc.add(w); this.world = w;
+    const sc = this.sc, w = new T.Group(); sc.add(w); this.world = w; w.houses = [];
     const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
     flat(0x6fa85c, -40, -16, 40, 26, -0.02);                               // Wiese
     flat(0xb9b4a8, -26, 0, 26, STREET.roadZ0);                              // Gehweg vorn
@@ -128,7 +128,8 @@ export class View {
     flat(0xc79a62, R.x0, R.z0, R.x1, R.z1, 0.02);
     for (let x = R.x0 + 0.8; x < R.x1; x += 0.8) box(w, 0xb3854f, 0.03, 0.02, 6, x, 0.025, -3).castShadow = false;
     box(w, 0xe7ddc8, 8.4, 2.8, 0.2, 0, 1.4, R.z0 - 0.1);                    // Rückwand
-    box(w, 0xddd2bb, 0.2, 2.8, 6, R.x0 - 0.1, 1.4, -3); box(w, 0xddd2bb, 0.2, 2.8, 6, R.x1 + 0.1, 1.4, -3);
+    box(w, 0xddd2bb, 0.2, 2.8, 6, R.x0 - 0.1, 1.4, -3); box(w, 0xddd2bb, 0.2, 2.8, 1.4, R.x1 + 0.1, 1.4, -5.3); box(w, 0xddd2bb, 0.2, 2.8, 3.1, R.x1 + 0.1, 1.4, -1.55);
+    this.plug = box(w, 0xddd2bb, 0.2, 2.8, 1.5, R.x1 + 0.1, 1.4, -3.85);
     for (const s of [-1, 1]) box(w, 0xcfc4ad, 4 - R.door, 0.4, 0.2, s * (R.door + (4 - R.door) / 2), 0.2, 0.02);
     box(w, 0x7a5a3c, 0.12, 0.5, 0.26, -R.door, 0.25, 0.02); box(w, 0x7a5a3c, 0.12, 0.5, 0.26, R.door, 0.25, 0.02);
     const win = box(w, new T.MeshLambertMaterial({ color: 0xa9d6ec, emissive: 0x88bbdd, emissiveIntensity: 0.25 }), 1.8, 1.0, 0.06, 2.0, 1.8, R.z0 + 0.02);
@@ -305,6 +306,27 @@ export class View {
       box(g, 0x5a6a7a, 1.5, 0.86, 1.3, 0, 0.43, 0); box(g, 0xd9dee2, 1.6, 0.06, 1.4, 0, 0.89, 0);
       mesh('cyl', 0xf2f0ea, 0.26, 0.16, 0.26, -0.25, 1.0, 0.1, g); mesh('cyl', 0x8fd060, 0.21, 0.04, 0.21, -0.25, 1.08, 0.1, g);
       [0xf5e04a, 0x6fe0c0, 0xf0a030, 0xf0503a].forEach((c, i) => { mesh('cyl', c, 0.09, 0.24, 0.09, 0.45, 1.04, -0.42 + i * 0.27, g); mesh('cyl', 0x30343a, 0.095, 0.04, 0.095, 0.45, 1.18, -0.42 + i * 0.27, g); });
+    }
+    if (s.ups.room2 && !this.room2) {
+      const g = this.room2 = new T.Group(); this.sc.add(g);
+      const A = ROOM2.x0, B = ROOM2.x1, cx = (A + B) / 2, wd = B - A;
+      box(g, 0x9aa3a8, wd, 0.1, 6, cx, -0.03, -3).castShadow = false;
+      for (let x = A + 1; x < B; x += 1) box(g, 0x858e94, 0.03, 0.02, 6, x, 0.025, -3).castShadow = false;
+      box(g, 0xcfd6d8, wd + 0.2, 2.8, 0.2, cx, 1.4, ROOM.z0 - 0.1); box(g, 0xc3cacd, 0.2, 2.8, 6, B + 0.1, 1.4, -3);
+      box(g, 0xb9c0c3, wd + 0.2, 0.4, 0.2, cx, 0.2, 0.02);
+      box(g, 0x7a5a3c, 0.3, 0.06, 1.5, ROOM.x1 + 0.1, 2.77, -3.85);
+      box(g, 0x30343a, 5.0, 0.08, 0.5, 7.4, 2.1, -5.1); box(g, new T.MeshBasicMaterial({ color: 0xff9ae8 }), 4.8, 0.03, 0.4, 7.4, 2.05, -5.1).castShadow = false;
+      this.world.houses[3].visible = false; this.plug.visible = false;
+    }
+    for (const k in CREW) {
+      const on = !!s.crew[k]; let f = (this.crew ||= {})[k];
+      if (!f && on) { f = this.crew[k] = figure(CREW[k].look, k === 'runner'); this.sc.add(f); }
+      if (!f) continue;
+      f.visible = on; if (!on) continue;
+      const m = sim.cw[k];
+      f.position.set(m.x, 0, m.z);
+      f.rotation.y = k === 'packer' ? Math.PI / 2 : (m.dir ?? 0);
+      f.anim(dt, !!m.moving, k === 'packer' ? !!m.busy : k === 'gardener' && !m.moving && m.tg >= 0);
     }
     if (s.ups.lamp && !this.lampG) {
       const g = this.lampG = new T.Group(); this.sc.add(g);

@@ -60,10 +60,19 @@ export const SHOP = [
   { id: 'pot4', kind: 'up', name: '4. Topf', desc: 'Mehr Platz zum Anbauen', price: 90, rank: 2, pots: 4 },
   { id: 'pot5', kind: 'up', name: '5. Topf', desc: 'Mehr Platz zum Anbauen', price: 160, rank: 3, pots: 5, need: 'pot4' },
   { id: 'pot6', kind: 'up', name: '6. Topf', desc: 'Mehr Platz zum Anbauen', price: 260, rank: 4, pots: 6, need: 'pot5' },
+  { id: 'room2', kind: 'up', name: 'Nebenzimmer', desc: 'Wand durchbrechen: Platz für 6 weitere Töpfe', price: 500, rank: 4, need: 'pot6' },
+  { id: 'potx', kind: 'pot', name: 'Topf fürs Nebenzimmer', desc: 'Bis zu 12 Töpfe insgesamt', rank: 4, need: 'room2' },
   { id: 'lamp', kind: 'up', name: 'Pflanzenlampe', desc: 'Pflanzen wachsen 30 % schneller', price: 220, rank: 3 },
   { id: 'can2', kind: 'up', name: 'Große Gießkanne', desc: '14 statt 8 Füllungen', price: 70, rank: 2 },
   { id: 'drip', kind: 'up', name: 'Tropfschlauch', desc: 'Erde trocknet nur halb so schnell', price: 340, rank: 4 },
 ];
+
+// Team: einmalige Ablöse + Tageslohn (wird morgens abgezogen).
+export const CREW = {
+  gardener: { name: 'Paula', job: 'Gärtnerin', desc: 'Gießt alle Pflanzen, bevor sie austrocknen', hire: 150, wage: 30, rank: 3, look: { top: 0x7ab648, leg: 0x4a5a3a, hair: 0x8a5a2a, skin: 0xf0c8a4 } },
+  packer:   { name: 'Emre', job: 'Packer', desc: 'Packt lose Ware am Tisch in Tütchen', hire: 120, wage: 25, rank: 3, look: { top: 0xe08a3a, leg: 0x3a3f4a, hair: 0x1a1a1f, skin: 0xc9966b } },
+  runner:   { name: 'Nico', job: 'Läufer', desc: 'Liefert angenommene Aufträge aus und behält 20 %', hire: 250, wage: 45, rank: 4, cut: 0.2, look: { top: 0x3a3f4a, leg: 0x23262b, hair: 0xd8b04a, skin: 0xe8b890 } },
+};
 
 // Kundschaft. like = Lieblingssorte, size = Bestellmenge, pay = Zahlfaktor,
 // via = wer empfiehlt (ab Beziehung 35). Ohne via: per Probe auf der Straße gewinnen.
@@ -81,14 +90,16 @@ export const PEOPLE = [
 // Welt-Geometrie (Meter). x nach rechts, z zur Kamera hin.
 export const ROOM = { x0: -4, x1: 4, z0: -6, z1: 0, door: 0.8 };
 export const STREET = { x0: -22, x1: 22, z0: 0.35, z1: 10.2, roadZ0: 3.2, roadZ1: 7.6 };
-export const POT_POS = [[-3.1, -5.1], [-1.7, -5.1], [-0.3, -5.1], [1.1, -5.1], [-3.1, -3.4], [-1.7, -3.4]];
-export const MIXER = [3.2, -0.8];
-export const SINK = [3.2, -5.2], TABLE = [3.15, -2.6], BED = [-2.9, -1.1];
+export const ROOM2 = { x0: 4.2, x1: 10.7, dz0: -4.3, dz1: -3.4 }; // Nebenzimmer rechts, Durchgang zwischen Spüle und Packtisch
+export const POT_POS = [[-3.1, -5.1], [-1.7, -5.1], [-0.3, -5.1], [1.1, -5.1], [-3.1, -3.4], [-1.7, -3.4],
+  [5.3, -5.1], [6.7, -5.1], [8.1, -5.1], [9.5, -5.1], [9.8, -3.3], [9.8, -1.6]];
+export const MIXER = [3.2, -0.65];
+export const SINK = [3.2, -5.2], TABLE = [3.15, -2.3], BED = [-2.9, -1.1];
 export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5, 2.1], [18, 8.9]];
 // Hindernisse als Rechtecke [x0, z0, x1, z1]
 export const BLOCKS = [
   [2.3, -5.9, 4, -4.6],   // Spüle
-  [2.4, -3.4, 4, -1.8],   // Packtisch
+  [2.4, -3.1, 4, -1.5],   // Packtisch
   [-4, -2.0, -1.9, -0.2], // Bett
 ];
 export const COP_ROUTE = [[-20, 1.8], [20, 1.8], [20, 8.9], [-20, 8.9]];

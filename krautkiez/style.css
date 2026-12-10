@@ -18,7 +18,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #left { position: absolute; top: calc(var(--st) + 54px); left: calc(var(--sl) + 8px); max-width: min(72vw, 420px); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 #goal { background: #14181ccc; color: #fff; border-radius: 12px; padding: 6px 10px; font-size: 13.5px; }
 #goal::before { content: "➤ "; color: var(--gold); }
-#inv { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+#inv { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; max-width: min(64vw, 330px); }
 .chip { pointer-events: auto; background: #f6f1e4ee; border: 2px solid var(--ink); border-radius: 10px; padding: 3px 8px; font-size: 13px; font-weight: 800; display: flex; gap: 6px; align-items: center; }
 .chip i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; }
 .chip.sel { background: var(--gold); }

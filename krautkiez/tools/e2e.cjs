@@ -44,6 +44,11 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await walk(1.95, -0.8); await press(); await press();
   ok((await p.evaluate(() => KK.sim.s.buds['hof+zit']?.n)) === 2, 'mischen');
   await shot('9-mischen');
+  // Nebenzimmer + Team
+  await p.evaluate(() => { const S = KK.sim, s = S.s, m = s.money, x = s.xp; s.money = 9999; s.xp = 5000; for (const id of ['pot4', 'pot5', 'pot6', 'room2', 'potx', 'potx', 'potx', 'potx', 'lamp']) S.buy(id); for (const k of ['gardener', 'packer', 'runner']) S.hire(k); s.money = m; s.xp = x; s.seeds.hof = 0; s.pots.forEach((q, i) => Object.assign(q, { strain: i % 3 ? 'hof' : 'purp', g: 0.3 + i * 0.07, water: i === 8 ? 0.1 : 0.8 })); });
+  await walk(6.5, -2.4); await p.evaluate(() => KK.step(2.5)); await shot('10-nebenzimmer');
+  await p.tap('#phoneBtn'); await p.tap('[data-tab="crew"]'); await shot('11-team'); await p.tap('#phClose');
+  await p.evaluate(() => { KK.sim.s.crew = {}; });
   // Polizei: mit Ware vor die Streife
   await p.evaluate(() => { const c = KK.sim.cops[0], q = KK.sim.p; c.x = 4; c.z = 1.8; c.dir = Math.PI / 2; c.wp = 1; q.x = 7.5; q.z = 2.2; KK.step(1.5); q.x = c.x + 3.5; });
   await shot('7-polizei');

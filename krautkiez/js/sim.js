@@ -1,5 +1,5 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
-import { BAL, MIX, MIXER, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE } from './data.js';
+import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -40,6 +40,7 @@ export class Sim {
     this.orderT = 6;
     this.walkers = [];
     for (const p of PEOPLE) if (!p.via && !p.start) this.walkers.push(this.newWalker(p.id));
+    s.crew ||= {}; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false } };
     s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
     for (const k in s.bags) s.seen[k.split('+')[0]] = 1;
     this.heat = 0; this.chase = null; this.cops = [this.newCop(0)];
@@ -115,8 +116,7 @@ export class Sim {
       } else { c.moving = false; if (c.mode === 'patrol') c.wp = (c.wp + (c.i ? 3 : 1)) % 4; }
       c.cool -= dt;
       const px = p.x - c.x, pz = p.z - c.z, pd = Math.hypot(px, pz);
-      let ang = Math.atan2(px, pz) - c.dir; ang = Math.atan2(Math.sin(ang), Math.cos(ang));
-      c.sees = c.cool <= 0 && out && pd < C.range && Math.abs(ang) < C.half;
+      c.sees = out && this.copSees(c, p.x, p.z);
       c.pd = pd;
     }
     if (this.chase) {
@@ -141,8 +141,11 @@ export class Sim {
     const inRoom = x >= ROOM.x0 + R && x <= ROOM.x1 - R && z >= ROOM.z0 + R && z <= ROOM.z1 - R;
     const inDoor = Math.abs(x) <= ROOM.door - R && z >= ROOM.z1 - R - 0.2 && z <= STREET.z0 + R + 0.1;
     const inStreet = x >= STREET.x0 && x <= STREET.x1 && z >= STREET.z0 + R && z <= STREET.z1;
-    if (!inRoom && !inDoor && !inStreet) return false;
-    if (s.ups.mixer && x > 2.2 && z > -1.75 && z < 0.1) return false;
+    const r2 = s.ups.room2;
+    const inRoom2 = r2 && x >= ROOM2.x0 + R && x <= ROOM2.x1 - R && z >= ROOM.z0 + R && z <= ROOM.z1 - R;
+    const inDoor2 = r2 && x >= ROOM.x1 - R - 0.1 && x <= ROOM2.x0 + R + 0.1 && z >= ROOM2.dz0 && z <= ROOM2.dz1;
+    if (!inRoom && !inDoor && !inStreet && !inRoom2 && !inDoor2) return false;
+    if (s.ups.mixer && x > 2.2 && x < 4 && z > -1.45 && z < 0.1) return false;
     for (const b of BLOCKS) if (x > b[0] - R && x < b[2] + R && z > b[1] - R && z < b[3] + R) return false;
     for (let i = 0; i < s.pots.length; i++) {
       const dx = x - POT_POS[i][0], dz = z - POT_POS[i][1];
@@ -279,7 +282,7 @@ export class Sim {
       this.emit('rank', { rank: this.rank, name: RANKS[this.rank - 1].name, news });
     }
   }
-  deal(o) {
+  deal(o, runner) {
     const s = this.s, c = s.cust[o.who], fav = P[o.who].mix;
     if (!s.orders.includes(o) || this.have(o.strain) < o.n) return;
     // beste Mischungen zuerst abgeben (Lieblingsmischung ganz vorn)
@@ -292,14 +295,14 @@ export class Sim {
       if (fav && prod(k).mix === fav) favN += n;
     }
     const b = { q: q / o.n }, favF = favN / o.n;
-    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF));
+    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner ? 1 - CREW.runner.cut : 1));
     c.rel = clamp(c.rel + Math.round(4 * favF), 0, 100);
     s.money += pay; s.stat.earned += pay; s.stat.deals++; c.deals++;
     c.rel = clamp(c.rel + BAL.relDeal + Math.round(BAL.relQual * b.q), 0, 100);
     s.orders.splice(s.orders.indexOf(o), 1);
-    this.emit('cash', { amt: pay, who: o.who, x: SPOTS[o.spot][0], z: SPOTS[o.spot][1], q: b.q, fav: favF > 0 });
+    this.emit('cash', { amt: pay, who: o.who, x: SPOTS[o.spot][0], z: SPOTS[o.spot][1], q: b.q, fav: favF > 0, runner: !!runner });
     this.xp(o.n * 4 + STRAINS[o.strain].rank * 2);
-    if (this.seenBy()) this.alarm(this.seenBy());
+    if (!runner && this.seenBy()) this.alarm(this.seenBy());
     if (c.rel >= 35) for (const p of PEOPLE) if (p.via === o.who && !s.cust[p.id].known) this.meet(p.id);
   }
   meet(id) {
@@ -327,6 +330,9 @@ export class Sim {
     s.orders = [];
     for (let i = 0; i < BAL.nightGrow; i++) this.grow(1);
     s.day++; s.t = BAL.dayStart;
+    const jobs = Object.keys(s.crew), wage = jobs.reduce((n, k) => n + CREW[k].wage, 0);
+    if (wage > s.money) { s.crew = {}; this.emit('no', { text: 'Du konntest den Lohn nicht zahlen – dein Team hat gekündigt.' }); }
+    else if (wage) { s.money -= wage; this.emit('wage', { wage }); }
     this.p.x = BED[0] + 1.3; this.p.z = BED[1];
     this.heat = 0; this.endChase(0);
     this.emit('day', { day: s.day });
@@ -336,6 +342,71 @@ export class Sim {
     c.rel = clamp(c.rel + BAL.relMiss, 0, 100);
     if (!quiet) this.s.orders.splice(this.s.orders.indexOf(o), 1);
     this.msg(o.who, 'Wo warst du? Ich hab ewig gewartet …');
+  }
+
+  // ---------- Team ----------
+  canHire(k) {
+    const c = CREW[k], s = this.s;
+    if (s.crew[k]) return 'Im Team';
+    if (this.rank < c.rank) return 'Ab Rang ' + c.rank;
+    if (s.money < c.hire) return 'Zu teuer';
+    return '';
+  }
+  hire(k) {
+    if (!CREW[k] || this.canHire(k)) return false;
+    this.s.money -= CREW[k].hire; this.s.crew[k] = 1;
+    this.emit('hire', { k });
+    return true;
+  }
+  fire(k) { if (!this.s.crew[k]) return false; delete this.s.crew[k]; return true; }
+  copSees(c, x, z) {
+    const C = BAL.cop, dx = x - c.x, dz = z - c.z;
+    let a = Math.atan2(dx, dz) - c.dir; a = Math.atan2(Math.sin(a), Math.cos(a));
+    return c.cool <= 0 && Math.hypot(dx, dz) < C.range && Math.abs(a) < C.half;
+  }
+  walkTo(m, x, z, sp, dt) {
+    const dx = x - m.x, dz = z - m.z, d = Math.hypot(dx, dz);
+    m.moving = d > 0.12;
+    if (!m.moving) return true;
+    const k = Math.min(d, sp * dt) / d;
+    m.x += dx * k; m.z += dz * k; m.dir = Math.atan2(dx, dz);
+    return false;
+  }
+  crewTick(dt) {
+    const s = this.s, cw = this.cw;
+    if (s.crew.gardener) {
+      const g = cw.gardener;
+      if (g.tg < 0 || !(s.pots[g.tg]?.strain) || s.pots[g.tg].g >= 1 || s.pots[g.tg].water > 0.75) {
+        g.tg = -1; let low = 0.5;
+        s.pots.forEach((p, i) => { if (p.strain && p.g < 1 && p.water < low) { low = p.water; g.tg = i; } });
+      }
+      if (g.tg < 0) { g.moving = false; g.t = 0; }
+      else {
+        const tx = POT_POS[g.tg][0], tz = POT_POS[g.tg][1] + 0.85, other = (g.x > 4.1) !== (tx > 4.1);
+        const there = other ? (this.walkTo(g, 4.1, -3.85, 2.4, dt), false) : this.walkTo(g, tx, tz, 2.4, dt);
+        if (there) { g.dir = Math.PI; if ((g.t += dt) > 0.7) { g.t = 0; s.pots[g.tg].water = Math.min(1, s.pots[g.tg].water + BAL.waterPer); g.tg = -1; } }
+      }
+    }
+    if (s.crew.packer) {
+      const k = cw.packer, key = Object.keys(s.buds).sort((a, b) => b.length - a.length).find((x) => s.buds[x].n > 0);
+      k.busy = !!key && s.baggies > 0;
+      if (k.busy && (k.t += dt) > 1.5) { k.t = 0; s.buds[key].n--; s.baggies--; this.addStock(s.bags, key, 1, s.buds[key].q); s.stat.packed++; }
+    }
+    if (s.crew.runner) {
+      const r = cw.runner;
+      if (r.o && (!s.orders.includes(r.o) || this.have(r.o.strain) < r.o.n)) r.o = null;
+      if (!r.o) r.o = s.orders.find((o) => o.st === 'on' && this.have(o.strain) >= o.n) || null;
+      if (!r.o) this.walkTo(r, 1.6, 1.0, 3, dt);
+      else if (this.walkTo(r, SPOTS[r.o.spot][0] + 0.7, SPOTS[r.o.spot][1] + 0.3, 3, dt)) {
+        const o = r.o; r.o = null;
+        if (this.cops.some((c) => this.copSees(c, r.x, r.z))) {
+          let left = o.n;
+          for (const k in s.bags) if (k.split('+')[0] === o.strain) { const n = Math.min(left, s.bags[k].n); s.bags[k].n -= n; left -= n; }
+          s.orders.splice(s.orders.indexOf(o), 1); r.x = 1.6; r.z = 1.0;
+          this.emit('no', { text: `Nico wurde kontrolliert – ${o.n} Tütchen weg.` });
+        } else this.deal(o, true);
+      }
+    }
   }
 
   // ---------- Handy-Befehle ----------
@@ -354,12 +425,13 @@ export class Sim {
     if (i < 0) return false;
     s.orders.splice(i, 1); return true;
   }
-  price(it) { return it.kind === 'seed' ? STRAINS[it.strain].seed : it.kind === 'ing' ? MIX[it.mix].pack : it.price; }
+  price(it) { return it.kind === 'pot' ? 180 + 60 * (this.s.pots.length - 6) : it.kind === 'seed' ? STRAINS[it.strain].seed : it.kind === 'ing' ? MIX[it.mix].pack : it.price; }
   canBuy(it) {
     const s = this.s, rk = it.kind === 'seed' ? STRAINS[it.strain].rank : it.kind === 'ing' ? MIX[it.mix].rank : it.rank;
     if (it.kind === 'ing' && !s.ups.mixer) return 'Erst Mischtisch';
     if (this.rank < rk) return 'Ab Rang ' + rk;
     if (it.kind === 'up' && s.ups[it.id]) return 'Gekauft';
+    if (it.kind === 'pot' && s.pots.length >= POT_POS.length) return 'Voll';
     if (it.need && !s.ups[it.need]) return 'Erst ' + SHOP.find((x) => x.id === it.need).name;
     if (s.money < this.price(it)) return 'Zu teuer';
     return '';
@@ -369,6 +441,7 @@ export class Sim {
     if (!it || this.canBuy(it)) return false;
     s.money -= this.price(it);
     if (it.kind === 'seed') s.seeds[it.strain] = (s.seeds[it.strain] || 0) + it.n;
+    if (it.kind === 'pot') s.pots.push({ strain: null, g: 0, water: 0, care: 1 });
     if (it.kind === 'ing') s.ing[it.mix] = (s.ing[it.mix] || 0) + it.n;
     if (it.give) for (const k in it.give) s[k] += it.give[k];
     if (it.kind === 'up') {
@@ -416,6 +489,7 @@ export class Sim {
     }
     s.t += dt * BAL.minPerSec;
     this.police(dt);
+    this.crewTick(dt);
     this.grow(dt);
     for (const w of this.walkers) {
       if (w.stop > 0) { w.stop -= dt; continue; }
@@ -455,6 +529,7 @@ export class Sim {
     }
     if (this.rank >= 2 && !s.ups.mixer) return 'Kauf im Handy-Shop den Mischtisch – Mischungen bringen mehr Geld';
     if (s.ups.mixer && !st.mixed) return 'Kauf Zutaten und veredle lose Ware am Mischtisch (vorn rechts)';
+    if (this.rank >= 3 && !Object.keys(s.crew).length) return 'Stell im Handy unter „Team“ Hilfe ein';
     if (PEOPLE.filter((p) => s.cust[p.id].known).length < 2) return 'Gewinne neue Kunden: biete Passanten eine Probe an';
     const nx = RANKS[this.rank];
     return nx ? `Nächster Rang: ${nx.name} (${s.xp}/${nx.xp})` : 'Der Kiez gehört dir!';
