@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v1.7.0)
+## Spielablauf (v1.8.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -66,5 +66,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v1.5** Pflanzen, Karte, Klang: gefingerte Blätter (`LEAF`, 5 Etagen wachsen mit, hängen bei Trockenheit, Blüten schwellen an), Untersetzer; Minikarte `#mini` (`drawMini()` in main.js, antippen vergrößert: Kunden grün, Streife blau, Bande violett, eigene Läden); Klangkulisse `ambience(dt)` (Vögel, Grillen, Möwen, Schritte, Regen-/Hafenrauschen).
 - ✅ **v1.6** Verkehr: fünf Autos auf zwei Spuren (`Ambient.cars` in fx.js) bremsen vor Spieler, Passanten und Streife (`amb.obst`), hupen nach kurzem Warten (`amb.honk`), Scheinwerferkegel bei Nacht; Fix: Fahrbahn lag unter der Wiese und war grün.
 - ✅ **v1.7** Werkzeuge in der Hand: `g.hold(name)` an jeder Figur (Gießkanne, Schere, Tütchen, Samentüte, Sprühflasche, Dünger – Zuordnung `HOLD` in view.js), Wasserstrahl/Sprühnebel als Partikel während der Aktion, Gärtnerin trägt die Kanne, Fortschrittsbalken sitzt jetzt unter der Figur.
+- ✅ **v1.8** Übergabe mit Gegenüber: Kunde bleibt stehen, streckt die Arme aus und hält den Geldschein (`cash` in `TOOL`, `dealId` in view.update); bei Proben greift der Passant zu.
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

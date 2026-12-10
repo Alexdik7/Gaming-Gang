@@ -84,6 +84,7 @@ export function figure(look, cap, seed = -1) {
   // Werkzeug in der rechten Hand – wird beim ersten Gebrauch gebaut
   const hand = new T.Group(); hand.position.set(0.1, -0.6, 0.02); hand.rotation.x = 1.3; hand.scale.setScalar(1.7); g.arms[1].add(hand); g.tools = {}; g.tool = '';
   const TOOL = {
+    cash: (t) => { box(t, 0x8fd06a, 0.2, 0.11, 0.02, 0, 0.06, 0.1); box(t, 0xdff3d0, 0.07, 0.07, 0.025, 0, 0.06, 0.1); },
     can: (t) => { mesh('cyl', 0x3f8fd0, 0.11, 0.2, 0.11, 0, 0.02, 0.06, t); const sp = box(t, 0x3f8fd0, 0.045, 0.045, 0.24, 0, 0.08, 0.24); sp.rotation.x = -0.5; box(t, 0x2f6fa8, 0.1, 0.03, 0.06, 0, 0.14, 0.34); box(t, 0x2f6fa8, 0.03, 0.16, 0.03, 0, 0.1, -0.08); t.rotation.x = 0.45; },
     scis: (t) => { for (const s of [-1, 1]) { const b = box(t, 0xd5d9de, 0.025, 0.02, 0.26, 0, 0.02, 0.16); b.rotation.y = s * 0.28; mesh('cyl', 0xf08a3c, 0.035, 0.02, 0.035, s * 0.05, 0.02, 0.0, t); } },
     bag: (t) => { box(t, 0xeaf6e0, 0.15, 0.17, 0.05, 0, 0.04, 0.1); box(t, 0x5aa84a, 0.11, 0.08, 0.055, 0, 0.01, 0.1); },
@@ -470,6 +471,7 @@ export class View {
     this.ringOn = !!tg;
     // Leute
     const seen = new Set();
+    const bz = sim.busy, dealId = bz && bz.tg ? (bz.do === 'deal' ? bz.tg.o?.who : bz.do === 'sample' ? bz.tg.w?.id : null) : null;
     const place = (id, x, z, moving, dirX, kind) => {
       const n = this.npcView(id); seen.add(id);
       const ry = moving ? (dirX > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(p.x - x, p.z - z);
@@ -477,7 +479,7 @@ export class View {
       n.visible = true; n.position.set(x, 0, z); n.k += (1 - n.k) * Math.min(1, dt * 9);
       let dr = ry - n.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); n.rotation.y += dr * Math.min(1, dt * 8);
       n.wave = kind === 'e' && Math.hypot(p.x - x, p.z - z) > 2.2 && Math.hypot(p.x - x, p.z - z) < 9;
-      n.anim(dt, moving, false);
+      const give = id === dealId; n.anim(dt, moving && !give, give); n.hold(give ? (sim.busy.do === 'deal' ? 'cash' : '') : '');
       n.q.visible = kind === 'q'; n.e.visible = kind === 'e';
       const bob = 2.25 + Math.sin(this.t * 4 + x) * 0.07; n.q.position.y = n.e.position.y = bob;
     };
