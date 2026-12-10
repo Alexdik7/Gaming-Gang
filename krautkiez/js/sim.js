@@ -82,6 +82,7 @@ export class Sim {
       if (rw.fert) s.fert += rw.fert;
       if (rw.ing) s.ing.zit = (s.ing.zit || 0) + rw.ing;
       this.xp(25);
+      if (s.q >= QUESTS.length) s.won ||= s.day;
       this.emit('quest', { text: Q.q.text, rw, last: s.q >= QUESTS.length });
     }
   }
@@ -425,6 +426,7 @@ export class Sim {
     else if (wage) { s.money -= wage; this.td.spent += wage; this.emit('wage', { wage }); }
     this.p.x = BED[0] + 1.3; this.p.z = BED[1];
     this.heat = 0; this.endChase(0);
+    s.stat.best = Math.max(s.stat.best || 0, this.td.earn);
     this.rollEvent();
     this.emit('day', { day: s.day, event: s.event, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
     s.today = { earn: 0, spent: 0, deals: 0 };
@@ -530,7 +532,7 @@ export class Sim {
     s.orders.splice(i, 1); return true;
   }
   price(it) { return Math.max(1, Math.round(this.price0(it) * (1 - Math.min(0.3, this.perk('discount')) - this.evf('discount', 0)))); }
-  price0(it) { return it.kind === 'pot' ? 180 + 60 * (this.s.pots.length - 6) : it.kind === 'seed' ? STRAINS[it.strain].seed : it.kind === 'ing' ? MIX[it.mix].pack : it.price; }
+  price0(it) { return it.kind === 'pot' ? 300 + 120 * (this.s.pots.length - 6) : it.kind === 'seed' ? STRAINS[it.strain].seed : it.kind === 'ing' ? MIX[it.mix].pack : it.price; }
   canBuy(it) {
     const s = this.s, rk = it.kind === 'seed' ? STRAINS[it.strain].rank : it.kind === 'ing' ? MIX[it.mix].rank : it.rank;
     if (it.kind === 'ing' && !s.ups.mixer) return 'Erst Mischtisch';

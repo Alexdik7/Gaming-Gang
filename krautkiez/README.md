@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v0.9.0)
+## Spielablauf (v1.0.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -28,6 +28,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 20. **Fairere Kontrollen (v0.8):** Bei einer Festnahme sind höchstens 10 Tütchen weg.
 21. **Hafen (v0.9):** Ganz im Osten, mit Containern, Kran und Schiff. Vier neue, gut zahlende Kunden (18 insgesamt). Die Hafenbande (violetter Kegel) raubt dich aus, wenn sie dich mit Ware sieht. Jeder Deal dort bringt Einfluss; bei 50 % verschwindet ein Schläger, bei 100 % gehört der Hafen dir (+15 % Zahlung).
 22. **Fahrrad (v0.9):** Ab Rang 3 im Shop, draußen 50 % schneller.
+23. **Abschluss (v1.0):** Letztes Ziel: 50.000 € verdienen. Danach kommt der Abspann als Krautbaron mit Statistik; man kann weiterspielen. Die Statistik steht auch im Handy unter „Ziele“.
 
 Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
 
@@ -43,6 +44,7 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 ## Prüfen
 - `node --test krautkiez/tools/test.mjs` – Regeln + Wirtschafts-Bot (3 Tage)
 - `cd krautkiez && python3 -m http.server 8056` und `node krautkiez/tools/e2e.cjs` – Ablauf im Browser mit Bildern
+- `node krautkiez/tools/balance.mjs [Tage] [Seed]` – Wirtschafts-Bot mit perfektem Spiel (teleportiert, ohne Polizei): zeigt je Tag Kasse, Rang, Ziel. Echte Spieler sind etwa 3–4× langsamer.
 - Bei jeder Änderung `CACHE` in `sw.js` erhöhen.
 
 ## Fahrplan
@@ -54,5 +56,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v0.7** Ziele (`QUESTS`, `sim.quest/questCheck`, `s.q`) und Tagesereignisse (`EVENTS`, `s.event`, Faktoren über `sim.evf(k)`)
 - ✅ **v0.8** Verhandeln (`sim.haggle`), Großaufträge (`o.big`, `BAL.big`), Nachtzuschlag, Tragelimit bei Festnahme (`BAL.cop.carry`)
 - ✅ **v0.9** Hafen (`HARBOR`, `HBLOCKS`, Treffpunkte ab `HARBOR_SPOT`), Hafenbande (`sim.thugTick`, `sim.rob`, Einfluss `s.turf`), Fahrrad
-- **v1.0** Abschluss: Endsequenz als Krautbaron, Statistik, Balance nach Spieltest
+- ✅ **v1.0** Abschluss: Abspann `finale()` in main.js (`s.won` = Tag des Sieges), Statistik `statRows()` (`s.stat.best` = bester Tag), Balance mit dem Bot gestreckt (Ränge, Ausbauten, Löhne, Endziel 50.000 €)
+- Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

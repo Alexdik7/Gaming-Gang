@@ -86,6 +86,10 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await p.evaluate(() => { KK.sim.endChase(0); KK.sim.heat = 0; }); await walk(-1.7, -1.1); await press();
   await p.waitForSelector('#repOk'); await shot('13-bericht'); await p.tap('#repOk');
   ok((await p.evaluate(() => KK.sim.s.day)) === 2, 'neuer Tag');
+  // Abspann
+  await p.evaluate(() => { const S = KK.sim; S.s.q = 16; S.s.stat.earned = 50000; S.s.cust && Object.values(S.s.cust).forEach((c) => (c.known = true)); S.questCheck(); });
+  await p.waitForSelector('#report.fin #repOk'); await shot('21-baron'); ok(await p.evaluate(() => KK.sim.s.won > 0), 'Krautbaron');
+  await p.tap('#repOk'); await p.tap('#phoneBtn'); await p.tap('[data-tab="more"]'); await p.evaluate(() => document.querySelector('.stats').scrollIntoView()); await shot('22-statistik'); await p.tap('#phClose');
   // Speichern + Laden
   await p.evaluate(() => KK.persist()); await p.reload(); await p.waitForFunction(() => window.KK);
   ok((await p.evaluate(() => KK.sim.s.stat.deals)) === 1, 'Spielstand geladen');

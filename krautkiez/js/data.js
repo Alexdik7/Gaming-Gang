@@ -35,7 +35,7 @@ export const BAL = {
 export const STRAINS = {
   hof:  { name: 'Hofgrün',     seed: 10, grow: 110, yield: 6, price: 13, rank: 1, col: 0x6fcf4a, bud: 0xb7e36a },
   purp: { name: 'Purpurdunst', seed: 26, grow: 150, yield: 7, price: 24, rank: 3, col: 0x4fae6a, bud: 0xb06ae0 },
-  gold: { name: 'Goldlunge',   seed: 55, grow: 190, yield: 8, price: 42, rank: 5, col: 0x8fc94a, bud: 0xf2c544 },
+  gold: { name: 'Goldlunge',   seed: 70, grow: 190, yield: 8, price: 42, rank: 5, col: 0x8fc94a, bud: 0xf2c544 },
 };
 
 // Zutaten für den Mischtisch: 1 g lose Ware + 1 Zutat = 1 g Mischung. mul = Preisfaktor.
@@ -49,10 +49,10 @@ export const MIX = {
 export const RANKS = [
   { xp: 0, name: 'Balkongärtner' },
   { xp: 60, name: 'Hofdealer' },
-  { xp: 180, name: 'Kiezgröße' },
-  { xp: 420, name: 'Blockchef' },
-  { xp: 800, name: 'Viertelkönig' },
-  { xp: 1400, name: 'Krautbaron' },
+  { xp: 220, name: 'Kiezgröße' },
+  { xp: 600, name: 'Blockchef' },
+  { xp: 1300, name: 'Viertelkönig' },
+  { xp: 2600, name: 'Krautbaron' },
 ];
 
 // Shop im Handy. kind: seed | item | up (einmalige Ausbauten)
@@ -70,19 +70,19 @@ export const SHOP = [
   { id: 'pot4', kind: 'up', name: '4. Topf', desc: 'Mehr Platz zum Anbauen', price: 90, rank: 2, pots: 4 },
   { id: 'pot5', kind: 'up', name: '5. Topf', desc: 'Mehr Platz zum Anbauen', price: 160, rank: 3, pots: 5, need: 'pot4' },
   { id: 'pot6', kind: 'up', name: '6. Topf', desc: 'Mehr Platz zum Anbauen', price: 260, rank: 4, pots: 6, need: 'pot5' },
-  { id: 'room2', kind: 'up', name: 'Nebenzimmer', desc: 'Wand durchbrechen: Platz für 6 weitere Töpfe', price: 500, rank: 4, need: 'pot6' },
+  { id: 'room2', kind: 'up', name: 'Nebenzimmer', desc: 'Wand durchbrechen: Platz für 6 weitere Töpfe', price: 1200, rank: 4, need: 'pot6' },
   { id: 'potx', kind: 'pot', name: 'Topf fürs Nebenzimmer', desc: 'Bis zu 12 Töpfe insgesamt', rank: 4, need: 'room2' },
-  { id: 'bike', kind: 'up', name: 'Fahrrad', desc: 'Draußen 50 % schneller – ideal für Park und Hafen', price: 180, rank: 3 },
-  { id: 'lamp', kind: 'up', name: 'Pflanzenlampe', desc: 'Pflanzen wachsen 30 % schneller', price: 220, rank: 3 },
+  { id: 'bike', kind: 'up', name: 'Fahrrad', desc: 'Draußen 50 % schneller – ideal für Park und Hafen', price: 260, rank: 3 },
+  { id: 'lamp', kind: 'up', name: 'Pflanzenlampe', desc: 'Pflanzen wachsen 30 % schneller', price: 400, rank: 3 },
   { id: 'can2', kind: 'up', name: 'Große Gießkanne', desc: '14 statt 8 Füllungen', price: 70, rank: 2 },
-  { id: 'drip', kind: 'up', name: 'Tropfschlauch', desc: 'Erde trocknet nur halb so schnell', price: 340, rank: 4 },
+  { id: 'drip', kind: 'up', name: 'Tropfschlauch', desc: 'Erde trocknet nur halb so schnell', price: 650, rank: 4 },
 ];
 
 // Team: einmalige Ablöse + Tageslohn (wird morgens abgezogen).
 export const CREW = {
-  gardener: { name: 'Paula', job: 'Gärtnerin', desc: 'Gießt alle Pflanzen, bevor sie austrocknen', hire: 150, wage: 30, rank: 3, look: { top: 0x7ab648, leg: 0x4a5a3a, hair: 0x8a5a2a, skin: 0xf0c8a4 } },
-  packer:   { name: 'Emre', job: 'Packer', desc: 'Packt lose Ware am Tisch in Tütchen', hire: 120, wage: 25, rank: 3, look: { top: 0xe08a3a, leg: 0x3a3f4a, hair: 0x1a1a1f, skin: 0xc9966b } },
-  runner:   { name: 'Nico', job: 'Läufer', desc: 'Liefert angenommene Aufträge aus und behält 20 %', hire: 250, wage: 45, rank: 4, cut: 0.2, look: { top: 0x3a3f4a, leg: 0x23262b, hair: 0xd8b04a, skin: 0xe8b890 } },
+  gardener: { name: 'Paula', job: 'Gärtnerin', desc: 'Gießt alle Pflanzen, bevor sie austrocknen', hire: 300, wage: 60, rank: 3, look: { top: 0x7ab648, leg: 0x4a5a3a, hair: 0x8a5a2a, skin: 0xf0c8a4 } },
+  packer:   { name: 'Emre', job: 'Packer', desc: 'Packt lose Ware am Tisch in Tütchen', hire: 250, wage: 50, rank: 3, look: { top: 0xe08a3a, leg: 0x3a3f4a, hair: 0x1a1a1f, skin: 0xc9966b } },
+  runner:   { name: 'Nico', job: 'Läufer', desc: 'Liefert angenommene Aufträge aus und behält 20 %', hire: 500, wage: 90, rank: 4, cut: 0.2, look: { top: 0x3a3f4a, leg: 0x23262b, hair: 0xd8b04a, skin: 0xe8b890 } },
 };
 
 // Kundschaft. like = Lieblingssorte, size = Bestellmenge, pay = Zahlfaktor,
@@ -167,5 +167,5 @@ export const QUESTS = [
   { text: 'Gewinne 2 Kunden am Hafen (ganz im Osten)', get: (S) => [known(S, (p) => p.harbor), 2], rw: { money: 400 } },
   { text: 'Übernimm den Hafen: Einfluss 100 %', get: (S) => [S.s.turf, 100], rw: { money: 1000 } },
   { text: 'Kenne alle Leute im Kiez', get: (S) => [known(S), PEOPLE.length], rw: { money: 800 } },
-  { text: 'Verdiene insgesamt 20.000 € – werde Krautbaron', get: (S) => [S.s.stat.earned, 20000], rw: { money: 2000 } },
+  { text: 'Verdiene insgesamt 50.000 € – werde Krautbaron', get: (S) => [S.s.stat.earned, 50000], rw: { money: 2000 } },
 ];

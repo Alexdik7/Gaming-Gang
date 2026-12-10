@@ -209,7 +209,7 @@ test('Team: Gärtnerin gießt, Packer packt, Läufer liefert, Lohn', () => {
   const m = sim.s.money; run(sim, 25);
   assert.equal(sim.s.stat.deals, 1, 'Läufer liefert'); assert.ok(sim.s.money > m);
   sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); const m2 = sim.s.money; doAct(sim);
-  assert.equal(sim.s.money, m2 - 100, 'Lohn');
+  assert.equal(sim.s.money, m2 - 200, 'Lohn');
   sim.s.money = 10; sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
   assert.equal(Object.keys(sim.s.crew).length, 0, 'ohne Lohn kündigt das Team');
 });

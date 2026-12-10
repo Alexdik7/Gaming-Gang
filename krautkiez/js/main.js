@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } f
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '0.9.1';
+const VERSION = '1.0.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -98,7 +98,7 @@ function events() {
     else if (e.t === 'pest') { toast('🐛 Schädlinge an einer Pflanze – schnell entfernen!'); SFX.no(); }
     else if (e.t === 'friend') { SFX.rank(); toast(`<b>${person(e.who).name}</b> ist jetzt ein Freund:<br>${person(e.who).perkText}`, true); }
     else if (e.t === 'gift') { SFX.done(); toast(`${person(e.who).name} freut sich über ${prod(e.k).name} ♥`); }
-    else if (e.t === 'quest') { SFX.rank(); toast(`Ziel geschafft: <b>${e.text}</b><br>Belohnung: ${rwText(e.rw)}` + (e.last ? '<br>👑 Du bist der Krautbaron!' : ''), true); }
+    else if (e.t === 'quest') { SFX.rank(); toast(`Ziel geschafft: <b>${e.text}</b><br>Belohnung: ${rwText(e.rw)}` + (e.last ? '<br>👑 Du bist der Krautbaron!' : ''), true); if (e.last) { persist(); setTimeout(finale, 900); } }
     else if (e.t === 'haggle') { if (e.ok) { SFX.cash(); toast(`${person(e.who).name} zahlt <b>${e.pay} €</b>. Gut verhandelt!`); } else SFX.no(); }
     else if (e.t === 'thug') { toast('⚓ <b>Die Hafenbande!</b> Raus aus dem Hafen, sonst ist die Ware weg!', true); siren(); }
     else if (e.t === 'rob') { toast(`Ausgeraubt: <b>${e.lost} Tütchen</b> weg, Einfluss sinkt.`, true); SFX.no(); }
@@ -157,12 +157,14 @@ function hud() {
   const ar = $('arrows'), on = s.orders.filter((o) => o.st === 'on');
   while (ar.children.length < on.length) { const d = document.createElement('div'); d.className = 'arrow'; d.innerHTML = '<span></span><small></small>'; ar.appendChild(d); }
   while (ar.children.length > on.length) ar.lastChild.remove();
+  const lb = $('left').getBoundingClientRect();
   on.forEach((o, i) => {
     const d = ar.children[i], [x, z] = SPOTS[o.spot], p = view.project(x, 2.2, z), m = 34;
     const inside = p.x > m && p.x < innerWidth - m && p.y > 110 && p.y < innerHeight - 120;
     d.style.display = inside ? 'none' : 'block';
     if (inside) return;
-    const cx = Math.max(62, Math.min(innerWidth - 62, p.x)), cy = Math.max(150, Math.min(innerHeight - 150, p.y));
+    const cx = Math.max(34, Math.min(innerWidth - 34, p.x)), top = cx < lb.right + 30 ? lb.bottom + 30 : 150, cy = Math.max(Math.min(top, innerHeight - 200), Math.min(innerHeight - 150, p.y));
+    d.lastElementChild.className = cx < 90 ? 'l' : cx > innerWidth - 90 ? 'r' : '';
     d.style.left = cx + 'px'; d.style.top = cy + 'px';
     const left = Math.max(0, Math.ceil(o.until - sim.abs));
     d.classList.toggle('late', left < 45);
@@ -173,6 +175,16 @@ function hud() {
 $('inv').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } const m = e.target.closest('[data-mix]'); if (m) { sim.s.selMix = m.dataset.mix; beep(640, 0.05); } });
 
 const rwText = (r) => [r.money && r.money + ' €', r.seeds && r.seeds + ' Samen', r.baggies && r.baggies + ' Tütchen', r.fert && r.fert + '× Dünger', r.ing && r.ing + '× Zitrus'].filter(Boolean).join(', ');
+const statRows = () => { const s = sim.s, st = s.stat, row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;
+  return row('Tage im Kiez', s.won || s.day) + row('Verdient', st.earned.toLocaleString('de-DE') + ' €') + row('Bester Tag', (st.best || 0).toLocaleString('de-DE') + ' €') + row('Deals', st.deals) + row('Geerntet', st.harvested) + row('Gemischt', st.mixed)
+    + row('Kontakte', PEOPLE.filter((p) => s.cust[p.id].known).length + '/' + PEOPLE.length) + row('Freunde', PEOPLE.filter((p) => s.cust[p.id].rel >= BAL.friend).length) + row('Festnahmen', st.busts) + row('Hafen-Einfluss', Math.round(s.turf) + ' %'); };
+function finale() {
+  if (modal) { setTimeout(finale, 600); return; }
+  modal = true; if (phoneOpen) $('phClose').click();
+  $('repBody').innerHTML = `<div class="crown">👑</div><h2>Krautbaron!</h2><p class="fin">Vom Balkon mit drei Töpfen bis ganz nach oben: Der Kiez gehört dir. Benno erzählt es jedem, der es hören will.</p>${statRows()}<button class="btn" id="repOk">Weiterspielen</button>`;
+  $('report').hidden = false; $('report').classList.add('fin');
+  $('repOk').addEventListener('click', () => { $('report').hidden = true; $('report').classList.remove('fin'); modal = false; last = performance.now(); });
+}
 function report(e) {
   modal = true;
   const net = e.earn - e.spent;
@@ -243,7 +255,8 @@ function renderPhone() {
       const done = i < s.q, [v, max] = q.get(sim);
       h += `<div class="card${done ? ' on' : i === s.q ? ' offer' : ''}"><div class="g">${done ? '✔ ' : ''}${q.text}<small>${done ? 'Erledigt' : `${Math.min(v, max)}/${max} · Belohnung: ${rwText(q.rw)}`}</small></div></div>`;
     });
-    h += `<div class="h">Mehr</div><div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>${s.stat.deals} Deals · ${s.stat.earned} € verdient · Tag ${s.day}</small></div></div>
+    h += `<div class="h">Mehr</div><div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>Tag ${s.day}</small></div></div>
+    <div class="card"><div class="g help">Statistik<div class="stats">${statRows()}</div>${s.won ? '<button class="btn" data-fin>👑 Abspann ansehen</button>' : ''}</div></div>
     <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Pflege: Dünger (+25 % Ertrag) im Shop; Schädlinge 🐛 sofort entfernen, sonst sinkt die Qualität.<br>8b. Park (durch das Tor in der Hecke): dort warten neue Kunden – und die Streife kommt nicht hin.<br>8c. Hafen (ganz im Osten, am besten mit Fahrrad): reiche Kunden, aber die Hafenbande (violetter Kegel) raubt dich aus, wenn sie dich mit Ware sieht. Jeder Deal dort bringt Einfluss – bei 100 % gehört der Hafen dir.<br>9. Verhandeln: „+20 %“ bei einer Anfrage – klappt eher bei guter Beziehung, sonst springt der Kunde ab. Ab 22 Uhr gibt es Nachtzuschlag 🌙, ab Rang 3 Großaufträge 📦 mit einem Tag Zeit.<br>10. Polizei: Bei einer Festnahme sind höchstens 10 Tütchen weg – der Rest liegt zuhause.<br> Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
     <div class="card"><div class="g">Musik<small>Leise Hintergrundmusik</small></div><button class="btn no" data-music="1">${musicOn ? 'An' : 'Aus'}</button></div>
     <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;
@@ -267,6 +280,7 @@ $('phone').addEventListener('click', (e) => {
   else if (d.hag) { sim.haggle(+d.hag); events(); }
   else if (d.buy) { if (sim.buy(d.buy)) SFX.cash(); }
   else if (d.music) { musicOn = !musicOn; localStorage.setItem('kk.music', musicOn ? '1' : '0'); if (music) music.on = musicOn; }
+  else if ('fin' in d) { finale(); return; }
   else if (d.gift) { if (!sim.gift(d.gift)) return; events(); }
   else if (d.hire) { if (sim.hire(d.hire)) SFX.rank(); }
   else if (d.fire) { if (t.dataset.sure) sim.fire(d.fire); else { t.dataset.sure = 1; t.textContent = 'Sicher?'; return; } }
