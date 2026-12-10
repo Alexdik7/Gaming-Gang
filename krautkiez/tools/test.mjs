@@ -338,3 +338,13 @@ test('Läden bringen jeden Morgen Geld', () => {
   sim.s.t = 21 * 60; sim.sleep();
   assert.equal(sim.s.money, 300); assert.equal(sim.ev.find((e) => e.t === 'day').biz, 300);
 });
+
+test('Markt: Sorte des Tages zahlt mehr, Überangebot drückt den Preis', () => {
+  const sim = new Sim(null, () => 0.5);
+  assert.equal(sim.demand('hof'), 1);
+  sim.s.hot = 'hof'; assert.equal(sim.demand('hof'), BAL.market.hot);
+  sim.s.hot = null; sim.s.sold.hof = BAL.market.free + 10; assert.ok(Math.abs(sim.demand('hof') - 0.8) < 1e-9);
+  sim.s.sold.hof = 999; assert.equal(sim.demand('hof'), BAL.market.min);
+  sim.s.seen.hof = sim.s.seen.purp = 1; sim.s.t = 21 * 60; sim.sleep();
+  assert.deepEqual(sim.s.sold, {}); assert.ok(sim.s.hot === 'hof' || sim.s.hot === 'purp');
+});

@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v1.1.0)
+## Spielablauf (v1.2.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -30,6 +30,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 22. **Fahrrad (v0.9):** Ab Rang 3 im Shop, draußen 50 % schneller.
 23. **Abschluss (v1.0):** Letztes Ziel: 50.000 € verdienen. Danach kommt der Abspann als Krautbaron mit Statistik; man kann weiterspielen. Die Statistik steht auch im Handy unter „Ziele“.
 24. **Läden (v1.1):** Im Shop ab Rang 4: Späti (3000 €, +300 €/Tag), Imbiss (9000 €, +800 €), Club (24.000 €, +2000 €). Sie stehen danach sichtbar an der Straße und zahlen jeden Morgen aus. Neues Ziel vor dem Finale: einen Laden kaufen.
+25. **Markt (v1.2):** Jeden Tag ist eine Sorte gefragt (+25 %). Wer am selben Tag mehr als 10 Tütchen einer Sorte verkauft, drückt deren Preis um 2 % je Tütchen (bis −50 %). Anzeige im Handy unter „Aufträge“ und im Tagesbericht.
 
 Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
 
@@ -59,5 +60,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v0.9** Hafen (`HARBOR`, `HBLOCKS`, Treffpunkte ab `HARBOR_SPOT`), Hafenbande (`sim.thugTick`, `sim.rob`, Einfluss `s.turf`), Fahrrad
 - ✅ **v1.0** Abschluss: Abspann `finale()` in main.js (`s.won` = Tag des Sieges), Statistik `statRows()` (`s.stat.best` = bester Tag), Balance mit dem Bot gestreckt (Ränge, Ausbauten, Löhne, Endziel 50.000 €)
 - ✅ **v1.1** Läden: Shop-Art `biz` (`income`, `x`, `col`, `icon`), `sim.bizIncome`, Auszahlung in `sleep` (Ereignis `day` mit `biz`), Stände in view.js (`this.biz`)
+- ✅ **v1.2** Markt: `BAL.market`, `sim.demand(sorte)`, `s.hot`/`s.sold`, `rollHot()` in `sleep`
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

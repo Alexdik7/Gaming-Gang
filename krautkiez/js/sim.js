@@ -43,7 +43,7 @@ export class Sim {
     s.crew ||= {}; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false } };
     s.turf ||= 0; this.thugs = [0, 1].map((i) => ({ i, x: THUG_ROUTE[i * 2][0], z: THUG_ROUTE[i * 2][1], wp: (i * 2 + 1) % 4, dir: 0, cool: 0, lost: 0, on: true })); this.rob = null;
     s.today ||= { earn: 0, spent: 0, deals: 0 }; s.fert ||= 0; s.q ||= 0; s.event ||= null; this.questT = 0;
-    s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
+    s.sold ||= {}; s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
     for (const k in s.bags) s.seen[k.split('+')[0]] = 1;
     this.heat = 0; this.chase = null; this.cops = [this.newCop(0)];
     if (!s.msgs.length) this.msg('benno', 'Hey! Wenn du was Grünes hast, schreib ich dir. Zieh erst mal was hoch.');
@@ -63,6 +63,9 @@ export class Sim {
   get td() { return this.s.today; }
   // Faktor des heutigen Tagesereignisses (Standard 1, bei Zählern 0)
   evf(k, d = 1) { return EVENTS[this.s.event]?.[k] ?? d; }
+  // Nachfrage je Sorte: Sorte des Tages zahlt mehr, wer den Markt flutet, drückt den Preis.
+  demand(k) { const M = BAL.market, s = this.s; return (s.hot === k ? M.hot : 1) * Math.max(M.min, 1 - M.per * Math.max(0, (s.sold[k] || 0) - M.free)); }
+  rollHot() { const s = this.s, ks = Object.keys(STRAINS).filter((k) => s.seen[k]); s.sold = {}; s.hot = ks.length > 1 ? ks[Math.floor(this.rng() * ks.length)] : null; }
   rollEvent() {
     const s = this.s;
     if (s.day < 3) return (s.event = null);
@@ -385,6 +388,7 @@ export class Sim {
     const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner ? 1 - CREW.runner.cut : 1) * (1 + this.perk('tip')) * (P[o.who].harbor && s.turf >= 100 ? BAL.turf.pay : 1));
 
     if (P[o.who].harbor && s.turf < 100) { s.turf = Math.min(100, s.turf + BAL.turf.deal); if (s.turf >= 100) { this.emit('turf', {}); this.msg('hinnerk', 'Die Bande hat sich verzogen. Der Hafen hört jetzt auf dich – und zahlt besser.'); } }
+    s.sold[o.strain] = (s.sold[o.strain] || 0) + o.n;
     s.money += pay; s.stat.earned += pay; s.stat.deals++; c.deals++; this.td.earn += pay; this.td.deals++;
     this.addRel(o.who, BAL.relDeal + Math.round(BAL.relQual * b.q) + Math.round(4 * favF));
     s.orders.splice(s.orders.indexOf(o), 1);
@@ -428,8 +432,8 @@ export class Sim {
     this.heat = 0; this.endChase(0);
     s.stat.best = Math.max(s.stat.best || 0, this.td.earn);
     const biz = this.bizIncome; s.money += biz; s.stat.earned += biz; this.td.earn += biz;
-    this.rollEvent();
-    this.emit('day', { day: s.day, biz, event: s.event, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
+    this.rollEvent(); this.rollHot();
+    this.emit('day', { day: s.day, biz, hot: s.hot, event: s.event, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
     s.today = { earn: 0, spent: 0, deals: 0 };
   }
   miss(o, quiet) {
@@ -590,7 +594,7 @@ export class Sim {
     const c = s.cust[p.id], [a, b] = p.size;
     const B = BAL.big, night = s.t >= BAL.nightFrom;
     const n = big ? B.n[0] + Math.floor(this.rng() * (B.n[1] - B.n[0] + 1)) : Math.min(a + Math.floor(this.rng() * (b - a + 1) * (0.5 + c.rel / 100)), b);
-    const pay = Math.round(n * STRAINS[like].price * p.pay * (1 + c.rel / 250) * this.evf('pay') * (big ? B.pay : night ? BAL.nightPay : 1));
+    const pay = Math.round(n * STRAINS[like].price * p.pay * (1 + c.rel / 250) * this.evf('pay') * this.demand(like) * (big ? B.pay : night ? BAL.nightPay : 1));
     s.orders.push({ id: s.oid++, who: p.id, strain: like, n, pay, st: 'offer', until: this.abs + (big ? 240 : 90), spot: 0, big: !!big, night: night && !big });
     this.msg(p.id, big ? `Großauftrag: Ich brauche ${n}× ${STRAINS[like].name} für eine Feier. ${pay} € – du hast einen ganzen Tag Zeit.`
       : `Hast du ${n}× ${STRAINS[like].name} für mich? Ich zahl ${pay} €${night ? ' – Nachtzuschlag inklusive' : ''}.`);

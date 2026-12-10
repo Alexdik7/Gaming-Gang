@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS } f
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -197,6 +197,7 @@ function report(e) {
     <div class="row"><span>Kontakte</span><b>${e.contacts}/${PEOPLE.length}</b></div>
     <div class="row"><span>Kasse</span><b>${e.money} €</b></div>
     ${e.event ? `<div class="evt">${EVENTS[e.event].icon} Heute: <b>${EVENTS[e.event].name}</b><br><small>${EVENTS[e.event].text}</small></div>` : ''}
+    ${e.hot ? `<div class="evt">🔥 Heute gefragt: <b>${STRAINS[e.hot].name}</b><br><small>Anfragen dafür zahlen 25 % mehr</small></div>` : ''}
     <button class="btn" id="repOk">Guten Morgen, Tag ${e.day}!</button>`;
   $('report').hidden = false;
   $('repOk').addEventListener('click', () => { $('report').hidden = true; modal = false; last = performance.now(); });
@@ -213,6 +214,8 @@ function renderPhone() {
     s.unread = 0;
     const stock = Object.keys(s.bags).filter((k) => s.bags[k].n > 0).map((k) => `${s.bags[k].n}× ${prod(k).name}`).join(', ') || 'nichts';
     h += `<div class="h">Abgepackt dabei: ${stock}</div>`;
+    const mk = Object.keys(STRAINS).filter((k) => s.seen[k]);
+    if (mk.length > 1) h += `<div class="mkt">${mk.map((k) => { const d = Math.round(sim.demand(k) * 100); return `<span class="${d > 100 ? 'up' : d < 100 ? 'dn' : ''}">${s.hot === k ? '🔥 ' : ''}${STRAINS[k].name} ${d} %</span>`; }).join('')}</div>`;
     for (const o of s.orders) {
       const p = person(o.who), left = Math.max(0, Math.ceil(o.until - sim.abs)), have = sim.have(o.strain);
       h += `<div class="card ${o.st}">${av(o.who)}<div class="g">${p.name}: ${o.n}× ${STRAINS[o.strain].name} für <b>${o.pay} €</b>${o.big ? ' 📦' : o.night ? ' 🌙' : ''}<small>${o.st === 'offer' ? `Angebot noch ${left} min · du hast ${have}` : `Wartet draußen · noch ${left} min`}</small></div>` +
@@ -259,7 +262,7 @@ function renderPhone() {
     });
     h += `<div class="h">Mehr</div><div class="card"><div class="g help">Rang ${sim.rank}: ${RANKS[sim.rank - 1].name}<small>Tag ${s.day}</small></div></div>
     <div class="card"><div class="g help">Statistik<div class="stats">${statRows()}</div>${s.won ? '<button class="btn" data-fin>👑 Abspann ansehen</button>' : ''}</div></div>
-    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Pflege: Dünger (+25 % Ertrag) im Shop; Schädlinge 🐛 sofort entfernen, sonst sinkt die Qualität.<br>8b. Park (durch das Tor in der Hecke): dort warten neue Kunden – und die Streife kommt nicht hin.<br>8c. Hafen (ganz im Osten, am besten mit Fahrrad): reiche Kunden, aber die Hafenbande (violetter Kegel) raubt dich aus, wenn sie dich mit Ware sieht. Jeder Deal dort bringt Einfluss – bei 100 % gehört der Hafen dir.<br>9. Verhandeln: „+20 %“ bei einer Anfrage – klappt eher bei guter Beziehung, sonst springt der Kunde ab. Ab 22 Uhr gibt es Nachtzuschlag 🌙, ab Rang 3 Großaufträge 📦 mit einem Tag Zeit.<br>10. Polizei: Bei einer Festnahme sind höchstens 10 Tütchen weg – der Rest liegt zuhause.<br> Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
+    <div class="card"><div class="g help">So geht's<small>1. Samen in den Topf, gießen (Balken unter dem Topf).<br>2. Trockene Erde senkt die Qualität – Sterne bringen mehr Geld.<br>3. Reife Pflanze ernten, am Tisch abpacken.<br>4. Aufträge annehmen und rechtzeitig übergeben.<br>5. Ab 20 Uhr schlafen: Pflanzen wachsen über Nacht.<br>6. Mischtisch (ab Rang 2): lose Ware + Zutat = Mischung mit höherem Preis. Jeder Kunde hat eine Lieblingsmischung (Kontakte) – die bringt extra Geld und Beziehung.<br>7. Team (ab Rang 3): Gärtnerin gießt, Packer packt ab, Läufer liefert. Nebenzimmer (Rang 4) bringt Platz für 12 Töpfe.<br>8. Pflege: Dünger (+25 % Ertrag) im Shop; Schädlinge 🐛 sofort entfernen, sonst sinkt die Qualität.<br>8b. Park (durch das Tor in der Hecke): dort warten neue Kunden – und die Streife kommt nicht hin.<br>8c. Hafen (ganz im Osten, am besten mit Fahrrad): reiche Kunden, aber die Hafenbande (violetter Kegel) raubt dich aus, wenn sie dich mit Ware sieht. Jeder Deal dort bringt Einfluss – bei 100 % gehört der Hafen dir.<br>9. Verhandeln: „+20 %“ bei einer Anfrage – klappt eher bei guter Beziehung, sonst springt der Kunde ab. Ab 22 Uhr gibt es Nachtzuschlag 🌙, ab Rang 3 Großaufträge 📦 mit einem Tag Zeit.<br>9b. Markt: Im Handy unter „Aufträge“ steht die Nachfrage je Sorte. 🔥 = Sorte des Tages (+25 %). Verkaufst du am selben Tag sehr viel von einer Sorte, sinkt ihr Preis – also abwechseln.<br>10. Polizei: Bei einer Festnahme sind höchstens 10 Tütchen weg – der Rest liegt zuhause.<br> Der gelbe Kegel ist ihr Blick. Mit Ware darin steigt der Verdacht 👁, ein Deal im Kegel löst sofort Alarm aus. Zuhause bist du sicher.</small></div></div>
     <div class="card"><div class="g">Musik<small>Leise Hintergrundmusik</small></div><button class="btn no" data-music="1">${musicOn ? 'An' : 'Aus'}</button></div>
     <div class="card"><div class="g">Spielstand<small>Speichert automatisch · v${VERSION}</small></div><button class="btn no" data-reset="1">Neu anfangen</button></div>`;
   }

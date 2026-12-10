@@ -86,6 +86,10 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
   await p.evaluate(() => { KK.sim.endChase(0); KK.sim.heat = 0; }); await walk(-1.7, -1.1); await press();
   await p.waitForSelector('#repOk'); await shot('13-bericht'); await p.tap('#repOk');
   ok((await p.evaluate(() => KK.sim.s.day)) === 2, 'neuer Tag');
+  // Markt
+  await p.evaluate(() => { const S = KK.sim; S.s.seen.purp = S.s.seen.gold = 1; S.s.hot = 'purp'; S.s.sold = { hof: 30 }; });
+  ok(await p.evaluate(() => KK.sim.demand('purp') === 1.25 && Math.abs(KK.sim.demand('hof') - 0.6) < 1e-9), 'Nachfrage');
+  await p.tap('#phoneBtn'); await p.tap('[data-tab="msg"]'); await shot('25-markt'); await p.tap('#phClose');
   // Läden
   await p.evaluate(() => { const S = KK.sim; S.s.money = 40000; S.s.xp = 9000; S.buy('spaeti'); S.buy('imbiss'); S.buy('club'); S.s.t = 12 * 60; KK.sim.cops.forEach((c) => (c.cool = 9999)); });
   ok((await p.evaluate(() => KK.sim.bizIncome)) === 3100, 'Läden gekauft'); await walk(-11, 4.5); await p.evaluate(() => KK.step(0.5)); await shot('23-laeden');
