@@ -21,6 +21,7 @@ import * as SO2 from '../world/solmere2.js';
 import * as SO3 from '../world/solmere3.js';
 import * as SO4 from '../world/solmere4.js';
 import * as SO5 from '../world/solmere5.js';
+import * as SO6 from '../world/solmere6.js';
 import * as GH from '../world/geheim.js';
 export { GH };
 export const onMap = (G, id) => { YS.onMap(G, id); YS2.onMap(G, id); YS3.onMap(G, id); YS4.onMap(G, id); YS5.onMap(G, id); SO.onMap(G, id); SO2.onMap(G, id); SO3.onMap(G, id); SO4.onMap(G, id); SO5.onMap(G, id); MO.onMap(G, id); K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
@@ -31,7 +32,7 @@ const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ru
 
 // Aktuelles Ziel (Anzeige links oben)
 export function goal(s) {
-  const f = s.flags, ys = SO5.goal(s) || SO4.goal(s) || SO3.goal(s) || SO2.goal(s) || SO.goal(s) || YS6.goal(s) || YS5.goal(s) || YS4.goal(s) || YS3.goal(s) || YS2.goal(s) || YS.goal(s); if (ys) return ys; const ns = NS.goal(s); if (ns) return ns;
+  const f = s.flags, ys = SO6.goal(s) || SO5.goal(s) || SO4.goal(s) || SO3.goal(s) || SO2.goal(s) || SO.goal(s) || YS6.goal(s) || YS5.goal(s) || YS4.goal(s) || YS3.goal(s) || YS2.goal(s) || YS.goal(s); if (ys) return ys; const ns = NS.goal(s); if (ns) return ns;
   if (!f.intro) return { t: 'Ein besonderer Tag', d: 'Sprich mit Mama.' };
   if (!f.starter) return { t: 'Der erste Bund', d: 'Hüterin Maelis erwartet dich im Hüterhaus (grünes Dach).' };
   if (!f.tovin1) return { t: 'Tovin wartet', d: 'Dein Freund Tovin steht auf dem Dorfplatz.' };
@@ -44,6 +45,7 @@ export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name };
   if (await AR.talk(G, n, W)) return;
   if (await MO.talk(G, n, W)) return;
+  if (await SO6.talk(G, n, W)) return;
   if (await SO5.talk(G, n, W)) return;
   if (await SO4.talk(G, n, W)) return;
   if (await SO3.talk(G, n, W)) return;

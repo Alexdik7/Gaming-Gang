@@ -89,4 +89,9 @@ Object.assign(SPECIES, {
 });
 WILD.sonnentreppe = [['glutskarab', 26, 94, 96], ['echofalter', 16, 94, 96], ['glasgecko', 14, 94, 96], ['salzling', 12, 94, 96], ['duenenotter', 10, 94, 96], ['ruinenwicht', 10, 94, 96], ['flimmer', 8, 94, 96, 'wx:hitze'], ['sonnenskarab', 4, 96, 97]];
 WILD.lichttreppe = [['glutskarab', 22, 96, 98], ['abendbluete', 18, 96, 98], ['spiegelechse', 14, 96, 98], ['hallschwinge', 12, 96, 98], ['sonnenskarab', 12, 96, 98], ['saeulenhueter', 10, 96, 98], ['miragea', 8, 97, 98, 'wx:hitze'], ['daemmerlilie', 4, 98, 99], ['sonnensplitter', 2, 98, 99, 'flag:so_blick2']];
+// W3.6: der Sonnenwächter
+Object.assign(SPECIES, {
+  solvane: sp('Solvane', ['licht', 'sand'], [134, 106, 118, 110, 108, 44], { plan: 'biped', main: '#f0d890', belly: '#fff8e0', accent: '#b06820', glow: '#fff4b0', top: 'flame', horn: 'crown', spikes: 4, pattern: 'glow', aura: '#fff0a0', shards: '#ffd040', size: 0.96 }, [[1, 'sonnenlanze'], [1, 'treibsand'], [1, 'flimmerluft'], [1, 'mittagsglast'], [72, 'duenenwalze'], [78, 'morgenglanz']], { lore: 'Der Sonnenwächter von Solmere. Er trug die Sonne jeden Tag von Ost nach West. Dann bat man ihn, stehen zu bleiben – und vergaß, ihm zu sagen, dass es genug ist.', cry: 110, rate: 3 }),
+});
+WILD.duenenweg.push(['abendbluete', 10, 78, 82, 'flag:so_nacht']); WILD.karawanenstrasse.push(['schluchtflatter', 10, 80, 84, 'flag:so_nacht']); WILD.sonnenstrasse.push(['daemmerlilie', 4, 86, 88, 'flag:so_nacht']);
 tactics(); individualize();

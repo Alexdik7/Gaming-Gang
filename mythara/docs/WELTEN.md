@@ -68,6 +68,6 @@ Dazu: Level-Kurve der Hauptgeschichte anheben (Finale um Level 40), Hüterprüfu
 
 Der Spruch von den acht Stunden (je Halle eine Zeile, `A.stunde`): 1 „Am Morgen trug er sie hinauf, und keiner sah ihm nach.“ · 2 „Am Vormittag bat ihn ein Kind: Geh langsamer.“ · 3 „Am Mittag bat ihn die Stadt: Bleib stehen.“ · 4 „Er blieb. Wer trägt, darf nicht absetzen.“ · 5 „Am Nachmittag vergaßen sie, dass sie gebeten hatten.“ · 6 „Am Abend wollten sie ihn wecken – doch er schlief nicht.“ · 7 „Er hält. Seit hundert Jahren hält er.“ · 8 „Sag ihm, dass er absetzen darf.“ Auflösung: Solvane schläft nicht, er hält die Sonne, weil man ihn darum bat – und niemand hat ihn je entlassen.
 
-| W3.6 | Sonnentempel, Finale Solmere, Liga 3 |
+| W3.6 ✅ v1.55 | Acht Stundengläser am Tempeltor, Sonnengipfel, Entscheidung (absetzen / mittragen), Boss Solvane, die Zeit läuft wieder, Liga 3 „Rat der Stunden“, Solvane fangbar, Abschluss „Hüter dreier Welten“ – WELT 3 FERTIG, Fahrplan komplett |
 
 Das ist Arbeit für viele Sitzungen. Jede Etappe bleibt spielbar und wird einzeln veröffentlicht.
