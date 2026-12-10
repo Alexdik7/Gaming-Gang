@@ -13,13 +13,16 @@ import { teamScreen } from './ui/team.js';
 import { MAPS } from './world/maps.js';
 import { mainMenu, gadget } from './ui/menu.js';
 import { intro } from './intro.js';
+// Anspruch (Standard; Optionen → Anspruch, flags.leicht = entspannt): Gegner wachsen mit dem Team mit – Trainer bis 2 Level unter dem Schnitt der drei Stärksten,
+// Hallenmeister/Liga 1 darüber, Bosse 2 darüber; Hallenmeister tragen Items, überlegen jeden Zug (battle.aiMove) und erlauben nur 3 Items (Hallenregel).
+const teamStufe = s => { const L = s.team.map(m => m.lvl).sort((a, b) => b - a).slice(0, 3); return Math.round(L.reduce((a, b) => a + b, 0) / (L.length || 1)); };
 
 const fresh = () => ({ v: 1, name: 'Kai', look: 'hero', map: 'home', x: 4, y: 5, dir: 'down', time: 9.5, flags: {}, rep: { gilde: 0, helix: 0, freie: 0 }, bag: { epteiler: 1 }, team: [], box: [], money: 300, play: 0, seen: {}, caught: {}, visited: {} });
 const G = {
   state: null, world: null,
   species: id => SPECIES[id], item: id => ITEMS[id], lead() { return this.state.team.find(m => m.hp > 0) || this.state.team[0]; },
   goal() { return story.goal(this.state); }, onMap(id) { story.onMap(this, id); if (!this.world.quiet) (this.state.visited ||= {})[id] = 1; music.play(this.world.quiet ? 'town' : MAPS[id].music || 'indoor'); }, secret(W, x, y, t) { return story.GH.act(this, W, x, y, t); }, spur(m) { return story.GH.spur(this, m); }, onStep(W) { story.GH.step(this, W); return story.step(this, W); },
-  async fight(o) { const r = await battle(this, o); this.autosave(); return r; }, talk(n, W) { return story.talk(this, n, W); },
+  async fight(o) { if (o.boss && !this.state.flags.leicht) { const L = Math.min(100, teamStufe(this.state) + 2); o = { ...o, foes: o.foes.map(m => (m.lvl < L ? mkMon(m.sp, L) : m)) }; o.foes.forEach(m => (m.item ||= 'heilbeere')); } const r = await battle(this, o); this.autosave(); return r; }, talk(n, W) { return story.talk(this, n, W); },
   async give(k, n = 1, quiet) { const s = this.state; s.bag[k] = (s.bag[k] || 0) + n; sfx.get(); if (quiet) toast(`${n > 1 ? n + '× ' : ''}${ITEMS[k].n} erhalten`); else await say(`${s.name} findet ${n > 1 ? n + '× ' : ''}${ITEMS[k].n}!`); },
   autosave() { const s = this.state, p = this.world.p; s.x = p.x; s.y = p.y; s.dir = p.dir; save.store(s); },
   async wild(table) {
@@ -34,7 +37,8 @@ const G = {
     if (res === 'win' || res === 'catch') { s.chain = { sp: e[0], n: ch + 1 }; if (s.chain.n >= 2) toast(`Fangkette: ${SPECIES[e[0]].name} ×${s.chain.n}`); } else s.chain = null;
     this.autosave();
   },
-  async duel(t) { const foes = t.team.map(([sp, l]) => mkMon(grown(sp, l), l)), r = t.double && foes.length > 1 && (t.partner || this.state.team.filter(m => m.hp > 0).length > 1) ? await duo(this, { foes, trainer: t, wx: t.wx, partner: t.partner && { name: t.partner.name, mons: t.partner.team.map(([sp, l]) => mkMon(grown(sp, l), l)) } }) : await battle(this, { foes, trainer: t, epic: t.epic, wx: t.wx }); this.autosave(); return r === 'win'; },
+  async duel(t) { const hart = !this.state.flags.leicht, chef = !!(t.chef || t.epic || t.team.length >= 5), d = hart ? Math.max(0, Math.min(100, teamStufe(this.state) + (chef ? 1 : -2)) - Math.max(...t.team.map(x => x[1]))) : 0; t = { ...t, chef };
+    const foes = t.team.map(([sp, l], i) => { const L = Math.min(100, l + d), m = mkMon(grown(sp, L), L); if (hart && chef) m.item = i === t.team.length - 1 ? SPECIES[m.sp].types[0] + 'stein' : 'heilbeere'; return m; }), r = t.double && foes.length > 1 && (t.partner || this.state.team.filter(m => m.hp > 0).length > 1) ? await duo(this, { foes, trainer: t, wx: t.wx, partner: t.partner && { name: t.partner.name, mons: t.partner.team.map(([sp, l]) => mkMon(grown(sp, l), l)) } }) : await battle(this, { foes, trainer: t, epic: t.epic, wx: t.wx }); this.autosave(); return r === 'win'; },
   async duelMons(foes, t) { const r = t.double ? await duo(this, { foes, trainer: t }) : await battle(this, { foes, trainer: t }); this.autosave(); return r === 'win'; },
   async onLose() { const s = this.state; s.team.forEach(restore); await fadeTo(1, 0.4); const r = s.respawn || { map: 'home', x: 4, y: 5 }; this.world.load(r.map, r.x, r.y, 'down'); await fadeTo(0, 0.4); await say(s.respawn ? 'Du wachst im Gasthof auf. Wirt Bodo hat dein Team gesund gepflegt.' : 'Du wachst zu Hause auf. Mama hat dein Team gesund gepflegt.'); },
   async menu() { const W = this.world; W.busy = true; sfx.blip(); await mainMenu(this); await doFly(this); if (this.fishNow) { this.fishNow = false; await W.fish(); } W.busy = false; },
@@ -74,7 +78,7 @@ class Title {
     c.fillStyle = COL.teal; c.fillRect(cx - 60 * k, y + 21, 120 * k, 1); label(c, 'DAS ERBE DER STURMWÄCHTER', cx, y + 26, 7.5, COL.ink, 'center', 700);
     const items = this.has ? ['Weiter', 'Neues Spiel'] : ['Neues Spiel'], y0 = E.LH * 0.62;
     items.forEach((t, i) => { const on = i === this.sel; panel(c, cx - 62, y0 + i * 24, 124, 20, { r: 10, line: on ? 'rgba(242,193,78,.95)' : 'rgba(255,255,255,.2)', top: on ? 'rgba(60,50,30,.9)' : 'rgba(20,26,48,.7)', bot: 'rgba(12,16,32,.8)' }); label(c, t, cx, y0 + i * 24 + 5.5, 9.5, on ? COL.gold : COL.ink, 'center', 700); });
-    label(c, 'v1.55 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
+    label(c, 'v1.56 – Geschichte + Nachspiel', cx, E.LH - 16, 6.5, COL.dim, 'center', 500); c.globalAlpha = 1;
   }
 }
 async function newGame() {

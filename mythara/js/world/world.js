@@ -3,7 +3,8 @@ import { FISH } from '../data/data.js';
 import { mkMon } from '../data/mon.js';
 import { rollWx, drawWx } from './wx.js';
 import { E, input, pressed, tween, wait, easeOut, sfx, hash, rnd, fadeTo, top } from '../engine.js';
-import { paintGround, obj as obj0, house, waterFrame, snowy, dry, T } from '../art/tiles.js';
+import { paintGround, obj as obj0, waterFrame, snowy, dry, T } from '../art/tiles.js';
+import { house, stilVon } from '../art/haus.js';
 let SNOW = false, SAND = false; const obj = (n, v) => (n === 'well' ? obj0('well', v) : SAND ? (n === 'tree' ? obj0('palm', v) : n === 'pine' ? obj0('cactus', v) : 'bush tall'.includes(n) ? dry(obj0(n, v)) : obj0(n, v)) : SNOW && 'tree pine bush rock fence tall sign lamp stump crate'.includes(n) ? snowy(obj0(n, v), n === 'tall' ? 1 : 3) : obj0(n, v)); // Ysmar: verschneite Fassungen
 import { actor, mount, critter } from '../art/actors.js';
 import { MAPS } from './maps.js';
@@ -26,7 +27,7 @@ export class World {
     this.npcs = (M.npcs || []).filter(n => !n.show || n.show(s)).map(n => ({ ...n, px: n.x * T, py: n.y * T, ox: n.x, oy: n.y, moving: false, k: 0, ph: 0, wt: rnd(1, 4) }));
     this.items = (M.items || []).filter(i => !s.flags[i.id] && (!i.show || i.show(s)));
     this.things = (M.things || []).filter(t => !t.show || t.show(s)).map(t => ({ ...t, w: (SIZE[t.t] || [1, 1])[0], hh: (SIZE[t.t] || [1, 1])[1] }));
-    SNOW = !!M.snow; SAND = !!M.sand; this.houses = (M.houses || []).map(b => ({ ...b, art: M.snow ? { ...house(b), img: snowy(house(b).img, 4) } : house(b) }));
+    SNOW = !!M.snow; SAND = !!M.sand; this.houses = (M.houses || []).map((b0, i) => { const b = { ...b0, style: stilVon(b0, M, i, id), v: b0.v ?? i + id.length }; return { ...b, art: M.snow ? { ...house(b), img: snowy(house(b).img, 4) } : house(b) }; });
     this.p.swim = this.ch(x, y) === '~'; if (this.p.swim) this.p.ride = false;
     this.parts = []; this.centerCam(true);
     if (!M.indoor && !this.quiet) banner(M.name, M.sub);
@@ -193,7 +194,12 @@ export class World {
   }
   ambient(dt) {
     if (this.M.indoor) return; const night = this.night(), cx = this.cam.x, cy = this.cam.y;
-    if (Math.random() < dt * (night ? 2.2 : 1.6)) this.parts.push(night ? { x: cx + rnd(E.LW), y: cy + rnd(E.LH), vx: rnd(-6, 6), vy: rnd(-8, 4), l: 3, ml: 3, c: '#e8ff9a', z: 4, fly: rnd(6.28) } : { x: cx - 10, y: cy + rnd(E.LH), vx: rnd(26, 44), vy: rnd(6, 16), l: 7, ml: 7, c: ['#9fe07a', '#63bd68', '#f2c14e'][Math.floor(rnd(3))], z: 4, leaf: true, sw: rnd(6.28) });
+    const M = this.M; this.smT = (this.smT || 0) - dt; // Rauch aus Schornsteinen, Vögel, Falter
+    if (this.smT <= 0) { this.smT = 0.4; for (const b of this.houses) if (b.art.smoke) { const x = b.x * T + b.art.ox + b.art.smoke[0], y = b.y * T + b.art.oy + b.art.smoke[1]; if (x > cx - 20 && x < cx + E.LW + 20 && y > cy - 30 && y < cy + E.LH + 70) this.parts.push({ x: x + rnd(-1, 1), y, vx: rnd(3, 9), vy: -rnd(9, 15), l: 2.4, ml: 2.4, c: '#f0f0f6', z: 4, smoke: true }); } }
+    if (!night && Math.random() < dt * 0.1) { const n = 1 + Math.floor(rnd(3)), y = cy + rnd(E.LH * 0.7), d = Math.random() < 0.5 ? 1 : -1; for (let i = 0; i < n; i++) this.parts.push({ x: d > 0 ? cx - 12 - i * 9 : cx + E.LW + 12 + i * 9, y: y + (i % 2 ? 5 : -4) * i, vx: d * rnd(58, 64), vy: rnd(-5, 2), l: 7, ml: 7, c: M.snow ? '#f4f8ff' : M.sand ? '#5a4030' : '#3a3448', z: 4, bird: rnd(6.28) }); }
+    if (!night && !M.snow && Math.random() < dt * 0.45) this.parts.push({ x: cx + rnd(E.LW), y: cy + rnd(E.LH), vx: rnd(-9, 9), vy: rnd(-7, 7), l: 5, ml: 5, c: ['#ffe070', '#ff9ac0', '#9ad8ff', '#ffffff'][Math.floor(rnd(4))], z: 4, bfly: rnd(6.28) });
+    if (!night && M.snow) return;
+    if (Math.random() < dt * (night ? 2.2 : 1.6)) this.parts.push(night ? { x: cx + rnd(E.LW), y: cy + rnd(E.LH), vx: rnd(-6, 6), vy: rnd(-8, 4), l: 3, ml: 3, c: '#e8ff9a', z: 4, fly: rnd(6.28) } : { x: cx - 10, y: cy + rnd(E.LH), vx: rnd(26, 44), vy: rnd(6, 16), l: 7, ml: 7, c: (M.sand ? ['#e8d098', '#d8b878', '#f4e4b8'] : ['#9fe07a', '#63bd68', '#f2c14e'])[Math.floor(rnd(3))], z: 4, leaf: true, sw: rnd(6.28) });
   }
   night() { const t = this.s.time; return t >= 20 || t < 5.5; }
   centerCam(snap, dt = 0) {
@@ -260,6 +266,9 @@ export class World {
   part(c, q, cx, cy) {
     const k = q.l / q.ml; c.globalAlpha = Math.min(1, k * 2); c.fillStyle = q.c; let x = q.x - cx, y = q.y - cy;
     if (q.fly !== undefined) { x += Math.sin(E.t * 2 + q.fly) * 5; y += Math.cos(E.t * 1.6 + q.fly) * 4; c.globalAlpha = 0.5 + Math.sin(E.t * 5 + q.fly) * 0.5; c.fillRect(Math.round(x), Math.round(y), 1, 1); }
+    else if (q.smoke) { const g = 2 + Math.round((1 - k) * 3); c.globalAlpha = k * 0.5; c.fillRect(Math.round(x) - (g >> 1), Math.round(y) - (g >> 1), g, g); }
+    else if (q.bird !== undefined) { const f = Math.sin(E.t * 13 + q.bird) > 0 ? -1 : 1, X = Math.round(x), Y = Math.round(y); c.globalAlpha = 0.18; c.fillStyle = '#000'; c.fillRect(X - 2, Y + 26, 5, 1); c.globalAlpha = Math.min(1, k * 3); c.fillStyle = q.c; c.fillRect(X - 1, Y, 3, 1); c.fillRect(X - 3, Y + f, 2, 1); c.fillRect(X + 2, Y + f, 2, 1); c.fillRect(X - 4, Y + f * 2, 1, 1); c.fillRect(X + 4, Y + f * 2, 1, 1); }
+    else if (q.bfly !== undefined) { x += Math.sin(E.t * 2.2 + q.bfly) * 6; y += Math.cos(E.t * 3.1 + q.bfly) * 4; const X = Math.round(x), Y = Math.round(y), f = Math.sin(E.t * 16 + q.bfly) > 0; c.fillRect(X - (f ? 2 : 1), Y, f ? 2 : 1, 2); c.fillRect(X + 1, Y, f ? 2 : 1, 2); c.fillStyle = '#3a3448'; c.fillRect(X, Y, 1, 2); }
     else if (q.leaf) { if (q.sw !== undefined) y += Math.sin(E.t * 3 + q.sw) * 4; c.fillRect(Math.round(x), Math.round(y), 2, 1); c.fillRect(Math.round(x) + (Math.floor(E.t * 6 + x) % 2), Math.round(y) + 1, 1, 1); }
     else c.fillRect(Math.round(x), Math.round(y), 2, 2);
     c.globalAlpha = 1;
