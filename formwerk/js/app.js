@@ -3,9 +3,10 @@ import { EXERCISES } from './exercises.js';
 import { MUS, EQ, CAT, LVL, EQ_SETS, GOALS, SKILLS, generate, defItem } from './plans.js';
 import * as ST from './stats.js';
 import { S, load, save, exportCode, importCode, reset } from './store.js';
-import { figure, figInit } from './anim.js';
+import { figure, figInit, guess, moveName } from './anim.js';
+import { initBody, setSex, bodyState } from './body.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -29,10 +30,10 @@ const plan = (id) => S.plans.find((p) => p.id === id);
 const active = () => plan(S.active) || S.plans[0] || null;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 2600); }
 
-/** Bild oder Figur einer Übung. Zwei Fotos wechseln als kleine Animation. */
+/** 3D-Figur einer Übung: klein als Standbild, mit cls 'anim' als laufende Bewegung. Solange die Figur lädt, zeigt eine Strichfigur die Bewegung. */
 function media(e, cls = '') {
-  if (e.img) return `<div class="media ph ${cls}"><img src="img/ex/${e.id}_0.jpg" alt="" loading="lazy">${e.img > 1 && cls ? `<img class="b" src="img/ex/${e.id}_1.jpg" alt="" loading="lazy">` : ''}</div>`;
-  return `<div class="media fig ${cls}">${figure(e, !!cls)}</div>`;
+  const st = bodyState();
+  return `<div class="media fig ${cls}">${st.failed ? '' : `<canvas class="b3" data-ex="${e.id}" ${cls ? 'data-live' : ''} width="8" height="8"></canvas>`}${st.ready && !st.failed ? '' : figure(e, !!cls)}</div>`;
 }
 const chip = (t, c = '') => `<span class="chip ${c}">${esc(t)}</span>`;
 const tags = (e) => chip(CAT[e.c], 'c-' + e.c) + chip(MUS[e.m]) + chip(EQ[e.e]) + chip(LVL[e.l]) + chip(e.t ? 'auf Zeit' : 'Wiederholungen');
@@ -198,10 +199,11 @@ PAGES.session = () => {
 // ---------- Profil ----------
 PAGES.profile = () => head('Einstellungen', 'home') + `
   <section class="card"><label class="fld">Körpergewicht in kg<input type="number" inputmode="decimal" value="${S.profile.kg}" data-c="kg"></label><p class="hint">Wird nur für die Kalorien-Schätzung gebraucht.</p>
-  <label class="fld chk"><input type="checkbox" ${S.profile.sound ? 'checked' : ''} data-c="sound"> Signaltöne für Timer und Pausen</label></section>
+  <label class="fld chk"><input type="checkbox" ${S.profile.sound ? 'checked' : ''} data-c="sound"> Signaltöne für Timer und Pausen</label>
+  <label class="fld">Figur in den Animationen<select data-c="fig"><option value="m" ${S.profile.fig === 'f' ? '' : 'selected'}>Mann</option><option value="f" ${S.profile.fig === 'f' ? 'selected' : ''}>Frau</option></select></label></section>
   <section class="card"><h3>Sicherung</h3><p class="hint">Alles liegt nur auf diesem Gerät. Mit dem Code kannst du deine Daten sichern oder auf ein anderes Gerät bringen.</p>
   <button class="btn" data-a="export">Sicherungs-Code kopieren</button><textarea id="code" placeholder="Code hier einfügen …"></textarea><button class="btn ghost" data-a="import">Code laden</button></section>
-  <button class="btn ghost danger" data-a="reset">Alles zurücksetzen</button><p class="hint">Formwerk ${VERSION} · Übungsfotos: free-exercise-db (gemeinfrei)</p>`;
+  <button class="btn ghost danger" data-a="reset">Alles zurücksetzen</button><p class="hint">Formwerk ${VERSION} · 3D-Figur: Quaternius (CC0) · three.js (MIT)</p>`;
 
 // ---------- Übungs-Blatt ----------
 function closeSheet() { sheet.className = ''; sheet.innerHTML = ''; }
@@ -219,8 +221,19 @@ function newExSheet() {
     <div class="row"><label class="fld">Bereich${sel('nx_c', CAT)}</label><label class="fld">Art${sel('nx_t', { 0: 'Wiederholungen', 1: 'auf Zeit' })}</label></div>
     <div class="row"><label class="fld">Muskel${sel('nx_m', MUS)}</label><label class="fld">Gerät${sel('nx_e', EQ)}</label></div>
     <label class="fld">Stufe${sel('nx_l', { 1: LVL[1], 2: LVL[2], 3: LVL[3] })}</label>
-    <label class="fld">Hinweis zur Ausführung<textarea id="nx_h" placeholder="Worauf achten?"></textarea></label>
+    <label class="fld">Beschreibe die Bewegung<textarea id="nx_h" data-c="nxd" placeholder="z. B. Sandsack vor der Brust halten und tief in die Hocke gehen"></textarea></label>
+    <h3>Animation</h3><p class="hint">Aus Name und Beschreibung wird die passendste Bewegung gewählt. Passt sie nicht, tippe einen anderen Vorschlag an.</p>
+    <div id="nx_prev"></div>
     <button class="btn big" data-a="saveex">Speichern</button>`);
+  U.neu = { id: '_neu', n: '', m: 'chest', p: 'custom', mv: null, pick: 0 }; nxUpdate(true);
+}
+/** Vorschau der eigenen Übung: Text auswerten, Vorschläge zeigen. */
+function nxUpdate(full) {
+  const n = U.neu; if (!n || !$('#nx_n')) return;
+  n.m = $('#nx_m').value; const g = guess($('#nx_n').value + ' ' + $('#nx_h').value, n);
+  if (!n.pick || !g.find((x) => x.k === n.mv)) { n.mv = g[0].k; n.pick = 0; }
+  const chips = g.map((x) => `<button class="chip ${x.k === n.mv ? 'on' : ''}" data-a="nxpick" data-k="${x.k}">${moveName(x.k)}</button>`).join('');
+  if (full || !$('#nx_chips')) $('#nx_prev').innerHTML = `${media(n, 'anim')}<div class="chips" id="nx_chips">${chips}</div>`; else $('#nx_chips').innerHTML = chips;
 }
 
 // ---------- Training ----------
@@ -232,7 +245,7 @@ function startWorkout() {
     items: d.items.map((it) => { const l = lastSets(it.ex), w = l && !it.t ? l[l.length - 1].w || it.w : it.w; return { ex: it.ex, t: it.t, tgt: it.tgt, rest: it.rest, w0: w, sets: [...Array(it.sets)].map(() => ({ v: it.tgt, w, done: 0 })) }; }) };
   seek(0); save(); beep([660]); go('workout');
 }
-const setIdx = (it) => it.sets.findIndex((x) => !x.done);
+const setIdx = (it) => it.skip ? -1 : it.sets.findIndex((x) => !x.done);
 function seek(i) { const c = cur(); c.i = i; c.hold = 0; const it = c.items[i], k = setIdx(it); c.in = k < 0 ? null : { v: it.sets[k].v, w: it.sets[k].w }; }
 function nextOpen(from) { const c = cur(), n = c.items.length; for (let k = 1; k <= n; k++) { const j = (from + k) % n; if (setIdx(c.items[j]) >= 0) return j; } return -1; }
 function logSet(v) {
@@ -250,12 +263,13 @@ PAGES.workout = () => {
   const it = c.items[c.i], e = X(it.ex), k = setIdx(it), l = lastSets(it.ex), n = c.items.length, done = it.sets.filter((x) => x.done);
   const stp = (key, v, step, unit) => `<div class="stp"><button data-a="stp" data-k="${key}" data-d="${-step}">−</button><label><input type="number" inputmode="decimal" value="${v}" data-c="win" data-k="${key}"><small>${unit}</small></label><button data-a="stp" data-k="${key}" data-d="${step}">＋</button></div>`;
   let body;
-  if (k < 0) body = `<p class="ok">Alle Sätze erledigt ✓</p><button class="btn big" data-a="wnext">${nextOpen(c.i) < 0 ? 'Training abschließen' : 'Nächste Übung'}</button>`;
+  if (it.skip) body = `<p class="ok skp">Übersprungen</p><button class="btn" data-a="wsk" data-i="${c.i}">Doch machen</button><button class="btn big" data-a="wnext">${nextOpen(c.i) < 0 ? 'Training abschließen' : 'Nächste Übung'}</button>`;
+  else if (k < 0) body = `<p class="ok">Alle Sätze erledigt ✓</p><button class="btn big" data-a="wnext">${nextOpen(c.i) < 0 ? 'Training abschließen' : 'Nächste Übung'}</button>`;
   else if (it.t) body = `<div class="clock ${c.hold ? 'run' : ''}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle id="ring" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><b id="hold">${fmt(it.tgt)}</b><small id="holdmsg">Ziel ${tgt(it)}</small></div>
       ${c.hold ? `<button class="btn big stop" data-a="hstop">Stopp &amp; eintragen</button>` : `<button class="btn big" data-a="hstart">▶ Timer starten</button><button class="btn ghost" data-a="hskip">Ohne Timer abhaken (${tgt(it)})</button>`}`;
   else body = `<div class="stps">${stp('v', c.in.v, 1, 'Wiederholungen')}${stp('w', kg(c.in.w).replace(',', '.'), 2.5, ['none', 'bar', 'dip', 'ring'].includes(e.e) ? 'kg Zusatzgewicht' : 'kg')}</div><button class="btn big" data-a="setdone">Satz fertig ✓</button>`;
-  return `<header class="hd w"><button class="ic" data-a="wquit">✕</button><h1>${esc(c.name)}</h1><b id="wclock">${fmt((Date.now() - c.start) / 1000)}</b></header>
-    <div class="dots">${c.items.map((x, i) => `<button data-a="wjump" data-i="${i}" class="${i === c.i ? 'on' : ''} ${setIdx(x) < 0 ? 'dd' : ''}">${i + 1}</button>`).join('')}</div>
+  return `<header class="hd w"><button class="ic" data-a="wquit">✕</button><h1>${esc(c.name)}</h1><button class="chip ovb" data-a="wov">◎ Übersicht</button><b id="wclock">${fmt((Date.now() - c.start) / 1000)}</b></header>
+    <div class="dots">${c.items.map((x, i) => `<button data-a="wjump" data-i="${i}" class="${i === c.i ? 'on' : ''} ${x.skip ? 'sk' : setIdx(x) < 0 ? 'dd' : ''}">${i + 1}</button>`).join('')}</div>
     <div id="rest" class="rest" style="display:none"><div><small>Pause</small><b id="restt">0:00</b></div><div class="rbar"><i id="restbar"></i></div><button data-a="radd">+15 s</button><button data-a="rskip">Weiter</button></div>
     <section class="wcard">${media(e, 'anim')}
       <small class="cnt">Übung ${c.i + 1} von ${n}</small><h2 data-a="ex" data-id="${e.id}">${esc(e.n)}</h2><p class="cue">${esc(e.h || '')}</p>
@@ -265,6 +279,32 @@ PAGES.workout = () => {
     </section>
     <footer class="wf"><button class="btn ghost" data-a="wprev" ${c.i ? '' : 'disabled'}>‹ Zurück</button><button class="btn ghost" data-a="wend">Beenden</button><button class="btn ghost" data-a="wskip">Überspringen ›</button></footer>`;
 };
+// ---------- Übersicht über das laufende Training: Übungen im Kreis ----------
+const itState = (x, i, c) => x.skip ? 'sk' : setIdx(x) < 0 ? 'dd' : i === c.i ? 'on' : '';
+PAGES.wover = () => {
+  const c = cur(); if (!c) return PAGES.home();
+  const n = c.items.length, dn = c.items.filter((x) => !x.skip && setIdx(x) < 0).length, R = n > 10 ? 43 : 40, sz = n <= 6 ? 26 : n <= 9 ? 21 : n <= 12 ? 17 : 14;
+  const sets = (x) => `${x.sets.filter((s) => s.done).length}/${x.sets.length}`;
+  return `<header class="hd w"><button class="ic" data-a="wback">‹</button><h1>${esc(c.name)}</h1><b id="wclock">${fmt((Date.now() - c.start) / 1000)}</b></header>
+    <div class="ring" style="--sz:${sz}%">${c.items.map((x, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return `<button class="rn ${itState(x, i, c)}" style="left:${50 + Math.cos(a) * R}%;top:${50 + Math.sin(a) * R}%" data-a="wo" data-i="${i}">${media(X(x.ex))}<i>${i + 1}</i><em>${x.skip ? '–' : sets(x)}</em></button>`; }).join('')}
+      <button class="rc" data-a="wback"><b>${dn}<small>/${n}</small></b><span>Übungen fertig</span><u>Weiter ▶</u></button></div>
+    <p class="hint">Tippe eine Übung an: Bewegung ansehen, Sätze, Wiederholungen, Gewicht und Pause ändern, überspringen oder vorziehen.</p>
+    <ol class="olist">${c.items.map((x, i) => `<li class="${itState(x, i, c)}"><div data-a="wo" data-i="${i}"><b>${i + 1}. ${esc(X(x.ex).n)}</b><small>${x.skip ? 'übersprungen' : `${sets(x)} Sätze · ${tgt(x)}${x.w0 ? ' · ' + kg(x.w0) + ' kg' : ''}`}</small></div><button class="ic" data-a="wmv" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'}>↑</button><button class="ic" data-a="wmv" data-i="${i}" data-d="1" ${i < n - 1 ? '' : 'disabled'}>↓</button></li>`).join('')}</ol>
+    <footer class="wf"><button class="btn ghost" data-a="wend">Training beenden</button></footer>`;
+};
+function woSheet(i) {
+  const c = cur(), it = c.items[i], e = X(it.ex), open = it.sets.filter((x) => !x.done).length, dn = it.sets.length - open, own = ['none', 'bar', 'dip', 'ring'].includes(e.e);
+  const row = (k, label, val, step) => `<div class="mrow"><span>${label}</span><div class="stp sm"><button data-a="wmod" data-i="${i}" data-k="${k}" data-d="${-step}">−</button><label><b>${val}</b></label><button data-a="wmod" data-i="${i}" data-k="${k}" data-d="${step}">＋</button></div></div>`;
+  U.wo = i;
+  openSheet(`${media(e, 'anim')}<h2>${esc(e.n)}</h2><div class="chips">${tags(e)}</div><p class="cue">${esc(e.h || '')}</p>
+    ${row('sets', `Sätze${dn ? ` <small>(${dn} erledigt)</small>` : ''}`, it.sets.length, 1)}
+    ${it.t ? row('tgt', 'Dauer je Satz', fmt(it.tgt), isMin(it) ? 60 : 5) : row('tgt', 'Wiederholungen', it.tgt, 1)}
+    ${it.t ? '' : row('w', own ? 'Zusatzgewicht' : 'Gewicht', kg(it.w0 || 0) + ' kg', 2.5)}
+    ${row('rest', 'Pause danach', fmt(it.rest || 0), 15)}
+    <div class="row">${i ? `<button class="btn ghost" data-a="wmv" data-i="${i}" data-d="-1">↑ Früher</button>` : ''}${i < c.items.length - 1 ? `<button class="btn ghost" data-a="wmv" data-i="${i}" data-d="1">↓ Später</button>` : ''}</div>
+    <button class="btn ghost" data-a="wsk" data-i="${i}">${it.skip ? 'Doch machen' : 'Heute überspringen'}</button>
+    ${it.skip || !open ? '' : `<button class="btn big" data-a="wgo" data-i="${i}">Jetzt diese Übung ▶</button>`}`);
+}
 const RPE = ['', 'sehr leicht', 'sehr leicht', 'leicht', 'leicht', 'mittel', 'mittel', 'anstrengend', 'hart', 'sehr hart', 'alles gegeben'];
 PAGES.finish = () => {
   const c = cur(); if (!c) return PAGES.home();
@@ -336,8 +376,8 @@ const A = {
   delplan: () => { if (!confirm('Diesen Plan wirklich löschen?')) return; S.plans = S.plans.filter((p) => p.id !== U.arg.id); if (S.active === U.arg.id) S.active = S.plans[0] ? S.plans[0].id : null; save(); go('plans'); },
   fcat: (d) => { U.f.c = d.v; render(); },
   skill: (d) => { S.skills[d.id] ? delete S.skills[d.id] : S.skills[d.id] = 1; save(); render(); },
-  newex: newExSheet,
-  saveex: () => { const n = $('#nx_n').value.trim(); if (!n) return toast('Bitte einen Namen eingeben'); S.custom.push({ id: 'x' + Date.now().toString(36), n, own: 1, p: 'custom', c: $('#nx_c').value, t: +$('#nx_t').value, m: $('#nx_m').value, e: $('#nx_e').value, l: +$('#nx_l').value, h: $('#nx_h').value.trim() }); reindex(); save(); closeSheet(); render(); toast('Übung gespeichert'); },
+  newex: newExSheet, nxpick: (d) => { U.neu.mv = d.k; U.neu.pick = 1; nxUpdate(); },
+  saveex: () => { const n = $('#nx_n').value.trim(); if (!n) return toast('Bitte einen Namen eingeben'); S.custom.push({ id: 'x' + Date.now().toString(36), n, own: 1, p: 'custom', c: $('#nx_c').value, t: +$('#nx_t').value, m: $('#nx_m').value, e: $('#nx_e').value, l: +$('#nx_l').value, h: $('#nx_h').value.trim(), mv: U.neu && U.neu.mv }); reindex(); save(); closeSheet(); render(); toast('Übung gespeichert'); },
   delex: (d) => { if (!confirm('Übung löschen? Sie verschwindet auch aus deinen Plänen.')) return; S.custom = S.custom.filter((e) => e.id !== d.id); S.plans.forEach((p) => p.days.forEach((x) => x.items = x.items.filter((i) => i.ex !== d.id))); reindex(); save(); closeSheet(); render(); },
   stat: (d) => { U.stat = d.k; render(); },
   delsession: () => { if (!confirm('Diese Einheit löschen?')) return; S.log = S.log.filter((s) => s.id !== U.arg.id); save(); go('stats'); },
@@ -353,6 +393,18 @@ const A = {
   hskip: () => logSet(cur().items[cur().i].tgt),
   radd: () => { const c = cur(); c.rest += 15000; c.restAll += 15; save(); }, rskip: () => { cur().rest = 0; save(); tick(); },
   wjump: (d) => { seek(+d.i); save(); render(); },
+  wov: () => go('wover'), wback: () => { const c = cur(); if (setIdx(c.items[c.i]) < 0) { const nx = nextOpen(c.i); if (nx >= 0) seek(nx); } go('workout'); },
+  wo: (d) => woSheet(+d.i), wgo: (d) => { cur().rest = 0; seek(+d.i); save(); go('workout'); },
+  wsk: (d) => { const c = cur(), i = +d.i; c.items[i].skip = c.items[i].skip ? 0 : 1; if (i === c.i) seek(i); save(); const sh = sheet.className; render(); if (sh) woSheet(i); },
+  wmv: (d) => { const c = cur(), l = c.items, i = +d.i, j = i + +d.d; if (j < 0 || j >= l.length) return; const me = l[c.i]; [l[i], l[j]] = [l[j], l[i]]; c.i = l.indexOf(me); save(); const sh = sheet.className; render(); if (sh) woSheet(j); },
+  wmod: (d) => {
+    const c = cur(), i = +d.i, it = c.items[i], dv = +d.d, open = it.sets.filter((x) => !x.done);
+    if (d.k === 'sets') { if (dv > 0) it.sets.push({ v: it.tgt, w: it.w0, done: 0 }); else if (open.length && it.sets.length > 1) it.sets.splice(it.sets.lastIndexOf(open[open.length - 1]), 1); }
+    if (d.k === 'tgt') { it.tgt = Math.max(it.t ? 5 : 1, it.tgt + dv); open.forEach((x) => x.v = it.tgt); }
+    if (d.k === 'w') { it.w0 = Math.max(0, (it.w0 || 0) + dv); open.forEach((x) => x.w = it.w0); }
+    if (d.k === 'rest') it.rest = Math.max(0, (it.rest || 0) + dv);
+    if (i === c.i && !c.hold) seek(i); save(); render(); woSheet(i);
+  },
   wprev: () => { seek(cur().i - 1); save(); render(); },
   wskip: () => { const c = cur(), nx = nextOpen(c.i); if (nx < 0 || nx === c.i) return go('finish'); seek(nx); save(); render(); },
   wnext: () => { const nx = nextOpen(cur().i); if (nx < 0) return go('finish'); seek(nx); save(); render(); },
@@ -367,7 +419,7 @@ const C = {
   pname: (el) => { plan(U.arg.id).name = el.value.trim() || 'Plan'; }, dname: (el) => { curDay().name = el.value.trim() || 'Tag'; },
   item: (el, d) => { const it = curDay().items[+d.i]; let v = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); if (d.k === 'tgt' && isMin(it)) v *= 60; if (d.k === 'sets') v = Math.max(1, Math.min(20, Math.round(v))); it[d.k] = v; },
   filter: (el, d) => { U.f[d.k] = el.value; $('#liblist').innerHTML = libList(); return 1; },
-  kg: (el) => { S.profile.kg = Math.max(30, Math.min(250, parseFloat(el.value.replace(',', '.')) || 75)); }, sound: (el) => { S.profile.sound = el.checked ? 1 : 0; },
+  kg: (el) => { S.profile.kg = Math.max(30, Math.min(250, parseFloat(el.value.replace(',', '.')) || 75)); }, sound: (el) => { S.profile.sound = el.checked ? 1 : 0; }, fig: (el) => { S.profile.fig = el.value; setSex(el.value); },
   win: (el, d) => { cur().in[d.k] = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); return 1; },
 };
 document.addEventListener('click', (ev) => {
@@ -375,13 +427,14 @@ document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
   A[el.dataset.a](el.dataset, el);
 });
-document.addEventListener('change', (ev) => { const el = ev.target, k = el.dataset.c; if (!k || k === 'q') return; const keep = C[k](el, el.dataset); save(); if (!keep && k !== 'pname' && k !== 'dname') render(); });
-document.addEventListener('input', (ev) => { if (ev.target.dataset.c === 'q') { U.f.q = ev.target.value; $('#liblist').innerHTML = libList(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'finish'].includes(U.page)) wake(true); });
+document.addEventListener('change', (ev) => { const el = ev.target, k = el.dataset.c; if (el.id === 'nx_m') return nxUpdate(); if (!k || k === 'q' || k === 'nxd') return; const keep = C[k](el, el.dataset); save(); if (!keep && k !== 'pname' && k !== 'dname') render(); });
+document.addEventListener('input', (ev) => { if (ev.target.id === 'nx_n' || ev.target.id === 'nx_h') nxUpdate(); if (ev.target.dataset.c === 'q') { U.f.q = ev.target.value; $('#liblist').innerHTML = libList(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'wover', 'finish'].includes(U.page)) wake(true); });
 window.addEventListener('pagehide', save);
 
 load(); reindex();
 if (S.cur) U.page = 'workout';
-render(); setInterval(tick, 200); figInit((id) => BY[id]);
+render(); setInterval(tick, 200); const finder = (id) => id === '_neu' ? U.neu : BY[id];
+figInit(finder); initBody(finder, S.profile.fig || 'm');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then((r) => { r.update(); let re = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!re && !S.cur) { re = true; location.reload(); } }); }).catch(() => {});
 window.FW = { S: () => S, go, A, X, all, generate, tick, U: () => U };

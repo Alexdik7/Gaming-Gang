@@ -31,5 +31,6 @@ assert not miss, miss
 open(os.path.join(root, 'js', 'exercises.js'), 'w', encoding='utf8').write(
     '// Erzeugt von tools/build.py – nicht von Hand ändern, Quelle ist tools/uebungen.txt\nexport const EXERCISES = [\n'
     + ',\n'.join(json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in out) + '\n];\n')
-json.dump([f for f in sorted(os.listdir(os.path.join(root, 'img', 'ex')))], open(os.path.join(root, 'img', 'list.json'), 'w'))
+if os.path.isdir(os.path.join(root, 'img', 'ex')):
+    json.dump([f for f in sorted(os.listdir(os.path.join(root, 'img', 'ex')))], open(os.path.join(root, 'img', 'list.json'), 'w'))
 print(len(out), 'Übungen,', sum(1 for e in out if e.get('img')), 'mit Bild')
