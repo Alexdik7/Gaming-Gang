@@ -20,6 +20,7 @@ export const BAL = {
   deadline: 200,         // Spielminuten Zeit für eine Lieferung
   relDeal: 7, relMiss: -12, relQual: 6,
   palSampleEvery: 45,    // Sekunden Pause zwischen zwei Proben von Mo
+  breedCost: 400, breedSeeds: 3, ownOrder: 0.6, hypePer: 0.004, hypeMax: 0.5,   // eigene Kreuzungen
   sampleBase: 0.55,      // Chance, dass eine Probe überzeugt
   // Polizei: Streife mit Sichtkegel. Verdacht steigt nur, wenn man mit Ware gesehen wird.
   cop: { speed: 1.5, chase: 3.4, range: 6.5, half: 0.62, rise: 9, perBag: 1.5, decay: 5, catch: 0.95, lose: 11, loseT: 3, homeT: 2.5, cool: 25, carry: 10, fine: 0.25, minFine: 20, second: 3 },
@@ -36,9 +37,9 @@ export const BAL = {
 };
 
 export const STRAINS = {
-  hof:  { name: 'Hofgrün',     seed: 10, grow: 110, yield: 6, price: 13, rank: 1, col: 0x6fcf4a, bud: 0xb7e36a },
-  purp: { name: 'Purpurdunst', seed: 26, grow: 150, yield: 7, price: 24, rank: 3, col: 0x4fae6a, bud: 0xb06ae0 },
-  gold: { name: 'Goldlunge',   seed: 70, grow: 190, yield: 8, price: 42, rank: 5, col: 0x8fc94a, bud: 0xf2c544 },
+  hof:  { w: ['Hof', 'grün'], name: 'Hofgrün',     seed: 10, grow: 110, yield: 6, price: 13, rank: 1, col: 0x6fcf4a, bud: 0xb7e36a },
+  purp: { w: ['Purpur', 'dunst'], name: 'Purpurdunst', seed: 26, grow: 150, yield: 7, price: 24, rank: 3, col: 0x4fae6a, bud: 0xb06ae0 },
+  gold: { w: ['Gold', 'lunge'], name: 'Goldlunge',   seed: 70, grow: 190, yield: 8, price: 42, rank: 5, col: 0x8fc94a, bud: 0xf2c544 },
 };
 
 // Zutaten für den Mischtisch: 1 g lose Ware + 1 Zutat = 1 g Mischung. mul = Preisfaktor.
@@ -87,22 +88,40 @@ export const SHOP = [
 
 // Team: einmalige Ablöse + Tageslohn (wird morgens abgezogen).
 export const CREW = {
-  gardener: { name: 'Paula', job: 'Gärtnerin', desc: 'Gießt alle Pflanzen, bevor sie austrocknen', hire: 300, wage: 60, rank: 3, look: { top: 0x7ab648, leg: 0x4a5a3a, hair: 0x8a5a2a, skin: 0xf0c8a4 } },
-  packer:   { name: 'Emre', job: 'Packer', desc: 'Packt lose Ware am Tisch in Tütchen', hire: 250, wage: 50, rank: 3, look: { top: 0xe08a3a, leg: 0x3a3f4a, hair: 0x1a1a1f, skin: 0xc9966b } },
+  gardener: { name: 'Paula', job: 'Botanikerin', desc: 'Kümmert sich um die Pflanzen im Haus und lernt dabei dazu', hire: 300, wage: 60, rank: 2, look: { top: 0x7ab648, leg: 0x4a5a3a, hair: 0x8a5a2a, skin: 0xf0c8a4 } },
+  packer:   { name: 'Emre', job: 'Abpacker', desc: 'Packt lose Ware am Tisch in Tütchen und wird immer schneller', hire: 250, wage: 50, rank: 2, look: { top: 0xe08a3a, leg: 0x3a3f4a, hair: 0x1a1a1f, skin: 0xc9966b } },
   runner:   { name: 'Nico', job: 'Läufer', desc: 'Liefert angenommene Aufträge aus und behält 20 %', hire: 500, wage: 90, rank: 4, cut: 0.2, look: { top: 0x3a3f4a, leg: 0x23262b, hair: 0xd8b04a, skin: 0xe8b890 } },
 };
 
 // Kundschaft. like = Lieblingssorte, size = Bestellmenge, pay = Zahlfaktor,
 // via = wer empfiehlt (ab Beziehung 35). Ohne via: per Probe auf der Straße gewinnen.
 // Lehrling: kostet nichts, wächst mit Vertrauen (jede Tour +1) – Stufen schalten mehr frei
+// Team-Stufen: Erfahrung kommt aus der eigenen Arbeit (s.cxp[k]); jede Stufe schaltet etwas frei.
+export const TEAM = {
+  gardener: [
+    { xp: 0, title: 'Gärtnerin', text: 'gießt und bekämpft Schädlinge' },
+    { xp: 12, title: 'Pflanzenkennerin', text: 'doppelt so schnell, erntet reife Pflanzen selbst' },
+    { xp: 35, title: 'Züchterin', text: 'pflanzt nach deinem Anbauplan nach und kauft die Samen' },
+    { xp: 70, title: 'Botanikerin', text: 'erfindet eine eigene Kreuzung', breeds: 1 },
+    { xp: 140, title: 'Meisterbotanikerin', text: 'zweite Kreuzung, +15 % Ertrag bei jeder Ernte', breeds: 2, yield: 1.15 },
+  ],
+  packer: [
+    { xp: 0, title: 'Abpacker', every: 1.5, text: '1 Tütchen alle 1,5 s' },
+    { xp: 25, title: 'Schnellpacker', every: 0.9, text: 'packt deutlich schneller' },
+    { xp: 80, title: 'Lagerist', every: 0.55, buy: 1, text: 'noch schneller, kauft leere Tütchen selbst nach' },
+    { xp: 200, title: 'Bandführer', every: 0.15, buy: 1, belt: 1, text: 'Fließband: ein Tütchen nach dem anderen im Sekundentakt' },
+    { xp: 500, title: 'Fabrikchef', every: 0.05, buy: 1, belt: 1, q: 0.05, text: 'Fließband auf Hochtouren, sauberer gepackt (+5 % Qualität)' },
+  ],
+};
+
 export const PAL = {
   name: 'Mo', after: 5, tip: 25, look: { top: 0xf2c14e, leg: 0x3a4a6a, hair: 0x2a1d14, skin: 0xb98058 },
   lv: [
-    { xp: 0, title: 'Neuling', speed: 2.6, bonus: 0, dodge: 0.1, samp: 0, text: 'liefert jede Bestellung, verteilt Proben' },
-    { xp: 5, title: 'Laufbursche', speed: 2.9, bonus: 0.05, dodge: 0.3, samp: 0.05, text: '+5 % Ertrag pro Deal, schneller' },
-    { xp: 15, title: 'Kurier', speed: 3.2, bonus: 0.1, dodge: 0.5, samp: 0.1, text: '+10 % Ertrag, weicht der Streife oft aus' },
-    { xp: 35, title: 'Vertrauter', speed: 3.6, bonus: 0.18, dodge: 0.7, samp: 0.15, text: '+18 % Ertrag, Proben überzeugen öfter' },
-    { xp: 70, title: 'Partner', speed: 4.0, bonus: 0.25, dodge: 0.9, samp: 0.2, scout: 1, text: '+25 % Ertrag, bringt jeden Morgen einen Kontakt mit' },
+    { xp: 0, title: 'Neuling', ride: '', speed: 2.6, bonus: 0, dodge: 0.1, samp: 0, text: 'liefert jede Bestellung, verteilt Proben' },
+    { xp: 5, title: 'Radkurier', ride: 'bike', speed: 3.8, bonus: 0.05, dodge: 0.3, samp: 0.05, text: 'fährt Fahrrad, +5 % Ertrag pro Deal' },
+    { xp: 15, title: 'Kurier', ride: 'scooter', speed: 5.0, bonus: 0.1, dodge: 0.5, samp: 0.1, text: 'fährt E-Scooter, +10 % Ertrag, weicht der Streife oft aus' },
+    { xp: 35, title: 'Vertrauter', ride: 'moped', speed: 6.4, bonus: 0.18, dodge: 0.7, samp: 0.15, text: 'fährt Moped, +18 % Ertrag, Proben überzeugen öfter' },
+    { xp: 70, title: 'Partner', ride: 'car', speed: 8.5, bonus: 0.25, dodge: 0.9, samp: 0.2, scout: 1, text: 'fährt Auto, +25 % Ertrag, bringt jeden Morgen einen Kontakt mit' },
   ],
 };
 export const PEOPLE = [
@@ -113,6 +132,12 @@ export const PEOPLE = [
   { id: 'tarek', perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Tarek', like: 'purp', size: [2, 4], pay: 1.1, via: 'mira', mix: 'honig', look: { top: 0x8a4fd0, leg: 0x22252e, hair: 0x101014, skin: 0xb9855c }, say: 'Mira schickt mich. Gute Ware?' },
   { id: 'omaelse', perk: { heat: 1 }, perkText: 'Lenkt die Streife ab: Verdacht klingt doppelt so schnell ab', name: 'Oma Else', like: 'hof', mix: 'honig', size: [1, 2], pay: 1.3, look: { top: 0xb98fb0, leg: 0x6b5a6b, hair: 0xdedede, skin: 0xf0cdb5 }, say: 'Für meine Knie, junger Mann.' },
   { id: 'jo', perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Jo', like: 'gold', size: [2, 5], pay: 1.2, via: 'tarek', mix: 'feuer', look: { top: 0x1f1f24, leg: 0x1f1f24, hair: 0xc23b3b, skin: 0xe2b08c }, say: 'Tarek sagt, du hast das Beste im Kiez.' },
+  { id: 'frieda', west: true, perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Marktfrau Frieda', like: 'hof', mix: 'zit', size: [3, 6], pay: 1.15, look: { top: 0xd0432f, leg: 0x3a3f4a, hair: 0xcfc8b6, skin: 0xf0c8a4 }, say: 'Zwischen Äpfeln und Eiern fällt das gar nicht auf. Bring mir was.' },
+  { id: 'jimi', west: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Gitarren-Jimi', like: 'purp', mix: 'minz', size: [2, 4], pay: 1.2, look: { top: 0x2f80c4, leg: 0x1f1f24, hair: 0x6a4a2a, skin: 0xd9a57c }, say: 'Ich spiel am Brunnen. Mit deinem Zeug klingt die Gitarre besser.' },
+  { id: 'gerda', west: true, perk: { seedDay: 1 }, perkText: 'Schenkt dir jeden Morgen einen Samen', name: 'Oma Gerda', like: 'hof', size: [2, 5], pay: 1.1, look: { top: 0x9a7fd0, leg: 0x5a5a66, hair: 0xe8e2d6, skin: 0xf0c8a4 }, say: 'Für den Rücken, Kindchen. Und für die Tauben hab ich Brot.' },
+  { id: 'ines', west: true, perk: { grow: 0.12 }, perkText: 'Pflanzen wachsen 12 % schneller', name: 'Försterin Ines', like: 'gold', mix: 'honig', size: [3, 6], pay: 1.3, look: { top: 0x4a6a3a, leg: 0x3a3426, hair: 0x8a5a2a, skin: 0xe2b08c }, say: 'Im Wald sieht uns keiner. Ich weiß, wie man Pflanzen glücklich macht.' },
+  { id: 'pit', west: true, perk: { bagsDay: 5 }, perkText: 'Schenkt dir jeden Morgen 5 Tütchen', name: 'Angler Pit', like: 'purp', size: [3, 5], pay: 1.2, look: { top: 0xb9856a, leg: 0x4a5a3a, hair: 0x3a2a1a, skin: 0xc9966b }, say: 'Die Fische beißen nicht. Dann wenigstens was zum Träumen.' },
+  { id: 'vito', west: true, perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Eismann Vito', like: 'gold', mix: 'feuer', size: [4, 7], pay: 1.35, look: { top: 0xf6f1e4, leg: 0xff6f91, hair: 0x14181c, skin: 0xb9855c }, say: 'Zwei Kugeln Vanille und dein Bestes – meine Stammgäste fragen schon.' },
   { id: 'bruno', perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Bruno', like: 'hof', mix: 'zit', size: [2, 4], pay: 1.1, park: true, look: { top: 0x7a5a3c, leg: 0x3d4b5c, hair: 0x4a3426, skin: 0xd9a57c }, say: 'Der Hund braucht Auslauf, ich brauch Entspannung.' },
   { id: 'lena', perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Lena', like: 'purp', mix: 'minz', size: [2, 4], pay: 1.2, park: true, look: { top: 0xff6f91, leg: 0x1f1f24, hair: 0x5a3a22, skin: 0xf0c8a4 }, say: 'Nach dem Laufen genau das Richtige.' },
   { id: 'kim', perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Kim', like: 'hof', mix: 'feuer', size: [2, 5], pay: 1.0, via: 'suse', look: { top: 0x4fb4ff, leg: 0x34495e, hair: 0x15151a, skin: 0xe9c09c }, say: 'Suse sagt, du lieferst sogar in den Park?' },
@@ -128,7 +153,7 @@ export const PEOPLE = [
 
 // Welt-Geometrie (Meter). x nach rechts, z zur Kamera hin.
 export const ROOM = { x0: -4, x1: 4, z0: -6, z1: 0, door: 0.8 };
-export const STREET = { x0: -22, x1: 22, z0: 0.35, z1: 10.2, roadZ0: 3.2, roadZ1: 7.6 };
+export const STREET = { x0: -72, x1: 22, z0: 0.35, z1: 10.2, roadZ0: 3.2, roadZ1: 7.6 };
 export const ROOM2 = { x0: 4.2, x1: 10.7, dz0: -4.3, dz1: -3.4 }; // Nebenzimmer rechts, Durchgang zwischen Spüle und Packtisch
 export const POT_POS = [[-3.1, -5.1], [-1.7, -5.1], [-0.3, -5.1], [1.1, -5.1], [-3.1, -3.4], [-1.7, -3.4],
   [5.3, -5.1], [6.7, -5.1], [8.1, -5.1], [9.5, -5.1], [9.8, -3.3], [9.8, -1.6]];
@@ -136,8 +161,13 @@ export const MIXER = [3.2, -0.65];
 export const SINK = [3.2, -5.2], TABLE = [3.15, -2.3], BED = [-2.9, -1.1];
 export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5, 2.1], [18, 8.9],
   [-11, 14], [-6, 20.3], [0.5, 16.5], [12.5, 20.6], [11.5, 12.8], // ab Index 7: Park
-  [27, 3], [37, 6], [44.5, 13.5], [30, 17.5], [36.5, 11.8], [24, 7.5]]; // ab Index 12: Hafen
-export const HARBOR_SPOT = 12;
+  [27, 3], [37, 6], [44.5, 13.5], [30, 17.5], [36.5, 11.8], [24, 7.5], // ab Index 12: Hafen
+  [-30, 1.6], [-41, 8.9], [-52, 1.8], [-63, 8.8], [-40, 14.6], [-29, 21], [-36, 22.4], [-52, 15], [-66, 16], [-54, 28], [-67, 24]]; // ab Index 18: Weststadt
+export const HARBOR_SPOT = 12, WEST_SPOT = 18;
+// Weststadt (v2.4): Straße bis x −72, südlich davon Marktplatz und Stadtwald mit See
+export const PLAZA = { x0: -46, x1: -25.5, z0: 10.2, z1: 24, fountain: [-35, 17, 1.7] };
+export const STALLS = [[-43.5, 11.6, -40.8, 13], [-31.5, 11.6, -28.8, 13], [-44.5, 20.6, -41.8, 22]];
+export const WOODS = { x0: -72, x1: -46, z0: 10.2, z1: 31, lake: [-60, 23, 4.2], hut: [-71, 26.5, -68, 29], fire: [-63.5, 14.2, 0.55] };
 // Hafen östlich der Straße: Container als Hindernisse [x0, z0, x1, z1], Bande läuft THUG_ROUTE ab
 export const HARBOR = { x0: 22, x1: 46, z0: 0.35, z1: 20 };
 export const HBLOCKS = [[30, 8, 35, 10.4], [39, 13.5, 41.4, 18.5], [25, 13, 27.4, 18], [33, 14, 38, 16.4], [22, 10.6, 26.3, 11.2], [43, 9, 44, 10], [43, 17, 44, 18]];
@@ -149,6 +179,21 @@ export const POND = [6.5, 16.8, 3.1];
 // Schrebergarten westlich des Parks: Beete im Freien (Topf-Index ab 100), Regentonne zum Füllen
 export const GARDEN = { x0: -22, x1: -17, z0: 11.4, z1: 16.6, gx: -19.5, gate: 1.0, shed: [-21.95, 15.9, -20.75, 16.6], barrel: [-19.9, 16.15] };
 export const PLOTS = [[-20.9, 12.5], [-18.2, 12.5], [-20.9, 14.65], [-18.2, 14.65]];
+export const WOOD_TREES = (() => {
+  let a = 77; const r = () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296), W = WOODS, out = [];
+  const keep = [...SPOTS.slice(WEST_SPOT), [W.fire[0], W.fire[1]]];
+  for (let n = 0; n < 400 && out.length < 30; n++) {
+    const x = W.x0 + 1 + r() * (W.x1 - W.x0 - 2), z = W.z0 + 1.6 + r() * (W.z1 - W.z0 - 2.4);
+    if (Math.hypot(x - W.lake[0], z - W.lake[1]) < W.lake[2] + 1.3) continue;
+    if (Math.abs(x + 58.3) < 1.7 && z < 18.5) continue;                       // Waldweg
+    if (x < W.hut[2] + 1.2 && z > W.hut[1] - 1.4) continue;
+    if (keep.some((q) => Math.hypot(x - q[0], z - q[1]) < 2.4) || out.some((q) => Math.hypot(x - q[0], z - q[1]) < 2.3)) continue;
+    out.push([+x.toFixed(2), +z.toFixed(2)]);
+  }
+  return out;
+})();
+export const WCIRC = [PLAZA.fountain, WOODS.lake, WOODS.fire, ...WOOD_TREES.map(([x, z]) => [x, z, 0.45])];
+export const WBLOCKS = [...STALLS, WOODS.hut];
 export const potPos = (i) => (i >= 100 ? PLOTS[i - 100] : POT_POS[i]);
 export const PARK_TREES = [[-14.5, 12.6], [-13.8, 20.8], [-8.5, 17], [-2.8, 13.2], [14.6, 15.2], [14.2, 21], [3, 21.2], [-4.5, 21.3]];
 export const CIRCLES = [POND, ...PARK_TREES.map(([x, z]) => [x, z, 0.45]), [-9, 12.3, 0.7], [1.5, 19.2, 0.7]];

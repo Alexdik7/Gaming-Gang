@@ -156,8 +156,8 @@ export class Ambient {
       for (const o of this.cars) if (o !== g && o.dir === g.dir) { const d = (o.position.x - x) * g.dir; if (d > 0 && d < 4.2) stop = true; }
       g.v += ((stop ? 0 : g.vmax) - g.v) * Math.min(1, dt * (stop ? 6 : 1.6));
       g.wait = stop && g.v < 0.3 ? g.wait + dt : 0; if (g.wait > 1.6) { g.wait = -4; this.honk = true; }
-      g.position.x += g.v * g.dir * dt; if (g.position.x * g.dir > 44) g.position.x = -27 * g.dir;
-      const k = Math.max(0, Math.min(1, (25.5 - Math.abs(g.position.x)) / 2.5)); g.visible = k > 0; g.scale.setScalar(k || 0.001);
+      g.position.x += g.v * g.dir * dt; if (g.dir > 0 ? g.position.x > 28 : g.position.x < -78) g.position.x = g.dir > 0 ? -78 : 28;
+      const k = Math.max(0, Math.min(1, Math.min(25.5 - g.position.x, g.position.x + 75.5) / 2.5)); g.visible = k > 0; g.scale.setScalar(k || 0.001);
       g.position.y = -0.01 + Math.abs(Math.sin(this.t * 9 + g.L)) * 0.012 * (g.v / g.vmax);
     }
     this.wet += ((rain ? 1 : 0) - this.wet) * Math.min(1, dt * 0.5);

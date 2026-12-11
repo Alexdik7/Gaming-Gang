@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v2.2.0)
+## Spielablauf (v2.4.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -71,5 +71,7 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v2.0** Nutzer-Rückmeldung: **Fix Proben** (Reichweite in `target()` war durch `bd = BAL.reach` gedeckelt; Unbekannte bleiben jetzt stehen, wenn man mit Ware näher als 2,8 m kommt). **Wegweiser** `sim.guide()` → Pfeile am Boden + Zielring (`view.guide`), Anzeige `#way`, Ring auf der Minikarte. **Handy**: Reiter mit Symbolen und Zählern, Übersichtsleiste `#phOv`, Aufträge getrennt nach „Angenommen“/„Neue Anfragen“. **Lehrling Mo** (`PAL` in data.js, `s.pal`, `sim.palJoin/palXp/palTip/palLv`, Laufzeit `sim.cw.pal`): kommt nach 5 Übergaben, kostet nichts, 5 Vertrauensstufen von 1 Tütchen/2 Touren bis Partner (+10 %, bringt Kontakte).
 - ✅ **v2.1** Schrebergarten: Shop-Ausbau `garden` (350 €, Rang 2) öffnet das Tor in der Hecke westlich des Parks (`GARDEN`, Beete `PLOTS`, `s.beds`, Topf-Index ab 100 über `sim.pot(i)`/`potPos(i)`). Regeln `BAL.out`: tagsüber 15 % schneller, nachts kaum Wachstum, trocknet schneller, Regen gießt, mehr Schädlinge, +25 % Ernte. Regentonne füllt die Kanne. Wegweiser und Minikarte kennen den Garten.
 - ✅ **v2.2** Mo ohne Grenzen: nimmt Anfragen selbst an und liefert (keine Tages- oder Größengrenze), jede Stufe bringt mehr Ertrag pro Deal (0/5/10/18/25 %), verteilt selbst Proben an Unbekannte, gelbes Namensschild `#palTag` mit Richtungspfeil; Proben-Fix: nach dem Laden laufen nur noch Unbekannte herum (`syncWalkers`), empfohlene Leute tauchen auf der Straße auf, sobald ihr Empfehler bekannt ist
+- ✅ **v2.3** Du bist der Boss – Team mit Stufen (`TEAM`, Erfahrung `s.cxp`, `crewLv`/`crewXp`): Botanikerin Paula gießt → erntet → pflanzt nach deinem Anbauplan (`s.plan`) → erfindet eigene Kreuzungen (`sim.breed(a, b)`, `s.breeds`, werden in `STRAINS` eingehängt, Nachfrage steigt mit dem Verkauf `s.hype`); Abpacker Emre wird schneller, kauft Tütchen nach und bekommt ein Fließband; Mo fährt je Stufe Fahrrad, E-Scooter, Moped, Auto (`PAL.lv[].ride`)
+- ✅ **v2.4** Weststadt – Karte etwa doppelt so groß: Straße bis x −72, Marktplatz mit Brunnen und Ständen (`PLAZA`, `STALLS`), Stadtwald mit See, Hütte und Lagerfeuer (`WOODS`, `WOOD_TREES`), Hindernisse `WCIRC`/`WBLOCKS`, 11 Treffpunkte ab `WEST_SPOT`, 6 neue Kunden (`PEOPLE[].west`, jetzt 24)
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

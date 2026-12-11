@@ -224,7 +224,7 @@ test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', ()
   sim.s.cust.lena.known = true; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
   sim.newOrder('lena'); const o = sim.s.orders.find((o) => o.who === 'lena'); sim.accept(o.id);
   assert.ok(o.spot >= PARK_SPOT, 'Park-Treffpunkt');
-  assert.equal(PEOPLE.length, 18);
+  assert.equal(PEOPLE.length, 24);
 });
 
 test('Tagesbericht: Einnahmen und Ausgaben werden gezählt', () => {
@@ -419,4 +419,49 @@ test('Nach dem Laden laufen nur Unbekannte herum', () => {
   assert.ok(!a.walkers.some((w) => w.id === id));
   const b = new Sim(JSON.parse(JSON.stringify(a.s)), rng());
   assert.ok(b.walkers.length > 0); assert.ok(b.walkers.every((w) => !b.s.cust[w.id].known), 'kein Bekannter mit Fragezeichen');
+});
+
+test('Team steigt auf: Botanikerin erntet, pflanzt nach Plan und kreuzt; Abpacker wird schneller', async () => {
+  const { TEAM } = await import('../js/data.js');
+  const sim = new Sim(null, rng(5));
+  sim.s.money = 5000; sim.s.xp = 99999; sim.s.crew.gardener = 1; sim.s.crew.packer = 1; sim.s.t = 8 * 60;
+  // Stufe 1: gießt nur, erntet nicht
+  sim.s.pots[0] = { strain: 'hof', g: 1, water: 1, care: 1 }; run(sim, 10);
+  assert.equal(sim.s.pots[0].strain, 'hof');
+  sim.s.cxp.gardener = TEAM.gardener[2].xp; sim.s.plan = 'hof'; sim.s.seeds.hof = 0;
+  run(sim, 30);
+  assert.ok(sim.s.stat.harvested >= 1, 'erntet selbst');
+  assert.ok(sim.s.pots.every((p) => p.strain === 'hof'), 'pflanzt nach Plan');
+  assert.ok(sim.s.cxp.gardener > TEAM.gardener[2].xp, 'sammelt Erfahrung');
+  // Kreuzung
+  assert.ok(sim.canBreed('hof', 'purp'));
+  sim.s.cxp.gardener = TEAM.gardener[3].xp; sim.s.seen.hof = sim.s.seen.purp = 1;
+  const m = sim.s.money; assert.ok(sim.breed('hof', 'purp'));
+  const b = sim.s.breeds[0]; assert.equal(b.name, 'Hofdunst'); assert.ok(sim.s.money < m); assert.ok(sim.s.seeds[b.k] > 0);
+  assert.ok(sim.shop.some((i) => i.strain === b.k)); assert.equal(sim.canBreed('purp', 'hof'), 'Alle Kreuzungen vergeben');
+  sim.s.hype[b.k] = 0.3; assert.ok(sim.demand(b.k) > 1.29);
+  const again = new Sim(JSON.parse(JSON.stringify(sim.s)), rng()); assert.equal(again.s.breeds[0].name, 'Hofdunst');
+  assert.ok(sim.renameBreed(b.k, 'Kiezgold')); assert.equal(sim.s.breeds[0].name, 'Kiezgold');
+  // Abpacker
+  sim.s.plan = null; sim.s.buds = { hof: { n: 400, q: 0.8 } }; sim.s.baggies = 400; sim.s.bags = {};
+  run(sim, 15); const slow = sim.s.bags.hof.n; assert.ok(slow >= 8 && slow <= 12, 'Stufe 1: ' + slow);
+  sim.s.cxp.packer = TEAM.packer[3].xp; sim.s.bags = {}; run(sim, 15);
+  assert.ok(sim.s.bags.hof.n > slow * 5, 'Fließband: ' + sim.s.bags.hof.n); assert.ok(sim.cw.packer.belt);
+  sim.s.baggies = 0; run(sim, 2); assert.ok(sim.s.baggies > 0, 'kauft Tütchen nach');
+  new Sim(null, rng());
+});
+
+test('Weststadt: Straße, Marktplatz und Wald sind begehbar, Treffpunkte frei', async () => {
+  const { SPOTS, WEST_SPOT, PLAZA, WOODS, WOOD_TREES } = await import('../js/data.js');
+  const sim = new Sim(null, rng());
+  assert.ok(SPOTS.length - WEST_SPOT >= 10); assert.ok(WOOD_TREES.length >= 20);
+  for (const [x, z] of SPOTS.slice(WEST_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35), `Platz für den Läufer ${x}/${z}`); }
+  assert.ok(sim.free(-70, 5)); assert.ok(!sim.free(-73, 5));
+  assert.ok(sim.free(-40, 18)); assert.ok(!sim.free(PLAZA.fountain[0], PLAZA.fountain[1]));
+  assert.ok(sim.free(-50, 12)); assert.ok(!sim.free(WOODS.lake[0], WOODS.lake[1])); assert.ok(!sim.free(-50, 32));
+  assert.ok(!sim.free(-24, 15), 'zwischen Platz und Garten ist zu');
+  const w = sim.walkers.filter((q) => PEOPLE.find((p) => p.id === q.id).west);
+  assert.equal(w.length, 6, sim.walkers.map((q) => q.id).join(' ')); for (const q of w) assert.ok(sim.free(q.x, q.z) && sim.free(q.a + 0.2, q.z) && sim.free(q.b - 0.2, q.z), q.id);
+  sim.s.cust.frieda.known = true; sim.s.orders.push({ id: 1, who: 'frieda', strain: 'hof', n: 3, pay: 50, st: 'offer', until: sim.abs + 99 });
+  assert.ok(sim.accept(1)); assert.ok(sim.s.orders[0].spot >= WEST_SPOT);
 });

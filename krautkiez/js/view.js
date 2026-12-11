@@ -1,6 +1,7 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
+import { TEAM, PLAZA, STALLS, WOODS, WOOD_TREES } from './data.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const HOLD = { water: 'can', fill: 'can', harvest: 'scis', pack: 'bag', deal: 'bag', sample: 'bag', mix: 'bag', plant: 'seed', pest: 'spray', fert: 'fert' };
@@ -188,18 +189,18 @@ export class View {
   buildWorld() {
     const sc = this.sc, w = new T.Group(); sc.add(w); this.world = w; w.houses = [];
     const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
-    flat(0x6fa85c, -40, -16, 60, 36, -0.02);                               // Wiese
-    flat(0xb9b4a8, -26, 0, 26, STREET.roadZ0);                              // Gehweg vorn
-    flat(0x4a4d55, -26, STREET.roadZ0, 26, STREET.roadZ1, -0.008);           // Straße
-    flat(0xb9b4a8, -26, STREET.roadZ1, 26, STREET.z1 + 0.3);                // Gehweg hinten
-    for (let x = -25; x < 26; x += 2.6) {                                   // Fugen + Mittelstreifen
+    flat(0x6fa85c, -96, -16, 60, 46, -0.02);                               // Wiese
+    flat(0xb9b4a8, -76, 0, 26, STREET.roadZ0);                              // Gehweg vorn
+    flat(0x4a4d55, -76, STREET.roadZ0, 26, STREET.roadZ1, -0.008);           // Straße
+    flat(0xb9b4a8, -76, STREET.roadZ1, 26, STREET.z1 + 0.3);                // Gehweg hinten
+    for (let x = -74.4; x < 26; x += 2.6) {                                   // Fugen + Mittelstreifen
       box(w, 0xe8e2c6, 1.3, 0.02, 0.16, x, -0.012, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
       box(w, 0xa39e92, 0.05, 0.02, STREET.roadZ0, x, 0.005, STREET.roadZ0 / 2).castShadow = false;
     }
-    box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ0); box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ1);
+    box(w, 0x8e8a80, 102, 0.14, 0.2, -25, 0.02, STREET.roadZ0); box(w, 0x8e8a80, 102, 0.14, 0.2, -25, 0.02, STREET.roadZ1);
     box(w, 0x3f7a40, 26 - PARK.gate, 0.7, 0.6, PARK.gate + (26 - PARK.gate) / 2, 0.35, STREET.z1 + 0.7); // Hecke mit Tor
     { const G = GARDEN, hz = STREET.z1 + 0.7, a = G.gx - G.gate, b = G.gx + G.gate;   // linke Hecke mit Gartentor
-      box(w, 0x3f7a40, a + 26, 0.7, 0.6, (a - 26) / 2, 0.35, hz); box(w, 0x3f7a40, -PARK.gate - b, 0.7, 0.6, (b - PARK.gate) / 2, 0.35, hz);
+      box(w, 0x3f7a40, a + 25.2, 0.7, 0.6, (a - 25.2) / 2, 0.35, hz); box(w, 0x3f7a40, -PARK.gate - b, 0.7, 0.6, (b - PARK.gate) / 2, 0.35, hz);
       flat(0xc7b08a, a, STREET.z1, b, G.z0, -0.012); flat(0x9a7f55, G.x0, G.z0, G.x1, G.z1, -0.012); flat(0xc7b08a, G.gx - 0.6, G.z0, G.gx + 0.6, G.z1 - 0.9, -0.006); flat(0xc7b08a, G.x0 + 0.5, 13.28, G.x1 - 0.5, 13.88, -0.006);
       for (const x of [a - 0.08, b + 0.08]) { box(w, 0x7a5a3c, 0.16, 1.5, 0.16, x, 0.75, hz); } box(w, 0x7a5a3c, G.gate * 2 + 0.4, 0.14, 0.2, G.gx, 1.55, hz);
       const F = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), m = box(w, 0xd9c9a0, x1 === x0 ? 0.08 : L, 0.08, z1 === z0 ? 0.08 : L, (x0 + x1) / 2, 0.55, (z0 + z1) / 2); const m2 = m.clone(); m2.position.y = 0.28; w.add(m2); const n = Math.round(L / 0.9); for (let k = 0; k <= n; k++) box(w, 0xc9b78a, 0.1, 0.75, 0.1, x0 + (x1 - x0) * k / n, 0.37, z0 + (z1 - z0) * k / n); };
@@ -269,6 +270,40 @@ export class View {
     // Nachbarhäuser
     const H = [[-26, -19, 0xd9a273, 0x8a4a3a, 3.2], [-19, -12, 0xb9c7d0, 0x4f5a66, 3.8], [-12, -4.2, 0xe6d59a, 0x7a5a3c, 3.0], [4.2, 11, 0xcfa3a3, 0x6a3f3f, 3.6], [11, 18, 0xa9c9a0, 0x4a6a4a, 3.1], [18, 26, 0xd0c1e0, 0x5a4a6a, 3.9]];
     for (const h of H) house(w, ...h);
+    // Weststadt: Häuserzeile, Marktplatz, Stadtwald
+    { const cols = [[0xcfd8c0, 0x5a6a4a], [0xe0b48a, 0x7a3f2f], [0xb9c7d0, 0x3f4f66], [0xe6d59a, 0x6a4a3a], [0xd9a2a2, 0x5a3a4a], [0xa9c9c0, 0x3f6a6a], [0xd9c1a0, 0x8a4a3a]];
+      cols.forEach(([c, r], i) => house(w, -75 + i * 7, -68 + i * 7, c, r, 3 + (i * 7 % 5) * 0.28));
+      box(w, 0x3f7a40, 0.7, 0.9, 11.4, -72.8, 0.45, 5.2);
+      const P = PLAZA, [fx, fz, fr] = P.fountain;
+      flat(0xd8cfbb, P.x0, STREET.z1 + 0.3, P.x1, P.z1 + 0.4, 0.004);
+      for (let x = P.x0 + 2.5; x < P.x1; x += 2.5) box(w, 0xc4baa4, 0.07, 0.02, P.z1 - STREET.z1, x, 0.008, (P.z1 + STREET.z1) / 2 + 0.3).castShadow = false;
+      for (let z = STREET.z1 + 2.5; z < P.z1; z += 2.5) box(w, 0xc4baa4, P.x1 - P.x0, 0.02, 0.07, (P.x0 + P.x1) / 2, 0.008, z).castShadow = false;
+      mesh('cyl', 0xb9b4a8, fr, 0.5, fr, fx, 0.25, fz, w); this.fount = mesh('cyl', new T.MeshLambertMaterial({ color: 0x4f9fd8, emissive: 0x123a5a, emissiveIntensity: 0.35 }), fr - 0.25, 0.06, fr - 0.25, fx, 0.5, fz, w); this.fount.castShadow = false;
+      mesh('cyl', 0xcfc7b0, 0.28, 1.3, 0.28, fx, 0.9, fz, w); mesh('cyl', 0xb9b4a8, 0.7, 0.12, 0.7, fx, 1.5, fz, w); mesh('sph', 0x7fc4ea, 0.3, 0.3, 0.3, fx, 1.75, fz, w);
+      STALLS.forEach(([x0, z0, x1, z1], i) => { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, c = [0xd0432f, 0x2f80c4, 0x39c16c][i];
+        box(w, 0x8a6a48, x1 - x0, 0.9, z1 - z0, cx, 0.45, cz); for (const sx of [x0 + 0.1, x1 - 0.1]) for (const sz of [z0 + 0.1, z1 - 0.1]) box(w, 0x6a5038, 0.1, 2.1, 0.1, sx, 1.05, sz);
+        const aw = box(w, c, x1 - x0 + 0.5, 0.1, z1 - z0 + 0.7, cx, 2.15, cz + 0.1); aw.rotation.x = 0.16; for (let k = 0; k < 3; k++) box(w, 0xfff8e0, (x1 - x0 + 0.5) / 7, 0.11, z1 - z0 + 0.7, x0 + 0.25 + (k * 2 + 1.5) * (x1 - x0) / 7, 2.152, cz + 0.1).rotation.x = 0.16;
+        for (let k = 0; k < 7; k++) mesh('sph', [0xf2c14e, 0xd0432f, 0x6fcf4a, 0xff8a3c][(k + i) % 4], 0.15, 0.15, 0.15, x0 + 0.35 + k * (x1 - x0 - 0.7) / 6, 0.98, cz + (k % 2 ? 0.25 : -0.2), w); });
+      for (const x of [P.x0 + 4, P.x0 + 10.5, P.x1 - 4]) { box(w, 0x7a5a3c, 1.6, 0.1, 0.45, x, 0.45, P.z1 + 0.75); box(w, 0x7a5a3c, 1.6, 0.4, 0.08, x, 0.7, P.z1 + 0.97); }
+      box(w, 0x3f7a40, P.x1 - P.x0 + 1, 0.7, 0.6, (P.x0 + P.x1) / 2, 0.35, P.z1 + 1.5); box(w, 0x3f7a40, 0.6, 0.7, P.z1 - STREET.z1 + 0.2, P.x1 + 0.5, 0.35, (P.z1 + STREET.z1) / 2 + 0.8);
+      for (const [x, z] of [[P.x0 + 1.2, P.z1 + 3], [P.x0 + 8, P.z1 + 3.6], [P.x1 - 7, P.z1 + 3.2], [P.x1 - 1, P.z1 + 3.8]]) tree(w, x, z, 1.1);
+      for (const x of [P.x0 + 0.8, P.x1 - 0.8]) for (const z of [STREET.z1 + 1.2, P.z1 - 0.8]) { box(w, 0x23262b, 0.12, 2.6, 0.12, x, 1.3, z); mesh('sph', 0xfff3c4, 0.22, 0.22, 0.22, x, 2.7, z, w); }
+      const W = WOODS, [lx, lz, lr] = W.lake;
+      flat(0x5c9650, W.x0 - 0.8, STREET.z1 + 0.3, W.x1, W.z1 + 0.8, 0.0);
+      flat(0xc7b08a, -59, STREET.z1, -57.6, 18, 0.01); flat(0xc7b08a, -59, 17, -55.4, 18.2, 0.01);
+      const lk = mesh('cyl', this.fount.material, lr, 0.06, lr, lx, 0.0, lz, w); lk.castShadow = false; mesh('cyl', 0xd9c9a0, lr + 0.35, 0.04, lr + 0.35, lx, -0.012, lz, w).castShadow = false;
+      box(w, 0x8a6a48, 0.9, 0.12, 2.6, lx + lr - 0.4, 0.12, lz); for (const dz of [-1.1, 1.1]) box(w, 0x6a5038, 0.12, 0.5, 0.12, lx + lr - 1.2, 0, lz + dz);
+      for (let k = 0; k < 9; k++) { const a = k * 0.7 + 2.2; box(w, 0x6f9a3a, 0.05, 0.6 + (k % 3) * 0.15, 0.05, lx + Math.cos(a) * (lr - 0.2), 0.3, lz + Math.sin(a) * (lr - 0.2)); }
+      WOOD_TREES.forEach(([x, z], i) => tree(w, x, z, 0.95 + (i % 4) * 0.13));
+      for (let i = 0; i < 9; i++) tree(w, W.x0 - 2.2 - (i % 2) * 1.2, STREET.z1 + 2 + i * 2.5, 1.2);
+      for (let i = 0; i < 9; i++) tree(w, W.x0 + 1 + i * 3, W.z1 + 2.3 + (i % 2) * 1.1, 1.25);
+      const [hx0, hz0, hx1, hz1] = W.hut, hx = (hx0 + hx1) / 2, hz = (hz0 + hz1) / 2;
+      box(w, 0x7a5a3c, hx1 - hx0, 1.7, hz1 - hz0, hx, 0.85, hz); const r1 = box(w, 0x4a3426, hx1 - hx0 + 0.5, 0.14, (hz1 - hz0) / 2 + 0.5, hx, 2.05, hz - 0.62); r1.rotation.x = -0.5; const r2 = box(w, 0x4a3426, hx1 - hx0 + 0.5, 0.14, (hz1 - hz0) / 2 + 0.5, hx, 2.05, hz + 0.62); r2.rotation.x = 0.5;
+      box(w, 0x3a2a22, 0.7, 1.2, 0.06, hx + 0.4, 0.6, hz1 + 0.02); box(w, 0xffe9a0, 0.5, 0.4, 0.06, hx - 0.8, 1.05, hz1 + 0.02);
+      const [cx, cz] = W.fire; for (let k = 0; k < 7; k++) mesh('sph', 0x8e8a80, 0.16, 0.12, 0.16, cx + Math.cos(k * 0.9) * 0.45, 0.06, cz + Math.sin(k * 0.9) * 0.45, w);
+      this.fire = mesh('sph', new T.MeshBasicMaterial({ color: 0xff8a3c }), 0.22, 0.34, 0.22, cx, 0.24, cz, w); this.fire.castShadow = false;
+      for (const [x, z, r] of [[cx - 1.5, cz + 0.4, 0.4], [cx + 1.3, cz + 1.0, -0.5]]) { const l = mesh('cyl', 0x6a5038, 0.2, 1.3, 0.2, x, 0.2, z, w); l.rotation.z = Math.PI / 2; l.rotation.y = r; }
+    }
     // Hafen
     const HB = HARBOR;
     flat(0x8d9299, HB.x0, -0.2, HB.x1 + 0.8, HB.z1 + 0.8, 0.016);
@@ -572,13 +607,43 @@ export class View {
       f.position.set(m.x, 0, m.z);
       f.rotation.y = k === 'packer' ? Math.PI / 2 : (m.dir ?? 0);
       f.anim(dt, !!m.moving, k === 'packer' ? !!m.busy : k === 'gardener' && !m.moving && m.tg >= 0);
-      f.hold(k === 'gardener' ? 'can' : k === 'packer' && m.busy ? 'bag' : '');
+      f.hold(k === 'gardener' ? (m.job === 'harvest' ? 'scis' : m.job === 'plant' ? 'seed' : m.job === 'pest' ? 'spray' : 'can') : k === 'packer' && m.busy ? 'bag' : '');
+    }
+    // Fließband des Abpackers
+    { const m = sim.cw.packer, on = !!s.crew.packer && m.belt;
+      if (on && !this.belt) {
+        const g = this.belt = new T.Group(); g.position.set(TABLE[0] + 0.05, 0, TABLE[1] + 1.15); this.sc.add(g);
+        box(g, 0x30343a, 1.9, 0.5, 0.5, 0, 0.25, 0); box(g, 0x14181c, 1.86, 0.06, 0.42, 0, 0.53, 0); box(g, 0xffd23f, 0.12, 0.62, 0.56, -0.95, 0.31, 0); box(g, 0xffd23f, 0.12, 0.62, 0.56, 0.95, 0.31, 0);
+        box(g, 0x7a5a3c, 0.5, 0.34, 0.5, 1.3, 0.17, 0);
+        g.bags = [0, 1, 2, 3, 4].map(() => box(g, 0xdfe8d0, 0.16, 0.1, 0.2, 0, 0.61, 0)); g.ph = 0;
+      }
+      if (this.belt) { this.belt.visible = on; if (on) { if (m.busy) this.belt.ph += dt * 1.6; this.belt.bags.forEach((b, i) => { const u = (this.belt.ph + i / 5) % 1; b.position.x = -0.85 + u * 1.7; b.visible = m.busy; }); } }
     }
     if (s.pal) {
       let f = this.palF; if (!f) { f = this.palF = figure(PAL.look, true, 3); f.hs = 0.8; f.k = 0.01; this.sc.add(f); }
       const m = sim.cw.pal, pd = Math.hypot(p.x - m.x, p.z - m.z); f.k += (1 - f.k) * Math.min(1, dt * 6);
       f.position.set(m.x, 0, m.z); const ry = m.moving || m.w ? (m.dir ?? 0) : Math.atan2(p.x - m.x, p.z - m.z); let dr = ry - f.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); f.rotation.y += dr * Math.min(1, dt * 8);
       f.wave = !m.moving && !m.o && !m.w && pd > 1.6 && pd < 6; f.anim(dt, !!m.moving, !!m.w && !m.moving); f.hold(m.o || m.w ? 'bag' : '');
+      const ride = PAL.lv[sim.palLv].ride;
+      if (this.rideK !== ride) {
+        if (this.ride) this.sc.remove(this.ride); this.ride = null; this.rideK = ride;
+        if (ride) {
+          const g = this.ride = new T.Group(); this.sc.add(g);
+          const wheel = (z, r = 0.2) => { const w = mesh('cyl', 0x14181c, r, 0.1, r, 0, r, z, g); w.rotation.z = Math.PI / 2; return w; };
+          if (ride === 'car') {
+            box(g, 0xf2c14e, 1.1, 0.42, 2.1, 0, 0.5, 0); box(g, 0xcfe6f2, 0.96, 0.36, 1.0, 0, 0.88, -0.1); box(g, 0xf2c14e, 1.0, 0.06, 0.9, 0, 1.08, -0.1);
+            for (const x of [-0.52, 0.52]) for (const z of [-0.66, 0.66]) { const w = mesh('cyl', 0x14181c, 0.24, 0.16, 0.24, x, 0.24, z, g); w.rotation.z = Math.PI / 2; }
+            box(g, 0xfff3c4, 0.24, 0.1, 0.05, -0.34, 0.56, 1.06); box(g, 0xfff3c4, 0.24, 0.1, 0.05, 0.34, 0.56, 1.06); box(g, 0xd0432f, 0.24, 0.1, 0.05, -0.34, 0.56, -1.06); box(g, 0xd0432f, 0.24, 0.1, 0.05, 0.34, 0.56, -1.06);
+          } else {
+            const col = ride === 'bike' ? 0x2f80c4 : ride === 'scooter' ? 0x39c16c : 0xd0432f, r = ride === 'scooter' ? 0.12 : 0.2;
+            wheel(0.5, r); wheel(-0.5, r);
+            if (ride === 'scooter') box(g, col, 0.16, 0.05, 0.9, 0, 0.16, 0); else box(g, col, 0.07, 0.07, 0.9, 0, 0.42, 0);
+            if (ride === 'moped') { box(g, col, 0.26, 0.3, 0.6, 0, 0.42, -0.1); box(g, 0x14181c, 0.24, 0.08, 0.4, 0, 0.62, -0.2); }
+            box(g, 0x30343a, 0.06, ride === 'scooter' ? 0.95 : 0.5, 0.06, 0, ride === 'scooter' ? 0.6 : 0.6, 0.48); box(g, 0x30343a, 0.5, 0.05, 0.05, 0, ride === 'scooter' ? 1.05 : 0.85, 0.48);
+          }
+        }
+      }
+      if (this.ride) { const car = ride === 'car'; this.ride.visible = !!m.moving || car; this.ride.position.set(m.x, 0, m.z); this.ride.rotation.y = f.rotation.y; f.visible = !car; f.position.y = m.moving ? (ride === 'scooter' ? 0.16 : 0.22) : 0; if (m.moving) f.anim(0, false, false); }
     }
     for (const it of SHOP) if (it.kind === 'biz' && s.ups[it.id] && !(this.biz ||= {})[it.id]) {
       const g = this.biz[it.id] = new T.Group(); g.position.set(it.x, 0, 0); this.sc.add(g);
