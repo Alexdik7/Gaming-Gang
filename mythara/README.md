@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.63.0 (Team-Menü wie im Genre):** Wer im Team eine Mythe auswählt, bekommt ein Auswahlfenster: Bericht, Wechseln, Item, Spitzname, Vergleichen, Zurück. Neu ist der Bericht mit drei Seiten – INFO (Nummer, Art, Rolle, Wesen, Bindung, Trage-Item, Fähigkeit), WERTE (sechs Werte mit Balken, Wesen-Pfeile) und ATTACKEN (Typ, Stärke, Genauigkeit, AP, Hinweis). Links/rechts blättert, hoch/runter wechselt die Mythe. Trage-Items lassen sich jetzt direkt im Team geben und abnehmen, Spitznamen jederzeit ändern.
+
 **v1.62.0 (Wegmarken):** Die Wege zwischen den Orten haben jetzt eigene kleine Schauplätze. Auf 15 Routen steht ein Lagerfeuer mit einer Reisenden oder einem Reisenden – beim ersten Gespräch gibt es ein kleines Geschenk (zwei Heilbeeren, Siegelsteine, Tränke je nach Welt). Dazu je zwei bis drei Dinge zum Ansehen mit eigenem Text: in Vaelis Ruinensäule, Meilenstein, Vogelscheuche, bemooster Stamm; in Ysmar Steinmann, Schneemann, Runensäule; in Solmere Stundenstein, zerbrochenes Wagenrad, Wegzeichen. Alles fest berechnet (`js/world/marken.js`), nichts versperrt einen Weg.
 
 **v1.61.0 (Innenräume je Welt):** Wohnhäuser, Läden und Gasthöfe sehen innen nicht mehr gleich aus. Vaelis: Dielen in drei Tönen, fünf Wandfarben, Sprossenfenster mit Vorhang, Bilder. Ysmar: dunkle Bohlen, Blockwand, kleine Frostfenster, Geweih, Fell am Boden. Solmere: Tonfliesen mit blauen Einsprengseln, Putzwand mit Kachelband, Gitterfenster, Wandteppiche, gewebter Teppich. Dazu Lichtfleck unter jedem Fenster und eine Fußmatte an der Tür. Rein optisch (`js/art/stube.js`), Keller/Labore/Hallen bleiben unverändert.
