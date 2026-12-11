@@ -1,5 +1,5 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
-import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS } from './data.js';
+import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -40,7 +40,7 @@ export class Sim {
     this.orderT = 6;
     this.walkers = [];
     for (const p of PEOPLE) if (!p.via && !p.start) this.walkers.push(this.newWalker(p.id));
-    s.crew ||= {}; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false } };
+    s.crew ||= {}; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false }, pal: { x: 2.6, z: 1.3, o: null, moving: false } };
     s.turf ||= 0; this.thugs = [0, 1].map((i) => ({ i, x: THUG_ROUTE[i * 2][0], z: THUG_ROUTE[i * 2][1], wp: (i * 2 + 1) % 4, dir: 0, cool: 0, lost: 0, on: true })); this.rob = null;
     s.today ||= { earn: 0, spent: 0, deals: 0 }; s.fert ||= 0; s.q ||= 0; s.event ||= null; this.questT = 0;
     s.sold ||= {}; s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
@@ -253,7 +253,7 @@ export class Sim {
   // ---------- Ziele & Aktionen ----------
   target() {
     const p = this.p, s = this.s;
-    let best = null, bd = BAL.reach;
+    let best = null, bd = Infinity;
     const tryT = (x, z, o, reach = BAL.reach) => {
       const d = Math.hypot(p.x - x, p.z - z);
       if (d < reach && d < bd) { bd = d; best = { ...o, x, z }; }
@@ -264,7 +264,7 @@ export class Sim {
     tryT(BED[0] + 1.2, BED[1], { kind: 'bed' });
     if (s.ups.mixer) tryT(MIXER[0] - 1.25, MIXER[1], { kind: 'mixer' });
     for (const o of s.orders) if (o.st === 'on') tryT(SPOTS[o.spot][0], SPOTS[o.spot][1], { kind: 'deal', o }, 1.7);
-    for (const w of this.walkers) if (!s.cust[w.id].known) tryT(w.x, w.z, { kind: 'walker', w }, 1.7);
+    for (const w of this.walkers) if (!s.cust[w.id].known) tryT(w.x, w.z, { kind: 'walker', w }, 2.3);
     return best;
   }
   seedSel() {
@@ -385,7 +385,7 @@ export class Sim {
       if (fav && prod(k).mix === fav) favN += n;
     }
     const b = { q: q / o.n }, favF = favN / o.n;
-    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner ? 1 - CREW.runner.cut : 1) * (1 + this.perk('tip')) * (P[o.who].harbor && s.turf >= 100 ? BAL.turf.pay : 1));
+    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner === 'pal' ? 1 + PAL.lv[this.palLv].bonus : runner ? 1 - CREW.runner.cut : 1) * (1 + this.perk('tip')) * (P[o.who].harbor && s.turf >= 100 ? BAL.turf.pay : 1));
 
     if (P[o.who].harbor && s.turf < 100) { s.turf = Math.min(100, s.turf + BAL.turf.deal); if (s.turf >= 100) { this.emit('turf', {}); this.msg('hinnerk', 'Die Bande hat sich verzogen. Der Hafen hört jetzt auf dich – und zahlt besser.'); } }
     s.sold[o.strain] = (s.sold[o.strain] || 0) + o.n;
@@ -425,6 +425,7 @@ export class Sim {
     if (sd) s.seeds.hof = (s.seeds.hof || 0) + sd;
     if (bd) s.baggies += bd;
     s.day++; s.t = BAL.dayStart;
+    if (s.pal) { s.pal.n = 0; if (PAL.lv[this.palLv].scout) { const u = PEOPLE.find((q) => !s.cust[q.id].known); if (u) this.meet(u.id); } }
     const jobs = Object.keys(s.crew), wage = jobs.reduce((n, k) => n + CREW[k].wage, 0);
     if (wage > s.money) { s.crew = {}; this.emit('no', { text: 'Du konntest den Lohn nicht zahlen – dein Team hat gekündigt.' }); }
     else if (wage) { s.money -= wage; this.td.spent += wage; this.emit('wage', { wage }); }
@@ -444,6 +445,39 @@ export class Sim {
   }
 
   // ---------- Team ----------
+  // ---------- Lehrling ----------
+  get palLv() { const x = this.s.pal?.xp || 0; let i = 0; PAL.lv.forEach((l, k) => { if (x >= l.xp) i = k; }); return i; }
+  palJoin() {
+    const s = this.s;
+    if (s.pal || s.stat.deals < PAL.after) return false;
+    s.pal = { xp: 0, n: 0, tip: 0 }; this.emit('pal', { join: 1 });
+    return true;
+  }
+  palXp(n) { const a = this.palLv; this.s.pal.xp += n; if (this.palLv > a) this.emit('pal', { lvl: this.palLv }); }
+  palTip() {
+    const s = this.s;
+    if (!s.pal || s.pal.tip === s.day || s.money < PAL.tip) return false;
+    s.money -= PAL.tip; this.td.spent += PAL.tip; s.pal.tip = s.day; this.palXp(2);
+    return true;
+  }
+  // Wegweiser: der nächste sinnvolle Handgriff mit Ort
+  guide() {
+    const s = this.s, p = this.p, d = (q) => Math.hypot(q[0] - p.x, q[1] - p.z);
+    const near = (l) => l.sort((a, b) => d(a) - d(b))[0];
+    const G = (q, text) => ({ x: q[0], z: q[1], text });
+    const on = s.orders.filter((o) => o.st === 'on' && this.have(o.strain) >= o.n && o !== this.cw.runner.o && o !== this.cw.pal.o);
+    if (on.length) { const o = on.sort((a, b) => d(SPOTS[a.spot]) - d(SPOTS[b.spot]))[0]; return G(SPOTS[o.spot], P[o.who].name + ' wartet'); }
+    const pots = s.pots.map((q, i) => ({ q, at: POT_POS[i] }));
+    let l = pots.filter((o) => o.q.strain && o.q.g >= 1); if (l.length) return G(near(l.map((o) => o.at)), 'Ernten');
+    if (this.total(s.buds) && s.baggies > 0) return G([TABLE[0] - 0.9, TABLE[1]], 'Abpacken');
+    l = pots.filter((o) => o.q.strain && o.q.pest); if (l.length) return G(near(l.map((o) => o.at)), 'Schädlinge');
+    l = pots.filter((o) => o.q.strain && o.q.g < 1 && o.q.water < 0.4);
+    if (l.length) return s.can > 0 ? G(near(l.map((o) => o.at)), 'Gießen') : G([SINK[0], SINK[1] + 0.9], 'Kanne füllen');
+    l = pots.filter((o) => !o.q.strain); if (l.length && Object.values(s.seeds).some((n) => n > 0)) return G(near(l.map((o) => o.at)), 'Pflanzen');
+    if (s.t >= 22.5 * 60) return G([BED[0] + 1.2, BED[1]], 'Schlafen');
+    if (this.total(s.bags) && !s.orders.length) { const w = this.walkers.filter((w) => !s.cust[w.id].known && s.cust[w.id].tried !== s.day); if (w.length) return G(near(w.map((w) => [w.x, w.z])), 'Probe anbieten'); }
+    return null;
+  }
   canHire(k) {
     const c = CREW[k], s = this.s;
     if (s.crew[k]) return 'Im Team';
@@ -494,7 +528,7 @@ export class Sim {
     if (s.crew.runner) {
       const r = cw.runner;
       if (r.o && (!s.orders.includes(r.o) || this.have(r.o.strain) < r.o.n)) r.o = null;
-      if (!r.o) r.o = s.orders.find((o) => o.st === 'on' && this.have(o.strain) >= o.n) || null;
+      if (!r.o) r.o = s.orders.find((o) => o.st === 'on' && o !== cw.pal.o && this.have(o.strain) >= o.n) || null;
       if (!r.o) this.walkTo(r, 1.6, 1.0, 3, dt);
       else if (this.walkTo(r, SPOTS[r.o.spot][0] + 0.7, SPOTS[r.o.spot][1] + 0.3, 3, dt)) {
         const o = r.o; r.o = null;
@@ -504,6 +538,21 @@ export class Sim {
           s.orders.splice(s.orders.indexOf(o), 1); r.x = 1.6; r.z = 1.0;
           this.emit('no', { text: `Nico wurde kontrolliert – ${o.n} Tütchen weg.` });
         } else this.deal(o, true);
+      }
+    }
+    if (s.pal) {
+      const r = cw.pal, L = PAL.lv[this.palLv];
+      if (r.o && (!s.orders.includes(r.o) || this.have(r.o.strain) < r.o.n)) r.o = null;
+      if (!r.o && s.pal.n < L.day) r.o = s.orders.find((o) => o.st === 'on' && o !== cw.runner.o && o.n <= L.max && this.have(o.strain) >= o.n) || null;
+      if (!r.o) this.walkTo(r, 2.6, 1.3, L.speed, dt);
+      else if (this.walkTo(r, SPOTS[r.o.spot][0] - 0.7, SPOTS[r.o.spot][1] + 0.35, L.speed, dt)) {
+        const o = r.o; r.o = null; s.pal.n++;
+        if (this.cops.some((c) => this.copSees(c, r.x, r.z)) && this.rng() >= L.dodge) {
+          let left = o.n;
+          for (const k in s.bags) if (k.split('+')[0] === o.strain) { const n = Math.min(left, s.bags[k].n); s.bags[k].n -= n; left -= n; }
+          s.orders.splice(s.orders.indexOf(o), 1); r.x = 2.6; r.z = 1.3;
+          this.emit('no', { text: `${PAL.name} wurde kontrolliert – ${o.n} Tütchen weg.` });
+        } else { this.deal(o, 'pal'); this.palXp(1); }
       }
     }
   }
@@ -609,9 +658,12 @@ export class Sim {
     this.police(dt);
     this.crewTick(dt);
     this.thugTick(dt);
-    if ((this.questT += dt) > 0.5) { this.questT = 0; if (s.stat.deals) this.questCheck(); }
+    if ((this.questT += dt) > 0.5) { this.questT = 0; if (s.stat.deals) this.questCheck(); if (!s.pal && !s.palAsk && s.stat.deals >= PAL.after) { s.palAsk = 1; this.emit('pal', { ask: 1 }); } }
     this.grow(dt);
+    const carry = this.total(s.bags) > 0;
     for (const w of this.walkers) {
+      // Neugierig: Unbekannte bleiben stehen, wenn du mit Ware in der Nähe bist
+      if (carry && !this.chase && !s.cust[w.id].known && s.cust[w.id].tried !== s.day && Math.hypot(this.p.x - w.x, this.p.z - w.z) < 2.8) w.stop = Math.max(w.stop > 0 ? w.stop : 0, 0.6);
       if (w.stop > 0) { w.stop -= dt; continue; }
       w.x += w.v * dt;
       if (w.x > w.b && w.v > 0 || w.x < w.a && w.v < 0) w.v = -w.v;

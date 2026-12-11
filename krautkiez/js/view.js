@@ -1,7 +1,7 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
-import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP } from './data.js';
+import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL } from './data.js';
 
 const HOLD = { water: 'can', fill: 'can', harvest: 'scis', pack: 'bag', deal: 'bag', sample: 'bag', mix: 'bag', plant: 'seed', pest: 'spray', fert: 'fert' };
 const EL = 52 * Math.PI / 180, TMP = new T.Color(), STEM = new T.CylinderGeometry(0.55, 1.25, 1, 8);
@@ -176,6 +176,12 @@ export class View {
     this.lampG = null;
     this.t = 0; this.lead = new T.Vector3(); this.zoom = 1; this.shake = 0; this.stepT = 0;
     this.fx = new Fx(sc); this.amb = new Ambient(sc, this.world.trees || []);
+    // Wegweiser: Pfeile am Boden vor der Figur + Ring am Ziel
+    { const gm = new T.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.92, depthTest: false, side: T.DoubleSide });
+      const sh = new T.Shape(); [[0, 0.3], [0.28, -0.05], [0.28, -0.22], [0, 0.1], [-0.28, -0.22], [-0.28, -0.05]].forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
+      const cg = new T.ShapeGeometry(sh); this.way = new T.Group(); this.way.visible = false; sc.add(this.way);
+      this.way.ch = [0, 1, 2].map(() => { const m = new T.Mesh(cg, gm.clone()); m.rotation.x = -Math.PI / 2; m.renderOrder = 20; this.way.add(m); return m; });
+      this.wayT = new T.Mesh(new T.RingGeometry(0.5, 0.64, 28), gm); this.wayT.rotation.x = -Math.PI / 2; this.wayT.renderOrder = 20; this.wayT.visible = false; sc.add(this.wayT); this.guide = null; }
     this.resize();
   }
 
@@ -371,6 +377,7 @@ export class View {
       this.npcs.get(e.who)?.pop(1); this.zoom = 1.045;
     } else if (e.t === 'bust' || e.t === 'rob') this.shake = 1;
     else if (e.t === 'alarm' || e.t === 'thug') this.shake = 0.6;
+    else if (e.t === 'pal') { const m = this.sim?.cw.pal; if (this.palF && m) { this.palF.pop(1); fx.burst(m.x, 1.9, m.z, { n: 18, cols: [0xffd23f, 0xfff3c4, 0x39c16c], spd: 2.2, up: 3.6, grav: 7, life: 0.9, size: 0.06, spread: 0.3 }); } }
     else if (e.t === 'rank' || e.t === 'quest' || e.t === 'friend' || e.t === 'turf' || e.t === 'contact') {
       fx.burst(p.x, 2.2, p.z, { n: e.t === 'contact' ? 14 : 34, cols: [0xff6f91, 0xffd23f, 0x39c16c, 0x4fb4ff, 0xb48cff], spd: 2.6, up: 4.5, grav: 7, life: 1.1, size: 0.07, spread: 0.3 });
       this.player.pop(1); if (e.t !== 'contact') this.zoom = 1.06;
@@ -390,6 +397,18 @@ export class View {
     let d = p.dir - pl.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
     pl.rotation.y += d * Math.min(1, dt * 14);
     pl.anim(dt, p.moving, !!sim.busy);
+    { const gd = this.guide, way = this.way; let show = false;
+      if (gd && !sim.busy) {
+        let tx = gd.x, tz = gd.z; const inP = p.z < 0.25, inT = tz < 0.25, viaDoor = inP !== inT;
+        if (viaDoor) { tx = 0; tz = 0.35; }
+        const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1, far = Math.hypot(gd.x - p.x, gd.z - p.z);
+        if (far > 2.6 && d > 0.5) {
+          show = true; way.position.set(p.x + dx / d * 1.0, 0.09, p.z + dz / d * 1.0); way.rotation.y = Math.atan2(-dx, -dz);
+          way.ch.forEach((m, i) => { const k = (this.rt * 1.4 + i / 3) % 1; m.position.z = -k * 1.1; m.material.opacity = Math.sin(k * Math.PI) * 0.95; m.scale.setScalar(0.75 + k * 0.35); });
+        }
+        this.wayT.visible = far > 1.5; this.wayT.position.set(gd.x, 0.07, gd.z); this.wayT.scale.setScalar(0.85 + Math.sin(this.rt * 4) * 0.15);
+      } else this.wayT.visible = false;
+      way.visible = show; }
     { const b = sim.busy, n = b ? HOLD[b.do] || '' : ''; pl.hold(n);
       if (n === 'can' || n === 'spray') { const h = pl.tools[n]; if (h) h.rotation.z = Math.sin(this.t * 9) * 0.12; }
       if (b && (b.do === 'water' || b.do === 'pest') && b.tg && POT_POS[b.tg.i] && (this.dripT = (this.dripT || 0) - dt) < 0) {
@@ -540,6 +559,12 @@ export class View {
       f.rotation.y = k === 'packer' ? Math.PI / 2 : (m.dir ?? 0);
       f.anim(dt, !!m.moving, k === 'packer' ? !!m.busy : k === 'gardener' && !m.moving && m.tg >= 0);
       f.hold(k === 'gardener' ? 'can' : k === 'packer' && m.busy ? 'bag' : '');
+    }
+    if (s.pal) {
+      let f = this.palF; if (!f) { f = this.palF = figure(PAL.look, true, 3); f.hs = 0.8; f.k = 0.01; this.sc.add(f); }
+      const m = sim.cw.pal, pd = Math.hypot(p.x - m.x, p.z - m.z); f.k += (1 - f.k) * Math.min(1, dt * 6);
+      f.position.set(m.x, 0, m.z); const ry = m.moving ? (m.dir ?? 0) : Math.atan2(p.x - m.x, p.z - m.z); let dr = ry - f.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); f.rotation.y += dr * Math.min(1, dt * 8);
+      f.wave = !m.moving && !m.o && pd > 1.6 && pd < 6; f.anim(dt, !!m.moving, false); f.hold(m.o ? 'bag' : '');
     }
     for (const it of SHOP) if (it.kind === 'biz' && s.ups[it.id] && !(this.biz ||= {})[it.id]) {
       const g = this.biz[it.id] = new T.Group(); g.position.set(it.x, 0, 0); this.sc.add(g);

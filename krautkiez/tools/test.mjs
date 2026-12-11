@@ -348,3 +348,40 @@ test('Markt: Sorte des Tages zahlt mehr, Überangebot drückt den Preis', () => 
   sim.s.seen.hof = sim.s.seen.purp = 1; sim.s.t = 21 * 60; sim.sleep();
   assert.deepEqual(sim.s.sold, {}); assert.ok(sim.s.hot === 'hof' || sim.s.hot === 'purp');
 });
+
+test('Probe: Passant bleibt stehen und ist auch aus 2 m erreichbar', () => {
+  const sim = new Sim(null, () => 0.01);
+  sim.s.bags.hof = { n: 3, q: 1 }; sim.cops.forEach((c) => (c.cool = 9999));
+  const w = sim.walkers[0], x0 = w.x;
+  go(sim, w.x - 2.0, w.z); run(sim, 2);
+  assert.ok(Math.abs(w.x - x0) < 0.1, 'bleibt stehen');
+  assert.equal(sim.action()?.label, 'Probe anbieten');
+  doAct(sim); assert.ok(sim.s.cust[w.id].known);
+});
+
+test('Lehrling: kommt nach Übergaben, liefert klein, steigt auf', async () => {
+  const { PAL } = await import('../js/data.js');
+  const sim = new Sim(null, rng(3));
+  sim.cops.forEach((c) => (c.cool = 9999));
+  assert.equal(sim.palJoin(), false);
+  sim.s.stat.deals = PAL.after; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
+  assert.ok(sim.palJoin()); assert.equal(sim.palLv, 0);
+  sim.s.bags.hof = { n: 30, q: 0.8 }; sim.s.cust.benno.known = true;
+  const m0 = sim.s.money;
+  sim.s.orders.push({ id: 900, who: 'benno', strain: 'hof', n: 3, pay: 30, st: 'on', until: sim.abs + 999, spot: 0 });
+  run(sim, 30); assert.equal(sim.s.orders.length, 1, 'zu groß für einen Neuling');
+  sim.s.orders[0].n = 1; run(sim, 40);
+  assert.equal(sim.s.orders.filter((o) => o.id === 900).length, 0, 'kleine Tour erledigt');
+  assert.ok(sim.s.money > m0); assert.equal(sim.s.pal.xp, 1);
+  sim.palXp(2); assert.equal(sim.palLv, 1);
+  const m1 = sim.s.money; assert.ok(sim.palTip()); assert.equal(sim.s.money, m1 - PAL.tip); assert.equal(sim.palTip(), false);
+});
+
+test('Wegweiser zeigt den nächsten Handgriff', () => {
+  const sim = new Sim(null, rng());
+  assert.equal(sim.guide()?.text, 'Pflanzen');
+  sim.s.pots[0] = { strain: 'hof', g: 1, water: 1, care: 1 };
+  assert.equal(sim.guide()?.text, 'Ernten');
+  sim.s.pots[0].g = 0.3; sim.s.pots[0].water = 0.1; sim.s.can = 0; sim.s.seeds = {};
+  assert.equal(sim.guide()?.text, 'Kanne füllen');
+});

@@ -91,6 +91,17 @@ export const CREW = {
 
 // Kundschaft. like = Lieblingssorte, size = Bestellmenge, pay = Zahlfaktor,
 // via = wer empfiehlt (ab Beziehung 35). Ohne via: per Probe auf der Straße gewinnen.
+// Lehrling: kostet nichts, wächst mit Vertrauen (jede Tour +1) – Stufen schalten mehr frei
+export const PAL = {
+  name: 'Mo', after: 5, tip: 25, look: { top: 0xf2c14e, leg: 0x3a4a6a, hair: 0x2a1d14, skin: 0xb98058 },
+  lv: [
+    { xp: 0, title: 'Neuling', max: 1, speed: 2.3, day: 2, bonus: 0, dodge: 0, text: 'bringt 1 Tütchen, 2 Touren am Tag' },
+    { xp: 3, title: 'Laufbursche', max: 2, speed: 2.7, day: 4, bonus: 0, dodge: 0.2, text: 'bis 2 Tütchen, 4 Touren am Tag' },
+    { xp: 9, title: 'Kurier', max: 3, speed: 3.1, day: 6, bonus: 0, dodge: 0.4, text: 'bis 3 Tütchen, 6 Touren, weicht der Streife oft aus' },
+    { xp: 20, title: 'Vertrauter', max: 5, speed: 3.5, day: 9, bonus: 0.05, dodge: 0.6, text: 'bis 5 Tütchen, 9 Touren, handelt +5 % heraus' },
+    { xp: 40, title: 'Partner', max: 99, speed: 3.9, day: 99, bonus: 0.1, dodge: 0.85, scout: 1, text: 'jede Größe, +10 %, bringt jeden Morgen einen neuen Kontakt mit' },
+  ],
+};
 export const PEOPLE = [
   { id: 'benno', perk: { seedDay: 1 }, perkText: 'Schenkt dir jeden Morgen einen Hofgrün-Samen', name: 'Benno', like: 'hof', size: [1, 2], pay: 1.0, start: true, look: { top: 0xd9603b, leg: 0x33415c, hair: 0x3a2a1c, skin: 0xe8b890 }, say: 'Na, Nachbar? Hast du was da?' },
   { id: 'mira', perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Mira', like: 'hof', size: [1, 3], pay: 1.05, via: 'benno', mix: 'zit', look: { top: 0x3fa7a0, leg: 0x2b2b33, hair: 0x7a2f1d, skin: 0xf0c8a4 }, say: 'Benno meinte, du bist zuverlässig.' },

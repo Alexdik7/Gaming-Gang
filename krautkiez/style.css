@@ -163,3 +163,12 @@ body.sleep #fade { opacity: 1; }
 #ui { opacity: 0; transition: opacity .5s; } body.run #ui { opacity: 1; }
 #mini { position: fixed; top: calc(var(--st) + 122px); right: calc(var(--sr) + 8px); width: 126px; height: 52px; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); background: #6fa85c; opacity: 0; pointer-events: none; transition: width .25s var(--out), height .25s var(--out), opacity .5s; z-index: 1; }
 body.run #mini { opacity: .94; pointer-events: auto; } #mini.big { width: min(300px, 78vw); height: min(124px, 32vw); }
+/* v2.0: Handy übersichtlicher, Wegweiser, Lehrling */
+.tabs button { font-size: 11.5px; padding: 7px 2px 8px; } .tabs button i { display: block; font-style: normal; font-size: 19px; line-height: 1.15; }
+.tabs .bdg { position: absolute; top: 3px; right: calc(50% - 22px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e5484d; color: #fff; font: 800 11px/17px inherit; font-style: normal; border: 2px solid var(--ink); }
+.ov { display: flex; gap: 6px; padding: 7px 10px; overflow-x: auto; background: #14181c; color: #cfd6dc; font-size: 12px; font-weight: 700; white-space: nowrap; scrollbar-width: none; } .ov::-webkit-scrollbar { display: none; }
+.ov span { background: #262c33; border-radius: 9px; padding: 4px 8px; } .ov b { color: #fff; }
+.btn.hag small { display: block; font-size: 10.5px; font-weight: 700; color: inherit; opacity: .75; }
+.trust { height: 9px; border: 2px solid var(--ink); border-radius: 6px; background: #e6dfcd; margin: 5px 0 3px; overflow: hidden; } .trust b { display: block; height: 100%; background: linear-gradient(90deg, #ffd23f, #39c16c); transition: width .5s var(--out); }
+.stars { color: #e0a100; letter-spacing: 1px; font-size: 12px; }
+#way { align-self: flex-start; background: var(--gold, #ffd23f); color: #14181c; border: 2.5px solid var(--ink); border-radius: 11px; padding: 3px 9px; font-size: 12.5px; font-weight: 800; box-shadow: 0 2px 0 var(--ink); }
