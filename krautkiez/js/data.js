@@ -19,7 +19,8 @@ export const BAL = {
   orderHours: [9 * 60, 24 * 60],
   deadline: 200,         // Spielminuten Zeit für eine Lieferung
   relDeal: 7, relMiss: -12, relQual: 6,
-  sampleBase: 0.45,      // Chance, dass eine Probe überzeugt
+  palSampleEvery: 45,    // Sekunden Pause zwischen zwei Proben von Mo
+  sampleBase: 0.55,      // Chance, dass eine Probe überzeugt
   // Polizei: Streife mit Sichtkegel. Verdacht steigt nur, wenn man mit Ware gesehen wird.
   cop: { speed: 1.5, chase: 3.4, range: 6.5, half: 0.62, rise: 9, perBag: 1.5, decay: 5, catch: 0.95, lose: 11, loseT: 3, homeT: 2.5, cool: 25, carry: 10, fine: 0.25, minFine: 20, second: 3 },
   haggle: 1.2,           // „Mehr verlangen“: Preis ×1.2, Erfolgschance 0.3 + Beziehung/140
@@ -97,11 +98,11 @@ export const CREW = {
 export const PAL = {
   name: 'Mo', after: 5, tip: 25, look: { top: 0xf2c14e, leg: 0x3a4a6a, hair: 0x2a1d14, skin: 0xb98058 },
   lv: [
-    { xp: 0, title: 'Neuling', max: 1, speed: 2.3, day: 2, bonus: 0, dodge: 0, text: 'bringt 1 Tütchen, 2 Touren am Tag' },
-    { xp: 3, title: 'Laufbursche', max: 2, speed: 2.7, day: 4, bonus: 0, dodge: 0.2, text: 'bis 2 Tütchen, 4 Touren am Tag' },
-    { xp: 9, title: 'Kurier', max: 3, speed: 3.1, day: 6, bonus: 0, dodge: 0.4, text: 'bis 3 Tütchen, 6 Touren, weicht der Streife oft aus' },
-    { xp: 20, title: 'Vertrauter', max: 5, speed: 3.5, day: 9, bonus: 0.05, dodge: 0.6, text: 'bis 5 Tütchen, 9 Touren, handelt +5 % heraus' },
-    { xp: 40, title: 'Partner', max: 99, speed: 3.9, day: 99, bonus: 0.1, dodge: 0.85, scout: 1, text: 'jede Größe, +10 %, bringt jeden Morgen einen neuen Kontakt mit' },
+    { xp: 0, title: 'Neuling', speed: 2.6, bonus: 0, dodge: 0.1, samp: 0, text: 'liefert jede Bestellung, verteilt Proben' },
+    { xp: 5, title: 'Laufbursche', speed: 2.9, bonus: 0.05, dodge: 0.3, samp: 0.05, text: '+5 % Ertrag pro Deal, schneller' },
+    { xp: 15, title: 'Kurier', speed: 3.2, bonus: 0.1, dodge: 0.5, samp: 0.1, text: '+10 % Ertrag, weicht der Streife oft aus' },
+    { xp: 35, title: 'Vertrauter', speed: 3.6, bonus: 0.18, dodge: 0.7, samp: 0.15, text: '+18 % Ertrag, Proben überzeugen öfter' },
+    { xp: 70, title: 'Partner', speed: 4.0, bonus: 0.25, dodge: 0.9, samp: 0.2, scout: 1, text: '+25 % Ertrag, bringt jeden Morgen einen Kontakt mit' },
   ],
 };
 export const PEOPLE = [

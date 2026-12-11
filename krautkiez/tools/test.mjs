@@ -369,11 +369,19 @@ test('Lehrling: kommt nach Übergaben, liefert klein, steigt auf', async () => {
   sim.s.bags.hof = { n: 30, q: 0.8 }; sim.s.cust.benno.known = true;
   const m0 = sim.s.money;
   sim.s.orders.push({ id: 900, who: 'benno', strain: 'hof', n: 3, pay: 30, st: 'on', until: sim.abs + 999, spot: 0 });
-  run(sim, 30); assert.equal(sim.s.orders.length, 1, 'zu groß für einen Neuling');
-  sim.s.orders[0].n = 1; run(sim, 40);
-  assert.equal(sim.s.orders.filter((o) => o.id === 900).length, 0, 'kleine Tour erledigt');
-  assert.ok(sim.s.money > m0); assert.equal(sim.s.pal.xp, 1);
-  sim.palXp(2); assert.equal(sim.palLv, 1);
+  sim.s.pal.samp = false; run(sim, 40);
+  assert.equal(sim.s.orders.filter((o) => o.id === 900).length, 0, 'auch große Tour erledigt');
+  assert.ok(sim.s.money > m0); assert.ok(sim.s.pal.xp >= 1);
+  // nimmt Anfragen selbst an – ohne Tagesgrenze
+  sim.s.bags.hof.n = 200;
+  for (let i = 0; i < 6; i++) { sim.s.orders.push({ id: 910 + i, who: 'benno', strain: 'hof', n: 2, pay: 20, st: 'offer', until: sim.abs + 9999 }); run(sim, 60); }
+  assert.equal(sim.s.orders.filter((o) => o.id >= 910).length, 0, 'sechs Anfragen angenommen und geliefert');
+  assert.ok(sim.palLv >= 1, 'steigt auf'); assert.ok(PAL.lv[sim.palLv].bonus > 0, 'mehr Ertrag je Stufe');
+  // verteilt Proben
+  sim.s.bags.hof.n = 200; const k0 = PEOPLE.filter((p) => sim.s.cust[p.id].known).length, s0 = PEOPLE.filter((p) => sim.s.cust[p.id].tried === sim.s.day).length;
+  sim.s.bags.hof.n = 200; sim.s.pal.samp = true; run(sim, 240);
+  assert.ok(PEOPLE.filter((p) => sim.s.cust[p.id].tried === sim.s.day).length + PEOPLE.filter((p) => sim.s.cust[p.id].known).length - k0 > s0, 'Proben verteilt');
+  assert.ok(PEOPLE.filter((p) => sim.s.cust[p.id].known).length > k0, 'neuer Kontakt durch Mo');
   const m1 = sim.s.money; assert.ok(sim.palTip()); assert.equal(sim.s.money, m1 - PAL.tip); assert.equal(sim.palTip(), false);
 });
 
@@ -403,4 +411,12 @@ test('Schrebergarten: Beete im Freien, Regen gießt, mehr Ernte', async () => {
   go(sim, POT_POS[0][0], POT_POS[0][1] + 0.9); doAct(sim); const ind = sim.total(sim.s.buds) - b0 - out;
   assert.ok(out > ind, `Freiland ${out} > Topf ${ind}`);
   go(sim, GARDEN.barrel[0], GARDEN.barrel[1] - 0.9); sim.s.can = 0; assert.equal(sim.action().label, 'Kanne füllen');
+});
+
+test('Nach dem Laden laufen nur Unbekannte herum', () => {
+  const a = new Sim(null, rng());
+  const id = a.walkers[0].id; a.meet(id);
+  assert.ok(!a.walkers.some((w) => w.id === id));
+  const b = new Sim(JSON.parse(JSON.stringify(a.s)), rng());
+  assert.ok(b.walkers.length > 0); assert.ok(b.walkers.every((w) => !b.s.cust[w.id].known), 'kein Bekannter mit Fragezeichen');
 });

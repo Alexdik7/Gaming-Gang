@@ -7,7 +7,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -112,6 +112,7 @@ function events() {
     else if (e.t === 'hire') toast(`<b>${CREW[e.k].name}</b> ist jetzt im Team!`, true);
     else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
+    else if (e.t === 'pal' && e.txt) toast(e.txt);
     else if (e.t === 'pal') { SFX.rank(); toast(e.ask ? `<b>${PAL.name}</b> will für dich laufen – schau im Handy unter Team` : e.join ? `<b>${PAL.name}</b> läuft jetzt für dich. Kein Lohn – nur Vertrauen.` : `${PAL.name} ist jetzt <b>${PAL.lv[e.lvl].title}</b>: ${PAL.lv[e.lvl].text}`, true); }
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
@@ -156,7 +157,7 @@ function drawMini() {
   for (const c of sim.cops) dot(c.x, c.z, c.mode === 'chase' ? '#ff3b30' : '#3b6ae0', 4);
   const pulse = 1 + Math.sin(performance.now() / 180) * 0.25;
   for (const o of s.orders) if (o.st === 'on') dot(SPOTS[o.spot][0], SPOTS[o.spot][1], '#39c16c', 5 * pulse, '#fff');
-  if (s.pal) dot(sim.cw.pal.x, sim.cw.pal.z, '#f2c14e', 3.5);
+  if (s.pal) { dot(sim.cw.pal.x, sim.cw.pal.z, '#14181c', 5.5); dot(sim.cw.pal.x, sim.cw.pal.z, '#f2c14e', 4); }
   if (guideNow) { mc.beginPath(); mc.arc(X(guideNow.x), Z(guideNow.z), 8 * pulse, 0, 7); mc.lineWidth = 3; mc.strokeStyle = '#ffd23f'; mc.stroke(); }
   dot(sim.p.x, sim.p.z, '#fff', 5.5);
 }
@@ -203,6 +204,15 @@ function hud() {
   act.classList.toggle('none', !A);
   if (A) { if (A.label !== actLabel) { actLabel = A.label; act.textContent = (ICON[A.do] ? ICON[A.do] + ' ' : '') + A.label; act.classList.remove('swap'); void act.offsetWidth; act.classList.add('swap'); } act.disabled = !A.ok; }
   const why = $('why'); why.textContent = A && !A.ok ? A.why : ''; why.classList.toggle('on', !!(A && !A.ok && A.why));
+  // Namensschild über Mo
+  const pt = $('palTag');
+  if (sim.s.pal && !phoneOpen) {
+    const m = sim.cw.pal, q = view.project(m.x, 1.75, m.z), W = innerWidth, H = innerHeight, off = q.x < 40 || q.x > W - 40 || q.y < 70 || q.y > H - 90;
+    pt.style.display = 'block'; pt.className = off ? 'off' : '';
+    pt.style.left = Math.max(46, Math.min(W - 46, q.x)) + 'px'; pt.style.top = Math.max(96, Math.min(H - 150, q.y)) + 'px';
+    const tx = `${off ? (q.x < 40 ? '◀ ' : q.x > W - 40 ? '' : q.y < 70 ? '▲ ' : '▼ ') : ''}${PAL.name}${m.o ? ' 📦' : m.w ? ' 🎁' : ''}${off && q.x > W - 40 ? ' ▶' : ''}`;
+    if (pt.textContent !== tx) pt.textContent = tx;
+  } else pt.style.display = 'none';
   // Fortschritt
   const pr = $('prog');
   if (sim.busy) {
@@ -304,8 +314,9 @@ function renderPhone() {
       : `<div class="card"><div class="av" style="background:#cfc8b6;text-align:center;line-height:34px;font-weight:900">?</div><div class="g">Jemand beobachtet dich …<small>Noch ${PAL.after - s.stat.deals} Übergaben, dann traut er sich, dich anzusprechen.</small></div></div>`;
     else {
       const lv = sim.palLv, L = PAL.lv[lv], N = PAL.lv[lv + 1], pc = N ? Math.round((s.pal.xp - L.xp) / (N.xp - L.xp) * 100) : 100;
-      h += `<div class="card on"><div class="av" style="background:${hex(PAL.look.top)}"></div><div class="g">${PAL.name} · ${L.title} <span class="stars">${'★'.repeat(lv + 1)}${'☆'.repeat(4 - lv)}</span><small>Jetzt: ${L.text}<br>Heute ${Math.min(s.pal.n, L.day)}/${L.day > 50 ? '∞' : L.day} Touren · kein Lohn, kein Anteil</small><div class="trust"><b style="width:${pc}%"></b></div><small>${N ? `Vertrauen ${s.pal.xp}/${N.xp} → ${N.title}: ${N.text}` : 'Volles Vertrauen – ihr seid Partner.'}</small></div>` +
-        `<button class="btn hag" data-pal="tip" ${s.pal.tip === s.day || s.money < PAL.tip ? 'disabled' : ''}>${s.pal.tip === s.day ? 'Morgen wieder' : `Essen ausgeben<small>${PAL.tip} € · +2 Vertrauen</small>`}</button></div>`;
+      h += `<div class="card on"><div class="av" style="background:${hex(PAL.look.top)}"></div><div class="g">${PAL.name} · ${L.title} <span class="stars">${'★'.repeat(lv + 1)}${'☆'.repeat(4 - lv)}</span><small><b>Gerade: ${sim.cw.pal.st || 'wartet vor deiner Tür'}</b><br>Stufe ${lv + 1}: ${L.text}<br>Heute ${s.pal.n} Touren · ohne Grenze · kein Lohn. Gelbes Schild „${PAL.name}“ im Bild, gelber Punkt auf der Karte.</small><div class="trust"><b style="width:${pc}%"></b></div><small>${N ? `Vertrauen ${s.pal.xp}/${N.xp} → ${N.title}: ${N.text}` : 'Volles Vertrauen – ihr seid Partner.'}</small></div>` +
+        `<button class="btn hag" data-pal="tip" ${s.pal.tip === s.day || s.money < PAL.tip ? 'disabled' : ''}>${s.pal.tip === s.day ? 'Morgen wieder' : `Essen ausgeben<small>${PAL.tip} € · +2 Vertrauen</small>`}</button></div>` +
+        `<div class="card"><div class="g">Aufgaben für ${PAL.name}<small>Anfragen nimmt er nur an, wenn genug abgepackt ist.</small></div><button class="btn ${s.pal.auto !== false ? '' : 'hag'}" data-pal="auto">Anfragen: ${s.pal.auto !== false ? 'AN' : 'AUS'}</button><button class="btn ${s.pal.samp !== false ? '' : 'hag'}" data-pal="samp">Proben: ${s.pal.samp !== false ? 'AN' : 'AUS'}</button></div>`;
     }
     h += `<div class="h">Angestellte · Lohn pro Tag: ${wage} € (morgens)</div>`;
     for (const k in CREW) {
@@ -362,6 +373,7 @@ $('phone').addEventListener('click', (e) => {
   else if ('fin' in d) { finale(); return; }
   else if (d.gift) { if (!sim.gift(d.gift)) return; events(); }
   else if (d.hire) { if (sim.hire(d.hire)) SFX.rank(); }
+  else if (d.pal === 'auto' || d.pal === 'samp') { sim.s.pal[d.pal] = sim.s.pal[d.pal] === false; }
   else if (d.pal) { if (!(d.pal === 'join' ? sim.palJoin() : sim.palTip())) return; events(); }
   else if (d.fire) { if (t.dataset.sure) sim.fire(d.fire); else { t.dataset.sure = 1; t.textContent = 'Sicher?'; return; } }
   else if (d.reset) {

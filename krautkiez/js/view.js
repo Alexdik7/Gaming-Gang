@@ -577,8 +577,8 @@ export class View {
     if (s.pal) {
       let f = this.palF; if (!f) { f = this.palF = figure(PAL.look, true, 3); f.hs = 0.8; f.k = 0.01; this.sc.add(f); }
       const m = sim.cw.pal, pd = Math.hypot(p.x - m.x, p.z - m.z); f.k += (1 - f.k) * Math.min(1, dt * 6);
-      f.position.set(m.x, 0, m.z); const ry = m.moving ? (m.dir ?? 0) : Math.atan2(p.x - m.x, p.z - m.z); let dr = ry - f.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); f.rotation.y += dr * Math.min(1, dt * 8);
-      f.wave = !m.moving && !m.o && pd > 1.6 && pd < 6; f.anim(dt, !!m.moving, false); f.hold(m.o ? 'bag' : '');
+      f.position.set(m.x, 0, m.z); const ry = m.moving || m.w ? (m.dir ?? 0) : Math.atan2(p.x - m.x, p.z - m.z); let dr = ry - f.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); f.rotation.y += dr * Math.min(1, dt * 8);
+      f.wave = !m.moving && !m.o && !m.w && pd > 1.6 && pd < 6; f.anim(dt, !!m.moving, !!m.w && !m.moving); f.hold(m.o || m.w ? 'bag' : '');
     }
     for (const it of SHOP) if (it.kind === 'biz' && s.ups[it.id] && !(this.biz ||= {})[it.id]) {
       const g = this.biz[it.id] = new T.Group(); g.position.set(it.x, 0, 0); this.sc.add(g);
