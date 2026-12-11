@@ -385,3 +385,22 @@ test('Wegweiser zeigt den nächsten Handgriff', () => {
   sim.s.pots[0].g = 0.3; sim.s.pots[0].water = 0.1; sim.s.can = 0; sim.s.seeds = {};
   assert.equal(sim.guide()?.text, 'Kanne füllen');
 });
+
+test('Schrebergarten: Beete im Freien, Regen gießt, mehr Ernte', async () => {
+  const { PLOTS, GARDEN } = await import('../js/data.js');
+  const sim = new Sim(null, rng(2));
+  sim.cops.forEach((c) => (c.cool = 9999));
+  assert.equal(sim.free(PLOTS[0][0], PLOTS[0][1] + 1), false, 'ohne Pacht kein Zutritt');
+  sim.s.money = 1000; sim.s.xp = 9999; assert.ok(sim.buy('garden'), String(sim.canBuy(SHOP.find((i) => i.id === 'garden'))));
+  assert.equal(sim.s.beds.length, 4);
+  assert.ok(sim.free(GARDEN.gx, GARDEN.z0 - 0.5), 'Tor offen'); assert.ok(sim.free(PLOTS[0][0], PLOTS[0][1] + 1.05));
+  sim.s.t = 10 * 60; go(sim, PLOTS[0][0], PLOTS[0][1] + 0.95);
+  assert.match(sim.action().label, /pflanzen/); doAct(sim);
+  assert.equal(sim.s.beds[0].strain, 'hof');
+  sim.s.event = 'regen'; run(sim, 1); assert.equal(sim.s.beds[0].water, 1, 'Regen gießt');
+  sim.s.beds[0].g = 1; sim.s.pots[0] = { strain: 'hof', g: 1, water: 1, care: 1 };
+  const b0 = sim.total(sim.s.buds); doAct(sim); const out = sim.total(sim.s.buds) - b0;
+  go(sim, POT_POS[0][0], POT_POS[0][1] + 0.9); doAct(sim); const ind = sim.total(sim.s.buds) - b0 - out;
+  assert.ok(out > ind, `Freiland ${out} > Topf ${ind}`);
+  go(sim, GARDEN.barrel[0], GARDEN.barrel[1] - 0.9); sim.s.can = 0; assert.equal(sim.action().label, 'Kanne füllen');
+});

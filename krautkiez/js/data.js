@@ -13,6 +13,7 @@ export const BAL = {
   drain: 1 / 100,        // Wasser pro Sekunde
   dryAt: 0.2,            // darunter leidet die Qualität
   speed: 4.2,            // Laufgeschwindigkeit m/s
+  out: { day: 1.15, night: 0.25, drain: 1.5, yield: 1.25, pest: 1.6 }, // Beete im Freien
   reach: 1.35,           // Reichweite für Aktionen
   orderEvery: [16, 30],  // Sekunden zwischen Anfragen
   orderHours: [9 * 60, 24 * 60],
@@ -68,6 +69,7 @@ export const SHOP = [
   { id: 'ing_minz', kind: 'ing', mix: 'minz', n: 5 },
   { id: 'ing_honig', kind: 'ing', mix: 'honig', n: 5 },
   { id: 'ing_feuer', kind: 'ing', mix: 'feuer', n: 5 },
+  { id: 'garden', kind: 'up', icon: '🌻', name: 'Schrebergarten', desc: '4 Beete im Freien neben dem Park (Tor links an der Hecke). Regen gießt, Sonne treibt, +25 % Ernte – nachts wächst dort kaum etwas', price: 350, rank: 2 },
   { id: 'pot4', kind: 'up', name: '4. Topf', desc: 'Mehr Platz zum Anbauen', price: 90, rank: 2, pots: 4 },
   { id: 'pot5', kind: 'up', name: '5. Topf', desc: 'Mehr Platz zum Anbauen', price: 160, rank: 3, pots: 5, need: 'pot4' },
   { id: 'pot6', kind: 'up', name: '6. Topf', desc: 'Mehr Platz zum Anbauen', price: 260, rank: 4, pots: 6, need: 'pot5' },
@@ -143,6 +145,10 @@ export const PARK_SPOT = 7;
 // Park hinter der Hecke: Tor in der Mitte, Teich und Bäume als runde Hindernisse [x, z, r]
 export const PARK = { x0: -16, x1: 16, z0: 11.6, z1: 22, gate: 1.7 };
 export const POND = [6.5, 16.8, 3.1];
+// Schrebergarten westlich des Parks: Beete im Freien (Topf-Index ab 100), Regentonne zum Füllen
+export const GARDEN = { x0: -22, x1: -17, z0: 11.4, z1: 16.6, gx: -19.5, gate: 1.0, shed: [-21.95, 15.9, -20.75, 16.6], barrel: [-19.9, 16.15] };
+export const PLOTS = [[-20.9, 12.5], [-18.2, 12.5], [-20.9, 14.65], [-18.2, 14.65]];
+export const potPos = (i) => (i >= 100 ? PLOTS[i - 100] : POT_POS[i]);
 export const PARK_TREES = [[-14.5, 12.6], [-13.8, 20.8], [-8.5, 17], [-2.8, 13.2], [14.6, 15.2], [14.2, 21], [3, 21.2], [-4.5, 21.3]];
 export const CIRCLES = [POND, ...PARK_TREES.map(([x, z]) => [x, z, 0.45]), [-9, 12.3, 0.7], [1.5, 19.2, 0.7]];
 // Hindernisse als Rechtecke [x0, z0, x1, z1]

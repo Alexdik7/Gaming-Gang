@@ -1,7 +1,7 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
-import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL } from './data.js';
+import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const HOLD = { water: 'can', fill: 'can', harvest: 'scis', pack: 'bag', deal: 'bag', sample: 'bag', mix: 'bag', plant: 'seed', pest: 'spray', fert: 'fert' };
 const EL = 52 * Math.PI / 180, TMP = new T.Color(), STEM = new T.CylinderGeometry(0.55, 1.25, 1, 8);
@@ -197,7 +197,18 @@ export class View {
       box(w, 0xa39e92, 0.05, 0.02, STREET.roadZ0, x, 0.005, STREET.roadZ0 / 2).castShadow = false;
     }
     box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ0); box(w, 0x8e8a80, 52, 0.14, 0.2, 0, 0.02, STREET.roadZ1);
-    for (const s of [-1, 1]) box(w, 0x3f7a40, 26 - PARK.gate, 0.7, 0.6, s * (PARK.gate + (26 - PARK.gate) / 2), 0.35, STREET.z1 + 0.7); // Hecke mit Tor
+    box(w, 0x3f7a40, 26 - PARK.gate, 0.7, 0.6, PARK.gate + (26 - PARK.gate) / 2, 0.35, STREET.z1 + 0.7); // Hecke mit Tor
+    { const G = GARDEN, hz = STREET.z1 + 0.7, a = G.gx - G.gate, b = G.gx + G.gate;   // linke Hecke mit Gartentor
+      box(w, 0x3f7a40, a + 26, 0.7, 0.6, (a - 26) / 2, 0.35, hz); box(w, 0x3f7a40, -PARK.gate - b, 0.7, 0.6, (b - PARK.gate) / 2, 0.35, hz);
+      flat(0xc7b08a, a, STREET.z1, b, G.z0, -0.012); flat(0x9a7f55, G.x0, G.z0, G.x1, G.z1, -0.012); flat(0xc7b08a, G.gx - 0.6, G.z0, G.gx + 0.6, G.z1 - 0.9, -0.006); flat(0xc7b08a, G.x0 + 0.5, 13.28, G.x1 - 0.5, 13.88, -0.006);
+      for (const x of [a - 0.08, b + 0.08]) { box(w, 0x7a5a3c, 0.16, 1.5, 0.16, x, 0.75, hz); } box(w, 0x7a5a3c, G.gate * 2 + 0.4, 0.14, 0.2, G.gx, 1.55, hz);
+      const F = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), m = box(w, 0xd9c9a0, x1 === x0 ? 0.08 : L, 0.08, z1 === z0 ? 0.08 : L, (x0 + x1) / 2, 0.55, (z0 + z1) / 2); const m2 = m.clone(); m2.position.y = 0.28; w.add(m2); const n = Math.round(L / 0.9); for (let k = 0; k <= n; k++) box(w, 0xc9b78a, 0.1, 0.75, 0.1, x0 + (x1 - x0) * k / n, 0.37, z0 + (z1 - z0) * k / n); };
+      F(G.x0 - 0.3, G.z0 - 0.1, G.x0 - 0.3, G.z1 + 0.3); F(G.x0 - 0.3, G.z1 + 0.3, G.x1 + 0.3, G.z1 + 0.3); F(G.x1 + 0.3, G.z0 - 0.1, G.x1 + 0.3, G.z1 + 0.3);
+      const sx = (G.shed[0] + G.shed[2]) / 2, sz = (G.shed[1] + G.shed[3]) / 2;   // Laube + Regentonne
+      box(w, 0xb5524a, 1.2, 1.05, 0.7, sx, 0.52, sz); const rf = box(w, 0x5a3a2e, 1.45, 0.12, 0.95, sx, 1.14, sz); rf.rotation.x = -0.14; box(w, 0x3a2a22, 0.4, 0.8, 0.06, sx + 0.2, 0.4, G.shed[1] - 0.02); box(w, 0xbfe3f2, 0.3, 0.26, 0.06, sx - 0.32, 0.7, G.shed[1] - 0.02);
+      mesh('cyl', 0x3f6f9a, 0.36, 0.8, 0.36, G.barrel[0], 0.4, G.barrel[1], w); mesh('cyl', 0x7fc4ea, 0.31, 0.04, 0.31, G.barrel[0], 0.8, G.barrel[1], w).castShadow = false;
+      mesh('cyl', 0xf2c14e, 0.16, 0.5, 0.16, G.x1 - 0.6, 0.25, G.z1 - 0.5, w); mesh('sph', 0xffd23f, 0.22, 0.22, 0.22, G.x1 - 0.6, 0.62, G.z1 - 0.5, w);
+      const gt = this.gGate = new T.Group(); w.add(gt); box(gt, 0xc9b78a, G.gate * 2, 0.7, 0.1, G.gx, 0.4, hz); box(gt, 0xf6f1e4, 1.0, 0.4, 0.06, G.gx, 1.1, hz + 0.08); box(gt, 0xd8342a, 0.8, 0.08, 0.07, G.gx, 1.12, hz + 0.1); }
     for (const s of [-1, 1]) { box(w, 0x8e8a80, 0.4, 1.3, 0.4, s * (PARK.gate + 0.2), 0.65, STREET.z1 + 0.7); mesh('sph', 0xc9c4b8, 0.26, 0.26, 0.26, s * (PARK.gate + 0.2), 1.45, STREET.z1 + 0.7, w); }
     // Park
     flat(0x7dba62, PARK.x0 - 0.6, PARK.z0 - 0.4, PARK.x1 + 0.6, PARK.z1 + 0.6, 0.0);
@@ -210,7 +221,7 @@ export class View {
     for (const [x, z] of [[-5, 13.9], [4, 13.9], [-10, 19.2], [9.5, 21.4]]) { box(w, 0x7a5a3c, 1.6, 0.1, 0.45, x, 0.45, z); box(w, 0x7a5a3c, 1.6, 0.4, 0.08, x, 0.7, z + 0.22); }
     box(w, 0x3f7a40, 34, 0.7, 0.6, 0, 0.35, PARK.z1 + 0.9); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x0 - 0.9, 0.35, 17); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x1 + 0.9, 0.35, 17);
     for (let i = 0; i < 8; i++) tree(w, -21 + i * 6 + (i % 2), 25.5 + (i % 3) * 1.3, 1 + (i % 3) * 0.15);
-    for (const x of [-24, -20, 19.5]) tree(w, x, 14 + (x % 3), 1);
+    for (const x of [-24.5, -23.6, 19.5]) tree(w, x, 14 + (x % 3) * 2, 1);
     // Zimmer
     const R = ROOM;
     flat(0xc79a62, R.x0, R.z0, R.x1, R.z1, 0.02);
@@ -296,7 +307,8 @@ export class View {
   }
 
   potView(i) {
-    const g = new T.Group(); g.position.set(POT_POS[i][0], 0, POT_POS[i][1]); this.sc.add(g);
+    const g = new T.Group(); g.position.set(potPos(i)[0], 0, potPos(i)[1]); this.sc.add(g);
+    if (i >= 100) { box(g, 0x8a6a45, 1.3, 0.3, 1.3, 0, 0.15, 0); box(g, 0x4a3626, 1.14, 0.06, 1.14, 0, 0.3, 0).castShadow = false; for (const [x, z] of [[-0.62, -0.62], [0.62, -0.62], [-0.62, 0.62], [0.62, 0.62]]) box(g, 0x6e5234, 0.12, 0.42, 0.12, x, 0.21, z); }
     const pot = mesh('cyl', 0xb5623c, 0.42, 0.5, 0.42, 0, 0.25, 0, g); pot.geometry = new T.CylinderGeometry(1, 0.78, 1, 16);
     mesh('cyl', 0x9a5232, 0.46, 0.08, 0.46, 0, 0.5, 0, g); mesh('cyl', 0x8a4a2e, 0.5, 0.04, 0.5, 0, 0.02, 0, g); mesh('cyl', 0xc97a52, 0.425, 0.03, 0.425, 0, 0.36, 0, g).castShadow = false;
     g.soil = mesh('cyl', new T.MeshLambertMaterial({ color: 0x5a3f2a }), 0.38, 0.04, 0.38, 0, 0.52, 0, g);
@@ -411,8 +423,8 @@ export class View {
       way.visible = show; }
     { const b = sim.busy, n = b ? HOLD[b.do] || '' : ''; pl.hold(n);
       if (n === 'can' || n === 'spray') { const h = pl.tools[n]; if (h) h.rotation.z = Math.sin(this.t * 9) * 0.12; }
-      if (b && (b.do === 'water' || b.do === 'pest') && b.tg && POT_POS[b.tg.i] && (this.dripT = (this.dripT || 0) - dt) < 0) {
-        this.dripT = 0.07; const q = POT_POS[b.tg.i], k = 0.6, x = p.x + (q[0] - p.x) * k, z = p.z + (q[1] - p.z) * k;
+      if (b && (b.do === 'water' || b.do === 'pest') && b.tg && b.tg.kind === 'pot' && (this.dripT = (this.dripT || 0) - dt) < 0) {
+        this.dripT = 0.07; const q = potPos(b.tg.i), k = 0.6, x = p.x + (q[0] - p.x) * k, z = p.z + (q[1] - p.z) * k;
         this.fx.burst(x, b.do === 'water' ? 1.0 : 1.15, z, b.do === 'water' ? { n: 2, cols: [0x7fd0ff, 0xbfe8ff], spd: 0.35, up: 0.2, grav: 7, life: 0.4, size: 0.045, spread: 0.06 } : { n: 2, cols: [0xffffff, 0xe6f4ff], spd: 0.7, up: 0.4, grav: 1, life: 0.35, size: 0.04, spread: 0.1 });
       } }
     const out = p.z > 0.4, fast = out && s.ups.bike;
@@ -457,8 +469,10 @@ export class View {
     if (Math.abs(this.cam.zoom - zk) > 0.0005) { this.cam.zoom = zk; this.cam.updateProjectionMatrix(); }
     // Töpfe
     while (this.pots.length < s.pots.length) this.pots.push(this.potView(this.pots.length));
-    s.pots.forEach((pot, i) => {
-      const g = this.pots[i];
+    const bl = s.beds || []; this.bedV ||= []; while (this.bedV.length < bl.length) this.bedV.push(this.potView(100 + this.bedV.length));
+    this.gGate.visible = !s.ups.garden;
+    [...s.pots, ...bl].forEach((pot, j) => {
+      const i = j < s.pots.length ? j : 100 + j - s.pots.length, g = i >= 100 ? this.bedV[i - 100] : this.pots[i];
       if (g.strain !== pot.strain) this.buildPlant(g, pot.strain);
       g.bar.visible = !!pot.strain; g.mark.visible = pot.g >= 1;
       g.bug.visible = g.bugs.visible = !!pot.pest && pot.g < 1; g.sign.visible = !!pot.fert;

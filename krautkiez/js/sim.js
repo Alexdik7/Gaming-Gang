@@ -1,5 +1,5 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
-import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL } from './data.js';
+import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -43,7 +43,7 @@ export class Sim {
     s.crew ||= {}; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false }, pal: { x: 2.6, z: 1.3, o: null, moving: false } };
     s.turf ||= 0; this.thugs = [0, 1].map((i) => ({ i, x: THUG_ROUTE[i * 2][0], z: THUG_ROUTE[i * 2][1], wp: (i * 2 + 1) % 4, dir: 0, cool: 0, lost: 0, on: true })); this.rob = null;
     s.today ||= { earn: 0, spent: 0, deals: 0 }; s.fert ||= 0; s.q ||= 0; s.event ||= null; this.questT = 0;
-    s.sold ||= {}; s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
+    s.sold ||= {}; s.beds ||= []; this.initBeds(); s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
     for (const k in s.bags) s.seen[k.split('+')[0]] = 1;
     this.heat = 0; this.chase = null; this.cops = [this.newCop(0)];
     if (!s.msgs.length) this.msg('benno', 'Hey! Wenn du was Grünes hast, schreib ich dir. Zieh erst mal was hoch.');
@@ -227,8 +227,15 @@ export class Sim {
     const inDoor2 = r2 && x >= ROOM.x1 - R - 0.1 && x <= ROOM2.x0 + R + 0.1 && z >= ROOM2.dz0 && z <= ROOM2.dz1;
     const inPark = x >= PARK.x0 && x <= PARK.x1 && z >= PARK.z0 && z <= PARK.z1;
     const inGate = Math.abs(x) <= PARK.gate - R && z >= STREET.z1 - 0.1 && z <= PARK.z0 + 0.1;
+    const G = GARDEN, gd = s.ups.garden;
+    const inGarden = gd && x >= G.x0 && x <= G.x1 && z >= G.z0 && z <= G.z1, inGGate = gd && Math.abs(x - G.gx) <= G.gate - R && z >= STREET.z1 - 0.1 && z <= G.z0 + 0.1;
     const inHarbor = x >= HARBOR.x0 && x <= HARBOR.x1 && z >= HARBOR.z0 + R && z <= HARBOR.z1;
-    if (!inRoom && !inDoor && !inStreet && !inRoom2 && !inDoor2 && !inPark && !inGate && !inHarbor) return false;
+    if (!inRoom && !inDoor && !inStreet && !inRoom2 && !inDoor2 && !inPark && !inGate && !inHarbor && !inGarden && !inGGate) return false;
+    if (inGarden) {
+      if (x > G.shed[0] - R && x < G.shed[2] + R && z > G.shed[1] - R) return false;
+      if (Math.hypot(x - G.barrel[0], z - G.barrel[1]) < 0.4 + R) return false;
+      for (const q of PLOTS) if (Math.hypot(x - q[0], z - q[1]) < 0.78) return false;
+    }
     if (x > HARBOR.x0 - 1) for (const b of HBLOCKS) if (x > b[0] - R && x < b[2] + R && z > b[1] - R && z < b[3] + R) return false;
     if (z > PARK.z0 - 1) for (const c of CIRCLES) { const dx = x - c[0], dz = z - c[1], r = c[2] + R; if (dx * dx + dz * dz < r * r) return false; }
     if (s.ups.mixer && x > 2.2 && x < 4 && z > -1.45 && z < 0.1) return false;
@@ -260,6 +267,7 @@ export class Sim {
     };
     s.pots.forEach((_, i) => tryT(POT_POS[i][0], POT_POS[i][1], { kind: 'pot', i }));
     tryT(SINK[0], SINK[1] + 0.9, { kind: 'sink' });
+    if (s.ups.garden) { s.beds.forEach((_, k) => tryT(PLOTS[k][0], PLOTS[k][1], { kind: 'pot', i: 100 + k })); tryT(GARDEN.barrel[0], GARDEN.barrel[1] - 0.8, { kind: 'sink' }); }
     tryT(TABLE[0] - 0.9, TABLE[1], { kind: 'table' });
     tryT(BED[0] + 1.2, BED[1], { kind: 'bed' });
     if (s.ups.mixer) tryT(MIXER[0] - 1.25, MIXER[1], { kind: 'mixer' });
@@ -279,7 +287,7 @@ export class Sim {
     const a = { t, ok: true, label: '', why: '' };
     const no = (label, why) => { a.ok = false; a.label = label; a.why = why; return a; };
     if (t.kind === 'pot') {
-      const pot = s.pots[t.i];
+      const pot = this.pot(t.i);
       if (!pot.strain) {
         const k = this.seedSel();
         if (!k) return no('Pflanzen', 'Keine Samen – kauf welche im Handy');
@@ -333,19 +341,19 @@ export class Sim {
   finish(b) {
     const s = this.s, tg = b.tg;
     if (b.do === 'plant') {
-      const k = this.seedSel(), pot = s.pots[tg.i];
+      const k = this.seedSel(), pot = this.pot(tg.i);
       if (!k || pot.strain) return;
       s.seeds[k]--; Object.assign(pot, { strain: k, g: 0, water: 0, care: 1, fert: false, pest: false }); s.stat.planted++;
-    } else if (b.do === 'pest') { s.pots[tg.i].pest = false;
-    } else if (b.do === 'fert') { const pot = s.pots[tg.i]; if (s.fert > 0 && !pot.fert) { s.fert--; pot.fert = true; }
+    } else if (b.do === 'pest') { this.pot(tg.i).pest = false;
+    } else if (b.do === 'fert') { const pot = this.pot(tg.i); if (s.fert > 0 && !pot.fert) { s.fert--; pot.fert = true; }
     } else if (b.do === 'water') {
-      const pot = s.pots[tg.i];
+      const pot = this.pot(tg.i);
       if (s.can <= 0) return;
       s.can--; pot.water = Math.min(1, pot.water + BAL.waterPer); s.stat.watered++;
     } else if (b.do === 'harvest') {
-      const pot = s.pots[tg.i], st = STRAINS[pot.strain];
+      const pot = this.pot(tg.i), st = STRAINS[pot.strain];
       if (pot.g < 1) return;
-      const q = clamp(pot.care, 0.1, 1), n = Math.max(2, Math.round(st.yield * (0.55 + 0.45 * q) * (pot.fert ? BAL.fertYield : 1)));
+      const q = clamp(pot.care, 0.1, 1), n = Math.max(2, Math.round(st.yield * (0.55 + 0.45 * q) * (pot.fert ? BAL.fertYield : 1) * (tg.i >= 100 ? BAL.out.yield : 1)));
       this.addStock(s.buds, pot.strain, n, q); s.seen[pot.strain] = 1;
       this.emit('harvest', { strain: pot.strain, n, q });
       Object.assign(pot, { strain: null, g: 0, water: 0, care: 1, fert: false, pest: false });
@@ -467,17 +475,19 @@ export class Sim {
     const G = (q, text) => ({ x: q[0], z: q[1], text });
     const on = s.orders.filter((o) => o.st === 'on' && this.have(o.strain) >= o.n && o !== this.cw.runner.o && o !== this.cw.pal.o);
     if (on.length) { const o = on.sort((a, b) => d(SPOTS[a.spot]) - d(SPOTS[b.spot]))[0]; return G(SPOTS[o.spot], P[o.who].name + ' wartet'); }
-    const pots = s.pots.map((q, i) => ({ q, at: POT_POS[i] }));
+    const pots = [...s.pots.map((q, i) => ({ q, at: POT_POS[i] })), ...s.beds.map((q, k) => ({ q, at: PLOTS[k] }))];
     let l = pots.filter((o) => o.q.strain && o.q.g >= 1); if (l.length) return G(near(l.map((o) => o.at)), 'Ernten');
     if (this.total(s.buds) && s.baggies > 0) return G([TABLE[0] - 0.9, TABLE[1]], 'Abpacken');
     l = pots.filter((o) => o.q.strain && o.q.pest); if (l.length) return G(near(l.map((o) => o.at)), 'Schädlinge');
     l = pots.filter((o) => o.q.strain && o.q.g < 1 && o.q.water < 0.4);
-    if (l.length) return s.can > 0 ? G(near(l.map((o) => o.at)), 'Gießen') : G([SINK[0], SINK[1] + 0.9], 'Kanne füllen');
+    if (l.length) return s.can > 0 ? G(near(l.map((o) => o.at)), 'Gießen') : G(near([[SINK[0], SINK[1] + 0.9], ...(s.ups.garden ? [[GARDEN.barrel[0], GARDEN.barrel[1] - 0.8]] : [])]), 'Kanne füllen');
     l = pots.filter((o) => !o.q.strain); if (l.length && Object.values(s.seeds).some((n) => n > 0)) return G(near(l.map((o) => o.at)), 'Pflanzen');
     if (s.t >= 22.5 * 60) return G([BED[0] + 1.2, BED[1]], 'Schlafen');
     if (this.total(s.bags) && !s.orders.length) { const w = this.walkers.filter((w) => !s.cust[w.id].known && s.cust[w.id].tried !== s.day); if (w.length) return G(near(w.map((w) => [w.x, w.z])), 'Probe anbieten'); }
     return null;
   }
+  pot(i) { return i >= 100 ? this.s.beds[i - 100] : this.s.pots[i]; }
+  initBeds() { const s = this.s; if (s.ups.garden) while (s.beds.length < PLOTS.length) s.beds.push({ strain: null, g: 0, water: 0, care: 1 }); }
   canHire(k) {
     const c = CREW[k], s = this.s;
     if (s.crew[k]) return 'Im Team';
@@ -611,6 +621,7 @@ export class Sim {
       s.ups[it.id] = 1;
       while (it.pots && s.pots.length < it.pots) s.pots.push({ strain: null, g: 0, water: 0, care: 1 });
       if (it.id === 'can2') s.can = this.canMax;
+      this.initBeds();
     }
     this.emit('buy', { id });
     return true;
@@ -619,16 +630,20 @@ export class Sim {
   // ---------- Zeit ----------
   grow(dt, night) {
     const s = this.s, sp = (s.ups.lamp ? 1.3 : 1) * (1 + this.perk('grow')), dr = BAL.drain * (s.ups.drip ? 0.5 : 1) * this.evf('drain');
-    for (const pot of s.pots) {
+    const O = BAL.out, rain = s.event === 'regen', spO = (night || s.t < 6 * 60 || s.t > 21 * 60 ? O.night : O.day) * (1 + this.perk('grow'));
+    const all = s.beds.length ? [...s.pots, ...s.beds] : s.pots;
+    for (let j = 0; j < all.length; j++) {
+      const pot = all[j], out = j >= s.pots.length;
+      if (out && rain) pot.water = 1;
       if (!pot.strain) continue;
       if (pot.g < 1) {
-        if (pot.water > 0) pot.g = Math.min(1, pot.g + dt * sp / STRAINS[pot.strain].grow);
+        if (pot.water > 0) pot.g = Math.min(1, pot.g + dt * (out ? spO : sp) / STRAINS[pot.strain].grow);
         if (pot.water < BAL.dryAt) pot.care = Math.max(0, pot.care - dt * 0.004);
         if (pot.pest) pot.care = Math.max(0, pot.care - dt * BAL.pestDmg);
-        else if (!night && s.stat.harvested > 1 && pot.g > 0.15 && this.rng() < dt / BAL.pestEvery) { pot.pest = true; this.emit('pest', {}); }
+        else if (!night && s.stat.harvested > 1 && pot.g > 0.15 && this.rng() < dt / BAL.pestEvery * (out ? O.pest : 1)) { pot.pest = true; this.emit('pest', {}); }
         if (pot.g >= 1) this.emit('ripe', {});
       }
-      pot.water = Math.max(0, pot.water - dr * dt);
+      pot.water = Math.max(0, pot.water - (out ? (rain ? 0 : BAL.drain * O.drain * this.evf('drain')) : dr) * dt);
     }
   }
   newOrder(force, big) {

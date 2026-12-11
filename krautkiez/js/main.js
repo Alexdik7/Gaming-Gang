@@ -2,12 +2,12 @@
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
 import { Music } from './music.js';
-import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR, PAL } from './data.js';
+import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR, PAL, GARDEN } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -147,6 +147,7 @@ function drawMini() {
   const dot = (x, z, c, r = 5, ring = '#14181c') => { mc.beginPath(); mc.arc(X(x), Z(z), r, 0, 7); mc.fillStyle = c; mc.fill(); mc.lineWidth = 2; mc.strokeStyle = ring; mc.stroke(); };
   R('#6fa85c', -27, -7, 48, 24); R('#a59f93', -27, -6.5, 47, 0); R('#b9b4a8', -26, 0, 26, STREET.z1); R('#4a4d55', -26, STREET.roadZ0, 26, STREET.roadZ1);
   R('#8fca72', PARK.x0, PARK.z0, PARK.x1, PARK.z1); R('#d9c9a0', -1.3, STREET.z1, 1.3, 19); R('#d9c9a0', -14, 12.2, 14, 13.4); R('#d9c9a0', -14, 19.6, 14, 20.9);
+  R(s.ups.garden ? '#9a7f55' : '#7fb568', GARDEN.x0, GARDEN.z0, GARDEN.x1, GARDEN.z1);
   mc.beginPath(); mc.arc(X(POND[0]), Z(POND[1]), POND[2] * k, 0, 7); mc.fillStyle = '#4f9fd8'; mc.fill();
   R('#2f7fb8', HARBOR.x0 - 1, HARBOR.z1 + 0.8, 48, 24); R('#8d9299', HARBOR.x0, -0.2, HARBOR.x1 + 0.8, HARBOR.z1 + 0.8); R('#2f7fb8', HARBOR.x1 + 0.8, -7, 48, 24);
   R('#f2d9a0', ROOM.x0, ROOM.z0, s.ups.room2 ? ROOM2.x1 : ROOM.x1, ROOM.z1); mc.strokeStyle = '#14181c'; mc.lineWidth = 2; mc.strokeRect(X(ROOM.x0), Z(ROOM.z0), ((s.ups.room2 ? ROOM2.x1 : ROOM.x1) - ROOM.x0) * k, Z(ROOM.z1) - Z(ROOM.z0));

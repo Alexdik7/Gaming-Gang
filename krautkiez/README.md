@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v2.0.0)
+## Spielablauf (v2.1.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -69,5 +69,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v1.8** Übergabe mit Gegenüber: Kunde bleibt stehen, streckt die Arme aus und hält den Geldschein (`cash` in `TOOL`, `dealId` in view.update); bei Proben greift der Passant zu.
 - ✅ **v1.9** Regen mit Tiefe: Pfützen auf Gehweg und Straße (`Ambient.puddles`, blenden mit `amb.wet` ein und trocknen langsam), Tropfenringe, Spritzer am Boden; Autos halten auch, wenn man ihnen seitlich hineinläuft.
 - ✅ **v2.0** Nutzer-Rückmeldung: **Fix Proben** (Reichweite in `target()` war durch `bd = BAL.reach` gedeckelt; Unbekannte bleiben jetzt stehen, wenn man mit Ware näher als 2,8 m kommt). **Wegweiser** `sim.guide()` → Pfeile am Boden + Zielring (`view.guide`), Anzeige `#way`, Ring auf der Minikarte. **Handy**: Reiter mit Symbolen und Zählern, Übersichtsleiste `#phOv`, Aufträge getrennt nach „Angenommen“/„Neue Anfragen“. **Lehrling Mo** (`PAL` in data.js, `s.pal`, `sim.palJoin/palXp/palTip/palLv`, Laufzeit `sim.cw.pal`): kommt nach 5 Übergaben, kostet nichts, 5 Vertrauensstufen von 1 Tütchen/2 Touren bis Partner (+10 %, bringt Kontakte).
+- ✅ **v2.1** Schrebergarten: Shop-Ausbau `garden` (350 €, Rang 2) öffnet das Tor in der Hecke westlich des Parks (`GARDEN`, Beete `PLOTS`, `s.beds`, Topf-Index ab 100 über `sim.pot(i)`/`potPos(i)`). Regeln `BAL.out`: tagsüber 15 % schneller, nachts kaum Wachstum, trocknet schneller, Regen gießt, mehr Schädlinge, +25 % Ernte. Regentonne füllt die Kanne. Wegweiser und Minikarte kennen den Garten.
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest
