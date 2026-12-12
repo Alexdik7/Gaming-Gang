@@ -1,8 +1,9 @@
 // Durchgänge wie im Genre üblich: Zwischen zwei Orten liegt ein Wald oder eine Höhle mit eigenem Namen (keine Routen-Nummer).
-// Erlenforst: Erlenpass ↔ Erlenfurt (Freiluft, dämmrig über M.wald). Wurzelgrotte: Lindenhain ↔ Alter Hohlweg (Höhle, Begegnungen auf jedem Schritt).
+// Alte Zisterne: Sonnenstraße ↔ Mirabad (Solmere, Höhle). Erlenforst: Erlenpass ↔ Erlenfurt (Freiluft, dämmrig über M.wald). Wurzelgrotte: Lindenhain ↔ Alter Hohlweg (Höhle, Begegnungen auf jedem Schritt).
 // Hängt sich beim Import zwischen die bestehenden Ausgänge – Ankunftspunkte in den Nachbarkarten bleiben gleich.
 import { MAPS } from './maps.js';
 import { WILD } from '../data/data.js';
+import './solmere6.js';
 
 const mk = (w, h, c = '.') => Array.from({ length: h }, () => Array(w).fill(c));
 const R = (g, x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j]?.[i] !== undefined) g[j][i] = c; };
@@ -46,9 +47,26 @@ WILD.wurzelgrotte = [['mooskiesel', 24, 14, 17], ['russling', 22, 14, 17], ['asc
     exits: [{ x: 11, y: 0, w: 2, to: 'lindenhain', tx: 13, ty: 24 }, { x: 11, y: 29, w: 2, to: 'hohlweg', tx: 12, ty: 1 }] };
   um('lindenhain', 'hohlweg', 'wurzelgrotte', 11, 1); um('hohlweg', 'lindenhain', 'wurzelgrotte', 11, 28);
 }
+// ---------------------------------------------------------------- Alte Zisterne (Solmere): kühler Gang unter der Sonnenstraße, vier Becken
+{ const A = (MAPS.sonnenstrasse.exits || []).find(e => e.to === 'mirabad'), B = (MAPS.mirabad.exits || []).find(e => e.to === 'sonnenstrasse');
+  if (A && B) { const g = mk(24, 28, 'X');
+    R(g, 11, 23, 2, 5, 'x'); R(g, 5, 19, 14, 5, 'x'); R(g, 8, 20, 3, 2, '~'); R(g, 14, 20, 3, 2, '~'); R(g, 17, 12, 2, 8, 'x'); R(g, 5, 10, 14, 4, 'x'); R(g, 8, 11, 8, 2, '~'); R(g, 5, 4, 2, 7, 'x'); R(g, 5, 3, 8, 2, 'x'); R(g, 11, 0, 2, 4, 'x');
+    R(g, 19, 21, 3, 2, 'x'); R(g, 2, 12, 3, 2, 'x'); g[25][13] = 'x'; g[2][13] = 'x';
+    WILD.zisterne = [['glasgecko', 24, 81, 84], ['ruinenwicht', 24, 81, 84], ['glockenkaefer', 18, 81, 83], ['duenenotter', 16, 82, 84], ['staubteufel', 10, 81, 84], ['saeulenhueter', 6, 84, 86]];
+    MAPS.zisterne = { name: 'Alte Zisterne', sub: 'Solmere – wo es noch kühl ist', indoor: true, welt: 3, tint: [142, 168, 190], music: 'moor', seed: 631, rows: done(g), wild: 'zisterne', wildAll: 0.05,
+      things: [{ t: 'lamp', x: 6, y: 19 }, { t: 'lamp', x: 18, y: 19 }, { t: 'lamp', x: 18, y: 14 }, { t: 'lamp', x: 6, y: 10 }, { t: 'lamp', x: 6, y: 6 }, { t: 'lamp', x: 13, y: 2 },
+        { t: 'sign', x: 13, y: 25, text: 'ALTE ZISTERNE\nNorden: Mirabad. Süden: Alte Sonnenstraße. In den Gängen leben Mythen – sie zeigen sich bei jedem Schritt.' }, { t: 'urn', x: 21, y: 21, text: 'Ein Schöpfkrug, älter als die stehende Sonne. Am Rand sind acht Kerben – eine für jede Stunde.' }, { t: 'urn', x: 2, y: 12 }],
+      npcs: [
+        { id: 'zi_t1', look: 'so_waechter', x: 17, y: 16, dir: 'right', name: 'Zisternenwächter Idris', sight: 1, trainer: { team: [['ruinenwicht', 83], ['glasgecko', 83], ['saeulenhueter', 84]], reward: 7600, pre: 'Idris: Hier unten ist das letzte kühle Wasser zwischen Qasr und Mirabad. Zeig mir, dass du es wert bist.', lose: 'Trink. Du hast es dir verdient.', after: 'Idris: Als die Sonne stehen blieb, sind die Becken oben verdunstet. Diese vier hier nicht. Niemand weiß, warum.' } },
+        { id: 'zi_alte', look: 'so_frau', x: 12, y: 13, dir: 'up', name: 'Wasserträgerin Hind' },
+      ],
+      items: [{ id: 'it_zi1', x: 20, y: 22, item: 'aethertrank', n: 2 }, { id: 'it_zi2', x: 3, y: 13, item: 'glanzsiegel', n: 2 }],
+      exits: [{ x: 11, y: 27, w: 2, to: 'sonnenstrasse', tx: B.tx, ty: B.ty }, { x: 11, y: 0, w: 2, to: 'mirabad', tx: A.tx, ty: A.ty }] };
+    Object.assign(A, { to: 'zisterne', tx: 11, ty: 26 }); Object.assign(B, { to: 'zisterne', tx: 11, ty: 1 }); } }
 export async function talk(G, n, W) {
   const { say } = await import('../ui/ui.js'), N = { name: n.name };
   if (n.id === 'ef_alte') { await say(['Wiebke: Setz dich einen Moment. Der Forst mag keine Eile.', 'Wiebke: Der Teich hier hat keinen Zufluss. Er ist einfach da – wie der Wald. Die Gilde sagt, ein Wächter habe hier geschlafen.'], N); return true; }
   if (n.id === 'wg_forscher') { await say(['Tammo: Leg mal die Hand an die Wurzel. Spürst du das? Die zieht Wasser bis vom Glutberg herüber.', 'Tammo: Wenn die Linden einmal aufhören zu trinken, wird es in Lindenhain sehr still.'], N); return true; }
+  if (n.id === 'zi_alte') { await say(['Hind: Ich trage seit vierzig Jahren Wasser von hier nach Mirabad. Zwei Krüge am Tag.', 'Hind: Manche sagen, Solvane habe diese Becken selbst gefüllt, bevor er stehen blieb. Damit wir durchhalten, bis jemand ihn ablöst.'], N); return true; }
   return false;
 }
