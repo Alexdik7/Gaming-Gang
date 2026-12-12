@@ -1,6 +1,6 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
 import { FERTS } from './data.js';
-import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT } from './data.js';
+import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT, ISLE, ICIRC, ISLE_SPOT } from './data.js';
 import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const R = 0.3;
@@ -128,6 +128,7 @@ export class Sim {
   }
   newWalker(id) {
     const far = this.rng() < 0.5, park = P[id].park, hb = P[id].harbor;
+    if (P[id].isle) return { id, a: ISLE.x0 + 0.6, b: ISLE.x1 - 0.6, x: ISLE.x0 + 1 + this.rng() * (ISLE.x1 - ISLE.x0 - 2), z: 47.3 + this.rng() * 1.2, v: (this.rng() < 0.5 ? -1 : 1) * (0.8 + this.rng() * 0.5), stop: 0 };
     if (P[id].beach) { const pr = this.rng() < 0.3, a = pr ? -45 : -19, b = pr ? -21 : 20; return { id, a, b, x: a + 1 + this.rng() * (b - a - 2), z: pr ? 30 + this.rng() * 2 : far ? 34.2 + this.rng() * 1.2 : 26.6 + this.rng() * 0.8, v: (this.rng() < 0.5 ? -1 : 1) * (1.0 + this.rng() * 0.6), stop: 0 }; }
     if (P[id].west) { const a = far ? -70 : -45, b = far ? -47 : -26.5; return { id, a, b, x: a + 1 + this.rng() * (b - a - 2), z: far ? 11.1 + this.rng() * 0.5 : (this.rng() < 0.5 ? 1.2 + this.rng() * 1.4 : 10.9 + this.rng() * 0.4), v: (this.rng() < 0.5 ? -1 : 1) * (1.1 + this.rng() * 0.7), stop: 0 }; }
     const a = hb ? (far ? 29 : 24) : park ? -14.5 : -21, b = hb ? 44 : park ? 14.5 : 21;
@@ -238,6 +239,11 @@ export class Sim {
     if (z > PARK.z1 - 0.1) {
       const B = BEACH, pr = B.prom, pi = B.pier;
       const ok = (Math.abs(x) <= B.gate - R && z <= B.z0 + 0.1) || (x >= B.x0 && x <= B.x1 && z >= B.z0 && z <= B.z1) || (x >= pr[0] && x <= pr[2] && z >= pr[1] && z <= pr[3]) || (x >= pi[0] + R && x <= pi[2] - R && z >= pi[1] - 0.1 && z <= pi[3] - R);
+      const I = ISLE;
+      if (x >= I.x0 && x <= I.x1 && z >= I.z0 && z <= I.z1) {
+        for (const c of ICIRC) { const dx = x - c[0], dz = z - c[1], r = c[2] + R; if (dx * dx + dz * dz < r * r) return false; }
+        return !(x > I.bar[0] - R && x < I.bar[2] + R && z > I.bar[1] - R && z < I.bar[3] + R);
+      }
       if (ok) {
         for (const c of BCIRC) { const dx = x - c[0], dz = z - c[1], r = c[2] + R; if (dx * dx + dz * dz < r * r) return false; }
         for (const b of BBLOCKS) if (x > b[0] - R && x < b[2] + R && z > b[1] - R && z < b[3] + R) return false;
@@ -600,7 +606,7 @@ export class Sim {
   navGrid() {
     const s = this.s, key = `${s.pots.length}|${!!s.ups.room2}|${!!s.ups.garden}|${!!s.ups.mixer}`;
     if (this.nav?.key === key) return this.nav;
-    const C = 0.3, X0 = -76, Z0 = -8, W = 417, H = 178, ok = new Uint8Array(W * H), m = 0.12;
+    const C = 0.3, X0 = -76, Z0 = -8, W = 417, H = 204, ok = new Uint8Array(W * H), m = 0.12;
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const x = X0 + (i + 0.5) * C, z = Z0 + (j + 0.5) * C;
       ok[j * W + i] = this.free(x, z) && this.free(x - m, z) && this.free(x + m, z) && this.free(x, z - m) && this.free(x, z + m) ? 1 : 0;
@@ -773,7 +779,7 @@ export class Sim {
     if (!o) return false;
     const used = s.orders.filter((x) => x.st === 'on').map((x) => x.spot);
     let freeSpots = SPOTS.map((_, i) => i).filter((i) => !used.includes(i));
-    const zone = (i) => (i >= BEACH_SPOT ? 4 : i >= WEST_SPOT ? 3 : i >= HARBOR_SPOT ? 2 : i >= PARK_SPOT ? 1 : 0), mine = P[o.who].beach ? 4 : P[o.who].west ? 3 : P[o.who].harbor ? 2 : P[o.who].park ? 1 : 0;
+    const zone = (i) => (i >= ISLE_SPOT ? 5 : i >= BEACH_SPOT ? 4 : i >= WEST_SPOT ? 3 : i >= HARBOR_SPOT ? 2 : i >= PARK_SPOT ? 1 : 0), mine = P[o.who].isle ? 5 : P[o.who].beach ? 4 : P[o.who].west ? 3 : P[o.who].harbor ? 2 : P[o.who].park ? 1 : 0;
     const pk = freeSpots.filter((i) => zone(i) === mine);
     if (pk.length) freeSpots = pk;
     o.spot = freeSpots[Math.floor(this.rng() * freeSpots.length)];

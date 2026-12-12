@@ -1,7 +1,7 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
-import { TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS } from './data.js';
+import { TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS, ISLE, PALMS } from './data.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const HOLD = { water: 'can', fill: 'can', harvest: 'scis', pack: 'bag', deal: 'bag', sample: 'bag', mix: 'bag', plant: 'seed', pest: 'spray', fert: 'fert' };
@@ -235,6 +235,28 @@ export class View {
       box(w, 0x3f7a40, 0.6, 0.7, B.z0 - PARK.z1 + 0.6, B.x1 + 1.2, 0.35, (B.z0 + PARK.z1) / 2);
       flat(0x9a7648, pi[0], pi[1] - 0.4, pi[2], pi[3], 0.14); for (let z = pi[1] + 0.4; z < pi[3]; z += 2) for (const x of [pi[0] + 0.1, pi[2] - 0.1]) box(w, 0x6a5038, 0.16, 0.9, 0.16, x, 0.1, z);
       const boat = this.boat = new T.Group(); boat.position.set(pi[2] + 1.3, 0.05, pi[3] - 1.6); w.add(boat); box(boat, 0xf2c14e, 1.1, 0.3, 2, 0, 0.12, 0); box(boat, 0xfff8e0, 0.9, 0.08, 1.6, 0, 0.3, 0); box(boat, 0xd0432f, 0.9, 0.3, 0.12, 0, 0.45, -0.5);
+      { // Möweninsel
+        const I = ISLE, cx = (I.x0 + I.x1) / 2, cz = (I.z0 + I.z1) / 2, b = I.bar, bx = (b[0] + b[2]) / 2, bz = (b[1] + b[3]) / 2, [lx, lz] = I.tower;
+        flat(0xf3e6b8, I.x0 - 1.1, I.z0 - 0.5, I.x1 + 1.1, I.z1 + 1.1, 0.004); flat(0xe8d6a0, I.x0 - 0.3, I.z0 - 0.1, I.x1 + 0.3, I.z1 + 0.4, 0.008);
+        for (const [x, z, r] of [[I.x0 - 0.6, cz, 1.6], [I.x1 + 0.6, cz + 1, 1.8], [cx - 2, I.z1 + 0.7, 2.2], [cx + 3, I.z1 + 0.5, 1.7]]) mesh('cyl', 0xf3e6b8, r, 0.02, r, x, 0.0, z, w).castShadow = false;
+        PALMS.forEach(([x, z], i) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.z = (i % 2 ? 1 : -1) * 0.09; w.add(g);
+          for (let k = 0; k < 5; k++) mesh('cyl', k % 2 ? 0x8a6a48 : 0x7a5a3c, 0.17 - k * 0.012, 0.62, 0.17 - k * 0.012, 0, 0.3 + k * 0.6, 0, g);
+          for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + i, l = box(g, k % 2 ? 0x3f9a48 : 0x2f7f3c, 0.42, 0.05, 1.7, Math.sin(a) * 0.8, 3.08, Math.cos(a) * 0.8); l.rotation.y = a; l.rotation.x = 0.42; }
+          mesh('sph', 0x6a4a2a, 0.14, 0.14, 0.14, 0.12, 2.95, 0.1, g); mesh('sph', 0x6a4a2a, 0.14, 0.14, 0.14, -0.13, 2.9, -0.05, g); });
+        // Strandbar
+        box(w, 0x8a6a48, b[2] - b[0], 1.05, b[3] - b[1], bx, 0.52, bz); box(w, 0xfff8e0, b[2] - b[0] + 0.3, 0.08, b[3] - b[1] + 0.3, bx, 1.09, bz);
+        for (const dx of [-1, 1]) for (const dz of [-1, 1]) box(w, 0x6a5038, 0.12, 2.5, 0.12, bx + dx * ((b[2] - b[0]) / 2 - 0.1), 1.25, bz + dz * ((b[3] - b[1]) / 2 - 0.1));
+        const rf = box(w, 0xd9b46a, b[2] - b[0] + 1.0, 0.16, b[3] - b[1] + 1.1, bx, 2.6, bz); rf.rotation.x = 0.12; box(w, 0xc79a4e, b[2] - b[0] + 0.6, 0.14, b[3] - b[1] + 0.6, bx, 2.76, bz);
+        for (let i = 0; i < 3; i++) { mesh('cyl', 0xf6f1e4, 0.2, 0.06, 0.2, b[0] + 0.6 + i * 1.1, 0.62, b[3] + 0.75, w); box(w, 0x6a5038, 0.07, 0.6, 0.07, b[0] + 0.6 + i * 1.1, 0.3, b[3] + 0.75); mesh('cyl', [0xff6f91, 0x39c1c1, 0xf2c14e][i], 0.07, 0.2, 0.07, b[0] + 0.7 + i * 1.0, 1.23, bz + 0.3, w); }
+        const bm = marker('🍹', '#fff8e0', '#14181c'); bm.position.set(bx, 3.6, bz); w.add(bm);
+        // Leuchtturm
+        mesh('cyl', 0x8e8a80, 1.05, 0.3, 1.05, lx, 0.15, lz, w); for (let k = 0; k < 5; k++) mesh('cyl', k % 2 ? 0xd0432f : 0xf6f1e4, 0.82 - k * 0.07, 1.0, 0.82 - k * 0.07, lx, 0.8 + k, lz, w);
+        mesh('cyl', 0x23262b, 0.7, 0.1, 0.7, lx, 5.35, lz, w); this.beacon = mesh('cyl', new T.MeshBasicMaterial({ color: 0xfff3a0 }), 0.36, 0.6, 0.36, lx, 5.7, lz, w); this.beacon.castShadow = false; mesh('cyl', 0xd0432f, 0.55, 0.3, 0.02, lx, 6.15, lz, w); box(w, 0x4a3a2a, 0.4, 0.8, 0.08, lx, 0.7, lz - 0.83);
+        // Liegen, Feuerstelle, Ruderboot
+        for (const [x, z, c] of [[5.2, 49.6, 0x39c1c1], [6.6, 49.9, 0xff8a3c]]) { box(w, c, 0.7, 0.1, 1.6, x, 0.22, z); box(w, 0xfff8e0, 0.7, 0.1, 0.5, x, 0.36, z - 0.7).rotation.x = -0.5; }
+        for (let k = 0; k < 6; k++) mesh('sph', 0x8e8a80, 0.16, 0.12, 0.16, 10.4 + Math.sin(k) * 0.42, 0.08, 48.9 + Math.cos(k) * 0.42, w); box(w, 0x5a3a22, 0.5, 0.1, 0.12, 10.4, 0.12, 48.9).rotation.y = 0.7; box(w, 0x5a3a22, 0.5, 0.1, 0.12, 10.4, 0.14, 48.9).rotation.y = -0.7;
+        this.fire = mesh('sph', new T.MeshBasicMaterial({ color: 0xff9a3c }), 0.16, 0.26, 0.16, 10.4, 0.3, 48.9, w); this.fire.castShadow = false;
+      }
       UMBRELLAS.forEach(([x, z], i) => { const c = [0xd0432f, 0x2f80c4, 0xf2c14e, 0x39c16c, 0xff6f91, 0xf08a3c][i];
         box(w, 0xf6f1e4, 0.08, 2.1, 0.08, x, 1.05, z); const u = mesh('cyl', c, 1.25, 0.16, 1.25, x, 2.1, z, w); u.rotation.z = 0.08; mesh('sph', 0xf6f1e4, 0.1, 0.1, 0.1, x, 2.25, z, w);
         box(w, [0x39c1c1, 0xfff8e0, 0xff8a3c][i % 3], 0.7, 0.04, 1.5, x + 0.9, 0.03, z + 0.3).castShadow = false; });

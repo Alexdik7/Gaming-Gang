@@ -224,7 +224,7 @@ test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', ()
   sim.s.cust.lena.known = true; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
   sim.newOrder('lena'); const o = sim.s.orders.find((o) => o.who === 'lena'); sim.accept(o.id);
   assert.ok(o.spot >= PARK_SPOT, 'Park-Treffpunkt');
-  assert.equal(PEOPLE.length, 29); assert.equal(new Set(PEOPLE.map((p) => p.id)).size, PEOPLE.length, 'IDs eindeutig');
+  assert.equal(PEOPLE.length, 32); assert.equal(new Set(PEOPLE.map((p) => p.id)).size, PEOPLE.length, 'IDs eindeutig');
 });
 
 test('Tagesbericht: Einnahmen und Ausgaben werden gezählt', () => {
@@ -542,4 +542,17 @@ test('v2.7: Team findet überall hin – Wegfindung, Garten, kein Laufen durch W
   s.stat.deals = 9; s.stat.packed = 9; sim.palJoin(); s.pal.samp = false; s.bags = { hof: { n: 30, q: 0.8 } }; s.cust.maya.known = true; s.t = 12 * 60;
   s.orders = [{ id: 77, who: 'maya', strain: 'hof', n: 2, pay: 40, st: 'on', until: sim.abs + 9999, spot: SPOTS.length - 1 }];
   const d0 = s.cust.maya.deals; run(sim, 90); assert.ok(s.cust.maya.deals > d0, 'Lieferung am Strand');
+});
+
+test('v2.8: Möweninsel – über den Steg erreichbar, eigene Kunden und Treffpunkte', async () => {
+  const { SPOTS, ISLE_SPOT, ISLE } = await import('../js/data.js');
+  const sim = new Sim(null, rng(2)); const s = sim.s;
+  assert.equal(SPOTS.length - ISLE_SPOT, 4);
+  for (const [x, z] of SPOTS.slice(ISLE_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35) && sim.free(x + 0.7, z + 0.3), `Platz fürs Team ${x}/${z}`); assert.ok(sim.route(2.6, 1.3, x, z), 'Weg vom Haus'); }
+  for (let z = 35; z <= 46; z += 0.2) assert.ok(sim.free(9, z), 'Steg bei ' + z.toFixed(1));
+  assert.ok(!sim.free(5, 40) && !sim.free(9, 53) && !sim.free(ISLE.tower[0], ISLE.tower[1]) && !sim.free(5, 45.2), 'Wasser, Turm und Bar sind zu');
+  const w = sim.walkers.filter((q) => PEOPLE.find((p) => p.id === q.id).isle);
+  assert.equal(w.length, 3); for (const q of w) for (let x = q.a; x <= q.b; x += 0.4) assert.ok(sim.free(x, q.z), q.id + ' ' + x + '/' + q.z);
+  // Insel-Kunden treffen sich auf der Insel
+  s.cust.coco.known = true; s.bags = { tee: { n: 20, q: 0.9 } }; sim.newOrder('coco'); const o = s.orders.find((x) => x.who === 'coco'); assert.ok(o); sim.accept(o.id); assert.ok(o.spot >= ISLE_SPOT, 'Treffpunkt auf der Insel');
 });
