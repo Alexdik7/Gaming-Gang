@@ -108,7 +108,7 @@ export const FERTS = {
   wunder: { name: 'Wunderdünger', yield: 1.4, grow: 1.25 },
 };
 export const CREW = {
-  gardener: { name: 'Paula', job: 'Botanikerin', desc: 'Kümmert sich um die Pflanzen im Haus und lernt dabei dazu', hire: 0, wage: 0, rank: 2, look: { top: 0x7ab648, leg: 0x4a5a3a, hair: 0x8a5a2a, skin: 0xf0c8a4 } },
+  gardener: { name: 'Paula', job: 'Botanikerin', desc: 'Kümmert sich um alle Pflanzen – im Haus, im Nebenzimmer und im Schrebergarten', hire: 0, wage: 0, rank: 2, look: { top: 0x7ab648, leg: 0x4a5a3a, hair: 0x8a5a2a, skin: 0xf0c8a4 } },
   packer:   { name: 'Emre', job: 'Abpacker', desc: 'Packt lose Ware am Tisch in Tütchen und wird immer schneller', hire: 0, wage: 0, rank: 2, look: { top: 0xe08a3a, leg: 0x3a3f4a, hair: 0x1a1a1f, skin: 0xc9966b } },
   runner:   { name: 'Nico', job: 'Läufer', desc: 'Liefert angenommene Aufträge aus und behält 20 %', hire: 500, wage: 90, rank: 4, cut: 0.2, look: { top: 0x3a3f4a, leg: 0x23262b, hair: 0xd8b04a, skin: 0xe8b890 } },
 };
@@ -128,7 +128,7 @@ export const TEAM = {
   packer: [
     { xp: 0, title: 'Abpacker', every: 1.5, text: '1 Tütchen alle 1,5 s' },
     { xp: 25, title: 'Schnellpacker', every: 0.9, text: 'packt deutlich schneller' },
-    { xp: 80, title: 'Lagerist', every: 0.55, buy: 1, text: 'noch schneller, kauft leere Tütchen selbst nach' },
+    { xp: 80, title: 'Lagerist', every: 0.55, buy: 1, text: 'noch schneller' },
     { xp: 200, title: 'Bandführer', every: 0.15, buy: 1, belt: 1, text: 'Fließband: ein Tütchen nach dem anderen im Sekundentakt' },
     { xp: 500, title: 'Fabrikchef', every: 0.05, buy: 1, belt: 1, q: 0.05, text: 'Fließband auf Hochtouren, sauberer gepackt (+5 % Qualität)' },
   ],

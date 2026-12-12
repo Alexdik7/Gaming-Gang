@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v2.6.0)
+## Spielablauf (v2.7.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -75,5 +75,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v2.4** Weststadt – Karte etwa doppelt so groß: Straße bis x −72, Marktplatz mit Brunnen und Ständen (`PLAZA`, `STALLS`), Stadtwald mit See, Hütte und Lagerfeuer (`WOODS`, `WOOD_TREES`), Hindernisse `WCIRC`/`WBLOCKS`, 11 Treffpunkte ab `WEST_SPOT`, 6 neue Kunden (`PEOPLE[].west`, jetzt 24)
 - ✅ **v2.5** Südufer – Park bekommt ein Südtor, dahinter Strand mit Sonnenschirmen, Kiosk, Wachturm und begehbarem Steg (`BEACH`, `UMBRELLAS`, `BCIRC`/`BBLOCKS`), Uferpromenade nach Westen bis in den Stadtwald (Rundweg Park → Strand → Promenade → Wald → Straße), 9 Treffpunkte ab `BEACH_SPOT`, 5 neue Kunden (`PEOPLE[].beach`, jetzt 29)
 - ✅ **v2.6** – Vielfalt und kluges Team: vier Dünger (Ertrag, Turbo, Bio-Kompost, Wunder – im Inventar antippen), drei neue Produkte neben dem Grün (Kiezpilze, Mondtee, Feuerchili) mit eigenen Fans, Ausbauten Schädlingsnetz/Trockenschrank/Feinwaage, Shop nach Gruppen sortiert. Botanikerin und Abpacker arbeiten gratis (Bonus freiwillig, gibt Erfahrung); die Botanikerin kommt zuverlässig ins Nebenzimmer, düngt selbst und pflanzt mit „Schlau“ das, was die Kundschaft gerade braucht; der Abpacker packt zuerst, was bestellt ist; Mos Stammkunden bestellen von selbst. Tütchen im Inventar antippen = diese Sorte wird als Probe angeboten (🎁).
+- ✅ **v2.7** – Team läuft selbstständig: echte Wegfindung für Botanikerin, Läufer und Mo (um Wände, Möbel und Hecken herum, weiche Kurven, keine Abkürzungen durch Mauern), die Botanikerin versorgt jetzt auch den Schrebergarten (pflanzen, gießen, düngen, ernten) und kauft Dünger nach, der Abpacker kauft leere Tütchen von Anfang an selbst.
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

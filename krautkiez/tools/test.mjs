@@ -524,3 +524,22 @@ test('v2.6: Düngerarten, neue Produkte, Gratis-Team mit Bonus, Nebenzimmer, Ang
   assert.ok(s.cust.rolf.deals > d0, 'Stammkunde wurde beliefert');
   new Sim(null, rng());
 });
+
+test('v2.7: Team findet überall hin – Wegfindung, Garten, kein Laufen durch Wände', async () => {
+  const { SPOTS, PLOTS, POT_POS } = await import('../js/data.js');
+  const sim = new Sim(null, rng(4)); const s = sim.s;
+  s.money = 5000; s.xp = 99999; sim.cops.forEach((c) => (c.cool = 9999));
+  s.ups.room2 = 1; s.ups.garden = 1; sim.initBeds(); while (s.pots.length < 9) s.pots.push({ strain: null, g: 0, water: 0, care: 1 });
+  for (const p of SPOTS) assert.ok(sim.route(2.6, 1.3, p[0] - 0.7, p[1] + 0.35), 'Weg zu ' + p);
+  for (const p of POT_POS.slice(0, 9)) assert.ok(sim.route(0.5, -3.2, p[0], p[1] + 0.85), 'Topf ' + p);
+  for (const p of PLOTS) assert.ok(sim.route(0.5, -3.2, p[0], p[1] - 0.95), 'Beet ' + p);
+  s.crew.gardener = 1; s.cxp.gardener = 80; s.plan = 'hof'; s.seeds.hof = 40; s.t = 8 * 60;
+  const g = sim.cw.gardener; let bad = 0, far = 0, full = false;
+  for (let i = 0; i < 150 * 30; i++) { const x = g.x, z = g.z; sim.tick(1 / 30); const d = Math.hypot(g.x - x, g.z - z); far = Math.max(far, d); full ||= s.pots.every((p) => p.strain) && s.beds.every((p) => p.strain); if (sim.navCell(g.x, g.z) < 0 || (d > 0.3 && !sim.clear(x, z, g.x, g.z))) bad++; }
+  assert.ok(full, 'Haus und Garten bepflanzt'); assert.ok(s.stat.harvests > 0 || sim.total(s.buds) > 0, 'und geerntet');
+  assert.ok(far < 0.3, 'keine Sprünge: ' + far); assert.equal(bad, 0, 'nie durch Wände');
+  s.crew.packer = 1; s.cxp.packer = 0; s.baggies = 0; s.buds = { hof: { n: 5, q: 0.8 } }; run(sim, 5); assert.ok(sim.total(s.bags) > 0, 'Abpacker kauft Tütchen selbst');
+  s.stat.deals = 9; s.stat.packed = 9; sim.palJoin(); s.pal.samp = false; s.bags = { hof: { n: 30, q: 0.8 } }; s.cust.maya.known = true; s.t = 12 * 60;
+  s.orders = [{ id: 77, who: 'maya', strain: 'hof', n: 2, pay: 40, st: 'on', until: sim.abs + 9999, spot: SPOTS.length - 1 }];
+  const d0 = s.cust.maya.deals; run(sim, 90); assert.ok(s.cust.maya.deals > d0, 'Lieferung am Strand');
+});

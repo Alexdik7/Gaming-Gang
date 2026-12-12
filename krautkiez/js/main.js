@@ -8,7 +8,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '2.6.0';
+const VERSION = '2.7.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -331,7 +331,7 @@ function renderPhone() {
     const lvInfo = (k) => { const lv = sim.crewLv(k), L = TEAM[k][lv], N = TEAM[k][lv + 1], x = s.cxp[k] || 0; return `Jetzt: ${L.text}<div class="trust"><b style="width:${N ? Math.round((x - L.xp) / (N.xp - L.xp) * 100) : 100}%"></b></div>${N ? `Erfahrung ${x}/${N.xp} → ${N.title}: ${N.text}` : 'Höchste Stufe erreicht.'}`; };
     if (s.crew.gardener) {
       const ks = Object.keys(STRAINS).filter((k) => STRAINS[k].rank <= sim.rank), lv = sim.crewLv('gardener');
-      h += `<div class="h">Deine Anweisungen</div><div class="card" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">Anbauplan<small>${lv >= 2 ? `${CREW.gardener.name} pflanzt diese Sorte in jeden freien Topf im Haus und kauft die Samen von deinem Geld.` : `Ab Stufe 3 pflanzt ${CREW.gardener.name} selbst nach. Du kannst die Sorte schon festlegen.`}</small></div>${ks.map((k) => `<button class="btn ${s.plan === k ? '' : 'hag'}" data-plan="${k}">${STRAINS[k].name}</button>`).join('')}<button class="btn ${s.plan === 'auto' ? '' : 'hag'}" data-plan="auto">🧠 Schlau${s.plan === 'auto' && sim.planNow() ? ': ' + STRAINS[sim.planNow()].name : ''}</button><button class="btn ${s.plan ? 'hag' : 'no'}" data-plan="">Aus</button></div>`;
+      h += `<div class="h">Deine Anweisungen</div><div class="card" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">Anbauplan<small>${lv >= 2 ? `${CREW.gardener.name} pflanzt diese Sorte in jeden freien Topf und jedes Beet und kauft die Samen von deinem Geld.` : `Ab Stufe 3 pflanzt ${CREW.gardener.name} selbst nach. Du kannst die Sorte schon festlegen.`}</small></div>${ks.map((k) => `<button class="btn ${s.plan === k ? '' : 'hag'}" data-plan="${k}">${STRAINS[k].name}</button>`).join('')}<button class="btn ${s.plan === 'auto' ? '' : 'hag'}" data-plan="auto">🧠 Schlau${s.plan === 'auto' && sim.planNow() ? ': ' + STRAINS[sim.planNow()].name : ''}</button><button class="btn ${s.plan ? 'hag' : 'no'}" data-plan="">Aus</button></div>`;
       if (sim.breedSlots || s.breeds.length) {
         const seen = Object.keys(STRAINS).filter((k) => s.seen[k]);
         if (!seen.includes(brA)) brA = seen[0]; if (!seen.includes(brB) || brB === brA) brB = seen.find((k) => k !== brA);

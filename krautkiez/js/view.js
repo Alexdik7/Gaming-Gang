@@ -629,7 +629,7 @@ export class View {
       f.visible = on; if (!on) continue;
       const m = sim.cw[k];
       f.position.set(m.x, 0, m.z);
-      f.rotation.y = k === 'packer' ? Math.PI / 2 : (m.dir ?? 0);
+      if (k === 'packer') f.rotation.y = Math.PI / 2; else turn(f, m.dir ?? 0, dt);
       f.anim(dt, !!m.moving, k === 'packer' ? !!m.busy : k === 'gardener' && !m.moving && m.tg >= 0);
       f.hold(k === 'gardener' ? (m.job === 'harvest' ? 'scis' : m.job === 'fert' ? 'fert' : m.job === 'plant' ? 'seed' : m.job === 'pest' ? 'spray' : 'can') : k === 'packer' && m.busy ? 'bag' : '');
     }

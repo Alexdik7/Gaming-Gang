@@ -596,25 +596,93 @@ export class Sim {
     m.x += dx * k; m.z += dz * k; m.dir = Math.atan2(dx, dz);
     return false;
   }
+  // ---------- Wegfindung fürs Team: Raster aus free(), A*, danach begradigt ----------
+  navGrid() {
+    const s = this.s, key = `${s.pots.length}|${!!s.ups.room2}|${!!s.ups.garden}|${!!s.ups.mixer}`;
+    if (this.nav?.key === key) return this.nav;
+    const C = 0.3, X0 = -76, Z0 = -8, W = 417, H = 178, ok = new Uint8Array(W * H), m = 0.12;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const x = X0 + (i + 0.5) * C, z = Z0 + (j + 0.5) * C;
+      ok[j * W + i] = this.free(x, z) && this.free(x - m, z) && this.free(x + m, z) && this.free(x, z - m) && this.free(x, z + m) ? 1 : 0;
+    }
+    return (this.nav = { key, C, X0, Z0, W, H, ok, g: new Float64Array(W * H), par: new Int32Array(W * H), st: new Uint32Array(W * H), n: 0 });
+  }
+  navCell(x, z) {
+    const N = this.navGrid(), ci = clamp(Math.floor((x - N.X0) / N.C), 0, N.W - 1), cj = clamp(Math.floor((z - N.Z0) / N.C), 0, N.H - 1);
+    if (N.ok[cj * N.W + ci]) return cj * N.W + ci;
+    for (let r = 1; r < 9; r++) { let best = -1, bd = 1e9; for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) { if (i < 0 || j < 0 || i >= N.W || j >= N.H || !N.ok[j * N.W + i]) continue; const d = Math.hypot(N.X0 + (i + 0.5) * N.C - x, N.Z0 + (j + 0.5) * N.C - z); if (d < bd) { bd = d; best = j * N.W + i; } } if (best >= 0) return best; }
+    return -1;
+  }
+  clear(x0, z0, x1, z1) {
+    const N = this.navGrid(), d = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(d / 0.14));
+    for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n, i = Math.floor((x - N.X0) / N.C), j = Math.floor((z - N.Z0) / N.C); if (i < 0 || j < 0 || i >= N.W || j >= N.H || !N.ok[j * N.W + i]) return false; }
+    return true;
+  }
+  route(x0, z0, x1, z1) {
+    const N = this.navGrid(), a = this.navCell(x0, z0), b = this.navCell(x1, z1), { W, H, ok, g, par, st } = N;
+    if (a < 0 || b < 0) return null;
+    if (a === b) return [];
+    const id = ++N.n, bi = b % W, bj = (b - bi) / W, hf = [], hi = [];
+    const h = (c) => { const dx = Math.abs(c % W - bi), dz = Math.abs(Math.floor(c / W) - bj); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
+    const push = (fv, c) => { let k = hf.length; hf.push(fv); hi.push(c); while (k > 0) { const p = (k - 1) >> 1; if (hf[p] <= fv) break; hf[k] = hf[p]; hi[k] = hi[p]; k = p; } hf[k] = fv; hi[k] = c; };
+    const pop = () => { const top = hi[0], fv = hf.pop(), c = hi.pop(), n = hf.length; if (n) { let k = 0; for (;;) { let q = 2 * k + 1; if (q >= n) break; if (q + 1 < n && hf[q + 1] < hf[q]) q++; if (hf[q] >= fv) break; hf[k] = hf[q]; hi[k] = hi[q]; k = q; } hf[k] = fv; hi[k] = c; } return top; };
+    st[a] = id; g[a] = 0; par[a] = -1; push(h(a), a);
+    let found = false, guard = 0;
+    while (hf.length && guard++ < 600000) {
+      const c = pop(); if (c === b) { found = true; break; }
+      const ci = c % W, cj = (c - ci) / W, gc = g[c];
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue; const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= W || j >= H) continue;
+        const q = j * W + i; if (!ok[q] || (di && dj && (!ok[cj * W + i] || !ok[j * W + ci]))) continue;
+        const ng = gc + (di && dj ? 1.414 : 1); if (st[q] === id && g[q] <= ng) continue;
+        st[q] = id; g[q] = ng; par[q] = c; push(ng + h(q), q);
+      }
+    }
+    if (!found) return null;
+    const pts = []; for (let c = b; c !== a; c = par[c]) pts.push([N.X0 + (c % W + 0.5) * N.C, N.Z0 + (Math.floor(c / W) + 0.5) * N.C]); pts.reverse();
+    // begradigen: immer den fernsten Punkt mit freier Sicht nehmen
+    const out = []; let ax = x0, az = z0, k = 0; if (!this.clear(ax, az, pts[0][0], pts[0][1])) { ax = pts[0][0]; az = pts[0][1]; out.push(pts[0]); }
+    while (k < pts.length - 1) { let far = k + 1; for (let q = Math.min(pts.length - 1, k + 60); q > k + 1; q--) if (this.clear(ax, az, pts[q][0], pts[q][1])) { far = q; break; } out.push(pts[far]); ax = pts[far][0]; az = pts[far][1]; k = far; }
+    if (!out.length) out.push(pts[pts.length - 1]);
+    return out;
+  }
+  // läuft um Hindernisse herum zum Ziel; true = angekommen
+  go(m, x, z, sp, dt) {
+    if (Math.hypot(x - m.x, z - m.z) < 0.13) { m.path = null; m.moving = false; return true; }
+    m.pcd = (m.pcd || 0) - dt;
+    if (!m.path || (Math.hypot(x - m.px, z - m.pz) > 0.7 && m.pcd <= 0)) {
+      m.path = this.clear(m.x, m.z, x, z) ? [] : this.route(m.x, m.z, x, z) || []; m.px = x; m.pz = z; m.pcd = 0.5;
+    }
+    let left = sp * dt;
+    while (m.path.length && left > 0) {
+      const w = m.path[0], d = Math.hypot(w[0] - m.x, w[1] - m.z);
+      if (d <= left + 0.05) { if (d > 0.001) m.dir = Math.atan2(w[0] - m.x, w[1] - m.z); m.x = w[0]; m.z = w[1]; left -= d; m.path.shift(); }
+      else { m.x += (w[0] - m.x) / d * left; m.z += (w[1] - m.z) / d * left; m.dir = Math.atan2(w[0] - m.x, w[1] - m.z); left = 0; }
+    }
+    if (left <= 0) { m.moving = true; return false; }
+    const done = this.walkTo(m, x, z, left / dt, dt); if (done) m.path = null;
+    return done;
+  }
   crewTick(dt) {
     const s = this.s, cw = this.cw;
     if (s.crew.gardener) {
       const g = cw.gardener, lv = this.crewLv('gardener'), sp = lv >= 1 ? 3.4 : 2.4, plan = this.planNow();
       const jobOf = (p) => !p ? null : p.strain && p.g >= 1 ? (lv >= 1 ? 'harvest' : null) : p.strain ? (p.pest ? 'pest' : p.water < 0.5 ? 'water' : lv >= 1 && !p.fert && p.g < 0.6 && this.fertSel() ? 'fert' : null)
         : lv >= 2 && plan && (s.seeds[plan] > 0 || s.money >= STRAINS[plan].seed) ? 'plant' : null;
-      if (g.tg < 0 || jobOf(s.pots[g.tg]) !== g.job) {
-        g.tg = -1; g.job = null; let best = 9;
-        s.pots.forEach((p, i) => { const j = jobOf(p); if (!j) return; const v = j === 'harvest' ? -3 : j === 'pest' ? -2 : j === 'plant' ? -1 : j === 'fert' ? 0.6 : p.water; if (v < best) { best = v; g.tg = i; g.job = j; } });
+      if (lv >= 2 && !this.fertSel() && s.money >= 150 && this.rank >= 2) { s.money -= 15; this.td.spent += 15; s.fert = (s.fert || 0) + 5; }
+      if (g.tg < 0 || jobOf(this.pot(g.tg)) !== g.job) {
+        g.tg = -1; g.job = null; let best = 99; const out = g.z > 6;
+        // erst alles dort erledigen, wo sie gerade ist – dann wechselt sie zwischen Haus und Garten
+        const see = (p, i) => { const j = jobOf(p); if (!j) return; const v = (j === 'harvest' ? -3 : j === 'pest' ? -2 : j === 'plant' ? -1 : j === 'fert' ? 0.6 : p.water) + ((i >= 100) !== out ? 10 : 0); if (v < best) { best = v; g.tg = i; g.job = j; } };
+        s.pots.forEach(see); s.beds.forEach((p, k) => see(p, 100 + k));
       }
       if (g.tg < 0) { g.moving = false; g.t = 0; }
       else {
-        const tx = POT_POS[g.tg][0], tz = POT_POS[g.tg][1] + 0.85, other = (g.x > 4.15) !== (tx > 4.15);
-        // durch den Durchgang: erst vor die Öffnung auf der eigenen Seite, dann hindurch
-        const there = other ? ((Math.abs(g.z + 3.85) > 0.25 && Math.abs(g.x - 4.15) > 0.5 ? this.walkTo(g, g.x > 4.15 ? 4.8 : 3.5, -3.85, sp, dt) : this.walkTo(g, tx > 4.15 ? 4.8 : 3.5, -3.85, sp, dt)), false) : this.walkTo(g, tx, tz, sp, dt);
+        const bed = g.tg >= 100, at = potPos(g.tg), there = this.go(g, at[0], at[1] + (bed ? -0.95 : 0.85), sp * (g.z > 0.3 || bed ? 1.5 : 1), dt);
         if (there) {
-          g.dir = Math.PI;
+          g.dir = bed ? 0 : Math.PI;
           if ((g.t += dt) > { water: 0.7, pest: 1.6, harvest: 1.2, plant: 1, fert: 0.8 }[g.job] / (lv >= 1 ? 2 : 1)) {
-            g.t = 0; const q = s.pots[g.tg];
+            g.t = 0; const q = this.pot(g.tg);
             if (g.job === 'pest') q.pest = false;
             else if (g.job === 'water') q.water = Math.min(1, q.water + BAL.waterPer);
             else if (g.job === 'harvest') this.reap(g.tg, true);
@@ -634,7 +702,7 @@ export class Sim {
       const want = s.orders.find((o) => this.have(o.strain) < s.orders.filter((x) => x.strain === o.strain).reduce((n, x) => n + x.n, 0) && keys.some((x) => x.split('+')[0] === o.strain));
       const key = want ? keys.find((x) => x.split('+')[0] === want.strain) : keys[0];
       const L = TEAM.packer[this.crewLv('packer')];
-      if (key && s.baggies <= 0 && L.buy && s.money >= 6) { s.money -= 6; this.td.spent += 6; s.baggies += 10; }
+      if (key && s.baggies <= 0 && s.money >= 6) { s.money -= 6; this.td.spent += 6; s.baggies += 10; }
       k.busy = !!key && s.baggies > 0; k.belt = !!L.belt;
       if (k.busy && (k.t += dt) > L.every) { k.t = 0; s.buds[key].n--; s.baggies--; this.addStock(s.bags, key, 1, Math.min(1, s.buds[key].q + (L.q || 0))); s.stat.packed++; k.n = (k.n || 0) + 1; this.crewXp('packer'); }
     }
@@ -642,8 +710,8 @@ export class Sim {
       const r = cw.runner;
       if (r.o && (!s.orders.includes(r.o) || this.have(r.o.strain) < r.o.n)) r.o = null;
       if (!r.o) r.o = s.orders.find((o) => o.st === 'on' && o !== cw.pal.o && this.have(o.strain) >= o.n) || null;
-      if (!r.o) this.walkTo(r, 1.6, 1.0, 3, dt);
-      else if (this.walkTo(r, SPOTS[r.o.spot][0] + 0.7, SPOTS[r.o.spot][1] + 0.3, 3, dt)) {
+      if (!r.o) this.go(r, 1.6, 1.0, 3, dt);
+      else if (this.go(r, SPOTS[r.o.spot][0] + 0.7, SPOTS[r.o.spot][1] + 0.3, 3, dt)) {
         const o = r.o; r.o = null;
         if (this.cops.some((c) => this.copSees(c, r.x, r.z))) {
           let left = o.n;
@@ -685,9 +753,9 @@ export class Sim {
             if (this.cops.some((c) => this.copSees(c, r.x, r.z)) && this.rng() >= L.dodge) { s.cust[w.id].tried = s.day; this.emit('pal', { txt: `${PAL.name} musste abbrechen – Streife in der Nähe.` }); }
             else if (this.sample(w, true)) this.palXp(1);
           }
-        } else { if (d < 2.6) w.stop = Math.max(w.stop > 0 ? w.stop : 0, 0.5); this.walkTo(r, w.x + (r.x < w.x ? -0.8 : 0.8), w.z + 0.2, L.speed, dt); }
-      } else if (!r.o) this.walkTo(r, 2.6, 1.3, L.speed, dt);
-      else if (this.walkTo(r, SPOTS[r.o.spot][0] - 0.7, SPOTS[r.o.spot][1] + 0.35, L.speed, dt)) {
+        } else { if (d < 2.6) w.stop = Math.max(w.stop > 0 ? w.stop : 0, 0.5); this.go(r, w.x + (r.x < w.x ? -0.8 : 0.8), w.z + 0.2, L.speed, dt); }
+      } else if (!r.o) this.go(r, 2.6, 1.3, L.speed, dt);
+      else if (this.go(r, SPOTS[r.o.spot][0] - 0.7, SPOTS[r.o.spot][1] + 0.35, L.speed, dt)) {
         const o = r.o; r.o = null; s.pal.n++;
         if (this.cops.some((c) => this.copSees(c, r.x, r.z)) && this.rng() >= L.dodge) {
           let left = o.n;
