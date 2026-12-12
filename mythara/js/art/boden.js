@@ -36,3 +36,14 @@ export function details(cv, M, seed = 1) {
     }
   }
 }
+
+// Sprungkanten (M.kanten): ein kleiner Absatz mit heller Oberkante, Erdband und Schatten darunter – Farben je Gelände.
+const KF = { grass: ['#8fd47a', '#6a4a30', '#4a3222', '#8a6642'], snow: ['#ffffff', '#9ab4cc', '#6f8aa6', '#c4d8ea'], sand: ['#fff0c0', '#b88a52', '#8a6238', '#d8ac70'] };
+export function kanten(cv, M) {
+  const c = cv.getContext('2d'), S = new Set(M.kanten.map(k => k[0] + ',' + k[1])), art = M.terr?.['.'] || 'grass', F = KF[art] || KF.grass, d = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  for (const [x, y] of M.kanten) { const X = x * T, Y = y * T, l = !S.has(x - 1 + ',' + y), r = !S.has(x + 1 + ',' + y), a = l ? 2 : 0, w = T - a - (r ? 2 : 0);
+    d(X + a, Y + 5, w, 2, F[0]); d(X + a, Y + 7, w, 5, F[1]); d(X + a, Y + 11, w, 1, F[2]); d(X + a, Y + 12, w, 2, 'rgba(10,20,30,.22)');
+    for (let i = a + 2; i < a + w - 1; i += 5) d(X + i + ((x * 7 + i) % 3), Y + 8 + ((x + i) % 2), 2, 1, F[3]);
+    if (l) { d(X + 1, Y + 6, 1, 5, F[1]); d(X + 2, Y + 5, 1, 1, F[0]); } if (r) { d(X + T - 2, Y + 6, 1, 5, F[2]); }
+    if ((x * 13 + y * 7) % 4 === 0) { d(X + 7, Y + 3, 2, 2, F[0]); } }
+}

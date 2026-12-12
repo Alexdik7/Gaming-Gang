@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.64.0 (Sprungkanten):** Auf elf Routen gibt es jetzt kleine Absätze im Gelände. Von oben springt die Figur darüber und landet zwei Felder weiter, von unten und von der Seite sind sie gesperrt – hinunter eine Abkürzung, hinauf der Weg außen herum. Aussehen je Welt (Erdkante, Schneewehe, Dünenkante). Fest berechnet in `js/world/kanten.js`; ein Wege-Test mit Einbahn-Regel stellt sicher, dass jedes Feld in beide Richtungen erreichbar bleibt. Routen mit Durst-, Eis- oder Schrittregeln bleiben ohne Kanten.
+
 **v1.63.0 (Team-Menü wie im Genre):** Wer im Team eine Mythe auswählt, bekommt ein Auswahlfenster: Bericht, Wechseln, Item, Spitzname, Vergleichen, Zurück. Neu ist der Bericht mit drei Seiten – INFO (Nummer, Art, Rolle, Wesen, Bindung, Trage-Item, Fähigkeit), WERTE (sechs Werte mit Balken, Wesen-Pfeile) und ATTACKEN (Typ, Stärke, Genauigkeit, AP, Hinweis). Links/rechts blättert, hoch/runter wechselt die Mythe. Trage-Items lassen sich jetzt direkt im Team geben und abnehmen, Spitznamen jederzeit ändern.
 
 **v1.62.0 (Wegmarken):** Die Wege zwischen den Orten haben jetzt eigene kleine Schauplätze. Auf 15 Routen steht ein Lagerfeuer mit einer Reisenden oder einem Reisenden – beim ersten Gespräch gibt es ein kleines Geschenk (zwei Heilbeeren, Siegelsteine, Tränke je nach Welt). Dazu je zwei bis drei Dinge zum Ansehen mit eigenem Text: in Vaelis Ruinensäule, Meilenstein, Vogelscheuche, bemooster Stamm; in Ysmar Steinmann, Schneemann, Runensäule; in Solmere Stundenstein, zerbrochenes Wagenrad, Wegzeichen. Alles fest berechnet (`js/world/marken.js`), nichts versperrt einen Weg.
