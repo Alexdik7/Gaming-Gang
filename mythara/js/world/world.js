@@ -320,7 +320,7 @@ export class World {
     if (this.dunkel()) return [14, 14, 30];
     if (this.M.indoor) return this.M.tint || [236, 224, 205];
     const t = this.s.time, K = [[0, [86, 96, 168]], [5, [92, 100, 170]], [6.5, [255, 196, 170]], [8, [255, 255, 255]], [17, [255, 250, 240]], [19, [255, 176, 130]], [20.5, [110, 112, 180]], [24, [86, 96, 168]]];
-    for (let i = 0; i < K.length - 1; i++) if (t >= K[i][0] && t <= K[i + 1][0]) { const k = (t - K[i][0]) / (K[i + 1][0] - K[i][0]); return K[i][1].map((v, j) => Math.round(v + (K[i + 1][1][j] - v) * k)); }
+    for (let i = 0; i < K.length - 1; i++) if (t >= K[i][0] && t <= K[i + 1][0]) { const k = (t - K[i][0]) / (K[i + 1][0] - K[i][0]); return K[i][1].map((v, j) => Math.round((v + (K[i + 1][1][j] - v) * k) * (this.M.wald ? [0.74, 0.9, 0.78][j] : 1))); }
     return [255, 255, 255];
   }
   drawLight(c, w, h) {
