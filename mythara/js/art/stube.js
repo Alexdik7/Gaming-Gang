@@ -38,6 +38,7 @@ export function stube(cv, M, id) {
     } }
   // Fußmatte vor der Tür
   const tx = W >> 1, ty = H - 2; if (at(tx, ty) === 'o') { const [a, b] = TEPPICH[(s + 2) % 5], X = tx * T, Y = ty * T; R(welt === 2 ? '#5a4a3a' : a, X + 2, Y + 8, 12, 7); R(welt === 2 ? '#8a7a62' : b, X + 3, Y + 9, 10, 5); R(welt === 2 ? '#5a4a3a' : a, X + 5, Y + 11, 6, 1); }
+  if (M.dienst && at(tx, ty) === 'o') { const X = tx * T, Y = ty * T, heal = M.dienst === 'heal', BM = heal ? ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'] : ['0010100', '0001000', '0111110', '1111111', '1111111', '0111110']; R(heal ? '#8a2c34' : '#24507c', X + 1, Y + 6, 14, 9); R('#fff4e0', X + 2, Y + 7, 12, 7); BM.forEach((r, y) => [...r].forEach((ch, x) => ch === '1' && R(heal ? '#d84058' : '#2c68aa', X + 5 + x, Y + 8 + y, 1, 1))); }
   // Teppich oder Fell auf freiem Boden, wenn das Haus noch keinen Teppich hat
   if (!rows.some(r => r.includes('c'))) { let ort = null;
     for (let y = 3; y < H - 2 && !ort; y++) for (let x = 1; x < W - 3 && !ort; x++) { let ok = true; for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) if (at(x + i, y + j) !== 'o' || voll.has(x + i + ',' + (y + j))) ok = false; if (ok && h2(x, y, s) > 0.35) ort = [x, y]; }

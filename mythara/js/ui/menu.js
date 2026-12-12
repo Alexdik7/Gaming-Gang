@@ -254,7 +254,7 @@ const ALT = { wispel: ['glanzgeist', 'bei hoher Bindung (ab 2 Herzen)'], staubwu
 const SPECIAL = { spross: 'Starter von Hüterin Maelis', glimmko: 'Starter von Hüterin Maelis', wellox: 'Starter von Hüterin Maelis', sturmgroll: 'Nach der Hüterprüfung am Außenposten', maregon: 'Nach der Hüterprüfung an der Plattform', ignarok: 'Nach der Hüterprüfung im Hohlweg', moorahn: 'Im Kristallkranz der Kristallschlucht' };
 export function dexInfo(id, s) {
   const S = SPECIES[id], got = s.caught[id], where = [];
-  for (const [key, L] of Object.entries(WILD)) for (const e of L) if (e[0] === id) { const names = Object.values(MAPS).filter(M => M.wild === key || M.wildWater === key).map(M => M.name + (M.wildWater === key && M.wild !== key ? ', Wasser' : '')); for (const n of names) { const t = n + COND(e[4]) + (e[1] <= 4 ? ' – selten' : ''); if (!where.includes(t)) where.push(t); } }
+  for (const [key, L] of Object.entries(WILD)) for (const e of L) if (e[0] === id) { const names = Object.values(MAPS).filter(M => M.wild === key || M.wildWater === key).map(M => (M.route ? `Route ${M.route} ` : '') + M.name + (M.wildWater === key && M.wild !== key ? ', Wasser' : '')); for (const n of names) { const t = n + COND(e[4]) + (e[1] <= 4 ? ' – selten' : ''); if (!where.includes(t)) where.push(t); } }
   if (FISH.some(e => e[0] === id)) where.push('mit der Angel' + COND(FISH.find(e => e[0] === id)[3])); if (SPECIAL[id]) where.unshift(SPECIAL[id]);
   const from = Object.keys(SPECIES).find(k => SPECIES[k].evo?.[0] === id) || Object.keys(ALT).find(k => ALT[k][0] === id), out = [`${S.name}\nKampfrolle: ${roleOf(id)}\n\nFundorte:\n` + (where.length ? where.slice(0, 7).map(w => '• ' + w).join('\n') : from ? '• nur durch Entwicklung' : '• unbekannt')];
   let evo = '';

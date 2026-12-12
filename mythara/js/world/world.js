@@ -34,7 +34,7 @@ export class World {
     SNOW = !!M.snow; SAND = !!M.sand; this.houses = (M.houses || []).map((b0, i) => { const b = { ...b0, style: stilVon(b0, M, i, id), v: b0.v ?? i + id.length }; return { ...b, art: M.snow ? { ...house(b), img: snowy(house(b).img, 4) } : house(b) }; });
     this.p.swim = this.ch(x, y) === '~'; if (this.p.swim) this.p.ride = false;
     this.parts = []; this.centerCam(true);
-    if (!M.indoor && !this.quiet) banner(M.name, M.sub);
+    if (!M.indoor && !this.quiet) banner(M.name, M.sub, M.route ? 'ROUTE ' + M.route : null);
     rollWx(this.s, id, this.M.indoor); this.G.onMap?.(id);
   }
   ch(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? ' ' : this.rows[y][x]; }
