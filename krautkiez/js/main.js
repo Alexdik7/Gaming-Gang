@@ -2,17 +2,19 @@
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
 import { Music } from './music.js';
-import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR } from './data.js';
+import { TRAITS, TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE } from './data.js';
+import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR, PAL, GARDEN } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '1.9.0';
+const VERSION = '3.2.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
 let sim = new Sim(save);
 const view = new View($('game'), sim);
+let brA = null, brB = null, brT = 'mix';
 let running = false, phoneOpen = false, tab = 'msg', music = null, modal = false;
 let musicOn = localStorage.getItem('kk.music') !== '0';
 
@@ -109,9 +111,13 @@ function events() {
     else if (e.t === 'no') { toast(e.text); SFX.no(); }
     else if (e.t === 'msg') { SFX.msg(); if (!phoneOpen) toast(`<b>${person(e.who).name}:</b> ${e.text}`); }
     else if (e.t === 'wage') toast(`Lohn gezahlt: <b>−${e.wage} €</b>`);
+    else if (e.t === 'crew') { SFX.rank(); toast(`${CREW[e.k].name} ist jetzt <b>${TEAM[e.k][e.lvl].title}</b>: ${TEAM[e.k][e.lvl].text}`, true); }
+    else if (e.t === 'breed') { SFX.rank(); toast(`Neue Sorte: <b>${STRAINS[e.k].name}</b> – nur bei dir zu haben!`, true); }
     else if (e.t === 'hire') toast(`<b>${CREW[e.k].name}</b> ist jetzt im Team!`, true);
     else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
+    else if (e.t === 'pal' && e.txt) toast(e.txt);
+    else if (e.t === 'pal') { SFX.rank(); toast(e.ask ? `<b>${PAL.name}</b> will für dich laufen – schau im Handy unter Team` : e.join ? `<b>${PAL.name}</b> läuft jetzt für dich. Kein Lohn – nur Vertrauen.` : `${PAL.name} ist jetzt <b>${PAL.lv[e.lvl].title}</b>: ${PAL.lv[e.lvl].text}`, true); }
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
     else if (e.t === 'day') { modal = true; persist(); document.body.classList.add('sleep'); beep(330, 0.5, 'sine', 0.06, 0.5); setTimeout(() => { report(e); document.body.classList.remove('sleep'); }, 700); }
@@ -137,22 +143,28 @@ let invKey = '';
 const ICON = { plant: '🌱', water: '💧', harvest: '✂️', pack: '📦', mix: '🧪', fill: '🚰', deal: '🤝', sample: '🎁', sleep: '😴', pest: '🐛', fert: '🧴' };
 let shownM = null, lastM = null, actLabel = '';
 // Minikarte: Kiez von oben, eigener Punkt, wartende Kunden, Streife und Bande
+let guideNow = null;
 const mini = $('mini'), mc = mini.getContext('2d'); let miniN = 0;
 mini.addEventListener('click', () => { mini.classList.toggle('big'); beep(600, 0.04); });
 function drawMini() {
-  const s = sim.s, W = mini.width, H = mini.height, k = W / 75, X = (x) => (x + 27) * k, Z = (z) => (z + 7) * (H / 31);
+  const s = sim.s, W = mini.width, H = mini.height, k = W / 123, X = (x) => (x + 75) * k, Z = (z) => (z + 7) * (H / 60);
   const R = (c, x0, z0, x1, z1) => { mc.fillStyle = c; mc.fillRect(X(x0), Z(z0), (x1 - x0) * k, Z(z1) - Z(z0)); };
   const dot = (x, z, c, r = 5, ring = '#14181c') => { mc.beginPath(); mc.arc(X(x), Z(z), r, 0, 7); mc.fillStyle = c; mc.fill(); mc.lineWidth = 2; mc.strokeStyle = ring; mc.stroke(); };
-  R('#6fa85c', -27, -7, 48, 24); R('#a59f93', -27, -6.5, 47, 0); R('#b9b4a8', -26, 0, 26, STREET.z1); R('#4a4d55', -26, STREET.roadZ0, 26, STREET.roadZ1);
+  R('#6fa85c', -75, -7, 48, 53); R('#2f7fb8', -75, BEACH.z1 + 1, 48, 53); R('#e8d6a0', BEACH.x0, BEACH.z0, BEACH.x1, BEACH.z1 + 1); R('#b08a5a', BEACH.prom[0], BEACH.prom[1], BEACH.prom[2], BEACH.prom[3]); R('#e8d6a0', BEACH.prom[0], BEACH.prom[3], BEACH.x0, BEACH.z1 + 1); R('#9a7648', BEACH.pier[0], BEACH.pier[1], BEACH.pier[2], BEACH.pier[3]); R('#e8d6a0', ISLE.x0 - 0.8, ISLE.z0, ISLE.x1 + 0.8, ISLE.z1 + 0.8); R('#d9c9a0', -1.3, 19, 1.3, BEACH.z0); R('#a59f93', -75, -6.5, 47, 0); R('#b9b4a8', -75, 0, 26, STREET.z1); R('#4a4d55', -75, STREET.roadZ0, 26, STREET.roadZ1);
+  R('#d8cfbb', PLAZA.x0, STREET.z1, PLAZA.x1, PLAZA.z1); R('#4f8a48', WOODS.x0, STREET.z1, WOODS.x1, WOODS.z1);
+  for (const c of [PLAZA.fountain, WOODS.lake]) { mc.beginPath(); mc.ellipse(X(c[0]), Z(c[1]), c[2] * k, c[2] * (H / 60), 0, 0, 7); mc.fillStyle = '#4f9fd8'; mc.fill(); }
   R('#8fca72', PARK.x0, PARK.z0, PARK.x1, PARK.z1); R('#d9c9a0', -1.3, STREET.z1, 1.3, 19); R('#d9c9a0', -14, 12.2, 14, 13.4); R('#d9c9a0', -14, 19.6, 14, 20.9);
+  R(s.ups.garden ? '#9a7f55' : '#7fb568', GARDEN.x0, GARDEN.z0, GARDEN.x1, GARDEN.z1);
   mc.beginPath(); mc.arc(X(POND[0]), Z(POND[1]), POND[2] * k, 0, 7); mc.fillStyle = '#4f9fd8'; mc.fill();
-  R('#2f7fb8', HARBOR.x0 - 1, HARBOR.z1 + 0.8, 48, 24); R('#8d9299', HARBOR.x0, -0.2, HARBOR.x1 + 0.8, HARBOR.z1 + 0.8); R('#2f7fb8', HARBOR.x1 + 0.8, -7, 48, 24);
+  R('#2f7fb8', HARBOR.x0 - 1, HARBOR.z1 + 0.8, 48, 53); R('#8d9299', HARBOR.x0, -0.2, HARBOR.x1 + 0.8, HARBOR.z1 + 0.8); R('#2f7fb8', HARBOR.x1 + 0.8, -7, 48, 53);
   R('#f2d9a0', ROOM.x0, ROOM.z0, s.ups.room2 ? ROOM2.x1 : ROOM.x1, ROOM.z1); mc.strokeStyle = '#14181c'; mc.lineWidth = 2; mc.strokeRect(X(ROOM.x0), Z(ROOM.z0), ((s.ups.room2 ? ROOM2.x1 : ROOM.x1) - ROOM.x0) * k, Z(ROOM.z1) - Z(ROOM.z0));
   for (const it of SHOP) if (it.kind === 'biz' && s.ups[it.id]) dot(it.x, -1, hex(it.col), 4);
   for (const t of sim.thugs) if (t.on) dot(t.x, t.z, '#c23bd0', 4);
   for (const c of sim.cops) dot(c.x, c.z, c.mode === 'chase' ? '#ff3b30' : '#3b6ae0', 4);
   const pulse = 1 + Math.sin(performance.now() / 180) * 0.25;
   for (const o of s.orders) if (o.st === 'on') dot(SPOTS[o.spot][0], SPOTS[o.spot][1], '#39c16c', 5 * pulse, '#fff');
+  if (s.pal) { dot(sim.cw.pal.x, sim.cw.pal.z, '#14181c', 5.5); dot(sim.cw.pal.x, sim.cw.pal.z, '#f2c14e', 4); }
+  if (guideNow) { mc.beginPath(); mc.arc(X(guideNow.x), Z(guideNow.z), 8 * pulse, 0, 7); mc.lineWidth = 3; mc.strokeStyle = '#ffd23f'; mc.stroke(); }
   dot(sim.p.x, sim.p.z, '#fff', 5.5);
 }
 function hud() {
@@ -168,6 +180,8 @@ function hud() {
   $('hRank').textContent = 'Rang ' + r;
   $('hXp').style.width = (b ? (s.xp - a) / (b - a) * 100 : 100) + '%';
   $('goal').textContent = sim.goal();
+  { const gd = running ? sim.guide() : null, w = $('way'); view.guide = gd; guideNow = gd;
+    if (gd) { const m = Math.round(Math.hypot(gd.x - sim.p.x, gd.z - sim.p.z)); w.style.display = ''; const tx = `🧭 ${gd.text}${m > 2 ? ' · ' + m + ' m' : ''}`; if (w.textContent !== tx) w.textContent = tx; } else w.style.display = 'none'; }
   const badge = $('badge'), n = s.orders.filter((o) => o.st === 'offer').length;
   badge.textContent = n || ''; badge.classList.toggle('on', n > 0);
   const ev = $('hEvent'), E = EVENTS[s.event];
@@ -182,13 +196,14 @@ function hud() {
   document.body.classList.toggle('chase', !!sim.chase);
   // Inventar
   const chips = [];
-  for (const k in STRAINS) if (s.seeds[k] > 0) chips.push(`<button class="chip${sim.seedSel() === k ? ' sel' : ''}" data-seed="${k}"><i style="background:${hex(STRAINS[k].col)}"></i>Samen ${s.seeds[k]}</button>`);
+  for (const k in STRAINS) if (s.seeds[k] > 0) chips.push(`<button class="chip${sim.seedSel() === k ? ' sel' : ''}" data-seed="${k}"><i style="background:${hex(STRAINS[k].col)}"></i>${STRAINS[k].name}-Samen ${s.seeds[k]}</button>`);
   chips.push(`<div class="chip${s.can ? '' : ' zero'}">💧 ${s.can}/${sim.canMax}</div>`);
   for (const k in s.buds) if (s.buds[k].n > 0) chips.push(`<div class="chip"><i style="background:${hex(prod(k).col)}"></i>${s.buds[k].n} g ${prod(k).mix ? prod(k).name : 'lose'}</div>`);
   for (const k in MIX) if (s.ing[k] > 0) chips.push(`<button class="chip${sim.mixSel() === k ? ' sel' : ''}" data-mix="${k}"><i style="background:${hex(MIX[k].col)};border-radius:2px;transform:rotate(45deg)"></i>${MIX[k].name} ${s.ing[k]}</button>`);
-  for (const k in s.bags) if (s.bags[k].n > 0) chips.push(`<div class="chip"><i style="background:${hex(prod(k).col)};border-radius:3px"></i>${s.bags[k].n}× ${prod(k).name}</div>`);
+  const offer = s.bags[s.offer]?.n > 0 ? s.offer : Object.keys(s.bags).find((k) => s.bags[k].n > 0);
+  for (const k in s.bags) if (s.bags[k].n > 0) chips.push(`<button class="chip${offer === k ? ' sel' : ''}" data-offer="${k}"><i style="background:${hex(prod(k).col)};border-radius:3px"></i>${offer === k ? '🎁 ' : ''}${s.bags[k].n}× ${prod(k).name}</button>`);
   chips.push(`<div class="chip${s.baggies ? '' : ' zero'}">Tütchen ${s.baggies}</div>`);
-  if (s.fert > 0) chips.push(`<div class="chip">Dünger ${s.fert}</div>`);
+  for (const k in FERTS) if (s[k] > 0) chips.push(`<button class="chip${sim.fertSel() === k ? ' sel' : ''}" data-fert="${k}">🧴 ${FERTS[k].name.replace('dünger', '').replace('Bio-', '')} ${s[k]}</button>`);
   const html = chips.join('');
   if (html !== invKey) { invKey = html; $('inv').innerHTML = html; }
   // Aktionsknopf
@@ -196,6 +211,15 @@ function hud() {
   act.classList.toggle('none', !A);
   if (A) { if (A.label !== actLabel) { actLabel = A.label; act.textContent = (ICON[A.do] ? ICON[A.do] + ' ' : '') + A.label; act.classList.remove('swap'); void act.offsetWidth; act.classList.add('swap'); } act.disabled = !A.ok; }
   const why = $('why'); why.textContent = A && !A.ok ? A.why : ''; why.classList.toggle('on', !!(A && !A.ok && A.why));
+  // Namensschild über Mo
+  const pt = $('palTag');
+  if (sim.s.pal && !phoneOpen) {
+    const m = sim.cw.pal, q = view.project(m.x, 1.75, m.z), W = innerWidth, H = innerHeight, off = q.x < 40 || q.x > W - 40 || q.y < 70 || q.y > H - 90;
+    pt.style.display = 'block'; pt.className = off ? 'off' : '';
+    pt.style.left = Math.max(46, Math.min(W - 46, q.x)) + 'px'; pt.style.top = Math.max(96, Math.min(H - 150, q.y)) + 'px';
+    const tx = `${off ? (q.x < 40 ? '◀ ' : q.x > W - 40 ? '' : q.y < 70 ? '▲ ' : '▼ ') : ''}${PAL.name}${m.o ? ' 📦' : m.w ? ' 🎁' : ''}${off && q.x > W - 40 ? ' ▶' : ''}`;
+    if (pt.textContent !== tx) pt.textContent = tx;
+  } else pt.style.display = 'none';
   // Fortschritt
   const pr = $('prog');
   if (sim.busy) {
@@ -222,7 +246,7 @@ function hud() {
     d.lastElementChild.textContent = `${person(o.who).name} · ${left} min`;
   });
 }
-$('inv').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } const m = e.target.closest('[data-mix]'); if (m) { sim.s.selMix = m.dataset.mix; beep(640, 0.05); } });
+$('inv').addEventListener('pointerdown', (e) => { const o = e.target.closest('[data-offer]'); if (o) { sim.s.offer = o.dataset.offer; beep(700, 0.05); toast(`Probe und Angebot: <b>${prod(o.dataset.offer).name}</b>`); } const f = e.target.closest('[data-fert]'); if (f) { sim.s.fsel = f.dataset.fert; beep(560, 0.05); } const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } const m = e.target.closest('[data-mix]'); if (m) { sim.s.selMix = m.dataset.mix; beep(640, 0.05); } });
 
 const rwText = (r) => [r.money && r.money + ' €', r.seeds && r.seeds + ' Samen', r.baggies && r.baggies + ' Tütchen', r.fert && r.fert + '× Dünger', r.ing && r.ing + '× Zitrus'].filter(Boolean).join(', ');
 const statRows = () => { const s = sim.s, st = s.stat, row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;
@@ -235,6 +259,19 @@ function finale() {
   $('report').hidden = false; $('report').classList.add('fin');
   $('repOk').addEventListener('click', () => { $('report').hidden = true; $('report').classList.remove('fin'); modal = false; last = performance.now(); });
 }
+// Was das Team heute ohne dich geschafft hat
+function teamRows(t, n) {
+  if (!t) return '';
+  if (n) { t = { ...t }; for (const k in n) t[k] -= n[k]; }   // Tageszeilen ohne die Nachtarbeit
+  const r = [], row = (a, b) => r.push(`<div class="row" style="font-size:14px;gap:10px"><span style="white-space:nowrap">${a}</span><b style="text-align:right">${b}</b></div>`);
+  if (t.plant || t.reap || t.care) row(`🌱 ${CREW.gardener.name}`, [t.plant && `${t.plant}× gepflanzt`, t.reap && `${t.reap}× geerntet`, t.care && `${t.care}× gepflegt`].filter(Boolean).join(' · '));
+  if (t.pack) row(`📦 ${CREW.packer.name}`, `${t.pack} Tütchen gepackt`);
+  if (t.run) row(`🏃 ${CREW.runner.name}`, `${t.run} Lieferungen · +${t.runE} €`);
+  if (t.mo || t.moC) row(`🤝 ${PAL.name}`, [t.mo && `${t.mo} Lieferungen · +${t.moE} €`, t.moC && `${t.moC} neue Kontakte`].filter(Boolean).join(' · '));
+  if (n) row('🌙 Nachtschicht', [n.reap && `${n.reap}× geerntet`, n.plant && `${n.plant}× gepflanzt`, n.care && `${n.care}× gepflegt`, n.pack && `${n.pack} Tütchen`].filter(Boolean).join(' · '));
+  if (t.buy) row('🛒 Einkäufe des Teams', `−${t.buy} €`);
+  return r.length ? `<div class="evt" style="text-align:left"><b>Dein Team heute</b></div>${r.join('')}` : '';
+}
 function report(e) {
   modal = true;
   const net = e.earn - e.spent;
@@ -245,6 +282,7 @@ function report(e) {
     <div class="row sum"><span>Tagesergebnis</span><b class="${net < 0 ? 'neg' : 'pos'}">${net < 0 ? '−' : '+'}${Math.abs(net)} €</b></div>
     <div class="row"><span>Deals</span><b>${e.deals}</b></div>
     <div class="row"><span>Kontakte</span><b>${e.contacts}/${PEOPLE.length}</b></div>
+    ${teamRows(e.team, e.night)}
     <div class="row"><span>Kasse</span><b>${e.money} €</b></div>
     ${e.event ? `<div class="evt">${EVENTS[e.event].icon} Heute: <b>${EVENTS[e.event].name}</b><br><small>${EVENTS[e.event].text}</small></div>` : ''}
     ${e.hot ? `<div class="evt">🔥 Heute gefragt: <b>${STRAINS[e.hot].name}</b><br><small>Anfragen dafür zahlen 25 % mehr</small></div>` : ''}
@@ -254,10 +292,12 @@ function report(e) {
 }
 
 // ---------- Handy ----------
-const TABS = [['msg', 'Aufträge'], ['shop', 'Shop'], ['crew', 'Team'], ['ppl', 'Kontakte'], ['more', 'Ziele']];
+const TABS = [['msg', '💬', 'Aufträge'], ['shop', '🛒', 'Shop'], ['crew', '🤝', 'Team'], ['ppl', '👥', 'Kontakte'], ['more', '🎯', 'Ziele']];
 function renderPhone() {
   const s = sim.s, body = $('phBody');
-  $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
+  const bdg = { msg: s.orders.filter((o) => o.st === 'offer').length, crew: !s.pal && s.stat.deals >= PAL.after ? 1 : 0 };
+  $('tabs').innerHTML = TABS.map(([k, ic, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}"><i>${ic}</i>${n}${bdg[k] ? `<em class="bdg">${bdg[k]}</em>` : ''}</button>`).join('');
+  $('phOv').innerHTML = `<span>💶 <b>${s.money} €</b></span><span>📦 <b>${sim.total(s.bags)}</b> abgepackt</span><span>🌿 <b>${sim.total(s.buds)}</b> lose</span><span>🛍 <b>${s.baggies}</b> Tütchen</span><span>🌱 <b>${Object.values(s.seeds).reduce((a, b) => a + b, 0)}</b> Samen</span>`;
   const av = (id) => `<div class="av" style="background:${hex(person(id).look.top)}"></div>`;
   let h = '';
   if (tab === 'msg') {
@@ -266,17 +306,22 @@ function renderPhone() {
     h += `<div class="h">Abgepackt dabei: ${stock}</div>`;
     const mk = Object.keys(STRAINS).filter((k) => s.seen[k]);
     if (mk.length > 1) h += `<div class="mkt">${mk.map((k) => { const d = Math.round(sim.demand(k) * 100); return `<span class="${d > 100 ? 'up' : d < 100 ? 'dn' : ''}">${s.hot === k ? '🔥 ' : ''}${STRAINS[k].name} ${d} %</span>`; }).join('')}</div>`;
-    for (const o of s.orders) {
+    const offers = s.orders.filter((o) => o.st === 'offer'), going = s.orders.filter((o) => o.st !== 'offer');
+    for (const o of [...going, ...offers]) {
+      if (o === going[0]) h += `<div class="h">Angenommen – draußen übergeben (${going.length})</div>`;
+      if (o === offers[0]) h += `<div class="h">Neue Anfragen (${offers.length})</div>`;
       const p = person(o.who), left = Math.max(0, Math.ceil(o.until - sim.abs)), have = sim.have(o.strain);
       h += `<div class="card ${o.st}">${av(o.who)}<div class="g">${p.name}: ${o.n}× ${STRAINS[o.strain].name} für <b>${o.pay} €</b>${o.big ? ' 📦' : o.night ? ' 🌙' : ''}<small>${o.st === 'offer' ? `Angebot noch ${left} min · du hast ${have}` : `Wartet draußen · noch ${left} min`}</small></div>` +
-        (o.st === 'offer' ? `<div class="col"><button class="btn" data-acc="${o.id}">Annehmen</button>${o.hag ? '<small>✔ verhandelt</small>' : `<button class="btn hag" data-hag="${o.id}">+20 % (${Math.round(sim.haggleP(o) * 100)} %)</button>`}</div><button class="btn no" data-dec="${o.id}">✕</button>` : '') + '</div>';
+        (o.st === 'offer' ? `<div class="col"><button class="btn" data-acc="${o.id}">Annehmen</button>${o.hag ? '<small>✔ verhandelt</small>' : `<button class="btn hag" data-hag="${o.id}">Feilschen +20 %<small>Chance ${Math.round(sim.haggleP(o) * 100)} %</small></button>`}</div><button class="btn no" data-dec="${o.id}">✕</button>` : '') + '</div>';
     }
     if (!s.orders.length) h += `<div class="card"><div class="g">Gerade keine Anfragen.<small>Kunden schreiben zwischen 9 und 24 Uhr, sobald du Ware abgepackt hast.</small></div></div>`;
     h += '<div class="h">Nachrichten</div>';
-    for (const m of s.msgs.slice(0, 12)) h += `<div class="msg"><b>${person(m.who).name} · Tag ${m.day}, ${fmtTime(m.t)}</b>${m.text}</div>`;
+    for (const m of s.msgs.slice(0, 6)) h += `<div class="msg"><b>${person(m.who).name} · Tag ${m.day}, ${fmtTime(m.t)}</b>${m.text}</div>`;
   } else if (tab === 'shop') {
     h += `<div class="h">Guthaben: ${s.money} €</div>`;
-    for (const it of SHOP) {
+    const CATS = ['Samen', 'Dünger und Verbrauch', 'Zutaten zum Mischen', 'Ausbauten', 'Läden'], catOf = (it) => it.kind === 'seed' ? 0 : it.kind === 'item' ? 1 : it.kind === 'ing' ? 2 : it.kind === 'biz' ? 4 : 3; let lastCat = -1;
+    for (const it of sim.shop.map((it, i) => [catOf(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2])) {
+      if (!(it.kind === 'ing' && !s.ups.mixer) && catOf(it) !== lastCat) { lastCat = catOf(it); h += `<div class="h">${CATS[lastCat]}</div>`; }
       const st = it.kind === 'seed' ? STRAINS[it.strain] : null, mx = it.kind === 'ing' ? MIX[it.mix] : null, why = sim.canBuy(it);
       if (mx && !s.ups.mixer) continue;
       if (it.id === 'spaeti') h += '<div class="h">Läden – Geld, das für dich arbeitet</div>';
@@ -286,11 +331,33 @@ function renderPhone() {
     }
   } else if (tab === 'crew') {
     const wage = Object.keys(s.crew).reduce((n, k) => n + CREW[k].wage, 0);
-    h += `<div class="h">Lohn pro Tag: ${wage} € · wird morgens abgezogen</div>`;
+    h += '<div class="h">Lehrling – verdient sich dein Vertrauen</div>';
+    if (!s.pal) h += s.stat.deals >= PAL.after
+      ? `<div class="card on"><div class="av" style="background:${hex(PAL.look.top)}"></div><div class="g">${PAL.name} · will mitmachen<small>„Ich hab gesehen, wie du das machst. Ich will kein Geld – ich will lernen.“<br>Fängt klein an: ${PAL.lv[0].text}.</small></div><button class="btn" data-pal="join">Aufnehmen</button></div>`
+      : `<div class="card"><div class="av" style="background:#cfc8b6;text-align:center;line-height:34px;font-weight:900">?</div><div class="g">Jemand beobachtet dich …<small>Noch ${PAL.after - s.stat.deals} Übergaben, dann traut er sich, dich anzusprechen.</small></div></div>`;
+    else {
+      const lv = sim.palLv, L = PAL.lv[lv], N = PAL.lv[lv + 1], pc = N ? Math.round((s.pal.xp - L.xp) / (N.xp - L.xp) * 100) : 100;
+      h += `<div class="card on"><div class="av" style="background:${hex(PAL.look.top)}"></div><div class="g">${PAL.name} · ${L.title} <span class="stars">${'★'.repeat(lv + 1)}${'☆'.repeat(4 - lv)}</span><small><b>Gerade: ${sim.cw.pal.st || 'wartet vor deiner Tür'}</b><br>Stufe ${lv + 1}: ${L.text}<br>Heute ${s.pal.n} Touren · ohne Grenze · kein Lohn</small><div class="trust"><b style="width:${pc}%"></b></div><small>${N ? `Vertrauen ${s.pal.xp}/${N.xp} → ${N.title}: ${N.text}` : 'Volles Vertrauen – ihr seid Partner.'}</small></div>` +
+        `<button class="btn hag" data-pal="tip" ${s.pal.tip === s.day || s.money < PAL.tip ? 'disabled' : ''}>${s.pal.tip === s.day ? 'Morgen wieder' : `Essen ausgeben<small>${PAL.tip} € · +2 Vertrauen</small>`}</button></div>` +
+        `<div class="card" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">Aufgaben für ${PAL.name}<small>Anfragen nimmt er nur an, wenn genug abgepackt ist. Wen er dreimal beliefert hat, wird sein Stammkunde und bestellt von selbst (bisher ${Object.values(s.cust).filter((c) => c.mo >= BAL.palRegular).length}). Proben nimmt er von der Sorte mit 🎁. Du findest ihn am gelben Schild „${PAL.name}“ und am gelben Punkt auf der Karte.</small></div><button class="btn ${s.pal.auto !== false ? '' : 'hag'}" data-pal="auto">Anfragen: ${s.pal.auto !== false ? 'AN' : 'AUS'}</button><button class="btn ${s.pal.samp !== false ? '' : 'hag'}" data-pal="samp">Proben: ${s.pal.samp !== false ? 'AN' : 'AUS'}</button></div>`;
+    }
+    h += `<div class="h">Dein Team${wage ? ` · Lohn pro Tag: ${wage} € (morgens)` : ' · arbeitet gratis'}</div>`;
+    const lvInfo = (k) => { const lv = sim.crewLv(k), L = TEAM[k][lv], N = TEAM[k][lv + 1], x = s.cxp[k] || 0; return `Jetzt: ${L.text}<div class="trust"><b style="width:${N ? Math.round((x - L.xp) / (N.xp - L.xp) * 100) : 100}%"></b></div>${N ? `Erfahrung ${x}/${N.xp} → ${N.title}: ${N.text}` : 'Höchste Stufe erreicht.'}`; };
+    if (s.crew.gardener) {
+      const ks = Object.keys(STRAINS).filter((k) => STRAINS[k].rank <= sim.rank), lv = sim.crewLv('gardener');
+      h += `<div class="h">Deine Anweisungen</div><div class="card" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">Anbauplan<small>${lv >= 2 ? `${CREW.gardener.name} pflanzt diese Sorte in jeden freien Topf und jedes Beet und kauft die Samen von deinem Geld.` : `Ab Stufe 3 pflanzt ${CREW.gardener.name} selbst nach. Du kannst die Sorte schon festlegen.`}</small></div>${ks.map((k) => `<button class="btn ${s.plan === k ? '' : 'hag'}" data-plan="${k}">${STRAINS[k].name}</button>`).join('')}<button class="btn ${s.plan === 'auto' ? '' : 'hag'}" data-plan="auto">🧠 Schlau${s.plan === 'auto' && sim.planNow() ? ': ' + STRAINS[sim.planNow()].name : ''}</button><button class="btn ${s.plan ? 'hag' : 'no'}" data-plan="">Aus</button></div>`;
+      if (sim.breedSlots || s.breeds.length) {
+        const seen = Object.keys(STRAINS).filter((k) => s.seen[k]);
+        if (!seen.includes(brA)) brA = seen[0]; if (!seen.includes(brB) || brB === brA) brB = seen.find((k) => k !== brA);
+        const why = sim.canBreed(brA, brB), left = sim.breedSlots - s.breeds.length;
+        h += `<div class="card on" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">🧬 Eigene Kreuzung<small>${CREW.gardener.name} kreuzt zwei Sorten zu einer neuen, die es nur bei dir gibt: wächst schneller, bringt mehr und ist bei allen Kunden gefragt. Je mehr du verkaufst, desto mehr zahlen sie (bis +50 %).${s.breeds.map((b) => `<br><b>${b.name}</b> · ${b.price} €/Tütchen · Nachfrage ${Math.round(sim.demand(b.k) * 100)} % <button class="btn hag" style="padding:1px 8px;font-size:11px" data-rename="${b.k}">Umbenennen</button>`).join('')}</small></div>` +
+          (left > 0 ? (seen.length < 2 ? '<small>Ernte erst zwei verschiedene Sorten.</small>' : `<small style="flex-basis:100%">Mutter:</small>${seen.map((k) => `<button class="btn ${brA === k ? '' : 'hag'}" data-bra="${k}">${STRAINS[k].name}</button>`).join('')}<small style="flex-basis:100%">Vater:</small>${seen.filter((k) => k !== brA).map((k) => `<button class="btn ${brB === k ? '' : 'hag'}" data-brb="${k}">${STRAINS[k].name}</button>`).join('')}<small style="flex-basis:100%">Zuchtziel: ${TRAITS[brT].text}</small>${Object.keys(TRAITS).map((k) => `<button class="btn ${brT === k ? '' : 'hag'}" data-brt="${k}">${TRAITS[k].icon} ${TRAITS[k].name}</button>`).join('')}<button class="btn" style="flex-basis:100%" data-breed="1" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : `„${STRAINS[brA].w[0] + STRAINS[brB].w[1]}“ züchten · ${BAL.breedCost} €`}</button>`) : `<small>${sim.breedSlots < 2 ? 'Eine zweite Kreuzung gibt es auf Stufe 5.' : 'Beide Kreuzungen sind vergeben.'}</small>`) + '</div>';
+      }
+    }
     for (const k in CREW) {
       const c = CREW[k], why = sim.canHire(k), on = !!s.crew[k];
-      h += `<div class="card${on ? ' on' : ''}"><div class="av" style="background:${hex(c.look.top)}"></div><div class="g">${c.name} · ${c.job}<small>${c.desc}<br>${c.hire} € Ablöse · ${c.wage} €/Tag</small></div>` +
-        (on ? `<button class="btn no" data-fire="${k}">Entlassen</button>` : `<button class="btn" data-hire="${k}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : 'Einstellen'}</button>`) + '</div>';
+      h += `<div class="card${on ? ' on' : ''}"><div class="av" style="background:${hex(c.look.top)}"></div><div class="g">${c.name} · ${TEAM[k] && on ? TEAM[k][sim.crewLv(k)].title : c.job}${TEAM[k] && on ? ` <span class="stars">${'★'.repeat(sim.crewLv(k) + 1)}${'☆'.repeat(4 - sim.crewLv(k))}</span>` : ''}<small>${TEAM[k] && on ? lvInfo(k) : c.desc + (TEAM[k] ? '<br>Steigt durch Arbeit auf – bis ' + TEAM[k][4].title + ': ' + TEAM[k][4].text : '')}<br>${c.wage ? `${c.hire} € Ablöse · ${c.wage} €/Tag` : 'Arbeitet gratis für dich – Bonus nur, wenn du magst.'}</small></div>` +
+        (on && !c.wage ? `<button class="btn hag" data-ctip="${k}" ${s.tipDay[k] === s.day || s.money < BAL.crewTip ? 'disabled' : ''}>${s.tipDay[k] === s.day ? 'Morgen wieder' : `Bonus zahlen<small>${BAL.crewTip} € · +${BAL.crewTipXp} Erfahrung</small>`}</button>` : on ? `<button class="btn no" data-fire="${k}">Entlassen</button>` : `<button class="btn" data-hire="${k}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : c.wage ? 'Einstellen' : 'Ins Team holen'}</button>`) + '</div>';
     }
     h += `<div class="card"><div class="g help">Tipp<small>Kannst du morgens den Lohn nicht zahlen, kündigt das ganze Team. Der Läufer liefert nur Aufträge aus, die du angenommen hast – wird er von der Streife gesehen, ist die Ware weg.</small></div></div>`;
   } else if (tab === 'ppl') {
@@ -340,7 +407,16 @@ $('phone').addEventListener('click', (e) => {
   else if (d.music) { musicOn = !musicOn; localStorage.setItem('kk.music', musicOn ? '1' : '0'); if (music) music.on = musicOn; }
   else if ('fin' in d) { finale(); return; }
   else if (d.gift) { if (!sim.gift(d.gift)) return; events(); }
+  else if (d.plan !== undefined) sim.s.plan = d.plan || null;
+  else if (d.ctip) { if (!sim.crewTip(d.ctip)) return; SFX.cash(); events(); }
+  else if (d.bra) brA = d.bra;
+  else if (d.brb) brB = d.brb;
+  else if (d.brt) brT = d.brt;
+  else if (d.breed) { if (!sim.breed(brA, brB, brT)) return; events(); }
+  else if (d.rename) { let n = null; try { n = prompt('Name deiner Sorte (höchstens 16 Zeichen):', STRAINS[d.rename].name); } catch {} if (!n || !sim.renameBreed(d.rename, n)) return; }
   else if (d.hire) { if (sim.hire(d.hire)) SFX.rank(); }
+  else if (d.pal === 'auto' || d.pal === 'samp') { sim.s.pal[d.pal] = sim.s.pal[d.pal] === false; }
+  else if (d.pal) { if (!(d.pal === 'join' ? sim.palJoin() : sim.palTip())) return; events(); }
   else if (d.fire) { if (t.dataset.sure) sim.fire(d.fire); else { t.dataset.sure = 1; t.textContent = 'Sicher?'; return; } }
   else if (d.reset) {
     if (t.dataset.sure) { localStorage.removeItem(KEY); location.reload(); return; }

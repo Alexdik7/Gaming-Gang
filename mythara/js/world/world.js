@@ -6,7 +6,7 @@ import { E, input, pressed, tween, wait, easeOut, sfx, hash, rnd, fadeTo, top } 
 import { paintGround, obj as obj0, waterFrame, snowy, dry, T } from '../art/tiles.js';
 import { house, stilVon } from '../art/haus.js';
 import { schmuck } from '../art/halle.js';
-import { details } from '../art/boden.js';
+import { details, kanten } from '../art/boden.js';
 import { stube } from '../art/stube.js';
 let SNOW = false, SAND = false; const obj = (n, v) => (n === 'well' ? obj0('well', v) : SAND ? (n === 'tree' ? obj0('palm', v) : n === 'pine' ? obj0('cactus', v) : 'bush tall'.includes(n) ? dry(obj0(n, v)) : obj0(n, v)) : SNOW && 'tree pine bush rock fence tall sign lamp stump crate'.includes(n) ? snowy(obj0(n, v), n === 'tall' ? 1 : 3) : obj0(n, v)); // Ysmar: verschneite Fassungen
 import { actor, mount, critter } from '../art/actors.js';
@@ -25,7 +25,8 @@ export class World {
     const M = MAPS[id], s = this.s; this.id = id; this.M = M; s.map = id;
     this.rows = M.rows.map((r, yy) => [...r].map((c, xx) => ((c === 'b' && s.flags[`cut:${id}:${xx},${yy}`]) || (c === 'r' && s.flags[`brk:${id}:${xx},${yy}`]) ? (M.terr && c === 'r' ? '=' : '.') : c)));
     this.w = this.rows[0].length; this.h = this.rows.length;
-    if (!GC.has(id)) { const g = paintGround(M.rows, M.seed || 1, !!M.indoor, M.terr); if (M.indoor && /arena|halle\d/.test(id)) schmuck(g.base, M.rows, id, Object.values(MAPS).flatMap(m => m.houses || []).find(h => h.to === id)?.roof || '#c8a850'); else if (M.indoor) stube(g.base, M, id); if (!M.indoor && !M.sea) details(g.base, M, M.seed || 1); GC.set(id, g); } this.ground = GC.get(id);
+    this.KS = M.kanten ? new Set(M.kanten.map(k => k[0] + ',' + k[1])) : null;
+    if (!GC.has(id)) { const g = paintGround(M.rows, M.seed || 1, !!M.indoor, M.terr); if (M.indoor && /arena|halle\d/.test(id)) schmuck(g.base, M.rows, id, Object.values(MAPS).flatMap(m => m.houses || []).find(h => h.to === id)?.roof || '#c8a850'); else if (M.indoor) stube(g.base, M, id); if (!M.indoor && !M.sea) details(g.base, M, M.seed || 1); if (M.kanten) kanten(g.base, M); GC.set(id, g); } this.ground = GC.get(id);
     this.p = { x, y, px: x * T, py: y * T, dir, moving: false, k: 0, fx: x, fy: y, ph: 0, jump: 0, ride: !M.indoor && !!s.riding };
     this.npcs = (M.npcs || []).filter(n => !n.show || n.show(s)).map(n => ({ ...n, px: n.x * T, py: n.y * T, ox: n.x, oy: n.y, moving: false, k: 0, ph: 0, wt: rnd(1, 4) }));
     this.items = (M.items || []).filter(i => !s.flags[i.id] && (!i.show || i.show(s)));
@@ -33,14 +34,16 @@ export class World {
     SNOW = !!M.snow; SAND = !!M.sand; this.houses = (M.houses || []).map((b0, i) => { const b = { ...b0, style: stilVon(b0, M, i, id), v: b0.v ?? i + id.length }; return { ...b, art: M.snow ? { ...house(b), img: snowy(house(b).img, 4) } : house(b) }; });
     this.p.swim = this.ch(x, y) === '~'; if (this.p.swim) this.p.ride = false;
     this.parts = []; this.centerCam(true);
-    if (!M.indoor && !this.quiet) banner(M.name, M.sub);
+    if (!M.indoor && !this.quiet) banner(M.name, M.sub, M.route ? 'ROUTE ' + M.route : null);
     rollWx(this.s, id, this.M.indoor); this.G.onMap?.(id);
   }
   ch(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? ' ' : this.rows[y][x]; }
   houseAt(x, y) { return this.houses.find(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); }
   thingAt(x, y) { return this.things.find(t => x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.hh); }
   npcAt(x, y) { return this.npcs.find(n => (n.x === x && n.y === y) || (n.moving && n.tx === x && n.ty === y)); }
+  kante(x, y) { return !!this.KS && this.KS.has(x + ',' + y); }
   solid(x, y, forNpc) {
+    if (forNpc && this.kante(x, y)) return true;
     const c = this.ch(x, y); if (SOLID.includes(c) && !(c === '~' && !forNpc && this.p.swim)) return true;
     if (this.houseAt(x, y) || this.thingAt(x, y) || this.npcAt(x, y) || this.items.some(i => i.x === x && i.y === y)) return true;
     if (forNpc && ((this.p.x === x && this.p.y === y) || (this.p.fx === x && this.p.fy === y) || c === 'm' || c === '=')) return true;
@@ -52,9 +55,9 @@ export class World {
     for (const q of this.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; q.l -= dt; } this.parts = this.parts.filter(q => q.l > 0);
     this.ambient(dt); this.updNpcs(dt);
     if (p.moving) {
-      const dur = p.slide ? 0.085 : p.ride ? 0.105 : p.run ? 0.15 : 0.23; p.k += dt / dur; p.ph = Math.floor(p.k * 2 + p.steps * 2) % 4;
+      const dur = p.hop ? 0.34 : p.slide ? 0.085 : p.ride ? 0.105 : p.run ? 0.15 : 0.23; p.k += dt / dur; if (p.hop) p.jump = Math.sin(Math.min(1, p.k) * Math.PI) * 8; p.ph = Math.floor(p.k * 2 + p.steps * 2) % 4;
       const k = Math.min(1, p.k); p.px = (p.x + (p.fx - p.x) * k) * T; p.py = (p.y + (p.fy - p.y) * k) * T;
-      if (k >= 1) { p.x = p.fx; p.y = p.fy; p.moving = false; p.steps++; this.arrive(); }
+      if (k >= 1) { p.x = p.fx; p.y = p.fy; p.moving = false; p.steps++; if (p.hop) { p.hop = false; p.jump = 0; sfx.bump(); for (let i = 0; i < 5; i++) this.parts.push({ x: p.x * T + rnd(3, 13), y: p.y * T + 14, vx: rnd(-22, 22), vy: -rnd(8, 22), l: 0.3, ml: 0.3, c: '#e8e4d0', z: 2 }); } this.arrive(); }
     } else if (!this.busy && top() === this) this.control();
     this.centerCam(false, dt); this.hint();
   }
@@ -72,6 +75,8 @@ export class World {
     const ex = (this.M.exits || []).find(e => ny >= e.y && ny < e.y + (e.h || 1) && nx >= e.x && nx < e.x + (e.w || 1)); if (ex && (!ex.to || (ex.need && !s.flags[ex.need]))) { this.deny(ex.deny); return; }
     if (ex?.gate && !ex.gate(s)) { this.deny(ex.gateDeny); return; }
     if (this.M.glatt && !this.M.indoor && this.ch(nx, ny) === 'e' && !s.flags.schlitten) { this.deny('Blankes Eis, glatt wie Glas. Ohne Schlitten rutschst du hier nur aus.'); return; }
+    // Sprungkante: nur von oben nach unten, die Figur landet zwei Felder weiter
+    if (this.kante(nx, ny)) { if (d === 'down' && !this.solid(nx, ny) && !this.solid(nx, ny + 1) && !this.kante(nx, ny + 1)) { p.run = false; p.ox = p.x; p.oy = p.y; p.fx = nx; p.fy = ny + 1; p.k = 0; p.moving = true; p.hop = true; p.steps ||= 0; sfx.step(); return; } if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }
     if (this.solid(nx, ny)) { if (!this.bumpT || E.t - this.bumpT > 0.4) { this.bumpT = E.t; sfx.bump(); } p.ph = 0; return; }
     p.run = !p.ride && !!(input.held.b || input.run); p.ox = p.x; p.oy = p.y; p.fx = nx; p.fy = ny; p.k = 0; p.moving = true; p.steps ||= 0;
     if (p.run || p.ride) for (let i = 0; i < 2; i++) this.parts.push({ x: p.px + 8 + rnd(-3, 3), y: p.py + 14, vx: -dx * 20 + rnd(-8, 8), vy: -dy * 20 - rnd(4, 14), l: 0.35, ml: 0.35, c: this.ch(p.x, p.y) === '=' ? '#d9c39a' : '#bfe6a8', z: 2 });
@@ -315,7 +320,7 @@ export class World {
     if (this.dunkel()) return [14, 14, 30];
     if (this.M.indoor) return this.M.tint || [236, 224, 205];
     const t = this.s.time, K = [[0, [86, 96, 168]], [5, [92, 100, 170]], [6.5, [255, 196, 170]], [8, [255, 255, 255]], [17, [255, 250, 240]], [19, [255, 176, 130]], [20.5, [110, 112, 180]], [24, [86, 96, 168]]];
-    for (let i = 0; i < K.length - 1; i++) if (t >= K[i][0] && t <= K[i + 1][0]) { const k = (t - K[i][0]) / (K[i + 1][0] - K[i][0]); return K[i][1].map((v, j) => Math.round(v + (K[i + 1][1][j] - v) * k)); }
+    for (let i = 0; i < K.length - 1; i++) if (t >= K[i][0] && t <= K[i + 1][0]) { const k = (t - K[i][0]) / (K[i + 1][0] - K[i][0]); return K[i][1].map((v, j) => Math.round((v + (K[i + 1][1][j] - v) * k) * (this.M.wald ? [0.74, 0.9, 0.78][j] : 1))); }
     return [255, 255, 255];
   }
   drawLight(c, w, h) {
