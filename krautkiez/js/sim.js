@@ -1,7 +1,7 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
 import { FERTS } from './data.js';
 import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT, ISLE, ICIRC, ISLE_SPOT } from './data.js';
-import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
+import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -138,9 +138,9 @@ export class Sim {
   }
 
   // ---------- Polizei ----------
-  newCop(i) {
-    const st = [0, 2, 1][i];
-    return { i, x: COP_ROUTE[st][0], z: COP_ROUTE[st][1], wp: (st + 1) % 4, dir: Math.PI / 2, mode: 'patrol', cool: 0, lost: 0, sees: false };
+  newCop(i, west) {
+    const st = west ? 2 : [0, 2, 1][i], R = west ? COP_WEST : COP_ROUTE;
+    return { i, west, R, x: R[st][0], z: R[st][1], wp: (st + 1) % 4, dir: Math.PI / 2, mode: 'patrol', cool: 0, lost: 0, sees: false };
   }
   seenBy() { return this.cops.find((c) => c.sees); }
   alarm(c) {
@@ -165,12 +165,14 @@ export class Sim {
   police(dt) {
     const s = this.s, C = BAL.cop, p = this.p, out = p.z > 0.2;
     const want = 1 + (this.rank >= C.second ? 1 : 0) + this.evf('cops', 0);
-    if (this.cops.length < want) this.cops.push(this.newCop(this.cops.length));
-    else if (this.cops.length > want && this.cops.at(-1) !== this.chase) this.cops.pop();
+    const east = this.cops.filter((c) => !c.west);
+    if (east.length < want) this.cops.push(this.newCop(east.length));
+    else if (east.length > want && east.at(-1) !== this.chase) this.cops.splice(this.cops.indexOf(east.at(-1)), 1);
+    if (this.rank >= C.west && !this.cops.some((c) => c.west)) this.cops.push(this.newCop(1, true));
     for (const c of this.cops) {
       let tx, tz, sp = C.speed * this.evf('copSpeed');
       if (c.mode === 'chase') { tx = out ? p.x : 0; tz = out ? p.z : 1.2; sp = C.chase; }
-      else { tx = COP_ROUTE[c.wp][0]; tz = COP_ROUTE[c.wp][1]; }
+      else { tx = c.R[c.wp][0]; tz = c.R[c.wp][1]; }
       const dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz);
       if (d > 0.25) {
         c.x += dx / d * sp * dt; c.z = Math.max(0.9, c.z + dz / d * sp * dt);

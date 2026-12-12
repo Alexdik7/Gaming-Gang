@@ -581,3 +581,13 @@ test('v3.0: Nachtschicht – Team arbeitet im Schlaf weiter, geliefert wird nich
   // ohne Team keine Nachtschicht
   const b = new Sim(null, rng(4)); b.ev = []; b.sleep(); assert.ok(!b.ev.find((e) => e.t === 'day').night);
 });
+
+test('v3.1: Streife in der Weststadt', () => {
+  const sim = new Sim(null, rng(3)); const s = sim.s; sim.ev = [];
+  run(sim, 5); assert.ok(!sim.cops.some((c) => c.west), 'am Anfang keine West-Streife');
+  s.xp = 99999; run(sim, 5);
+  const w = sim.cops.filter((c) => c.west); assert.equal(w.length, 1);
+  let x0 = 99, x1 = -99; for (let i = 0; i < 200; i++) { run(sim, 1); x0 = Math.min(x0, w[0].x); x1 = Math.max(x1, w[0].x); assert.ok(sim.cops.filter((c) => c.west).length === 1); }
+  assert.ok(x1 < -25 && x0 < -50, `bleibt im Westen und läuft die Runde (${x0.toFixed(0)}…${x1.toFixed(0)})`);
+  assert.ok(sim.cops.filter((c) => !c.west).length >= 2, 'Oststreife unverändert');
+});

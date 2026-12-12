@@ -25,7 +25,7 @@ export const BAL = {
   breedCost: 400, breedSeeds: 3, ownOrder: 0.6, hypePer: 0.004, hypeMax: 0.5,   // eigene Kreuzungen
   sampleBase: 0.55,      // Chance, dass eine Probe überzeugt
   // Polizei: Streife mit Sichtkegel. Verdacht steigt nur, wenn man mit Ware gesehen wird.
-  cop: { speed: 1.5, chase: 3.4, range: 6.5, half: 0.62, rise: 9, perBag: 1.5, decay: 5, catch: 0.95, lose: 11, loseT: 3, homeT: 2.5, cool: 25, carry: 10, fine: 0.25, minFine: 20, second: 3 },
+  cop: { speed: 1.5, chase: 3.4, range: 6.5, half: 0.62, rise: 9, perBag: 1.5, decay: 5, catch: 0.95, lose: 11, loseT: 3, homeT: 2.5, cool: 25, carry: 10, fine: 0.25, minFine: 20, west: 2, second: 3 },
   haggle: 1.2,           // „Mehr verlangen“: Preis ×1.2, Erfolgschance 0.3 + Beziehung/140
   nightFrom: 22 * 60, nightPay: 1.15, // Nachtzuschlag auf Anfragen ab 22 Uhr
   big: { rank: 3, chance: 0.6, n: [10, 16], pay: 1.3, time: 1440, relMiss: -20 }, // Großauftrag: 1 Versuch pro Tag ab 10 Uhr
@@ -245,6 +245,7 @@ export const BLOCKS = [
   [-4, -2.0, -1.9, -0.2], // Bett
 ];
 export const COP_ROUTE = [[-20, 1.8], [20, 1.8], [20, 8.9], [-20, 8.9]];
+export const COP_WEST = [[-66, 1.8], [-27, 1.8], [-27, 8.9], [-66, 8.9]];   // Streife in der Weststadt
 
 // Tagesereignisse (ab Tag 3 zufällig). Faktoren greifen in sim.js über sim.evf(k).
 export const EVENTS = {
