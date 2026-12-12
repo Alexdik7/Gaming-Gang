@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.67.0 (Wald und Höhle als Durchgang):** Zwei neue Karten liegen jetzt zwischen bestehenden Orten. Der **Erlenforst** (dämmriger Wald mit gewundenem Weg, Lichtungen, Teich, Dornbusch-Abkürzung, zwei Trainern, drei Funden) verbindet Erlenpass und Erlenfurt. Die **Wurzelgrotte** (Höhle mit drei Kammern, Begegnungen auf jedem Schritt, ein Trainer, zwei Funde) verbindet Lindenhain und den Alten Hohlweg. Beide haben eigene Fundort-Tabellen; alles in `js/world/durchgang.js`.
+
 **v1.66.0 (Routen-Nummern):** Alle 18 Wege zwischen den Orten haben jetzt eine feste Nummer in Reise-Reihenfolge (Route 1 Lindenpfad … Route 18 Lichttreppe). Beim Betreten zeigt das Ortsbanner eine goldene Marke „ROUTE n“, die Wegweiser in Städten und an den Wegen nennen die Nummer, und das Sammelbuch führt Fundorte mit Routen-Nummer. Liste in `js/world/routen.js` (`ROUTEN` – neue Wege hinten anhängen).
 
 **v1.65.0 (Rasthaus und Laden):** In allen 15 Städten der drei Welten sehen Rasthaus (heilen) und Laden jetzt gleich aus: rotes Dach, rote Tür und Hängeschild mit Herz fürs Rasthaus, goldenes Dach, blaue Tür und Hängeschild mit Beutel für den Laden, dazu gestreifte Markise und eine passende Fußmatte drinnen. Die Zuordnung passiert automatisch in `js/world/dienste.js` (wer drinnen heilt oder verkauft); die Standorte der Häuser sind unverändert.

@@ -22,6 +22,7 @@ import * as SO3 from '../world/solmere3.js';
 import * as SO4 from '../world/solmere4.js';
 import * as SO5 from '../world/solmere5.js';
 import * as SO6 from '../world/solmere6.js';
+import * as DG from '../world/durchgang.js';
 import * as GH from '../world/geheim.js';
 import * as LB from '../world/leben.js';
 import * as WM from '../world/marken.js';
@@ -48,6 +49,7 @@ export function goal(s) {
 
 export async function talk(G, n, W) {
   const s = G.state, f = s.flags, N = { name: n.name };
+  if (await DG.talk(G, n, W)) return;
   if (await LB.talk(G, n, W)) return;
   if (await WM.talk(G, n, W)) return;
   if (await AR.talk(G, n, W)) return;
