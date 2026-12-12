@@ -4,13 +4,16 @@ Web-App fürs iPhone (über „Zum Home-Bildschirm“): Ziel wählen, Trainingsp
 
 Live: https://alexdik7.github.io/Gaming-Gang/formwerk/
 
-## Was die App kann (v0.3.0)
+## Was die App kann (v0.4.0)
 - **Ziel-Hierarchie:** Ziel → Schwerpunkt → Rahmen (Stand, Tage pro Woche, Ausstattung) → Planvorschlag.
   Ziele: Calisthenics (mit Skill-Schwerpunkten Muscle-up, Handstand, Front Lever, Planche, L-Sit, Pistol Squat), Muskelaufbau, Maximalkraft, Fettabbau, Ausdauer, Beweglichkeit, Allgemeine Fitness.
 - **Plan anpassen:** Tage, Übungen, Reihenfolge, Sätze, Wiederholungen **oder** Zeit, Gewicht, Pause. Eigene leere Pläne möglich.
 - **211 Übungen** auf Deutsch mit Filter (Bereich, Muskel, Gerät, Suche). **Jede** hat eine einheitliche 3D-Animation: eine menschliche Figur führt die Bewegung aus, der Zielmuskel leuchtet orange, Geräte (Hantel, Bank, Stange, Kabel …) sind dabei; Figur mit dem Finger drehbar, Mann/Frau in den Einstellungen
 - **Trainings-Übersicht im Kreis** (im Training „◎ Übersicht“): alle Übungen der Einheit, antippen vergrößert sie – Animation ansehen, Sätze/Wiederholungen oder Dauer/Gewicht/Pause ändern, überspringen, vorziehen oder umsortieren
 - **Eigene Übungen mit Animation**: Name und Beschreibung werden nach Schlüsselwörtern ausgewertet und der passendsten der 202 Bewegungen zugeordnet (Vorschläge antippbar). Das ist kein Sprachmodell – eine echte KI bräuchte einen Server oder einen eigenen Schlüssel
+- **Muskel-Karte**: 3D-Körper von vorn und hinten, eingefärbt nach den Sätzen je Muskel (7 Tage / 4 Wochen / 3 Monate), zeigt auch, was noch offen ist
+- **Wochenziel und Serie** auf der Startseite, **automatische Steigerung** (alle Sätze geschafft → nächstes Mal +1 Wdh, +5 s oder +2,5 kg; abschaltbar)
+- Im Training: wischen wechselt die Übung, 3-Sekunden-Countdown vor Halteübungen, Sprachansagen (abschaltbar), Vibration auf Android
 - **Skill-Pfade:** Stufen von leicht nach schwer zum Abhaken – neue Calisthenics-Pläne setzen an der richtigen Stufe an.
 - **Trainingsbegleitung:** eine Übung pro Bildschirm, „Satz fertig“, Wiederholungen/Gewicht mit Plus/Minus, Pausen-Timer, Halte-Timer mit Signalton („Ziel erreicht“), Überspringen, Zurück, Zusatzsatz. Ein laufendes Training übersteht das Schließen der App.
 - **Auswertung:** jede Einheit wird gespeichert. Kalorien (Schätzung), Anstrengung 1–10, Belastung (Anstrengung × Minuten), bewegtes Gewicht, Wochen-Balken mit Tendenz, Kurve und Bestwert je Übung (besser/gleich/schwächer).
@@ -46,6 +49,8 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 ## Fahrplan (Wünsche des Nutzers)
 - [x] v0.1/0.2: Ziele, Planvorschlag, Anpassen, Bibliothek, Begleitung mit Timer, Auswertung, Figuren-Animation
 - [x] v0.3: einheitliche 3D-Animation für jede Übung mit Geräten, Trainings-Übersicht im Kreis (überspringen, umsortieren, ändern), eigene Übungen mit Animation aus der Beschreibung
+- [x] v0.4: Muskel-Karte am 3D-Körper, Wochenziel + Serie, automatische Steigerung, Mehrphasen-Animationen (`k` = Zwischenhaltungen), Wischen im Training, Countdown, Sprachansagen, Vibration, Konfetti
+- [ ] Ideen: Aufwärm-Vorschlag, Notizen je Einheit, Körpergewicht-Verlauf, Erinnerungen, Plan teilen per Code, Supersätze
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten
 - [ ] Ernährungs-/Kalorien-Tracker als **eigene** App (später)
 - [ ] Feinschliff nach iPhone-Test (Kalorien-Schätzung, Vorschläge, Töne)

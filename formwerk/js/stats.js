@@ -41,3 +41,20 @@ export function trend(v) {
   return a > b * 1.02 ? 1 : a < b * 0.98 ? -1 : 0;
 }
 export function weekStart(ts) { const d = new Date(ts); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); }
+
+// Mitarbeitende Muskeln je Bewegungsmuster (Anteil an einem Satz)
+const SIDE = { push_h: { trizeps: 0.5, schulter: 0.4 }, push_v: { trizeps: 0.5, brust: 0.2 }, dip: { brust: 0.5, schulter: 0.4 }, pull_v: { bizeps: 0.5, ruecken: 0.4, unterarm: 0.3 }, pull_h: { bizeps: 0.5, lat: 0.5 }, knee: { po: 0.6 }, lunge: { po: 0.6 }, hinge: { po: 0.6, ruecken_u: 0.5 }, hang: { lat: 0.3 }, core_s: { schulter: 0.2 }, cardio: { quad: 0.5, waden: 0.4 }, hiit: { quad: 0.5, bauch: 0.4, schulter: 0.3 }, plyo: { waden: 0.5, po: 0.4 } };
+/** Sätze je Muskel seit einem Zeitpunkt: { muskel: sätze } – Hauptmuskel zählt voll, Helfer anteilig. */
+export function muscles(log, since, by) {
+  const r = {}, add = (k, v) => { if (k === 'ganz') ['quad', 'po', 'bauch', 'schulter', 'brust', 'lat'].forEach((x) => r[x] = (r[x] || 0) + v * 0.5); else r[k] = (r[k] || 0) + v; };
+  for (const s of log) if (s.date >= since) for (const it of s.items) { const e = by[it.ex], n = it.sets.filter((x) => x.done).length; if (!e || !n) continue; add(e.m, n); for (const [k, f] of Object.entries(SIDE[e.p] || (String(e.p).startsWith('skill') ? { bauch: 0.4, schulter: 0.4 } : {}))) if (k !== e.m) add(k, n * f); }
+  for (const k in r) r[k] = Math.round(r[k] * 10) / 10;
+  return r;
+}
+/** Wochen in Folge mit mindestens einer Einheit (die laufende zählt, wenn schon trainiert). */
+export function streak(log, now) {
+  const W = 7 * 864e5, has = (w) => log.some((s) => s.date >= w - 36e5 && s.date < w + W - 36e5); let w = weekStart(now), n = 0;
+  if (!has(w)) w -= W;
+  while (has(w)) { n++; w -= W; }
+  return n;
+}
