@@ -3,11 +3,11 @@
 import { say, ask, toast } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
-import './solmere6.js'; // Karten von Ysmar müssen stehen, bevor Verstecke verteilt werden
+import './durchgang.js'; // Karten von Ysmar, Solmere und die Durchgänge müssen stehen, bevor Verstecke verteilt werden
 
 const T = 16, SOLID = 'TPbrfX~W ', SZ = { table: [2, 1], machine: [2, 1], shrine: [2, 1], bed: [1, 2] }, K = (x, y) => x + ',' + y;
 // Karte → [Stufe der Fundstücke, Anzahl Verstecke]
-export const REGION = { lindenhain: [0, 1], lindenpfad: [0, 3], erlenpass: [0, 3], erlenfurt: [0, 1], aussenposten: [1, 2], kuestenweg: [1, 3], salzwacht: [1, 1], hohlweg: [2, 3], glutheim: [2, 1], nebelmoor: [2, 3], schlucht: [2, 2], torfstedt: [2, 1], fjordholm: [3, 1], firnweg: [3, 3], firnpass: [3, 3], glimmvik: [3, 1], reusvik: [3, 2], ewigeis: [3, 3], hochwacht: [3, 2], gipfelsteig: [3, 3], kratersee: [3, 2], safrana: [3, 1], duenenweg: [3, 3], karawanenstrasse: [3, 3], qasr: [3, 1], sonnenstrasse: [3, 3], mirabad: [3, 1], schattenschlucht: [3, 2], salzpfanne: [3, 3], tamrit: [3, 1], glockensteig: [3, 2], sonnentreppe: [3, 3], hochrast: [3, 1], lichttreppe: [3, 3], tempelhof: [3, 1] };
+export const REGION = { lindenhain: [0, 1], lindenpfad: [0, 3], erlenpass: [0, 3], erlenfurt: [0, 1], aussenposten: [1, 2], kuestenweg: [1, 3], salzwacht: [1, 1], hohlweg: [2, 3], glutheim: [2, 1], nebelmoor: [2, 3], schlucht: [2, 2], torfstedt: [2, 1], fjordholm: [3, 1], firnweg: [3, 3], firnpass: [3, 3], glimmvik: [3, 1], reusvik: [3, 2], ewigeis: [3, 3], hochwacht: [3, 2], gipfelsteig: [3, 3], kratersee: [3, 2], safrana: [3, 1], duenenweg: [3, 3], karawanenstrasse: [3, 3], qasr: [3, 1], sonnenstrasse: [3, 3], mirabad: [3, 1], schattenschlucht: [3, 2], salzpfanne: [3, 3], tamrit: [3, 1], glockensteig: [3, 2], sonnentreppe: [3, 3], hochrast: [3, 1], lichttreppe: [3, 3], tempelhof: [3, 1], erlenforst: [0, 2], wurzelgrotte: [2, 1], zisterne: [3, 1] };
 const POOL = [[['heiltrank', 2], ['siegelstein', 3], ['heilbeere', 3], ['lockbeere', 2]], [['aethertrank', 1], ['glanzsiegel', 2], ['heilkraut', 2], ['kraeutertee', 1]], [['sternsiegel', 1], ['aethertrank', 2], ['glanzsiegel', 3], ['schattenstein', 1], ['lichtstein', 1], ['felsstein', 1]], [['sternsiegel', 2], ['aethertrank', 3], ['froststein', 1], ['glanzsiegel', 4], ['sturmstein', 1], ['flutstein', 1]]];
 // Wettermale: Wetter → [Karte, Name, Zeichen, Belohnung]
 export const MALE = { sturm: ['lindenpfad', 'Sturmmal', 'eine Wolke mit drei Blitzen', 'sturmstein'], regen: ['kuestenweg', 'Flutmal', 'eine Welle', 'flutstein'], hitze: ['hohlweg', 'Glutmal', 'eine Flamme', 'glutstein'] };
@@ -37,7 +37,7 @@ function grid(M) {
 // Sucht einen freien, erreichbaren Platz. solid: der Platz wird danach belegt und darf nichts abschneiden.
 function pick(g, R, ok, solid, far = []) {
   const base = g.reach(), L = [];
-  for (let y = 1; y < g.M.rows.length - 1; y++) for (let x = 1; x < g.M.rows[0].length - 1; x++) if (g.ch(x, y) === '.' && !((x < 3 || x > g.M.rows[0].length - 4) && (y < 3 || y > g.M.rows.length - 4)) && base.has(K(x, y)) && !g.near(x, y) && ok(x, y) && far.every(([fx, fy]) => Math.abs(fx - x) + Math.abs(fy - y) >= 6)) L.push([x, y]);
+  for (let y = 1; y < g.M.rows.length - 1; y++) for (let x = 1; x < g.M.rows[0].length - 1; x++) if ((g.ch(x, y) === '.' || (g.M.indoor && g.ch(x, y) === 'x')) && !((x < 3 || x > g.M.rows[0].length - 4) && (y < 3 || y > g.M.rows.length - 4)) && base.has(K(x, y)) && !g.near(x, y) && ok(x, y) && far.every(([fx, fy]) => Math.abs(fx - x) + Math.abs(fy - y) >= 6)) L.push([x, y]);
   for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
   for (const [x, y] of L) { if (!solid) return [x, y]; g.occ.add(K(x, y)); if (g.reach().size === base.size - 1) return [x, y]; g.occ.delete(K(x, y)); }
   return null;

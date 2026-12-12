@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.69.0 (Verstecke und Wetter für die Durchgänge):** Erlenforst, Wurzelgrotte und Alte Zisterne haben jetzt je ein Versteck (`REGION` in geheim.js; Höhlen: Verstecke auch auf Steinboden `x`, wenn die Karte `indoor` ist; geheim.js importiert durchgang.js). Der Erlenforst hat eigenes Wetter (Nebel/Regen, wx.js). 76 Verstecke insgesamt.
+
 **v1.68.0 (Alte Zisterne):** Auch Solmere hat jetzt einen Durchgang: Die **Alte Zisterne** (kühle Höhle mit vier Wasserbecken, Begegnungen auf jedem Schritt, ein Trainer, zwei Funde, eine Wasserträgerin) liegt zwischen der Alten Sonnenstraße und Mirabad. Gespräche und Trainer in allen drei Durchgangs-Karten sind im Browser geprüft.
 
 **v1.67.0 (Wald und Höhle als Durchgang):** Zwei neue Karten liegen jetzt zwischen bestehenden Orten. Der **Erlenforst** (dämmriger Wald mit gewundenem Weg, Lichtungen, Teich, Dornbusch-Abkürzung, zwei Trainern, drei Funden) verbindet Erlenpass und Erlenfurt. Die **Wurzelgrotte** (Höhle mit drei Kammern, Begegnungen auf jedem Schritt, ein Trainer, zwei Funde) verbindet Lindenhain und den Alten Hohlweg. Beide haben eigene Fundort-Tabellen; alles in `js/world/durchgang.js`.
