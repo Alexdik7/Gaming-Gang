@@ -79,9 +79,15 @@ export function house(b) {
     // ---------- Schornstein
     if (!flach && (b.h > 3 || v % 2 === 0)) { const cx = v % 2 ? x0 + 9 : x0 + W - 15; p.rect(cx, y0 + 1, 6, 9, ST[1]); p.rect(cx, y0 + 1, 2, 9, ST[2]); p.rect(cx - 1, y0, 8, 2, ST[3]); smoke = [cx + 3, y0 - 1]; }
     // ---------- Markise am Laden, Schild
-    if (b.kind === 'shop' && !flach) { const my = wy + 3; for (let x = 0; x < 26; x++) { const c = (x >> 2) % 2 ? [236, 236, 240] : D[2]; p.rect(dx - 7 + x, my, 1, 5, c); p.set(dx - 7 + x, my + 5 + ((x >> 1) % 2), c); } p.rect(dx - 7, my, 26, 1, D[0]); }
-    else if (b.sign) { const sx = x0 + door - 4, sy = wy + 2; p.rect(sx, sy, 24, 8, Tm[0]); p.rect(sx + 1, sy + 1, 22, 6, ramp(b.kind === 'heal' ? '#fff0f0' : '#fff6d8')[3]); const ic = b.kind === 'heal' ? [224, 72, 96] : b.kind === 'shop' ? [58, 120, 184] : [120, 90, 50]; p.rect(sx + 10, sy + 2, 4, 4, ic); if (b.kind === 'heal') p.rect(sx + 8, sy + 3, 8, 2, ic); }
-    if (b.kind === 'heal' && !b.sign) { p.rect(dx + 3, dy - 9, 6, 6, [255, 244, 244]); p.rect(dx + 5, dy - 8, 2, 4, [224, 72, 96]); p.rect(dx + 4, dy - 7, 4, 2, [224, 72, 96]); }
+    const dienst = b.kind === 'shop' || b.kind === 'heal';
+    if (dienst) { const my = Math.max(wy + 3, dy - 8); for (let x = 0; x < 26; x++) { const c = (x >> 2) % 2 ? [244, 240, 232] : D[2]; p.rect(dx - 7 + x, my, 1, 5, c); p.set(dx - 7 + x, my + 5 + ((x >> 1) % 2), c); } p.rect(dx - 7, my, 26, 1, D[0]);
+      // Hängeschild: überall dasselbe Zeichen – Herz = heilen, Beutel = kaufen
+      const re = dx + 33 <= x0 + W - 1, sx = re ? dx + 21 : dx - 20, sy = dy - 1, ic = b.kind === 'heal' ? [216, 64, 88] : [44, 104, 170], BM = b.kind === 'heal' ? ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'] : ['0010100', '0001000', '0111110', '1111111', '1111111', '0111110'];
+      p.rect(sx + 1, sy - 2, 9, 1, Tm[0]); p.rect(sx + 5, sy - 2, 1, 2, Tm[0]);
+      p.rect(sx + 1, sy, 9, 11, Tm[0]); p.rect(sx, sy + 1, 11, 9, Tm[0]); p.rect(sx + 1, sy + 1, 9, 9, [255, 248, 232]); p.rect(sx + 1, sy + 9, 9, 1, [226, 212, 186]);
+      BM.forEach((r, y) => [...r].forEach((ch, x) => ch === '1' && p.set(sx + 2 + x, sy + 3 + y, ic))); p.set(sx + 3, sy + 4, [255, 255, 255]);
+      lights.push([sx + 4, sy + 4]); }
+    else if (b.sign) { const sx = x0 + door - 4, sy = wy + 2; p.rect(sx, sy, 24, 8, Tm[0]); p.rect(sx + 1, sy + 1, 22, 6, ramp('#fff6d8')[3]); p.rect(sx + 10, sy + 2, 4, 4, [120, 90, 50]); }
   });
   const r = { img, lights, ox: -2, oy: -(H + 2 - b.h * T), w: W + 4, h: H + 2, smoke }; BC.set(key, r); return r;
 }

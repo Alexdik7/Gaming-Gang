@@ -26,6 +26,7 @@ import * as GH from '../world/geheim.js';
 import * as LB from '../world/leben.js';
 import * as WM from '../world/marken.js';
 import '../world/kanten.js';
+import '../world/dienste.js';
 export { GH };
 export const onMap = (G, id) => { YS.onMap(G, id); YS2.onMap(G, id); YS3.onMap(G, id); YS4.onMap(G, id); YS5.onMap(G, id); SO.onMap(G, id); SO2.onMap(G, id); SO3.onMap(G, id); SO4.onMap(G, id); SO5.onMap(G, id); MO.onMap(G, id); K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
 export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); if (!W.busy) await NS.step(G, W); };
