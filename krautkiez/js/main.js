@@ -8,7 +8,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '2.8.0';
+const VERSION = '2.9.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -259,6 +259,17 @@ function finale() {
   $('report').hidden = false; $('report').classList.add('fin');
   $('repOk').addEventListener('click', () => { $('report').hidden = true; $('report').classList.remove('fin'); modal = false; last = performance.now(); });
 }
+// Was das Team heute ohne dich geschafft hat
+function teamRows(t) {
+  if (!t) return '';
+  const r = [], row = (a, b) => r.push(`<div class="row" style="font-size:14px;gap:10px"><span style="white-space:nowrap">${a}</span><b style="text-align:right">${b}</b></div>`);
+  if (t.plant || t.reap || t.care) row(`🌱 ${CREW.gardener.name}`, [t.plant && `${t.plant}× gepflanzt`, t.reap && `${t.reap}× geerntet`, t.care && `${t.care}× gepflegt`].filter(Boolean).join(' · '));
+  if (t.pack) row(`📦 ${CREW.packer.name}`, `${t.pack} Tütchen gepackt`);
+  if (t.run) row(`🏃 ${CREW.runner.name}`, `${t.run} Lieferungen · +${t.runE} €`);
+  if (t.mo || t.moC) row(`🤝 ${PAL.name}`, [t.mo && `${t.mo} Lieferungen · +${t.moE} €`, t.moC && `${t.moC} neue Kontakte`].filter(Boolean).join(' · '));
+  if (t.buy) row('🛒 Einkäufe des Teams', `−${t.buy} €`);
+  return r.length ? `<div class="evt" style="text-align:left"><b>Dein Team heute</b></div>${r.join('')}` : '';
+}
 function report(e) {
   modal = true;
   const net = e.earn - e.spent;
@@ -269,6 +280,7 @@ function report(e) {
     <div class="row sum"><span>Tagesergebnis</span><b class="${net < 0 ? 'neg' : 'pos'}">${net < 0 ? '−' : '+'}${Math.abs(net)} €</b></div>
     <div class="row"><span>Deals</span><b>${e.deals}</b></div>
     <div class="row"><span>Kontakte</span><b>${e.contacts}/${PEOPLE.length}</b></div>
+    ${teamRows(e.team)}
     <div class="row"><span>Kasse</span><b>${e.money} €</b></div>
     ${e.event ? `<div class="evt">${EVENTS[e.event].icon} Heute: <b>${EVENTS[e.event].name}</b><br><small>${EVENTS[e.event].text}</small></div>` : ''}
     ${e.hot ? `<div class="evt">🔥 Heute gefragt: <b>${STRAINS[e.hot].name}</b><br><small>Anfragen dafür zahlen 25 % mehr</small></div>` : ''}

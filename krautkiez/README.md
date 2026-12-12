@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v2.8.0)
+## Spielablauf (v2.9.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -77,5 +77,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v2.6** – Vielfalt und kluges Team: vier Dünger (Ertrag, Turbo, Bio-Kompost, Wunder – im Inventar antippen), drei neue Produkte neben dem Grün (Kiezpilze, Mondtee, Feuerchili) mit eigenen Fans, Ausbauten Schädlingsnetz/Trockenschrank/Feinwaage, Shop nach Gruppen sortiert. Botanikerin und Abpacker arbeiten gratis (Bonus freiwillig, gibt Erfahrung); die Botanikerin kommt zuverlässig ins Nebenzimmer, düngt selbst und pflanzt mit „Schlau“ das, was die Kundschaft gerade braucht; der Abpacker packt zuerst, was bestellt ist; Mos Stammkunden bestellen von selbst. Tütchen im Inventar antippen = diese Sorte wird als Probe angeboten (🎁).
 - ✅ **v2.7** – Team läuft selbstständig: echte Wegfindung für Botanikerin, Läufer und Mo (um Wände, Möbel und Hecken herum, weiche Kurven, keine Abkürzungen durch Mauern), die Botanikerin versorgt jetzt auch den Schrebergarten (pflanzen, gießen, düngen, ernten) und kauft Dünger nach, der Abpacker kauft leere Tütchen von Anfang an selbst.
 - ✅ **v2.8** – Möweninsel: der Steg führt jetzt auf eine kleine Insel mit Strandbar, Leuchtturm, Palmen und Feuerstelle. Drei neue Kunden (Leuchtturmwärter Fiete, Barkeeperin Coco, Taucher Malte) zahlen besonders gut, vier neue Treffpunkte, keine Streife. 32 Kunden.
+- ✅ **v2.9** – Boss-Bericht: der Tagesbericht zeigt, was das Team allein geschafft hat (gepflanzt, geerntet, gepflegt, gepackt, Lieferungen mit Einnahmen, neue Kontakte, Einkäufe). Leuchtturm blinkt, Lagerfeuer flackert.
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

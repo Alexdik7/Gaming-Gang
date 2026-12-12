@@ -484,6 +484,7 @@ export class View {
   update(dt, rdt = dt) {
     const sim = this.sim, s = sim.s, p = sim.p;
     this.t += dt; this.rt = (this.rt || 0) + rdt;
+    if (this.beacon) { const k = 0.5 + 0.5 * Math.sin(this.rt * 2.2); this.beacon.material.color.setRGB(1, 0.85 + 0.15 * k, 0.3 + 0.6 * k); this.beacon.scale.x = this.beacon.scale.z = 0.36 * (0.85 + 0.3 * k); this.fire.scale.y = 0.26 * (0.8 + 0.35 * Math.sin(this.rt * 13) * Math.sin(this.rt * 7.3)); this.fire.scale.x = this.fire.scale.z = 0.16 * (0.9 + 0.2 * Math.sin(this.rt * 9.1)); }
     // Spieler
     const pl = this.player;
     pl.position.set(p.x, 0, p.z);

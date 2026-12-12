@@ -556,3 +556,15 @@ test('v2.8: Möweninsel – über den Steg erreichbar, eigene Kunden und Treffpu
   // Insel-Kunden treffen sich auf der Insel
   s.cust.coco.known = true; s.bags = { tee: { n: 20, q: 0.9 } }; sim.newOrder('coco'); const o = s.orders.find((x) => x.who === 'coco'); assert.ok(o); sim.accept(o.id); assert.ok(o.spot >= ISLE_SPOT, 'Treffpunkt auf der Insel');
 });
+
+test('v2.9: Tagesbericht zählt mit, was das Team allein geschafft hat', () => {
+  const sim = new Sim(null, rng(6)); const s = sim.s; let day = null; sim.ev = []; 
+  s.money = 3000; s.xp = 99999; sim.cops.forEach((c) => (c.cool = 9999));
+  s.crew.gardener = 1; s.crew.packer = 1; s.cxp.gardener = 80; s.plan = 'hof'; s.seeds.hof = 0; s.baggies = 0; s.buds = { hof: { n: 12, q: 0.8 } }; s.t = 8 * 60;
+  s.stat.deals = 9; s.stat.packed = 9; sim.palJoin(); s.pal.samp = false; s.cust.benno.known = true;
+  s.orders = [{ id: 5, who: 'benno', strain: 'hof', n: 2, pay: 30, st: 'on', until: sim.abs + 999, spot: 3 }];
+  run(sim, 60);
+  const t = s.today.team; assert.ok(t, 'Protokoll angelegt');
+  assert.ok(t.plant >= 3 && t.pack >= 5 && t.buy > 0, JSON.stringify(t)); assert.equal(t.mo, 1); assert.ok(t.moE > 0);
+  sim.sleep(); assert.equal(s.today.team, undefined, 'neuer Tag, neues Protokoll');
+});
