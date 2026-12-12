@@ -1,0 +1,30 @@
+# Formwerk – Projektgedächtnis für Claude Code
+
+Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.4.0**. Ausführliche Doku: `README.md`.
+
+## Starten und prüfen
+- Server: `python3 -m http.server 8057` in diesem Ordner, dann http://localhost:8057/
+- Tests: `node --test tools/test.mjs`
+- Durchlauf im Browser (braucht Playwright): `node tools/e2e.cjs [Bildordner]`
+- 3D-Galerie aller Übungen: `tools/figuren3d.html?von=0&n=72&cols=8` (auch `?ids=a,b`, `?sex=f`)
+- Test-Zugriff in der Konsole: `window.FW`
+
+## Aufbau
+- `tools/uebungen.txt` – Quelle der 211 Übungen. NUR dort pflegen, dann `python3 tools/build.py <exercises.json>` → `js/exercises.js` (JSON: raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json).
+- `js/plans.js` – Ziele `GOALS`, Skill-Pfade `SKILLS`, Vorlagen `T`, Planvorschlag `generate`, `defItem`.
+- `js/stats.js` – Auswertung (kcal über MET, Belastung = Anstrengung × Minuten, Bestwerte, Tendenz).
+- `js/store.js` – Speicher in localStorage (`formwerk.save`), Sicherungs-Code.
+- `js/anim.js` – Bewegungen `MOVES`: zwei Haltungen aus Hüfte `h`, Schulter `s`, Hand `ha`, Fuß `f` (optional `ha2`/`f2`; dritte Zahl = seitlicher Abstand in m), Geräte `p`, Anker `an`, Blick `view`. Zuordnung `BY_ID`/`BY_PAT`. `guess(text)` + `WORDS` ordnen eigenen Übungen per Schlüsselwort eine Bewegung zu (keine echte KI). Zeichnet auch die 2D-Strichfigur als Rückfall.
+- `js/body.js` – 3D-Figur: three.js r160 (`lib/`), CC0-Modell von Quaternius (`models/mann.glb`, `frau.glb`). Ein WebGL-Renderer malt in `canvas.b3[data-ex]`; `data-live` = bewegt, sonst Standbild aus dem Cache.
+- `js/app.js` – Oberfläche: Seiten `PAGES`, Aktionen `A` über `data-a`, Eingaben `C` über `data-c`, `media(e, cls)` für die Figur. Trainings-Übersicht im Kreis: `PAGES.wover`, Blatt `woSheet`, Aktionen `wo/wmod/wsk/wmv/wgo`, übersprungen = `it.skip`.
+- v0.4: Muskel-Karte `muscleMap()` (app.js) + `ST.muscles`/`ST.streak` (stats.js), Körper-Einfärbung über `e.map` in body.js; Steigerung in `startWorkout` (`it.up`, `S.profile.prog`); Zwischenhaltungen einer Bewegung über `k: [...]` in `MOVES`; Ansagen `say()`, Vibration `buzz()`, Wischen am Ende von app.js.
+- `sw.js` – Offline-Speicher. Bei JEDER Änderung `CACHE` erhöhen, neue Dateien in `FILES` eintragen.
+
+## Offene Punkte
+- Animationen verfeinern: Griffhaltung an Stangen, Zwischenhaltungen (Burpee, Muscle-up) – bisher nur zwei Haltungen je Bewegung.
+- Eigene Übungen: echte KI-Animation bräuchte einen Server oder eigenen API-Schlüssel.
+- Auf einem echten iPhone ist die 3D-Leistung noch nicht geprüft.
+- Ernährungs-/Kalorien-Tracker ist als eigene App gedacht, nicht hier.
+
+## Veröffentlichen
+Statische Dateien – z. B. als eigenes GitHub-Repo mit GitHub Pages. Lizenzen: three.js MIT (`lib/LICENSE-three.txt`), Figur CC0, Übungsauswahl nach free-exercise-db (Unlicense).

@@ -190,3 +190,22 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 .mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font-weight: 600; } .mrow small { color: var(--mu); font-weight: 400; }
 .stp.sm { width: 170px; flex: none; } .stp.sm button { height: 44px; width: 44px; font-size: 22px; } .stp.sm b { font-size: 19px; font-variant-numeric: tabular-nums; }
 #nx_prev .media { margin: 6px 0; }
+
+/* v0.4: Woche, Muskel-Karte, Steigerung, Konfetti, Übergänge */
+#main.sw > * { animation: in .26s ease both; } #main.sw > *:nth-child(2) { animation-delay: .03s; } #main.sw > *:nth-child(3) { animation-delay: .06s; } #main.sw > *:nth-child(n+4) { animation-delay: .09s; }
+@keyframes fromR { from { opacity: 0; transform: translateX(40px); } } @keyframes fromL { from { opacity: 0; transform: translateX(-40px); } }
+.week { display: flex; align-items: center; gap: 14px; padding: 12px 14px; } .week svg { width: 68px; height: 68px; flex: none; transform: rotate(-90deg); }
+.week circle { fill: none; stroke: var(--c2); stroke-width: 6; } .week circle.p { stroke: var(--ac); stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+.week text { transform: rotate(90deg); transform-origin: 32px 32px; fill: var(--tx); font: 800 15px inherit; text-anchor: middle; }
+.week > div { flex: 1; min-width: 0; } .week b { display: block; font-size: 15px; } .week small { color: var(--mu); font-size: 12px; }
+.strip { display: flex; gap: 4px; margin-top: 8px; } .strip i { flex: 1; text-align: center; font: 700 10px/22px inherit; font-style: normal; border-radius: 7px; background: var(--c2); color: var(--mu); }
+.strip i.on { background: var(--ac); color: #1b0d02; } .strip i.td { box-shadow: inset 0 0 0 1.5px var(--tx); }
+.mmap { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; align-items: center; margin-top: 8px; }
+.media.mapc { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 14px; }
+.mmap ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; } .mmap li { position: relative; display: flex; justify-content: space-between; font-size: 12px; padding-bottom: 5px; }
+.mmap li b { font-variant-numeric: tabular-nums; } .mmap li i { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--ac); } .mmap li::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--c2); z-index: -1; }
+.mmap li { z-index: 0; }
+.upc { font-style: normal; color: var(--ok); margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; } .confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2.6s cubic-bezier(.3, .6, .6, 1) both; }
+@keyframes fall { to { top: 105%; transform: rotate(540deg) translateX(30px); opacity: .2; } }
+.btn.big:active { transform: scale(.97); } .rc:active { transform: translate(-50%, -50%) scale(.96); } .btn, .chip, .opt, .ex { transition: transform .12s ease, background .15s ease; }

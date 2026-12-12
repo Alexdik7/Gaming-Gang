@@ -55,7 +55,7 @@ const MOVES = {
   bl: { a: { ha: [60, 8], s: [62, 34], h: [36, 35], f: [2, 36] }, b: { h: [36, 34], f: [2, 35] }, p: [['bar', 60, 8]], hold: 1 },
   bardip: { a: { ha: [50, 50], s: [50, 24], h: [47, 50], f: [44, 84] }, b: { s: [56, 40], h: [45, 62], f: [40, 96] }, p: [['bar', 50, 50]] },
   muneg: { a: { ha: [50, 50], s: [50, 24], h: [47, 50], f: [44, 84] }, b: { s: [50, 76], h: [50, 102], f: [50, 136] }, p: [['bar', 50, 50]], dur: 4.4 },
-  mu: { a: { ha: [50, 50], s: [50, 76], h: [50, 102], f: [50, 136] }, b: { s: [50, 24], h: [47, 50], f: [44, 84] }, p: [['bar', 50, 50]], dur: 2.8 },
+  mu: { a: { ha: [50, 50], s: [50, 76], h: [50, 102], f: [50, 136] }, k: [{ s: [47, 55], h: [50, 81], f: [56, 113] }, { s: [57, 42], h: [45, 64], f: [36, 94] }], b: { s: [50, 24], h: [47, 50], f: [44, 84] }, p: [['bar', 50, 50]], dur: 4 },
   support: { a: SUPPORT, b: { s: [50, 29] }, p: [['bars', 50, 56]], hold: 1 },
   dips: { a: SUPPORT, b: { s: [55, 45], h: [48, 69], f: [34, 92] }, p: [['bars', 50, 56]] },
   dipneg: { a: SUPPORT, b: { s: [55, 45], h: [48, 69], f: [34, 92] }, p: [['bars', 50, 56]], dur: 4.4 },
@@ -206,12 +206,12 @@ Object.assign(MOVES, {
   stride: { a: { h: [50, 56], s: [52, 30], ha: [66, 40], ha2: [44, 50], f: [60, 86], f2: [40, 88] }, b: { ha: [44, 50], ha2: [66, 40], f: [40, 88], f2: [60, 86] }, p: [FLOOR], dur: 1.1, lin: 1, an: 'h' },
   step: { a: { h: [50, 54], s: [52, 28], ha: [58, 44], ha2: [48, 54], f: [56, 76], f2: [50, 90] }, b: { ha: [48, 54], ha2: [58, 44], f: [50, 90], f2: [56, 76] }, p: [FLOOR], dur: 1, lin: 1, an: 'h' },
   rope: { a: { ...STAND, ha: [56, 52, 0.36] }, b: { h: [50, 52], s: [50, 26], ha: [56, 48, 0.36], f: [50, 86] }, p: [FLOOR, ['rope']], dur: 0.5 },
-  burpee: { a: { ...STAND }, b: { ...PUSH }, p: [FLOOR], dur: 2 },
+  burpee: { a: { h: [50, 40], s: [50, 14], ha: [52, -10], f: [50, 78] }, k: [{ ...STAND }, { h: [42, 76], s: [60, 62], ha: [66, 90], f: [50, 90] }, { ...PUSH }], b: { h: [44, 82], s: [70, 80], ha: [72, 90], f: [14, 90] }, p: [FLOOR], dur: 3.4, an: 'h' },
   jackx: { a: { ...STAND, ha: [52, 55, 0.24] }, b: { h: [50, 54], s: [50, 28], ha: [50, 4, 0.3], f: [50, 89, 0.42] }, p: [FLOOR], dur: 0.8, view: 'front', an: 'h' },
   boxing: { a: { h: [50, 57], s: [52, 32], ha: [78, 34], ha2: [58, 38], f: [60, 90], f2: [40, 90] }, b: { ha: [58, 38], ha2: [78, 34] }, p: [FLOOR], dur: 0.6, lin: 1 },
   boxjump: { a: { h: [36, 72], s: [47, 50], ha: [32, 66], f: [40, 90] }, b: { h: [66, 40], s: [66, 14], ha: [69, 39], f: [66, 74] }, p: [FLOOR, ['box', 56, 72, 24]], an: 'h', dur: 1.8 },
   skater: { a: { h: [50, 62], s: [55, 38], ha: [62, 50], f: [50, 90, 0.4], f2: [40, 76, -0.1] }, b: { f: [40, 76, -0.1], f2: [50, 90, 0.4] }, p: [FLOOR], view: 'front', dur: 1.2, lin: 1, an: 'h' },
-  thruster: { a: { h: [38, 76], s: [50, 53], ha: [56, 50, 0.22], f: [50, 90] }, b: { h: [50, 56], s: [50, 30], ha: [50, 5, 0.22] }, p: [FLOOR, ['kb', 2]] },
+  thruster: { a: { h: [38, 76], s: [50, 53], ha: [56, 50, 0.22], f: [50, 90] }, k: [{ h: [50, 56], s: [50, 30], ha: [55, 31, 0.22] }], b: { h: [50, 56], s: [50, 30], ha: [50, 5, 0.22] }, p: [FLOOR, ['kb', 2]] },
   catcow: { a: { h: [40, 70], s: [66, 68], ha: [68, 90], f: [20, 88], c: -28, hd: -20 }, b: { c: 50, hd: 30 }, p: [FLOOR], hold: 1, dur: 4, an: 'ha' },
   child: { a: { h: [38, 79], s: [61, 82], ha: [86, 88], f: [22, 88], c: 30 }, b: { s: [61, 83] }, p: [FLOOR], hold: 1, an: 'f' },
   wgs: { a: { h: [48, 74], s: [64, 58], ha: [66, 88], ha2: [66, 88], f: [66, 90], f2: [20, 90] }, b: { ha2: [58, 26], tw: -50 }, p: [FLOOR], hold: 1, dur: 4 },
@@ -226,7 +226,7 @@ Object.assign(MOVES, {
   armcirc: { a: { ...STAND, ha: [51, 31, 0.76] }, b: { ha: [50, 5, 0.3] }, p: [FLOOR], lin: 1, dur: 2, view: 'front' },
   wrist: { a: { ...STAND, ha: [74, 36, 0.14] }, b: { ha: [74, 41, 0.14] }, p: [FLOOR], hold: 1, dur: 2 },
   pancake2: { a: { h: [40, 86], s: [42, 60], ha: [58, 76], f: [70, 86, 0.62] }, b: { s: [58, 70], ha: [76, 84], c: 25 }, p: [FLOOR], hold: 1, dur: 4, an: 'h', view: 'front' },
-  inch: { a: { h: [46, 56], s: [58, 78], ha: [58, 90], f: [50, 90] }, b: { h: [80, 74], s: [106, 62], ha: [108, 90] }, p: [FLOOR], dur: 3.4 },
+  inch: { a: { ...STAND }, k: [{ h: [46, 56], s: [58, 78], ha: [58, 90], f: [50, 90] }, { h: [62, 62], s: [84, 70], ha: [86, 90] }], b: { h: [80, 74], s: [106, 62], ha: [108, 90] }, p: [FLOOR], dur: 3.4 },
 });
 Object.assign(BY_ID, {
   liegestuetz: 'pushup', erhoehte_liegestuetz: 'inclpush', weite_liegestuetz: 'pushwide', decline_liegestuetz: 'declpush', explosiv_liegestuetz: 'pushfast', einarm_liegestuetz: 'pushone', ring_liegestuetz: 'pushring', enge_liegestuetz: 'pushclose',
@@ -284,7 +284,9 @@ function ik(a, b, len, dir) {
 }
 const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
 export function joints(m, t) {
-  const a = m.a, b = { ...a, ...m.b }, g = (k, k0) => mix(a[k] || a[k0], b[k] || b[k0] || a[k] || a[k0], t);
+  let a = m.a, b = { ...a, ...m.b };
+  if (m.k) { const seq = [m.a, ...m.k.map((p) => ({ ...m.a, ...p })), b], x = Math.min(0.9999, Math.max(0, t)) * (seq.length - 1), i = Math.floor(x); a = seq[i]; b = { ...a, ...seq[i + 1] }; t = x - i; t = t * t * (3 - 2 * t); }
+  const g = (k, k0) => mix(a[k] || a[k0], b[k] || b[k0] || a[k] || a[k0], t);
   const h = g('h'), s0 = g('s'), d = Math.hypot(s0[0] - h[0], s0[1] - h[1]) || 1, u = [(s0[0] - h[0]) / d, (s0[1] - h[1]) / d];
   const s = [h[0] + u[0] * L.torso, h[1] + u[1] * L.torso], head = [s[0] + u[0] * 9.5, s[1] + u[1] * 9.5];
   const kb = m.kb || -1;

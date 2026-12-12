@@ -235,23 +235,23 @@ function setMove(m) {
   }
 }
 function paint(mus) {
-  if (B.hot === mus) return; B.hot = mus;
-  const rules = HOT[mus] || [], base = new THREE.Color(COL.body), hot = new THREE.Color(COL.hot), c = new THREE.Color();
+  const key = typeof mus === 'string' ? mus : JSON.stringify(mus); if (B.hot === key) return; B.hot = key;
+  const rules = typeof mus === 'string' ? HOT[mus] || [] : Object.entries(mus || {}).flatMap(([k, w]) => (HOT[k] || []).map((r) => [r[0], r[1], r[2], w])), base = new THREE.Color(COL.body), hot = new THREE.Color(COL.hot), c = new THREE.Color();
   B.meshes.filter((m) => m.userData.body).forEach((m) => {
     const { dom, front, dist } = m.userData.v, col = m.geometry.attributes.color;
     for (let i = 0; i < dom.length; i++) {
       let k = 0;
-      for (const [re, side, near] of rules) if (re.test(dom[i]) && (near ? dist[i] < near : true)) k = Math.max(k, side ? Math.max(0, Math.min(1, front[i] * side * 2.2 + 0.35)) : 1);
+      for (const [re, side, near, w = 1] of rules) if (re.test(dom[i]) && (near ? dist[i] < near : true)) k = Math.max(k, w * (side ? Math.max(0, Math.min(1, front[i] * side * 2.2 + 0.35)) : 1));
       c.copy(base).lerp(hot, k * 0.9); col.setXYZ(i, c.r, c.g, c.b);
     }
     col.needsUpdate = true;
   });
 }
-function shoot(e, t, w, h, turn) {
-  const m = moveOf(e); setMove(m); paint(e.m);
+function shoot(e, t, w, h, turn, zoom = 1) {
+  const m = moveOf(e); setMove(m); paint(e.map || e.m);
   const hands = pose(m, t); m._p.dyn.forEach((f) => f(hands, t));
   const f = m._fit, a = ((m.view === 'front' ? 62 : m.view === 'back' ? -40 : 30) + turn) * Math.PI / 180, el = 0.16, nx = Math.sign(B.rest['upperarm_' + B.near].p.x);
-  const asp = w / h, fov = B.cam.fov * Math.PI / 360, dist = f.r / Math.sin(fov) / Math.min(1, asp * 0.9) * (w === TH ? 0.74 : 1);
+  const asp = w / h, fov = B.cam.fov * Math.PI / 360, dist = f.r / Math.sin(fov) / Math.min(1, asp * 0.9) * (w === TH ? 0.74 : 1) * zoom;
   B.cam.aspect = asp; B.cam.updateProjectionMatrix();
   B.cam.position.set(f.c.x + nx * Math.cos(el) * Math.cos(a) * dist, f.c.y + Math.sin(el) * dist, f.c.z + B.fz * Math.cos(el) * Math.sin(a) * dist); B.cam.lookAt(f.c);
   B.sun.position.set(f.c.x + nx * 2.2, f.c.y + 4.5, f.c.z + B.fz * 2.6); B.sun.target.position.copy(f.c);
@@ -270,8 +270,9 @@ function frame(ts) {
     if (sheet && !sheet.contains(cv)) continue;
     const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh || !r.width) continue;
     const e = find(cv.dataset.ex); if (!e) continue;
-    if (cv.width !== W) { cv.width = W; cv.height = H; }
-    const m = moveOf(e); shoot(e, phase(m, ts / 1000), W, H, az); blit(cv, W, H); done(cv);
+    const ds = cv.dataset, w = ds.tall ? 400 : W;
+    if (cv.width !== w) { cv.width = w; cv.height = H; }
+    const m = moveOf(e); shoot(e, ds.still ? 0.5 : phase(m, ts / 1000), w, H, az + (+ds.turn || 0), +ds.zoom || 1); blit(cv, w, H); done(cv);
   }
   let n = 0;
   for (const cv of document.querySelectorAll('canvas.b3:not([data-live]):not(.ok)')) {
