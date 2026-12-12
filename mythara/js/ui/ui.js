@@ -74,11 +74,11 @@ export const ask = async (q, o = {}) => { await say(q, o); return (await choose(
 
 // ---------------------------------------------------------------- Einblendungen: Ortsbanner, kurze Meldung, „Erhalten!“
 export const hud = { banner: null, toast: null, hint: null, quest: null };
-export function banner(title, sub) { const b = { title, sub, k: 0 }; hud.banner = b; tween(0.5, k => (b.k = k), easeOut).then(() => tween(1.8, () => { })).then(() => tween(0.4, k => (b.k = 1 - k))).then(() => { if (hud.banner === b) hud.banner = null; }); }
+export function banner(title, sub, tag) { const b = { title, sub, tag, k: 0 }; hud.banner = b; tween(0.5, k => (b.k = k), easeOut).then(() => tween(1.8, () => { })).then(() => tween(0.4, k => (b.k = 1 - k))).then(() => { if (hud.banner === b) hud.banner = null; }); }
 export function toast(text, icon) { const t = { text, icon, k: 0 }; hud.toast = t; tween(0.25, k => (t.k = k), back).then(() => tween(1.6, () => { })).then(() => tween(0.3, k => (t.k = 1 - k))).then(() => { if (hud.toast === t) hud.toast = null; }); }
 export function drawHud(c) {
   const b = hud.banner;
-  if (b) { c.globalAlpha = b.k; const w = 150, x = -w + b.k * (w + 6), y = 10 + E.top; panel(c, x, y, w, b.sub ? 30 : 20, { r: 4 }); c.fillStyle = COL.gold; c.fillRect(x + 4, y + 4, 2, (b.sub ? 30 : 20) - 8); label(c, b.title, x + 11, y + 5, 10.5, COL.ink, 'left', 700); if (b.sub) label(c, b.sub, x + 11, y + 18, 7, COL.dim, 'left', 500); c.globalAlpha = 1; }
+  if (b) { c.globalAlpha = b.k; const w = 150, x = -w + b.k * (w + 6), y = 10 + E.top; panel(c, x, y, w, b.sub ? 30 : 20, { r: 4 }); c.fillStyle = COL.gold; c.fillRect(x + 4, y + 4, 2, (b.sub ? 30 : 20) - 8); label(c, b.title, x + 11, y + 5, 10.5, COL.ink, 'left', 700); if (b.sub) label(c, b.sub, x + 11, y + 18, 7, COL.dim, 'left', 500); if (b.tag) { c.font = font(7, 800); const tw = c.measureText(b.tag).width + 10, tx = x + w - tw - 5; c.fillStyle = COL.gold; c.beginPath(); c.roundRect(tx, y - 5, tw, 11, 3); c.fill(); label(c, b.tag, tx + 5, y - 3, 7, '#2a1c08', 'left', 800); } c.globalAlpha = 1; }
   const t = hud.toast;
   if (t) { c.font = font(8.5, 600); const w = c.measureText(t.text).width + 26, x = (E.LW - w) / 2, y = 46 + E.top - (1 - t.k) * 10; c.globalAlpha = Math.min(1, t.k); panel(c, x, y, w, 18, { r: 9, line: 'rgba(88,216,232,.8)' }); c.fillStyle = COL.teal; c.beginPath(); c.arc(x + 10, y + 9, 3, 0, 7); c.fill(); label(c, t.text, x + 18, y + 4.5, 8.5); c.globalAlpha = 1; }
   // Ziel: klappt nur kurz auf (neues Ziel oder Antippen), sonst bleibt eine kleine Marke – die Karte bleibt frei

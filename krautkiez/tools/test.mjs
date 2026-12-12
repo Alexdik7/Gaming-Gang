@@ -209,9 +209,9 @@ test('Team: Gärtnerin gießt, Packer packt, Läufer liefert, Lohn', () => {
   const m = sim.s.money; run(sim, 25);
   assert.equal(sim.s.stat.deals, 1, 'Läufer liefert'); assert.ok(sim.s.money > m);
   sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); const m2 = sim.s.money; doAct(sim);
-  assert.equal(sim.s.money, m2 - 200, 'Lohn');
+  assert.equal(sim.s.money, m2 - 90, 'nur der Läufer kostet Lohn');
   sim.s.money = 10; sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
-  assert.equal(Object.keys(sim.s.crew).length, 0, 'ohne Lohn kündigt das Team');
+  assert.deepEqual(Object.keys(sim.s.crew).sort(), ['gardener', 'packer'], 'ohne Lohn geht nur der Läufer');
 });
 
 test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', () => {
@@ -224,7 +224,7 @@ test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', ()
   sim.s.cust.lena.known = true; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
   sim.newOrder('lena'); const o = sim.s.orders.find((o) => o.who === 'lena'); sim.accept(o.id);
   assert.ok(o.spot >= PARK_SPOT, 'Park-Treffpunkt');
-  assert.equal(PEOPLE.length, 18);
+  assert.equal(PEOPLE.length, 32); assert.equal(new Set(PEOPLE.map((p) => p.id)).size, PEOPLE.length, 'IDs eindeutig');
 });
 
 test('Tagesbericht: Einnahmen und Ausgaben werden gezählt', () => {
@@ -347,4 +347,256 @@ test('Markt: Sorte des Tages zahlt mehr, Überangebot drückt den Preis', () => 
   sim.s.sold.hof = 999; assert.equal(sim.demand('hof'), BAL.market.min);
   sim.s.seen.hof = sim.s.seen.purp = 1; sim.s.t = 21 * 60; sim.sleep();
   assert.deepEqual(sim.s.sold, {}); assert.ok(sim.s.hot === 'hof' || sim.s.hot === 'purp');
+});
+
+test('Probe: Passant bleibt stehen und ist auch aus 2 m erreichbar', () => {
+  const sim = new Sim(null, () => 0.01);
+  sim.s.bags.hof = { n: 3, q: 1 }; sim.cops.forEach((c) => (c.cool = 9999));
+  const w = sim.walkers[0], x0 = w.x;
+  go(sim, w.x - 2.0, w.z); run(sim, 2);
+  assert.ok(Math.abs(w.x - x0) < 0.1, 'bleibt stehen');
+  assert.equal(sim.action()?.label, 'Probe anbieten');
+  doAct(sim); assert.ok(sim.s.cust[w.id].known);
+});
+
+test('Lehrling: kommt nach Übergaben, liefert klein, steigt auf', async () => {
+  const { PAL } = await import('../js/data.js');
+  const sim = new Sim(null, rng(3));
+  sim.cops.forEach((c) => (c.cool = 9999));
+  assert.equal(sim.palJoin(), false);
+  sim.s.stat.deals = PAL.after; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
+  assert.ok(sim.palJoin()); assert.equal(sim.palLv, 0);
+  sim.s.bags.hof = { n: 30, q: 0.8 }; sim.s.cust.benno.known = true;
+  const m0 = sim.s.money;
+  sim.s.orders.push({ id: 900, who: 'benno', strain: 'hof', n: 3, pay: 30, st: 'on', until: sim.abs + 999, spot: 0 });
+  sim.s.pal.samp = false; run(sim, 40);
+  assert.equal(sim.s.orders.filter((o) => o.id === 900).length, 0, 'auch große Tour erledigt');
+  assert.ok(sim.s.money > m0); assert.ok(sim.s.pal.xp >= 1);
+  // nimmt Anfragen selbst an – ohne Tagesgrenze
+  sim.s.bags.hof.n = 200;
+  for (let i = 0; i < 6; i++) { sim.s.orders.push({ id: 910 + i, who: 'benno', strain: 'hof', n: 2, pay: 20, st: 'offer', until: sim.abs + 9999 }); run(sim, 60); }
+  assert.equal(sim.s.orders.filter((o) => o.id >= 910).length, 0, 'sechs Anfragen angenommen und geliefert');
+  assert.ok(sim.palLv >= 1, 'steigt auf'); assert.ok(PAL.lv[sim.palLv].bonus > 0, 'mehr Ertrag je Stufe');
+  // verteilt Proben
+  sim.s.bags.hof.n = 200; const k0 = PEOPLE.filter((p) => sim.s.cust[p.id].known).length, s0 = PEOPLE.filter((p) => sim.s.cust[p.id].tried === sim.s.day).length;
+  sim.s.bags.hof.n = 200; sim.s.pal.samp = true; run(sim, 240);
+  assert.ok(PEOPLE.filter((p) => sim.s.cust[p.id].tried === sim.s.day).length + PEOPLE.filter((p) => sim.s.cust[p.id].known).length - k0 > s0, 'Proben verteilt');
+  assert.ok(PEOPLE.filter((p) => sim.s.cust[p.id].known).length > k0, 'neuer Kontakt durch Mo');
+  const m1 = sim.s.money; assert.ok(sim.palTip()); assert.equal(sim.s.money, m1 - PAL.tip); assert.equal(sim.palTip(), false);
+});
+
+test('Wegweiser zeigt den nächsten Handgriff', () => {
+  const sim = new Sim(null, rng());
+  assert.equal(sim.guide()?.text, 'Pflanzen');
+  sim.s.pots[0] = { strain: 'hof', g: 1, water: 1, care: 1 };
+  assert.equal(sim.guide()?.text, 'Ernten');
+  sim.s.pots[0].g = 0.3; sim.s.pots[0].water = 0.1; sim.s.can = 0; sim.s.seeds = {};
+  assert.equal(sim.guide()?.text, 'Kanne füllen');
+});
+
+test('Schrebergarten: Beete im Freien, Regen gießt, mehr Ernte', async () => {
+  const { PLOTS, GARDEN } = await import('../js/data.js');
+  const sim = new Sim(null, rng(2));
+  sim.cops.forEach((c) => (c.cool = 9999));
+  assert.equal(sim.free(PLOTS[0][0], PLOTS[0][1] + 1), false, 'ohne Pacht kein Zutritt');
+  sim.s.money = 1000; sim.s.xp = 9999; assert.ok(sim.buy('garden'), String(sim.canBuy(SHOP.find((i) => i.id === 'garden'))));
+  assert.equal(sim.s.beds.length, 4);
+  assert.ok(sim.free(GARDEN.gx, GARDEN.z0 - 0.5), 'Tor offen'); assert.ok(sim.free(PLOTS[0][0], PLOTS[0][1] + 1.05));
+  sim.s.t = 10 * 60; go(sim, PLOTS[0][0], PLOTS[0][1] + 0.95);
+  assert.match(sim.action().label, /pflanzen/); doAct(sim);
+  assert.equal(sim.s.beds[0].strain, 'hof');
+  sim.s.event = 'regen'; run(sim, 1); assert.equal(sim.s.beds[0].water, 1, 'Regen gießt');
+  sim.s.beds[0].g = 1; sim.s.pots[0] = { strain: 'hof', g: 1, water: 1, care: 1 };
+  const b0 = sim.total(sim.s.buds); doAct(sim); const out = sim.total(sim.s.buds) - b0;
+  go(sim, POT_POS[0][0], POT_POS[0][1] + 0.9); doAct(sim); const ind = sim.total(sim.s.buds) - b0 - out;
+  assert.ok(out > ind, `Freiland ${out} > Topf ${ind}`);
+  go(sim, GARDEN.barrel[0], GARDEN.barrel[1] - 0.9); sim.s.can = 0; assert.equal(sim.action().label, 'Kanne füllen');
+});
+
+test('Nach dem Laden laufen nur Unbekannte herum', () => {
+  const a = new Sim(null, rng());
+  const id = a.walkers[0].id; a.meet(id);
+  assert.ok(!a.walkers.some((w) => w.id === id));
+  const b = new Sim(JSON.parse(JSON.stringify(a.s)), rng());
+  assert.ok(b.walkers.length > 0); assert.ok(b.walkers.every((w) => !b.s.cust[w.id].known), 'kein Bekannter mit Fragezeichen');
+});
+
+test('Team steigt auf: Botanikerin erntet, pflanzt nach Plan und kreuzt; Abpacker wird schneller', async () => {
+  const { TEAM } = await import('../js/data.js');
+  const sim = new Sim(null, rng(5));
+  sim.s.money = 5000; sim.s.xp = 99999; sim.s.crew.gardener = 1; sim.s.crew.packer = 1; sim.s.t = 8 * 60;
+  // Stufe 1: gießt nur, erntet nicht
+  sim.s.pots[0] = { strain: 'hof', g: 1, water: 1, care: 1 }; run(sim, 10);
+  assert.equal(sim.s.pots[0].strain, 'hof');
+  sim.s.cxp.gardener = TEAM.gardener[2].xp; sim.s.plan = 'hof'; sim.s.seeds.hof = 0;
+  run(sim, 30);
+  assert.ok(sim.s.stat.harvested >= 1, 'erntet selbst');
+  assert.ok(sim.s.pots.every((p) => p.strain === 'hof'), 'pflanzt nach Plan');
+  assert.ok(sim.s.cxp.gardener > TEAM.gardener[2].xp, 'sammelt Erfahrung');
+  // Kreuzung
+  assert.ok(sim.canBreed('hof', 'purp'));
+  sim.s.cxp.gardener = TEAM.gardener[3].xp; sim.s.seen.hof = sim.s.seen.purp = 1;
+  const m = sim.s.money; assert.ok(sim.breed('hof', 'purp'));
+  const b = sim.s.breeds[0]; assert.equal(b.name, 'Hofdunst'); assert.ok(sim.s.money < m); assert.ok(sim.s.seeds[b.k] > 0);
+  assert.ok(sim.shop.some((i) => i.strain === b.k)); assert.equal(sim.canBreed('purp', 'hof'), 'Alle Kreuzungen vergeben');
+  sim.s.hype[b.k] = 0.3; assert.ok(sim.demand(b.k) > 1.29);
+  const again = new Sim(JSON.parse(JSON.stringify(sim.s)), rng()); assert.equal(again.s.breeds[0].name, 'Hofdunst');
+  assert.ok(sim.renameBreed(b.k, 'Kiezgold')); assert.equal(sim.s.breeds[0].name, 'Kiezgold');
+  // Abpacker
+  sim.s.plan = null; sim.s.buds = { hof: { n: 400, q: 0.8 } }; sim.s.baggies = 400; sim.s.bags = {};
+  run(sim, 15); const slow = sim.s.bags.hof.n; assert.ok(slow >= 8 && slow <= 12, 'Stufe 1: ' + slow);
+  sim.s.cxp.packer = TEAM.packer[3].xp; sim.s.bags = {}; run(sim, 15);
+  assert.ok(sim.s.bags.hof.n > slow * 5, 'Fließband: ' + sim.s.bags.hof.n); assert.ok(sim.cw.packer.belt);
+  sim.s.baggies = 0; run(sim, 2); assert.ok(sim.s.baggies > 0, 'kauft Tütchen nach');
+  new Sim(null, rng());
+});
+
+test('Weststadt: Straße, Marktplatz und Wald sind begehbar, Treffpunkte frei', async () => {
+  const { SPOTS, WEST_SPOT, PLAZA, WOODS, WOOD_TREES } = await import('../js/data.js');
+  const sim = new Sim(null, rng());
+  assert.ok(SPOTS.length - WEST_SPOT >= 10); assert.ok(WOOD_TREES.length >= 20);
+  for (const [x, z] of SPOTS.slice(WEST_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35), `Platz für den Läufer ${x}/${z}`); }
+  assert.ok(sim.free(-70, 5)); assert.ok(!sim.free(-73, 5));
+  assert.ok(sim.free(-40, 18)); assert.ok(!sim.free(PLAZA.fountain[0], PLAZA.fountain[1]));
+  assert.ok(sim.free(-50, 12)); assert.ok(!sim.free(WOODS.lake[0], WOODS.lake[1])); assert.ok(!sim.free(-50, 32));
+  assert.ok(!sim.free(-24, 15), 'zwischen Platz und Garten ist zu');
+  const w = sim.walkers.filter((q) => PEOPLE.find((p) => p.id === q.id).west);
+  assert.equal(w.length, 6, sim.walkers.map((q) => q.id).join(' ')); for (const q of w) assert.ok(sim.free(q.x, q.z) && sim.free(q.a + 0.2, q.z) && sim.free(q.b - 0.2, q.z), q.id);
+  sim.s.cust.frieda.known = true; sim.s.orders.push({ id: 1, who: 'frieda', strain: 'hof', n: 3, pay: 50, st: 'offer', until: sim.abs + 99 });
+  assert.ok(sim.accept(1)); assert.ok(sim.s.orders[0].spot >= WEST_SPOT);
+});
+
+test('Südufer: Parktor, Strand, Steg und Promenade bilden einen Rundweg', async () => {
+  const { SPOTS, BEACH_SPOT, BEACH } = await import('../js/data.js');
+  const sim = new Sim(null, rng());
+  for (const [x, z] of SPOTS.slice(BEACH_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35), `Platz für den Läufer ${x}/${z}`); }
+  // zu Fuß vom Park über den Strand und die Promenade in den Wald
+  const walk = (pts) => { for (let i = 1; i < pts.length; i++) { const [x0, z0] = pts[i - 1], [x1, z1] = pts[i], n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.2); for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n; assert.ok(sim.free(x, z), `Weg frei bei ${x.toFixed(1)}/${z.toFixed(1)}`); } } };
+  walk([[0, 18], [0, 25.5], [-19, 26.6], [-19.5, 30.5], [-45.5, 30.5], [-48.5, 30.2]]);
+  walk([[0, 25.5], [9, 34], [9, 42]]);
+  // ohne die Straße zu benutzen vom Park bis zum Waldweg
+  const key = (x, z) => Math.round(x * 4) + ':' + Math.round(z * 4), seen = new Set([key(0, 18)]), q = [[0, 18]]; let hit = false;
+  while (q.length && !hit) { const [x, z] = q.pop(); if (Math.hypot(x + 58.3, z - 12) < 0.5) hit = true; for (const [dx, dz] of [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]]) { const nx = x + dx, nz = z + dz; if (nz < 10.6 || seen.has(key(nx, nz)) || !sim.free(nx, nz)) continue; seen.add(key(nx, nz)); q.push([nx, nz]); } }
+  assert.ok(hit, 'Rundweg Park → Strand → Promenade → Wald');
+  assert.ok(!sim.free(5, 40), 'Wasser'); assert.ok(!sim.free(5, 23.2), 'Hecke'); assert.ok(!sim.free(-30, 27), 'hinter dem Marktplatz');
+  const w = sim.walkers.filter((q) => PEOPLE.find((p) => p.id === q.id).beach);
+  assert.equal(w.length, 5); for (const q of w) for (let x = q.a; x <= q.b; x += 0.5) assert.ok(sim.free(x, q.z), q.id + ' ' + x + '/' + q.z);
+});
+
+test('v2.6: Düngerarten, neue Produkte, Gratis-Team mit Bonus, Nebenzimmer, Angebot, schlauer Plan, Stammkunden', async () => {
+  const { FERTS, STRAINS, SHOP, BAL, PAL, TEAM } = await import('../js/data.js');
+  const sim = new Sim(null, rng(9)); const s = sim.s;
+  s.money = 9000; s.xp = 99999; sim.cops.forEach((c) => (c.cool = 9999));
+  for (const k of ['pilz', 'tee', 'chili']) { assert.ok(STRAINS[k]); assert.ok(sim.buy('seed_' + k), k); }
+  for (const k in FERTS) assert.ok(sim.buy(k), k);
+  for (const k of ['net', 'dryer', 'scale']) assert.ok(sim.buy(k), k);
+  // Dünger wählen und Wirkung
+  s.fsel = 'turbo'; assert.equal(sim.fertSel(), 'turbo');
+  s.pots[0] = { strain: 'hof', g: 0.2, water: 1, care: 0.3, fert: 'turbo' }; s.pots[1] = { strain: 'hof', g: 0.2, water: 1, care: 0.3, fert: 'bio' };
+  s.pots[2] = { strain: 'hof', g: 0.2, water: 1, care: 0.3 }; s.t = 3 * 60; run(sim, 20);
+  assert.ok(s.pots[0].g > s.pots[2].g * 1.05, 'Turbo wächst schneller');
+  s.pots[1].g = 1; s.buds = {}; sim.reap(1); assert.ok(s.buds.hof.q >= 0.9, 'Bio-Kompost sichert Qualität');
+  // Gratis-Team, Bonus
+  const m = s.money; assert.ok(sim.hire('gardener')); assert.ok(sim.hire('packer')); assert.equal(s.money, m);
+  const x = s.cxp.gardener || 0; assert.ok(sim.crewTip('gardener')); assert.equal(s.cxp.gardener, x + BAL.crewTipXp); assert.equal(sim.crewTip('gardener'), false);
+  // Botanikerin kommt ins Nebenzimmer und pflanzt dort
+  s.ups.room2 = 1; while (s.pots.length < 8) s.pots.push({ strain: null, g: 0, water: 0, care: 1 });
+  s.cxp.gardener = TEAM.gardener[2].xp; s.plan = 'pilz'; s.seeds.pilz = 20; s.t = 8 * 60;
+  for (const p of s.pots) Object.assign(p, { strain: null, g: 0, water: 0, fert: false, pest: false });
+  run(sim, 60);
+  assert.ok(s.pots[6].strain === 'pilz' && s.pots[7].strain === 'pilz', 'Nebenzimmer bepflanzt: ' + s.pots.map((p) => p.strain).join(','));
+  assert.ok(s.pots.every((p) => p.strain === 'pilz'), 'und zurück im Hauptzimmer');
+  assert.ok(s.pots.some((p) => p.fert), 'düngt selbst');
+  // schlauer Plan richtet sich nach der Kundschaft
+  s.plan = 'auto'; for (const id in s.cust) s.cust[id].known = false; s.orders = []; s.bags = {}; s.buds = {};
+  for (const p of s.pots) p.strain = null;
+  s.cust.rolf.known = true; assert.equal(sim.planNow(), 'chili');
+  // Angebot wählen
+  s.bags = { hof: { n: 3, q: 0.8 }, chili: { n: 3, q: 0.8 } }; s.offer = 'chili';
+  sim.sample(sim.walkers[0]); assert.equal(s.bags.chili.n, 2); assert.equal(s.bags.hof.n, 3);
+  // Abpacker packt zuerst, was bestellt ist
+  s.plan = null; s.cxp.packer = 0; s.buds = { hof: { n: 50, q: 0.8 }, tee: { n: 50, q: 0.8 } }; s.bags = {}; s.baggies = 99; s.seen.tee = 1;
+  s.orders = [{ id: 5, who: 'rolf', strain: 'tee', n: 3, pay: 50, st: 'on', until: sim.abs + 999, spot: 30 }];
+  run(sim, 4); assert.ok((s.bags.tee?.n || 0) >= 1 && !s.bags.hof, 'Tee zuerst: ' + JSON.stringify(s.bags));
+  // Mos Stammkunden bestellen von selbst
+  s.stat.deals = 9; s.stat.packed = 9; sim.palJoin(); s.pal.samp = false; s.cust.rolf.mo = BAL.palRegular; s.orders = []; s.bags = { chili: { n: 40, q: 0.8 } }; s.seen.chili = 1; s.t = 12 * 60;
+  const d0 = s.cust.rolf.deals; run(sim, BAL.palAbo + 45);
+  assert.ok(s.cust.rolf.deals > d0, 'Stammkunde wurde beliefert');
+  new Sim(null, rng());
+});
+
+test('v2.7: Team findet überall hin – Wegfindung, Garten, kein Laufen durch Wände', async () => {
+  const { SPOTS, PLOTS, POT_POS } = await import('../js/data.js');
+  const sim = new Sim(null, rng(4)); const s = sim.s;
+  s.money = 5000; s.xp = 99999; sim.cops.forEach((c) => (c.cool = 9999));
+  s.ups.room2 = 1; s.ups.garden = 1; sim.initBeds(); while (s.pots.length < 9) s.pots.push({ strain: null, g: 0, water: 0, care: 1 });
+  for (const p of SPOTS) assert.ok(sim.route(2.6, 1.3, p[0] - 0.7, p[1] + 0.35), 'Weg zu ' + p);
+  for (const p of POT_POS.slice(0, 9)) assert.ok(sim.route(0.5, -3.2, p[0], p[1] + 0.85), 'Topf ' + p);
+  for (const p of PLOTS) assert.ok(sim.route(0.5, -3.2, p[0], p[1] - 0.95), 'Beet ' + p);
+  s.crew.gardener = 1; s.cxp.gardener = 80; s.plan = 'hof'; s.seeds.hof = 40; s.t = 8 * 60;
+  const g = sim.cw.gardener; let bad = 0, far = 0, full = false;
+  for (let i = 0; i < 150 * 30; i++) { const x = g.x, z = g.z; sim.tick(1 / 30); const d = Math.hypot(g.x - x, g.z - z); far = Math.max(far, d); full ||= s.pots.every((p) => p.strain) && s.beds.every((p) => p.strain); if (sim.navCell(g.x, g.z) < 0 || (d > 0.3 && !sim.clear(x, z, g.x, g.z))) bad++; }
+  assert.ok(full, 'Haus und Garten bepflanzt'); assert.ok(s.stat.harvests > 0 || sim.total(s.buds) > 0, 'und geerntet');
+  assert.ok(far < 0.3, 'keine Sprünge: ' + far); assert.equal(bad, 0, 'nie durch Wände');
+  s.crew.packer = 1; s.cxp.packer = 0; s.baggies = 0; s.buds = { hof: { n: 5, q: 0.8 } }; run(sim, 5); assert.ok(sim.total(s.bags) > 0, 'Abpacker kauft Tütchen selbst');
+  s.stat.deals = 9; s.stat.packed = 9; sim.palJoin(); s.pal.samp = false; s.bags = { hof: { n: 30, q: 0.8 } }; s.cust.maya.known = true; s.t = 12 * 60;
+  s.orders = [{ id: 77, who: 'maya', strain: 'hof', n: 2, pay: 40, st: 'on', until: sim.abs + 9999, spot: SPOTS.length - 1 }];
+  const d0 = s.cust.maya.deals; run(sim, 90); assert.ok(s.cust.maya.deals > d0, 'Lieferung am Strand');
+});
+
+test('v2.8: Möweninsel – über den Steg erreichbar, eigene Kunden und Treffpunkte', async () => {
+  const { SPOTS, ISLE_SPOT, ISLE } = await import('../js/data.js');
+  const sim = new Sim(null, rng(2)); const s = sim.s;
+  assert.equal(SPOTS.length - ISLE_SPOT, 4);
+  for (const [x, z] of SPOTS.slice(ISLE_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35) && sim.free(x + 0.7, z + 0.3), `Platz fürs Team ${x}/${z}`); assert.ok(sim.route(2.6, 1.3, x, z), 'Weg vom Haus'); }
+  for (let z = 35; z <= 46; z += 0.2) assert.ok(sim.free(9, z), 'Steg bei ' + z.toFixed(1));
+  assert.ok(!sim.free(5, 40) && !sim.free(9, 53) && !sim.free(ISLE.tower[0], ISLE.tower[1]) && !sim.free(5, 45.2), 'Wasser, Turm und Bar sind zu');
+  const w = sim.walkers.filter((q) => PEOPLE.find((p) => p.id === q.id).isle);
+  assert.equal(w.length, 3); for (const q of w) for (let x = q.a; x <= q.b; x += 0.4) assert.ok(sim.free(x, q.z), q.id + ' ' + x + '/' + q.z);
+  // Insel-Kunden treffen sich auf der Insel
+  s.cust.coco.known = true; s.bags = { tee: { n: 20, q: 0.9 } }; sim.newOrder('coco'); const o = s.orders.find((x) => x.who === 'coco'); assert.ok(o); sim.accept(o.id); assert.ok(o.spot >= ISLE_SPOT, 'Treffpunkt auf der Insel');
+});
+
+test('v2.9: Tagesbericht zählt mit, was das Team allein geschafft hat', () => {
+  const sim = new Sim(null, rng(6)); const s = sim.s; let day = null; sim.ev = []; 
+  s.money = 3000; s.xp = 99999; sim.cops.forEach((c) => (c.cool = 9999));
+  s.crew.gardener = 1; s.crew.packer = 1; s.cxp.gardener = 80; s.plan = 'hof'; s.seeds.hof = 0; s.baggies = 0; s.buds = { hof: { n: 12, q: 0.8 } }; s.t = 8 * 60;
+  s.stat.deals = 9; s.stat.packed = 9; sim.palJoin(); s.pal.samp = false; s.cust.benno.known = true;
+  s.orders = [{ id: 5, who: 'benno', strain: 'hof', n: 2, pay: 30, st: 'on', until: sim.abs + 999, spot: 3 }];
+  run(sim, 60);
+  const t = s.today.team; assert.ok(t, 'Protokoll angelegt');
+  assert.ok(t.plant >= 3 && t.pack >= 5 && t.buy > 0, JSON.stringify(t)); assert.equal(t.mo, 1); assert.ok(t.moE > 0);
+  sim.sleep(); assert.equal(s.today.team, undefined, 'neuer Tag, neues Protokoll');
+});
+
+test('v3.0: Nachtschicht – Team arbeitet im Schlaf weiter, geliefert wird nicht', () => {
+  const sim = new Sim(null, rng(4)); const s = sim.s; sim.ev = [];
+  s.money = 3000; s.xp = 99999; s.crew.gardener = 1; s.crew.packer = 1; s.cxp.gardener = 80; s.plan = 'hof'; s.seeds.hof = 9;
+  s.baggies = 30; s.buds = { hof: { n: 6, q: 0.8 } }; sim.palJoin(); s.cust.benno.known = true;
+  s.orders = [{ id: 5, who: 'benno', strain: 'hof', n: 2, pay: 30, st: 'on', until: sim.abs + 9999, spot: 3, big: true }];
+  const deals = s.stat.deals, packed = s.stat.packed; let day = null;
+  sim.sleep(); for (const e of sim.ev) if (e.t === 'day') day = e;
+  assert.ok(day && day.night, 'Bericht hat Nachtschicht'); assert.ok(day.night.plant >= 3 && day.night.pack >= 3, JSON.stringify(day.night));
+  assert.ok(s.stat.packed > packed); assert.equal(s.stat.deals, deals, 'nachts keine Lieferung'); assert.ok(!day.mo);
+  // ohne Team keine Nachtschicht
+  const b = new Sim(null, rng(4)); b.ev = []; b.sleep(); assert.ok(!b.ev.find((e) => e.t === 'day').night);
+});
+
+test('v3.1: Streife in der Weststadt', () => {
+  const sim = new Sim(null, rng(3)); const s = sim.s; sim.ev = [];
+  run(sim, 5); assert.ok(!sim.cops.some((c) => c.west), 'am Anfang keine West-Streife');
+  s.xp = 99999; run(sim, 5);
+  const w = sim.cops.filter((c) => c.west); assert.equal(w.length, 1);
+  let x0 = 99, x1 = -99; for (let i = 0; i < 200; i++) { run(sim, 1); x0 = Math.min(x0, w[0].x); x1 = Math.max(x1, w[0].x); assert.ok(sim.cops.filter((c) => c.west).length === 1); }
+  assert.ok(x1 < -25 && x0 < -50, `bleibt im Westen und läuft die Runde (${x0.toFixed(0)}…${x1.toFixed(0)})`);
+  assert.ok(sim.cops.filter((c) => !c.west).length >= 2, 'Oststreife unverändert');
+});
+
+test('v3.2: Zuchtziel bestimmt die Werte der Kreuzung', async () => {
+  const { TRAITS } = await import('../js/data.js');
+  const mk = (t) => { const sim = new Sim(null, rng(1)); const s = sim.s; s.money = 5000; s.crew.gardener = 1; s.cxp.gardener = 99999; s.seen = { hof: 1, purp: 1 }; assert.ok(sim.breed('hof', 'purp', t), 'Kreuzung ' + t); return s.breeds[0]; };
+  const m = mk(), f = mk('fast'), r = mk('rich'), e = mk('fine');
+  assert.equal(m.trait, 'mix'); assert.equal(mk('quatsch').trait, 'mix');
+  assert.ok(f.grow < m.grow && m.grow < e.grow, 'Blitzwuchs am schnellsten'); assert.ok(r.yield > m.yield && r.yield > e.yield); assert.ok(e.price > m.price && m.price > f.price);
+  assert.equal(Object.keys(TRAITS).length, 4);
 });
