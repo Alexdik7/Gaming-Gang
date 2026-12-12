@@ -1,4 +1,5 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
+import { FERTS } from './data.js';
 import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT } from './data.js';
 import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
@@ -41,6 +42,7 @@ export class Sim {
     this.orderT = 6;
     this.walkers = [];
     this.syncWalkers();
+    s.turbo ||= 0; s.bio ||= 0; s.wunder ||= 0; s.offer ||= null; s.tipDay ||= {};
     s.crew ||= {}; s.cxp ||= {}; s.breeds ||= []; s.hype ||= {}; s.plan ||= null; for (const k in STRAINS) if (STRAINS[k].own) delete STRAINS[k]; for (const b of s.breeds) STRAINS[b.k] = b; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false }, pal: { x: 2.6, z: 1.3, o: null, w: null, t: 0, st: '', moving: false } };
     s.turf ||= 0; this.thugs = [0, 1].map((i) => ({ i, x: THUG_ROUTE[i * 2][0], z: THUG_ROUTE[i * 2][1], wp: (i * 2 + 1) % 4, dir: 0, cool: 0, lost: 0, on: true })); this.rob = null;
     s.today ||= { earn: 0, spent: 0, deals: 0 }; s.fert ||= 0; s.q ||= 0; s.event ||= null; this.questT = 0;
@@ -315,7 +317,7 @@ export class Sim {
       else if (pot.water < 0.75) {
         if (s.can <= 0) return no('Gießen', 'Kanne leer – an der Spüle füllen');
         a.label = 'Gießen'; a.do = 'water';
-      } else if (s.fert > 0 && !pot.fert) { a.label = 'Düngen'; a.do = 'fert'; }
+      } else if (this.fertSel() && !pot.fert) { a.label = FERTS[this.fertSel()].name + ' geben'; a.do = 'fert'; }
       else return no('Wächst … ' + Math.floor(pot.g * 100) + ' %', '');
     } else if (t.kind === 'sink') {
       if (s.can >= this.canMax) return no('Kanne ist voll', '');
@@ -363,7 +365,7 @@ export class Sim {
       if (!k || pot.strain) return;
       s.seeds[k]--; Object.assign(pot, { strain: k, g: 0, water: 0, care: 1, fert: false, pest: false }); s.stat.planted++;
     } else if (b.do === 'pest') { this.pot(tg.i).pest = false;
-    } else if (b.do === 'fert') { const pot = this.pot(tg.i); if (s.fert > 0 && !pot.fert) { s.fert--; pot.fert = true; }
+    } else if (b.do === 'fert') { const pot = this.pot(tg.i), f = this.fertSel(); if (f && !pot.fert) { s[f]--; pot.fert = f; }
     } else if (b.do === 'water') {
       const pot = this.pot(tg.i);
       if (s.can <= 0) return;
@@ -405,7 +407,7 @@ export class Sim {
       if (fav && prod(k).mix === fav) favN += n;
     }
     const b = { q: q / o.n }, favF = favN / o.n;
-    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner === 'pal' ? 1 + PAL.lv[this.palLv].bonus : runner ? 1 - CREW.runner.cut : 1) * (1 + this.perk('tip')) * (P[o.who].harbor && s.turf >= 100 ? BAL.turf.pay : 1));
+    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner === 'pal' ? 1 + PAL.lv[this.palLv].bonus : runner ? 1 - CREW.runner.cut : 1) * (1 + this.perk('tip')) * (s.ups.scale ? 1.06 : 1) * (P[o.who].harbor && s.turf >= 100 ? BAL.turf.pay : 1));
 
     if (P[o.who].harbor && s.turf < 100) { s.turf = Math.min(100, s.turf + BAL.turf.deal); if (s.turf >= 100) { this.emit('turf', {}); this.msg('hinnerk', 'Die Bande hat sich verzogen. Der Hafen hört jetzt auf dich – und zahlt besser.'); } }
     s.sold[o.strain] = (s.sold[o.strain] || 0) + o.n; if (STRAINS[o.strain].own) s.hype[o.strain] = (s.hype[o.strain] || 0) + o.n * BAL.hypePer;
@@ -430,12 +432,33 @@ export class Sim {
     const s = this.s, pot = this.pot(i), st = STRAINS[pot?.strain];
     if (!st || pot.g < 1) return 0;
     const T = s.crew.gardener ? TEAM.gardener[this.crewLv('gardener')].yield || 1 : 1;
-    const q = clamp(pot.care, 0.1, 1), n = Math.max(2, Math.round(st.yield * (0.55 + 0.45 * q) * (pot.fert ? BAL.fertYield : 1) * (i >= 100 ? BAL.out.yield : 1) * T));
+    const F = FERTS[pot.fert === true ? 'fert' : pot.fert] || {};
+    const q = clamp(Math.max(pot.care, F.q || 0) + (s.ups.dryer ? 0.1 : 0), 0.1, 1), n = Math.max(2, Math.round(st.yield * (0.55 + 0.45 * q) * (F.yield || 1) * (i >= 100 ? BAL.out.yield : 1) * T));
     this.addStock(s.buds, pot.strain, n, q); s.seen[pot.strain] = 1;
     this.emit('harvest', { strain: pot.strain, n, q, quiet: !!quiet, i });
     Object.assign(pot, { strain: null, g: 0, water: 0, care: 1, fert: false, pest: false });
     s.stat.harvested++; this.xp(3);
     return n;
+  }
+  fertSel() { const s = this.s; return s[s.fsel] > 0 && FERTS[s.fsel] ? s.fsel : Object.keys(FERTS).find((k) => s[k] > 0) || null; }
+  stock(k) { const s = this.s; let n = this.have(k); for (const b in s.buds) if (b.split('+')[0] === k) n += s.buds[b].n; for (const p of [...s.pots, ...s.beds]) if (p.strain === k) n += STRAINS[k].yield; return n; }
+  // Anbauplan: feste Sorte oder 'auto' = das, was deine Kundschaft gerade am meisten braucht
+  planNow() {
+    const s = this.s;
+    if (s.plan !== 'auto') return STRAINS[s.plan] ? s.plan : null;
+    const need = {}, add = (k, n) => { need[k] = (need[k] || 0) + n; };
+    for (const p of PEOPLE) if (s.cust[p.id].known) add(STRAINS[p.like].rank <= this.rank ? p.like : 'hof', (p.size[0] + p.size[1]) / 2);
+    for (const o of s.orders) add(o.strain, o.n * 2);
+    const tot = Object.values(need).reduce((a, b) => a + b, 0); for (const b of s.breeds) add(b.k, tot * 0.6);
+    let best = null, bv = -1;
+    for (const k in STRAINS) { if (STRAINS[k].rank > this.rank) continue; const v = ((need[k] || 0) + 0.5) / (this.stock(k) + 3); if (v > bv) { bv = v; best = k; } }
+    return best;
+  }
+  crewTip(k) {
+    const s = this.s;
+    if (!s.crew[k] || !TEAM[k] || s.tipDay[k] === s.day || s.money < BAL.crewTip) return false;
+    s.money -= BAL.crewTip; this.td.spent += BAL.crewTip; s.tipDay[k] = s.day; this.crewXp(k, BAL.crewTipXp);
+    return true;
   }
   // Team-Stufen
   crewLv(k) { const x = this.s.cxp[k] || 0; let i = 0; TEAM[k].forEach((l, n) => { if (x >= l.xp) i = n; }); return i; }
@@ -471,7 +494,7 @@ export class Sim {
   }
   sample(w, pal) {
     const s = this.s, c = s.cust[w.id];
-    const k = Object.keys(s.bags).find((k) => s.bags[k].n > 0);
+    const k = s.bags[s.offer]?.n > 0 ? s.offer : Object.keys(s.bags).find((k) => s.bags[k].n > 0);
     if (!k) return false;
     const q = s.bags[k].q;
     s.bags[k].n--; c.tried = s.day;
@@ -493,7 +516,7 @@ export class Sim {
     s.day++; s.t = BAL.dayStart;
     if (s.pal) { s.pal.n = 0; if (PAL.lv[this.palLv].scout) { const u = PEOPLE.find((q) => !s.cust[q.id].known); if (u) this.meet(u.id); } }
     const jobs = Object.keys(s.crew), wage = jobs.reduce((n, k) => n + CREW[k].wage, 0);
-    if (wage > s.money) { s.crew = {}; this.emit('no', { text: 'Du konntest den Lohn nicht zahlen – dein Team hat gekündigt.' }); }
+    if (wage > s.money) { for (const k of jobs) if (CREW[k].wage) delete s.crew[k]; this.emit('no', { text: 'Du konntest den Lohn nicht zahlen – der Läufer hat gekündigt.' }); }
     else if (wage) { s.money -= wage; this.td.spent += wage; this.emit('wage', { wage }); }
     this.p.x = BED[0] + 1.3; this.p.z = BED[1];
     this.heat = 0; this.endChase(0);
@@ -576,24 +599,26 @@ export class Sim {
   crewTick(dt) {
     const s = this.s, cw = this.cw;
     if (s.crew.gardener) {
-      const g = cw.gardener, lv = this.crewLv('gardener'), sp = lv >= 1 ? 3.4 : 2.4, plan = STRAINS[s.plan] ? s.plan : null;
-      const jobOf = (p) => !p ? null : p.strain && p.g >= 1 ? (lv >= 1 ? 'harvest' : null) : p.strain ? (p.pest ? 'pest' : p.water < 0.5 ? 'water' : null)
+      const g = cw.gardener, lv = this.crewLv('gardener'), sp = lv >= 1 ? 3.4 : 2.4, plan = this.planNow();
+      const jobOf = (p) => !p ? null : p.strain && p.g >= 1 ? (lv >= 1 ? 'harvest' : null) : p.strain ? (p.pest ? 'pest' : p.water < 0.5 ? 'water' : lv >= 1 && !p.fert && p.g < 0.6 && this.fertSel() ? 'fert' : null)
         : lv >= 2 && plan && (s.seeds[plan] > 0 || s.money >= STRAINS[plan].seed) ? 'plant' : null;
       if (g.tg < 0 || jobOf(s.pots[g.tg]) !== g.job) {
         g.tg = -1; g.job = null; let best = 9;
-        s.pots.forEach((p, i) => { const j = jobOf(p); if (!j) return; const v = j === 'harvest' ? -3 : j === 'pest' ? -2 : j === 'plant' ? -1 : p.water; if (v < best) { best = v; g.tg = i; g.job = j; } });
+        s.pots.forEach((p, i) => { const j = jobOf(p); if (!j) return; const v = j === 'harvest' ? -3 : j === 'pest' ? -2 : j === 'plant' ? -1 : j === 'fert' ? 0.6 : p.water; if (v < best) { best = v; g.tg = i; g.job = j; } });
       }
       if (g.tg < 0) { g.moving = false; g.t = 0; }
       else {
-        const tx = POT_POS[g.tg][0], tz = POT_POS[g.tg][1] + 0.85, other = (g.x > 4.1) !== (tx > 4.1);
-        const there = other ? (this.walkTo(g, 4.1, -3.85, sp, dt), false) : this.walkTo(g, tx, tz, sp, dt);
+        const tx = POT_POS[g.tg][0], tz = POT_POS[g.tg][1] + 0.85, other = (g.x > 4.15) !== (tx > 4.15);
+        // durch den Durchgang: erst vor die Öffnung auf der eigenen Seite, dann hindurch
+        const there = other ? ((Math.abs(g.z + 3.85) > 0.25 && Math.abs(g.x - 4.15) > 0.5 ? this.walkTo(g, g.x > 4.15 ? 4.8 : 3.5, -3.85, sp, dt) : this.walkTo(g, tx > 4.15 ? 4.8 : 3.5, -3.85, sp, dt)), false) : this.walkTo(g, tx, tz, sp, dt);
         if (there) {
           g.dir = Math.PI;
-          if ((g.t += dt) > { water: 0.7, pest: 1.6, harvest: 1.2, plant: 1 }[g.job] / (lv >= 1 ? 2 : 1)) {
+          if ((g.t += dt) > { water: 0.7, pest: 1.6, harvest: 1.2, plant: 1, fert: 0.8 }[g.job] / (lv >= 1 ? 2 : 1)) {
             g.t = 0; const q = s.pots[g.tg];
             if (g.job === 'pest') q.pest = false;
             else if (g.job === 'water') q.water = Math.min(1, q.water + BAL.waterPer);
             else if (g.job === 'harvest') this.reap(g.tg, true);
+            else if (g.job === 'fert') { const f = this.fertSel(); if (f && !q.fert) { s[f]--; q.fert = f; } }
             else if (g.job === 'plant') {
               if (!(s.seeds[plan] > 0)) { s.money -= STRAINS[plan].seed; this.td.spent += STRAINS[plan].seed; s.seeds[plan] = (s.seeds[plan] || 0) + 1; }
               s.seeds[plan]--; Object.assign(q, { strain: plan, g: 0, water: 0, care: 1, fert: false, pest: false }); s.stat.planted++;
@@ -604,7 +629,10 @@ export class Sim {
       }
     }
     if (s.crew.packer) {
-      const k = cw.packer, key = Object.keys(s.buds).sort((a, b) => b.length - a.length).find((x) => s.buds[x].n > 0);
+      const k = cw.packer, keys = Object.keys(s.buds).sort((a, b) => b.length - a.length).filter((x) => s.buds[x].n > 0);
+      // packt zuerst, was für offene Bestellungen fehlt
+      const want = s.orders.find((o) => this.have(o.strain) < s.orders.filter((x) => x.strain === o.strain).reduce((n, x) => n + x.n, 0) && keys.some((x) => x.split('+')[0] === o.strain));
+      const key = want ? keys.find((x) => x.split('+')[0] === want.strain) : keys[0];
       const L = TEAM.packer[this.crewLv('packer')];
       if (key && s.baggies <= 0 && L.buy && s.money >= 6) { s.money -= 6; this.td.spent += 6; s.baggies += 10; }
       k.busy = !!key && s.baggies > 0; k.belt = !!L.belt;
@@ -634,6 +662,11 @@ export class Sim {
         // nimmt neue Anfragen selbst an, wenn die Ware dafür reicht
         if (!r.o && pl.auto !== false) { const f = s.orders.find((o) => o.st === 'offer' && this.have(o.strain) - open(o.strain) >= o.n); if (f && this.accept(f.id)) r.o = f; }
       }
+      // Stammkunden melden sich von selbst bei Mo, solange Ware da ist
+      if (!r.o && pl.auto !== false && s.t >= BAL.orderHours[0] && s.t < BAL.orderHours[1] && (r.abo = (r.abo || 0) + dt) > BAL.palAbo) {
+        r.abo = 0; const regs = PEOPLE.filter((p) => (s.cust[p.id].mo || 0) >= BAL.palRegular && !s.orders.some((o) => o.who === p.id));
+        if (regs.length && this.total(s.bags) >= 3) this.newOrder(regs[Math.floor(this.rng() * regs.length)].id);
+      }
       if (r.o) r.w = null;
       else if (pl.samp !== false) {
         const res = s.orders.reduce((n, o) => n + (o.st === 'on' ? o.n : 0), 0);
@@ -661,7 +694,7 @@ export class Sim {
           for (const k in s.bags) if (k.split('+')[0] === o.strain) { const n = Math.min(left, s.bags[k].n); s.bags[k].n -= n; left -= n; }
           s.orders.splice(s.orders.indexOf(o), 1); r.x = 2.6; r.z = 1.3;
           this.emit('no', { text: `${PAL.name} wurde kontrolliert – ${o.n} Tütchen weg.` });
-        } else { this.deal(o, 'pal'); this.palXp(1); }
+        } else { const c = s.cust[o.who]; this.deal(o, 'pal'); this.palXp(1); c.mo = (c.mo || 0) + 1; if (c.mo === BAL.palRegular) this.emit('pal', { txt: `${P[o.who].name} ist jetzt Stammkunde bei ${PAL.name} – bestellt öfter.` }); }
       }
     }
   }
@@ -736,10 +769,11 @@ export class Sim {
       if (out && rain) pot.water = 1;
       if (!pot.strain) continue;
       if (pot.g < 1) {
-        if (pot.water > 0) pot.g = Math.min(1, pot.g + dt * (out ? spO : sp) / STRAINS[pot.strain].grow);
+        const F = FERTS[pot.fert === true ? 'fert' : pot.fert] || {};
+        if (pot.water > 0) pot.g = Math.min(1, pot.g + dt * (out ? spO : sp) * (F.grow || 1) / STRAINS[pot.strain].grow);
         if (pot.water < BAL.dryAt) pot.care = Math.max(0, pot.care - dt * 0.004);
         if (pot.pest) pot.care = Math.max(0, pot.care - dt * BAL.pestDmg);
-        else if (!night && s.stat.harvested > 1 && pot.g > 0.15 && this.rng() < dt / BAL.pestEvery * (out ? O.pest : 1)) { pot.pest = true; this.emit('pest', {}); }
+        else if (!night && !F.nopest && s.stat.harvested > 1 && pot.g > 0.15 && this.rng() < dt / BAL.pestEvery * (out ? O.pest : 1) * (s.ups.net ? 0.5 : 1)) { pot.pest = true; this.emit('pest', {}); }
         if (pot.g >= 1) this.emit('ripe', {});
       }
       pot.water = Math.max(0, pot.water - (out ? (rain ? 0 : BAL.drain * O.drain * this.evf('drain')) : dr) * dt);

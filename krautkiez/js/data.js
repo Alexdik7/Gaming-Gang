@@ -20,6 +20,7 @@ export const BAL = {
   deadline: 200,         // Spielminuten Zeit für eine Lieferung
   relDeal: 7, relMiss: -12, relQual: 6,
   palSampleEvery: 45,    // Sekunden Pause zwischen zwei Proben von Mo
+  palAbo: 30, palRegular: 3, crewTip: 30, crewTipXp: 6,   // Mos Stammkunden, freiwilliger Bonus fürs Team
   breedCost: 400, breedSeeds: 3, ownOrder: 0.6, hypePer: 0.004, hypeMax: 0.5,   // eigene Kreuzungen
   sampleBase: 0.55,      // Chance, dass eine Probe überzeugt
   // Polizei: Streife mit Sichtkegel. Verdacht steigt nur, wenn man mit Ware gesehen wird.
@@ -39,6 +40,9 @@ export const BAL = {
 export const STRAINS = {
   hof:  { w: ['Hof', 'grün'], name: 'Hofgrün',     seed: 10, grow: 110, yield: 6, price: 13, rank: 1, col: 0x6fcf4a, bud: 0xb7e36a },
   purp: { w: ['Purpur', 'dunst'], name: 'Purpurdunst', seed: 26, grow: 150, yield: 7, price: 24, rank: 3, col: 0x4fae6a, bud: 0xb06ae0 },
+  pilz: { w: ['Kiez', 'pilz'], name: 'Kiezpilze', seed: 16, grow: 85, yield: 5, price: 17, rank: 2, col: 0xd9c9a0, bud: 0xd0432f },
+  tee:  { w: ['Mond', 'tee'], name: 'Mondtee', seed: 34, grow: 130, yield: 7, price: 27, rank: 3, col: 0x7fb89a, bud: 0xe8e2c6 },
+  chili: { w: ['Feuer', 'chili'], name: 'Feuerchili', seed: 44, grow: 165, yield: 9, price: 31, rank: 4, col: 0x3f9a4a, bud: 0xe0331f },
   gold: { w: ['Gold', 'lunge'], name: 'Goldlunge',   seed: 70, grow: 190, yield: 8, price: 42, rank: 5, col: 0x8fc94a, bud: 0xf2c544 },
 };
 
@@ -64,8 +68,14 @@ export const SHOP = [
   { id: 'seed_hof', kind: 'seed', strain: 'hof', n: 1 },
   { id: 'seed_purp', kind: 'seed', strain: 'purp', n: 1 },
   { id: 'seed_gold', kind: 'seed', strain: 'gold', n: 1 },
+  { id: 'seed_pilz', kind: 'seed', strain: 'pilz', n: 1 },
+  { id: 'seed_tee', kind: 'seed', strain: 'tee', n: 1 },
+  { id: 'seed_chili', kind: 'seed', strain: 'chili', n: 1 },
   { id: 'bags', kind: 'item', name: 'Tütchen ×10', desc: 'Zum Abpacken am Tisch', price: 6, rank: 1, give: { baggies: 10 } },
-  { id: 'fert', kind: 'item', name: 'Dünger ×5', desc: '+25 % Ertrag für eine Pflanze', price: 15, rank: 2, give: { fert: 5 } },
+  { id: 'fert', kind: 'item', name: 'Ertragsdünger ×5', desc: '+25 % Ertrag für eine Pflanze', price: 15, rank: 2, give: { fert: 5 } },
+  { id: 'turbo', kind: 'item', name: 'Turbodünger ×5', desc: 'Pflanze wächst 40 % schneller', price: 22, rank: 2, give: { turbo: 5 } },
+  { id: 'bio', kind: 'item', name: 'Bio-Kompost ×5', desc: 'Mindestens Top-Qualität, keine Schädlinge', price: 28, rank: 3, give: { bio: 5 } },
+  { id: 'wunder', kind: 'item', name: 'Wunderdünger ×3', desc: '+40 % Ertrag UND 25 % schneller', price: 60, rank: 4, give: { wunder: 3 } },
   { id: 'mixer', kind: 'up', name: 'Mischtisch', desc: 'Lose Ware mit Zutaten veredeln – mehr Geld pro Tütchen', price: 80, rank: 2 },
   { id: 'ing_zit', kind: 'ing', mix: 'zit', n: 5 },
   { id: 'ing_minz', kind: 'ing', mix: 'minz', n: 5 },
@@ -80,6 +90,9 @@ export const SHOP = [
   { id: 'bike', kind: 'up', name: 'Fahrrad', desc: 'Draußen 50 % schneller – ideal für Park und Hafen', price: 260, rank: 3 },
   { id: 'lamp', kind: 'up', name: 'Pflanzenlampe', desc: 'Pflanzen wachsen 30 % schneller', price: 400, rank: 3 },
   { id: 'can2', kind: 'up', name: 'Große Gießkanne', desc: '14 statt 8 Füllungen', price: 70, rank: 2 },
+  { id: 'net', kind: 'up', name: 'Schädlingsnetz', desc: 'Schädlinge kommen nur noch halb so oft', price: 180, rank: 2 },
+  { id: 'dryer', kind: 'up', name: 'Trockenschrank', desc: 'Jede Ernte wird eine Stufe besser (Qualität +10 %)', price: 450, rank: 3 },
+  { id: 'scale', kind: 'up', name: 'Feinwaage', desc: 'Sauber abgewogen: +6 % Geld bei jedem Deal', price: 380, rank: 3 },
   { id: 'drip', kind: 'up', name: 'Tropfschlauch', desc: 'Erde trocknet nur halb so schnell', price: 650, rank: 4 },
   { id: 'spaeti', kind: 'biz', name: 'Späti „Eck 24“', desc: 'Dein erster Laden: bringt jeden Morgen 300 €', price: 3000, rank: 4, income: 300, x: -8.1, col: 0x3f8fd0, icon: '🏪' },
   { id: 'imbiss', kind: 'biz', name: 'Imbiss „Zur Kurve“', desc: 'Bringt jeden Morgen 800 €', price: 9000, rank: 5, income: 800, x: 14.5, col: 0xd9603b, icon: '🌭', need: 'spaeti' },
@@ -87,9 +100,16 @@ export const SHOP = [
 ];
 
 // Team: einmalige Ablöse + Tageslohn (wird morgens abgezogen).
+// Dünger-Arten: Schlüssel = Zähler im Spielstand (s.fert, s.turbo …), pot.fert merkt sich die Art
+export const FERTS = {
+  fert: { name: 'Ertragsdünger', yield: 1.25 },
+  turbo: { name: 'Turbodünger', grow: 1.4 },
+  bio: { name: 'Bio-Kompost', q: 0.9, nopest: 1 },
+  wunder: { name: 'Wunderdünger', yield: 1.4, grow: 1.25 },
+};
 export const CREW = {
-  gardener: { name: 'Paula', job: 'Botanikerin', desc: 'Kümmert sich um die Pflanzen im Haus und lernt dabei dazu', hire: 300, wage: 60, rank: 2, look: { top: 0x7ab648, leg: 0x4a5a3a, hair: 0x8a5a2a, skin: 0xf0c8a4 } },
-  packer:   { name: 'Emre', job: 'Abpacker', desc: 'Packt lose Ware am Tisch in Tütchen und wird immer schneller', hire: 250, wage: 50, rank: 2, look: { top: 0xe08a3a, leg: 0x3a3f4a, hair: 0x1a1a1f, skin: 0xc9966b } },
+  gardener: { name: 'Paula', job: 'Botanikerin', desc: 'Kümmert sich um die Pflanzen im Haus und lernt dabei dazu', hire: 0, wage: 0, rank: 2, look: { top: 0x7ab648, leg: 0x4a5a3a, hair: 0x8a5a2a, skin: 0xf0c8a4 } },
+  packer:   { name: 'Emre', job: 'Abpacker', desc: 'Packt lose Ware am Tisch in Tütchen und wird immer schneller', hire: 0, wage: 0, rank: 2, look: { top: 0xe08a3a, leg: 0x3a3f4a, hair: 0x1a1a1f, skin: 0xc9966b } },
   runner:   { name: 'Nico', job: 'Läufer', desc: 'Liefert angenommene Aufträge aus und behält 20 %', hire: 500, wage: 90, rank: 4, cut: 0.2, look: { top: 0x3a3f4a, leg: 0x23262b, hair: 0xd8b04a, skin: 0xe8b890 } },
 };
 
@@ -133,15 +153,15 @@ export const PEOPLE = [
   { id: 'omaelse', perk: { heat: 1 }, perkText: 'Lenkt die Streife ab: Verdacht klingt doppelt so schnell ab', name: 'Oma Else', like: 'hof', mix: 'honig', size: [1, 2], pay: 1.3, look: { top: 0xb98fb0, leg: 0x6b5a6b, hair: 0xdedede, skin: 0xf0cdb5 }, say: 'Für meine Knie, junger Mann.' },
   { id: 'jo', perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Jo', like: 'gold', size: [2, 5], pay: 1.2, via: 'tarek', mix: 'feuer', look: { top: 0x1f1f24, leg: 0x1f1f24, hair: 0xc23b3b, skin: 0xe2b08c }, say: 'Tarek sagt, du hast das Beste im Kiez.' },
   { id: 'frieda', west: true, perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Marktfrau Frieda', like: 'hof', mix: 'zit', size: [3, 6], pay: 1.15, look: { top: 0xd0432f, leg: 0x3a3f4a, hair: 0xcfc8b6, skin: 0xf0c8a4 }, say: 'Zwischen Äpfeln und Eiern fällt das gar nicht auf. Bring mir was.' },
-  { id: 'jimi', west: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Gitarren-Jimi', like: 'purp', mix: 'minz', size: [2, 4], pay: 1.2, look: { top: 0x2f80c4, leg: 0x1f1f24, hair: 0x6a4a2a, skin: 0xd9a57c }, say: 'Ich spiel am Brunnen. Mit deinem Zeug klingt die Gitarre besser.' },
-  { id: 'gerda', west: true, perk: { seedDay: 1 }, perkText: 'Schenkt dir jeden Morgen einen Samen', name: 'Oma Gerda', like: 'hof', size: [2, 5], pay: 1.1, look: { top: 0x9a7fd0, leg: 0x5a5a66, hair: 0xe8e2d6, skin: 0xf0c8a4 }, say: 'Für den Rücken, Kindchen. Und für die Tauben hab ich Brot.' },
+  { id: 'jimi', west: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Gitarren-Jimi', like: 'pilz', mix: 'minz', size: [2, 4], pay: 1.2, look: { top: 0x2f80c4, leg: 0x1f1f24, hair: 0x6a4a2a, skin: 0xd9a57c }, say: 'Ich spiel am Brunnen. Mit deinem Zeug klingt die Gitarre besser.' },
+  { id: 'gerda', west: true, perk: { seedDay: 1 }, perkText: 'Schenkt dir jeden Morgen einen Samen', name: 'Oma Gerda', like: 'pilz', size: [2, 5], pay: 1.1, look: { top: 0x9a7fd0, leg: 0x5a5a66, hair: 0xe8e2d6, skin: 0xf0c8a4 }, say: 'Für den Rücken, Kindchen. Und für die Tauben hab ich Brot.' },
   { id: 'ines', west: true, perk: { grow: 0.12 }, perkText: 'Pflanzen wachsen 12 % schneller', name: 'Försterin Ines', like: 'gold', mix: 'honig', size: [3, 6], pay: 1.3, look: { top: 0x4a6a3a, leg: 0x3a3426, hair: 0x8a5a2a, skin: 0xe2b08c }, say: 'Im Wald sieht uns keiner. Ich weiß, wie man Pflanzen glücklich macht.' },
-  { id: 'pit', west: true, perk: { bagsDay: 5 }, perkText: 'Schenkt dir jeden Morgen 5 Tütchen', name: 'Angler Pit', like: 'purp', size: [3, 5], pay: 1.2, look: { top: 0xb9856a, leg: 0x4a5a3a, hair: 0x3a2a1a, skin: 0xc9966b }, say: 'Die Fische beißen nicht. Dann wenigstens was zum Träumen.' },
+  { id: 'pit', west: true, perk: { bagsDay: 5 }, perkText: 'Schenkt dir jeden Morgen 5 Tütchen', name: 'Angler Pit', like: 'pilz', size: [3, 5], pay: 1.2, look: { top: 0xb9856a, leg: 0x4a5a3a, hair: 0x3a2a1a, skin: 0xc9966b }, say: 'Die Fische beißen nicht. Dann wenigstens was zum Träumen.' },
   { id: 'vito', west: true, perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Eismann Vito', like: 'gold', mix: 'feuer', size: [4, 7], pay: 1.35, look: { top: 0xf6f1e4, leg: 0xff6f91, hair: 0x14181c, skin: 0xb9855c }, say: 'Zwei Kugeln Vanille und dein Bestes – meine Stammgäste fragen schon.' },
-  { id: 'maya', beach: true, perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Surferin Maya', like: 'purp', mix: 'zit', size: [3, 5], pay: 1.25, look: { top: 0x39c1c1, leg: 0xf2c14e, hair: 0xe8c66a, skin: 0xd9a57c }, say: 'Nach der Welle ist vor der Welle. Dazwischen: dein Zeug.' },
-  { id: 'rolf', beach: true, perk: { heat: 1 }, perkText: 'Warnt dich: Verdacht sinkt schneller', name: 'Bademeister Rolf', like: 'hof', size: [3, 6], pay: 1.2, look: { top: 0xd0432f, leg: 0xf6f1e4, hair: 0x8a8a8a, skin: 0xc9966b }, say: 'Ich seh von meinem Turm alles. Auch die Streife. Verstehen wir uns?' },
+  { id: 'maya', beach: true, perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Surferin Maya', like: 'tee', mix: 'zit', size: [3, 5], pay: 1.25, look: { top: 0x39c1c1, leg: 0xf2c14e, hair: 0xe8c66a, skin: 0xd9a57c }, say: 'Nach der Welle ist vor der Welle. Dazwischen: dein Zeug.' },
+  { id: 'rolf', beach: true, perk: { heat: 1 }, perkText: 'Warnt dich: Verdacht sinkt schneller', name: 'Bademeister Rolf', like: 'chili', size: [3, 6], pay: 1.2, look: { top: 0xd0432f, leg: 0xf6f1e4, hair: 0x8a8a8a, skin: 0xc9966b }, say: 'Ich seh von meinem Turm alles. Auch die Streife. Verstehen wir uns?' },
   { id: 'achim', beach: true, perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Kiosk-Achim', like: 'gold', mix: 'honig', size: [4, 7], pay: 1.3, look: { top: 0x2f80c4, leg: 0x3a3f4a, hair: 0x3a2a1a, skin: 0xf0c8a4 }, say: 'Pommes, Eis, Sonnencreme – und unterm Tresen was Besonderes.' },
-  { id: 'luzie', beach: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Luzie', like: 'purp', mix: 'minz', size: [2, 5], pay: 1.3, look: { top: 0xff6f91, leg: 0x2f80c4, hair: 0x14181c, skin: 0xb9855c }, say: 'Strandparty heute Abend. Ich brauch was für die ganze Clique.' },
+  { id: 'luzie', beach: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Luzie', like: 'tee', mix: 'minz', size: [2, 5], pay: 1.3, look: { top: 0xff6f91, leg: 0x2f80c4, hair: 0x14181c, skin: 0xb9855c }, say: 'Strandparty heute Abend. Ich brauch was für die ganze Clique.' },
   { id: 'kapitaen', beach: true, perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Tretboot-Kapitän Uwe', like: 'gold', mix: 'feuer', size: [4, 8], pay: 1.4, look: { top: 0xf6f1e4, leg: 0x23364f, hair: 0xcfc8b6, skin: 0xe2b08c }, say: 'Auf dem Wasser fragt keiner. Bring es an den Steg.' },
   { id: 'bruno', perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Bruno', like: 'hof', mix: 'zit', size: [2, 4], pay: 1.1, park: true, look: { top: 0x7a5a3c, leg: 0x3d4b5c, hair: 0x4a3426, skin: 0xd9a57c }, say: 'Der Hund braucht Auslauf, ich brauch Entspannung.' },
   { id: 'lena', perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Lena', like: 'purp', mix: 'minz', size: [2, 4], pay: 1.2, park: true, look: { top: 0xff6f91, leg: 0x1f1f24, hair: 0x5a3a22, skin: 0xf0c8a4 }, say: 'Nach dem Laufen genau das Richtige.' },

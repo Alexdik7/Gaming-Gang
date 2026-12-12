@@ -209,9 +209,9 @@ test('Team: Gärtnerin gießt, Packer packt, Läufer liefert, Lohn', () => {
   const m = sim.s.money; run(sim, 25);
   assert.equal(sim.s.stat.deals, 1, 'Läufer liefert'); assert.ok(sim.s.money > m);
   sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); const m2 = sim.s.money; doAct(sim);
-  assert.equal(sim.s.money, m2 - 200, 'Lohn');
+  assert.equal(sim.s.money, m2 - 90, 'nur der Läufer kostet Lohn');
   sim.s.money = 10; sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
-  assert.equal(Object.keys(sim.s.crew).length, 0, 'ohne Lohn kündigt das Team');
+  assert.deepEqual(Object.keys(sim.s.crew).sort(), ['gardener', 'packer'], 'ohne Lohn geht nur der Läufer');
 });
 
 test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', () => {
@@ -481,4 +481,46 @@ test('Südufer: Parktor, Strand, Steg und Promenade bilden einen Rundweg', async
   assert.ok(!sim.free(5, 40), 'Wasser'); assert.ok(!sim.free(5, 23.2), 'Hecke'); assert.ok(!sim.free(-30, 27), 'hinter dem Marktplatz');
   const w = sim.walkers.filter((q) => PEOPLE.find((p) => p.id === q.id).beach);
   assert.equal(w.length, 5); for (const q of w) for (let x = q.a; x <= q.b; x += 0.5) assert.ok(sim.free(x, q.z), q.id + ' ' + x + '/' + q.z);
+});
+
+test('v2.6: Düngerarten, neue Produkte, Gratis-Team mit Bonus, Nebenzimmer, Angebot, schlauer Plan, Stammkunden', async () => {
+  const { FERTS, STRAINS, SHOP, BAL, PAL, TEAM } = await import('../js/data.js');
+  const sim = new Sim(null, rng(9)); const s = sim.s;
+  s.money = 9000; s.xp = 99999; sim.cops.forEach((c) => (c.cool = 9999));
+  for (const k of ['pilz', 'tee', 'chili']) { assert.ok(STRAINS[k]); assert.ok(sim.buy('seed_' + k), k); }
+  for (const k in FERTS) assert.ok(sim.buy(k), k);
+  for (const k of ['net', 'dryer', 'scale']) assert.ok(sim.buy(k), k);
+  // Dünger wählen und Wirkung
+  s.fsel = 'turbo'; assert.equal(sim.fertSel(), 'turbo');
+  s.pots[0] = { strain: 'hof', g: 0.2, water: 1, care: 0.3, fert: 'turbo' }; s.pots[1] = { strain: 'hof', g: 0.2, water: 1, care: 0.3, fert: 'bio' };
+  s.pots[2] = { strain: 'hof', g: 0.2, water: 1, care: 0.3 }; s.t = 3 * 60; run(sim, 20);
+  assert.ok(s.pots[0].g > s.pots[2].g * 1.05, 'Turbo wächst schneller');
+  s.pots[1].g = 1; s.buds = {}; sim.reap(1); assert.ok(s.buds.hof.q >= 0.9, 'Bio-Kompost sichert Qualität');
+  // Gratis-Team, Bonus
+  const m = s.money; assert.ok(sim.hire('gardener')); assert.ok(sim.hire('packer')); assert.equal(s.money, m);
+  const x = s.cxp.gardener || 0; assert.ok(sim.crewTip('gardener')); assert.equal(s.cxp.gardener, x + BAL.crewTipXp); assert.equal(sim.crewTip('gardener'), false);
+  // Botanikerin kommt ins Nebenzimmer und pflanzt dort
+  s.ups.room2 = 1; while (s.pots.length < 8) s.pots.push({ strain: null, g: 0, water: 0, care: 1 });
+  s.cxp.gardener = TEAM.gardener[2].xp; s.plan = 'pilz'; s.seeds.pilz = 20; s.t = 8 * 60;
+  for (const p of s.pots) Object.assign(p, { strain: null, g: 0, water: 0, fert: false, pest: false });
+  run(sim, 60);
+  assert.ok(s.pots[6].strain === 'pilz' && s.pots[7].strain === 'pilz', 'Nebenzimmer bepflanzt: ' + s.pots.map((p) => p.strain).join(','));
+  assert.ok(s.pots.every((p) => p.strain === 'pilz'), 'und zurück im Hauptzimmer');
+  assert.ok(s.pots.some((p) => p.fert), 'düngt selbst');
+  // schlauer Plan richtet sich nach der Kundschaft
+  s.plan = 'auto'; for (const id in s.cust) s.cust[id].known = false; s.orders = []; s.bags = {}; s.buds = {};
+  for (const p of s.pots) p.strain = null;
+  s.cust.rolf.known = true; assert.equal(sim.planNow(), 'chili');
+  // Angebot wählen
+  s.bags = { hof: { n: 3, q: 0.8 }, chili: { n: 3, q: 0.8 } }; s.offer = 'chili';
+  sim.sample(sim.walkers[0]); assert.equal(s.bags.chili.n, 2); assert.equal(s.bags.hof.n, 3);
+  // Abpacker packt zuerst, was bestellt ist
+  s.plan = null; s.cxp.packer = 0; s.buds = { hof: { n: 50, q: 0.8 }, tee: { n: 50, q: 0.8 } }; s.bags = {}; s.baggies = 99; s.seen.tee = 1;
+  s.orders = [{ id: 5, who: 'rolf', strain: 'tee', n: 3, pay: 50, st: 'on', until: sim.abs + 999, spot: 30 }];
+  run(sim, 4); assert.ok((s.bags.tee?.n || 0) >= 1 && !s.bags.hof, 'Tee zuerst: ' + JSON.stringify(s.bags));
+  // Mos Stammkunden bestellen von selbst
+  s.stat.deals = 9; s.stat.packed = 9; sim.palJoin(); s.pal.samp = false; s.cust.rolf.mo = BAL.palRegular; s.orders = []; s.bags = { chili: { n: 40, q: 0.8 } }; s.seen.chili = 1; s.t = 12 * 60;
+  const d0 = s.cust.rolf.deals; run(sim, BAL.palAbo + 45);
+  assert.ok(s.cust.rolf.deals > d0, 'Stammkunde wurde beliefert');
+  new Sim(null, rng());
 });
