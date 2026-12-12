@@ -2,19 +2,19 @@
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
 import { Music } from './music.js';
-import { TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE } from './data.js';
+import { TRAITS, TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE } from './data.js';
 import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR, PAL, GARDEN } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '3.1.0';
+const VERSION = '3.2.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
 let sim = new Sim(save);
 const view = new View($('game'), sim);
-let brA = null, brB = null;
+let brA = null, brB = null, brT = 'mix';
 let running = false, phoneOpen = false, tab = 'msg', music = null, modal = false;
 let musicOn = localStorage.getItem('kk.music') !== '0';
 
@@ -351,7 +351,7 @@ function renderPhone() {
         if (!seen.includes(brA)) brA = seen[0]; if (!seen.includes(brB) || brB === brA) brB = seen.find((k) => k !== brA);
         const why = sim.canBreed(brA, brB), left = sim.breedSlots - s.breeds.length;
         h += `<div class="card on" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">🧬 Eigene Kreuzung<small>${CREW.gardener.name} kreuzt zwei Sorten zu einer neuen, die es nur bei dir gibt: wächst schneller, bringt mehr und ist bei allen Kunden gefragt. Je mehr du verkaufst, desto mehr zahlen sie (bis +50 %).${s.breeds.map((b) => `<br><b>${b.name}</b> · ${b.price} €/Tütchen · Nachfrage ${Math.round(sim.demand(b.k) * 100)} % <button class="btn hag" style="padding:1px 8px;font-size:11px" data-rename="${b.k}">Umbenennen</button>`).join('')}</small></div>` +
-          (left > 0 ? (seen.length < 2 ? '<small>Ernte erst zwei verschiedene Sorten.</small>' : `<small style="flex-basis:100%">Mutter:</small>${seen.map((k) => `<button class="btn ${brA === k ? '' : 'hag'}" data-bra="${k}">${STRAINS[k].name}</button>`).join('')}<small style="flex-basis:100%">Vater:</small>${seen.filter((k) => k !== brA).map((k) => `<button class="btn ${brB === k ? '' : 'hag'}" data-brb="${k}">${STRAINS[k].name}</button>`).join('')}<button class="btn" style="flex-basis:100%" data-breed="1" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : `„${STRAINS[brA].w[0] + STRAINS[brB].w[1]}“ züchten · ${BAL.breedCost} €`}</button>`) : `<small>${sim.breedSlots < 2 ? 'Eine zweite Kreuzung gibt es auf Stufe 5.' : 'Beide Kreuzungen sind vergeben.'}</small>`) + '</div>';
+          (left > 0 ? (seen.length < 2 ? '<small>Ernte erst zwei verschiedene Sorten.</small>' : `<small style="flex-basis:100%">Mutter:</small>${seen.map((k) => `<button class="btn ${brA === k ? '' : 'hag'}" data-bra="${k}">${STRAINS[k].name}</button>`).join('')}<small style="flex-basis:100%">Vater:</small>${seen.filter((k) => k !== brA).map((k) => `<button class="btn ${brB === k ? '' : 'hag'}" data-brb="${k}">${STRAINS[k].name}</button>`).join('')}<small style="flex-basis:100%">Zuchtziel: ${TRAITS[brT].text}</small>${Object.keys(TRAITS).map((k) => `<button class="btn ${brT === k ? '' : 'hag'}" data-brt="${k}">${TRAITS[k].icon} ${TRAITS[k].name}</button>`).join('')}<button class="btn" style="flex-basis:100%" data-breed="1" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : `„${STRAINS[brA].w[0] + STRAINS[brB].w[1]}“ züchten · ${BAL.breedCost} €`}</button>`) : `<small>${sim.breedSlots < 2 ? 'Eine zweite Kreuzung gibt es auf Stufe 5.' : 'Beide Kreuzungen sind vergeben.'}</small>`) + '</div>';
       }
     }
     for (const k in CREW) {
@@ -411,7 +411,8 @@ $('phone').addEventListener('click', (e) => {
   else if (d.ctip) { if (!sim.crewTip(d.ctip)) return; SFX.cash(); events(); }
   else if (d.bra) brA = d.bra;
   else if (d.brb) brB = d.brb;
-  else if (d.breed) { if (!sim.breed(brA, brB)) return; events(); }
+  else if (d.brt) brT = d.brt;
+  else if (d.breed) { if (!sim.breed(brA, brB, brT)) return; events(); }
   else if (d.rename) { let n = null; try { n = prompt('Name deiner Sorte (höchstens 16 Zeichen):', STRAINS[d.rename].name); } catch {} if (!n || !sim.renameBreed(d.rename, n)) return; }
   else if (d.hire) { if (sim.hire(d.hire)) SFX.rank(); }
   else if (d.pal === 'auto' || d.pal === 'samp') { sim.s.pal[d.pal] = sim.s.pal[d.pal] === false; }

@@ -38,6 +38,13 @@ export const BAL = {
   dur: { pest: 1.1, fert: 0.6, mix: 0.45, plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6 },
 };
 
+// Zuchtziel einer eigenen Kreuzung: g = Wachstumszeit, y = Ertrag dazu, p = Preis
+export const TRAITS = {
+  mix:  { name: 'Ausgewogen', icon: '⚖️', text: 'von allem etwas', g: 0.9, y: 1, p: 1.4 },
+  fast: { name: 'Blitzwuchs', icon: '⚡', text: 'wächst viel schneller', g: 0.7, y: 0, p: 1.25 },
+  rich: { name: 'Ertragreich', icon: '🌾', text: 'deutlich mehr Ernte', g: 1, y: 4, p: 1.25 },
+  fine: { name: 'Edel', icon: '💎', text: 'höchster Preis, braucht Zeit', g: 1.1, y: 0, p: 1.8 },
+};
 export const STRAINS = {
   hof:  { w: ['Hof', 'grün'], name: 'Hofgrün',     seed: 10, grow: 110, yield: 6, price: 13, rank: 1, col: 0x6fcf4a, bud: 0xb7e36a },
   purp: { w: ['Purpur', 'dunst'], name: 'Purpurdunst', seed: 26, grow: 150, yield: 7, price: 24, rank: 3, col: 0x4fae6a, bud: 0xb06ae0 },

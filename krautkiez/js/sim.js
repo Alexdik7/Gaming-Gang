@@ -1,7 +1,7 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
 import { FERTS } from './data.js';
 import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT, ISLE, ICIRC, ISLE_SPOT } from './data.js';
-import { BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
+import { TRAITS, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -485,12 +485,12 @@ export class Sim {
     if (s.money < BAL.breedCost) return 'Zu teuer';
     return '';
   }
-  breed(a, b) {
-    const s = this.s;
+  breed(a, b, trait) {
+    const s = this.s, T = TRAITS[trait] || TRAITS.mix;
     if (this.canBreed(a, b)) return false;
     const A = STRAINS[a], B = STRAINS[b], mixc = (x, y, t) => { let o = 0; for (const sh of [16, 8, 0]) o |= Math.round(((x >> sh) & 255) * (1 - t) + ((y >> sh) & 255) * t) << sh; return o; };
     const k = 'x' + (s.breeds.length + 1), w = [A.w[0], B.w[1]];
-    const d = { k, own: 1, par: [a, b], w, name: w[0] + w[1], seed: Math.round((A.seed + B.seed) / 2), grow: Math.round((A.grow + B.grow) / 2 * 0.9), yield: Math.max(A.yield, B.yield) + 1, price: Math.round(Math.max(A.price, B.price) * 1.4), rank: 1, col: mixc(A.col, B.col, 0.5), bud: mixc(A.bud, B.bud, 0.35) };
+    const d = { k, own: 1, par: [a, b], w, name: w[0] + w[1], seed: Math.round((A.seed + B.seed) / 2), trait: TRAITS[trait] ? trait : 'mix', grow: Math.round((A.grow + B.grow) / 2 * T.g), yield: Math.max(A.yield, B.yield) + T.y, price: Math.round(Math.max(A.price, B.price) * T.p), rank: 1, col: mixc(A.col, B.col, 0.5), bud: mixc(A.bud, B.bud, 0.35) };
     s.money -= BAL.breedCost; this.td.spent += BAL.breedCost;
     s.breeds.push(d); STRAINS[k] = d; s.seeds[k] = (s.seeds[k] || 0) + BAL.breedSeeds;
     this.emit('breed', { k });

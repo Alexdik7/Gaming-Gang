@@ -591,3 +591,12 @@ test('v3.1: Streife in der Weststadt', () => {
   assert.ok(x1 < -25 && x0 < -50, `bleibt im Westen und läuft die Runde (${x0.toFixed(0)}…${x1.toFixed(0)})`);
   assert.ok(sim.cops.filter((c) => !c.west).length >= 2, 'Oststreife unverändert');
 });
+
+test('v3.2: Zuchtziel bestimmt die Werte der Kreuzung', async () => {
+  const { TRAITS } = await import('../js/data.js');
+  const mk = (t) => { const sim = new Sim(null, rng(1)); const s = sim.s; s.money = 5000; s.crew.gardener = 1; s.cxp.gardener = 99999; s.seen = { hof: 1, purp: 1 }; assert.ok(sim.breed('hof', 'purp', t), 'Kreuzung ' + t); return s.breeds[0]; };
+  const m = mk(), f = mk('fast'), r = mk('rich'), e = mk('fine');
+  assert.equal(m.trait, 'mix'); assert.equal(mk('quatsch').trait, 'mix');
+  assert.ok(f.grow < m.grow && m.grow < e.grow, 'Blitzwuchs am schnellsten'); assert.ok(r.yield > m.yield && r.yield > e.yield); assert.ok(e.price > m.price && m.price > f.price);
+  assert.equal(Object.keys(TRAITS).length, 4);
+});
