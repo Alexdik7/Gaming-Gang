@@ -1,7 +1,7 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
-import { TEAM, PLAZA, STALLS, WOODS, WOOD_TREES } from './data.js';
+import { TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS } from './data.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const HOLD = { water: 'can', fill: 'can', harvest: 'scis', pack: 'bag', deal: 'bag', sample: 'bag', mix: 'bag', plant: 'seed', pest: 'spray', fert: 'fert' };
@@ -189,7 +189,7 @@ export class View {
   buildWorld() {
     const sc = this.sc, w = new T.Group(); sc.add(w); this.world = w; w.houses = [];
     const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
-    flat(0x6fa85c, -96, -16, 60, 46, -0.02);                               // Wiese
+    flat(0x6fa85c, -96, -16, 60, 62, -0.02);                               // Wiese
     flat(0xb9b4a8, -76, 0, 26, STREET.roadZ0);                              // Gehweg vorn
     flat(0x4a4d55, -76, STREET.roadZ0, 26, STREET.roadZ1, -0.008);           // Straße
     flat(0xb9b4a8, -76, STREET.roadZ1, 26, STREET.z1 + 0.3);                // Gehweg hinten
@@ -213,15 +213,39 @@ export class View {
     for (const s of [-1, 1]) { box(w, 0x8e8a80, 0.4, 1.3, 0.4, s * (PARK.gate + 0.2), 0.65, STREET.z1 + 0.7); mesh('sph', 0xc9c4b8, 0.26, 0.26, 0.26, s * (PARK.gate + 0.2), 1.45, STREET.z1 + 0.7, w); }
     // Park
     flat(0x7dba62, PARK.x0 - 0.6, PARK.z0 - 0.4, PARK.x1 + 0.6, PARK.z1 + 0.6, 0.0);
-    flat(0xd9c9a0, -1.3, STREET.z1, 1.3, 19, 0.012); flat(0xd9c9a0, -14, 12.2, 14, 13.4, 0.012); flat(0xd9c9a0, -14, 19.6, 14, 20.9, 0.012); flat(0xd9c9a0, -14.6, 12.2, -13.4, 20.9, 0.012); flat(0xd9c9a0, 13, 12.2, 14.2, 20.9, 0.012);
+    flat(0xd9c9a0, -1.3, STREET.z1, 1.3, BEACH.z0, 0.012); flat(0xd9c9a0, -14, 12.2, 14, 13.4, 0.012); flat(0xd9c9a0, -14, 19.6, 14, 20.9, 0.012); flat(0xd9c9a0, -14.6, 12.2, -13.4, 20.9, 0.012); flat(0xd9c9a0, 13, 12.2, 14.2, 20.9, 0.012);
     const rim = mesh('cyl', 0xcfc7b0, POND[2] + 0.3, 0.12, POND[2] + 0.3, POND[0], 0.05, POND[1], w); rim.castShadow = false;
     this.pond = mesh('cyl', new T.MeshLambertMaterial({ color: 0x4f9fd8, emissive: 0x1f4f7a, emissiveIntensity: 0.3 }), POND[2], 0.14, POND[2], POND[0], 0.05, POND[1], w); this.pond.castShadow = false;
     for (const [x, z] of [[5.2, 16], [7.6, 18.1], [8.2, 15.6]]) { const l = mesh('cyl', 0x4f9a4a, 0.36, 0.16, 0.36, x, 0.06, z, w); l.castShadow = false; }
     for (const [i, [x, z]] of PARK_TREES.entries()) tree(w, x, z, 0.85 + (i % 3) * 0.12);
     for (const [x, z] of [[-9, 12.3], [1.5, 19.2]]) { mesh('cyl', 0xcfc7b0, 0.7, 0.3, 0.7, x, 0.15, z, w); for (let k = 0; k < 6; k++) mesh('sph', [0xff6f91, 0xffd23f, 0xf2f2f2][k % 3], 0.16, 0.16, 0.16, x + Math.sin(k) * 0.4, 0.42, z + Math.cos(k) * 0.4, w); }
     for (const [x, z] of [[-5, 13.9], [4, 13.9], [-10, 19.2], [9.5, 21.4]]) { box(w, 0x7a5a3c, 1.6, 0.1, 0.45, x, 0.45, z); box(w, 0x7a5a3c, 1.6, 0.4, 0.08, x, 0.7, z + 0.22); }
-    box(w, 0x3f7a40, 34, 0.7, 0.6, 0, 0.35, PARK.z1 + 0.9); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x0 - 0.9, 0.35, 17); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x1 + 0.9, 0.35, 17);
-    for (let i = 0; i < 8; i++) tree(w, -21 + i * 6 + (i % 2), 25.5 + (i % 3) * 1.3, 1 + (i % 3) * 0.15);
+    for (const s of [-1, 1]) { box(w, 0x3f7a40, 17 - BEACH.gate, 0.7, 0.6, s * (BEACH.gate + (17 - BEACH.gate) / 2), 0.35, PARK.z1 + 0.9); box(w, 0x8e8a80, 0.4, 1.3, 0.4, s * (BEACH.gate + 0.2), 0.65, PARK.z1 + 0.9); mesh('sph', 0xc9c4b8, 0.26, 0.26, 0.26, s * (BEACH.gate + 0.2), 1.45, PARK.z1 + 0.9, w); } box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x0 - 0.9, 0.35, 17); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x1 + 0.9, 0.35, 17);
+    // Südufer: Strand, Steg, Promenade
+    { const B = BEACH, pr = B.prom, pi = B.pier, sea = this.sea0 = new T.MeshLambertMaterial({ color: 0x2f7fb8, emissive: 0x123a5a, emissiveIntensity: 0.4 });
+      flat(0xe8d6a0, B.x0 - 0.6, B.z0 - 0.3, B.x1 + 0.9, B.z1 + 1.2, 0.002); flat(0xe8d6a0, pr[0] - 0.6, pr[3], B.x0, B.z1 + 1.2, 0.002);
+      flat(0xf3e6b8, pr[0] - 0.6, B.z1 + 0.2, B.x1 + 0.9, B.z1 + 1.2, 0.006);
+      flat(sea, -100, B.z1 + 1.0, 64, 62, -0.004).receiveShadow = true;
+      this.foam = flat(new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), pr[0] - 0.6, B.z1 + 0.95, B.x1 + 0.9, B.z1 + 1.35, 0.004);
+      flat(0xb08a5a, pr[0], pr[1], pr[2], pr[3], 0.012); for (let x = pr[0] + 1; x < pr[2]; x += 1) box(w, 0x9a7648, 0.05, 0.02, pr[3] - pr[1], x, 0.016, (pr[1] + pr[3]) / 2).castShadow = false;
+      for (let x = pr[0] + 0.5; x <= pr[2]; x += 2.5) box(w, 0xf6f1e4, 0.1, 0.8, 0.1, x, 0.4, pr[3] + 0.15); box(w, 0xf6f1e4, pr[2] - pr[0], 0.08, 0.08, (pr[0] + pr[2]) / 2, 0.8, pr[3] + 0.15);
+      box(w, 0x3f7a40, pr[2] - pr[0] - 1.4, 0.7, 0.6, (pr[0] + pr[2]) / 2 + 0.7, 0.35, pr[1] - 0.45); box(w, 0x3f7a40, 0.6, 0.7, pr[1] - PLAZA.z1 - 1.6, pr[0] + 0.1, 0.35, (pr[1] + PLAZA.z1 + 1.6) / 2 - 0.2);
+      for (const x of [pr[0] + 5, pr[0] + 13, pr[0] + 21]) { box(w, 0x23262b, 0.12, 2.6, 0.12, x, 1.3, pr[1] + 0.2); mesh('sph', 0xfff3c4, 0.22, 0.22, 0.22, x, 2.7, pr[1] + 0.2, w); box(w, 0x7a5a3c, 1.6, 0.1, 0.45, x + 3, 0.45, pr[3] - 0.1); }
+      box(w, 0x3f7a40, 0.6, 0.7, B.z1 - 17.4, B.x0 - 0.9, 0.35, (B.z0 + pr[1]) / 2 + 0.2).scale.z = (pr[1] - B.z0) / (B.z1 - 17.4);
+      box(w, 0x3f7a40, 0.6, 0.7, B.z0 - PARK.z1 + 0.6, B.x1 + 1.2, 0.35, (B.z0 + PARK.z1) / 2);
+      flat(0x9a7648, pi[0], pi[1] - 0.4, pi[2], pi[3], 0.14); for (let z = pi[1] + 0.4; z < pi[3]; z += 2) for (const x of [pi[0] + 0.1, pi[2] - 0.1]) box(w, 0x6a5038, 0.16, 0.9, 0.16, x, 0.1, z);
+      const boat = this.boat = new T.Group(); boat.position.set(pi[2] + 1.3, 0.05, pi[3] - 1.6); w.add(boat); box(boat, 0xf2c14e, 1.1, 0.3, 2, 0, 0.12, 0); box(boat, 0xfff8e0, 0.9, 0.08, 1.6, 0, 0.3, 0); box(boat, 0xd0432f, 0.9, 0.3, 0.12, 0, 0.45, -0.5);
+      UMBRELLAS.forEach(([x, z], i) => { const c = [0xd0432f, 0x2f80c4, 0xf2c14e, 0x39c16c, 0xff6f91, 0xf08a3c][i];
+        box(w, 0xf6f1e4, 0.08, 2.1, 0.08, x, 1.05, z); const u = mesh('cyl', c, 1.25, 0.16, 1.25, x, 2.1, z, w); u.rotation.z = 0.08; mesh('sph', 0xf6f1e4, 0.1, 0.1, 0.1, x, 2.25, z, w);
+        box(w, [0x39c1c1, 0xfff8e0, 0xff8a3c][i % 3], 0.7, 0.04, 1.5, x + 0.9, 0.03, z + 0.3).castShadow = false; });
+      const [k0, k1, k2] = BBLOCKS, kx = (k0[0] + k0[2]) / 2, kz = (k0[1] + k0[3]) / 2;
+      box(w, 0xf6f1e4, k0[2] - k0[0], 1.9, k0[3] - k0[1], kx, 0.95, kz); const ka = box(w, 0x2f80c4, k0[2] - k0[0] + 0.4, 0.1, 1.3, kx, 2.0, k0[3] + 0.4); ka.rotation.x = 0.2; for (let i = 0; i < 4; i++) box(w, 0xfff8e0, 0.5, 0.11, 1.3, k0[0] + 0.45 + i * 1.05, 2.003, k0[3] + 0.4).rotation.x = 0.2;
+      box(w, 0x14181c, k0[2] - k0[0] - 0.8, 0.7, 0.06, kx, 1.25, k0[3] + 0.02); box(w, 0x8a6a48, k0[2] - k0[0] - 0.4, 0.1, 0.4, kx, 0.9, k0[3] + 0.2); const km = marker('🍦', '#fff8e0', '#14181c'); km.position.set(kx, 3, kz); w.add(km);
+      const tx = (k1[0] + k1[2]) / 2, tz = (k1[1] + k1[3]) / 2; for (const dx of [-0.55, 0.55]) for (const dz of [-0.55, 0.55]) box(w, 0xf6f1e4, 0.1, 2.2, 0.1, tx + dx, 1.1, tz + dz); box(w, 0xd0432f, 1.4, 0.12, 1.4, tx, 2.2, tz); box(w, 0xf6f1e4, 1.5, 0.1, 1.5, tx, 3.3, tz); for (const dx of [-0.6, 0.6]) box(w, 0xf6f1e4, 0.08, 1.1, 0.08, tx + dx, 2.75, tz - 0.6);
+      box(w, 0x8e8a80, k2[2] - k2[0], 0.5, 0.08, (k2[0] + k2[2]) / 2, 0.25, (k2[1] + k2[3]) / 2);
+      for (const [x, z] of [[-7, 26.5], [-5, 26.5]]) box(w, 0xf6f1e4, 0.08, 1.6, 0.08, x, 0.8, z); box(w, 0xfff8e0, 2, 0.6, 0.03, -6, 1.3, 26.5); mesh('sph', 0xf6f1e4, 0.2, 0.2, 0.2, -4.2, 0.2, 27.4, w);
+      for (const [x, z] of [[-18, 23.2], [-9, 23.3], [9, 23.2], [19, 23.4], [B.x1 + 2.4, 27], [B.x1 + 2.2, 32]]) tree(w, x, z, 0.9);
+    }
     for (const x of [-24.5, -23.6, 19.5]) tree(w, x, 14 + (x % 3) * 2, 1);
     // Zimmer
     const R = ROOM;

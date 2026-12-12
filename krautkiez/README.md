@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v2.4.0)
+## Spielablauf (v2.5.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -73,5 +73,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v2.2** Mo ohne Grenzen: nimmt Anfragen selbst an und liefert (keine Tages- oder Größengrenze), jede Stufe bringt mehr Ertrag pro Deal (0/5/10/18/25 %), verteilt selbst Proben an Unbekannte, gelbes Namensschild `#palTag` mit Richtungspfeil; Proben-Fix: nach dem Laden laufen nur noch Unbekannte herum (`syncWalkers`), empfohlene Leute tauchen auf der Straße auf, sobald ihr Empfehler bekannt ist
 - ✅ **v2.3** Du bist der Boss – Team mit Stufen (`TEAM`, Erfahrung `s.cxp`, `crewLv`/`crewXp`): Botanikerin Paula gießt → erntet → pflanzt nach deinem Anbauplan (`s.plan`) → erfindet eigene Kreuzungen (`sim.breed(a, b)`, `s.breeds`, werden in `STRAINS` eingehängt, Nachfrage steigt mit dem Verkauf `s.hype`); Abpacker Emre wird schneller, kauft Tütchen nach und bekommt ein Fließband; Mo fährt je Stufe Fahrrad, E-Scooter, Moped, Auto (`PAL.lv[].ride`)
 - ✅ **v2.4** Weststadt – Karte etwa doppelt so groß: Straße bis x −72, Marktplatz mit Brunnen und Ständen (`PLAZA`, `STALLS`), Stadtwald mit See, Hütte und Lagerfeuer (`WOODS`, `WOOD_TREES`), Hindernisse `WCIRC`/`WBLOCKS`, 11 Treffpunkte ab `WEST_SPOT`, 6 neue Kunden (`PEOPLE[].west`, jetzt 24)
+- ✅ **v2.5** Südufer – Park bekommt ein Südtor, dahinter Strand mit Sonnenschirmen, Kiosk, Wachturm und begehbarem Steg (`BEACH`, `UMBRELLAS`, `BCIRC`/`BBLOCKS`), Uferpromenade nach Westen bis in den Stadtwald (Rundweg Park → Strand → Promenade → Wald → Straße), 9 Treffpunkte ab `BEACH_SPOT`, 5 neue Kunden (`PEOPLE[].beach`, jetzt 29)
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

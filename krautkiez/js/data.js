@@ -138,6 +138,11 @@ export const PEOPLE = [
   { id: 'ines', west: true, perk: { grow: 0.12 }, perkText: 'Pflanzen wachsen 12 % schneller', name: 'Försterin Ines', like: 'gold', mix: 'honig', size: [3, 6], pay: 1.3, look: { top: 0x4a6a3a, leg: 0x3a3426, hair: 0x8a5a2a, skin: 0xe2b08c }, say: 'Im Wald sieht uns keiner. Ich weiß, wie man Pflanzen glücklich macht.' },
   { id: 'pit', west: true, perk: { bagsDay: 5 }, perkText: 'Schenkt dir jeden Morgen 5 Tütchen', name: 'Angler Pit', like: 'purp', size: [3, 5], pay: 1.2, look: { top: 0xb9856a, leg: 0x4a5a3a, hair: 0x3a2a1a, skin: 0xc9966b }, say: 'Die Fische beißen nicht. Dann wenigstens was zum Träumen.' },
   { id: 'vito', west: true, perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Eismann Vito', like: 'gold', mix: 'feuer', size: [4, 7], pay: 1.35, look: { top: 0xf6f1e4, leg: 0xff6f91, hair: 0x14181c, skin: 0xb9855c }, say: 'Zwei Kugeln Vanille und dein Bestes – meine Stammgäste fragen schon.' },
+  { id: 'maya', beach: true, perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Surferin Maya', like: 'purp', mix: 'zit', size: [3, 5], pay: 1.25, look: { top: 0x39c1c1, leg: 0xf2c14e, hair: 0xe8c66a, skin: 0xd9a57c }, say: 'Nach der Welle ist vor der Welle. Dazwischen: dein Zeug.' },
+  { id: 'rolf', beach: true, perk: { heat: 1 }, perkText: 'Warnt dich: Verdacht sinkt schneller', name: 'Bademeister Rolf', like: 'hof', size: [3, 6], pay: 1.2, look: { top: 0xd0432f, leg: 0xf6f1e4, hair: 0x8a8a8a, skin: 0xc9966b }, say: 'Ich seh von meinem Turm alles. Auch die Streife. Verstehen wir uns?' },
+  { id: 'achim', beach: true, perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Kiosk-Achim', like: 'gold', mix: 'honig', size: [4, 7], pay: 1.3, look: { top: 0x2f80c4, leg: 0x3a3f4a, hair: 0x3a2a1a, skin: 0xf0c8a4 }, say: 'Pommes, Eis, Sonnencreme – und unterm Tresen was Besonderes.' },
+  { id: 'luzie', beach: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Luzie', like: 'purp', mix: 'minz', size: [2, 5], pay: 1.3, look: { top: 0xff6f91, leg: 0x2f80c4, hair: 0x14181c, skin: 0xb9855c }, say: 'Strandparty heute Abend. Ich brauch was für die ganze Clique.' },
+  { id: 'kapitaen', beach: true, perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Tretboot-Kapitän Uwe', like: 'gold', mix: 'feuer', size: [4, 8], pay: 1.4, look: { top: 0xf6f1e4, leg: 0x23364f, hair: 0xcfc8b6, skin: 0xe2b08c }, say: 'Auf dem Wasser fragt keiner. Bring es an den Steg.' },
   { id: 'bruno', perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Bruno', like: 'hof', mix: 'zit', size: [2, 4], pay: 1.1, park: true, look: { top: 0x7a5a3c, leg: 0x3d4b5c, hair: 0x4a3426, skin: 0xd9a57c }, say: 'Der Hund braucht Auslauf, ich brauch Entspannung.' },
   { id: 'lena', perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Lena', like: 'purp', mix: 'minz', size: [2, 4], pay: 1.2, park: true, look: { top: 0xff6f91, leg: 0x1f1f24, hair: 0x5a3a22, skin: 0xf0c8a4 }, say: 'Nach dem Laufen genau das Richtige.' },
   { id: 'kim', perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Kim', like: 'hof', mix: 'feuer', size: [2, 5], pay: 1.0, via: 'suse', look: { top: 0x4fb4ff, leg: 0x34495e, hair: 0x15151a, skin: 0xe9c09c }, say: 'Suse sagt, du lieferst sogar in den Park?' },
@@ -162,8 +167,14 @@ export const SINK = [3.2, -5.2], TABLE = [3.15, -2.3], BED = [-2.9, -1.1];
 export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5, 2.1], [18, 8.9],
   [-11, 14], [-6, 20.3], [0.5, 16.5], [12.5, 20.6], [11.5, 12.8], // ab Index 7: Park
   [27, 3], [37, 6], [44.5, 13.5], [30, 17.5], [36.5, 11.8], [24, 7.5], // ab Index 12: Hafen
-  [-30, 1.6], [-41, 8.9], [-52, 1.8], [-63, 8.8], [-40, 14.6], [-29, 21], [-36, 22.4], [-52, 15], [-66, 16], [-54, 28], [-67, 24]]; // ab Index 18: Weststadt
-export const HARBOR_SPOT = 12, WEST_SPOT = 18;
+  [-30, 1.6], [-41, 8.9], [-52, 1.8], [-63, 8.8], [-40, 14.6], [-29, 21], [-36, 22.4], [-52, 15], [-66, 16], [-54, 28], [-67, 24], // ab Index 18: Weststadt
+  [-12, 26], [6, 25.6], [16, 33.5], [-6, 34.5], [9, 41], [-15.5, 31.5], [-27, 30.2], [-38, 32], [-44, 29.6]]; // ab Index 29: Strand + Promenade
+export const HARBOR_SPOT = 12, WEST_SPOT = 18, BEACH_SPOT = 29;
+// Südufer (v2.5): Park-Südtor → Strand mit Steg, Promenade nach Westen bis in den Stadtwald
+export const BEACH = { x0: -20, x1: 21, z0: 24.2, z1: 36, gate: 1.3, pier: [8, 36, 10, 42.5], prom: [-46, 28.6, -20, 33] };
+export const UMBRELLAS = [[-14, 29], [-8, 31.5], [-2.5, 28.6], [4, 31.8], [12, 29.2], [17.5, 31.4]];
+export const BCIRC = UMBRELLAS.map(([x, z]) => [x, z, 0.22]);
+export const BBLOCKS = [[13.5, 24.4, 17.5, 26.2], [-19.6, 33.6, -18.2, 35], [-4.6, 24.6, -0.1 - 1.3, 24.9]]; // Kiosk, Wachturm, Fahrradständer
 // Weststadt (v2.4): Straße bis x −72, südlich davon Marktplatz und Stadtwald mit See
 export const PLAZA = { x0: -46, x1: -25.5, z0: 10.2, z1: 24, fountain: [-35, 17, 1.7] };
 export const STALLS = [[-43.5, 11.6, -40.8, 13], [-31.5, 11.6, -28.8, 13], [-44.5, 20.6, -41.8, 22]];
@@ -187,6 +198,7 @@ export const WOOD_TREES = (() => {
     if (Math.hypot(x - W.lake[0], z - W.lake[1]) < W.lake[2] + 1.3) continue;
     if (Math.abs(x + 58.3) < 1.7 && z < 18.5) continue;                       // Waldweg
     if (x < W.hut[2] + 1.2 && z > W.hut[1] - 1.4) continue;
+    if (x > -51.5 && z > 27.6) continue;                                      // Zugang zur Promenade
     if (keep.some((q) => Math.hypot(x - q[0], z - q[1]) < 2.4) || out.some((q) => Math.hypot(x - q[0], z - q[1]) < 2.3)) continue;
     out.push([+x.toFixed(2), +z.toFixed(2)]);
   }

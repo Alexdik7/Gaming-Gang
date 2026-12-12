@@ -224,7 +224,7 @@ test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', ()
   sim.s.cust.lena.known = true; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
   sim.newOrder('lena'); const o = sim.s.orders.find((o) => o.who === 'lena'); sim.accept(o.id);
   assert.ok(o.spot >= PARK_SPOT, 'Park-Treffpunkt');
-  assert.equal(PEOPLE.length, 24);
+  assert.equal(PEOPLE.length, 29); assert.equal(new Set(PEOPLE.map((p) => p.id)).size, PEOPLE.length, 'IDs eindeutig');
 });
 
 test('Tagesbericht: Einnahmen und Ausgaben werden gezählt', () => {
@@ -464,4 +464,21 @@ test('Weststadt: Straße, Marktplatz und Wald sind begehbar, Treffpunkte frei', 
   assert.equal(w.length, 6, sim.walkers.map((q) => q.id).join(' ')); for (const q of w) assert.ok(sim.free(q.x, q.z) && sim.free(q.a + 0.2, q.z) && sim.free(q.b - 0.2, q.z), q.id);
   sim.s.cust.frieda.known = true; sim.s.orders.push({ id: 1, who: 'frieda', strain: 'hof', n: 3, pay: 50, st: 'offer', until: sim.abs + 99 });
   assert.ok(sim.accept(1)); assert.ok(sim.s.orders[0].spot >= WEST_SPOT);
+});
+
+test('Südufer: Parktor, Strand, Steg und Promenade bilden einen Rundweg', async () => {
+  const { SPOTS, BEACH_SPOT, BEACH } = await import('../js/data.js');
+  const sim = new Sim(null, rng());
+  for (const [x, z] of SPOTS.slice(BEACH_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35), `Platz für den Läufer ${x}/${z}`); }
+  // zu Fuß vom Park über den Strand und die Promenade in den Wald
+  const walk = (pts) => { for (let i = 1; i < pts.length; i++) { const [x0, z0] = pts[i - 1], [x1, z1] = pts[i], n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.2); for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n; assert.ok(sim.free(x, z), `Weg frei bei ${x.toFixed(1)}/${z.toFixed(1)}`); } } };
+  walk([[0, 18], [0, 25.5], [-19, 26.6], [-19.5, 30.5], [-45.5, 30.5], [-48.5, 30.2]]);
+  walk([[0, 25.5], [9, 34], [9, 42]]);
+  // ohne die Straße zu benutzen vom Park bis zum Waldweg
+  const key = (x, z) => Math.round(x * 4) + ':' + Math.round(z * 4), seen = new Set([key(0, 18)]), q = [[0, 18]]; let hit = false;
+  while (q.length && !hit) { const [x, z] = q.pop(); if (Math.hypot(x + 58.3, z - 12) < 0.5) hit = true; for (const [dx, dz] of [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]]) { const nx = x + dx, nz = z + dz; if (nz < 10.6 || seen.has(key(nx, nz)) || !sim.free(nx, nz)) continue; seen.add(key(nx, nz)); q.push([nx, nz]); } }
+  assert.ok(hit, 'Rundweg Park → Strand → Promenade → Wald');
+  assert.ok(!sim.free(5, 40), 'Wasser'); assert.ok(!sim.free(5, 23.2), 'Hecke'); assert.ok(!sim.free(-30, 27), 'hinter dem Marktplatz');
+  const w = sim.walkers.filter((q) => PEOPLE.find((p) => p.id === q.id).beach);
+  assert.equal(w.length, 5); for (const q of w) for (let x = q.a; x <= q.b; x += 0.5) assert.ok(sim.free(x, q.z), q.id + ' ' + x + '/' + q.z);
 });

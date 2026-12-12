@@ -54,7 +54,7 @@ export class Ambient {
       const x = -25 + R() * 50, z = PARK.z0 + 0.2 + R() * 15.5;
       const inPark = x > PARK.x0 && x < PARK.x1 && z < PARK.z1;
       if (inPark ? onPath(x, z) : !(z > PARK.z1 + 1.6 || Math.abs(x) > PARK.x1 + 1.6)) continue;
-      if (x > 20.5) continue;
+      if (x > 20.5 || z > 23.4) continue;
       spots.push([x, z, R()]);
     }
     const grass = this.grass = new T.InstancedMesh(new T.ConeGeometry(1, 1, 4), new T.MeshLambertMaterial(), spots.length * 2);

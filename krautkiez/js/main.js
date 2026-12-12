@@ -2,13 +2,13 @@
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
 import { Music } from './music.js';
-import { TEAM, PLAZA, WOODS } from './data.js';
+import { TEAM, PLAZA, WOODS, BEACH } from './data.js';
 import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR, PAL, GARDEN } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '2.4.0';
+const VERSION = '2.5.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -147,16 +147,16 @@ let guideNow = null;
 const mini = $('mini'), mc = mini.getContext('2d'); let miniN = 0;
 mini.addEventListener('click', () => { mini.classList.toggle('big'); beep(600, 0.04); });
 function drawMini() {
-  const s = sim.s, W = mini.width, H = mini.height, k = W / 123, X = (x) => (x + 75) * k, Z = (z) => (z + 7) * (H / 39);
+  const s = sim.s, W = mini.width, H = mini.height, k = W / 123, X = (x) => (x + 75) * k, Z = (z) => (z + 7) * (H / 51);
   const R = (c, x0, z0, x1, z1) => { mc.fillStyle = c; mc.fillRect(X(x0), Z(z0), (x1 - x0) * k, Z(z1) - Z(z0)); };
   const dot = (x, z, c, r = 5, ring = '#14181c') => { mc.beginPath(); mc.arc(X(x), Z(z), r, 0, 7); mc.fillStyle = c; mc.fill(); mc.lineWidth = 2; mc.strokeStyle = ring; mc.stroke(); };
-  R('#6fa85c', -75, -7, 48, 32); R('#a59f93', -75, -6.5, 47, 0); R('#b9b4a8', -75, 0, 26, STREET.z1); R('#4a4d55', -75, STREET.roadZ0, 26, STREET.roadZ1);
+  R('#6fa85c', -75, -7, 48, 44); R('#2f7fb8', -75, BEACH.z1 + 1, 48, 44); R('#e8d6a0', BEACH.x0, BEACH.z0, BEACH.x1, BEACH.z1 + 1); R('#b08a5a', BEACH.prom[0], BEACH.prom[1], BEACH.prom[2], BEACH.prom[3]); R('#e8d6a0', BEACH.prom[0], BEACH.prom[3], BEACH.x0, BEACH.z1 + 1); R('#9a7648', BEACH.pier[0], BEACH.pier[1], BEACH.pier[2], BEACH.pier[3]); R('#d9c9a0', -1.3, 19, 1.3, BEACH.z0); R('#a59f93', -75, -6.5, 47, 0); R('#b9b4a8', -75, 0, 26, STREET.z1); R('#4a4d55', -75, STREET.roadZ0, 26, STREET.roadZ1);
   R('#d8cfbb', PLAZA.x0, STREET.z1, PLAZA.x1, PLAZA.z1); R('#4f8a48', WOODS.x0, STREET.z1, WOODS.x1, WOODS.z1);
-  for (const c of [PLAZA.fountain, WOODS.lake]) { mc.beginPath(); mc.ellipse(X(c[0]), Z(c[1]), c[2] * k, c[2] * (H / 39), 0, 0, 7); mc.fillStyle = '#4f9fd8'; mc.fill(); }
+  for (const c of [PLAZA.fountain, WOODS.lake]) { mc.beginPath(); mc.ellipse(X(c[0]), Z(c[1]), c[2] * k, c[2] * (H / 51), 0, 0, 7); mc.fillStyle = '#4f9fd8'; mc.fill(); }
   R('#8fca72', PARK.x0, PARK.z0, PARK.x1, PARK.z1); R('#d9c9a0', -1.3, STREET.z1, 1.3, 19); R('#d9c9a0', -14, 12.2, 14, 13.4); R('#d9c9a0', -14, 19.6, 14, 20.9);
   R(s.ups.garden ? '#9a7f55' : '#7fb568', GARDEN.x0, GARDEN.z0, GARDEN.x1, GARDEN.z1);
   mc.beginPath(); mc.arc(X(POND[0]), Z(POND[1]), POND[2] * k, 0, 7); mc.fillStyle = '#4f9fd8'; mc.fill();
-  R('#2f7fb8', HARBOR.x0 - 1, HARBOR.z1 + 0.8, 48, 32); R('#8d9299', HARBOR.x0, -0.2, HARBOR.x1 + 0.8, HARBOR.z1 + 0.8); R('#2f7fb8', HARBOR.x1 + 0.8, -7, 48, 32);
+  R('#2f7fb8', HARBOR.x0 - 1, HARBOR.z1 + 0.8, 48, 44); R('#8d9299', HARBOR.x0, -0.2, HARBOR.x1 + 0.8, HARBOR.z1 + 0.8); R('#2f7fb8', HARBOR.x1 + 0.8, -7, 48, 44);
   R('#f2d9a0', ROOM.x0, ROOM.z0, s.ups.room2 ? ROOM2.x1 : ROOM.x1, ROOM.z1); mc.strokeStyle = '#14181c'; mc.lineWidth = 2; mc.strokeRect(X(ROOM.x0), Z(ROOM.z0), ((s.ups.room2 ? ROOM2.x1 : ROOM.x1) - ROOM.x0) * k, Z(ROOM.z1) - Z(ROOM.z0));
   for (const it of SHOP) if (it.kind === 'biz' && s.ups[it.id]) dot(it.x, -1, hex(it.col), 4);
   for (const t of sim.thugs) if (t.on) dot(t.x, t.z, '#c23bd0', 4);
