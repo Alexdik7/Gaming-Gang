@@ -142,6 +142,16 @@ export const TEAM = {
   ],
 };
 
+// Späherin (v3.3): zweite Loyalitäts-Figur – steht Schmiere, der Verdacht der Polizei steigt langsamer
+export const SCOUT = {
+  name: 'Juna', rank: 2, col: 0x8a5cd6,
+  lv: [
+    { xp: 0, title: 'Aufpasserin', slow: 0.15, text: 'Verdacht steigt 15 % langsamer' },
+    { xp: 3, title: 'Späherin', slow: 0.25, text: 'Verdacht steigt 25 % langsamer' },
+    { xp: 8, title: 'Schatten', slow: 0.35, fine: 0.25, text: '35 % langsamer, Strafen 25 % kleiner' },
+    { xp: 16, title: 'Sechster Sinn', slow: 0.45, fine: 0.5, text: '45 % langsamer, Strafen halbiert' },
+  ],
+};
 export const PAL = {
   name: 'Mo', after: 5, tip: 25, look: { top: 0xf2c14e, leg: 0x3a4a6a, hair: 0x2a1d14, skin: 0xb98058 },
   lv: [

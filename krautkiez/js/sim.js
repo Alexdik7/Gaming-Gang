@@ -1,7 +1,7 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
 import { FERTS } from './data.js';
 import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT, ISLE, ICIRC, ISLE_SPOT } from './data.js';
-import { TRAITS, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
+import { TRAITS, SCOUT, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -155,10 +155,10 @@ export class Sim {
   }
   bust() {
     const s = this.s, C = BAL.cop, lost = Math.min(C.carry, this.total(s.bags));
-    const fine = Math.min(s.money, Math.round(Math.max(C.minFine, s.money * C.fine) * (this.perk('fine') ? 0.5 : 1)));
+    const fine = Math.min(s.money, Math.round(Math.max(C.minFine, s.money * C.fine) * (this.perk('fine') ? 0.5 : 1) * (1 - (this.scoutL.fine || 0))));
     let take = C.carry; // man trägt höchstens so viel bei sich – der Rest liegt sicher zuhause
     for (const k of Object.keys(s.bags).sort((a, b) => prod(a).mul - prod(b).mul)) { const n = Math.min(take, s.bags[k].n); s.bags[k].n -= n; take -= n; }
-    s.money -= fine; s.stat.busts++; this.td.spent += fine;
+    s.money -= fine; s.stat.busts++; this.td.bust = 1; this.td.spent += fine;
     this.busy = null; this.heat = 0; this.endChase(C.cool);
     this.emit('bust', { fine, lost });
   }
@@ -190,11 +190,11 @@ export class Sim {
       if (out && c.pd < C.catch) return this.bust();
       if (!out) this.homeT += dt; else this.homeT = 0;
       c.lost = c.pd > C.lose ? c.lost + dt : 0;
-      if (this.homeT > C.homeT || c.lost > C.loseT) { this.endChase(12); this.heat = 35; this.emit('escape', {}); this.xp(4); }
+      if (this.homeT > C.homeT || c.lost > C.loseT) { this.endChase(12); this.heat = 35; this.emit('escape', {}); this.xp(4); this.scoutXp(1); }
       return;
     }
     const goods = this.total(s.bags), h0 = this.heat;
-    if (goods > 0 && this.seenBy()) this.heat += (C.rise + C.perBag * Math.min(goods, 10)) * dt;
+    if (goods > 0 && this.seenBy()) this.heat += (C.rise + C.perBag * Math.min(goods, 10)) * (1 - (this.scoutL.slow || 0)) * dt;
     else this.heat -= C.decay * (1 + this.perk('heat')) * dt;
     this.heat = clamp(this.heat, 0, 100);
     if (h0 < 30 && this.heat >= 30) this.emit('warn', {});
@@ -530,6 +530,7 @@ export class Sim {
       for (const k of ['plant', 'reap', 'care', 'pack']) if ((t1[k] || 0) > (t0[k] || 0)) nt[k] = t1[k] - (t0[k] || 0);
       if (Object.keys(nt).length) this.td.night = nt;
     }
+    if (!this.td.bust) this.scoutXp(1);   // ein Tag ohne Festnahme
     const sd = this.perk('seedDay'), bd = this.perk('bagsDay');
     if (sd) s.seeds.hof = (s.seeds.hof || 0) + sd;
     if (bd) s.baggies += bd;
@@ -556,6 +557,11 @@ export class Sim {
   // ---------- Team ----------
   // ---------- Lehrling ----------
   get palLv() { const x = this.s.pal?.xp || 0; let i = 0; PAL.lv.forEach((l, k) => { if (x >= l.xp) i = k; }); return i; }
+  // ---------- Späherin ----------
+  get scoutLv() { const x = this.s.scout?.xp ?? -1; let i = -1; SCOUT.lv.forEach((l, k) => { if (x >= l.xp) i = k; }); return i; }
+  get scoutL() { return SCOUT.lv[this.scoutLv] || {}; }
+  scoutJoin() { const s = this.s; if (s.scout || this.rank < SCOUT.rank) return false; s.scout = { xp: 0 }; this.emit('scout', { join: 1 }); return true; }
+  scoutXp(n) { const s = this.s; if (!s.scout) return; const a = this.scoutLv; s.scout.xp += n; if (this.scoutLv > a) this.emit('scout', { lvl: this.scoutLv }); }
   palJoin() {
     const s = this.s;
     if (s.pal || s.stat.deals < PAL.after) return false;
@@ -895,7 +901,7 @@ export class Sim {
     this.police(dt);
     this.crewTick(dt);
     this.thugTick(dt);
-    if ((this.questT += dt) > 0.5) { this.questT = 0; if (s.stat.deals) this.questCheck(); if (!s.pal && !s.palAsk && s.stat.deals >= PAL.after) { s.palAsk = 1; this.emit('pal', { ask: 1 }); } }
+    if ((this.questT += dt) > 0.5) { this.questT = 0; if (s.stat.deals) this.questCheck(); if (!s.pal && !s.palAsk && s.stat.deals >= PAL.after) { s.palAsk = 1; this.emit('pal', { ask: 1 }); } if (!s.scout && !s.scoutAsk && this.rank >= SCOUT.rank) { s.scoutAsk = 1; this.emit('scout', { ask: 1 }); } }
     this.grow(dt);
     const carry = this.total(s.bags) > 0;
     for (const w of this.walkers) {

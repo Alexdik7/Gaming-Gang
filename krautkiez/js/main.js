@@ -2,13 +2,13 @@
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
 import { Music } from './music.js';
-import { TRAITS, TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE } from './data.js';
+import { TRAITS, SCOUT, TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE } from './data.js';
 import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR, PAL, GARDEN } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '3.2.0';
+const VERSION = '3.3.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -117,6 +117,7 @@ function events() {
     else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'pal' && e.txt) toast(e.txt);
+    else if (e.t === 'scout') { SFX.rank(); toast(e.ask ? `<b>${SCOUT.name}</b> will für dich Schmiere stehen – schau im Handy unter Team` : e.join ? `<b>${SCOUT.name}</b> passt jetzt auf. Der Verdacht steigt langsamer.` : `${SCOUT.name} ist jetzt <b>${SCOUT.lv[e.lvl].title}</b>: ${SCOUT.lv[e.lvl].text}`, true); }
     else if (e.t === 'pal') { SFX.rank(); toast(e.ask ? `<b>${PAL.name}</b> will für dich laufen – schau im Handy unter Team` : e.join ? `<b>${PAL.name}</b> läuft jetzt für dich. Kein Lohn – nur Vertrauen.` : `${PAL.name} ist jetzt <b>${PAL.lv[e.lvl].title}</b>: ${PAL.lv[e.lvl].text}`, true); }
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
@@ -331,6 +332,12 @@ function renderPhone() {
     }
   } else if (tab === 'crew') {
     const wage = Object.keys(s.crew).reduce((n, k) => n + CREW[k].wage, 0);
+    h += '<div class="h">Späherin – steht für dich Schmiere</div>';
+    if (!s.scout) h += sim.rank >= SCOUT.rank
+      ? `<div class="card on"><div class="av" style="background:${hex(SCOUT.col)}"></div><div class="g">${SCOUT.name} · will aufpassen<small>„Ich seh die Streife, bevor sie dich sieht. Ich will nur dazugehören.“<br>${SCOUT.lv[0].text}. Kein Lohn.</small></div><button class="btn" data-scout="1">Aufnehmen</button></div>`
+      : `<div class="card"><div class="av" style="background:#cfc8b6;text-align:center;line-height:34px;font-weight:900">?</div><div class="g">Jemand hat ein Auge auf die Streife …<small>Kommt ab Rang ${SCOUT.rank + 1}.</small></div></div>`;
+    else { const lv = sim.scoutLv, L = SCOUT.lv[lv], N = SCOUT.lv[lv + 1];
+      h += `<div class="card on"><div class="av" style="background:${hex(SCOUT.col)}"></div><div class="g">${SCOUT.name} · ${L.title} <span class="stars">${'★'.repeat(lv + 1)}${'☆'.repeat(3 - lv)}</span><small>${L.text}.<br>${N ? `Nächste Stufe: ${N.text} (${s.scout.xp}/${N.xp})` : 'Höchste Stufe erreicht.'}<br>Lernt mit jedem Tag ohne Festnahme und jeder Flucht.</small></div></div>`; }
     h += '<div class="h">Lehrling – verdient sich dein Vertrauen</div>';
     if (!s.pal) h += s.stat.deals >= PAL.after
       ? `<div class="card on"><div class="av" style="background:${hex(PAL.look.top)}"></div><div class="g">${PAL.name} · will mitmachen<small>„Ich hab gesehen, wie du das machst. Ich will kein Geld – ich will lernen.“<br>Fängt klein an: ${PAL.lv[0].text}.</small></div><button class="btn" data-pal="join">Aufnehmen</button></div>`
@@ -416,6 +423,7 @@ $('phone').addEventListener('click', (e) => {
   else if (d.rename) { let n = null; try { n = prompt('Name deiner Sorte (höchstens 16 Zeichen):', STRAINS[d.rename].name); } catch {} if (!n || !sim.renameBreed(d.rename, n)) return; }
   else if (d.hire) { if (sim.hire(d.hire)) SFX.rank(); }
   else if (d.pal === 'auto' || d.pal === 'samp') { sim.s.pal[d.pal] = sim.s.pal[d.pal] === false; }
+  else if (d.scout) { if (!sim.scoutJoin()) return; events(); }
   else if (d.pal) { if (!(d.pal === 'join' ? sim.palJoin() : sim.palTip())) return; events(); }
   else if (d.fire) { if (t.dataset.sure) sim.fire(d.fire); else { t.dataset.sure = 1; t.textContent = 'Sicher?'; return; } }
   else if (d.reset) {
