@@ -262,6 +262,7 @@ function finale() {
 // Was das Team heute ohne dich geschafft hat
 function teamRows(t, n) {
   if (!t) return '';
+  if (n) { t = { ...t }; for (const k in n) t[k] -= n[k]; }   // Tageszeilen ohne die Nachtarbeit
   const r = [], row = (a, b) => r.push(`<div class="row" style="font-size:14px;gap:10px"><span style="white-space:nowrap">${a}</span><b style="text-align:right">${b}</b></div>`);
   if (t.plant || t.reap || t.care) row(`🌱 ${CREW.gardener.name}`, [t.plant && `${t.plant}× gepflanzt`, t.reap && `${t.reap}× geerntet`, t.care && `${t.care}× gepflegt`].filter(Boolean).join(' · '));
   if (t.pack) row(`📦 ${CREW.packer.name}`, `${t.pack} Tütchen gepackt`);
