@@ -568,3 +568,16 @@ test('v2.9: Tagesbericht zählt mit, was das Team allein geschafft hat', () => {
   assert.ok(t.plant >= 3 && t.pack >= 5 && t.buy > 0, JSON.stringify(t)); assert.equal(t.mo, 1); assert.ok(t.moE > 0);
   sim.sleep(); assert.equal(s.today.team, undefined, 'neuer Tag, neues Protokoll');
 });
+
+test('v3.0: Nachtschicht – Team arbeitet im Schlaf weiter, geliefert wird nicht', () => {
+  const sim = new Sim(null, rng(4)); const s = sim.s; sim.ev = [];
+  s.money = 3000; s.xp = 99999; s.crew.gardener = 1; s.crew.packer = 1; s.cxp.gardener = 80; s.plan = 'hof'; s.seeds.hof = 9;
+  s.baggies = 30; s.buds = { hof: { n: 6, q: 0.8 } }; sim.palJoin(); s.cust.benno.known = true;
+  s.orders = [{ id: 5, who: 'benno', strain: 'hof', n: 2, pay: 30, st: 'on', until: sim.abs + 9999, spot: 3, big: true }];
+  const deals = s.stat.deals, packed = s.stat.packed; let day = null;
+  sim.sleep(); for (const e of sim.ev) if (e.t === 'day') day = e;
+  assert.ok(day && day.night, 'Bericht hat Nachtschicht'); assert.ok(day.night.plant >= 3 && day.night.pack >= 3, JSON.stringify(day.night));
+  assert.ok(s.stat.packed > packed); assert.equal(s.stat.deals, deals, 'nachts keine Lieferung'); assert.ok(!day.mo);
+  // ohne Team keine Nachtschicht
+  const b = new Sim(null, rng(4)); b.ev = []; b.sleep(); assert.ok(!b.ev.find((e) => e.t === 'day').night);
+});

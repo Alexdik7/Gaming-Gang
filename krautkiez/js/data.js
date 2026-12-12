@@ -7,6 +7,7 @@ export const BAL = {
   dayStart: 7 * 60,      // 07:00
   dayEnd: 26 * 60,       // 02:00 nachts: man schläft ein
   sleepFrom: 20 * 60,    // ab 20:00 darf man ins Bett
+  nightShift: 45,        // Sekunden, die Botanikerin und Abpacker nachts weiterarbeiten
   nightGrow: 70,         // Sekunden Wachstum über Nacht
   canMax: 8,             // Füllungen der Gießkanne
   waterPer: 0.55,        // Wasser pro Gießen

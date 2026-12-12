@@ -519,6 +519,15 @@ export class Sim {
     for (const o of s.orders) if (o.st === 'on' && !o.big) this.miss(o, true);
     s.orders = s.orders.filter((o) => o.big && o.st === 'on');
     for (let i = 0; i < BAL.nightGrow; i++) this.grow(1, true);
+    if (s.crew.gardener || s.crew.packer) {   // Nachtschicht: Botanikerin und Abpacker arbeiten weiter, geliefert wird nachts nicht
+      const t0 = { ...(this.td.team || {}) }, n = this.ev.length;
+      this.night = true;
+      for (let i = 0; i < BAL.nightShift * 10; i++) this.crewTick(0.1);
+      this.night = false; this.ev.length = n;
+      const t1 = this.td.team || {}, nt = {};
+      for (const k of ['plant', 'reap', 'care', 'pack']) if ((t1[k] || 0) > (t0[k] || 0)) nt[k] = t1[k] - (t0[k] || 0);
+      if (Object.keys(nt).length) this.td.night = nt;
+    }
     const sd = this.perk('seedDay'), bd = this.perk('bagsDay');
     if (sd) s.seeds.hof = (s.seeds.hof || 0) + sd;
     if (bd) s.baggies += bd;
@@ -715,7 +724,7 @@ export class Sim {
       k.busy = !!key && s.baggies > 0; k.belt = !!L.belt;
       if (k.busy && (k.t += dt) > L.every) { k.t = 0; s.buds[key].n--; s.baggies--; this.addStock(s.bags, key, 1, Math.min(1, s.buds[key].q + (L.q || 0))); s.stat.packed++; k.n = (k.n || 0) + 1; this.tm('pack'); this.crewXp('packer'); }
     }
-    if (s.crew.runner) {
+    if (s.crew.runner && !this.night) {
       const r = cw.runner;
       if (r.o && (!s.orders.includes(r.o) || this.have(r.o.strain) < r.o.n)) r.o = null;
       if (!r.o) r.o = s.orders.find((o) => o.st === 'on' && o !== cw.pal.o && this.have(o.strain) >= o.n) || null;
@@ -730,7 +739,7 @@ export class Sim {
         } else this.deal(o, true);
       }
     }
-    if (s.pal) {
+    if (s.pal && !this.night) {
       const r = cw.pal, L = PAL.lv[this.palLv];
       if (r.o && (!s.orders.includes(r.o) || this.have(r.o.strain) < r.o.n)) r.o = null;
       const pl = s.pal, open = (st) => s.orders.filter((o) => o.st === 'on' && o.strain === st).reduce((n, o) => n + o.n, 0);
