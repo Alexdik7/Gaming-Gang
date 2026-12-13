@@ -1,6 +1,6 @@
 # Formwerk – Projektgedächtnis für Claude Code
 
-Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.4.0**. Ausführliche Doku: `README.md`.
+Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.5.0**. Ausführliche Doku: `README.md`.
 
 ## Starten und prüfen
 - Server: `python3 -m http.server 8057` in diesem Ordner, dann http://localhost:8057/
@@ -18,6 +18,7 @@ Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM
 - `js/body.js` – 3D-Figur: three.js r160 (`lib/`), CC0-Modell von Quaternius (`models/mann.glb`, `frau.glb`). Ein WebGL-Renderer malt in `canvas.b3[data-ex]`; `data-live` = bewegt, sonst Standbild aus dem Cache.
 - `js/app.js` – Oberfläche: Seiten `PAGES`, Aktionen `A` über `data-a`, Eingaben `C` über `data-c`, `media(e, cls)` für die Figur. Trainings-Übersicht im Kreis: `PAGES.wover`, Blatt `woSheet`, Aktionen `wo/wmod/wsk/wmv/wgo`, übersprungen = `it.skip`.
 - v0.4: Muskel-Karte `muscleMap()` (app.js) + `ST.muscles`/`ST.streak` (stats.js), Körper-Einfärbung über `e.map` in body.js; Steigerung in `startWorkout` (`it.up`, `S.profile.prog`); Zwischenhaltungen einer Bewegung über `k: [...]` in `MOVES`; Ansagen `say()`, Vibration `buzz()`, Wischen am Ende von app.js.
+- v0.5: Aufwärmen `warmup(d)` (Einträge mit `warm: 1`, `S.profile.warm`), Notiz `s.note`, Gewichte `S.weights`, Plan teilen `A.pshare`/`A.pload` (Code `FWP.` + Base64).
 - `sw.js` – Offline-Speicher. Bei JEDER Änderung `CACHE` erhöhen, neue Dateien in `FILES` eintragen.
 
 ## Offene Punkte

@@ -21,13 +21,18 @@ const out = process.argv[2];
   await shot('07-plan');
   await tap('[data-a=addex]'); await p.fill('[data-c=q]', 'plank'); await shot('08-bibliothek'); await tap('.ex'); await shot('09-uebung'); await tap('[data-a=pickex]');
   const n = await p.evaluate(() => FW.S().plans[0].days[0].items.length); ok(n === 7, 'Übung nicht hinzugefügt: ' + n);
+  // Plan teilen und wieder laden
+  await p.evaluate(() => { window.__c = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__c = t; } }, configurable: true }); });
+  await tap('[data-a=tab][data-p=plans]'); await tap('.opt'); await tap('[data-a=pshare]'); const code = await p.evaluate(() => window.__c); ok(code.startsWith('FWP.'), 'kein Plan-Code');
+  await tap('[data-a=tab][data-p=plans]'); await p.fill('#pcode', code); await tap('[data-a=pload]'); ok(await p.evaluate(() => FW.S().plans.length === 2 && FW.S().plans[1].days[0].items.length === 7), 'Plan-Code nicht geladen');
+  await p.evaluate(() => { FW.S().plans.pop(); });
   await tap('[data-a=tab][data-p=home]'); await tap('[data-a=start]');
   // Übersicht im Kreis: Übung öffnen, Sätze ändern, überspringen, umsortieren
-  await tap('[data-a=wov]'); ok((await p.$$('.ring .rn')).length === 7, 'Kreis unvollständig'); await shot('10a-uebersicht');
-  await tap('.rn[data-i="2"]'); await tap('[data-a=wmod][data-k=sets][data-d="1"]'); await tap('[data-a=wmod][data-k=tgt][data-d="1"]'); await shot('10b-uebung-gross');
-  const o0 = await p.evaluate(() => { const it = FW.S().cur.items[2]; return [it.sets.length, it.ex]; });
-  await tap('[data-a=wsk]'); ok(await p.evaluate(() => FW.S().cur.items[2].skip === 1), 'nicht übersprungen'); await tap('[data-a=wsk]');
-  await tap('.sh [data-a=wmv][data-d="-1"]'); ok(await p.evaluate((x) => FW.S().cur.items[1].ex === x, o0[1]), 'nicht umsortiert');
+  await tap('[data-a=wov]'); ok((await p.$$('.ring .rn')).length === await p.evaluate(() => FW.S().cur.items.length) && await p.evaluate(() => FW.S().cur.items.filter((i) => i.warm).length >= 2), 'Kreis unvollständig'); await shot('10a-uebersicht');
+  await tap('.rn[data-i="4"]'); await tap('[data-a=wmod][data-k=sets][data-d="1"]'); await tap('[data-a=wmod][data-k=tgt][data-d="1"]'); await shot('10b-uebung-gross');
+  const o0 = await p.evaluate(() => { const it = FW.S().cur.items[4]; return [it.sets.length, it.ex]; });
+  await tap('[data-a=wsk]'); ok(await p.evaluate(() => FW.S().cur.items[4].skip === 1), 'nicht übersprungen'); await tap('[data-a=wsk]');
+  await tap('.sh [data-a=wmv][data-d="-1"]'); ok(await p.evaluate((x) => FW.S().cur.items[3].ex === x, o0[1]), 'nicht umsortiert');
   await tap('[data-a=close]'); await tap('.rc');
   // Training: alles durchklicken
   let sets = 0, shots = 0;
@@ -40,9 +45,9 @@ const out = process.argv[2];
     throw new Error('Training hängt');
   }
   ok(sets > 15, 'zu wenige Sätze: ' + sets);
-  await p.evaluate(() => { FW.S().cur.start -= 52 * 60000; }); await tap('[data-a=rpe][data-v="7"]'); await shot('13-fertig');
+  await p.evaluate(() => { FW.S().cur.start -= 52 * 60000; }); await tap('[data-a=rpe][data-v="7"]'); await p.fill('[data-c=note]', 'Lief gut'); await p.dispatchEvent('[data-c=note]', 'change'); await shot('13-fertig');
   await tap('[data-a=wsave]'); await shot('14-einheit');
-  const s = await p.evaluate(() => FW.S().log[0]); ok(s && s.kcal > 150 && s.rpe === 7 && s.items.length === 7, 'Einheit falsch: ' + JSON.stringify(s && [s.kcal, s.rpe]));
+  const s = await p.evaluate(() => FW.S().log[0]); ok(s && s.kcal > 150 && s.rpe === 7 && s.items.length >= 9 && s.items[0].warm && s.note === 'Lief gut', 'Einheit falsch: ' + JSON.stringify(s && [s.kcal, s.rpe]));
   ok(await p.evaluate(() => FW.S().plans[0].next === 1 && !FW.S().cur), 'nächster Tag nicht gesetzt');
   // zweite Einheit (älter) für die Kurven, dann Auswertung
   await p.evaluate(() => { const S = FW.S(), a = JSON.parse(JSON.stringify(S.log[0])); for (let k = 1; k <= 5; k++) { const c = JSON.parse(JSON.stringify(a)); c.id = 'o' + k; c.date -= k * 4 * 864e5; c.kcal -= k * 12; c.dur -= k * 120; c.items.forEach((it) => it.sets.forEach((x) => x.v = Math.max(1, x.v - k))); S.log.unshift(c); } FW.go('stats'); });

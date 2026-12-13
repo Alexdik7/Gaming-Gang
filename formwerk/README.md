@@ -4,7 +4,7 @@ Web-App fürs iPhone (über „Zum Home-Bildschirm“): Ziel wählen, Trainingsp
 
 Live: https://alexdik7.github.io/Gaming-Gang/formwerk/
 
-## Was die App kann (v0.4.0)
+## Was die App kann (v0.5.0)
 - **Ziel-Hierarchie:** Ziel → Schwerpunkt → Rahmen (Stand, Tage pro Woche, Ausstattung) → Planvorschlag.
   Ziele: Calisthenics (mit Skill-Schwerpunkten Muscle-up, Handstand, Front Lever, Planche, L-Sit, Pistol Squat), Muskelaufbau, Maximalkraft, Fettabbau, Ausdauer, Beweglichkeit, Allgemeine Fitness.
 - **Plan anpassen:** Tage, Übungen, Reihenfolge, Sätze, Wiederholungen **oder** Zeit, Gewicht, Pause. Eigene leere Pläne möglich.
@@ -50,7 +50,8 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v0.1/0.2: Ziele, Planvorschlag, Anpassen, Bibliothek, Begleitung mit Timer, Auswertung, Figuren-Animation
 - [x] v0.3: einheitliche 3D-Animation für jede Übung mit Geräten, Trainings-Übersicht im Kreis (überspringen, umsortieren, ändern), eigene Übungen mit Animation aus der Beschreibung
 - [x] v0.4: Muskel-Karte am 3D-Körper, Wochenziel + Serie, automatische Steigerung, Mehrphasen-Animationen (`k` = Zwischenhaltungen), Wischen im Training, Countdown, Sprachansagen, Vibration, Konfetti
-- [ ] Ideen: Aufwärm-Vorschlag, Notizen je Einheit, Körpergewicht-Verlauf, Erinnerungen, Plan teilen per Code, Supersätze
+- [x] v0.5: Aufwärmen passend zum Tag (abschaltbar), Notiz je Einheit, Körpergewicht-Verlauf, Plan teilen per Code (`FWP.…`, eigene Übungen kommen mit)
+- [ ] Ideen: Supersätze/Zirkel, Erinnerungen, Erfolge/Abzeichen, Trainingskalender
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten
 - [ ] Ernährungs-/Kalorien-Tracker als **eigene** App (später)
 - [ ] Feinschliff nach iPhone-Test (Kalorien-Schätzung, Vorschläge, Töne)
