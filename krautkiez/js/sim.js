@@ -579,10 +579,17 @@ export class Sim {
   guardCost(id) { return GANG.guard * ((this.owns(id)?.g || 0) + 1); }
   turfWhy(id) { const s = this.s, T = TURFS.find((t) => t.id === id); if (this.owns(id)) return 'Gehört dir schon'; if (this.rank < GANG.rank) return `Ab Rang ${GANG.rank}`; if (id === 'harbor' && s.turf < 100) return 'Erst die Hafenbande vertreiben'; if (s.money < T.cost) return 'Zu teuer'; return ''; }
   claim(id) { const s = this.s, T = TURFS.find((t) => t.id === id); if (!T || this.turfWhy(id)) return false; s.money -= T.cost; this.td.spent += T.cost; s.gang.own[id] = { g: 0, gear: 0 }; this.emit('gang', { claim: id }); return true; }
-  hireGuard(id) { const s = this.s, o = this.owns(id), c = this.guardCost(id); if (!o || o.g >= GANG.maxGuards || s.money < c) return false; s.money -= c; this.td.spent += c; o.g++; this.emit('gang', { guard: id }); return true; }
+  hireGuard(id) { const s = this.s, o = this.owns(id), c = this.guardCost(id); if (!o || o.g >= GANG.maxGuards || s.money < c) return false; s.money -= c; this.td.spent += c; o.g++; this.emit('gang', { guard: id, who: this.members(id).at(-1).n }); return true; }
   armTurf(id) { const s = this.s, o = this.owns(id), G = o && GEAR[o.gear + 1]; if (!G || s.money < G.cost) return false; s.money -= G.cost; this.td.spent += G.cost; o.gear++; this.emit('gang', { arm: id }); return true; }
   turfHere(id) { const T = TURFS.find((t) => t.id === id); return Math.hypot(this.p.x - T.at[0], this.p.z - T.at[1]) < GANG.hereR; }
-  defense(id) { const o = this.owns(id); return o ? o.g * GEAR[o.gear].pw + (this.turfHere(id) ? GANG.here : 0) + (this.s.gang.raid?.id === id ? this.s.gang.raid.hits || 0 : 0) : 0; }
+  // Aufpasser mit Namen und Erfahrung: `o.m` wird an die Anzahl `o.g` angeglichen (bei Verlust geht der Unerfahrenste)
+  members(id) { const o = this.owns(id), g = this.s.gang; if (!o) return []; o.m ||= [];
+    while (o.m.length < o.g) { g.n = (g.n || 0) + 1; o.m.push({ n: GANG.names[(g.n - 1) % GANG.names.length], xp: 0 }); }
+    while (o.m.length > o.g) o.m.splice(o.m.reduce((b, m, i) => (m.xp < o.m[b].xp ? i : b), 0), 1);
+    return o.m; }
+  mLv(m) { return Math.min(GANG.maxLv, 1 + Math.floor(m.xp / GANG.lvXp)); }
+  turfPower(id) { const o = this.owns(id); return o ? this.members(id).reduce((n, m) => n + GEAR[o.gear].pw + this.mLv(m) - 1, 0) : 0; }
+  defense(id) { const o = this.owns(id); return o ? this.turfPower(id) + (this.turfHere(id) ? GANG.here : 0) + (this.s.gang.raid?.id === id ? this.s.gang.raid.hits || 0 : 0) : 0; }
   get turfIncome() { return TURFS.reduce((n, t) => n + (this.owns(t.id) ? t.inc : 0), 0); }
   get guardWage() { return Object.values(this.s.gang.own).reduce((n, o) => n + o.g * GANG.wage, 0); }
   gangTick(dt) {
@@ -593,8 +600,8 @@ export class Sim {
       if (r.t <= 0) {
         const o = this.owns(r.id), def = this.defense(r.id), T = TURFS.find((t) => t.id === r.id); g.raid = null;
         if (!o) return;
-        if (def >= r.pw) { const loot = r.pw * GANG.loot; s.money += loot; s.stat.earned += loot; this.td.earn += loot; g.wins = (g.wins || 0) + 1; this.xp(8); this.emit('gang', { win: r.id, loot, def, pw: r.pw }); }
-        else if (o.g > 0) { o.g--; const take = Math.min(s.money, T.inc * 2); s.money -= take; this.td.spent += take; this.emit('gang', { hit: r.id, take, def, pw: r.pw }); }
+        if (def >= r.pw) { const loot = r.pw * GANG.loot; s.money += loot; s.stat.earned += loot; this.td.earn += loot; g.wins = (g.wins || 0) + 1; this.xp(8); const up = []; for (const m of this.members(r.id)) { const l = this.mLv(m); m.xp++; if (this.mLv(m) > l) up.push(m.n); } this.emit('gang', { win: r.id, loot, def, pw: r.pw, up }); }
+        else if (o.g > 0) { const ms = this.members(r.id), who = ms.reduce((b, m) => (m.xp < b.xp ? m : b), ms[0]).n; o.g--; this.members(r.id); const take = Math.min(s.money, T.inc * 2); s.money -= take; this.td.spent += take; this.emit('gang', { hit: r.id, take, def, pw: r.pw, who }); }
         else { delete g.own[r.id]; this.emit('gang', { lost: r.id, def, pw: r.pw }); }
       }
       return;

@@ -167,7 +167,7 @@ export const GEAR = [
   { name: 'Fäuste', pw: 1, cost: 0 }, { name: 'Baseballschläger', pw: 2, cost: 300 },
   { name: 'Elektroschocker', pw: 3, cost: 900 }, { name: 'Schrotflinte', pw: 5, cost: 2500 },
 ];
-export const GANG = { rank: 3, guard: 250, maxGuards: 4, wage: 15, every: 150, raidP: 0.6, warn: 70, here: 3, hereR: 9, fightT: 14, maxHits: 6, pay: 1.1, loot: 30, look: { top: 0x23262b, leg: 0x23262b, hair: 0x14181c, skin: 0xd9a57c } };
+export const GANG = { rank: 3, guard: 250, maxGuards: 4, wage: 15, every: 150, raidP: 0.6, warn: 70, here: 3, hereR: 9, lvXp: 2, maxLv: 4, names: ['Bruno', 'Mila', 'Ole', 'Senna', 'Karl', 'Nuri', 'Tessa', 'Vito', 'Hanne', 'Jasper', 'Luzie', 'Emre', 'Greta', 'Dario', 'Pia', 'Toni', 'Selma', 'Bo', 'Marek', 'Ida', 'Rocco', 'Finja', 'Anton', 'Yara', 'Kuno', 'Lotte', 'Sami', 'Wanda'], fightT: 14, maxHits: 6, pay: 1.1, loot: 30, look: { top: 0x23262b, leg: 0x23262b, hair: 0x14181c, skin: 0xd9a57c } };
 export const PAL = {
   name: 'Mo', after: 5, tip: 25, look: { top: 0xf2c14e, leg: 0x3a4a6a, hair: 0x2a1d14, skin: 0xb98058 },
   lv: [
