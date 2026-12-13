@@ -102,6 +102,19 @@ test('Ernährung: Bedarf, Tagesplan, Barcode', async () => {
   const p = F.fromOFF({ product_name: 'Skyr', brands: 'Test', nutriments: { 'energy-kcal_100g': 63, proteins_100g: 11, carbohydrates_100g: 4, fat_100g: 0.2 } }, '123');
   assert.equal(p.k, 63); assert.equal(p.p, 11);
   assert.equal(F.sum([{ k: 100, p: 10, c: 5, f: 1, g: 200 }]).k, 200);
+  // Einkaufsliste: Summe der Woche = Summe der Tagespläne, jedes Lebensmittel nur einmal
+  const sl = F.shopList(n.lean, 'lean', 0, { ex: ['fisch'] }), flat = sl.flatMap((c) => c.items);
+  assert.equal(new Set(flat.map((x) => x.id)).size, flat.length);
+  let gsum = 0; for (let d = 0; d < 7; d++) gsum += F.dayPlan(n.lean, 'lean', d, { ex: ['fisch'] }).meals.flatMap((m) => m.items).reduce((a, x) => a + x.g, 0);
+  assert.equal(flat.reduce((a, x) => a + x.g, 0), gsum); assert.ok(!flat.some((x) => F.EXCL.fisch[1].includes(x.id)));
+  assert.equal(F.buyAmount({ g: 1240 }), '1,3 kg'); assert.equal(F.buyAmount({ g: 121 }), '130 g'); assert.equal(F.buyAmount({ g: 130, u: 60 }), '3 Stück');
+  // Wochenrückblick
+  const mon = '2026-12-07', at = (k, h = 12) => new Date(k + 'T' + String(h).padStart(2, '0') + ':00').getTime();
+  const wr = F.weekReview({ food: { '2026-12-07': [{ k: 200, p: 20, c: 0, f: 0, g: 1000 }], '2026-12-09': [{ k: 300, p: 10, c: 0, f: 0, g: 1000 }], '2026-12-14': [{ k: 999, p: 1, c: 0, f: 0, g: 100 }] }, health: { '2026-12-08': { w: 2000, sl: 7 }, '2026-12-10': { w: 3000, sl: 0 } },
+    weights: [{ d: at('2026-12-05'), kg: 80 }, { d: at('2026-12-12'), kg: 79.4 }], log: [{ date: at('2026-12-08'), kcal: 300 }, { date: at('2026-12-13', 23), kcal: 200 }, { date: at('2026-12-14'), kcal: 500 }], need: { kcal: 2500, p: 150 }, goal: 'cut' }, mon);
+  assert.equal(wr.nEat, 2); assert.equal(wr.kAvg, 2500); assert.equal(wr.pAvg, 150); assert.equal(wr.wAvg, 2500); assert.equal(wr.slAvg, 7); assert.equal(wr.train, 2); assert.equal(wr.burn, 500); assert.equal(wr.dkg, -0.6); assert.equal(wr.verdict.ok, true);
+  assert.equal(F.weekReview({ weights: [{ d: at('2026-12-05'), kg: 80 }, { d: at('2026-12-12'), kg: 80.2 }], need: { kcal: 2500 }, goal: 'cut' }, mon).verdict.ok, false);
+  assert.equal(F.weekReview({ need: { kcal: 2500 }, goal: 'lean' }, mon).verdict.ok, null); assert.equal(F.weekReview({}, mon).verdict, null);
   const rz = F.recipe('Chili', [{ k: 250, p: 26, c: 0, f: 16, g: 400 }, { k: 130, p: 2.7, c: 28, f: 0.3, g: 600 }], 4);
   assert.equal(rz.u, 250); assert.equal(rz.k, 178); assert.ok(Math.abs(rz.k * rz.u / 100 * 4 - (1000 + 780)) < 10); assert.equal(F.recipe('x', [], 2), null);
 });
