@@ -258,3 +258,7 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 .cr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cr b { text-align: right; font-variant-numeric: tabular-nums; } .cr.me, .cr.me b { color: var(--tx); }
 .cb { height: 9px; border-radius: 5px; background: var(--c1); overflow: hidden; } .cb i { display: block; height: 100%; border-radius: 5px; background: var(--mu); transition: width .5s ease; } .cr.me .cb i { background: var(--ac); }
 .cn { display: grid; grid-template-columns: 1.3fr .8fr auto; gap: 8px; align-items: center; margin-top: 10px; } .cn .btn { margin: 0; width: auto; padding-left: 16px; padding-right: 16px; }
+
+/* v0.11 – Übungs-Herausforderung */
+.cn #chx { grid-column: 1 / -1; } .cn #chx[hidden] { display: none; } .chh b { min-width: 0; }
+.chh { flex-wrap: wrap; } .chh b { flex: 1 1 60%; } .chh small { flex: 1 1 100%; order: 3; }

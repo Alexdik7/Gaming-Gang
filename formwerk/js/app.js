@@ -6,7 +6,7 @@ import { S, load, save, exportCode, importCode, reset } from './store.js';
 import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
 import { initBody, setSex, bodyState, setPace } from './body.js';
 
-const VERSION = '0.10.0';
+const VERSION = '0.11.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -204,12 +204,15 @@ function badgeGrid() {
 }
 const ARROW = { 1: ['▲', 'up', 'besser'], 0: ['●', 'eq', 'gleich'], '-1': ['▼', 'dn', 'schwächer'] };
 // Wochen-Herausforderung: gleiche Aufgabe für alle, die den Code laden; die Stände der Partner kommen mit ihrem Vergleichs-Code (c.ch)
-const CHK = { w: ['Einheiten', 4], m: ['Minuten', 150], k: ['kcal', 1200], s: ['Sätze', 60] };
+const CHK = { w: ['Einheiten', 4], m: ['Minuten', 150], k: ['kcal', 1200], s: ['Sätze', 60], x: ['Eine Übung …', 100] };
+const chUnit = (c) => c.k === 'x' ? (X(c.x).t ? 's ' : '× ') + X(c.x).n : CHK[c.k][0];
+// Übungen zur Auswahl: zuerst die aus Plan und Verlauf, sonst alle (eigene Übungen gehen nicht – der Partner hätte sie nicht)
+function chExs() { const p = active(), ids = new Set([...(p ? p.days.flatMap((d) => d.items.map((i) => i.ex)) : []), ...S.log.flatMap((s) => s.items.filter((i) => !i.warm).map((i) => i.ex))]); const l = [...ids].map((id) => BY[id]).filter((e) => e && !e.own); return (l.length ? l : Object.values(BY).filter((e) => !e.own)).sort((a, b) => a.n.localeCompare(b.n, 'de')); }
 const chals = () => (S.chals = (S.chals || []).filter((c) => c.e > Date.now() - 7 * 864e5));
 const chCode = (c) => 'FWC.' + btoa(unescape(encodeURIComponent(JSON.stringify(c))));
 async function copy(code, msg, lbl) { try { await navigator.clipboard.writeText(code); toast(msg); } catch (e) { prompt(lbl, code); } }
 function chalCard(c, i, small) {
-  const v = ST.chalVal(S.log, c), over = Date.now() >= c.e, left = Math.ceil((c.e - Date.now()) / 864e5), u = CHK[c.k][0];
+  const v = ST.chalVal(S.log, c), over = Date.now() >= c.e, left = Math.ceil((c.e - Date.now()) / 864e5), u = esc(chUnit(c));
   const rows = [['Du', v, 1], ...(S.partners || []).filter((p) => p.c.ch && p.c.ch[c.id] != null).map((p) => [p.n, p.c.ch[c.id], 0])].sort((a, b) => b[1] - a[1]);
   const bar = ([n, x, me]) => `<div class="cr ${me ? 'me' : ''}"><span>${esc(n)}${x >= c.g ? ' ✓' : ''}</span><div class="cb"><i style="width:${Math.min(100, x / c.g * 100)}%"></i></div><b>${x}</b></div>`;
   return `<div class="ch ${over ? 'over' : ''}"><div class="chh"><b>${c.g} ${u}</b><small>${over ? 'beendet' : left <= 1 ? 'letzter Tag' : 'noch ' + left + ' Tage'}${c.by ? ' · von ' + esc(c.by) : ''}</small>${small ? '' : `<button class="ic" data-a="cshare" data-i="${i}" title="Code teilen">⇪</button><button class="ic danger" data-a="cdel" data-i="${i}">✕</button>`}</div>${(small ? rows.filter((r) => r[2]) : rows).map(bar).join('')}${small ? '' : rows.length < 2 ? '<p class="hint">Schick den Code (⇪) an deine Partner. Ihre Stände erscheinen, sobald du ihren Vergleichs-Code lädst.</p>' : over ? `<p class="hint">🏆 ${esc(rows[0][0])} ${rows[0][2] ? 'hast' : 'hat'} gewonnen</p>` : ''}</div>`;
@@ -227,7 +230,7 @@ function partners() {
       return `<div class="vp"><div class="vh"><b>Du</b><span>${won} : ${lost}</span><b>${esc(p.n)}</b><button class="ic danger" data-a="vdel" data-i="${i}">✕</button></div><p class="hint">Stand ${day(p.d)} · ${won > lost ? 'Du liegst vorn 💪' : lost > won ? esc(p.n) + ' liegt vorn – dranbleiben!' : 'Gleichstand'}</p>
       ${R.map((r) => row(...r)).join('')}${E.length ? '<small class="vt">Bestwerte in gemeinsamen Übungen</small>' + E.map((r) => row(...r)).join('') : '<p class="hint">Noch keine gemeinsame Übung im Verlauf.</p>'}</div>`; }).join('')}
     <div class="vp"><small class="vt">Wochen-Herausforderung</small>${chals().map((c, i) => chalCard(c, i)).join('')}
-    <div class="cn"><select id="chk">${Object.entries(CHK).map(([k, v]) => `<option value="${k}" data-g="${v[1]}">${v[0]}</option>`).join('')}</select><input id="chg" type="number" inputmode="numeric" value="${CHK.w[1]}" min="1"><button class="btn ghost" data-a="cnew">Starten</button></div>
+    <div class="cn"><select id="chk">${Object.entries(CHK).map(([k, v]) => `<option value="${k}" data-g="${v[1]}">${v[0]}</option>`).join('')}</select><input id="chg" type="number" inputmode="numeric" value="${CHK.w[1]}" min="1"><button class="btn ghost" data-a="cnew">Starten</button><select id="chx" hidden>${chExs().map((e) => `<option value="${e.id}">${esc(e.n)}${e.t ? ' (Sekunden)' : ''}</option>`).join('')}</select></div>
     <p class="hint">Läuft 7 Tage ab heute. Beim Starten wird der Code kopiert – wer ihn lädt, macht mit.</p></div>
     <textarea id="vcode" placeholder="FWV. … oder FWC. … Code vom Partner"></textarea><button class="btn ghost" data-a="vload">Code laden</button></section>`;
 }
@@ -505,9 +508,9 @@ const A = {
     try {
       const t = $('#vcode').value.trim();
       if (t.startsWith('FWC.')) {
-        const c = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); if (!CHK[c.k] || !(c.g > 0) || !(c.e > c.a)) throw 0;
+        const c = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); if (!CHK[c.k] || !(c.g > 0) || !(c.e > c.a) || (c.k === 'x' && (!BY[c.x] || BY[c.x].own))) throw 0;
         if (c.e < Date.now()) return toast('Diese Herausforderung ist schon vorbei');
-        const n = { id: String(c.id).slice(0, 12), k: c.k, g: Math.round(c.g), a: +c.a, e: +c.e, by: String(c.by || '').slice(0, 16) };
+        const n = { id: String(c.id).slice(0, 12), k: c.k, g: Math.round(c.g), a: +c.a, e: +c.e, by: String(c.by || '').slice(0, 16) }; if (c.k === 'x') n.x = c.x;
         S.chals = chals().filter((x) => x.id !== n.id).concat(n).slice(-4); save(); toast('Herausforderung angenommen 💪'); return render();
       }
       if (!t.startsWith('FWV.')) throw 0; const d = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))), c = d.c; if (!c || typeof c.w !== 'number' || typeof c.b !== 'object') throw 0;
@@ -520,6 +523,7 @@ const A = {
   cnew: () => {
     const k = $('#chk').value, g = Math.round(+$('#chg').value); if (!CHK[k] || !(g > 0)) return toast('Bitte ein Ziel eintragen');
     const a = new Date().setHours(0, 0, 0, 0), c = { id: Date.now().toString(36), k, g, a, e: a + 7 * 864e5, by: (S.profile.name || '').slice(0, 16) };
+    if (k === 'x') { c.x = $('#chx').value; if (!BY[c.x]) return toast('Bitte eine Übung wählen'); }
     S.chals = chals().concat(c).slice(-4); save(); render(); copy(chCode(c), 'Gestartet – Code kopiert, jetzt verschicken', 'Herausforderungs-Code:');
   },
   cshare: (d) => copy(chCode(chals()[+d.i]), 'Herausforderungs-Code kopiert', 'Herausforderungs-Code:'),
@@ -598,7 +602,7 @@ document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
   A[el.dataset.a](el.dataset, el);
 });
-document.addEventListener('change', (ev) => { const el = ev.target, k = el.dataset.c; if (el.id === 'chk') { $('#chg').value = el.selectedOptions[0].dataset.g; return; } if (el.id === 'nx_m') return nxUpdate(); if (!k || k === 'q' || k === 'nxd') return; const keep = C[k](el, el.dataset); save(); if (!keep && k !== 'pname' && k !== 'dname') render(); });
+document.addEventListener('change', (ev) => { const el = ev.target, k = el.dataset.c; if (el.id === 'chk') { $('#chg').value = el.selectedOptions[0].dataset.g; $('#chx').hidden = el.value !== 'x'; return; } if (el.id === 'chx') return; if (el.id === 'nx_m') return nxUpdate(); if (!k || k === 'q' || k === 'nxd') return; const keep = C[k](el, el.dataset); save(); if (!keep && k !== 'pname' && k !== 'dname') render(); });
 document.addEventListener('input', (ev) => { if (ev.target.id === 'nx_n' || ev.target.id === 'nx_h') nxUpdate(); if (ev.target.dataset.c === 'q') { U.f.q = ev.target.value; $('#liblist').innerHTML = libList(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'wover', 'finish'].includes(U.page)) wake(true); });
 window.addEventListener('pagehide', save);

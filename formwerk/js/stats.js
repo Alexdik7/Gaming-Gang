@@ -52,9 +52,10 @@ export function muscles(log, since, by) {
   return r;
 }
 /** Wochen in Folge mit mindestens einer Einheit (die laufende zählt, wenn schon trainiert). */
-/** Stand einer Herausforderung { k: w|m|k|s, a: Beginn, e: Ende } – Einheiten, Minuten, kcal oder Sätze im Zeitraum. */
+/** Stand einer Herausforderung { k: w|m|k|s|x, a: Beginn, e: Ende, x: Übung } – Einheiten, Minuten, kcal, Sätze oder Wdh/Sekunden einer Übung im Zeitraum. */
 export function chalVal(log, ch) {
   const L = log.filter((s) => s.date >= ch.a && s.date < ch.e);
+  if (ch.k === 'x') return Math.round(L.reduce((a, s) => a + s.items.reduce((b, it) => b + (it.ex === ch.x ? it.sets.reduce((c, x) => c + (x.done ? x.v : 0), 0) : 0), 0), 0));
   return ch.k === 'w' ? L.length : ch.k === 'm' ? Math.round(L.reduce((a, s) => a + s.dur, 0) / 60) : ch.k === 'k' ? L.reduce((a, s) => a + (s.kcal || 0), 0) : L.reduce((a, s) => a + s.items.reduce((b, it) => b + (it.warm ? 0 : it.sets.filter((x) => x.done).length), 0), 0);
 }
 /** Vergleichs-Karte für Trainingspartner: letzte 4 Wochen + Bestwerte je Übung ({ id: [Wert, Einheit] }). */
