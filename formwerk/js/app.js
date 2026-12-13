@@ -6,7 +6,7 @@ import { S, load, save, exportCode, importCode, reset } from './store.js';
 import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
 import { initBody, setSex, bodyState, setPace } from './body.js';
 
-const VERSION = '0.8.0';
+const VERSION = '0.9.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -202,6 +202,20 @@ function badgeGrid() {
   return `<section class="card"><h3>Abzeichen · ${got} von ${b.length}</h3><div class="badges">${b.map((x) => `<button class="${x.got ? 'on' : ''}" data-a="badge" data-n="${esc(x.n)}" data-d="${esc(x.d)}"><b>${x.i}</b><small>${esc(x.n)}</small></button>`).join('')}</div></section>`;
 }
 const ARROW = { 1: ['▲', 'up', 'besser'], 0: ['●', 'eq', 'gleich'], '-1': ['▼', 'dn', 'schwächer'] };
+// Trainingspartner: Vergleich per Code (kein Server – jeder schickt seinen Code, z. B. per Chat)
+function partners() {
+  const me = ST.card(S.log, Date.now(), BY), ps = S.partners || [];
+  const row = (n, a, b, f = (x) => x) => { const mx = Math.max(a, b, 1e-9), w = a > b ? 'me' : b > a ? 'pa' : ''; return `<div class="vr ${w}"><b>${f(a)}</b><div class="vb"><i style="width:${a / mx * 100}%"></i></div><span>${n}</span><div class="vb r"><i style="width:${b / mx * 100}%"></i></div><b>${f(b)}</b></div>`; };
+  return `<section class="card vs"><h3>Trainingspartner</h3><p class="hint">Vergleicht euch per Code – ganz ohne Anmeldung. Verglichen werden die letzten 4 Wochen und gemeinsame Übungen.</p>
+    <label class="fld">Dein Name<input value="${esc(S.profile.name || '')}" placeholder="z. B. Alex" maxlength="16" data-c="myname"></label>
+    <button class="btn ghost" data-a="vshare">Meinen Vergleichs-Code kopieren</button>
+    ${ps.map((p, i) => { const c = p.c, sh = Object.keys(c.b || {}).filter((id) => me.b[id] && BY[id] && me.b[id][1] === c.b[id][1]).slice(0, 8);
+      const R = [['Einheiten', me.w, c.w], ['Minuten', me.m, c.m], ['kcal', me.k, c.k], ['Wochen-Serie', me.s, c.s]], E = sh.map((id) => [esc(X(id).n), me.b[id][0], c.b[id][0], (x) => val({ v: x, unit: c.b[id][1] })]);
+      const all = [...R, ...E], won = all.filter((r) => r[1] > r[2]).length, lost = all.filter((r) => r[2] > r[1]).length;
+      return `<div class="vp"><div class="vh"><b>Du</b><span>${won} : ${lost}</span><b>${esc(p.n)}</b><button class="ic danger" data-a="vdel" data-i="${i}">✕</button></div><p class="hint">Stand ${day(p.d)} · ${won > lost ? 'Du liegst vorn 💪' : lost > won ? esc(p.n) + ' liegt vorn – dranbleiben!' : 'Gleichstand'}</p>
+      ${R.map((r) => row(...r)).join('')}${E.length ? '<small class="vt">Bestwerte in gemeinsamen Übungen</small>' + E.map((r) => row(...r)).join('') : '<p class="hint">Noch keine gemeinsame Übung im Verlauf.</p>'}</div>`; }).join('')}
+    <textarea id="vcode" placeholder="FWV. … Code vom Partner"></textarea><button class="btn ghost" data-a="vload">Partner-Code laden</button></section>`;
+}
 PAGES.stats = () => {
   if (!S.log.length) return head('Fortschritt') + `<p class="empty">Noch keine Einheit gespeichert. Nach deinem ersten Training findest du hier Verlauf, Kalorien, Belastung und deine Entwicklung je Übung.</p>`;
   const now = ST.weekStart(Date.now()), W = 7 * 864e5, wk = [...Array(8)].map((_, i) => now - (7 - i) * W);
@@ -220,7 +234,7 @@ PAGES.stats = () => {
     ${(S.weights || []).length > 1 ? chart(S.weights.map((w) => ({ d: w.d, v: w.kg, unit: 'kgw' })), (S.weights[S.weights.length - 1].kg - S.weights[0].kg >= 0 ? '+' : '') + kg(Math.round((S.weights[S.weights.length - 1].kg - S.weights[0].kg) * 10) / 10) + ' kg seit Beginn') : '<p class="hint">Trag dein Gewicht regelmäßig ein – ab dem zweiten Wert siehst du hier den Verlauf.</p>'}</section>
     <h3>Entwicklung je Übung</h3>
     ${rows.map((r) => { const t = ST.trend(r.se.map((x) => x.v)), l = r.se[r.se.length - 1]; return `<button class="ex" data-a="ex" data-id="${r.id}">${media(X(r.id))}<span><b>${esc(X(r.id).n)}</b><small>${val(l)}${l.unit === 'kg' ? ' geschätzte Maximalkraft' : ''} · ${r.se.length}×</small></span><i class="${ARROW[t][1]}">${ARROW[t][0]}</i></button>`; }).join('')}
-    ${calendar()}${badgeGrid()}
+    ${calendar()}${badgeGrid()}${partners()}
     <h3>Verlauf</h3>
     ${[...S.log].reverse().map((s) => `<button class="opt" data-a="go" data-p="session" data-id="${s.id}"><span><b>${esc(s.name)}</b><small>${day(s.date)} · ${dur(s.dur)} · ${s.kcal} kcal · Anstrengung ${s.rpe}/10</small></span><i>›</i></button>`).join('')}`;
 };
@@ -467,6 +481,19 @@ const A = {
   mode: (d) => { const it = curDay().items[+d.i]; it.t = it.t ? 0 : 1; it.tgt = it.t ? (isMin(it) ? 600 : 30) : 10; save(); render(); },
   addex: () => go('lib', { pick: { id: U.arg.id, day: U.arg.day || 0 } }),
   pickex: (d) => { const pk = U.arg.pick, p = plan(pk.id); p.days[pk.day].items.push(defItem(X(d.id), p.lvl || 2, 'acc', p.goal || 'muskel')); save(); go('plan', pk); toast('Hinzugefügt'); },
+  vshare: async () => {
+    const code = 'FWV.' + btoa(unescape(encodeURIComponent(JSON.stringify({ n: (S.profile.name || 'Partner').slice(0, 16), d: Date.now(), c: ST.card(S.log, Date.now(), BY) }))));
+    try { await navigator.clipboard.writeText(code); toast('Vergleichs-Code kopiert'); } catch (e) { prompt('Vergleichs-Code zum Kopieren:', code); }
+  },
+  vload: () => {
+    try {
+      const t = $('#vcode').value.trim(); if (!t.startsWith('FWV.')) throw 0; const d = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))), c = d.c; if (!c || typeof c.w !== 'number' || typeof c.b !== 'object') throw 0;
+      const b = {}; for (const [id, v] of Object.entries(c.b).slice(0, 300)) if (Array.isArray(v) && typeof v[0] === 'number') b[id] = [v[0], String(v[1])];
+      const p = { n: String(d.n || 'Partner').slice(0, 16), d: +d.d || Date.now(), c: { w: +c.w || 0, m: +c.m || 0, k: +c.k || 0, s: +c.s || 0, t: +c.t || 0, b } };
+      S.partners = (S.partners || []).filter((x) => x.n !== p.n).concat(p).slice(-5); save(); toast(p.n + ' geladen'); render();
+    } catch (e) { toast('Das ist kein gültiger Vergleichs-Code'); }
+  },
+  vdel: (d) => { S.partners.splice(+d.i, 1); save(); render(); },
   pshare: async () => {
     const p = plan(U.arg.id), ids = new Set(p.days.flatMap((d) => d.items.map((i) => i.ex))), code = 'FWP.' + btoa(unescape(encodeURIComponent(JSON.stringify({ p, x: S.custom.filter((e) => ids.has(e.id)) }))));
     try { await navigator.clipboard.writeText(code); toast('Plan-Code kopiert – einfach verschicken'); } catch (e) { prompt('Plan-Code zum Kopieren:', code); }
@@ -526,6 +553,7 @@ const A = {
 };
 const C = {
   pname: (el) => { plan(U.arg.id).name = el.value.trim() || 'Plan'; }, dname: (el) => { curDay().name = el.value.trim() || 'Tag'; },
+  myname: (el) => { S.profile.name = el.value.trim().slice(0, 16); return 1; },
   tempo: (el, d) => { const it = curDay().items[+d.i]; if (el.value) it.tempo = el.value; else delete it.tempo; return 1; },
   item: (el, d) => { const it = curDay().items[+d.i]; let v = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); if (d.k === 'tgt' && isMin(it)) v *= 60; if (d.k === 'sets') v = Math.max(1, Math.min(20, Math.round(v))); it[d.k] = v; },
   filter: (el, d) => { U.f[d.k] = el.value; $('#liblist').innerHTML = libList(); return 1; },
