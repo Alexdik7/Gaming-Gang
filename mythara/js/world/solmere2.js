@@ -2,6 +2,7 @@
 // Karawanenstraße (Durst: MAPS[id].vorrat + schritt, Brunnen füllen auf), die Glöckner, Stadt Qasr, Brunnenhalle (Krug-Rätsel).
 // Orden von Solmere zählen ab 17 (flags.orden_17 …). Jede Halle hütet eine Stunde (A.stunde) – zusammen der Spruch von den acht Stunden.
 // Spätere Etappen hängen Hallen per SO_HALLEN.push ein; jede Halle bringt sperre(s)/nach(G, N)/reden(s) mit, Kampf und Orden laufen hier.
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
@@ -156,7 +157,7 @@ export async function talk(G, n, W) {
     else await say(['Zafira: Die alte Sonnenstraße hinter Qasr ist noch verrammelt. Ich schreibe dem Rat der Brunnen.', 'Zafira: Wenn er wach ist … dann hat er jeden einzelnen Glockenschlag gehört. Sechzig Jahre lang. Ruh dich aus.'], N);
     return true; }
   if (n.id === 'qs_laden') { await laden(G, N); return true; }
-  if (n.id === 'qs_wirt') { await say('Salma: Ein Krug Wasser, ein Bett, ein Vorhang. Mehr Luxus gibt es in Qasr nicht.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'qs_karawanserei', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'qs_wirt') { await say('Salma: Ein Krug Wasser, ein Bett, ein Vorhang. Mehr Luxus gibt es in Qasr nicht.', N); s.respawn = { map: 'qs_karawanserei', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'qs_glocke') { await say(f.orden_18 ? ['Rima: Naila hat dir ihre Stunde gesagt, ja? Sie erzählt jedem, er schlafe gar nicht.', 'Rima: Mein Großvater hat geläutet. Meine Mutter hat geläutet. Wenn er nicht schläft – wofür dann? Sag mir das.', 'Rima: … Ich läute weiter. Ich weiß nicht, was ich sonst mit meinen Händen tun soll.'] : ['Rima: Nicht anfassen. Die Glocke läutet seit sechzig Jahren, alle Viertelstunde. Ich löse meine Mutter ab, sie hat ihren Vater abgelöst.', 'Rima: Irgendwann wacht er auf. Er muss.'], N); return true; }
   if (n.id === 'qs_kind') { await say(['Yara: Ich kann durch das Läuten durchschlafen! Papa sagt, das ist eine Gabe.', 'Yara: Ich glaub, der Wächter kann das auch.'], N); return true; }
   if (n.id === 'qs_alt') { await say(['Brunnenbauer: Ich habe elf Brunnen gegraben. Neun sind trocken. Den zehnten sehe ich von hier.', 'Brunnenbauer: Kein Tau, kein Regen, kein Abend. Das Wasser kommt nicht zurück, solange die Sonne nicht weitergeht.'], N); return true; }

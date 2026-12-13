@@ -1,4 +1,5 @@
 // Neues Gebiet: Nebelmoor und Kristallschlucht (ab Windreise erreichbar) mit eigenen Mythen, Gegnern und dem uralten Moorahn.
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { aushang } from '../story/extras.js';
@@ -56,9 +57,9 @@ async function laden(G, N) {
 export function onMap(G, id) { const s = G.state; if (s.flags.reise && !(s.visited ||= {}).nebelmoor) { s.visited.nebelmoor = 1; toast('Neuer Ort für die Windreise: Nebelmoor'); } if (id === 'torfstedt') s.visited.torfstedt = 1; }
 export async function talk(G, n) {
   const s = G.state, N = { name: n.name };
-  if (n.id === 'alruna') { await say(['Alruna: Das Moor nimmt alles – Stiefel, Wege, Sorgen. Setz dich. Ich kümmere mich um deine Mythen.', 'Alruna: Im Süden liegt die Kristallschlucht. Dort schläft der Moorahn. Er war schon alt, als die Wächter jung waren.'], N); await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'alruna') { await say(['Alruna: Das Moor nimmt alles – Stiefel, Wege, Sorgen. Setz dich. Ich kümmere mich um deine Mythen.', 'Alruna: Im Süden liegt die Kristallschlucht. Dort schläft der Moorahn. Er war schon alt, als die Wächter jung waren.'], N); await pflege(G); return true; }
   if (n.id === 'torf_laden') { await laden(G, N); return true; }
-  if (n.id === 'torf_wirtin') { await say('Gesa: Nasse Stiefel an den Ofen, Mythen auf die Decke. Ich mach das schon.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'moorgasthof', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'torf_wirtin') { await say('Gesa: Nasse Stiefel an den Ofen, Mythen auf die Decke. Ich mach das schon.', N); s.respawn = { map: 'moorgasthof', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'torf_kind') { await say(['Jorik: Ich hab den Moorahn gesehen! Na ja. Sein Geweih. Na ja. Einen Ast. Aber er hat sich bewegt!'], N); return true; }
   if (n.id === 'torf_alte') { await say(['Hilke: Als ich klein war, stand die Nebelhalle noch draußen im Moor. Dann ist das Moor gewandert. Jetzt steht sie hier.', 'Hilke: Wir haben nie gefragt, ob die Halle zu uns kam oder wir zu ihr.'], N); return true; }
   if (n.id === 'wilrun') { const f = s.flags;

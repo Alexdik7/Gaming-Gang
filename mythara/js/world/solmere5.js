@@ -2,6 +2,7 @@
 // mit der Zenithalle (Tragjoch ausgleichen: Bitmaske so_h23, Steine 7/5/4/3/2/1, rechts müssen 11 liegen), Rußglas als neue Funktion
 // (an Lichtflecken zu Solvane hinaufsehen: flags.russglas, so_blick1–3), Lichttreppe, Tempelhof mit dem Abendgarten
 // (vier Fragen zur Geschichte: Bitmaske so_h24). Der Sonnentempel selbst bleibt bis W3.6 verschlossen.
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
@@ -160,7 +161,7 @@ export async function talk(G, n, W) {
     else await say(['Zafira: Die Briefe sind unterwegs. Es dauert, bis acht Leute, die sich hundert Jahre nicht einig waren, denselben Berg hinaufgehen.', 'Zafira: Ruh dich aus. Für das, was oben kommt, brauchst du dein ganzes Team.'], N);
     return true; }
   if (n.id === 'hr_laden') { await laden(G, N); return true; }
-  if (n.id === 'hr_wirt') { await say('Maha: Stell ab, was du trägst. Alles. Das ist hier die einzige Regel.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'hr_rasthaus', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'hr_wirt') { await say('Maha: Stell ab, was du trägst. Alles. Das ist hier die einzige Regel.', N); s.respawn = { map: 'hr_rasthaus', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'hr_kind') { await say(['Dina: Ich trag schon einen halben Krug! Papa sagt, mit zwölf einen ganzen.', 'Dina: Der da oben trägt die Sonne. Ganz allein. Hat der keinen Papa, der ihm sagt, wann Schluss ist?'], N); return true; }
   if (n.id === 'hr_alt') { await say(['Lastträger: Fünfzig Jahre Treppe. Weißt du, was ich gelernt habe? Das Tragen ist nicht das Schlimme.', 'Lastträger: Das Schlimme ist, wenn du oben ankommst und keiner sagt: Stell ab. Dann stehst du da mit dem Krug und weißt nicht, ob du darfst.'], N); return true; }
   if (n.id === 'hr_frau') { await say(['Pilgerin: In Qasr ist es still geworden. Die Glocke hängt, und keiner zieht. Die Kinder können nicht schlafen – es ist ihnen zu leise.', 'Pilgerin: Ich bin hergekommen, um hinaufzusehen. Jetzt stehe ich seit zwei Tagen hier und traue mich nicht.'], N); return true; }

@@ -2,6 +2,7 @@
 // (Spiegel drehen: Flag so_h19 = vier Ziffern/'ok'), Handspiegel als neue Funktion (löst Luftspiegelungen auf: flags.spiegel, so_trug1–3),
 // Schattenschlucht mit der Schattenhalle (fünf gleiche Kammern – dorthin gehen, wo KEIN Licht brennt; Stand nur im Speicher, Flag so_h20 = 'ok').
 // Schattentuch (flags.schattentuch) verdoppelt die Reichweite des Wasserschlauchs – gebraucht ab W3.4.
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
@@ -151,7 +152,7 @@ export async function talk(G, n, W) {
     else await say(['Zafira: Der Pfad hinter der Schattenschlucht führt zur Salzpfanne. Tareks Leute räumen ihn frei.', 'Zafira: Ruh dich aus. Du bist der einzige Mensch in dieser Stadt, der es darf, ohne sich zu schämen – du kommst von woanders.'], N);
     return true; }
   if (n.id === 'mi_laden') { await laden(G, N); return true; }
-  if (n.id === 'mi_wirt') { await say('Karim: Unser Zimmer hat keinen Spiegel und kein Fenster. Dafür kommen die Leute von weit her.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'mi_karawanserei', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'mi_wirt') { await say('Karim: Unser Zimmer hat keinen Spiegel und kein Fenster. Dafür kommen die Leute von weit her.', N); s.respawn = { map: 'mi_karawanserei', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'mi_urenkelin') { await say(f.orden_19 ? ['Urenkelin: Samira schickt dich? Dann weißt du es schon. Ja, Leila war meine Urgroßmutter.', 'Urenkelin: Ihre Mutter ist nicht gestorben an dem Tag. Es wurde ja nicht Abend. Sie stand wieder auf, nach einer Woche. Die ganze Stadt hat gefeiert.', 'Urenkelin: Und dann hat niemand hinaufgerufen, dass es jetzt gut ist. Erst hat man sich nicht getraut. Dann hat man es aufgeschoben. Dann waren die tot, die es gewusst haben.', 'Urenkelin: Leila hat es bis zuletzt jedem erzählt. Man hat sie für wunderlich gehalten. Ich habe ihren Schuh aufgehoben. Mehr konnte ich nicht tun.'] : ['Urenkelin: Du bist nicht von hier. Dann frag mich nichts über meine Familie – noch nicht.', 'Urenkelin: Geh erst zu Samira in die Mittagshalle. Wenn sie dir die dritte Stunde sagt, komm wieder.'], N); return true; }
   if (n.id === 'mi_kind') { await say(['Junis: Ich hab einen Spiegel so gedreht, dass er dem Bäcker ins Gesicht scheint! Sag’s nicht.', 'Junis: In der Halle ist es ganz dunkel. Da darf ich nicht rein, ich schlaf da immer sofort ein.'], N); return true; }
   if (n.id === 'mi_alt') { await say(['Spiegelputzer: Tausend Spiegel, und alle zeigen dieselbe Sonne an derselben Stelle. Ich putze trotzdem jeden Tag.', 'Spiegelputzer: Mein Vater hat gesagt: Wenn er eines Tages weitergeht, sollen die Spiegel sauber sein. Dann sehen wir es zuerst.'], N); return true; }
