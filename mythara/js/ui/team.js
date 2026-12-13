@@ -25,7 +25,14 @@ class Box {
     if (!ok) { sfx.bump(); return toast('Mindestens ein Mythos muss im Team bleiben.'); }
     if (!T.some(m => m.hp > 0)) restore(T[0]); sfx.get();
   }
-  act() { if (this.grab < 0) { if (this.get(this.i)) { this.grab = this.i; sfx.ok(); } else sfx.bump(); } else { this.move(this.grab, this.i); this.grab = -1; } }
+  act() { if (this.grab >= 0) { this.move(this.grab, this.i); this.grab = -1; } else if (this.get(this.i)) this.menu(); else sfx.bump(); }
+  // Auswahlfenster wie im Team: erst die Mythe wählen, dann entscheiden
+  async menu() { const i = this.i, m = this.get(i), inT = i < 6, T = this.T, B = this.B; this.busy = true; sfx.ok();
+    const O = [inT ? { label: 'Ins Lager', off: T.length < 2, desc: 'Ruht sich im Lager aus und ist danach wieder fit.', f: 'weg' } : { label: 'Ins Team', off: T.length >= 6, desc: T.length >= 6 ? 'Das Team ist voll. Nutze „Bewegen“ zum Tauschen.' : 'Kommt auf den nächsten freien Platz im Team.', f: 'her' }, { label: 'Bewegen', desc: 'Greifen und auf einem anderen Platz ablegen oder tauschen.', f: 'grab' }, { label: 'Bericht', desc: 'Werte, Wesen, Fähigkeit und Attacken ansehen.', f: 'ber' }, ...(inT ? [] : [{ label: 'Freilassen', desc: 'In die Wildnis entlassen. Das lässt sich nicht rückgängig machen.', f: 'frei' }]), { label: 'Zurück', f: 0 }];
+    const c = await choose(O, { title: monName(m), cancel: true, w: 130 }), f = c === null ? 0 : O[c].f; this.busy = false;
+    if (f === 'weg') this.move(i, 6 + B.length); else if (f === 'her') this.move(i, T.length); else if (f === 'grab') this.grab = i;
+    else if (f === 'ber') { this.busy = true; const L = inT ? T : B; await new Promise(res => push(new Summary(L, inT ? i : i - 6, res, null))); this.busy = false; }
+    else if (f === 'frei') await this.free(); this.i = Math.min(this.i, this.n - 1); }
   async free() { const m = this.get(this.i); if (!m || this.grab >= 0) return; if (this.i < 6) { sfx.bump(); return toast('Freilassen geht nur aus dem Lager.'); } this.busy = true; if (await ask(`${monName(m)} (Lv ${m.lvl}) wirklich in die Wildnis entlassen? Das lässt sich nicht rückgängig machen.`)) { this.B.splice(this.i - 6, 1); sfx.get(); toast(`Leb wohl, ${m.name}!`); } this.busy = false; }
   update() {
     if (this.busy) return; const n = this.n; let i = this.i;
@@ -37,7 +44,7 @@ class Box {
   close() { sfx.back(); pop(this); this.res(); }
   drawUI(c) {
     const W = E.LW, H = E.LH, g = this.geo(), sc = this.scroll(); c.fillStyle = '#0a0d1e'; c.globalAlpha = Math.min(1, this.k * 1.6); c.fillRect(0, 0, W, H); c.globalAlpha = this.k;
-    label(c, 'Mythen-Lager', 12, 8 + E.top, 13, COL.gold, 'left', 800); label(c, this.grab >= 0 ? 'Wähle den Zielplatz' : 'A: greifen · nochmal A: ablegen', W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500);
+    label(c, 'Mythen-Lager', 12, 8 + E.top, 13, COL.gold, 'left', 800); label(c, this.grab >= 0 ? 'Wähle den Zielplatz' : 'A: auswählen', W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500);
     label(c, 'TEAM', g.x0 + 2, g.yT - 9, 6, COL.teal, 'left', 800);
     label(c, `LAGER  ${this.B.length}`, g.x0 + 2, g.yB - 9, 6, COL.teal, 'left', 800);
     const rowsAll = (this.n - 6) / 6;

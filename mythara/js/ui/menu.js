@@ -342,6 +342,31 @@ class SaveScr extends Screen {
     else label(c, 'Dein Abenteuer ist gesichert.', W / 2, B.by + 6, 8.5, COL.green, 'center', 700);
     c.globalAlpha = 1; }
 }
+// ---------------------------------------------------------------- Optionen: Schalter mit ◀ ▶, bleibt offen
+class Opt extends Screen {
+  constructor(G, res) { super(res); this.G = G; this.i = G.optI || 0; const f = G.state.flags;
+    this.rows = [
+      { n: 'Anspruch', v: () => (f.leicht ? 'Entspannt' : 'Fordernd'), set: () => (f.leicht = !f.leicht), d: 'Fordernd: Gegner wachsen mit deinem Team mit, Hallenmeister tragen Items, denken jeden Zug durch und erlauben nur 3 Items. Entspannt: wie früher.' },
+      { n: 'Kampftempo', v: () => (f.fast ? 'Schnell' : 'Normal'), set: () => (f.fast = !f.fast), d: 'Schnell: Kampftexte laufen zügig und blättern von selbst weiter.' },
+      { n: 'Musik', v: () => (music.on ? 'An' : 'Aus'), set: () => music.toggle(), d: 'Musik an- oder ausschalten.' },
+      { n: 'Steuerung', v: () => (E.joy ? 'Joystick' : 'Steuerkreuz'), set: () => { E.joy = !E.joy; try { localStorage.setItem('mythara-ctl', E.joy ? 'joy' : 'pad'); } catch { } }, d: 'Joystick: weit nach außen drücken = rennen. Steuerkreuz: B halten = rennen.' },
+      { n: 'Minikarte', v: () => (f.miniAus ? 'Aus' : 'An'), set: () => (f.miniAus = !f.miniAus), d: 'Die kleine Karte oben rechts mit dem Wegweiser zum Ziel.' },
+      { n: 'Spielhilfe', act: 'hilfe', d: 'Kurz erklärt: Fangen, Typen, Wesen, Bindung, Entwicklung, Wetter, Arenen.' },
+      { n: 'Mit Freunden: Tausch und Kampf', act: 'freunde', d: 'Mythen per Code verschicken und empfangen oder gegen das Team eines Freundes antreten – ganz ohne Internet-Konto.' },
+      { n: 'Spielstand-Code kopieren', act: 'kopie', d: 'Sichert deinen Spielstand als Text – zum Aufbewahren oder für ein anderes Gerät.' },
+      { n: 'Spielstand-Code laden', act: 'laden', d: 'Ersetzt den Spielstand auf diesem Gerät durch einen gesicherten Code.' }]; }
+  go() { const r = this.rows[this.i]; this.G.optI = this.i; if (r.act) { sfx.ok(); pop(this); return this.res(r.act); } r.set(); sfx.ok(); }
+  update() { const n = this.rows.length, y0 = 34 + E.top;
+    if (pressed('down')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('up')) { this.i = (this.i + n - 1) % n; sfx.blip(); }
+    if (input.tap) { const r = Math.floor((input.tap.y - y0) / 24); if (r >= 0 && r < n) { this.i = r; return this.go(); } }
+    if (pressed('a') || ((pressed('left') || pressed('right')) && !this.rows[this.i].act)) return this.go(); if (this.back()) { this.G.optI = this.i; this.close(null); } }
+  drawUI(c) { const W = E.LW, y0 = this.head(c, 'Optionen', '◀ ▶ umschalten') + 4;
+    this.rows.forEach((r, i) => { const y = y0 + i * 24 + (1 - this.k) * (4 + i), on = i === this.i; if (on) { selBox(c, 10, y, W - 20, 21, 6); pointer(c, 3, y + 10.5, '#fff0b0'); } else panel(c, 10, y, W - 20, 21, { r: 6, line: 'rgba(255,255,255,.16)', top: 'rgba(30,36,64,.95)' });
+      (on ? dark : label)(c, r.n, 18, y + 6, 8.5, on ? SELINK : COL.ink, 'left', on ? 800 : 700);
+      if (r.v) (on ? dark : label)(c, (on ? '◀ ' : '') + r.v() + (on ? ' ▶' : ''), W - 18, y + 6.5, 8, on ? '#5a4210' : COL.gold, 'right', 800); else (on ? dark : label)(c, '›', W - 18, y + 5, 10, on ? '#5a4210' : COL.dim, 'right', 800); });
+    const r = this.rows[this.i]; c.font = font(8, 500); const ls = wrap(c, r.d, W - 40), py = Math.max(y0 + this.rows.length * 24 + 4, E.LH - 26 - ls.length * 10.5 - 10); panel(c, 10, py, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, py + 5 + j * 10.5, 8, COL.dim, 'left', 500));
+    c.globalAlpha = 1; }
+}
 const open = (C, G) => new Promise(res => push(new C(G, res)));
 export async function mainMenu(G) {
   for (;;) {
@@ -351,7 +376,10 @@ export async function mainMenu(G) {
     if (c === 'dex') await open(Dex, G);
     if (c === 'pass') await open(Pass, G);
     if (c === 'save') await open(SaveScr, G);
-    if (c === 'opt') { let o = await choose([{ label: 'Anspruch', right: G.state.flags.leicht ? 'entspannt' : 'fordernd', desc: 'Fordernd: Gegner wachsen mit deinem Team mit, Hallenmeister tragen Items, denken jeden Zug durch und erlauben nur 3 Items. Entspannt: wie früher.' }, { label: 'Musik', right: music.on ? 'an' : 'aus' }, { label: 'Steuerung', right: E.joy ? 'Joystick' : 'Steuerkreuz', desc: 'Joystick: weit nach außen drücken = rennen. Steuerkreuz: B halten = rennen.' }, { label: 'Kampftempo', right: G.state.flags.fast ? 'schnell' : 'normal', desc: 'Schnell: Kampftexte laufen zügig und blättern von selbst weiter.' }, { label: 'Spielhilfe', desc: 'Kurz erklärt: Fangen, Typen, Wesen, Bindung, Entwicklung, Wetter, Arenen.' }, { label: 'Mit Freunden: Tausch und Kampf', desc: 'Mythen per Code verschicken und empfangen oder gegen das Team eines Freundes antreten – ganz ohne Internet-Konto.' }, { label: 'Spielstand-Code kopieren', desc: 'Sichert deinen Spielstand als Text – zum Aufbewahren oder für ein anderes Gerät.' }, { label: 'Spielstand-Code laden', desc: 'Ersetzt den Spielstand auf diesem Gerät durch einen gesicherten Code.' }, { label: 'Zurück' }], { title: 'Optionen', cancel: true, w: 220 }); if (o === 0) { G.state.flags.leicht = !G.state.flags.leicht; sfx.ok(); toast(G.state.flags.leicht ? 'Anspruch: entspannt' : 'Anspruch: fordernd'); o = -1; } else if (o > 0) o--; if (o === 3) { await say(HILFE); o = -1; } if (o > 3) o--; if (o === 3) { await friends(G); o = -1; } if (o > 3) o--; if (o === 2) { G.state.flags.fast = !G.state.flags.fast; sfx.ok(); } if (o === 3) { G.autosave(); const code = exportCode(G.state); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch { } if (ok) toast('Code in die Zwischenablage kopiert'); else window.prompt('Code markieren und kopieren:', code); } if (o === 4) { const code = window.prompt('Spielstand-Code einfügen:'); if (code) { if (importCode(code)) { location.reload(); return; } sfx.bump(); toast('Dieser Code ist ungültig.'); } } if (o === 0) { music.toggle(); sfx.ok(); } if (o === 1) { E.joy = !E.joy; try { localStorage.setItem('mythara-ctl', E.joy ? 'joy' : 'pad'); } catch { } sfx.ok(); } }
+    if (c === 'opt') for (;;) { const o = await open(Opt, G); if (!o) break;
+      if (o === 'hilfe') await say(HILFE); if (o === 'freunde') await friends(G);
+      if (o === 'kopie') { G.autosave(); const code = exportCode(G.state); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch { } if (ok) toast('Code in die Zwischenablage kopiert'); else window.prompt('Code markieren und kopieren:', code); }
+      if (o === 'laden') { const code = window.prompt('Spielstand-Code einfügen:'); if (code) { if (importCode(code)) { location.reload(); return; } sfx.bump(); toast('Dieser Code ist ungültig.'); } } }
   }
 }
 // SELECT: Hüterkompass – Schnellzugriff
