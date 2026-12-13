@@ -24,8 +24,8 @@ const waterGoal = () => Math.round(S.profile.kg * 35 / 250) * 250;
 const burned = (k) => S.log.filter((s) => dayKey(s.date) === k).reduce((a, s) => a + (s.kcal || 0), 0);
 const dayName = (k) => { const d = new Date(k + 'T12:00'), t = dayKey(); return k === t ? 'Heute' : k === dayKey(Date.now() - DAY) ? 'Gestern' : k === dayKey(Date.now() + DAY) ? 'Morgen' : d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }); };
 const shift = (k, n) => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() + n); return dayKey(d.getTime()); };
-const ring = (pc, mid, sub, cls = '') => `<div class="rg ${cls}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="p" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - Math.max(0, Math.min(1, pc)) * 100}"/></svg><b>${mid}</b><small>${sub}</small></div>`;
-const mbar = (n, v, g, cls) => `<div class="mb ${cls}"><span>${n}</span><div><i style="width:${Math.min(100, g ? v / g * 100 : 0)}%"></i></div><b>${nf(v)}<small> / ${nf(g)} g</small></b></div>`;
+const ring = (pc, mid, sub, cls = '') => `<div class="rg ${cls}" data-k="${sub.startsWith('kcal') ? 'kcal' : sub}" data-pc="${Math.max(0, Math.min(1, pc)) || 0}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="p" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - Math.max(0, Math.min(1, pc)) * 100}"/></svg><b>${mid}</b><small>${sub}</small></div>`;
+const mbar = (n, v, g, cls) => `<div class="mb ${cls}"><span>${n}</span><div><i data-k="${cls}" data-w="${Math.min(100, g ? v / g * 100 : 0)}" style="width:${Math.min(100, g ? v / g * 100 : 0)}%"></i></div><b>${nf(v)}<small> / ${nf(g)} g</small></b></div>`;
 const remember = (f) => { const r = S.recent = (S.recent || []).filter((x) => x.id !== f.id); r.unshift({ id: f.id, n: f.n, k: f.k, p: f.p, c: f.c, f: f.f, por: f.por, u: f.u }); r.length = Math.min(r.length, 30); };
 
 // ---------- Startseite: Tagesübersicht + Gesundheit ----------
@@ -87,13 +87,29 @@ function ownSheet(code = '', name = '') {
     <div class="hrow"><label>Kohlenhydrate g<input id="oc" type="number" inputmode="decimal"></label><label>Fett g<input id="of" type="number" inputmode="decimal"></label></div>
     <input id="ocode" type="hidden" value="${X.esc(code)}"><button class="btn big" data-a="fownsave">Weiter</button>`);
 }
+// ---------- Bewegung: Ringe, Balken und Zahlen laufen vom alten zum neuen Wert ----------
+const PREV = {}, PREVN = {}, PREVW = {}; let prevDay = '';
+function count(b, k) {
+  const m = /^([\d.]+)( g)?$/.exec(b.textContent); if (!m) return; const to = +m[1].replace(/\./g, ''), from = PREVN[k] === undefined ? 0 : PREVN[k]; PREVN[k] = to; if (from === to) return;
+  const t0 = performance.now(), suf = m[2] || ''; const step = (t) => { if (!b.isConnected) return; const p = Math.min(1, (t - t0) / 600), e = 1 - (1 - p) ** 3; b.textContent = nf(from + (to - from) * e) + suf; if (p < 1) requestAnimationFrame(step); }; b.textContent = nf(from) + suf; requestAnimationFrame(step);
+}
+export function animate() {
+  if (!X) return; const day = dayOf() + X.U().page, same = day === prevDay; prevDay = day;
+  document.querySelectorAll('#main .rg').forEach((el) => {
+    const k = el.dataset.k, pc = +el.dataset.pc, old = PREV[k], from = old === undefined ? 0 : old, c = el.querySelector('circle.p'); PREV[k] = pc; count(el.querySelector('b'), k);
+    if (from !== pc) { c.style.transition = 'none'; c.style.strokeDashoffset = 100 - from * 100; void c.getBoundingClientRect(); c.style.transition = ''; c.style.strokeDashoffset = 100 - pc * 100; }
+    if (same && old !== undefined && old < 1 && pc >= 1 && (k === 'Eiweiß' || k === 'Training')) { el.classList.add('hit'); X.buzz && X.buzz([30, 50, 30]); X.beep && X.beep([660, 880, 1320], 0.08); X.toast(k === 'Eiweiß' ? 'Eiweißziel geschafft 💪' : 'Wochenziel geschafft 🏆'); }
+  });
+  document.querySelectorAll('#main .mb i').forEach((el) => { const k = el.dataset.k, w = +el.dataset.w, from = PREVW[k] === undefined ? 0 : PREVW[k]; PREVW[k] = w; if (from === w) return; if (k === 'pr' && same && from < 100 && w >= 100) { el.closest('.mb').classList.add('hit'); X.buzz && X.buzz([30, 50, 30]); X.beep && X.beep([660, 880, 1320], 0.08); X.toast('Eiweißziel geschafft 💪'); } el.style.transition = 'none'; el.style.width = from + '%'; void el.getBoundingClientRect(); el.style.transition = ''; el.style.width = w + '%'; });
+}
 export function stopCam() { if (stopFn) { try { stopFn(); } catch (e) { /* schon aus */ } stopFn = null; } }
 async function found(code) {
   const st = $('#scst'); if (st) st.textContent = 'Barcode ' + code + ' – suche Produkt …';
+  const fr = $('.scan .frame'); if (fr) { fr.classList.add('ok'); X.buzz && X.buzz(40); X.beep && X.beep([988, 1480], 0.07); await new Promise((r) => setTimeout(r, 380)); }
   const hit = [...(S.myfood || []), ...(S.recent || [])].find((f) => f.code === code || f.id === 'ean' + code);
   try {
     const f = hit || await lookup(code);
-    if (f) { X.buzz && X.buzz(20); return foodSheet(f, scanM); }
+    if (f) return foodSheet(f, scanM);
     X.toast('Produkt nicht in der Datenbank'); ownSheet(code);
   } catch (e) { X.toast('Keine Verbindung zur Datenbank'); ownSheet(code); }
 }
@@ -119,7 +135,7 @@ export function install(ctx) {
       return `<section class="card meal"><div class="mh"><b>${s}</b><small>${its.length ? nf(ms.k) + ' kcal' : ''}</small><button class="ic add" data-a="fadd" data-m="${m}">＋</button></div>
         ${its.map(([x, i]) => `<button class="fe" data-a="fedit" data-i="${i}"><span>${esc(x.n)}<small>${x.g} g · ${n1(x.p * x.g / 100)} g Eiweiß</small></span><b>${nf(x.k * x.g / 100)}</b></button>`).join('')}</section>`; }).join('');
     return head('Ernährung', '', `<button class="ic" data-a="go" data-p="nutset">⚙</button>`) + nav + top +
-      `<div class="qa"><button data-a="fscanq"><i>📷</i>Scannen</button><button data-a="fadd" data-m="${new Date().getHours() < 10 ? 0 : new Date().getHours() < 15 ? 1 : new Date().getHours() < 21 ? 2 : 3}"><i>🔍</i>Suchen</button><button data-a="go" data-p="mealplan"><i>📋</i>Tagesplan</button></div>` + meals;
+      `<div class="qa"><button data-a="fscanq"><i>📷</i>Scannen</button><button data-a="fadd" data-m="${new Date().getHours() < 10 ? 0 : new Date().getHours() < 15 ? 1 : new Date().getHours() < 21 ? 2 : 3}"><i>🔍</i>Suchen</button><button data-a="go" data-p="mealplan"><i>📋</i>Tagesplan</button></div>` + meals + (list.length ? '<p class="hint">Eintrag nach links wischen = löschen · seitlich wischen = anderer Tag</p>' : '');
   };
 
   PAGES.nutset = () => {
@@ -155,7 +171,7 @@ export function install(ctx) {
   const plan = () => { const U = ctx.U(), td = (new Date().getDay() + 6) % 7, n = nut(); return dayPlan(target(), n.goal, (U.mp == null ? td : U.mp) + (n.seed || 0) * 7); };
   const putMeal = (m) => m.items.forEach((it) => diaryW(dayKey()).push({ id: it.id, n: it.n, g: it.g, k: it.k, p: it.p, c: it.c, f: it.f, m: m.slot }));
   Object.assign(A, {
-    fday: (d) => { const k = shift(dayOf(), +d.d); if (k > dayKey()) return; ctx.U().fd = k; render(); },
+    fday: (d) => { const k = shift(dayOf(), +d.d); if (k > dayKey()) return; ctx.U().fd = k; render(); ctx.slide(+d.d > 0 ? 'sl' : 'sr'); },
     fadd: (d) => addSheet(+d.m), fslot: (d) => { scanM = +d.m; document.querySelectorAll('[data-a=fslot]').forEach((b) => b.classList.toggle('on', +b.dataset.m === scanM)); },
     fslot2: (d) => { P.m = +d.m; document.querySelectorAll('[data-a=fslot2]').forEach((b) => b.classList.toggle('on', +b.dataset.m === P.m)); },
     fpick: (d) => foodSheet(L[+d.i], scanM),
@@ -187,11 +203,22 @@ export function install(ctx) {
     mpday: (d) => { ctx.U().mp = +d.i; render(); }, mpnew: () => { nut().seed = (nut().seed || 0) + 1; save(); render(); },
     mpadd: (d) => { putMeal(plan().meals[+d.s]); save(); toast(SLOTS[+d.s] + ' eingetragen'); },
     mpall: () => { plan().meals.forEach(putMeal); save(); ctx.U().fd = dayKey(); toast('Tag übernommen'); go('food'); },
-    water: (d) => { const h = health(); h.w = Math.max(0, Math.min(8000, h.w + +d.v)); save(); render(); },
+    water: (d) => { const h = health(), was = h.w, wg = waterGoal(); h.w = Math.max(0, Math.min(8000, h.w + +d.v)); save(); render(); ctx.buzz && ctx.buzz(12); const dr = document.querySelectorAll('.drops i.on'); if (+d.v > 0 && dr.length) dr[dr.length - 1].classList.add('new'); if (was < wg && h.w >= wg) { toast('Wasserziel geschafft 💧'); ctx.beep && ctx.beep([660, 880, 1320], 0.08); ctx.buzz && ctx.buzz([30, 50, 30]); } },
   });
   Object.assign(C, {
     nut: (el, d) => { const n = nut(), v = parseFloat(String(el.value).replace(',', '.')); n[d.k] = d.k === 'sex' ? el.value : d.k === 'age' ? Math.max(14, Math.min(90, v || 28)) : d.k === 'cm' ? Math.max(130, Math.min(220, v || 178)) : v || 1.45; },
     sleep: (el) => { health().sl = Math.max(0, Math.min(16, parseFloat(String(el.value).replace(',', '.')) || 0)); return 1; },
   });
+  // Wischen im Tagebuch: Eintrag nach links = löschen, sonst Tag wechseln
+  let sw = null, swallow = 0;
+  document.addEventListener('touchstart', (ev) => { if (ctx.U().page !== 'food' || ev.touches.length !== 1 || $('#sheet.on') || ev.target.closest('#tabs')) { sw = null; return; } const t = ev.touches[0]; sw = { x: t.clientX, y: t.clientY, el: ev.target.closest('.fe[data-a=fedit]'), on: 0 }; }, { passive: true });
+  document.addEventListener('touchmove', (ev) => { if (!sw) return; const dx = ev.touches[0].clientX - sw.x, dy = ev.touches[0].clientY - sw.y; if (!sw.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 14) return; sw.on = 1; } if (sw.el) { const x = Math.min(0, dx); sw.el.style.transition = 'none'; sw.el.style.transform = `translateX(${x}px)`; sw.el.classList.toggle('del', x < -90); } }, { passive: true });
+  document.addEventListener('touchend', (ev) => {
+    if (!sw || !sw.on) { sw = null; return; } const dx = ev.changedTouches[0].clientX - sw.x, el = sw.el; sw = null; swallow = Date.now();
+    if (!el) { if (Math.abs(dx) > 70) A.fday({ d: dx > 0 ? -1 : 1 }); return; }
+    if (dx < -90) { el.style.transition = 'transform .18s ease, opacity .18s ease'; el.style.transform = 'translateX(-110%)'; el.style.opacity = 0; ctx.buzz && ctx.buzz(20); setTimeout(() => { diary(dayOf()).splice(+el.dataset.i, 1); save(); render(); toast('Eintrag gelöscht'); }, 180); }
+    else { el.style.transition = 'transform .2s ease'; el.style.transform = ''; el.classList.remove('del'); }
+  }, { passive: true });
+  document.addEventListener('click', (ev) => { if (Date.now() - swallow < 400) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   document.addEventListener('input', (ev) => { const id = ev.target.id; if (id === 'fg') fsum(); else if (id === 'fq') $('#flist').innerHTML = listHtml(ev.target.value); });
 }

@@ -7,7 +7,7 @@ import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
 import { initBody, setSex, bodyState, setPace } from './body.js';
 import * as EAT from './eat.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -60,15 +60,18 @@ async function wake(on) { try { if (on && !lock && navigator.wakeLock) { lock = 
 
 // ---------- Navigation ----------
 const TABS = [['home', 'Heute', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>'], ['plans', 'Training', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>'], ['food', 'Essen', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5c-2-1.6-6-.8-6 4 0 4 2.6 8 4.6 8 .7 0 1-.4 1.4-.4s.7.4 1.4.4c2 0 4.6-4 4.6-8 0-4.8-4-5.6-6-4z"/><path d="M12 7.5c0-2 1-3.2 2.8-3.7"/></svg>'], ['stats', 'Fortschritt', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>'], ['profile', 'Profil', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c1-3.6 4-5.3 7.5-5.3s6.500 1.700 7.500 5.300"/></svg>']];
-function go(page, arg = {}) { U.page = page; U.arg = arg; closeSheet(); render(); main.scrollTop = 0; main.classList.remove('sw'); void main.offsetWidth; main.classList.add('sw'); }
+const ROOT = { home: 'home', plans: 'plans', plan: 'plans', wizard: 'plans', lib: 'plans', skills: 'plans', stats: 'stats', session: 'stats', profile: 'profile', food: 'food', nutset: 'food', mealplan: 'food' };
+// Seitenwechsel: zwischen Reitern gleitet die Seite in Richtung des Reiters, sonst blendet sie ein
+function slide(c) { main.classList.remove('sw', 'sl', 'sr'); void main.offsetWidth; main.classList.add(c); }
+function go(page, arg = {}) { const ix = (p) => TABS.findIndex((t) => t[0] === ROOT[p]), a = ix(U.page), b = ix(page); U.page = page; U.arg = arg; closeSheet(); render(); main.scrollTop = 0; slide(a < 0 || b < 0 || a === b ? 'sw' : b > a ? 'sl' : 'sr'); }
 function render() {
   const full = ['workout', 'finish'].includes(U.page);
   tabs.style.display = full ? 'none' : '';
-  const root = { home: 'home', plans: 'plans', plan: 'plans', wizard: 'plans', lib: 'plans', skills: 'plans', stats: 'stats', session: 'stats', profile: 'profile', food: 'food', nutset: 'food', mealplan: 'food' }[U.page];
+  const root = ROOT[U.page];
   tabs.innerHTML = TABS.map(([p, n, i]) => `<button data-a="tab" data-p="${p}" class="${root === p ? 'on' : ''}"><i>${i}</i>${n}</button>`).join('');
   main.className = 'pg-' + U.page;
   main.innerHTML = PAGES[U.page]();
-  wake(full);
+  wake(full); EAT.animate();
 }
 const head = (t, back, right = '') => `<header class="hd">${back ? `<button class="ic" data-a="go" data-p="${back}">‹</button>` : ''}<h1>${esc(t)}</h1>${right}</header>`;
 
@@ -294,8 +297,20 @@ PAGES.profile = () => head('Profil') + `
   <button class="btn ghost danger" data-a="reset">Alles zurücksetzen</button><p class="hint">Formwerk ${VERSION} · 3D-Figur: Quaternius (CC0) · three.js (MIT) · Barcode: ZXing (Apache 2.0) · Produktdaten: Open Food Facts (ODbL)</p>`;
 
 // ---------- Übungs-Blatt ----------
-function closeSheet() { EAT.stopCam(); sheet.className = ''; sheet.innerHTML = ''; }
-function openSheet(html) { EAT.stopCam(); sheet.innerHTML = `<div class="sh"><button class="ic close" data-a="close">✕</button>${html}</div>`; sheet.className = 'on'; }
+// Blatt schließen: eine Kopie fährt nach unten weg, das echte Blatt ist sofort leer (Aktionen dürfen direkt weitermachen)
+let shY = 0;
+function closeSheet() {
+  EAT.stopCam();
+  if (sheet.className && sheet.firstElementChild) { const g = sheet.cloneNode(true); g.removeAttribute('id'); g.className = 'shgone'; g.querySelectorAll('[id], [data-a]').forEach((e) => { e.removeAttribute('id'); e.removeAttribute('data-a'); }); g.style.setProperty('--y', shY + 'px'); document.body.appendChild(g); setTimeout(() => g.remove(), 250); }
+  shY = 0; sheet.className = ''; sheet.innerHTML = '';
+}
+function openSheet(html) { EAT.stopCam(); const was = sheet.className === 'on'; sheet.innerHTML = `<div class="sh${was ? ' swap' : ''}"><i class="grab"></i><button class="ic close" data-a="close">✕</button>${html}</div>`; sheet.className = 'on'; }
+// Blatt mit dem Finger nach unten wegziehen
+{ let d = null;
+  sheet.addEventListener('touchstart', (ev) => { const sh = sheet.firstElementChild; d = sh && ev.touches.length === 1 && sh.scrollTop <= 0 && !ev.target.closest('input, select, textarea, canvas, #flist') ? { y: ev.touches[0].clientY, x: ev.touches[0].clientX, sh, on: 0, dy: 0 } : null; }, { passive: true });
+  sheet.addEventListener('touchmove', (ev) => { if (!d) return; const dy = ev.touches[0].clientY - d.y, dx = ev.touches[0].clientX - d.x; if (!d.on) { if (dy < -6 || Math.abs(dx) > Math.abs(dy) + 6) { d = null; return; } if (dy < 10) return; d.on = 1; } d.dy = Math.max(0, dy); d.sh.style.animation = 'none'; d.sh.style.transition = 'none'; d.sh.style.transform = `translateY(${d.dy}px)`; sheet.style.background = `rgba(0, 0, 0, ${Math.max(0.15, 0.6 - d.dy / 700)})`; }, { passive: true });
+  const end = () => { if (!d || !d.on) { d = null; return; } const { sh, dy } = d; d = null; sheet.style.background = ''; if (dy > 110) { shY = dy; return closeSheet(); } sh.style.transition = 'transform .22s cubic-bezier(.2, .9, .3, 1)'; sh.style.transform = ''; };
+  sheet.addEventListener('touchend', end, { passive: true }); sheet.addEventListener('touchcancel', end, { passive: true }); }
 function exSheet(id) {
   const e = X(id), se = ST.series(S.log, id, BY), pk = U.page === 'lib' && U.arg.pick;
   openSheet(`${media(e, 'anim')}<h2>${esc(e.n)}</h2><div class="chips">${tags(e)}</div><p>${esc(e.h || '')}</p>
@@ -623,7 +638,7 @@ document.addEventListener('input', (ev) => { if (ev.target.id === 'nx_n' || ev.t
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'wover', 'finish'].includes(U.page)) wake(true); });
 window.addEventListener('pagehide', save);
 
-EAT.install({ PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, bars, buzz, U: () => U });
+EAT.install({ PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, bars, buzz, beep, slide, U: () => U });
 load(); reindex();
 if (S.cur) U.page = 'workout';
 render(); setInterval(tick, 200); const finder = (id) => id === '_neu' ? U.neu : id === '_map' ? U.map : BY[id];
