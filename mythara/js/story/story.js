@@ -34,7 +34,7 @@ import '../world/dienste.js';
 import '../world/routen.js';
 export { GH };
 export const onMap = (G, id) => { YS.onMap(G, id); YS2.onMap(G, id); YS3.onMap(G, id); YS4.onMap(G, id); YS5.onMap(G, id); SO.onMap(G, id); SO2.onMap(G, id); SO3.onMap(G, id); SO4.onMap(G, id); SO5.onMap(G, id); MO.onMap(G, id); K2.onMap(G, id); K3.onMap(G, id); K5.onMap(G, id); };
-export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); if (!W.busy) await NS.step(G, W); };
+export const step = async (G, W) => { await K2.step(G, W); if (!W.busy) await K3.step(G, W); if (!W.busy) await K5.step(G, W); if (!W.busy) await NS.step(G, W); if (!W.busy) await HG.step(G, W); };
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
 const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ruf bei ${REP[k]} ${n > 0 ? '+' : ''}${n}`); };
