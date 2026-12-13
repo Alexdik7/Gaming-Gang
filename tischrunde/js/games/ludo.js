@@ -1,8 +1,9 @@
 // Ludo: Würfeln, Figuren einmal um die Runde ins Ziel bringen, Gegner rauswerfen. Reine Regeln ohne DOM.
 // Die Bahn ist ein Ring mit L Feldern. Position einer Figur: -1 = im Haus, 0 … L-1 = Schritte ab dem eigenen Startfeld,
-// L … L+P-1 = Zielfeld. Bei 2 Spielern sitzen sich beide gegenüber, ab 5 Spielern sind die Abschnitte kürzer.
+// L … L+P-1 = Zielfeld. Bis 4 Spieler: klassisches Kreuz-Brett mit 40 Feldern (S = 4; bei 2 Spielern sitzen sich beide gegenüber),
+// ab 5 Spielern ein Ring mit kürzeren Abschnitten.
 export const options = o => ({ pieces: [2, 3, 4].includes(+(o && o.pieces)) ? +o.pieces : 4 });
-export function layout(n) { const S = n === 2 ? 4 : n, seg = S <= 4 ? 10 : 8; return { S, seg, L: S * seg, start: Array.from({ length: n }, (_, i) => (n === 2 ? i * 2 : i) * seg) }; }
+export function layout(n) { const S = n <= 4 ? 4 : n, seg = S <= 4 ? 10 : 8; return { S, seg, L: S * seg, start: Array.from({ length: n }, (_, i) => (n === 2 ? i * 2 : i) * seg) }; }
 const abs = (st, pi, p) => (st.start[pi] + p) % st.L;
 
 // Welche Figuren von pi dürfen mit dem Wurf d ziehen?
@@ -31,7 +32,7 @@ function pass(st) { st.turn = (st.turn + 1) % st.ps.length; st.phase = 'roll'; s
 
 export const ludo = {
   id: 'ludo', name: 'Ludo', icon: '🏁', min: 2, max: 6, hot: true,
-  sub: 'Würfeln, laufen, rauswerfen', defaults: { pieces: 4 }, options,
+  sub: 'Der Klassiker: laufen und rauswerfen', defaults: { pieces: 4 }, options,
   init(ps, o) {
     const P = options(o).pieces, lay = layout(ps.length);
     return Object.assign({ ps, P, pos: ps.map(() => Array(P).fill(-1)), turn: 0, die: 0, dieBy: -1, phase: 'roll', tries: 0, moves: [], last: null, ev: '', msg: ps[0].name + ' beginnt', over: false, n: 0 }, lay);
@@ -42,7 +43,7 @@ export const ludo = {
     const me = st.ps[pi].name;
     if (c.t === 'roll') {
       if (st.phase !== 'roll') return 'erst ziehen';
-      st.die = 1 + Math.floor(rnd() * 6); st.dieBy = pi; st.n++; st.ev = 'roll'; st.last = null;
+      st.die = 1 + Math.floor(rnd() * 6); st.dieBy = pi; st.n++; st.rc = (st.rc || 0) + 1; st.ev = 'roll'; st.last = null;
       const mv = legal(st, pi, st.die);
       if (!mv.length) {
         const stuck = st.pos[pi].every(p => p < 0 || p >= st.L);   // nichts auf der Bahn: drei Versuche für eine Sechs

@@ -187,6 +187,21 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEHLER: ' + msg); };
   await a.evaluate(() => { const h = TR.sess, st = h.room.st; st.pos[3] = [40, 41, 42, 43]; st.over = true; st.phase = 'end'; h.push(); });
   for (const p of [a, b, c]) await p.waitForSelector('.win'); assert(/Dana/.test(await c.textContent('.win')), 'Dana gewinnt Ludo');
 
+  // ---- Quizrunde: Thema wählen, alle antworten, Punkte, Ende
+  await a.click('[data-a=tolobby]'); await b.waitForSelector('.pls'); await a.click('[data-a=sel][data-g=quiz]'); await a.click('[data-a=oset][data-k=rounds][data-v="3"]'); await a.click('[data-a=start]');
+  for (const p of [a, b, c]) await p.waitForSelector('.qtopics');
+  assert(await b.locator('.qt:not([disabled])').count() === 0 && await a.locator('.qt:not([disabled])').count() === 3, 'nur Alex wählt das Thema');
+  await a.waitForTimeout(500); await shot(a, 'e_quiz_thema'); await a.click('.qt'); for (const p of [a, b, c]) await p.waitForSelector('.qas');
+  assert((await V(b)).st.q.c === -1, 'Lösung ist bei den Gästen nicht bekannt');
+  const sol = await a.evaluate(() => TR.sess.room.st.q.c);
+  await b.waitForTimeout(500); await shot(b, 'e_quiz_frage');
+  await a.click(`.qa[data-k="${sol}"]`); await b.click(`.qa[data-k="${(sol + 1) % 4}"]`); await c.waitForSelector('.opp em'); await c.click(`.qa[data-k="${sol}"]`);
+  for (const p of [a, b, c]) await p.waitForSelector('.qa.right');
+  m = await V(b); assert(m.st.total[0] > 100 && m.st.total[1] === 0 && m.st.total[2] > 100, 'Punkte für richtige Antworten: ' + m.st.total);
+  assert(await b.locator('.qa.wrong').count() === 1, 'Bea sieht ihre falsche Antwort'); await b.waitForTimeout(250); await shot(a, 'e_quiz_richtig'); await shot(b, 'e_quiz_falsch');
+  await a.evaluate(() => { const h = TR.sess, st = h.room.st; st.k = st.rounds - 1; st.qi = 2; h.push(); });
+  for (const p of [a, b, c]) await p.waitForSelector('.win', { timeout: 15000 }); assert(/Alex|Cem/.test(await c.textContent('.win')), 'Quiz-Sieger');
+
   // ---- Gastgeber schließt den Raum
   await a.click('[data-a=exit]'); await a.click('[data-m=ok]'); await b.waitForSelector('.home'); await a.waitForSelector('.home');
   assert(!errs.length, 'Konsolenfehler: ' + errs.join(' | '));

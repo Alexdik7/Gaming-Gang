@@ -7,7 +7,7 @@ Spieleabend auf euren Handys: eine Sammlung klassischer Gesellschaftsspiele für
 ![Bildbogen v0.1](docs/v0.1.png)
 ![Bildbogen v0.2](docs/v0.2.png)
 ![Bildbogen v0.3](docs/v0.3.png)
-![Bildbogen v0.5](docs/v0.5.png)
+![Bildbogen v0.6](docs/v0.6.png)
 
 ## So geht's
 1. Einer tippt **Raum eröffnen** und nennt den 4-stelligen Raumcode (oder teilt ihn über ⤴).
@@ -45,6 +45,12 @@ Alle Handys brauchen Internet (WLAN oder Mobilfunk) – die Verbindung zwischen 
 2. Oberfläche `UI.<id>` in `js/main.js` oder einer `js/ui<n>.js` ergänzen (CSS-Klassennamen vorher mit grep prüfen), Einstellungen in `lobby()`, Stil in `style.css`.
 3. Datei in `FILES` von `sw.js` eintragen und `CACHE` erhöhen.
 4. Regeln in `tools/test.mjs`, Ablauf in `tools/e2e.cjs` prüfen.
+
+## Neu in v0.6
+- **Quizrunde** (`js/games/quiz.js`, Fragen in `js/games/quiz_data.js`, Oberfläche `js/ui5.js`): reihum wählt jemand eins von drei Themen, dann beantworten alle gleichzeitig drei Fragen (100 Punkte + bis 50 für Tempo). 8 Themen mit je 18 Fragen; neue Fragen als Zeile `[Frage, richtig, falsch, falsch, falsch]` anhängen – der Test prüft Doppelte und die Form.
+- **Ludo auf dem Kreuz-Brett**: bis 4 Spieler das klassische Brett mit 40 Feldern (`CROSS` in `js/ui4.js`, `layout(n)` gibt dafür `S = 4`), ab 5 Spielern weiter der Ring. Der Würfel liegt beim Kreuz-Brett unter dem Brett.
+- **Würfel**: fallen mit Aufprall und Nachfedern (`@keyframes roll`), klappern sofort beim Antippen (`rattle()` in main.js), im Ludo läuft die Figur erst los, wenn der Würfel liegt (`st.rc` zählt die Würfe).
+- **Schriftzüge** `fx.banner()` („STOPP!“, „Mäxchen!“, „Richtig! +146“), Buchstaben-Einlauf in Stadt-Land-Fluss (`U.spun`/`U.spinEnd`).
 
 ## Bewegung (v0.5)
 Alles Bewegte kommt aus `js/fx.js` (kennt keine Spielregeln) und dem CSS-Block „v0.5“ am Ende von `style.css`.

@@ -10,8 +10,9 @@ import { fx } from './fx.js';
 import { install } from './ui2.js';
 import { install as install3 } from './ui3.js';
 import { install as install4 } from './ui4.js';
+import { install as install5 } from './ui5.js';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const Q = new URLSearchParams(location.search);
@@ -132,6 +133,11 @@ function lobby() {
     const o = GAMES.ludo.options(V.opts.ludo), dis = V.host ? '' : 'disabled';
     opt = `<section class="card opts"><h3>Figuren pro Spieler <small>weniger = kürzere Partie</small></h3><div class="seg">${[2, 3, 4].map(r => `<button class="${o.pieces === r ? 'on' : ''}" data-a="oset" data-k="pieces" data-v="${r}" ${dis}>${r}</button>`).join('')}</div>
       <p class="hint" style="margin-top:12px">Mit einer Sechs kommt eine Figur aus dem Haus und du würfelst nochmal. Landest du auf einem Gegner, muss er zurück ins Haus. Wer zuerst alle Figuren einmal um die Runde ins Ziel bringt, gewinnt. Geht auch mit mehreren Spielern an einem Handy.</p></section>`;
+  } else if (V.sel === 'quiz') {
+    const o = GAMES.quiz.options(V.opts.quiz), dis = V.host ? '' : 'disabled';
+    opt = `<section class="card opts"><h3>Runden <small>je Runde ein Thema mit 3 Fragen</small></h3><div class="seg">${[3, 5, 7].map(r => `<button class="${o.rounds === r ? 'on' : ''}" data-a="oset" data-k="rounds" data-v="${r}" ${dis}>${r}</button>`).join('')}</div>
+      <h3>Zeit pro Frage</h3><div class="seg">${[10, 15, 20].map(r => `<button class="${o.secs === r ? 'on' : ''}" data-a="oset" data-k="secs" data-v="${r}" ${dis}>${r} s</button>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">Reihum sucht jemand eins von drei Themen aus. Dann beantworten alle gleichzeitig drei Fragen – richtig gibt 100 Punkte, wer schnell ist, bekommt bis zu 50 dazu.</p></section>`;
   } else if (V.sel === 'wuerfel') opt = `<section class="card opts"><p class="hint">Reihum würfeln: bis zu 3 Würfe, Würfel antippen zum Behalten, dann ein Feld eintragen. Geht auch mit mehreren Spielern an einem Handy.</p></section>`;
   const ok = n >= g.min && n <= g.max;
   return head(`<button class="code" data-a="share"><small>Raumcode</small><b>${esc(V.code)}</b></button>`, `<button class="ic" data-a="share" aria-label="Einladen">⤴</button>`) + `<div class="scroll">
@@ -178,7 +184,7 @@ UI.wuerfel = {
     <footer>${pk ? `<button class="btn big" data-a="score">${pk.n} eintragen · ${points(pk.k, st.dice)} Punkte</button>` : `<p class="hint">${my ? (st.rolls ? (st.rolls < 3 ? 'Würfel antippen = behalten · helles Feld antippen = eintragen' : 'Tippe ein helles Feld an, um es einzutragen') : 'Du bist an der Reihe – würfle!') : 'Schau zu, was ' + esc(cur.name) + ' macht'}</p>`}</footer>`;
   },
   acts: {
-    roll() { cmd({ t: 'roll' }); },
+    roll() { rattle(); cmd({ t: 'roll' }); },
     hold(d) { sfx.hold(); cmd({ t: 'hold', i: +d.i }); },
     pick(d) { sfx.tap(); U.pick = U.pick === d.k ? null : d.k; render(); },
     score() { if (U.pick) cmd({ t: 'score', k: U.pick }); }
@@ -216,20 +222,28 @@ UI.slf = {
   patch() {
     const st = V && V.st; if (!st || V.gid !== 'slf' || st.phase !== 'write') return;
     const now = performance.now(); U.until = now + st.left; U.from = now + st.wait; U.phase = 'write';
+    const was = U.fill; U.fill = st.fill.slice();
     const pg = $('#pg'); if (pg) pg.innerHTML = st.ps.map((p, i) => `<span class="pp ${st.fill[i] === st.cats.length ? 'full' : ''}">${av(p, 'sm')}<i>${st.fill[i]}/${st.cats.length}</i></span>`).join('');
-    const sm = $('#sm'); if (sm && st.stop >= 0) { sm.textContent = (st.stop === myPi() ? 'Du hast' : st.ps[st.stop].name + ' hat') + ' Stopp gerufen – letzte Sekunden!'; sm.classList.add('on'); if (U.stopSeen !== st.stop) { U.stopSeen = st.stop; sfx.stop(); } }
+    if (pg && was) st.fill.forEach((f, i) => { if (f > was[i]) { fx.bump(pg.children[i], f === st.cats.length); if (f === st.cats.length && was[i] < f) fx.burst(pg.children[i], 8); } });
+    const sm = $('#sm'); if (sm && st.stop >= 0) { sm.textContent = (st.stop === myPi() ? 'Du hast' : st.ps[st.stop].name + ' hat') + ' Stopp gerufen – letzte Sekunden!'; sm.classList.add('on'); if (U.stopSeen !== st.stop) { U.stopSeen = st.stop; sfx.stop(); fx.banner('STOPP!', 'hot'); fx.flash('bad'); fx.buzz(80); } }
     this.clock();
   },
   clock() {
     const st = V && V.st; if (!st || V.gid !== 'slf' || st.phase !== 'write' || U.until === undefined) return;
     const now = performance.now(), open = now >= U.from, left = Math.max(0, Math.ceil((U.until - now) / 1000)), tm = $('#tm'), lt = $('#lt'), sb = $('#sb');
     if (lt && !open) { const c = Math.ceil((U.from - now) / 1000); if (lt.textContent !== String(c)) { lt.textContent = c; lt.className = 'letter cnt'; sfx.tick(); } }
-    if (lt && open && lt.textContent !== st.letter) { lt.textContent = st.letter; lt.className = 'letter pop'; sfx.go(); document.querySelectorAll('.fld.row input').forEach(i => { i.disabled = false; }); const f = $('.fld.row input'); if (f && !Q.get('as')) f.focus(); }
+    if (lt && open && U.spun !== st.round && !fx.off && now - U.from < 1500 && lt.textContent !== st.letter) {   // Buchstabe läuft wie am Glücksrad ein
+      U.spun = st.round; lt.className = 'letter spin'; let k = 0;
+      const sp = () => { const lt = $('#lt'); if (!lt || V.gid !== 'slf') { U.spinEnd = st.round; return; } if (++k < 9) { lt.className = 'letter spin'; lt.textContent = 'ABDEFGHKLMNPRSTW'[Math.floor(Math.random() * 16)]; sfx.tick(); setTimeout(sp, 45 + k * 9); } else { U.spinEnd = st.round; this.clock(); } };
+      sp(); return;
+    }
+    if (U.spun === st.round && U.spinEnd !== st.round) return;
+    if (lt && open && lt.textContent !== st.letter) { lt.textContent = st.letter; lt.className = 'letter pop'; sfx.go(); fx.burst(lt, 16); document.querySelectorAll('.fld.row input').forEach(i => { i.disabled = false; }); const f = $('.fld.row input'); if (f && !Q.get('as')) f.focus(); }
     if (tm) { tm.textContent = open ? left : ''; tm.classList.toggle('hot', open && left <= 10); if (open && left <= 5 && left > 0 && U.said !== left) { U.said = left; sfx.tick(); } }
     if (sb) sb.disabled = !open || U.ans.some(a => !a.trim()) || st.stop >= 0;
   },
   input(el) {
-    U.ans[+el.dataset.c] = el.value; clearTimeout(U.deb);
+    U.ans[+el.dataset.c] = el.value; clearTimeout(U.deb); el.closest('.fld').classList.toggle('has', !!el.value.trim());
     U.deb = setTimeout(() => cmd({ t: 'ans', a: U.ans }), 180); this.clock();
   },
   acts: {
@@ -241,9 +255,10 @@ UI.slf = {
 };
 setInterval(() => UI.slf.clock(), 200);
 
-install({ UI, fx, av, esc, head, modal, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, get V() { return V; }, get U() { return U; } });
+install({ UI, fx, rattle, av, esc, head, modal, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, get V() { return V; }, get U() { return U; } });
 install3({ UI, fx, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, app, render: () => render(), get V() { return V; }, get U() { return U; } });
-install4({ UI, fx, tumbleAll, turnFx, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, app, render: () => render(), get V() { return V; }, get U() { return U; } });
+install5({ UI, fx, av, esc, head, sfx, cmd: (c, pi) => cmd(c, pi), myPi, app, get V() { return V; }, get U() { return U; } });
+install4({ UI, fx, rattle, tumbleAll, turnFx, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, app, render: () => render(), get V() { return V; }, get U() { return U; } });
 
 // ---------------------------------------------------------------- Zeichnen
 const cmd = (c, pi) => sess && sess.act({ t: 'cmd', pi: pi !== undefined ? pi : GAMES[V.gid].hot ? V.st.turn : myPi(), c });
@@ -264,6 +279,8 @@ function render() {
   const s2 = app.querySelector('.scroll'); if (s2 && top) s2.scrollTop = top;
   fx.play(app, old); tumbleAll(); fx.run(); turnFx();
 }
+// sofortige Rückmeldung auf „Würfeln“: die Würfel (oder der Becher) klappern, bis das Ergebnis da ist
+function rattle() { app.querySelectorAll('.die:not(.held),.cup').forEach(d => d.classList.add('shk')); fx.buzz(25); }
 // Würfel, die gerade gefallen sind, flackern kurz durch die Augenzahlen
 function tumbleAll() { app.querySelectorAll('.die.roll[data-v]').forEach((d, i) => { fx.tumble(d, PIPS, +d.dataset.v, i * 45); d.classList.add('rolled'); }); }
 // „Du bist dran“: der Bildschirm leuchtet kurz auf, Android vibriert

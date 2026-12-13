@@ -3,7 +3,7 @@ import { SUITS, RANKS, suit, rank, canPlay } from './games/mau.js';
 import { ORDER, rk, val, fmt } from './games/max.js';
 
 export function install(x) {
-  const { UI, fx, av, esc, head, modal, sfx, cmd, myPi, dieHtml } = x;
+  const { UI, fx, rattle, av, esc, head, modal, sfx, cmd, myPi, dieHtml } = x;
   const $ = s => document.querySelector('#app ' + s), BK = '<span class="bk"></span>';
   const card = (c, cls = '', attr = '') => `<${attr ? 'button' : 'span'} class="cd ${suit(c) > 1 ? 'red' : ''} ${cls}" ${attr}><b>${RANKS[rank(c)]}<i>${SUITS[suit(c)]}</i></b><u>${SUITS[suit(c)]}</u></${attr ? 'button' : 'span'}>`;
 
@@ -67,7 +67,7 @@ export function install(x) {
       const V = x.V, U = x.U, st = V.st, pi = myPi(), my = pi === st.turn, cur = st.ps[st.turn], rev = st.rev;
       const fresh = U.n !== st.n;
       if (fresh) {
-        if (U.n !== undefined) { if (st.phase === 'say') sfx.roll(); else if (st.phase === 'reveal') (rev.loser === pi ? sfx.zero : sfx.stop)(); else if (st.phase === 'judge') sfx.card(); else sfx.tap(); if (st.phase === 'reveal') fx.later(() => { if (rev.loser === pi) { fx.flash('bad'); fx.buzz(60); } fx.shake($('.cupW')); }); if (st.said === 21 && st.phase === 'judge') fx.later(() => fx.burst($('.bub'), 18)); if (my && st.phase !== 'reveal') setTimeout(sfx.turn, 300); }
+        if (U.n !== undefined) { if (st.phase === 'say') sfx.roll(); else if (st.phase === 'reveal') (rev.loser === pi ? sfx.zero : sfx.stop)(); else if (st.phase === 'judge') sfx.card(); else sfx.tap(); if (st.phase === 'reveal') fx.later(() => { if (rev.loser === pi) { fx.flash('bad'); fx.buzz(60); } fx.shake($('.cupW')); }); if (st.said === 21 && st.phase === 'judge') fx.later(() => { fx.burst($('.bub'), 18); fx.banner('Mäxchen!', 'hot'); }); if (my && st.phase !== 'reveal') setTimeout(sfx.turn, 300); }
         U.n = st.n;
       }
       const seats = st.ps.map((p, i) => `<div class="opp ${i === st.turn && st.phase !== 'reveal' ? 'cur' : ''} ${st.lives[i] ? '' : 'dead'} ${rev && rev.loser === i ? 'hit' : ''}" data-f="seat${i}" data-k="${st.lives[i]}" data-u="♥">${av(p)}<b>${i === pi ? 'Du' : esc(p.name)}</b><span class="hearts">${Array.from({ length: st.max }, (_, k) => `<i class="${k < st.lives[i] ? 'on' : ''}">♥</i>`).join('')}</span></div>`).join('');
@@ -91,7 +91,7 @@ export function install(x) {
         <p class="hint order">Rangfolge: 31 · 32 · 41 … 65 · Pasch 11 … 66 · Mäxchen (21)</p></div><footer>${foot}</footer>`;
     },
     acts: {
-      roll() { cmd({ t: 'roll' }); },
+      roll() { rattle(); cmd({ t: 'roll' }); },
       say(d) { cmd({ t: 'say', v: +d.v }); },
       believe() { cmd({ t: 'believe' }); },
       doubt() { cmd({ t: 'doubt' }); }

@@ -76,6 +76,11 @@ export function install(x) {
         if (U.chatN !== -1 && last) { last.ok ? sfx.score(last.p === pi) : sfx.tap(); const se = last.ok && $('#mmS') && $('#mmS').children[last.p]; if (se) { fx.burst(se, last.p === pi ? 28 : 10); fx.float(se, '✓ erraten', 'good'); if (last.p === pi) { fx.flash('good'); fx.buzz(30); } } }
         U.chatN = sig; C.innerHTML = st.chat.slice(-4).map(m => m.ok ? `<p class="ok">✓ ${esc(st.ps[m.p].name)} hat es erraten!</p>` : `<p><b>${esc(st.ps[m.p].name)}:</b> ${esc(m.t)}</p>`).join('');
       }
+      const pk = st.phase + ':' + st.round + ':' + st.drawer;
+      if (U.mph !== pk) {   // Phasenwechsel ankündigen
+        if (U.mph !== undefined) { if (st.phase === 'draw') fx.banner(mine ? 'Los, zeichne!' : 'Ratet mit!', 'hot'); else if (st.phase === 'show') { fx.banner(st.word, 'good'); fx.burst($('.paper'), 24); } }
+        U.mph = pk;
+      }
       const F = $('#mmF'), mode = st.phase === 'show' ? 'show' : mine ? 'draw' : pi < 0 ? 'watch' : got ? 'got' : 'guess';
       if (F && U.foot !== mode) {
         U.foot = mode;
@@ -107,7 +112,7 @@ export function install(x) {
     render() {
       const V = x.V, U = x.U, st = V.st, pi = myPi(), n = st.ps.length;
       U.until = performance.now() + st.left;
-      if (U.n !== st.n) { if (U.n !== undefined) (st.phase === 'vote' && U.ph !== 'vote' ? sfx.stop : sfx.tap)(); U.n = st.n; U.ph = st.phase; }
+      if (U.n !== st.n) { if (U.n !== undefined) { const nv = st.phase === 'vote' && U.ph !== 'vote', ng = st.phase === 'guess' && U.ph !== 'guess'; (nv ? sfx.stop : sfx.tap)(); if (nv) { fx.banner('Abstimmung!', 'hot'); fx.buzz(60); } if (ng) { fx.banner('Enttarnt!', 'bad'); fx.flash('bad'); } } U.n = st.n; U.ph = st.phase; }
       let body, foot = '';
       const places = can => `<div class="places">${st.list.map(w => `<button class="chip pc" ${can ? `data-a="spyGuess" data-w="${esc(w)}"` : 'disabled'}>${esc(w)}</button>`).join('')}</div>`;
       if (st.phase === 'talk') {
@@ -128,7 +133,7 @@ export function install(x) {
       return head(`<div class="ttl">🕵️ ${st.phase === 'talk' ? 'Fragerunde' : st.phase === 'vote' ? 'Abstimmung' : 'Letzte Chance'}</div>`, st.phase === 'vote' ? `<span class="rc">${esc(V.code)}</span>` : `<span class="timer wide" id="tm">${secs(st.left)}</span>`) + `<div class="scroll">${body}</div><footer>${foot}</footer>`;
     },
     acts: {
-      peek() { x.U.show = !x.U.show; sfx.tap(); render(); },
+      peek() { x.U.show = !x.U.show; sfx.card(); render(); },
       async call() { if (await ask('Abstimmung starten?', 'Die Fragerunde endet dann für alle.', 'Abstimmen')) cmd({ t: 'call' }); },
       vote(d) { sfx.tap(); cmd({ t: 'vote', p: +d.p }); },
       tally() { cmd({ t: 'tally' }); },

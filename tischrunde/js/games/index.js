@@ -10,5 +10,6 @@ import { mm } from './mm.js';
 import { spion } from './spion.js';
 import { schwimmen } from './schwimmen.js';
 import { ludo } from './ludo.js';
-export const GAMES = { slf, wuerfel, mau, max, mm, spion, schwimmen, ludo };
+import { quiz } from './quiz.js';
+export const GAMES = { slf, wuerfel, mau, max, mm, spion, schwimmen, ludo, quiz };
 export const SOON = [];

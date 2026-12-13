@@ -250,7 +250,7 @@ test('Schwimmen: ganze Partien mit Bot', () => {
 });
 
 test('Ludo: Brett, Züge, Rauswerfen', () => {
-  assert.deepEqual(layout(2).start, [0, 20]); assert.equal(layout(4).L, 40); assert.equal(layout(3).L, 30); assert.equal(layout(6).L, 48); assert.deepEqual(layout(5).start, [0, 8, 16, 24, 32]);
+  assert.deepEqual(layout(2).start, [0, 20]); assert.equal(layout(4).L, 40); assert.equal(layout(3).L, 40); assert.deepEqual(layout(3).start, [0, 10, 20]); assert.equal(layout(6).L, 48); assert.deepEqual(layout(5).start, [0, 8, 16, 24, 32]);
   const die = (...d) => { let i = 0; return () => (d[i++ % d.length] - 1) / 6 + .01; };
   const st = ludo.init(P(2), { pieces: 2 });
   assert.ok(ludo.cmd(st, 1, { t: 'roll' }, 0), 'nur wer dran ist');
@@ -279,4 +279,25 @@ test('Ludo: ganze Partien mit Bot', () => {
     }
     assert.ok(st.over, 'Partie endet (' + n + ') nach ' + steps);
   }
+});
+
+import { quiz, PER, BASE } from '../js/games/quiz.js';
+import { TOPICS } from '../js/games/quiz_data.js';
+test('Quizrunde: Fragen sind sauber, Thema wählen, Punkte, Ende', () => {
+  const seen = new Set();
+  for (const t of TOPICS) { assert.ok(t.q.length >= 15, t.name); for (const q of t.q) { assert.equal(q.length, 5, q[0]); assert.equal(new Set(q.slice(1)).size, 4, 'vier verschiedene Antworten: ' + q[0]); assert.ok(!seen.has(q[0]), 'doppelt: ' + q[0]); seen.add(q[0]); } }
+  const rnd = rng(5), st = quiz.init(P(3), { rounds: 3, secs: 10 }, 0, rnd);
+  assert.equal(st.phase, 'pick'); assert.equal(st.topics.length, 3); assert.equal(st.chooser, 0);
+  assert.ok(quiz.cmd(st, 1, { t: 'pick', id: st.topics[0] }, 0, rnd), 'nur der Wähler darf');
+  assert.equal(quiz.view(st, [1], 0).turn, 0);
+  quiz.cmd(st, 0, { t: 'pick', id: st.topics[1] }, 100, rnd); assert.equal(st.phase, 'ask'); assert.equal(st.q.a.length, 4);
+  assert.equal(quiz.view(st, [1], 100).q.c, -1, 'Lösung bleibt geheim');
+  quiz.cmd(st, 0, { t: 'ans', a: st.q.c }, 100, rnd); assert.ok(quiz.cmd(st, 0, { t: 'ans', a: 0 }, 200, rnd), 'nur eine Antwort');
+  quiz.cmd(st, 1, { t: 'ans', a: (st.q.c + 1) % 4 }, 5100, rnd); assert.equal(st.phase, 'ask');
+  quiz.cmd(st, 2, { t: 'ans', a: st.q.c }, 5100, rnd); assert.equal(st.phase, 'show', 'alle haben geantwortet');
+  assert.equal(st.total[0], BASE + 50); assert.equal(st.total[1], 0); assert.equal(st.total[2], BASE + 25);
+  assert.equal(quiz.view(st, [1], 5100).q.c, st.q.c);
+  let now = 5100, used = new Set([st.q.t]), guard = 0;
+  while (!st.over && guard++ < 500) { now += 1000; if (quiz.tick(st, now, rnd) && st.phase === 'ask') { assert.ok(!used.has(st.q.t), 'keine Frage doppelt'); used.add(st.q.t); } }
+  assert.ok(st.over); assert.equal(used.size, 3 * PER); assert.equal(quiz.ranking(st)[0].name, 'S0');
 });

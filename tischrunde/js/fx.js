@@ -111,12 +111,16 @@ export const fx = {
   flash(kind = 'turn') {
     const d = document.createElement('div'); d.className = 'fxf ' + kind; L().appendChild(d); setTimeout(() => d.remove(), 900);
   },
+  // großer Schriftzug mitten im Bild („STOPP!“, „Richtig! +130“)
+  banner(text, cls = '') {
+    const d = document.createElement('div'); d.className = 'fxb ' + cls; d.textContent = text; L().appendChild(d); setTimeout(() => d.remove(), 1500);
+  },
   // Würfel: Augen flackern, bis das Ergebnis steht
   tumble(el, pips, v, delay = 0) {
     if (RM || !el || !v) return;
     const dots = [...el.querySelectorAll('i')]; if (dots.length !== 9) return;
     const show = f => dots.forEach((d, n) => d.classList.toggle('on', pips[f].includes(n + 1)));
-    let k = 0; const N = 6;
+    let k = 0; const N = 9;
     const step = () => { if (!el.isConnected) return; k++; show(k >= N ? v : 1 + Math.floor(Math.random() * 6)); if (k < N) setTimeout(step, 62); };
     show(1 + Math.floor(Math.random() * 6)); setTimeout(step, 62 + delay);
   },
