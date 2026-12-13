@@ -71,4 +71,6 @@ test('Vergleichs-Karte für Trainingspartner', async () => {
   const c = ST.card(log, now, by);
   assert.equal(c.w, 1); assert.equal(c.m, 30); assert.equal(c.k, 200); assert.equal(c.t, 2);
   assert.ok(c.b.a && !c.b.c); assert.equal(c.b.a[0], 12);
+  const ch = (k) => ST.chalVal(log, { k, a: now - 7 * 864e5, e: now });
+  assert.deepEqual([ch('w'), ch('m'), ch('k'), ch('s')], [1, 30, 200, 2]);
 });
