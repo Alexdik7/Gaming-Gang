@@ -52,6 +52,12 @@ export function muscles(log, since, by) {
   return r;
 }
 /** Wochen in Folge mit mindestens einer Einheit (die laufende zählt, wenn schon trainiert). */
+/** Vergleichs-Karte für Trainingspartner: letzte 4 Wochen + Bestwerte je Übung ({ id: [Wert, Einheit] }). */
+export function card(log, now, by) {
+  const L = log.filter((s) => s.date > now - 28 * 864e5), b = {};
+  for (const id of new Set(log.flatMap((s) => s.items.filter((i) => !i.warm).map((i) => i.ex)))) { if (!by[id] || by[id].own) continue; const se = series(log, id, by); if (se.length) b[id] = [Math.round(Math.max(...se.map((x) => x.v)) * 10) / 10, se[0].unit]; }
+  return { w: L.length, m: Math.round(L.reduce((a, s) => a + s.dur, 0) / 60), k: L.reduce((a, s) => a + (s.kcal || 0), 0), s: streak(log, now), t: log.length, b };
+}
 export function streak(log, now) {
   const W = 7 * 864e5, has = (w) => log.some((s) => s.date >= w - 36e5 && s.date < w + W - 36e5); let w = weekStart(now), n = 0;
   if (!has(w)) w -= W;

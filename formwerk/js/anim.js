@@ -324,6 +324,8 @@ function box(m) {
   return m.vb = [Math.round(cx - w / 2), Math.round(m.p.some((p) => p[0] === 'floor') ? 98 - w : cy - w / 2), Math.round(w), Math.round(w)];
 }
 const ease = (x) => x * x * (3 - 2 * x);
+/** true, wenn die Bewegung von Haltung a nach b ein Ablassen ist (größeres y = tiefer). */
+export const lowers = (m) => { const b = { ...m.a, ...m.b }; let d = b.s[1] - m.a.s[1]; if (Math.abs(d) < 2 && b.ha && m.a.ha) d = b.ha[1] - m.a.ha[1]; return d >= 0; };
 export function phase(m, time) {
   const d = m.dur || (m.hold ? 3 : 2.4), x = (time / d) % 1;
   if (m.lin) return x < 0.5 ? ease(x * 2) : ease(2 - x * 2);

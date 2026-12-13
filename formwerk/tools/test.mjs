@@ -63,3 +63,12 @@ test('Abzeichen und Serie', async () => {
   assert.ok(b.n1 && b.w3 && !b.n5 && !b.w8 && !b.long);
   assert.equal(ST.streak(log, t0 + 2 * W + 864e5), 3);
 });
+
+test('Vergleichs-Karte für Trainingspartner', async () => {
+  const ST = await import('../js/stats.js'), now = Date.UTC(2026, 5, 10);
+  const by = { a: { id: 'a', p: 'push' }, c: { id: 'c', own: 1 } }, it = (ex, v) => ({ ex, sets: [{ v, w: 0, done: 1 }] });
+  const log = [{ date: now - 40 * 864e5, dur: 600, kcal: 50, items: [it('a', 12)] }, { date: now - 864e5, dur: 1800, kcal: 200, items: [it('a', 8), it('c', 5)] }];
+  const c = ST.card(log, now, by);
+  assert.equal(c.w, 1); assert.equal(c.m, 30); assert.equal(c.k, 200); assert.equal(c.t, 2);
+  assert.ok(c.b.a && !c.b.c); assert.equal(c.b.a[0], 12);
+});
