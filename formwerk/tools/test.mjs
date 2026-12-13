@@ -102,4 +102,6 @@ test('Ernährung: Bedarf, Tagesplan, Barcode', async () => {
   const p = F.fromOFF({ product_name: 'Skyr', brands: 'Test', nutriments: { 'energy-kcal_100g': 63, proteins_100g: 11, carbohydrates_100g: 4, fat_100g: 0.2 } }, '123');
   assert.equal(p.k, 63); assert.equal(p.p, 11);
   assert.equal(F.sum([{ k: 100, p: 10, c: 5, f: 1, g: 200 }]).k, 200);
+  const rz = F.recipe('Chili', [{ k: 250, p: 26, c: 0, f: 16, g: 400 }, { k: 130, p: 2.7, c: 28, f: 0.3, g: 600 }], 4);
+  assert.equal(rz.u, 250); assert.equal(rz.k, 178); assert.ok(Math.abs(rz.k * rz.u / 100 * 4 - (1000 + 780)) < 10); assert.equal(F.recipe('x', [], 2), null);
 });

@@ -141,6 +141,12 @@ export function dayPlan(need, goal, seed = 0, opt = {}) {
   }
   return { meals, tot };
 }
+/** Rezept aus Zutaten: Nährwerte je 100 g des fertigen Gerichts, u = Gramm je Portion. */
+export function recipe(name, items, portions = 1) {
+  const g = items.reduce((a, x) => a + x.g, 0), t = sum(items); if (!(g > 0)) return null;
+  const r = (v) => Math.round(v / g * 1000) / 10, u = Math.max(1, Math.round(g / Math.max(1, portions)));
+  return { id: 'rz' + Date.now().toString(36), n: name, k: Math.round(t.k / g * 100), p: r(t.p), c: r(t.c), f: r(t.f), por: u, u, rz: 1 };
+}
 /** Menge lesbar: „2 Stück (120 g)“ oder „150 g“. */
 export const amount = (it) => it.u && it.g % it.u === 0 ? `${it.g / it.u} Stück (${it.g} g)` : `${it.g} g`;
 /** Prüfziffer von EAN-8/EAN-13/UPC-A. */

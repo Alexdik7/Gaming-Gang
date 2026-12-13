@@ -1,6 +1,6 @@
 # Formwerk – Projektgedächtnis für Claude Code
 
-Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v1.2.0**. Ausführliche Doku: `README.md`.
+Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v1.3.0**. Ausführliche Doku: `README.md`.
 
 ## Starten und prüfen
 - Server: `python3 -m http.server 8057` in diesem Ordner, dann http://localhost:8057/
@@ -29,6 +29,7 @@ Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM
 - v1.0: neue Aufteilung mit 5 Reitern (`TABS`: Heute/Training/Essen/Fortschritt/Profil; Pläne, Übungen und Skill-Pfade teilen sich den Umschalter `tseg()`), Ernährung und Gesundheit – `js/food.js` (ohne DOM: `FOODS`, Ziele `NGOALS` cut/hold/lean/bulk, `needs(n, kg)` nach Mifflin-St Jeor, `dayPlan(need, goal, seed)`, `eanOk`, `fromOFF`), `js/scan.js` (Kamera-Scanner: `BarcodeDetector`, sonst ZXing aus `lib/zxing.min.js`; Produktdaten von Open Food Facts – Host ist in der Claude-Sandbox gesperrt, im Test mit `page.route` nachstellen), `js/eat.js` (Seiten `food`/`nutset`/`mealplan`, Karten `homeCard`/`healthCard`/`statsCard`, hängt sich über `EAT.install(ctx)` in `PAGES`/`A`/`C` ein; `EAT.stopCam()` beim Schließen eines Blatts). Speicher: `S.nut`, `S.food[Tag]`, `S.recent`, `S.myfood`, `S.health[Tag] = { w, sl }`.
 - v1.1: Bewegung – `slide(c)`/`ROOT` in app.js (Reiterwechsel gleitet `sl`/`sr`), Blätter: Griff `.grab`, nach unten wegziehen, Schließen über Kopie `.shgone` (Klasse `ghost` ist für Knöpfe vergeben – nicht wiederverwenden), `EAT.animate()` nach jedem `render` (Ringe `data-k`/`data-pc`, Balken, Zahlen laufen vom alten Wert; Ziel-Feier für Eiweiß/Training/Wasser), Wischen im Tagebuch (Eintrag links = löschen, sonst Tag wechseln), Scanner-Rahmen `.frame.ok` mit Ton. Vibration (`navigator.vibrate`) gibt es auf dem iPhone nicht – Rückmeldung dort nur über Bild und Ton.
 - v1.2: `dayPlan(need, goal, seed, { ex, sw })` trifft Kalorien und Eiweiß (Eiweißträger und Rest getrennt skaliert), Ausschlüsse `EXCL` (`S.nut.ex`, Aktion `nex`), Gericht tauschen `S.nut.sw[Tag][Fach]` (`mpswap`), „Wie gestern“ `frep`, Lieblingsmahlzeiten `S.favs` (`ffav/favsave/favadd/favdel`, höchstens 15), Löschen mit Rückgängig über `toast(t, fn)` (antippbare Meldung).
+- v1.3: Rezepte – `recipe(name, items, portionen)` (food.js) macht aus einer Mahlzeit ein Lebensmittel in `S.myfood` mit `rz: 1` und `u` = Gramm je Portion (Aktion `rzsave` im ☆-Blatt, Mengen-Knöpfe „Portion“); Mehrfach-Scan `multi`/`scanN` in eat.js (`fmulti`, `P.scan` → nach `fsave` öffnet `scanSheet()` wieder).
 - `sw.js` – Offline-Speicher. Bei JEDER Änderung `CACHE` erhöhen, neue Dateien in `FILES` eintragen.
 
 ## Offene Punkte

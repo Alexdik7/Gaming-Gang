@@ -1,13 +1,14 @@
 // Oberfläche für Ernährung und Gesundheit: Tagebuch, Ziel, Tagesplan, Scanner, Wasser/Schlaf.
 // Hängt sich über install(ctx) in PAGES/A/C von app.js ein.
 import { S } from './store.js';
-import { EXCL, FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
+import { recipe, EXCL, FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
 import { lookup, search, startScan } from './scan.js';
 
 let X = null;            // Helfer aus app.js
 let L = [];              // aktuell gezeigte Trefferliste
 let P = null;            // Lebensmittel-Blatt: { food, m, edit }
 let stopFn = null, scanM = 0;
+let multi = false, scanN = 0; // Mehrfach-Scan: nach dem Eintragen geht der Scanner wieder auf
 const $ = (q) => document.querySelector(q);
 const nf = (x) => Math.round(x).toLocaleString('de-DE');
 const n1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
@@ -26,7 +27,7 @@ const dayName = (k) => { const d = new Date(k + 'T12:00'), t = dayKey(); return 
 const shift = (k, n) => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() + n); return dayKey(d.getTime()); };
 const ring = (pc, mid, sub, cls = '') => `<div class="rg ${cls}" data-k="${sub.startsWith('kcal') ? 'kcal' : sub}" data-pc="${Math.max(0, Math.min(1, pc)) || 0}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="p" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - Math.max(0, Math.min(1, pc)) * 100}"/></svg><b>${mid}</b><small>${sub}</small></div>`;
 const mbar = (n, v, g, cls) => `<div class="mb ${cls}"><span>${n}</span><div><i data-k="${cls}" data-w="${Math.min(100, g ? v / g * 100 : 0)}" style="width:${Math.min(100, g ? v / g * 100 : 0)}%"></i></div><b>${nf(v)}<small> / ${nf(g)} g</small></b></div>`;
-const remember = (f) => { const r = S.recent = (S.recent || []).filter((x) => x.id !== f.id); r.unshift({ id: f.id, n: f.n, k: f.k, p: f.p, c: f.c, f: f.f, por: f.por, u: f.u }); r.length = Math.min(r.length, 30); };
+const remember = (f) => { const r = S.recent = (S.recent || []).filter((x) => x.id !== f.id); r.unshift({ id: f.id, n: f.n, k: f.k, p: f.p, c: f.c, f: f.f, por: f.por, u: f.u, rz: f.rz }); r.length = Math.min(r.length, 30); };
 
 // ---------- Startseite: Tagesübersicht + Gesundheit ----------
 export function homeCard(weekDone, weekGoal) {
@@ -75,7 +76,7 @@ function foodSheet(food, m, edit = null, g = null) {
   X.openSheet(`<h2>${X.esc(food.n)}</h2><p class="hint l">je 100 g: ${food.k} kcal · ${n1(food.p)} g Eiweiß · ${n1(food.c)} g Kohlenhydrate · ${n1(food.f)} g Fett</p>
     <div class="seg sm">${SLOTS.map((s, i) => `<button data-a="fslot2" data-m="${i}" class="${i === m ? 'on' : ''}">${s}</button>`).join('')}</div>
     <label class="fld big">Wie viel hast du gegessen? (Gramm / ml)<input id="fg" type="number" inputmode="decimal" min="1" value="${g}"></label>
-    <div class="chips">${qs.map((q) => `<button class="chip" data-a="fq" data-g="${q}">${q} g</button>`).join('')}${food.u ? [1, 2, 3].map((n) => `<button class="chip" data-a="fq" data-g="${n * food.u}">${n} Stück</button>`).join('') : ''}</div>
+    <div class="chips">${qs.map((q) => `<button class="chip" data-a="fq" data-g="${q}">${q} g</button>`).join('')}${food.u ? (food.rz ? [0.5, 1, 1.5, 2] : [1, 2, 3]).map((n) => `<button class="chip" data-a="fq" data-g="${Math.round(n * food.u)}">${String(n).replace('.', ',')} ${food.rz ? (n === 1 ? 'Portion' : 'Portionen') : 'Stück'}</button>`).join('') : ''}</div>
     <div id="fsum" class="fsum"></div>
     <button class="btn big" data-a="fsave">${edit === null ? 'Eintragen' : 'Speichern'}</button>${edit === null ? '' : '<button class="btn ghost danger" data-a="fdel">Eintrag löschen</button>'}`);
   fsum();
@@ -110,13 +111,14 @@ async function found(code) {
   const hit = [...(S.myfood || []), ...(S.recent || [])].find((f) => f.code === code || f.id === 'ean' + code);
   try {
     const f = hit || await lookup(code);
-    if (f) return foodSheet(f, scanM);
+    if (f) { foodSheet(f, scanM); P.scan = true; return; }
     X.toast('Produkt nicht in der Datenbank'); ownSheet(code);
   } catch (e) { X.toast('Keine Verbindung zur Datenbank'); ownSheet(code); }
 }
 async function scanSheet() {
   X.openSheet(`<h2>Barcode scannen</h2><div class="scan"><video id="scv" playsinline muted></video><div class="frame"><i></i></div></div>
     <p class="hint" id="scst">Kamera startet …</p>
+    <div class="row mrow"><button class="chip tg ${multi ? 'on' : ''}" data-a="fmulti">${scanN ? 'Mehrere' : 'Mehrere nacheinander'}</button>${scanN ? `<b class="scn">${scanN} eingetragen</b><button class="btn sm" data-a="close">Fertig</button>` : ''}</div>
     <div class="row"><input id="fcode" inputmode="numeric" placeholder="oder Nummer unter dem Strichcode eintippen"><button class="btn sm" data-a="fcode">Suchen</button></div>`);
   try { stopFn = await startScan($('#scv'), (code) => { stopFn = null; found(code); }); if (!$('#scv')) return stopCam(); $('#scst').textContent = 'Halte den Strichcode ruhig in den Rahmen.'; }
   catch (e) { const st = $('#scst'); if (st) st.textContent = e && e.name === 'NotAllowedError' ? 'Kein Zugriff auf die Kamera – bitte in den iPhone-Einstellungen erlauben oder die Nummer eintippen.' : 'Kamera nicht verfügbar – tippe die Nummer unter dem Strichcode ein.'; }
@@ -190,15 +192,21 @@ export function install(ctx) {
       const g = Math.round(parseFloat(($('#fg').value || '0').replace(',', '.')) * 10) / 10; if (!(g > 0)) return toast('Bitte eine Menge eintragen');
       const f = P.food, list = diaryW(dayOf()), en = { id: f.id, n: f.n, g, k: f.k, p: f.p, c: f.c, f: f.f, m: P.m };
       if (P.edit === null) { list.push(en); remember(f); } else list[P.edit] = en;
+      const again = P.scan && multi && P.edit === null;
       save(); toast(`${nf(f.k * g / 100)} kcal eingetragen`); ctx.closeSheet(); if (ctx.U().page !== 'food') go('food'); else render();
+      if (again) { scanN++; scanSheet(); }
     },
     fdel: () => { ctx.closeSheet(); del(P.edit); },
     frep: (d) => { const k = dayOf(), src = diary(shift(k, -1)).filter((x) => (x.m || 0) === +d.m); if (!src.length) return; diaryW(k).push(...src.map((x) => ({ ...x }))); save(); render(); toast(`${SLOTS[+d.m]} übernommen · ${nf(sum(src).k)} kcal`); },
-    ffav: (d) => { const its = diary(dayOf()).filter((x) => (x.m || 0) === +d.m); if (!its.length) return; ctx.openSheet(`<h2>Lieblingsmahlzeit</h2><p class="hint l">${its.length} ${its.length === 1 ? 'Teil' : 'Teile'} · ${nf(sum(its).k)} kcal. Du findest sie danach unter ＋ ganz oben und trägst sie mit einem Tipp ein.</p><label class="fld">Name<input id="favn" maxlength="40" value="${esc(its.length === 1 ? its[0].n : its[0].n.split(' (')[0] + ' & mehr')}"></label><input id="favm" type="hidden" value="${+d.m}"><button class="btn big" data-a="favsave">Merken</button>`); },
+    ffav: (d) => { const its = diary(dayOf()).filter((x) => (x.m || 0) === +d.m); if (!its.length) return; ctx.openSheet(`<h2>Lieblingsmahlzeit</h2><p class="hint l">${its.length} ${its.length === 1 ? 'Teil' : 'Teile'} · ${nf(sum(its).k)} kcal. Du findest sie danach unter ＋ ganz oben und trägst sie mit einem Tipp ein.</p><label class="fld">Name<input id="favn" maxlength="40" value="${esc(its.length === 1 ? its[0].n : its[0].n.split(' (')[0] + ' & mehr')}"></label><input id="favm" type="hidden" value="${+d.m}"><button class="btn big" data-a="favsave">Merken</button>
+      <h3>Oder als Rezept</h3><p class="hint l">Für Gekochtes, das du auf mehrere Portionen aufteilst: Formwerk rechnet die Nährwerte je Portion aus (zusammen ${nf(its.reduce((a, x) => a + x.g, 0))} g). Das Rezept findest du danach in der Suche.</p><div class="hrow"><label>Ergibt Portionen<input id="rzn" type="number" inputmode="numeric" min="1" max="40" value="2"></label><button class="btn ghost rzb" data-a="rzsave">Rezept speichern</button></div>`); },
+    rzsave: () => { const m = +$('#favm').value, its = diary(dayOf()).filter((x) => (x.m || 0) === m), n = ($('#favn').value.trim() || 'Rezept').slice(0, 40), por = Math.max(1, Math.min(40, Math.round(+$('#rzn').value) || 1)), f = recipe(n, its, por); if (!f) return toast('Rezept ist leer');
+      (S.myfood = S.myfood || []).unshift(f); S.myfood.length = Math.min(S.myfood.length, 200); save(); ctx.closeSheet(); toast(`Rezept gespeichert · ${nf(f.k * f.u / 100)} kcal je Portion`); },
     favsave: () => { const m = +$('#favm').value, its = diary(dayOf()).filter((x) => (x.m || 0) === m).map(({ id, n, g, k, p, c, f }) => ({ id, n, g, k, p, c, f })), n = $('#favn').value.trim() || SLOTS[m]; const fv = S.favs = S.favs || []; fv.unshift({ n: n.slice(0, 40), items: its }); fv.length = Math.min(fv.length, 15); save(); ctx.closeSheet(); toast('★ ' + n + ' gemerkt'); },
     favadd: (d) => { const f = (S.favs || [])[+d.i]; if (!f) return; diaryW(dayOf()).push(...f.items.map((x) => ({ ...x, m: scanM }))); save(); ctx.closeSheet(); toast(`${f.n} eingetragen · ${nf(sum(f.items).k)} kcal`); if (ctx.U().page !== 'food') go('food'); else render(); },
     favdel: (d) => { S.favs.splice(+d.i, 1); save(); $('#favs').innerHTML = favHtml(); },
-    fscan: () => scanSheet(), fscanq: () => { const h = new Date().getHours(); scanM = h < 10 ? 0 : h < 15 ? 1 : h < 21 ? 2 : 3; scanSheet(); },
+    fmulti: (d, el) => { multi = !multi; el.classList.toggle('on', multi); },
+    fscan: () => { scanN = 0; scanSheet(); }, fscanq: () => { scanN = 0; const h = new Date().getHours(); scanM = h < 10 ? 0 : h < 15 ? 1 : h < 21 ? 2 : 3; scanSheet(); },
     fcode: () => { const c = ($('#fcode').value || '').replace(/\D/g, ''); if (!eanOk(c)) return toast('Das ist keine gültige Barcode-Nummer'); stopCam(); found(c.length === 12 ? '0' + c : c); },
     fonline: async () => {
       const q = ($('#fq').value || '').trim(), el = $('#flist'); if (q.length < 2) return toast('Erst einen Suchbegriff eintippen');
