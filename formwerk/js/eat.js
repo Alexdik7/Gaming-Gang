@@ -15,6 +15,7 @@ const n1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
 const DAY = 864e5;
 
 export const nutSet = () => !!(S.nut && S.nut.goal);
+const simple = () => { const n = S.nut || {}; return n.simple != null ? !!n.simple : !!(X && X.easy()); };
 const nut = () => S.nut || (S.nut = { goal: '', sex: S.profile.fig === 'f' ? 'f' : 'm', age: 28, cm: 178, act: 1.45, seed: 0 });
 export const target = () => needs(nut(), S.profile.kg);
 const diary = (k) => (S.food = S.food || {})[k] || [];
@@ -85,7 +86,7 @@ function foodSheet(food, m, edit = null, g = null) {
     <button class="btn big" data-a="fsave">${edit === null ? 'Eintragen' : 'Speichern'}</button>${edit === null ? '' : '<button class="btn ghost danger" data-a="fdel">Eintrag löschen</button>'}`);
   fsum();
 }
-function fsum() { const el = $('#fsum'); if (!el || !P) return; const g = Math.max(0, parseFloat(($('#fg').value || '0').replace(',', '.')) || 0), v = val({ ...P.food, g }); el.innerHTML = `<div><b>${nf(v.k)}</b>kcal</div><div><b>${n1(v.p)}</b>g Eiweiß</div><div><b>${n1(v.c)}</b>g KH</div><div><b>${n1(v.f)}</b>g Fett</div>`; }
+function fsum() { const el = $('#fsum'); if (!el || !P) return; const g = Math.max(0, parseFloat(($('#fg').value || '0').replace(',', '.')) || 0), v = val({ ...P.food, g }); el.innerHTML = `<div><b>${nf(v.k)}</b>kcal</div><div><b>${n1(v.p)}</b>g Eiweiß</div>${simple() ? '' : `<div><b>${n1(v.c)}</b>g KH</div><div><b>${n1(v.f)}</b>g Fett</div>`}`; }
 function ownSheet(code = '', name = '') {
   X.openSheet(`<h2>Eigenes Lebensmittel</h2><p class="hint l">Die Werte stehen auf der Packung unter „Nährwerte je 100 g“.</p>
     <label class="fld">Name<input id="on" value="${X.esc(name)}" maxlength="50" placeholder="z. B. Omas Linsensuppe"></label>
@@ -139,8 +140,8 @@ export function install(ctx) {
   PAGES.food = () => {
     const k = dayOf(), list = diary(k), e = sum(list), set = nutSet(), t = set ? target() : null, left = set ? t.kcal - e.k : 0, b = burned(k);
     const nav = `<div class="dnav"><button class="ic" data-a="fday" data-d="-1">‹</button><b>${dayName(k)}</b><button class="ic" data-a="fday" data-d="1" ${k >= dayKey() ? 'disabled' : ''}>›</button></div>`;
-    const top = set ? `<section class="card fsumc"><div class="rgs one">${ring(e.k / t.kcal, nf(Math.abs(left)), left >= 0 ? 'kcal übrig' : 'kcal drüber', 'xl ' + (left < 0 ? 'ov' : ''))}<div class="mbs">${mbar('Eiweiß', e.p, t.p, 'pr')}${mbar('Kohlenhydrate', e.c, t.c, 'kh')}${mbar('Fett', e.f, t.f, 'ft')}</div></div>
-        <p class="hint">Ziel ${nf(t.kcal)} kcal · gegessen ${nf(e.k)}${b ? ` · im Training verbrannt ${nf(b)}` : ''}</p></section>`
+    const top = set ? `<section class="card fsumc"><div class="rgs one">${ring(e.k / t.kcal, nf(Math.abs(left)), left >= 0 ? 'kcal übrig' : 'kcal drüber', 'xl ' + (left < 0 ? 'ov' : ''))}<div class="mbs">${mbar('Eiweiß', e.p, t.p, 'pr')}${simple() ? `<p class="hint l smp">Einfache Ansicht: Kalorien und Eiweiß reichen für den Anfang.</p>` : mbar('Kohlenhydrate', e.c, t.c, 'kh') + mbar('Fett', e.f, t.f, 'ft')}</div></div>
+        <p class="hint">Ziel ${nf(t.kcal)} kcal · gegessen ${nf(e.k)}${b ? ` · im Training verbrannt ${nf(b)}` : ''}</p>${ctx.easy() ? ctx.glrow(simple() ? ['kcal', 'bedarf', 'eiweiss'] : ['kcal', 'bedarf', 'eiweiss', 'kh', 'fett']) : ''}</section>`
       : `<section class="card"><h2>Dein Ernährungsziel</h2><p class="hint l">Abnehmen, halten, Lean Bulk oder Bulk – Formwerk rechnet daraus deine Kalorien und Makros aus und schlägt dir passende Tage vor.</p><button class="btn big" data-a="go" data-p="nutset">Ziel festlegen</button>${list.length ? `<p class="hint">Heute bisher ${nf(e.k)} kcal · ${nf(e.p)} g Eiweiß</p>` : ''}</section>`;
     const prev = diary(shift(k, -1));
     const meals = SLOTS.map((s, m) => { const its = list.map((x, i) => [x, i]).filter(([x]) => (x.m || 0) === m), ms = sum(its.map(([x]) => x));
@@ -163,10 +164,11 @@ export function install(ctx) {
         <label class="fld">Alltag und Sport<select data-c="nut" data-k="act">${ACTS.map(([v, l]) => `<option value="${v}" ${+n.act === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></section>
       <section class="card"><h3>Das esse ich nicht</h3><div class="chips">${Object.entries(EXCL).map(([k, x]) => `<button class="chip tg ${(n.ex || []).includes(k) ? 'on' : ''}" data-a="nex" data-k="${k}">${x[0]}</button>`).join('')}</div><p class="hint l">Gilt für den Tagesplan – kein Fleisch und kein Fisch ergibt vegetarisch, dazu ohne Milch und Eier vegan.</p></section>
       ${g ? `<section class="card res"><small class="vt">${g.i} ${g.n} – dein Tagesziel</small><b class="kc">${nf(t.kcal)} <small>kcal</small></b>
-        <div class="tiles t3"><div><b>${t.p} g</b>Eiweiß</div><div><b>${t.c} g</b>Kohlenhydrate</div><div><b>${t.f} g</b>Fett</div></div>
+        <div class="tiles t3"><div><b>${t.p} g</b>Eiweiß</div><div><b>${t.c} g</b>Kohlenhydrate</div><div><b>${t.f} g</b>Fett</div></div>${ctx.glrow(['bedarf', n.goal === 'cut' ? 'defizit' : 'ueberschuss', 'eiweiss', 'kh', 'fett'])}
         ${n.adj ? `<p class="hint warn">Angepasst um ${n.adj > 0 ? '+' : '−'}${Math.abs(n.adj)} kcal nach deinem Gewichtsverlauf · <button class="lnk in" data-a="adjreset">zurücksetzen</button></p>` : ''}
         <p class="hint">Grundumsatz ${nf(t.bmr)} · Gesamtumsatz ${nf(t.tdee)} kcal${t.wk ? ` · etwa ${t.wk > 0 ? '+' : '−'}${n1(Math.abs(t.wk))} kg pro Woche` : ''}</p>
         ${floor ? '<p class="hint warn">Untergrenze erreicht – weniger wäre auf Dauer nicht gesund.</p>' : ''}${n.goal === 'bulk' ? '<p class="hint warn">Großer Überschuss: Du wirst schnell schwerer, baust aber auch mehr Fett auf als beim Lean Bulk.</p>' : ''}
+        <label class="fld chk smc"><input type="checkbox" ${simple() ? 'checked' : ''} data-c="nsimple"> Einfache Ansicht: im Tagebuch nur Kalorien und Eiweiß zeigen</label>
         <button class="btn big" data-a="go" data-p="food">Fertig</button><button class="btn ghost" data-a="go" data-p="mealplan">📋 Passenden Tagesplan ansehen</button></section>
         <p class="hint">Alle Zahlen sind Schätzwerte nach der Mifflin-St-Jeor-Formel und ersetzen keine ärztliche Beratung.</p>` : '<p class="hint">Wähle oben dein Ziel – die Zahlen kannst du jederzeit ändern.</p>'}`;
   };
@@ -270,6 +272,7 @@ export function install(ctx) {
     water: (d) => { const h = health(), was = h.w, wg = waterGoal(); h.w = Math.max(0, Math.min(8000, h.w + +d.v)); save(); render(); ctx.buzz && ctx.buzz(12); const dr = document.querySelectorAll('.drops i.on'); if (+d.v > 0 && dr.length) dr[dr.length - 1].classList.add('new'); if (was < wg && h.w >= wg) { toast('Wasserziel geschafft 💧'); ctx.beep && ctx.beep([660, 880, 1320], 0.08); ctx.buzz && ctx.buzz([30, 50, 30]); } },
   });
   Object.assign(C, {
+    nsimple: (el) => { nut().simple = el.checked ? 1 : 0; },
     nut: (el, d) => { const n = nut(), v = parseFloat(String(el.value).replace(',', '.')); n[d.k] = d.k === 'sex' ? el.value : d.k === 'age' ? Math.max(14, Math.min(90, v || 28)) : d.k === 'cm' ? Math.max(130, Math.min(220, v || 178)) : v || 1.45; },
     sleep: (el) => { health().sl = Math.max(0, Math.min(16, parseFloat(String(el.value).replace(',', '.')) || 0)); return 1; },
   });

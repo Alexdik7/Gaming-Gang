@@ -134,3 +134,27 @@ test('Ernährung: Bedarf, Tagesplan, Barcode', async () => {
   const rz = F.recipe('Chili', [{ k: 250, p: 26, c: 0, f: 16, g: 400 }, { k: 130, p: 2.7, c: 28, f: 0.3, g: 600 }], 4);
   assert.equal(rz.u, 250); assert.equal(rz.k, 178); assert.ok(Math.abs(rz.k * rz.u / 100 * 4 - (1000 + 780)) < 10); assert.equal(F.recipe('x', [], 2), null);
 });
+
+test('Einsteiger-Hilfe: Varianten, Einstufung, Technik', async () => {
+  const C = await import('../js/coach.js');
+  for (const L of C.LADDERS) for (const id of L) assert.ok(by[id], 'unbekannt: ' + id);
+  const none = new Set(['none']), bar = new Set(['none', 'bar', 'dip', 'ring']);
+  assert.equal(C.variant('liegestuetz', -1, none, by), 'knie_liegestuetz');
+  assert.equal(C.variant('liegestuetz', 1, none, by), 'decline_liegestuetz');
+  assert.equal(C.variant('erhoehte_liegestuetz', -1, none, by), null);
+  assert.equal(C.variant('tisch_rudern', 1, none, by), null);
+  assert.equal(C.variant('tisch_rudern', 1, bar, by), 'australian');
+  assert.equal(C.variant('klimmzug', -1, bar, by), 'chinup');
+  assert.equal(C.variant('bankdruecken', -1, bar, by), null);
+  assert.equal(C.rate({ pu: 0, sq: 1, kz: 0, pl: 1 }), 1);
+  assert.equal(C.rate({ pu: 2, sq: 2, kz: 1, pl: 2 }), 2);
+  assert.equal(C.rate({ pu: 3, sq: 3, kz: 1, pl: 3 }), 2);
+  assert.equal(C.rate({ pu: 3, sq: 3, kz: 2, pl: 2 }), 3);
+  const p = generate({ goal: 'calis', focus: 'auto', lvl: 1, days: 3, eq: ['bar'], done: {} }, EXERCISES);
+  C.adapt(p, { pu: 0, sq: 0, kz: 0, pl: 0 }, by);
+  const ids = p.days.flatMap((d) => d.items.map((i) => i.ex));
+  assert.ok(!ids.includes('liegestuetz') && !ids.includes('klimmzug') && !ids.includes('chinup'));
+  for (const d of p.days) assert.equal(new Set(d.items.map((i) => i.ex)).size, d.items.length);
+  for (const e of EXERCISES) { assert.ok(C.hasTips(e), 'kein Muster: ' + e.p); const t = C.tips(e); assert.ok(t.ok.length >= 2 && t.err.length >= 2 && t.br); }
+  assert.ok(C.tips(by.bankdruecken).w && !C.tips(by.liegestuetz).w);
+});
