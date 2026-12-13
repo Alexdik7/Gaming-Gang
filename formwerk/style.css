@@ -387,3 +387,15 @@ body { background: radial-gradient(120% 60% at 50% -10%, #1b1f2b 0%, var(--bg) 6
 
 /* v1.9: Handmaße */
 .hm { margin: 4px 0 10px; } .hm > small { display: block; color: var(--mu); font-size: 12px; margin-bottom: 6px; } .hm .chips { flex-wrap: wrap; } .hm .chip { border: 1px dashed var(--ln); background: none; color: var(--tx); min-height: 36px; } .hm .chip b { color: var(--ac2); font-weight: 700; }
+
+/* v2.0: Profil, Blutwerte, Dokumente */
+.upl { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.doc { display: flex; align-items: center; gap: 8px; margin-top: 8px; background: var(--c2); border-radius: 14px; padding: 4px 6px 4px 12px; } .doc > button:first-child { flex: 1; min-width: 0; text-align: left; color: var(--tx); padding: 8px 0; } .doc b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; } .doc small { color: var(--mu); font-size: 12px; }
+.bv { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--ln); } .bv label { flex: 1; min-width: 0; } .bv b { display: block; font-size: 14px; } .bv small { color: var(--mu); font-size: 12px; }
+.bv input { width: 86px; flex: none; text-align: right; font-size: 16px; padding: 9px 10px; margin: 0; } .bv strong { width: 70px; text-align: right; font-size: 17px; font-variant-numeric: tabular-nums; }
+.bpl { flex: none; font-style: normal; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 10px; white-space: nowrap; } .bpl.fine { background: rgba(61, 220, 151, .15); color: var(--ok); } .bpl.bad { background: rgba(255, 179, 71, .16); color: var(--ac2); }
+.adv { padding: 12px 0; border-top: 1px solid var(--ln); } .adv:first-of-type { border-top: 0; padding-top: 2px; } .adv > b { font-size: 16px; } .adv p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--mu); } .adv p i { font-style: normal; font-weight: 700; color: var(--tx); }
+.fch { flex-wrap: wrap; margin: 8px 0 2px; } .fch .chip { font-size: 12px; padding: 4px 9px; }
+.dimg { width: 100%; border-radius: 12px; } .bno { margin: 8px 0 0; } .cnt2 { display: block; font-weight: 400; color: var(--mu); font-size: 12px; }
+.ngs.sm2 { grid-template-columns: repeat(4, 1fr); gap: 6px; } .ngs.sm2 .ng { padding: 10px 4px; } .ngs.sm2 .ng b { font-size: 12px; }
+.ngs.sm2 .ng { background: var(--c2); text-align: center; } .ngs.sm2 .ng i { display: block; font-style: normal; font-size: 20px; }

@@ -167,3 +167,39 @@ test('Handmaße passen zur Art des Lebensmittels', async () => {
   has(/Hähnchenbrust|Lachs|Tofu/, 'Handfläche'); has(/^Reis \(|Nudeln \(gekocht|Kartoffel/, 'Faust'); has(/Olivenöl|Butter$/, 'Esslöffel'); has(/Mandeln|Walnüsse/, 'Handvoll'); has(/Haferflocken/, 'Handvoll'); has(/Brokkoli|Apfel/, 'Faust');
   assert.equal(F.handMeasures({ rz: 1, k: 100, p: 5, c: 5, f: 5 }).length, 0);
 });
+
+test('Blutwerte: Einordnung, Erkennen aus Text, Hinweise', async () => {
+  const H = await import('../js/health.js'), F = await import('../js/food.js');
+  assert.equal(H.status('ferr', 20, 'm'), -1); assert.equal(H.status('ferr', 20, 'f'), 0); assert.equal(H.status('ldl', 160), 1); assert.equal(H.status('hdl', 80), 0); assert.equal(H.status('vitd', ''), null);
+  const txt = `Laborbefund vom 02.12.2026   Patient: Test
+Untersuchung Ergebnis Einheit Referenzbereich
+Hämoglobin 14,8 g/dl 13,5 - 17,5
+MCH (HbE) 29 pg 27 - 34
+Ferritin 22 ng/ml 30 - 400
+25-OH-Vitamin D3 41 nmol/l 50 - 175
+Vitamin B12 310 pmol/l 145 - 569
+Magnesium 0,71 mmol/l 0,75 - 1,05
+Glukose nüchtern 5,1 mmol/l 3,9 - 5,5
+HbA1c 5,2 % < 5,7
+Cholesterin gesamt 212 mg/dl < 200
+LDL-Cholesterin 141 mg/dl < 130
+HDL-Cholesterin 52 mg/dl > 40
+Triglyceride 96 mg/dl < 150
+TSH basal 1,84 mU/l 0,4 - 4,0
+CRP < 0,5 mg/l < 5
+CK 412 U/l < 190
+Kreatinin 0,9 mg/dl 0,7 - 1,2`;
+  const v = H.parseLab(txt);
+  assert.deepEqual(v, { hb: 14.8, ferr: 22, vitd: 16.4, b12: 420, mg: 0.71, glu: 91.8, hba1c: 5.2, chol: 212, ldl: 141, hdl: 52, tg: 96, tsh: 1.84, crp: 0.5, ck: 412 });
+  const a = H.advice(v, 'm'), keys = a.map((x) => x.key);
+  assert.deepEqual(keys.sort(), ['chol', 'ck', 'ferr', 'ldl', 'mg', 'vitd']);
+  for (const x of a) { assert.ok(x.t && x.train); for (const id of x.foods) assert.ok(F.FBY[id], 'unbekannt: ' + id); }
+  assert.deepEqual(H.parseLab('Vitamin B12 12 Uhr\nHb 9,1 mmol/l\nZink 11,5 µmol/l'), { hb: 14.7, zn: 75.2 });
+  assert.equal(H.advice({}, 'm').length, 0); assert.ok(H.boostIds(v, 'm').includes('linsen'));
+  assert.equal(H.bmi(80, 180).v, 24.7);
+  // Tagesplan bevorzugt Lebensmittel für auffällige Werte, trifft die Ziele trotzdem
+  const need = F.needs({ goal: 'hold', sex: 'm', age: 30, cm: 180, act: 1.45 }, 80), boost = H.boostIds({ ferr: 10 }, 'm');
+  let hit = 0, base = 0; const cnt = (pl) => pl.meals.flatMap((m) => m.items).filter((it) => boost.includes(it.id)).length;
+  for (let s = 0; s < 7; s++) { const p = F.dayPlan(need, 'hold', s, { boost }); hit += cnt(p); base += cnt(F.dayPlan(need, 'hold', s)); assert.ok(Math.abs(p.tot.k / need.kcal - 1) < 0.08, 'kcal ' + s); }
+  assert.ok(hit > base, `${hit} > ${base}`);
+});

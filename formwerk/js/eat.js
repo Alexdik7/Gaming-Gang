@@ -175,7 +175,7 @@ export function install(ctx) {
         <p class="hint">Alle Zahlen sind Schätzwerte nach der Mifflin-St-Jeor-Formel und ersetzen keine ärztliche Beratung.</p>` : '<p class="hint">Wähle oben dein Ziel – die Zahlen kannst du jederzeit ändern.</p>'}`;
   };
 
-  const popt = (di) => ({ ex: nut().ex || [], sw: (nut().sw || {})[di] || [] });
+  const popt = (di) => ({ ex: nut().ex || [], sw: (nut().sw || {})[di] || [], boost: ctx.boost() });
   PAGES.mealplan = () => {
     if (!nutSet()) return head('Tagesplan', 'food') + `<p class="empty">Lege zuerst dein Ernährungsziel fest – daraus entsteht dein Plan.</p><button class="btn big" data-a="go" data-p="nutset">Ziel festlegen</button>`;
     const U = ctx.U(), n = nut(), t = target(), td = (new Date().getDay() + 6) % 7, di = U.mp == null ? td : U.mp, pl = dayPlan(t, n.goal, di + (n.seed || 0) * 7, popt(di)), exn = (n.ex || []).map((k) => EXCL[k][0]);
@@ -183,7 +183,7 @@ export function install(ctx) {
       <div class="daysel wk">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d, i) => `<button data-a="mpday" data-i="${i}" class="${i === di ? 'on' : ''}">${d}</button>`).join('')}</div>
       <section class="card res"><small class="vt">${NGOALS[n.goal].i} ${NGOALS[n.goal].n} · Ziel ${nf(t.kcal)} kcal · ${t.p} g Eiweiß</small>
         <div class="tiles"><div><b>${nf(pl.tot.k)}</b>kcal</div><div><b>${nf(pl.tot.p)} g</b>Eiweiß</div><div><b>${nf(pl.tot.c)} g</b>KH</div><div><b>${nf(pl.tot.f)} g</b>Fett</div></div>
-        <button class="lnk" data-a="go" data-p="nutset">${exn.length ? esc(exn.join(' · ')) + ' – ändern' : 'Etwas weglassen? (vegetarisch, ohne Milch …)'}</button></section>
+        <button class="lnk" data-a="go" data-p="nutset">${exn.length ? esc(exn.join(' · ')) + ' – ändern' : 'Etwas weglassen? (vegetarisch, ohne Milch …)'}</button>${ctx.boostNote()}</section>
       ${pl.meals.map((m, s) => { const ms = sum(m.items); return `<section class="card meal"><div class="mh"><b>${SLOTS[s]}</b><small>${nf(ms.k)} kcal · ${nf(ms.p)} g Eiweiß</small><button class="ic" data-a="mpswap" data-s="${s}" title="Anderes Gericht">⇄</button><button class="ic add" data-a="mpadd" data-s="${s}" title="Ins Tagebuch">＋</button></div><p class="mn">${esc(m.n)}</p>
         ${m.items.map((it) => `<div class="fe st"><span>${esc(it.n)}<small>${amount(it)}</small></span><b>${nf(it.k * it.g / 100)}</b></div>`).join('')}</section>`; }).join('')}
       <button class="btn ghost" data-a="go" data-p="shop">🛒 Einkaufsliste für die Woche</button>
@@ -192,7 +192,7 @@ export function install(ctx) {
   };
 
   // ---------- Einkaufsliste ----------
-  const shopData = () => { const n = nut(); return shopList(target(), n.goal, (n.seed || 0) * 7, { ex: n.ex, sw: n.sw }); };
+  const shopData = () => { const n = nut(); return shopList(target(), n.goal, (n.seed || 0) * 7, { ex: n.ex, sw: n.sw, boost: ctx.boost() }); };
   const shopDone = () => (S.shop = S.shop || { done: [] }).done; // Haken bleiben, auch wenn sich der Plan ändert – gezählt wird nur, was noch auf der Liste steht
   PAGES.shop = () => {
     if (!nutSet()) return head('Einkaufsliste', 'food') + `<p class="empty">Lege zuerst dein Ernährungsziel fest.</p><button class="btn big" data-a="go" data-p="nutset">Ziel festlegen</button>`;

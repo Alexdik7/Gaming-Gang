@@ -4,7 +4,8 @@ Web-App fürs iPhone (über „Zum Home-Bildschirm“): Ziel wählen, Trainingsp
 
 Live: https://alexdik7.github.io/Gaming-Gang/formwerk/
 
-## Was die App kann (v1.9.0)
+## Was die App kann (v2.0.0)
+- **Neu in v2.0:** „Mein Profil“ (Profil → Du): Geschlecht, Alter, Größe, Gewicht, Alltag, Trainingsziel, Trainingstage pro Woche, Stand und Ernährungsziel an einer Stelle – daraus Kalorien, Eiweiß, Wasser, BMI und ein Plan-Vorschlag. „Blutwerte & Dokumente“: Befunde als PDF oder Foto ablegen (bleiben auf dem Gerät), 17 Werte (Vitamin D, Ferritin, Hämoglobin, B12, Folsäure, Magnesium, Zink, Calcium, TSH, Blutzucker, HbA1c, Cholesterin, LDL, HDL, Triglyceride, CRP, CK) eintragen oder aus einem Text-PDF automatisch erkennen lassen, Einordnung gegen Richtbereiche, Hinweise für Essen und Training; der Tagesplan bevorzugt passende Lebensmittel. Keine Diagnose, keine Dosierungen.
 - **Neu in v1.9:** Schätzen ohne Waage – beim Eintragen stehen passende Handmaße (Handfläche, Faust, Handvoll, Daumen, Esslöffel) mit Gramm-Angabe; die App wählt sie nach den Nährwerten, also auch für gescannte Produkte.
 - **Neu in v1.8 (Einsteiger-Hilfe 3):** Geführte erste Woche auf der Startseite – 16 kleine Aufgaben über 7 Tage (Plan, Ernährungsziel, drei Trainings, Essen eintragen, Wasser, Schlaf, Gewicht, kurze Lesestücke), die sich selbst abhaken; Verpasstes bleibt unter „Noch offen“. Einfache Ernährungs-Ansicht: im Tagebuch nur Kalorien und Eiweiß (im Einsteiger-Modus an, beim Ernährungsziel umschaltbar). Neuer Begriff „Was ist normal?“ (4/8/12 Wochen).
 - **Neu in v1.7 (Einsteiger-Hilfe 2):** 21 Begriffe in einem Satz erklärt – über „?“-Knöpfe und „Was heißt …?“-Zeilen im Plan, beim Ernährungsziel, im Tagebuch und als Seite im Profil. Einsteiger-Modus (bei neuen Nutzern an, im Profil umschaltbar): blendet Tempo, Supersätze, Zirkel, Erholungswoche, Trainingspartner und Herausforderungen aus; nach 12 Trainings fragt die Startseite, ob alles freigeschaltet werden soll.
@@ -78,6 +79,8 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v1.7: Einsteiger-Hilfe 2 – Begriffe erklären, Einsteiger-Modus
 - [x] v1.8: Einsteiger-Hilfe 3 – geführte erste Woche, einfache Ernährungs-Ansicht, Erwartungen
 - [x] v1.9: Handmaße zum Schätzen ohne Waage (Einsteiger-Liste damit abgearbeitet)
+- [x] v2.0: Mein Profil, Blutwerte & Dokumente
+- [ ] Ideen: Verlauf mehrerer Blutabnahmen, Mikronährstoffe im Tagebuch (bräuchte Nährstoff-Daten je Lebensmittel), Einschränkungen/Verletzungen im Plan, Fotos per Texterkennung lesen
 - [ ] Ideen: Erinnerungen
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten
 - [ ] Feinschliff nach iPhone-Test (Kalorien-Schätzung, Vorschläge, Töne)

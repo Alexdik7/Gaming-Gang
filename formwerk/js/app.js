@@ -6,10 +6,11 @@ import { S, load, save, exportCode, importCode, reset } from './store.js';
 import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
 import { initBody, setSex, bodyState, setPace } from './body.js';
 import * as EAT from './eat.js';
+import * as ME from './me.js';
 import { FIT, rate, adapt, variant, tips, GLOSS, WEEK1, WEEK1_DAYS } from './coach.js';
 import { dayKey } from './food.js';
 
-const VERSION = '1.9.0';
+const VERSION = '2.0.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -86,7 +87,7 @@ function guideCard() {
     ${now.map(row).join('')}${old.length ? `<small class="vt">Noch offen</small>${old.slice(0, over ? 16 : 3).map(row).join('')}` : ''}
     ${over ? `<button class="btn" data-a="gend">Erste Woche abschließen</button>` : ''}</section>`;
 }
-const ROOT = { gloss: 'profile',  home: 'home', plans: 'plans', plan: 'plans', wizard: 'plans', lib: 'plans', skills: 'plans', stats: 'stats', session: 'stats', profile: 'profile', food: 'food', nutset: 'food', mealplan: 'food', shop: 'food', week: 'stats' };
+const ROOT = { gloss: 'profile', me: 'profile', blood: 'profile',  home: 'home', plans: 'plans', plan: 'plans', wizard: 'plans', lib: 'plans', skills: 'plans', stats: 'stats', session: 'stats', profile: 'profile', food: 'food', nutset: 'food', mealplan: 'food', shop: 'food', week: 'stats' };
 // Seitenwechsel: zwischen Reitern gleitet die Seite in Richtung des Reiters, sonst blendet sie ein
 function slide(c) { main.classList.remove('sw', 'sl', 'sr'); void main.offsetWidth; main.classList.add(c); }
 function go(page, arg = {}) { if (page === 'week') gmark('week'); const ix = (p) => TABS.findIndex((t) => t[0] === ROOT[p]), a = ix(U.page), b = ix(page); U.page = page; U.arg = arg; closeSheet(); render(); main.scrollTop = 0; slide(a < 0 || b < 0 || a === b ? 'sw' : b > a ? 'sl' : 'sr'); }
@@ -312,9 +313,8 @@ PAGES.session = () => {
 
 PAGES.gloss = () => head('Begriffe', 'profile') + `<p class="hint">Tippe einen Begriff an.</p>` + [['Training', ['satz', 'wdh', 'pause', 'steigerung', 'aufwaermen', 'rpe', 'belastung', 'muskelkater', 'ruhetag', 'tempo', 'supersatz', 'zirkel', 'deload']], ['Ernährung', ['kcal', 'bedarf', 'defizit', 'ueberschuss', 'makros', 'eiweiss', 'kh', 'fett', 'handmass']]].map(([n, ks]) => `<section class="card glc"><h3>${n}</h3>${ks.map((k) => `<details><summary>${GLOSS[k][0]}</summary><p>${GLOSS[k][1]}</p></details>`).join('')}</section>`).join('');
 // ---------- Profil ----------
-PAGES.profile = () => head('Profil') + `
-  <section class="card"><label class="fld">Dein Name<input value="${esc(S.profile.name || '')}" placeholder="z. B. Alex" maxlength="16" data-c="myname"></label>
-  <button class="btn ghost" data-a="go" data-p="nutset">🍽 Ernährungsziel${EAT.nutSet() ? ' ändern' : ' festlegen'}</button></section>
+PAGES.profile = () => head('Profil') + ME.profileCard() + `
+  <section class="card"><button class="btn ghost" data-a="go" data-p="nutset">🍽 Ernährungsziel${EAT.nutSet() ? ' ändern' : ' festlegen'}</button></section>
   <section class="card"><h3>Für Einsteiger</h3><label class="fld chk"><input type="checkbox" ${easy() ? 'checked' : ''} data-c="pset" data-k="easy"> Einsteiger-Modus</label><p class="hint l">Zeigt nur das Nötige. Tempo, Supersätze, Zirkel, Erholungswoche, Trainingspartner und Herausforderungen bleiben ausgeblendet, bis du ihn ausschaltest.</p>
   <button class="btn ghost" data-a="go" data-p="gloss">📖 Begriffe einfach erklärt</button><button class="btn ghost" data-a="gstart">🗓 Geführte erste Woche ${S.profile.guide ? 'neu ' : ''}starten</button></section>
   <section class="card"><h3>Training</h3><label class="fld">Körpergewicht in kg<input type="number" inputmode="decimal" value="${S.profile.kg}" data-c="kg"></label><p class="hint">Wird nur für die Kalorien-Schätzung gebraucht.</p>
@@ -568,7 +568,7 @@ const A = {
   easylater: () => { S.profile.easyAsk = S.log.length + 10; save(); render(); },
   fit: () => { U.fit = { ...(S.profile.fit || {}) }; fitSheet(); },
   fitset: (d) => { U.fit[d.k] = +d.v; fitSheet(); },
-  fitok: () => { S.profile.fit = U.fit; if (S.wiz) S.wiz.lvl = rate(U.fit); save(); closeSheet(); render(); toast('Stand: ' + LVL[rate(U.fit)]); },
+  fitok: () => { S.profile.fit = U.fit; S.profile.lvl = rate(U.fit); if (S.wiz) S.wiz.lvl = rate(U.fit); save(); closeSheet(); render(); toast('Stand: ' + LVL[rate(U.fit)]); },
   wtip: () => { const e = X(cur().items[cur().i].ex); openSheet(`<h2>${esc(e.n)}</h2><p>${esc(e.h || '')}</p>${tipHtml(e) || '<p class="hint">Für eigene Übungen gibt es keine Hinweise.</p>'}`); },
   wease: (d) => {
     const c = cur(), it = c.items[c.i], dir = +d.d; if (setIdx(it) < 0) return;
@@ -589,7 +589,7 @@ const A = {
     seek(c.i); save(); render();
     toast(msg + ' · rückgängig', () => { c.items[c.i] = JSON.parse(snap); if (pit) pit.ex = old; seek(c.i); save(); render(); });
   },
-  wiz: () => { S.wiz = S.wiz && S.wiz.eq ? { ...S.wiz, step: 0 } : { step: 0, goal: null, focus: null, lvl: 1, days: 3, set: 'nix', eq: [] }; go('wizard'); },
+  wiz: () => { S.wiz = S.wiz && S.wiz.eq ? { ...S.wiz, step: 0 } : { step: 0, goal: null, focus: null, lvl: S.profile.lvl || 1, days: S.profile.days || 3, set: 'nix', eq: [] }; go('wizard'); },
   wstep: (d) => { S.wiz.step = +d.s; render(); main.scrollTop = 0; },
   wgoal: (d) => { const g = GOALS.find((x) => x.id === d.id); Object.assign(S.wiz, { goal: d.id, focus: g.focus.length === 1 ? g.focus[0].id : null, step: g.focus.length === 1 ? 2 : 1 }); render(); main.scrollTop = 0; },
   wfocus: (d) => { Object.assign(S.wiz, { focus: d.id, step: 2 }); render(); main.scrollTop = 0; },
@@ -716,7 +716,8 @@ document.addEventListener('input', (ev) => { if (ev.target.id === 'nx_n' || ev.t
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'wover', 'finish'].includes(U.page)) wake(true); });
 window.addEventListener('pagehide', save);
 
-EAT.install({ GLOSS, glrow, easy, PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, bars, buzz, beep, slide, copy, U: () => U });
+ME.install({ PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, GOALS, LVL });
+EAT.install({ boost: ME.boost, boostNote: ME.boostNote, GLOSS, glrow, easy, PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, bars, buzz, beep, slide, copy, U: () => U });
 load(); reindex();
 if (S.profile.easy == null) { S.profile.easy = S.log.length || S.plans.length ? 0 : 1; if (S.profile.easy) S.profile.guide = { t0: day0(), done: {} }; }
 if (S.cur) U.page = 'workout';

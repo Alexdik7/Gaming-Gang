@@ -120,10 +120,12 @@ const meal = (slot, pick, kcal) => {
 /** Tagesplan: vier Mahlzeiten, Portionen auf Kalorien UND Eiweiß gerechnet. seed wählt die Gerichte,
  *  opt.ex = Schlüssel aus EXCL (weglassen), opt.sw[slot] = wie oft das Gericht getauscht wurde. */
 export function dayPlan(need, goal, seed = 0, opt = {}) {
-  const sh = SHARE[goal] || SHARE.hold, ban = new Set((opt.ex || []).flatMap((k) => (EXCL[k] || [0, []])[1])), sw = opt.sw || [];
+  const sh = SHARE[goal] || SHARE.hold, ban = new Set((opt.ex || []).flatMap((k) => (EXCL[k] || [0, []])[1])), sw = opt.sw || [], bo = new Set(opt.boost || []);
   const meals = M.map((opts, s) => {
     const g = opts.filter((o) => !o[2] || o[2].includes(goal)), ok = g.filter((o) => !o[1].some(([id]) => ban.has(id))), use = ok.length ? ok : g;
-    return meal(s, use[(seed * (s + 2) + s * 3 + seed + (sw[s] || 0)) % use.length], need.kcal * sh[s]);
+    // auffällige Blutwerte: Gerichte mit passenden Lebensmitteln zuerst, Tauschen geht danach durch alle
+    const top = bo.size ? use.filter((o) => o[1].some(([id]) => bo.has(id))) : [], L = top.length ? top.concat(use.filter((o) => !top.includes(o))) : use;
+    return meal(s, L[((seed * (s + 2) + s * 3 + seed) % (top.length || L.length) + (sw[s] || 0)) % L.length], need.kcal * sh[s]);
   });
   const all = () => meals.flatMap((m) => m.items), isP = (it) => it.p * 4 / it.k >= 0.35, powder = ban.has('whey') ? 'vprotein' : 'whey';
   const scale = (its, fx) => { for (const it of its) { const st = it.u || 5; it.g = Math.max(st, Math.round(it.g * fx / st) * st); } };
