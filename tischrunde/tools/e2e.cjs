@@ -1,0 +1,88 @@
+// Browser-Test mit drei „Handys“ in einem Browser (BroadcastChannel statt Internet):
+//   node tischrunde/tools/e2e.cjs [bildordner]      Vorher: cd tischrunde && python3 -m http.server 8058
+const { chromium } = require('playwright');
+const URL = process.env.TR_URL || 'http://localhost:8058/index.html';
+const shots = process.argv[2];
+const assert = (ok, msg) => { if (!ok) throw new Error('FEHLER: ' + msg); };
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: shots ? 2 : 1, isMobile: true, hasTouch: true });
+  const errs = [];
+  const open = async as => {
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errs.push(as + ': ' + e.message));
+    p.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errs.push(as + ': ' + m.text()); });
+    await p.goto(URL + '?net=local&as=' + as); await p.waitForFunction(() => window.TR);
+    return p;
+  };
+  const shot = async (p, n) => { if (shots) { await p.waitForTimeout(450); await p.screenshot({ path: `${shots}/${n}.png` }); } };
+  const V = p => p.evaluate(() => TR.V);
+
+  // ---- Raum eröffnen und beitreten
+  const a = await open('Alex'), b = await open('Bea'), c = await open('Cem');
+  await shot(a, '1_start');
+  await a.click('[data-a=create]'); assert(await a.locator('.toast').count() === 1, 'Name ist Pflicht');
+  await a.fill('#nm', 'Alex'); await a.click('[data-a=create]'); await a.waitForSelector('.code b');
+  const code = await a.textContent('.code b'); assert(/^\d{4}$/.test(code), 'Raumcode');
+  await b.fill('#nm', 'Bea'); await b.fill('#cd', '0000'); await b.click('[data-a=join]'); await b.waitForSelector('.toast'); assert(!(await V(b)), 'falscher Code wird abgelehnt');
+  for (const [p, n] of [[b, 'Bea'], [c, 'Cem']]) { await p.fill('#nm', n); await p.fill('#cd', code); await p.click('[data-a=join]'); await p.waitForSelector('.pls'); }
+  await a.waitForFunction(() => TR.V.players.length === 3);
+  assert(await b.locator('[data-a=start]').count() === 0, 'nur der Gastgeber startet');
+  await a.click('[data-a=cat][data-c=Essen]'); await a.click('[data-a=oset][data-v="3"]');
+  await b.waitForFunction(() => TR.V.opts.slf && TR.V.opts.slf.cats.length === 7 && TR.V.opts.slf.rounds === 3);
+  await shot(a, '2_lobby'); await shot(b, '2_lobby_gast');
+
+  // ---- Stadt-Land-Fluss: eine Runde
+  await a.click('[data-a=start]');
+  for (const p of [a, b, c]) await p.waitForSelector('.fld.row input:not([disabled])', { timeout: 8000 });
+  const L = (await V(a)).st.letter, cats = (await V(a)).st.cats.length;
+  assert(await a.textContent('#lt') === L, 'Buchstabe sichtbar');
+  const fill = async (p, words) => { for (let i = 0; i < words.length; i++) if (words[i]) await p.fill(`input[data-c="${i}"]`, words[i]); };
+  await fill(b, [L + 'ebra', L + 'and']); await fill(c, [L + 'ebra', 'Unsinn', L + 'aa']);
+  assert(await a.isDisabled('#sb'), 'Stopp erst mit allen Feldern');
+  await fill(a, Array.from({ length: cats }, (_, i) => L + 'wort' + i));
+  await a.waitForFunction(() => TR.V.st.fill[1] === 2 && TR.V.st.fill[2] === 3);
+  assert((await V(a)).st.ans === undefined, 'fremde Antworten bleiben geheim');
+  await shot(a, '3_slf_schreiben');
+  await a.click('#sb'); await b.waitForSelector('#sm.on'); await shot(b, '3_slf_stopp');
+  for (const p of [a, b, c]) await p.waitForSelector('.chk', { timeout: 9000 });
+  let v = await V(b);
+  assert(v.st.pts[0] === 10 + 10 + 10 + 20 * (cats - 3) && v.st.pts[1] === 5 + 10 && v.st.pts[2] === 5 + 10, 'Punkte ' + v.st.pts);
+  await b.click('[data-a=veto][data-p="0"][data-c="1"]'); await a.waitForFunction(() => TR.V.st.res[0][1].s === 'weg');
+  await shot(a, '4_slf_pruefen');
+  await b.click('[data-a=ok]'); await a.waitForFunction(() => TR.V.st.ok[1] === 1);
+  await a.click('[data-a=next]'); await b.waitForFunction(() => TR.V.st.round === 2 && TR.V.st.phase === 'write');
+  assert((await V(a)).st.total[0] === 10 + 10 + 20 * (cats - 3), 'Zwischenstand nach Gegenstimme ' + (await V(a)).st.total);
+
+  // ---- Verbindung weg und wieder da: Cem lädt neu und kommt in denselben Raum zurück
+  await c.reload(); await c.waitForFunction(() => window.TR); await c.fill('#nm', 'Cem'); await c.click('[data-a=join]');
+  await c.waitForFunction(() => TR.V && TR.V.gid === 'slf' && TR.V.mine.length === 1); assert((await V(a)).players.length === 3, 'kein doppelter Spieler');
+
+  // ---- Würfelpoker mit einem vierten Spieler am Handy des Gastgebers
+  await a.click('[data-a=exit]'); await a.click('[data-m=lobby]'); await b.waitForSelector('.pls');
+  await a.click('[data-a=local]'); await a.fill('#modal input', 'Dana'); await a.click('#modal [data-m=ok]'); await b.waitForFunction(() => TR.V.players.length === 4);
+  await a.click('[data-a=sel][data-g=wuerfel]'); await a.click('[data-a=start]');
+  for (const p of [a, b, c]) await p.waitForSelector('.sheetT');
+  assert((await V(a)).st.ps.length === 4, 'vier am Tisch');
+  assert(await b.isDisabled('[data-a=roll]'), 'Bea ist nicht dran');
+  await a.click('[data-a=roll]'); await a.waitForFunction(() => TR.V.st.rolls === 1);
+  await a.click('.die[data-i="1"]'); await b.waitForFunction(() => TR.V.st.hold[1] === 1);
+  const d1 = (await V(a)).st.dice[1]; await a.click('[data-a=roll]'); await a.waitForFunction(() => TR.V.st.rolls === 2);
+  assert((await V(b)).st.dice[1] === d1, 'gehaltener Würfel bleibt');
+  await a.click('td.o[data-k=ch]'); await shot(a, '5_wuerfel'); await shot(b, '5_wuerfel_gast');
+  await a.click('[data-a=score]'); await b.waitForFunction(() => TR.V.st.turn === 1 && TR.V.st.sheet[0].ch > 0);
+  await b.click('[data-a=roll]'); await b.waitForFunction(() => TR.V.st.rolls === 1); await b.click('td.o[data-k=n1]'); await b.click('[data-a=score]');
+  await c.waitForFunction(() => TR.V.st.turn === 2); await c.click('[data-a=roll]'); await c.waitForFunction(() => TR.V.st.rolls === 1); await c.click('td.o[data-k=ch]'); await c.click('[data-a=score]');
+  await a.waitForFunction(() => TR.V.st.turn === 3); assert(!(await a.isDisabled('[data-a=roll]')), 'Dana würfelt am Handy von Alex');
+  // Rest der Partie über Befehle, dann Endstand
+  await a.evaluate(() => { const h = TR.sess, R = h.room; let n = 0; while (!R.st.over && n++ < 500) { const pi = R.st.turn, dev = R.st.ps[pi].dev; h.handle(dev, { t: 'cmd', pi, c: { t: 'roll' } }); const k = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'd3', 'd4', 'fh', 'ks', 'gs', 'f5', 'ch'].find(k => R.st.sheet[pi][k] === undefined); h.handle(dev, { t: 'cmd', pi, c: { t: 'score', k } }); } });
+  for (const p of [a, b, c]) await p.waitForSelector('.win');
+  await shot(b, '6_ende');
+  await a.click('[data-a=again]'); await b.waitForSelector('.sheetT'); assert((await V(b)).st.sheet.every(s => !Object.keys(s).length), 'Nochmal startet frisch');
+
+  // ---- Gastgeber schließt den Raum
+  await a.click('[data-a=exit]'); await a.click('[data-m=close]'); await b.waitForSelector('.home'); await a.waitForSelector('.home');
+  assert(!errs.length, 'Konsolenfehler: ' + errs.join(' | '));
+  console.log('e2e ok – Raum ' + code); await browser.close();
+})().catch(e => { console.error(e.message); process.exit(1); });
