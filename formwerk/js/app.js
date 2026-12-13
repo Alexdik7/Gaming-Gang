@@ -5,8 +5,9 @@ import * as ST from './stats.js';
 import { S, load, save, exportCode, importCode, reset } from './store.js';
 import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
 import { initBody, setSex, bodyState, setPace } from './body.js';
+import * as EAT from './eat.js';
 
-const VERSION = '0.12.0';
+const VERSION = '1.0.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -58,12 +59,12 @@ let lock = null;
 async function wake(on) { try { if (on && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } else if (!on && lock) { lock.release(); lock = null; } } catch (e) { /* nicht verfügbar */ } }
 
 // ---------- Navigation ----------
-const TABS = [['home', 'Heute', '◉'], ['plans', 'Pläne', '▤'], ['lib', 'Übungen', '◈'], ['stats', 'Fortschritt', '◢']];
+const TABS = [['home', 'Heute', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>'], ['plans', 'Training', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>'], ['food', 'Essen', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5c-2-1.6-6-.8-6 4 0 4 2.6 8 4.6 8 .7 0 1-.4 1.4-.4s.7.4 1.4.4c2 0 4.6-4 4.6-8 0-4.8-4-5.6-6-4z"/><path d="M12 7.5c0-2 1-3.2 2.8-3.7"/></svg>'], ['stats', 'Fortschritt', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>'], ['profile', 'Profil', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c1-3.6 4-5.3 7.5-5.3s6.500 1.700 7.500 5.300"/></svg>']];
 function go(page, arg = {}) { U.page = page; U.arg = arg; closeSheet(); render(); main.scrollTop = 0; main.classList.remove('sw'); void main.offsetWidth; main.classList.add('sw'); }
 function render() {
   const full = ['workout', 'finish'].includes(U.page);
   tabs.style.display = full ? 'none' : '';
-  const root = { home: 'home', plans: 'plans', plan: 'plans', wizard: 'plans', lib: 'lib', skills: 'lib', stats: 'stats', session: 'stats', profile: 'home' }[U.page];
+  const root = { home: 'home', plans: 'plans', plan: 'plans', wizard: 'plans', lib: 'plans', skills: 'plans', stats: 'stats', session: 'stats', profile: 'profile', food: 'food', nutset: 'food', mealplan: 'food' }[U.page];
   tabs.innerHTML = TABS.map(([p, n, i]) => `<button data-a="tab" data-p="${p}" class="${root === p ? 'on' : ''}"><i>${i}</i>${n}</button>`).join('');
   main.className = 'pg-' + U.page;
   main.innerHTML = PAGES[U.page]();
@@ -72,22 +73,25 @@ function render() {
 const head = (t, back, right = '') => `<header class="hd">${back ? `<button class="ic" data-a="go" data-p="${back}">‹</button>` : ''}<h1>${esc(t)}</h1>${right}</header>`;
 
 const PAGES = {};
+// Umschalter im Bereich Training
+const tseg = (on) => `<div class="seg">${[['plans', 'Pläne'], ['lib', 'Übungen'], ['skills', 'Skill-Pfade']].map(([p, n]) => `<button ${p === on ? 'class="on"' : `data-a="go" data-p="${p}"`}>${n}</button>`).join('')}</div>`;
+const hello = () => `<header class="hd hi"><div><small>${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</small><h1>${S.profile.name ? 'Hallo ' + esc(S.profile.name) : 'Heute'}</h1></div></header>`;
 
 // ---------- Heute ----------
 PAGES.home = () => {
-  const p = active(), gear = `<button class="ic" data-a="go" data-p="profile">⚙</button>`;
-  if (!p) return head('Formwerk', '', gear) + `
-    <section class="hero"><div class="logo">F</div><h2>Dein Training, dein Plan.</h2>
-    <p>Wähle ein Ziel, bekomme einen passenden Trainingsplan und lass dich Satz für Satz durchs Training führen.</p>
-    <button class="btn big" data-a="wiz">Ziel wählen</button>
-    <button class="btn ghost" data-a="go" data-p="lib">Übungen ansehen</button></section>`;
+  const p = active();
+  if (!p) return hello() + `
+    <section class="hero"><div class="logo">F</div><h2>Training, Ernährung, Gesundheit.</h2>
+    <p>Wähle ein Trainingsziel, bekomme einen passenden Plan und behalte Kalorien, Eiweiß, Wasser und Schlaf im Blick.</p>
+    <button class="btn big" data-a="wiz">Trainingsziel wählen</button>
+    <button class="btn ghost" data-a="go" data-p="lib">Übungen ansehen</button></section>` + EAT.homeCard(0, 0) + EAT.healthCard();
   const d = p.days[p.next % p.days.length], w0 = ST.weekStart(Date.now()), wk = S.log.filter((s) => s.date >= w0);
   const sum = (f) => wk.reduce((a, s) => a + f(s), 0), td = (new Date().getDay() + 6) % 7, goal = Math.min(7, p.days.length), st = ST.streak(S.log, Date.now()), pc = Math.min(1, wk.length / goal);
   const strip = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((n, i) => `<i class="${wk.some((s) => (new Date(s.date).getDay() + 6) % 7 === i) ? 'on' : ''} ${i === td ? 'td' : ''}">${n}</i>`).join('');
-  const week = `<section class="card week"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="p" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - pc * 100}"/><text x="32" y="38">${wk.length}/${goal}</text></svg>
+  const week = EAT.homeCard(wk.length, goal) + `<section class="card week">
     <div><b>${wk.length >= goal ? 'Wochenziel erreicht 🎉' : `Noch ${goal - wk.length} ${goal - wk.length === 1 ? 'Einheit' : 'Einheiten'} diese Woche`}</b><small>${st > 1 ? `🔥 ${st} Wochen in Folge trainiert` : st === 1 ? 'Serie gestartet – bleib dran' : 'Starte heute deine Serie'}</small><div class="strip">${strip}</div></div></section>`;
   const chl = chals().filter((c) => c.e > Date.now()).map((c, i) => `<section class="card chs" data-a="go" data-p="stats"><small class="vt">Wochen-Herausforderung</small>${chalCard(c, i, 1)}</section>`).join('');
-  return head('Heute', '', gear) + week + chl + (S.cur ? `<button class="banner" data-a="resume">▶ Laufendes Training fortsetzen<small>${esc(S.cur.name)}</small></button>` : '') + `
+  return hello() + week + chl + (S.cur ? `<button class="banner" data-a="resume">▶ Laufendes Training fortsetzen<small>${esc(S.cur.name)}</small></button>` : '') + `
     <section class="card next">
       <small>${esc(p.name)}</small><h2>${esc(d.name)}</h2>
       <div class="daysel">${p.days.map((x, i) => `<button data-a="pickday" data-i="${i}" class="${i === p.next % p.days.length ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
@@ -97,7 +101,7 @@ PAGES.home = () => {
       <label class="fld chk warm"><input type="checkbox" ${S.profile.warm === 0 ? '' : 'checked'} data-c="pset" data-k="warm"> Mit Aufwärmen starten <small>${warmup(d).map((w) => X(w.ex).n).join(' · ')}</small></label>
       <button class="btn big" data-a="start" ${d.items.length ? '' : 'disabled'}>Training starten</button>
       <button class="btn ghost" data-a="go" data-p="plan" data-id="${p.id}">Plan anpassen</button>
-    </section>
+    </section>${EAT.healthCard()}
     <section class="tiles"><div><b>${wk.length}</b>Einheiten</div><div><b>${Math.round(sum((s) => s.dur) / 60)}</b>Minuten</div><div><b>${sum((s) => s.kcal)}</b>kcal</div><div><b>${sum(ST.load)}</b>Belastung</div></section>
     <p class="hint">Diese Woche · Belastung = Anstrengung × Minuten</p>
     ${muscleMap(w0, 'Diese Woche trainiert')}`;
@@ -135,7 +139,7 @@ PAGES.wizard = () => {
 };
 
 // ---------- Pläne ----------
-PAGES.plans = () => head('Pläne') + (S.plans.length ? S.plans.map((p) => `<button class="opt ${p.id === S.active ? 'on' : ''}" data-a="go" data-p="plan" data-id="${p.id}"><span><b>${esc(p.name)}${p.id === S.active ? ' <em>aktiv</em>' : ''}</b><small>${esc(p.info || '')} · ${p.days.length} ${p.days.length === 1 ? 'Tag' : 'Tage'}</small></span><i>›</i></button>`).join('') : `<p class="empty">Noch kein Plan. Lass dir einen vorschlagen oder bau dir einen eigenen.</p>`) + `
+PAGES.plans = () => head('Training') + tseg('plans') + (S.plans.length ? S.plans.map((p) => `<button class="opt ${p.id === S.active ? 'on' : ''}" data-a="go" data-p="plan" data-id="${p.id}"><span><b>${esc(p.name)}${p.id === S.active ? ' <em>aktiv</em>' : ''}</b><small>${esc(p.info || '')} · ${p.days.length} ${p.days.length === 1 ? 'Tag' : 'Tage'}</small></span><i>›</i></button>`).join('') : `<p class="empty">Noch kein Plan. Lass dir einen vorschlagen oder bau dir einen eigenen.</p>`) + `
   <button class="btn big" data-a="wiz">＋ Plan vorschlagen lassen</button><button class="btn ghost" data-a="newplan">＋ Leerer Plan</button>
   <section class="card"><h3>Plan von Freunden</h3><p class="hint">Füge einen geteilten Plan-Code ein. Eigene Übungen daraus kommen mit.</p><textarea id="pcode" placeholder="FWP. …"></textarea><button class="btn ghost" data-a="pload">Plan-Code laden</button></section>`;
 
@@ -169,13 +173,13 @@ const libList = () => {
 PAGES.lib = () => {
   const f = U.f, pk = U.arg.pick, sel = (k, o, all) => `<select data-c="filter" data-k="${k}"><option value="">${all}</option>${Object.entries(o).map(([v, n]) => `<option value="${v}" ${f[k] === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   return head(pk ? 'Übung wählen' : 'Übungen', pk ? 'plan' : '', pk ? '' : `<button class="ic" data-a="newex">＋</button>`) + `
-    ${pk ? '' : `<div class="seg"><button class="on">Bibliothek</button><button data-a="go" data-p="skills">Skill-Pfade</button></div>`}
+    ${pk ? '' : tseg('lib')}
     <input class="search" type="search" placeholder="Suchen …" value="${esc(f.q)}" data-c="q" autocapitalize="off">
     <div class="chips">${[['', 'Alle'], ...Object.entries(CAT)].map(([v, n]) => `<button class="chip ${f.c === v ? 'on' : ''}" data-a="fcat" data-v="${v}">${n}</button>`).join('')}</div>
     <div class="row">${sel('m', MUS, 'Alle Muskeln')}${sel('e', EQ, 'Alle Geräte')}</div>
     <div id="liblist">${libList()}</div>`;
 };
-PAGES.skills = () => head('Skill-Pfade') + `<div class="seg"><button data-a="go" data-p="lib">Bibliothek</button><button class="on">Skill-Pfade</button></div>
+PAGES.skills = () => head('Skill-Pfade') + tseg('skills') + `
   <p class="hint">Stufe für Stufe zum Ziel. Hake ab, was du sauber kannst – neue Calisthenics-Pläne setzen dann an der richtigen Stelle an.</p>` +
   Object.entries(SKILLS).map(([k, s]) => { const n = s.chain.filter((id) => S.skills[id]).length; return `<section class="card"><h2>${s.n}</h2><div class="bar"><i style="width:${n / s.chain.length * 100}%"></i></div>
     ${s.chain.map((id, i) => `<div class="step ${S.skills[id] ? 'done' : ''}"><button class="tick" data-a="skill" data-id="${id}">${S.skills[id] ? '✓' : i + 1}</button><span data-a="ex" data-id="${id}"><b>${esc(X(id).n)}</b><small>${LVL[X(id).l]}${X(id).t ? ' · auf Zeit' : ''}</small></span></div>`).join('')}</section>`; }).join('');
@@ -245,7 +249,7 @@ function partners() {
     <textarea id="vcode" placeholder="FWV. … oder FWC. … Code vom Partner"></textarea><button class="btn ghost" data-a="vload">Code laden</button></section>`;
 }
 PAGES.stats = () => {
-  if (!S.log.length) return head('Fortschritt') + `<p class="empty">Noch keine Einheit gespeichert. Nach deinem ersten Training findest du hier Verlauf, Kalorien, Belastung und deine Entwicklung je Übung.</p>`;
+  if (!S.log.length) return head('Fortschritt') + `<p class="empty">Noch keine Einheit gespeichert. Nach deinem ersten Training findest du hier Verlauf, Kalorien, Belastung und deine Entwicklung je Übung.</p>` + EAT.statsCard();
   const now = ST.weekStart(Date.now()), W = 7 * 864e5, wk = [...Array(8)].map((_, i) => now - (7 - i) * W);
   const F = { load: ['Belastung', ST.load], kcal: ['kcal', (s) => s.kcal], min: ['Minuten', (s) => Math.round(s.dur / 60)], vol: ['Gewicht (kg)', ST.volume] };
   const vals = wk.map((w) => S.log.filter((s) => s.date >= w - 36e5 && s.date < w + W - 36e5).reduce((a, s) => a + F[U.stat][1](s), 0));
@@ -262,7 +266,7 @@ PAGES.stats = () => {
     ${(S.weights || []).length > 1 ? chart(S.weights.map((w) => ({ d: w.d, v: w.kg, unit: 'kgw' })), (S.weights[S.weights.length - 1].kg - S.weights[0].kg >= 0 ? '+' : '') + kg(Math.round((S.weights[S.weights.length - 1].kg - S.weights[0].kg) * 10) / 10) + ' kg seit Beginn') : '<p class="hint">Trag dein Gewicht regelmäßig ein – ab dem zweiten Wert siehst du hier den Verlauf.</p>'}</section>
     <h3>Entwicklung je Übung</h3>
     ${rows.map((r) => { const t = ST.trend(r.se.map((x) => x.v)), l = r.se[r.se.length - 1]; return `<button class="ex" data-a="ex" data-id="${r.id}">${media(X(r.id))}<span><b>${esc(X(r.id).n)}</b><small>${val(l)}${l.unit === 'kg' ? ' geschätzte Maximalkraft' : ''} · ${r.se.length}×</small></span><i class="${ARROW[t][1]}">${ARROW[t][0]}</i></button>`; }).join('')}
-    ${calendar()}${badgeGrid()}${partners()}
+    ${EAT.statsCard()}${calendar()}${badgeGrid()}${partners()}
     <h3>Verlauf</h3>
     ${[...S.log].reverse().map((s) => `<button class="opt" data-a="go" data-p="session" data-id="${s.id}"><span><b>${esc(s.name)}</b><small>${day(s.date)} · ${dur(s.dur)} · ${s.kcal} kcal · Anstrengung ${s.rpe}/10</small></span><i>›</i></button>`).join('')}`;
 };
@@ -276,8 +280,10 @@ PAGES.session = () => {
 };
 
 // ---------- Profil ----------
-PAGES.profile = () => head('Einstellungen', 'home') + `
-  <section class="card"><label class="fld">Körpergewicht in kg<input type="number" inputmode="decimal" value="${S.profile.kg}" data-c="kg"></label><p class="hint">Wird nur für die Kalorien-Schätzung gebraucht.</p>
+PAGES.profile = () => head('Profil') + `
+  <section class="card"><label class="fld">Dein Name<input value="${esc(S.profile.name || '')}" placeholder="z. B. Alex" maxlength="16" data-c="myname"></label>
+  <button class="btn ghost" data-a="go" data-p="nutset">🍽 Ernährungsziel${EAT.nutSet() ? ' ändern' : ' festlegen'}</button></section>
+  <section class="card"><h3>Training</h3><label class="fld">Körpergewicht in kg<input type="number" inputmode="decimal" value="${S.profile.kg}" data-c="kg"></label><p class="hint">Wird nur für die Kalorien-Schätzung gebraucht.</p>
   <label class="fld chk"><input type="checkbox" ${S.profile.sound ? 'checked' : ''} data-c="sound"> Signaltöne für Timer und Pausen</label>
   <label class="fld chk"><input type="checkbox" ${S.profile.voice ? 'checked' : ''} data-c="pset" data-k="voice"> Sprachansagen („Weiter mit …“, „Ziel erreicht“)</label>
   <label class="fld chk"><input type="checkbox" ${S.profile.cd === 0 ? '' : 'checked'} data-c="pset" data-k="cd"> 3-Sekunden-Countdown vor Halteübungen</label>
@@ -285,11 +291,11 @@ PAGES.profile = () => head('Einstellungen', 'home') + `
   <label class="fld">Figur in den Animationen<select data-c="fig"><option value="m" ${S.profile.fig === 'f' ? '' : 'selected'}>Mann</option><option value="f" ${S.profile.fig === 'f' ? 'selected' : ''}>Frau</option></select></label></section>
   <section class="card"><h3>Sicherung</h3><p class="hint">Alles liegt nur auf diesem Gerät. Mit dem Code kannst du deine Daten sichern oder auf ein anderes Gerät bringen.</p>
   <button class="btn" data-a="export">Sicherungs-Code kopieren</button><textarea id="code" placeholder="Code hier einfügen …"></textarea><button class="btn ghost" data-a="import">Code laden</button></section>
-  <button class="btn ghost danger" data-a="reset">Alles zurücksetzen</button><p class="hint">Formwerk ${VERSION} · 3D-Figur: Quaternius (CC0) · three.js (MIT)</p>`;
+  <button class="btn ghost danger" data-a="reset">Alles zurücksetzen</button><p class="hint">Formwerk ${VERSION} · 3D-Figur: Quaternius (CC0) · three.js (MIT) · Barcode: ZXing (Apache 2.0) · Produktdaten: Open Food Facts (ODbL)</p>`;
 
 // ---------- Übungs-Blatt ----------
-function closeSheet() { sheet.className = ''; sheet.innerHTML = ''; }
-function openSheet(html) { sheet.innerHTML = `<div class="sh"><button class="ic close" data-a="close">✕</button>${html}</div>`; sheet.className = 'on'; }
+function closeSheet() { EAT.stopCam(); sheet.className = ''; sheet.innerHTML = ''; }
+function openSheet(html) { EAT.stopCam(); sheet.innerHTML = `<div class="sh"><button class="ic close" data-a="close">✕</button>${html}</div>`; sheet.className = 'on'; }
 function exSheet(id) {
   const e = X(id), se = ST.series(S.log, id, BY), pk = U.page === 'lib' && U.arg.pick;
   openSheet(`${media(e, 'anim')}<h2>${esc(e.n)}</h2><div class="chips">${tags(e)}</div><p>${esc(e.h || '')}</p>
@@ -617,6 +623,7 @@ document.addEventListener('input', (ev) => { if (ev.target.id === 'nx_n' || ev.t
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'wover', 'finish'].includes(U.page)) wake(true); });
 window.addEventListener('pagehide', save);
 
+EAT.install({ PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, bars, buzz, U: () => U });
 load(); reindex();
 if (S.cur) U.page = 'workout';
 render(); setInterval(tick, 200); const finder = (id) => id === '_neu' ? U.neu : id === '_map' ? U.map : BY[id];

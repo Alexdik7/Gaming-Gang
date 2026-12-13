@@ -1,0 +1,128 @@
+// Ernährung ohne DOM: Lebensmittel, Bedarf, Tagesplan. Alle Nährwerte je 100 g.
+// [id, Name, kcal, Eiweiß, Kohlenhydrate, Fett, übliche Portion in g, Stück-Gewicht (optional)]
+const F = [
+  ['hafer', 'Haferflocken', 372, 13.5, 58.7, 7, 60], ['reis', 'Reis (gekocht)', 130, 2.7, 28, 0.3, 200], ['nudeln', 'Nudeln (gekocht)', 158, 5.8, 30.9, 0.9, 220],
+  ['vnudeln', 'Vollkornnudeln (gekocht)', 149, 5.8, 28, 1.1, 220], ['kartoffel', 'Kartoffeln (gekocht)', 77, 2, 17, 0.1, 250], ['suesskart', 'Süßkartoffel (gebacken)', 90, 2, 20.7, 0.2, 250],
+  ['vollkornbrot', 'Vollkornbrot', 220, 7.5, 41, 1.5, 100, 50], ['broetchen', 'Brötchen', 270, 9, 53, 1.8, 60, 60], ['toast', 'Toastbrot', 265, 8.5, 49, 3.5, 50, 25],
+  ['wrap', 'Weizen-Tortilla', 310, 8.5, 52, 7, 65, 65], ['muesli', 'Müsli (ungesüßt)', 360, 11, 60, 7, 60], ['cornflakes', 'Cornflakes', 378, 7, 84, 0.9, 40],
+  ['couscous', 'Couscous (gekocht)', 112, 3.8, 23, 0.2, 200], ['linsen', 'Linsen (gekocht)', 116, 9, 20, 0.4, 200], ['kichererbsen', 'Kichererbsen (Dose)', 130, 7, 17, 2.5, 150],
+  ['bohnen', 'Kidneybohnen (Dose)', 105, 7.5, 13, 0.6, 150], ['haehnchen', 'Hähnchenbrust (gebraten)', 165, 31, 0, 3.6, 150], ['pute', 'Putenbrust', 110, 24, 0, 1.5, 150],
+  ['rinderhack', 'Rinderhack (gebraten)', 250, 26, 0, 16, 150], ['tatar', 'Rinderhack mager / Tatar', 130, 21, 0, 5, 150], ['steak', 'Rindersteak', 190, 27, 0, 9, 200],
+  ['lachs', 'Lachs', 208, 20, 0, 13, 150], ['thunfisch', 'Thunfisch (eigener Saft)', 110, 25, 0, 1, 130], ['ei', 'Ei', 155, 13, 1.1, 11, 120, 60],
+  ['magerquark', 'Magerquark', 67, 12, 4, 0.2, 250], ['skyr', 'Skyr natur', 63, 11, 4, 0.2, 200], ['joghurt', 'Naturjoghurt 3,5 %', 66, 4, 5, 3.5, 200],
+  ['grjoghurt', 'Griechischer Joghurt', 120, 6, 4, 10, 200], ['milch', 'Milch 1,5 %', 47, 3.4, 4.9, 1.5, 250], ['vollmilch', 'Vollmilch 3,5 %', 65, 3.4, 4.8, 3.6, 300],
+  ['kaese', 'Gouda', 356, 25, 0, 28, 30], ['mozzarella', 'Mozzarella', 250, 18, 1, 19, 125], ['huettenkaese', 'Hüttenkäse', 98, 12, 3, 4.3, 200],
+  ['feta', 'Feta', 265, 16, 1, 22, 50], ['whey', 'Proteinpulver (Whey)', 380, 78, 7, 5, 30], ['tofu', 'Tofu', 125, 13, 2, 7.5, 150],
+  ['banane', 'Banane', 93, 1.1, 21, 0.2, 120, 120], ['apfel', 'Apfel', 54, 0.3, 12, 0.2, 150, 150], ['beeren', 'Beeren (gemischt)', 45, 0.9, 8, 0.4, 125],
+  ['orange', 'Orange', 47, 1, 9, 0.2, 150, 150], ['trauben', 'Weintrauben', 70, 0.7, 16, 0.3, 125], ['datteln', 'Datteln', 290, 2, 66, 0.5, 30],
+  ['brokkoli', 'Brokkoli', 34, 3, 3, 0.4, 200], ['gemuese', 'Gemüsemix', 45, 2.5, 6, 0.5, 200], ['salat', 'Blattsalat', 15, 1.3, 1.5, 0.2, 80],
+  ['tomate', 'Tomate', 18, 0.9, 2.6, 0.2, 120], ['gurke', 'Gurke', 13, 0.6, 1.8, 0.2, 100], ['paprika', 'Paprika', 31, 1, 6, 0.3, 120],
+  ['spinat', 'Spinat', 23, 2.9, 1.1, 0.4, 150], ['avocado', 'Avocado', 160, 2, 1, 15, 80], ['oliven', 'Olivenöl', 884, 0, 0, 100, 10],
+  ['butter', 'Butter', 740, 0.7, 0.6, 82, 10], ['erdnussmus', 'Erdnussmus', 600, 26, 12, 50, 20], ['nuesse', 'Nüsse (gemischt)', 620, 18, 9, 55, 30],
+  ['mandeln', 'Mandeln', 600, 21, 5, 53, 30], ['honig', 'Honig', 304, 0.3, 82, 0, 15], ['marmelade', 'Marmelade', 250, 0.4, 60, 0.1, 20],
+  ['schoko', 'Schokolade (Vollmilch)', 535, 7.5, 57, 30, 25], ['dschoko', 'Zartbitterschokolade', 546, 5, 46, 31, 20], ['tomatensauce', 'Tomatensauce', 60, 1.5, 8, 2, 150],
+  ['pesto', 'Pesto', 450, 5, 5, 45, 25], ['hummus', 'Hummus', 240, 7, 12, 17, 50], ['pizza', 'Pizza Margherita', 250, 10, 30, 9, 350],
+  ['burger', 'Burger (Rind)', 255, 13, 24, 12, 220], ['pommes', 'Pommes frites', 290, 3.4, 37, 14, 150], ['doener', 'Döner', 215, 12, 20, 9.5, 350],
+  ['eis', 'Eiscreme', 207, 3.5, 24, 11, 100], ['riegel', 'Proteinriegel', 370, 33, 30, 13, 55, 55], ['reiswaffel', 'Reiswaffel', 385, 8, 82, 3, 20, 10],
+  ['saft', 'Orangensaft', 45, 0.7, 9, 0.2, 250], ['cola', 'Cola', 42, 0, 10.6, 0, 330], ['schinken', 'Kochschinken', 110, 20, 1, 3, 40],
+  ['frischkaese', 'Frischkäse', 250, 5.5, 3, 24, 30], ['lachsr', 'Räucherlachs', 180, 22, 0, 10, 60], ['garnelen', 'Garnelen', 90, 19, 0.5, 1.2, 150],
+];
+export const FOODS = F.map(([id, n, k, p, c, f, por, u]) => ({ id, n, k, p, c, f, por, u }));
+export const FBY = Object.fromEntries(FOODS.map((x) => [x.id, x]));
+
+export const SLOTS = ['Frühstück', 'Mittagessen', 'Abendessen', 'Snacks'];
+// Ziele: d = Anteil vom Bedarf, pk = Eiweiß g je kg, fp = Fett-Anteil der Kalorien
+export const NGOALS = {
+  cut: { n: 'Abnehmen', i: '🔥', t: 'Fett verlieren, Muskeln halten', d: -0.2, pk: 2.2, fp: 0.25 },
+  hold: { n: 'Halten', i: '⚖️', t: 'Gewicht halten, Körper formen', d: 0, pk: 1.8, fp: 0.28 },
+  lean: { n: 'Lean Bulk', i: '💪', t: 'Sauber aufbauen, wenig Fett', d: 0.1, pk: 2, fp: 0.25 },
+  bulk: { n: 'Bulk', i: '🦍', t: 'Maximal aufbauen – Hauptsache viel', d: 0.25, pk: 1.8, fp: 0.3 },
+};
+export const ACTS = [[1.3, 'Wenig – Büro, kaum Sport'], [1.45, 'Leicht – 1–3 × Training'], [1.6, 'Aktiv – 3–5 × Training'], [1.75, 'Sehr aktiv – täglich Sport'], [1.9, 'Extrem – körperliche Arbeit + Sport']];
+
+/** Bedarf nach Mifflin-St Jeor. n = { goal, sex, age, cm, act }, kg = Körpergewicht. Schätzwerte, keine medizinische Vorgabe. */
+export function needs(n, kg) {
+  const g = NGOALS[n.goal] || NGOALS.hold, f = n.sex === 'f';
+  const bmr = Math.round(10 * kg + 6.25 * (n.cm || 178) - 5 * (n.age || 28) + (f ? -161 : 5)), tdee = Math.round(bmr * (n.act || 1.45));
+  const kcal = Math.max(f ? 1200 : 1500, Math.round(tdee * (1 + g.d) / 10) * 10);
+  const p = Math.round(g.pk * kg), fat = Math.round(kcal * g.fp / 9), c = Math.max(0, Math.round((kcal - p * 4 - fat * 9) / 4));
+  return { bmr, tdee, kcal, p, c, f: fat, wk: Math.round((kcal - tdee) * 7 / 7700 * 100) / 100 };
+}
+
+/** Nährwerte eines Eintrags { g, k, p, c, f } bzw. Summe einer Liste. */
+export const val = (e) => ({ k: e.k * e.g / 100, p: e.p * e.g / 100, c: e.c * e.g / 100, f: e.f * e.g / 100 });
+export function sum(list) { const s = { k: 0, p: 0, c: 0, f: 0 }; for (const e of list || []) { const v = val(e); s.k += v.k; s.p += v.p; s.c += v.c; s.f += v.f; } return s; }
+export const dayKey = (ts = Date.now()) => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+// Gerichte je Mahlzeit: [Name, [[Lebensmittel, g], …], nur für diese Ziele (optional)]
+const M = [
+  [ // Frühstück
+    ['Haferflocken mit Banane und Quark', [['hafer', 60], ['banane', 120], ['magerquark', 200], ['beeren', 80]]],
+    ['Rührei auf Vollkornbrot', [['ei', 180], ['vollkornbrot', 100], ['tomate', 120], ['butter', 5]]],
+    ['Skyr-Bowl mit Müsli und Beeren', [['skyr', 300], ['muesli', 50], ['beeren', 125], ['honig', 10]]],
+    ['Protein-Porridge', [['hafer', 70], ['milch', 250], ['whey', 30], ['apfel', 150]]],
+    ['Erdnuss-Bananen-Toast mit Shake', [['toast', 100], ['erdnussmus', 40], ['banane', 120], ['vollmilch', 300], ['whey', 30]], ['lean', 'bulk']],
+    ['Brötchen mit Ei, Käse und Schinken', [['broetchen', 120], ['ei', 120], ['kaese', 40], ['schinken', 40], ['butter', 10]], ['hold', 'lean', 'bulk']],
+  ],
+  [ // Mittag
+    ['Hähnchen mit Reis und Brokkoli', [['haehnchen', 180], ['reis', 220], ['brokkoli', 200], ['oliven', 8]]],
+    ['Nudeln Bolognese', [['vnudeln', 250], ['tatar', 150], ['tomatensauce', 180], ['kaese', 20]]],
+    ['Lachs mit Kartoffeln und Spinat', [['lachs', 150], ['kartoffel', 300], ['spinat', 150], ['oliven', 5]]],
+    ['Puten-Wrap mit Salat', [['wrap', 130], ['pute', 150], ['salat', 80], ['paprika', 100], ['hummus', 40]]],
+    ['Linsen-Bowl mit Feta', [['linsen', 250], ['reis', 150], ['feta', 60], ['gemuese', 200], ['oliven', 8]]],
+    ['Burger mit Pommes', [['burger', 250], ['pommes', 180], ['cola', 330]], ['bulk']],
+    ['Chili con Carne mit Reis', [['rinderhack', 150], ['bohnen', 150], ['tomatensauce', 150], ['reis', 220]], ['hold', 'lean', 'bulk']],
+  ],
+  [ // Abend
+    ['Steak mit Süßkartoffel und Gemüse', [['steak', 200], ['suesskart', 250], ['gemuese', 200], ['oliven', 6]]],
+    ['Thunfisch-Salat mit Ei und Brot', [['thunfisch', 150], ['ei', 120], ['salat', 100], ['tomate', 120], ['gurke', 100], ['vollkornbrot', 80], ['oliven', 8]]],
+    ['Tofu-Gemüse-Pfanne mit Reis', [['tofu', 200], ['gemuese', 250], ['reis', 200], ['oliven', 8]]],
+    ['Garnelen-Nudeln mit Pesto', [['garnelen', 150], ['nudeln', 250], ['pesto', 25], ['tomate', 120]]],
+    ['Hüttenkäse-Brote mit Räucherlachs', [['vollkornbrot', 120], ['huettenkaese', 200], ['lachsr', 80], ['gurke', 100]]],
+    ['Pizza mit Hähnchen', [['pizza', 400], ['haehnchen', 100]], ['bulk']],
+    ['Hähnchen-Couscous mit Feta', [['haehnchen', 170], ['couscous', 250], ['feta', 50], ['paprika', 120]]],
+  ],
+  [ // Snacks
+    ['Magerquark mit Beeren und Nüssen', [['magerquark', 250], ['beeren', 100], ['nuesse', 20]]],
+    ['Proteinshake und Banane', [['whey', 30], ['milch', 300], ['banane', 120]]],
+    ['Apfel mit Erdnussmus', [['apfel', 150], ['erdnussmus', 25], ['skyr', 150]]],
+    ['Reiswaffeln mit Hüttenkäse', [['reiswaffel', 30], ['huettenkaese', 200], ['gurke', 100]]],
+    ['Mass-Shake: Milch, Hafer, Erdnussmus', [['vollmilch', 400], ['hafer', 60], ['erdnussmus', 30], ['banane', 120], ['whey', 30]], ['lean', 'bulk']],
+    ['Schoko, Eis und Nüsse', [['schoko', 50], ['eis', 150], ['nuesse', 30]], ['bulk']],
+  ],
+];
+const SHARE = { cut: [0.25, 0.35, 0.3, 0.1], hold: [0.25, 0.35, 0.28, 0.12], lean: [0.24, 0.32, 0.28, 0.16], bulk: [0.22, 0.3, 0.28, 0.2] };
+const meal = (slot, pick, kcal) => {
+  const [n, its] = pick, base = sum(its.map(([id, g]) => ({ ...FBY[id], g }))).k, fac = Math.min(2.6, Math.max(0.45, kcal / base));
+  return { slot, n, items: its.map(([id, g]) => { const fd = FBY[id], step = fd.u || 5; return { id, n: fd.n, k: fd.k, p: fd.p, c: fd.c, f: fd.f, u: fd.u, g: Math.max(step, Math.round(g * fac / step) * step) }; }) };
+};
+/** Tagesplan: vier Mahlzeiten, Portionen auf das Kalorienziel gerechnet; fehlt Eiweiß, kommt ein Shake dazu. seed wählt die Gerichte. */
+export function dayPlan(need, goal, seed = 0) {
+  const sh = SHARE[goal] || SHARE.hold;
+  const meals = M.map((opts, s) => { const ok = opts.filter((o) => !o[2] || o[2].includes(goal)); return meal(s, ok[(seed * (s + 2) + s * 3 + seed) % ok.length], need.kcal * sh[s]); });
+  let tot = sum(meals.flatMap((m) => m.items));
+  if (tot.p < need.p * 0.88) { const g = Math.min(60, Math.round((need.p - tot.p) / 0.78 / 5) * 5), w = FBY.whey; if (g >= 10) { meals[3].items.push({ id: 'whey', n: w.n, k: w.k, p: w.p, c: w.c, f: w.f, g }); tot = sum(meals.flatMap((m) => m.items)); } }
+  // Nachgleichen: Rundung und Stückgrößen können das Ziel verfehlen
+  for (let n = 0; n < 3 && Math.abs(tot.k / need.kcal - 1) > 0.04; n++) {
+    const fx = need.kcal / tot.k;
+    for (const m of meals) for (const it of m.items) { if (it.id === 'whey') continue; const st = it.u || 5; it.g = Math.max(st, Math.round(it.g * fx / st) * st); }
+    tot = sum(meals.flatMap((m) => m.items));
+  }
+  return { meals, tot };
+}
+/** Menge lesbar: „2 Stück (120 g)“ oder „150 g“. */
+export const amount = (it) => it.u && it.g % it.u === 0 ? `${it.g / it.u} Stück (${it.g} g)` : `${it.g} g`;
+/** Prüfziffer von EAN-8/EAN-13/UPC-A. */
+export function eanOk(code) {
+  if (!/^(\d{8}|\d{12}|\d{13})$/.test(code)) return false;
+  const d = code.split('').map(Number), chk = d.pop(); let s = 0; d.reverse().forEach((x, i) => { s += x * (i % 2 ? 1 : 3); });
+  return (10 - s % 10) % 10 === chk;
+}
+/** Antwort von Open Food Facts → Lebensmittel oder null (ohne Kalorienangabe unbrauchbar). */
+export function fromOFF(p, code) {
+  if (!p) return null; const nu = p.nutriments || {}, num = (v) => Math.max(0, Math.round((+v || 0) * 10) / 10);
+  let k = +nu['energy-kcal_100g']; if (!(k >= 0) && nu.energy_100g >= 0) k = nu.energy_100g / 4.184;
+  if (!(k >= 0)) return null;
+  const name = [p.product_name_de || p.product_name || 'Unbenanntes Produkt', (p.brands || '').split(',')[0].trim()].filter(Boolean).join(' · ').slice(0, 60);
+  return { id: 'ean' + (code || p.code || ''), n: name, k: Math.round(k), p: num(nu.proteins_100g), c: num(nu.carbohydrates_100g), f: num(nu.fat_100g), por: Math.round(+p.serving_quantity) || 100, code: code || p.code };
+}

@@ -1,6 +1,6 @@
 # Formwerk – Projektgedächtnis für Claude Code
 
-Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.12.0**. Ausführliche Doku: `README.md`.
+Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v1.0.0**. Ausführliche Doku: `README.md`.
 
 ## Starten und prüfen
 - Server: `python3 -m http.server 8057` in diesem Ordner, dann http://localhost:8057/
@@ -26,13 +26,14 @@ Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM
 - v0.10: Wochen-Herausforderung – `S.chals` (`{ id, k, g, a, e, by }`, Arten `CHK`, höchstens 4, über `chals()` lesen – räumt alte weg), Stand `ST.chalVal(log, c)`, Code `FWC.` (`A.cnew`/`A.cshare`/`A.cdel`, Laden über `A.vload`), Partner-Stände reisen im Vergleichs-Code als `c.ch[id]`, Anzeige `chalCard(c, i, small)` (klein auf der Startseite).
 - v0.11: Übungs-Herausforderung – Art `x` mit `c.x` = Übungs-ID (nur eingebaute Übungen), zählt Wdh bzw. Sekunden; Auswahl `#chx` aus `chExs()`, Beschriftung `chUnit(c)`.
 - v0.12: `chCheck()` setzt `c.done`/`c.won` und zählt in `S.chs = { d, w }`; `ST.badges(log, S.chs)` – Abzeichen `c1`/`c5`/`cw`/`cw5` (immer mit `S.chs` aufrufen).
+- v1.0: neue Aufteilung mit 5 Reitern (`TABS`: Heute/Training/Essen/Fortschritt/Profil; Pläne, Übungen und Skill-Pfade teilen sich den Umschalter `tseg()`), Ernährung und Gesundheit – `js/food.js` (ohne DOM: `FOODS`, Ziele `NGOALS` cut/hold/lean/bulk, `needs(n, kg)` nach Mifflin-St Jeor, `dayPlan(need, goal, seed)`, `eanOk`, `fromOFF`), `js/scan.js` (Kamera-Scanner: `BarcodeDetector`, sonst ZXing aus `lib/zxing.min.js`; Produktdaten von Open Food Facts – Host ist in der Claude-Sandbox gesperrt, im Test mit `page.route` nachstellen), `js/eat.js` (Seiten `food`/`nutset`/`mealplan`, Karten `homeCard`/`healthCard`/`statsCard`, hängt sich über `EAT.install(ctx)` in `PAGES`/`A`/`C` ein; `EAT.stopCam()` beim Schließen eines Blatts). Speicher: `S.nut`, `S.food[Tag]`, `S.recent`, `S.myfood`, `S.health[Tag] = { w, sl }`.
 - `sw.js` – Offline-Speicher. Bei JEDER Änderung `CACHE` erhöhen, neue Dateien in `FILES` eintragen.
 
 ## Offene Punkte
 - Animationen verfeinern: Griffhaltung an Stangen, Zwischenhaltungen (Burpee, Muscle-up) – bisher nur zwei Haltungen je Bewegung.
 - Eigene Übungen: echte KI-Animation bräuchte einen Server oder eigenen API-Schlüssel.
 - Auf einem echten iPhone ist die 3D-Leistung noch nicht geprüft.
-- Ernährungs-/Kalorien-Tracker ist als eigene App gedacht, nicht hier.
+- Scanner und Open-Food-Facts-Abruf sind auf einem echten iPhone noch nicht geprüft; Tagesplan trifft die Kalorien, liegt beim Eiweiß aber oft über dem Ziel.
 
 ## Veröffentlichen
 Statische Dateien – z. B. als eigenes GitHub-Repo mit GitHub Pages. Lizenzen: three.js MIT (`lib/LICENSE-three.txt`), Figur CC0, Übungsauswahl nach free-exercise-db (Unlicense).
