@@ -8,7 +8,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '3.4.0';
+const VERSION = '3.4.1';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -117,7 +117,7 @@ function events() {
     else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'pal' && e.txt) toast(e.txt);
-    else if (e.t === 'scout') { if (!e.warn) SFX.rank(); toast(e.warn ? `👀 <b>${SCOUT.name}</b>: „Streife in der Nähe!“` : e.ask ? `<b>${SCOUT.name}</b> will für dich Schmiere stehen – schau im Handy unter Team` : e.join ? `<b>${SCOUT.name}</b> passt jetzt auf. Der Verdacht steigt langsamer.` : `${SCOUT.name} ist jetzt <b>${SCOUT.lv[e.lvl].title}</b>: ${SCOUT.lv[e.lvl].text}`, true); }
+    else if (e.t === 'scout') { if (e.warn) { beep(660, 0.07, 'sine'); setTimeout(() => beep(660, 0.07, 'sine'), 130); } else SFX.rank(); toast(e.warn ? `👀 <b>${SCOUT.name}</b>: „Streife in der Nähe!“` : e.ask ? `<b>${SCOUT.name}</b> will für dich Schmiere stehen – schau im Handy unter Team` : e.join ? `<b>${SCOUT.name}</b> passt jetzt auf. Der Verdacht steigt langsamer.` : `${SCOUT.name} ist jetzt <b>${SCOUT.lv[e.lvl].title}</b>: ${SCOUT.lv[e.lvl].text}`, true); }
     else if (e.t === 'pal') { SFX.rank(); toast(e.ask ? `<b>${PAL.name}</b> will für dich laufen – schau im Handy unter Team` : e.join ? `<b>${PAL.name}</b> läuft jetzt für dich. Kein Lohn – nur Vertrauen.` : `${PAL.name} ist jetzt <b>${PAL.lv[e.lvl].title}</b>: ${PAL.lv[e.lvl].text}`, true); }
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
@@ -357,7 +357,7 @@ function renderPhone() {
         const seen = Object.keys(STRAINS).filter((k) => s.seen[k]);
         if (!seen.includes(brA)) brA = seen[0]; if (!seen.includes(brB) || brB === brA) brB = seen.find((k) => k !== brA);
         const why = sim.canBreed(brA, brB), left = sim.breedSlots - s.breeds.length;
-        h += `<div class="card on" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">🧬 Eigene Kreuzung<small>${CREW.gardener.name} kreuzt zwei Sorten zu einer neuen, die es nur bei dir gibt: wächst schneller, bringt mehr und ist bei allen Kunden gefragt. Je mehr du verkaufst, desto mehr zahlen sie (bis +50 %).${s.breeds.map((b) => `<br><b>${b.name}</b> · ${b.price} €/Tütchen · Nachfrage ${Math.round(sim.demand(b.k) * 100)} % <button class="btn hag" style="padding:1px 8px;font-size:11px" data-rename="${b.k}">Umbenennen</button>`).join('')}</small></div>` +
+        h += `<div class="card on" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">🧬 Eigene Kreuzung<small>${CREW.gardener.name} kreuzt zwei Sorten zu einer neuen, die es nur bei dir gibt: wächst schneller, bringt mehr und ist bei allen Kunden gefragt. Je mehr du verkaufst, desto mehr zahlen sie (bis +50 %).${s.breeds.map((b) => `<br>${(TRAITS[b.trait] || TRAITS.mix).icon} <b>${b.name}</b> · ${(TRAITS[b.trait] || TRAITS.mix).name} · wächst ${b.grow} s · Ertrag ${b.yield} · ${b.price} €/Tütchen · Nachfrage ${Math.round(sim.demand(b.k) * 100)} % <button class="btn hag" style="padding:1px 8px;font-size:11px" data-rename="${b.k}">Umbenennen</button>`).join('')}</small></div>` +
           (left > 0 ? (seen.length < 2 ? '<small>Ernte erst zwei verschiedene Sorten.</small>' : `<small style="flex-basis:100%">Mutter:</small>${seen.map((k) => `<button class="btn ${brA === k ? '' : 'hag'}" data-bra="${k}">${STRAINS[k].name}</button>`).join('')}<small style="flex-basis:100%">Vater:</small>${seen.filter((k) => k !== brA).map((k) => `<button class="btn ${brB === k ? '' : 'hag'}" data-brb="${k}">${STRAINS[k].name}</button>`).join('')}<small style="flex-basis:100%">Zuchtziel: ${TRAITS[brT].text}</small>${Object.keys(TRAITS).map((k) => `<button class="btn ${brT === k ? '' : 'hag'}" data-brt="${k}">${TRAITS[k].icon} ${TRAITS[k].name}</button>`).join('')}<button class="btn" style="flex-basis:100%" data-breed="1" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : `„${STRAINS[brA].w[0] + STRAINS[brB].w[1]}“ züchten · ${BAL.breedCost} €`}</button>`) : `<small>${sim.breedSlots < 2 ? 'Eine zweite Kreuzung gibt es auf Stufe 5.' : 'Beide Kreuzungen sind vergeben.'}</small>`) + '</div>';
       }
     }
