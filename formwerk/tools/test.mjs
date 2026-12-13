@@ -88,7 +88,15 @@ test('Ernährung: Bedarf, Tagesplan, Barcode', async () => {
     const pl = F.dayPlan(n[g], g, seed);
     assert.equal(pl.meals.length, 4);
     assert.ok(Math.abs(pl.tot.k - n[g].kcal) / n[g].kcal < 0.12, `${g}/${seed}: ${pl.tot.k} statt ${n[g].kcal}`);
-    assert.ok(pl.tot.p >= n[g].p * 0.8, `${g}/${seed}: Eiweiß ${pl.tot.p} < ${n[g].p}`);
+    assert.ok(Math.abs(pl.tot.p - n[g].p) / n[g].p < 0.15, `${g}/${seed}: Eiweiß ${pl.tot.p} statt ${n[g].p}`);
+    // Ausschlüsse: nichts Verbotenes im Plan, Kalorien passen trotzdem
+    for (const ex of [['fleisch', 'fisch'], ['fleisch', 'fisch', 'milch', 'ei'], ['nuss'], ['milch']]) {
+      const banned = new Set(ex.flatMap((k) => F.EXCL[k][1])), v = F.dayPlan(n[g], g, seed, { ex });
+      assert.ok(!v.meals.some((m) => m.items.some((it) => banned.has(it.id))), `${g}/${seed}/${ex}: verbotenes Lebensmittel`);
+      assert.ok(Math.abs(v.tot.k - n[g].kcal) / n[g].kcal < 0.12, `${g}/${seed}/${ex}: ${v.tot.k} statt ${n[g].kcal}`);
+      assert.ok(v.tot.p >= n[g].p * 0.7, `${g}/${seed}/${ex}: Eiweiß ${v.tot.p} < ${n[g].p}`);
+    }
+    assert.notEqual(F.dayPlan(n[g], g, seed, { sw: [1] }).meals[0].n, pl.meals[0].n);
   }
   assert.ok(F.eanOk('4006381333931') && !F.eanOk('4006381333932') && F.eanOk('96385074'));
   const p = F.fromOFF({ product_name: 'Skyr', brands: 'Test', nutriments: { 'energy-kcal_100g': 63, proteins_100g: 11, carbohydrates_100g: 4, fat_100g: 0.2 } }, '123');

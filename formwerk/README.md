@@ -4,7 +4,8 @@ Web-App fürs iPhone (über „Zum Home-Bildschirm“): Ziel wählen, Trainingsp
 
 Live: https://alexdik7.github.io/Gaming-Gang/formwerk/
 
-## Was die App kann (v1.1.0)
+## Was die App kann (v1.2.0)
+- **Neu in v1.2 – schneller eintragen, besserer Plan:** „Wie gestern“ übernimmt eine Mahlzeit vom Vortag, Lieblingsmahlzeiten (☆) trägst du mit einem Tipp ein, Löschen lässt sich rückgängig machen. Der Tagesplan trifft jetzt auch das Eiweißziel, einzelne Gerichte lassen sich tauschen (⇄), und du kannst Fleisch, Fisch, Milchprodukte, Eier oder Nüsse weglassen.
 - **Neu in v1.1 – flüssiger:** Seiten gleiten beim Reiterwechsel, Blätter lassen sich nach unten wegziehen, Ringe und Zahlen laufen mit, Ziele werden gefeiert, im Tagebuch wischen (links = löschen, seitlich = anderer Tag), Scanner bestätigt mit grünem Rahmen und Ton.
 - **Neu in v1.0 – Ernährung und Gesundheit:** fünf Reiter (Heute, Training, Essen, Fortschritt, Profil), Tagesübersicht mit Ringen für Kalorien, Eiweiß und Training. Ernährungsziel Abnehmen / Halten / Lean Bulk / Bulk → Kalorien und Makros (Mifflin-St Jeor, Schätzwerte). Ernährungstagebuch mit Grammangabe, Suche in rund 70 Grundlebensmitteln, eigene Lebensmittel, Barcode-Scanner per Kamera (Produktdaten: Open Food Facts, braucht Internet), Tagesplan mit Portionen passend zum Ziel, Wasser und Schlaf.
 - **Ziel-Hierarchie:** Ziel → Schwerpunkt → Rahmen (Stand, Tage pro Woche, Ausstattung) → Planvorschlag.
@@ -62,7 +63,8 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v0.12: Abzeichen für geschaffte und gewonnene Herausforderungen (jetzt 20 Abzeichen)
 - [x] v1.0: neues Design, Kalorienzähler mit Barcode-Scanner, Ernährungsziele und Tagespläne, Wasser/Schlaf
 - [x] v1.1: Übergänge, Wisch-Gesten, mitlaufende Ringe, Scanner-Rückmeldung
-- [ ] Mahlzeit wiederholen, Tagesplan beim Eiweiß genauer treffen, Rezepte, Einkaufsliste, Wochenrückblick
+- [x] v1.2: Wie gestern, Lieblingsmahlzeiten, Rückgängig, Tagesplan mit Eiweißziel, Tauschen und Ausschlüssen
+- [ ] Rezepte, Mehrfach-Scan, Einkaufsliste, Wochenrückblick, anpassendes Kalorienziel, Ernährungs-Abzeichen
 - [ ] Ideen: Erinnerungen
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten
 - [ ] Ernährungs-/Kalorien-Tracker als **eigene** App (später)

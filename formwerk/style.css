@@ -333,3 +333,11 @@ body { background: radial-gradient(120% 60% at 50% -10%, #1b1f2b 0%, var(--bg) 6
 .ic.add:active { transform: scale(.86); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } }
 .mb.hit b { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) both; color: var(--pr); }
+
+/* v1.2 – Wiederholen, Lieblingsmahlzeiten, Tagesplan tauschen */
+#toast.act { pointer-events: auto; cursor: pointer; }
+.mh .ic:not(.add) { background: var(--c2); font-size: 17px; }
+.rep { display: block; width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px; border: 1.5px dashed var(--ln); color: var(--ac2); font-weight: 700; font-size: 14px; transition: transform .12s; } .rep:active { transform: scale(.97); }
+.fav { display: flex; align-items: center; gap: 6px; } .fav .fr { flex: 1; min-width: 0; } .fav .ic { width: 36px; height: 36px; font-size: 14px; color: var(--mu); } .fav b { color: var(--ac2); }
+.chip.tg { font-size: 14px; padding: 9px 14px; border: 1.5px solid transparent; transition: background .2s, color .2s, border-color .2s; } .chip.tg.on { background: rgba(255, 122, 47, .16); border-color: var(--ac); color: var(--tx); } .chip.tg.on::before { content: '✓ '; color: var(--ac); }
+.lnk { display: block; margin: 10px auto 0; color: var(--ac2); font-size: 13px; font-weight: 600; }

@@ -7,7 +7,7 @@ import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
 import { initBody, setSex, bodyState, setPace } from './body.js';
 import * as EAT from './eat.js';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -29,7 +29,8 @@ const line = (it) => `${it.sets} × ${tgt(it)}${it.w ? ' · ' + kg(it.w) + ' kg'
 const val = (m) => m.unit === 'kgw' ? kg(m.v) + ' kg' : m.unit === 's' ? fmt(m.v) : m.unit === 'kg' ? kg(Math.round(m.v * 2) / 2) + ' kg' : Math.round(m.v) + ' Wdh';
 const plan = (id) => S.plans.find((p) => p.id === id);
 const active = () => plan(S.active) || S.plans[0] || null;
-function toast(t) { const el = $('#toast'); el.textContent = t; el.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 2600); }
+// fn = Aktion beim Antippen (z. B. Rückgängig) – dann bleibt die Meldung länger stehen
+function toast(t, fn) { const el = $('#toast'); el.textContent = t; el.className = fn ? 'on act' : 'on'; el.onclick = fn ? () => { el.className = ''; el.onclick = null; fn(); } : null; clearTimeout(toast.t); toast.t = setTimeout(() => { el.className = ''; el.onclick = null; }, fn ? 4500 : 2600); }
 
 /** 3D-Figur einer Übung: klein als Standbild, mit cls 'anim' als laufende Bewegung. Solange die Figur lädt, zeigt eine Strichfigur die Bewegung. */
 function media(e, cls = '') {

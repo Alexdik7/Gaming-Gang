@@ -1,7 +1,7 @@
 // Oberfläche für Ernährung und Gesundheit: Tagebuch, Ziel, Tagesplan, Scanner, Wasser/Schlaf.
 // Hängt sich über install(ctx) in PAGES/A/C von app.js ein.
 import { S } from './store.js';
-import { FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
+import { EXCL, FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
 import { lookup, search, startScan } from './scan.js';
 
 let X = null;            // Helfer aus app.js
@@ -60,11 +60,12 @@ function listHtml(q) {
   const t = q.trim().toLowerCase(); L = (t ? all.filter((f) => f.n.toLowerCase().includes(t)) : [...own.filter((f, i, a) => a.findIndex((x) => x.id === f.id) === i).slice(0, 8), ...FOODS.slice(0, 12)]).slice(0, 40);
   return (t || !own.length ? '' : '<small class="vt">Zuletzt &amp; eigene</small>') + (L.length ? L.map(row).join('') : '<p class="hint">Nichts gefunden – probier die Online-Suche oder leg es selbst an.</p>');
 }
+const favHtml = () => (S.favs || []).length ? '<small class="vt">Lieblingsmahlzeiten</small>' + S.favs.map((f, i) => `<div class="fav"><button class="ex fr" data-a="favadd" data-i="${i}"><span><b>★ ${X.esc(f.n)}</b><small>${nf(sum(f.items).k)} kcal · ${nf(sum(f.items).p)} g Eiweiß · ${f.items.length} Teile</small></span><i>＋</i></button><button class="ic" data-a="favdel" data-i="${i}" title="Entfernen">✕</button></div>`).join('') : '';
 function addSheet(m) {
   scanM = m;
   X.openSheet(`<h2>Hinzufügen</h2><div class="seg sm">${SLOTS.map((s, i) => `<button data-a="fslot" data-m="${i}" class="${i === m ? 'on' : ''}">${s}</button>`).join('')}</div>
     <div class="row"><input id="fq" placeholder="Lebensmittel suchen …" autocomplete="off"><button class="ic cam" data-a="fscan" title="Barcode scannen">📷</button></div>
-    <div id="flist">${listHtml('')}</div>
+    <div id="favs">${favHtml()}</div><div id="flist">${listHtml('')}</div>
     <button class="btn ghost" data-a="fonline">🌐 Online suchen</button><button class="btn ghost" data-a="fown">＋ Eigenes Lebensmittel anlegen</button>
     <p class="hint">Online-Suche und Barcodes nutzen die freie Datenbank Open Food Facts.</p>`);
 }
@@ -131,8 +132,11 @@ export function install(ctx) {
     const top = set ? `<section class="card fsumc"><div class="rgs one">${ring(e.k / t.kcal, nf(Math.abs(left)), left >= 0 ? 'kcal übrig' : 'kcal drüber', 'xl ' + (left < 0 ? 'ov' : ''))}<div class="mbs">${mbar('Eiweiß', e.p, t.p, 'pr')}${mbar('Kohlenhydrate', e.c, t.c, 'kh')}${mbar('Fett', e.f, t.f, 'ft')}</div></div>
         <p class="hint">Ziel ${nf(t.kcal)} kcal · gegessen ${nf(e.k)}${b ? ` · im Training verbrannt ${nf(b)}` : ''}</p></section>`
       : `<section class="card"><h2>Dein Ernährungsziel</h2><p class="hint l">Abnehmen, halten, Lean Bulk oder Bulk – Formwerk rechnet daraus deine Kalorien und Makros aus und schlägt dir passende Tage vor.</p><button class="btn big" data-a="go" data-p="nutset">Ziel festlegen</button>${list.length ? `<p class="hint">Heute bisher ${nf(e.k)} kcal · ${nf(e.p)} g Eiweiß</p>` : ''}</section>`;
+    const prev = diary(shift(k, -1));
     const meals = SLOTS.map((s, m) => { const its = list.map((x, i) => [x, i]).filter(([x]) => (x.m || 0) === m), ms = sum(its.map(([x]) => x));
-      return `<section class="card meal"><div class="mh"><b>${s}</b><small>${its.length ? nf(ms.k) + ' kcal' : ''}</small><button class="ic add" data-a="fadd" data-m="${m}">＋</button></div>
+      const yk = sum(prev.filter((x) => (x.m || 0) === m)).k;
+      return `<section class="card meal"><div class="mh"><b>${s}</b><small>${its.length ? nf(ms.k) + ' kcal' : ''}</small>${its.length ? `<button class="ic" data-a="ffav" data-m="${m}" title="Als Lieblingsmahlzeit merken">☆</button>` : ''}<button class="ic add" data-a="fadd" data-m="${m}">＋</button></div>
+        ${!its.length && yk ? `<button class="rep" data-a="frep" data-m="${m}">↺ Wie ${k === dayKey() ? 'gestern' : 'am Vortag'} · ${nf(yk)} kcal</button>` : ''}
         ${its.map(([x, i]) => `<button class="fe" data-a="fedit" data-i="${i}"><span>${esc(x.n)}<small>${x.g} g · ${n1(x.p * x.g / 100)} g Eiweiß</small></span><b>${nf(x.k * x.g / 100)}</b></button>`).join('')}</section>`; }).join('');
     return head('Ernährung', '', `<button class="ic" data-a="go" data-p="nutset">⚙</button>`) + nav + top +
       `<div class="qa"><button data-a="fscanq"><i>📷</i>Scannen</button><button data-a="fadd" data-m="${new Date().getHours() < 10 ? 0 : new Date().getHours() < 15 ? 1 : new Date().getHours() < 21 ? 2 : 3}"><i>🔍</i>Suchen</button><button data-a="go" data-p="mealplan"><i>📋</i>Tagesplan</button></div>` + meals + (list.length ? '<p class="hint">Eintrag nach links wischen = löschen · seitlich wischen = anderer Tag</p>' : '');
@@ -147,6 +151,7 @@ export function install(ctx) {
         <div class="hrow"><label>Geschlecht<select data-c="nut" data-k="sex"><option value="m" ${n.sex === 'f' ? '' : 'selected'}>Mann</option><option value="f" ${n.sex === 'f' ? 'selected' : ''}>Frau</option></select></label>${num('age', n.age, 'Alter')}</div>
         <div class="hrow">${num('cm', n.cm, 'Größe in cm')}<label>Gewicht in kg<input type="number" inputmode="decimal" value="${S.profile.kg}" data-c="kg"></label></div>
         <label class="fld">Alltag und Sport<select data-c="nut" data-k="act">${ACTS.map(([v, l]) => `<option value="${v}" ${+n.act === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></section>
+      <section class="card"><h3>Das esse ich nicht</h3><div class="chips">${Object.entries(EXCL).map(([k, x]) => `<button class="chip tg ${(n.ex || []).includes(k) ? 'on' : ''}" data-a="nex" data-k="${k}">${x[0]}</button>`).join('')}</div><p class="hint l">Gilt für den Tagesplan – kein Fleisch und kein Fisch ergibt vegetarisch, dazu ohne Milch und Eier vegan.</p></section>
       ${g ? `<section class="card res"><small class="vt">${g.i} ${g.n} – dein Tagesziel</small><b class="kc">${nf(t.kcal)} <small>kcal</small></b>
         <div class="tiles t3"><div><b>${t.p} g</b>Eiweiß</div><div><b>${t.c} g</b>Kohlenhydrate</div><div><b>${t.f} g</b>Fett</div></div>
         <p class="hint">Grundumsatz ${nf(t.bmr)} · Gesamtumsatz ${nf(t.tdee)} kcal${t.wk ? ` · etwa ${t.wk > 0 ? '+' : '−'}${n1(Math.abs(t.wk))} kg pro Woche` : ''}</p>
@@ -155,21 +160,25 @@ export function install(ctx) {
         <p class="hint">Alle Zahlen sind Schätzwerte nach der Mifflin-St-Jeor-Formel und ersetzen keine ärztliche Beratung.</p>` : '<p class="hint">Wähle oben dein Ziel – die Zahlen kannst du jederzeit ändern.</p>'}`;
   };
 
+  const popt = (di) => ({ ex: nut().ex || [], sw: (nut().sw || {})[di] || [] });
   PAGES.mealplan = () => {
     if (!nutSet()) return head('Tagesplan', 'food') + `<p class="empty">Lege zuerst dein Ernährungsziel fest – daraus entsteht dein Plan.</p><button class="btn big" data-a="go" data-p="nutset">Ziel festlegen</button>`;
-    const U = ctx.U(), n = nut(), t = target(), td = (new Date().getDay() + 6) % 7, di = U.mp == null ? td : U.mp, pl = dayPlan(t, n.goal, di + (n.seed || 0) * 7);
+    const U = ctx.U(), n = nut(), t = target(), td = (new Date().getDay() + 6) % 7, di = U.mp == null ? td : U.mp, pl = dayPlan(t, n.goal, di + (n.seed || 0) * 7, popt(di)), exn = (n.ex || []).map((k) => EXCL[k][0]);
     return head('Tagesplan', 'food', `<button class="ic" data-a="mpnew" title="Andere Gerichte">↻</button>`) + `
       <div class="daysel wk">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d, i) => `<button data-a="mpday" data-i="${i}" class="${i === di ? 'on' : ''}">${d}</button>`).join('')}</div>
-      <section class="card res"><small class="vt">${NGOALS[n.goal].i} ${NGOALS[n.goal].n} · Ziel ${nf(t.kcal)} kcal</small>
-        <div class="tiles"><div><b>${nf(pl.tot.k)}</b>kcal</div><div><b>${nf(pl.tot.p)} g</b>Eiweiß</div><div><b>${nf(pl.tot.c)} g</b>KH</div><div><b>${nf(pl.tot.f)} g</b>Fett</div></div></section>
-      ${pl.meals.map((m, s) => { const ms = sum(m.items); return `<section class="card meal"><div class="mh"><b>${SLOTS[s]}</b><small>${nf(ms.k)} kcal · ${nf(ms.p)} g Eiweiß</small><button class="ic add" data-a="mpadd" data-s="${s}" title="Ins Tagebuch">＋</button></div><p class="mn">${esc(m.n)}</p>
+      <section class="card res"><small class="vt">${NGOALS[n.goal].i} ${NGOALS[n.goal].n} · Ziel ${nf(t.kcal)} kcal · ${t.p} g Eiweiß</small>
+        <div class="tiles"><div><b>${nf(pl.tot.k)}</b>kcal</div><div><b>${nf(pl.tot.p)} g</b>Eiweiß</div><div><b>${nf(pl.tot.c)} g</b>KH</div><div><b>${nf(pl.tot.f)} g</b>Fett</div></div>
+        <button class="lnk" data-a="go" data-p="nutset">${exn.length ? esc(exn.join(' · ')) + ' – ändern' : 'Etwas weglassen? (vegetarisch, ohne Milch …)'}</button></section>
+      ${pl.meals.map((m, s) => { const ms = sum(m.items); return `<section class="card meal"><div class="mh"><b>${SLOTS[s]}</b><small>${nf(ms.k)} kcal · ${nf(ms.p)} g Eiweiß</small><button class="ic" data-a="mpswap" data-s="${s}" title="Anderes Gericht">⇄</button><button class="ic add" data-a="mpadd" data-s="${s}" title="Ins Tagebuch">＋</button></div><p class="mn">${esc(m.n)}</p>
         ${m.items.map((it) => `<div class="fe st"><span>${esc(it.n)}<small>${amount(it)}</small></span><b>${nf(it.k * it.g / 100)}</b></div>`).join('')}</section>`; }).join('')}
       <button class="btn big" data-a="mpall">Ganzen Tag ins Tagebuch übernehmen</button><button class="btn ghost" data-a="mpnew">↻ Andere Gerichte vorschlagen</button>
-      <p class="hint">Die Portionen sind auf dein Kalorienziel gerechnet. ＋ trägt eine Mahlzeit für heute ein.</p>`;
+      <p class="hint">Die Portionen sind auf dein Kalorien- und Eiweißziel gerechnet. ⇄ tauscht ein Gericht, ＋ trägt es für heute ein.</p>`;
   };
 
-  const plan = () => { const U = ctx.U(), td = (new Date().getDay() + 6) % 7, n = nut(); return dayPlan(target(), n.goal, (U.mp == null ? td : U.mp) + (n.seed || 0) * 7); };
+  const plan = () => { const U = ctx.U(), td = (new Date().getDay() + 6) % 7, n = nut(); const di = U.mp == null ? td : U.mp; return dayPlan(target(), n.goal, di + (n.seed || 0) * 7, popt(di)); };
   const putMeal = (m) => m.items.forEach((it) => diaryW(dayKey()).push({ id: it.id, n: it.n, g: it.g, k: it.k, p: it.p, c: it.c, f: it.f, m: m.slot }));
+  // Löschen mit Rückgängig: die Meldung antippen holt den Eintrag zurück
+  const del = (i) => { const k = dayOf(), list = diary(k), x = list.splice(i, 1)[0]; if (!x) return; save(); render(); toast('Eintrag gelöscht · Rückgängig', () => { diaryW(k).splice(Math.min(i, diaryW(k).length), 0, x); save(); render(); }); };
   Object.assign(A, {
     fday: (d) => { const k = shift(dayOf(), +d.d); if (k > dayKey()) return; ctx.U().fd = k; render(); ctx.slide(+d.d > 0 ? 'sl' : 'sr'); },
     fadd: (d) => addSheet(+d.m), fslot: (d) => { scanM = +d.m; document.querySelectorAll('[data-a=fslot]').forEach((b) => b.classList.toggle('on', +b.dataset.m === scanM)); },
@@ -183,7 +192,12 @@ export function install(ctx) {
       if (P.edit === null) { list.push(en); remember(f); } else list[P.edit] = en;
       save(); toast(`${nf(f.k * g / 100)} kcal eingetragen`); ctx.closeSheet(); if (ctx.U().page !== 'food') go('food'); else render();
     },
-    fdel: () => { diary(dayOf()).splice(P.edit, 1); save(); ctx.closeSheet(); render(); },
+    fdel: () => { ctx.closeSheet(); del(P.edit); },
+    frep: (d) => { const k = dayOf(), src = diary(shift(k, -1)).filter((x) => (x.m || 0) === +d.m); if (!src.length) return; diaryW(k).push(...src.map((x) => ({ ...x }))); save(); render(); toast(`${SLOTS[+d.m]} übernommen · ${nf(sum(src).k)} kcal`); },
+    ffav: (d) => { const its = diary(dayOf()).filter((x) => (x.m || 0) === +d.m); if (!its.length) return; ctx.openSheet(`<h2>Lieblingsmahlzeit</h2><p class="hint l">${its.length} ${its.length === 1 ? 'Teil' : 'Teile'} · ${nf(sum(its).k)} kcal. Du findest sie danach unter ＋ ganz oben und trägst sie mit einem Tipp ein.</p><label class="fld">Name<input id="favn" maxlength="40" value="${esc(its.length === 1 ? its[0].n : its[0].n.split(' (')[0] + ' & mehr')}"></label><input id="favm" type="hidden" value="${+d.m}"><button class="btn big" data-a="favsave">Merken</button>`); },
+    favsave: () => { const m = +$('#favm').value, its = diary(dayOf()).filter((x) => (x.m || 0) === m).map(({ id, n, g, k, p, c, f }) => ({ id, n, g, k, p, c, f })), n = $('#favn').value.trim() || SLOTS[m]; const fv = S.favs = S.favs || []; fv.unshift({ n: n.slice(0, 40), items: its }); fv.length = Math.min(fv.length, 15); save(); ctx.closeSheet(); toast('★ ' + n + ' gemerkt'); },
+    favadd: (d) => { const f = (S.favs || [])[+d.i]; if (!f) return; diaryW(dayOf()).push(...f.items.map((x) => ({ ...x, m: scanM }))); save(); ctx.closeSheet(); toast(`${f.n} eingetragen · ${nf(sum(f.items).k)} kcal`); if (ctx.U().page !== 'food') go('food'); else render(); },
+    favdel: (d) => { S.favs.splice(+d.i, 1); save(); $('#favs').innerHTML = favHtml(); },
     fscan: () => scanSheet(), fscanq: () => { const h = new Date().getHours(); scanM = h < 10 ? 0 : h < 15 ? 1 : h < 21 ? 2 : 3; scanSheet(); },
     fcode: () => { const c = ($('#fcode').value || '').replace(/\D/g, ''); if (!eanOk(c)) return toast('Das ist keine gültige Barcode-Nummer'); stopCam(); found(c.length === 12 ? '0' + c : c); },
     fonline: async () => {
@@ -200,7 +214,9 @@ export function install(ctx) {
       (S.myfood = S.myfood || []).unshift(f); S.myfood.length = Math.min(S.myfood.length, 200); save(); foodSheet(f, scanM);
     },
     ngoal: (d) => { nut().goal = d.id; save(); render(); },
-    mpday: (d) => { ctx.U().mp = +d.i; render(); }, mpnew: () => { nut().seed = (nut().seed || 0) + 1; save(); render(); },
+    mpday: (d) => { ctx.U().mp = +d.i; render(); }, mpnew: () => { nut().seed = (nut().seed || 0) + 1; nut().sw = {}; save(); render(); },
+    mpswap: (d) => { const U = ctx.U(), di = U.mp == null ? (new Date().getDay() + 6) % 7 : U.mp, sw = nut().sw = nut().sw || {}, a = sw[di] = sw[di] || []; a[+d.s] = (a[+d.s] || 0) + 1; save(); render(); const c = document.querySelectorAll('.pg-mealplan .meal')[+d.s]; if (c) c.style.animation = 'fromR .24s ease both'; },
+    nex: (d) => { const n = nut(), ex = n.ex = n.ex || [], i = ex.indexOf(d.k); if (i < 0) ex.push(d.k); else ex.splice(i, 1); n.sw = {}; save(); render(); },
     mpadd: (d) => { putMeal(plan().meals[+d.s]); save(); toast(SLOTS[+d.s] + ' eingetragen'); },
     mpall: () => { plan().meals.forEach(putMeal); save(); ctx.U().fd = dayKey(); toast('Tag übernommen'); go('food'); },
     water: (d) => { const h = health(), was = h.w, wg = waterGoal(); h.w = Math.max(0, Math.min(8000, h.w + +d.v)); save(); render(); ctx.buzz && ctx.buzz(12); const dr = document.querySelectorAll('.drops i.on'); if (+d.v > 0 && dr.length) dr[dr.length - 1].classList.add('new'); if (was < wg && h.w >= wg) { toast('Wasserziel geschafft 💧'); ctx.beep && ctx.beep([660, 880, 1320], 0.08); ctx.buzz && ctx.buzz([30, 50, 30]); } },
@@ -216,7 +232,7 @@ export function install(ctx) {
   document.addEventListener('touchend', (ev) => {
     if (!sw || !sw.on) { sw = null; return; } const dx = ev.changedTouches[0].clientX - sw.x, el = sw.el; sw = null; swallow = Date.now();
     if (!el) { if (Math.abs(dx) > 70) A.fday({ d: dx > 0 ? -1 : 1 }); return; }
-    if (dx < -90) { el.style.transition = 'transform .18s ease, opacity .18s ease'; el.style.transform = 'translateX(-110%)'; el.style.opacity = 0; ctx.buzz && ctx.buzz(20); setTimeout(() => { diary(dayOf()).splice(+el.dataset.i, 1); save(); render(); toast('Eintrag gelöscht'); }, 180); }
+    if (dx < -90) { el.style.transition = 'transform .18s ease, opacity .18s ease'; el.style.transform = 'translateX(-110%)'; el.style.opacity = 0; ctx.buzz && ctx.buzz(20); setTimeout(() => del(+el.dataset.i), 180); }
     else { el.style.transition = 'transform .2s ease'; el.style.transform = ''; el.classList.remove('del'); }
   }, { passive: true });
   document.addEventListener('click', (ev) => { if (Date.now() - swallow < 400) { ev.stopPropagation(); ev.preventDefault(); } }, true);

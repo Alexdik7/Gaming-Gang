@@ -26,7 +26,16 @@ const F = [
   ['eis', 'Eiscreme', 207, 3.5, 24, 11, 100], ['riegel', 'Proteinriegel', 370, 33, 30, 13, 55, 55], ['reiswaffel', 'Reiswaffel', 385, 8, 82, 3, 20, 10],
   ['saft', 'Orangensaft', 45, 0.7, 9, 0.2, 250], ['cola', 'Cola', 42, 0, 10.6, 0, 330], ['schinken', 'Kochschinken', 110, 20, 1, 3, 40],
   ['frischkaese', 'Frischkäse', 250, 5.5, 3, 24, 30], ['lachsr', 'Räucherlachs', 180, 22, 0, 10, 60], ['garnelen', 'Garnelen', 90, 19, 0.5, 1.2, 150],
+  ['sojadrink', 'Sojadrink', 40, 3.3, 2.5, 1.8, 250], ['sojajoghurt', 'Sojajoghurt natur', 50, 4, 2, 2.3, 200], ['vprotein', 'Proteinpulver (vegan)', 375, 75, 6, 6, 30],
 ];
+/** Was der Tagesplan weglassen kann: Schlüssel → Name + Lebensmittel. */
+export const EXCL = {
+  fleisch: ['Kein Fleisch', ['haehnchen', 'pute', 'rinderhack', 'tatar', 'steak', 'schinken', 'burger', 'doener']],
+  fisch: ['Kein Fisch', ['lachs', 'thunfisch', 'lachsr', 'garnelen']],
+  milch: ['Keine Milchprodukte', ['magerquark', 'skyr', 'joghurt', 'grjoghurt', 'milch', 'vollmilch', 'kaese', 'mozzarella', 'huettenkaese', 'feta', 'whey', 'butter', 'schoko', 'eis', 'pizza', 'pesto', 'frischkaese', 'riegel']],
+  ei: ['Keine Eier', ['ei']],
+  nuss: ['Keine Nüsse', ['erdnussmus', 'nuesse', 'mandeln', 'pesto', 'muesli']],
+};
 export const FOODS = F.map(([id, n, k, p, c, f, por, u]) => ({ id, n, k, p, c, f, por, u }));
 export const FBY = Object.fromEntries(FOODS.map((x) => [x.id, x]));
 
@@ -62,6 +71,9 @@ const M = [
     ['Skyr-Bowl mit Müsli und Beeren', [['skyr', 300], ['muesli', 50], ['beeren', 125], ['honig', 10]]],
     ['Protein-Porridge', [['hafer', 70], ['milch', 250], ['whey', 30], ['apfel', 150]]],
     ['Erdnuss-Bananen-Toast mit Shake', [['toast', 100], ['erdnussmus', 40], ['banane', 120], ['vollmilch', 300], ['whey', 30]], ['lean', 'bulk']],
+    ['Porridge mit Sojadrink und Erdnussmus', [['hafer', 70], ['sojadrink', 250], ['banane', 120], ['erdnussmus', 20]]],
+    ['Sojajoghurt-Bowl mit Hafer und Beeren', [['sojajoghurt', 300], ['hafer', 50], ['beeren', 125], ['datteln', 30]]],
+    ['Vollkornbrot mit Hummus und Tofu', [['vollkornbrot', 120], ['hummus', 60], ['tofu', 100], ['tomate', 120]]],
     ['Brötchen mit Ei, Käse und Schinken', [['broetchen', 120], ['ei', 120], ['kaese', 40], ['schinken', 40], ['butter', 10]], ['hold', 'lean', 'bulk']],
   ],
   [ // Mittag
@@ -70,6 +82,9 @@ const M = [
     ['Lachs mit Kartoffeln und Spinat', [['lachs', 150], ['kartoffel', 300], ['spinat', 150], ['oliven', 5]]],
     ['Puten-Wrap mit Salat', [['wrap', 130], ['pute', 150], ['salat', 80], ['paprika', 100], ['hummus', 40]]],
     ['Linsen-Bowl mit Feta', [['linsen', 250], ['reis', 150], ['feta', 60], ['gemuese', 200], ['oliven', 8]]],
+    ['Kichererbsen-Curry mit Reis', [['kichererbsen', 200], ['reis', 200], ['spinat', 150], ['tomatensauce', 150], ['oliven', 5]]],
+    ['Bohnen-Linsen-Chili mit Reis', [['bohnen', 200], ['linsen', 150], ['tomatensauce', 150], ['reis', 200]]],
+    ['Linsen-Bolognese mit Vollkornnudeln', [['vnudeln', 250], ['linsen', 200], ['tomatensauce', 180], ['oliven', 5]]],
     ['Burger mit Pommes', [['burger', 250], ['pommes', 180], ['cola', 330]], ['bulk']],
     ['Chili con Carne mit Reis', [['rinderhack', 150], ['bohnen', 150], ['tomatensauce', 150], ['reis', 220]], ['hold', 'lean', 'bulk']],
   ],
@@ -79,6 +94,9 @@ const M = [
     ['Tofu-Gemüse-Pfanne mit Reis', [['tofu', 200], ['gemuese', 250], ['reis', 200], ['oliven', 8]]],
     ['Garnelen-Nudeln mit Pesto', [['garnelen', 150], ['nudeln', 250], ['pesto', 25], ['tomate', 120]]],
     ['Hüttenkäse-Brote mit Räucherlachs', [['vollkornbrot', 120], ['huettenkaese', 200], ['lachsr', 80], ['gurke', 100]]],
+    ['Tofu-Rührei auf Brot mit Avocado', [['tofu', 200], ['vollkornbrot', 100], ['avocado', 80], ['tomate', 120]]],
+    ['Couscous-Salat mit Kichererbsen', [['couscous', 250], ['kichererbsen', 150], ['paprika', 120], ['gurke', 100], ['oliven', 8]]],
+    ['Ofenkartoffel mit Kräuterquark und Ei', [['kartoffel', 350], ['magerquark', 200], ['ei', 120], ['salat', 80]]],
     ['Pizza mit Hähnchen', [['pizza', 400], ['haehnchen', 100]], ['bulk']],
     ['Hähnchen-Couscous mit Feta', [['haehnchen', 170], ['couscous', 250], ['feta', 50], ['paprika', 120]]],
   ],
@@ -88,6 +106,9 @@ const M = [
     ['Apfel mit Erdnussmus', [['apfel', 150], ['erdnussmus', 25], ['skyr', 150]]],
     ['Reiswaffeln mit Hüttenkäse', [['reiswaffel', 30], ['huettenkaese', 200], ['gurke', 100]]],
     ['Mass-Shake: Milch, Hafer, Erdnussmus', [['vollmilch', 400], ['hafer', 60], ['erdnussmus', 30], ['banane', 120], ['whey', 30]], ['lean', 'bulk']],
+    ['Sojajoghurt mit Beeren und Datteln', [['sojajoghurt', 300], ['beeren', 125], ['datteln', 30]]],
+    ['Hummus mit Gemüse und Reiswaffeln', [['hummus', 60], ['paprika', 120], ['gurke', 100], ['reiswaffel', 30]]],
+    ['Veganer Shake mit Banane', [['vprotein', 30], ['sojadrink', 300], ['banane', 120]]],
     ['Schoko, Eis und Nüsse', [['schoko', 50], ['eis', 150], ['nuesse', 30]], ['bulk']],
   ],
 ];
@@ -96,17 +117,27 @@ const meal = (slot, pick, kcal) => {
   const [n, its] = pick, base = sum(its.map(([id, g]) => ({ ...FBY[id], g }))).k, fac = Math.min(2.6, Math.max(0.45, kcal / base));
   return { slot, n, items: its.map(([id, g]) => { const fd = FBY[id], step = fd.u || 5; return { id, n: fd.n, k: fd.k, p: fd.p, c: fd.c, f: fd.f, u: fd.u, g: Math.max(step, Math.round(g * fac / step) * step) }; }) };
 };
-/** Tagesplan: vier Mahlzeiten, Portionen auf das Kalorienziel gerechnet; fehlt Eiweiß, kommt ein Shake dazu. seed wählt die Gerichte. */
-export function dayPlan(need, goal, seed = 0) {
-  const sh = SHARE[goal] || SHARE.hold;
-  const meals = M.map((opts, s) => { const ok = opts.filter((o) => !o[2] || o[2].includes(goal)); return meal(s, ok[(seed * (s + 2) + s * 3 + seed) % ok.length], need.kcal * sh[s]); });
-  let tot = sum(meals.flatMap((m) => m.items));
-  if (tot.p < need.p * 0.88) { const g = Math.min(60, Math.round((need.p - tot.p) / 0.78 / 5) * 5), w = FBY.whey; if (g >= 10) { meals[3].items.push({ id: 'whey', n: w.n, k: w.k, p: w.p, c: w.c, f: w.f, g }); tot = sum(meals.flatMap((m) => m.items)); } }
-  // Nachgleichen: Rundung und Stückgrößen können das Ziel verfehlen
-  for (let n = 0; n < 3 && Math.abs(tot.k / need.kcal - 1) > 0.04; n++) {
-    const fx = need.kcal / tot.k;
-    for (const m of meals) for (const it of m.items) { if (it.id === 'whey') continue; const st = it.u || 5; it.g = Math.max(st, Math.round(it.g * fx / st) * st); }
-    tot = sum(meals.flatMap((m) => m.items));
+/** Tagesplan: vier Mahlzeiten, Portionen auf Kalorien UND Eiweiß gerechnet. seed wählt die Gerichte,
+ *  opt.ex = Schlüssel aus EXCL (weglassen), opt.sw[slot] = wie oft das Gericht getauscht wurde. */
+export function dayPlan(need, goal, seed = 0, opt = {}) {
+  const sh = SHARE[goal] || SHARE.hold, ban = new Set((opt.ex || []).flatMap((k) => (EXCL[k] || [0, []])[1])), sw = opt.sw || [];
+  const meals = M.map((opts, s) => {
+    const g = opts.filter((o) => !o[2] || o[2].includes(goal)), ok = g.filter((o) => !o[1].some(([id]) => ban.has(id))), use = ok.length ? ok : g;
+    return meal(s, use[(seed * (s + 2) + s * 3 + seed + (sw[s] || 0)) % use.length], need.kcal * sh[s]);
+  });
+  const all = () => meals.flatMap((m) => m.items), isP = (it) => it.p * 4 / it.k >= 0.35, powder = ban.has('whey') ? 'vprotein' : 'whey';
+  const scale = (its, fx) => { for (const it of its) { const st = it.u || 5; it.g = Math.max(st, Math.round(it.g * fx / st) * st); } };
+  let tot = sum(all());
+  for (let n = 0; n < 8; n++) {
+    const dp = tot.p / need.p, dk = tot.k / need.kcal; if (Math.abs(dp - 1) < 0.06 && Math.abs(dk - 1) < 0.04) break;
+    const P = all().filter(isP), R = all().filter((it) => !isP(it));
+    if (Math.abs(dp - 1) >= 0.06 && P.length) scale(P, Math.min(1.35, Math.max(0.7, 1 / dp)));
+    const kp = sum(P).k, kr = sum(R).k; if (kr > 0) scale(R, Math.min(1.6, Math.max(0.5, (need.kcal - kp) / kr)));
+    tot = sum(all());
+  }
+  if (tot.p < need.p * 0.9) { // reicht das Essen nicht, hilft ein Shake – dafür etwas weniger vom Rest
+    const g = Math.min(60, Math.round((need.p - tot.p) / 0.76 / 5) * 5), w = FBY[powder];
+    if (g >= 10) { meals[3].items.push({ id: powder, n: w.n, k: w.k, p: w.p, c: w.c, f: w.f, g }); const R = all().filter((it) => !isP(it)), kr = sum(R).k; if (kr > 0) scale(R, Math.max(0.6, (need.kcal - (sum(all()).k - kr)) / kr)); tot = sum(all()); }
   }
   return { meals, tot };
 }
