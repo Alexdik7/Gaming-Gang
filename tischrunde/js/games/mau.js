@@ -45,7 +45,7 @@ export const mau = {
   cmd(st, pi, c, now, rnd = Math.random) {
     if (st.phase !== 'play') return 'gerade nicht';
     if (pi !== st.turn) return 'nicht dran';
-    const me = st.ps[pi].name, hand = st.hands[pi];
+    const me = st.ps[pi].name, hand = st.hands[pi]; st.by = pi;
     if (c.t === 'play') {
       const card = c.c | 0, at = hand.indexOf(card), r = rank(card);
       if (at < 0 || !canPlay(st, card)) return 'passt nicht';
@@ -82,7 +82,7 @@ export const mau = {
   // Jeder sieht nur die eigene Hand, von den anderen die Kartenzahl
   view(st, mine, now) {
     return { ps: st.ps, counts: st.hands.map(h => h.length), hand: mine.length ? st.hands[mine[0]].slice().sort((a, b) => suit(a) - suit(b) || rank(a) - rank(b) || a - b) : null,
-      top: st.top, suit: st.suit, pend: st.pend, turn: st.turn, drew: st.drew, pileN: st.pile.length, round: st.round, rounds: st.rounds, total: st.total, phase: st.phase, res: st.res, msg: st.msg, ev: st.ev, n: st.n, over: st.over };
+      top: st.top, suit: st.suit, pend: st.pend, turn: st.turn, drew: st.drew, pileN: st.pile.length, round: st.round, rounds: st.rounds, total: st.total, phase: st.phase, res: st.res, msg: st.msg, ev: st.ev, by: st.by, n: st.n, over: st.over };
   },
   ranking(st) { return st.ps.map((p, i) => ({ i, name: p.name, pts: st.total[i], txt: st.total[i] ? -st.total[i] + ' Minus' : '0 Minus' })).sort((a, b) => b.pts - a.pts); }
 };

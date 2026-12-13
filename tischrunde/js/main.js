@@ -6,11 +6,12 @@ import { GAMES, SOON } from './games/index.js';
 import { ROWS, UPPER, points, totals, BONUS_AT } from './games/wuerfel.js';
 import { POOL } from './games/slf.js';
 import { sfx } from './sfx.js';
+import { fx } from './fx.js';
 import { install } from './ui2.js';
 import { install as install3 } from './ui3.js';
 import { install as install4 } from './ui4.js';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const Q = new URLSearchParams(location.search);
@@ -99,8 +100,8 @@ function home() {
 const partN = (g, ps) => ps.filter(p => p.on && (g.hot || p.id === p.dev)).length;
 function lobby() {
   const g = GAMES[V.sel], n = partN(g, V.players), hostDev = V.players[0] && V.players[0].dev;
-  const ps = V.players.map(p => `<div class="pl ${p.on ? '' : 'off'}">${av(p)}<b>${esc(p.name)}</b><small>${p.dev === hostDev && p.id === p.dev ? 'Gastgeber' : p.id !== p.dev ? 'am selben Handy' : p.on ? (p.dev === V.dev ? 'du' : 'dabei') : 'getrennt'}</small>${V.host && p.id !== V.dev ? `<button class="x" data-a="kick" data-id="${esc(p.id)}" aria-label="Entfernen">✕</button>` : ''}</div>`).join('');
-  const tiles = Object.values(GAMES).map(x => `<button class="tile ${x.id === V.sel ? 'sel' : ''}" data-a="sel" data-g="${x.id}" ${V.host ? '' : 'disabled'}><i>${x.icon}</i><b>${x.name}</b><small>${x.sub}</small><em>${x.min === x.max ? x.min : x.min + '–' + x.max} Spieler</em></button>`).join('')
+  const ps = V.players.map(p => `<div class="pl ${p.on ? '' : 'off'}" data-f="pl${esc(p.id)}">${av(p)}<b>${esc(p.name)}</b><small>${p.dev === hostDev && p.id === p.dev ? 'Gastgeber' : p.id !== p.dev ? 'am selben Handy' : p.on ? (p.dev === V.dev ? 'du' : 'dabei') : 'getrennt'}</small>${V.host && p.id !== V.dev ? `<button class="x" data-a="kick" data-id="${esc(p.id)}" aria-label="Entfernen">✕</button>` : ''}</div>`).join('');
+  const tiles = Object.values(GAMES).map(x => `<button class="tile ${x.id === V.sel ? 'sel' : ''}" data-f="t${x.id}" data-k="${x.id === V.sel ? 1 : 0}" data-a="sel" data-g="${x.id}" ${V.host ? '' : 'disabled'}><i>${x.icon}</i><b>${x.name}</b><small>${x.sub}</small><em>${x.min === x.max ? x.min : x.min + '–' + x.max} Spieler</em></button>`).join('')
     + SOON.map(([i, t]) => `<div class="tile soon"><i>${i}</i><b>${t}</b><small>kommt bald</small></div>`).join('');
   let opt = '';
   if (V.sel === 'slf') {
@@ -150,7 +151,7 @@ function endScreen() {
 const UI = {};
 // ---------------------------------------------------------------- Würfelpoker
 const PIPS = [[], [5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
-const dieHtml = (v, i, held, roll, can) => `<button class="die ${v ? '' : 'blank'} ${held ? 'held' : ''} ${roll ? 'roll' : ''}" style="--i:${i}" data-a="hold" data-i="${i}" ${can ? '' : 'disabled'}>${v ? [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<i class="${PIPS[v].includes(n) ? 'on' : ''}"></i>`).join('') : '<b>?</b>'}${held ? '<u>behalten</u>' : ''}</button>`;
+const dieHtml = (v, i, held, roll, can) => `<button class="die ${v ? '' : 'blank'} ${held ? 'held' : ''} ${roll ? 'roll' : ''}" style="--i:${i}" data-v="${v}" data-a="hold" data-i="${i}" ${can ? '' : 'disabled'}>${v ? [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<i class="${PIPS[v].includes(n) ? 'on' : ''}"></i>`).join('') : '<b>?</b>'}${held ? '<u>behalten</u>' : ''}</button>`;
 UI.wuerfel = {
   key: () => 'wuerfel',
   render() {
@@ -158,7 +159,7 @@ UI.wuerfel = {
     if (rolled) { if (U.n !== undefined && st.rolls) sfx.roll(); U.n = st.n; }
     if (U.turn !== st.turn) { if (U.turn !== undefined && my) sfx.turn(); U.turn = st.turn; U.pick = null; }
     if (!st.rolls) U.pick = null;
-    if (st.last && U.lastK !== st.last.pi + st.last.k) { if (U.lastK !== undefined) st.last.v ? sfx.score(st.last.v >= 25) : sfx.zero(); U.lastK = st.last.pi + st.last.k; }
+    if (st.last && U.lastK !== st.last.pi + st.last.k) { if (U.lastK !== undefined) { st.last.v ? sfx.score(st.last.v >= 25) : sfx.zero(); const big = st.last.v >= 25; fx.later(() => { const c = app.querySelector('td.new'); if (!c) return; if (big) { fx.burst(c, 26); fx.buzz(30); } else if (!st.last.v) fx.shake(c); }); } U.lastK = st.last.pi + st.last.k; }
     const dice = st.dice.map((v, i) => dieHtml(v, i, st.hold[i], rolled && st.rolls && !st.hold[i], my && st.rolls > 0 && st.rolls < 3)).join('');
     const cell = (r, i) => {
       const v = st.sheet[i][r.k];
@@ -173,7 +174,7 @@ UI.wuerfel = {
     <section class="felt"><div class="dice">${dice}</div>
       <button class="btn roll" data-a="roll" ${my && st.rolls < 3 ? '' : 'disabled'}>${!my ? 'Warten …' : st.rolls >= 3 ? 'Feld wählen' : st.rolls ? 'Nochmal würfeln' : 'Würfeln'}<span class="pips3">${[0, 1, 2].map(i => `<i class="${i < 3 - st.rolls ? 'on' : ''}"></i>`).join('')}</span></button></section>
     <div class="scroll tight"><table class="sheetT n${st.ps.length}"><thead><tr><th></th>${st.ps.map((p, i) => `<th class="${i === st.turn ? 'cur' : ''}">${av(p, 'sm')}<span>${esc(p.name)}</span></th>`).join('')}</tr></thead><tbody>${rows}
-      <tr class="tot"><th>Gesamt</th>${T.map((t, i) => `<td class="${i === st.turn ? 'cur' : ''}">${t.all}</td>`).join('')}</tr></tbody></table></div>
+      <tr class="tot"><th>Gesamt</th>${T.map((t, i) => `<td class="${i === st.turn ? 'cur' : ''}" data-f="tot${i}" data-k="${t.all}" data-u="">${t.all}</td>`).join('')}</tr></tbody></table></div>
     <footer>${pk ? `<button class="btn big" data-a="score">${pk.n} eintragen · ${points(pk.k, st.dice)} Punkte</button>` : `<p class="hint">${my ? (st.rolls ? (st.rolls < 3 ? 'Würfel antippen = behalten · helles Feld antippen = eintragen' : 'Tippe ein helles Feld an, um es einzutragen') : 'Du bist an der Reihe – würfle!') : 'Schau zu, was ' + esc(cur.name) + ' macht'}</p>`}</footer>`;
   },
   acts: {
@@ -240,9 +241,9 @@ UI.slf = {
 };
 setInterval(() => UI.slf.clock(), 200);
 
-install({ UI, av, esc, head, modal, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, get V() { return V; }, get U() { return U; } });
-install3({ UI, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, app, render: () => render(), get V() { return V; }, get U() { return U; } });
-install4({ UI, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, app, render: () => render(), get V() { return V; }, get U() { return U; } });
+install({ UI, fx, av, esc, head, modal, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, get V() { return V; }, get U() { return U; } });
+install3({ UI, fx, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, app, render: () => render(), get V() { return V; }, get U() { return U; } });
+install4({ UI, fx, tumbleAll, turnFx, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, app, render: () => render(), get V() { return V; }, get U() { return U; } });
 
 // ---------------------------------------------------------------- Zeichnen
 const cmd = (c, pi) => sess && sess.act({ t: 'cmd', pi: pi !== undefined ? pi : GAMES[V.gid].hot ? V.st.turn : myPi(), c });
@@ -253,13 +254,24 @@ function render() {
   else if (!V.gid) { key = 'lobby'; html = lobby; }
   else if (V.st.over) { key = 'end' + V.gid; html = endScreen; if (lastKey !== key) sfx.win(); }
   else { ui = UI[V.gid]; key = ui.key(); html = () => ui.render(); }
-  if (key === lastKey && ui && ui.patch && ui.live && ui.live()) { ui.patch(); return; }
+  if (key === lastKey && ui && ui.patch && ui.live && ui.live()) { ui.patch(); turnFx(); return; }
   if (key === 'home' && lastKey === 'home' && document.activeElement && document.activeElement.tagName === 'INPUT') return;
   const sc = app.querySelector('.scroll'), top = sc && key.split(':')[0] === lastKey.split(':')[0] ? sc.scrollTop : 0;
   const fresh = key.split(':').slice(0, 3).join(':') !== lastKey.split(':').slice(0, 3).join(':');
+  const old = fresh ? null : fx.snap(app);
   lastKey = key; app.innerHTML = html(); app.classList.remove('in');
   if (fresh) { void app.offsetWidth; app.classList.add('in'); }
   const s2 = app.querySelector('.scroll'); if (s2 && top) s2.scrollTop = top;
+  fx.play(app, old); tumbleAll(); fx.run(); turnFx();
+}
+// Würfel, die gerade gefallen sind, flackern kurz durch die Augenzahlen
+function tumbleAll() { app.querySelectorAll('.die.roll[data-v]').forEach((d, i) => { fx.tumble(d, PIPS, +d.dataset.v, i * 45); d.classList.add('rolled'); }); }
+// „Du bist dran“: der Bildschirm leuchtet kurz auf, Android vibriert
+let wasTurn = false;
+function turnFx() {
+  const st = V && V.gid && V.st, tn = !!(st && !st.over && typeof st.turn === 'number' && V.mine.includes(st.turn) && !['show', 'pause', 'reveal'].includes(st.phase));
+  if (tn && !wasTurn) { fx.flash('turn'); fx.buzz(18); fx.bump(app.querySelector('.ttl'), true); }
+  wasTurn = tn;
 }
 
 // ---------------------------------------------------------------- Aktionen
@@ -288,6 +300,8 @@ const A = {
   tolobby() { sess.act({ t: 'quit' }); },
   again() { sess.act({ t: 'quit' }); sess.act({ t: 'start' }); }
 };
+// jede Berührung eines Knopfs zeigt sofort einen Ring unter dem Finger
+app.addEventListener('pointerdown', e => { const b = e.target.closest('[data-a],[data-m]'); if (b && !b.disabled) fx.ring(e.clientX, e.clientY); }, { passive: true });
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   sfx.wake();
@@ -314,4 +328,4 @@ if (vv) { const fitV = () => { const r = document.documentElement.style; r.setPr
 
 render();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-window.TR = { get sess() { return sess; }, get V() { return V; }, get U() { return U; }, me, render, GAMES, VERSION };
+window.TR = { fx, get sess() { return sess; }, get V() { return V; }, get U() { return U; }, me, render, GAMES, VERSION };

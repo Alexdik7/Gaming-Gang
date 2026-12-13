@@ -5,7 +5,7 @@ export const INK = ['#1d2a23', '#d2312a', '#2f6fde', '#2e9e55', '#f2b01e', '#8a5
 const SIZE = 640, K = SIZE / 1000;
 
 export function install(x) {
-  const { UI, av, esc, head, ask, sfx, cmd, myPi, app, render } = x;
+  const { UI, fx, av, esc, head, ask, sfx, cmd, myPi, app, render } = x;
   const $ = s => app.querySelector(s);
   const secs = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s); };
 
@@ -73,7 +73,7 @@ export function install(x) {
       if (!mine || first || (!U.cur && st.strokes.length !== U.strokes.length && Date.now() - (U.inkT || 0) > 1200)) { U.strokes = st.strokes; redraw(); }
       const C = $('#mmC'), last = st.chat[st.chat.length - 1], sig = st.n + ':' + st.chat.length;
       if (C && U.chatN !== sig) {
-        if (U.chatN !== -1 && last) last.ok ? sfx.score(last.p === pi) : sfx.tap();
+        if (U.chatN !== -1 && last) { last.ok ? sfx.score(last.p === pi) : sfx.tap(); const se = last.ok && $('#mmS') && $('#mmS').children[last.p]; if (se) { fx.burst(se, last.p === pi ? 28 : 10); fx.float(se, '✓ erraten', 'good'); if (last.p === pi) { fx.flash('good'); fx.buzz(30); } } }
         U.chatN = sig; C.innerHTML = st.chat.slice(-4).map(m => m.ok ? `<p class="ok">✓ ${esc(st.ps[m.p].name)} hat es erraten!</p>` : `<p><b>${esc(st.ps[m.p].name)}:</b> ${esc(m.t)}</p>`).join('');
       }
       const F = $('#mmF'), mode = st.phase === 'show' ? 'show' : mine ? 'draw' : pi < 0 ? 'watch' : got ? 'got' : 'guess';

@@ -42,7 +42,7 @@ export const schwimmen = {
   cmd(st, pi, c, now, rnd = Math.random) {
     if (st.over || st.phase !== 'play') return 'gerade nicht';
     if (pi !== st.turn) return 'nicht dran';
-    const me = st.ps[pi].name, hand = st.hands[pi];
+    const me = st.ps[pi].name, hand = st.hands[pi]; st.by = pi;
     if (c.t === 'swap') {
       const hi = hand.indexOf(c.h | 0), mi = st.mid.indexOf(c.m | 0); if (hi < 0 || mi < 0 || c.h === undefined || c.m === undefined) return 'Karte fehlt';
       [hand[hi], st.mid[mi]] = [st.mid[mi], hand[hi]]; st.passes = 0; st.msg = me + ' tauscht eine Karte';
@@ -68,7 +68,7 @@ export const schwimmen = {
   // Eigene Hand und die Mitte sind sichtbar, fremde Hände erst beim Aufdecken
   view(st, mine) {
     const me = mine.length ? mine[0] : -1, own = me >= 0 && st.lives[me] >= 0 ? st.hands[me] : null;
-    return { ps: st.ps, lives: st.lives, out: st.out, turn: st.turn, knock: st.knock, phase: st.phase, mid: st.mid, hand: own, val: own && own.length ? handVal(own) : 0, round: st.round, msg: st.msg, n: st.n, over: st.over, pileN: st.pile.length,
+    return { ps: st.ps, lives: st.lives, out: st.out, turn: st.turn, knock: st.knock, phase: st.phase, mid: st.mid, hand: own, val: own && own.length ? handVal(own) : 0, round: st.round, msg: st.msg, by: st.by, n: st.n, over: st.over, pileN: st.pile.length,
       res: st.phase === 'show' || st.over ? st.res : null };
   },
   ranking(st) {

@@ -7,7 +7,7 @@ Spieleabend auf euren Handys: eine Sammlung klassischer Gesellschaftsspiele für
 ![Bildbogen v0.1](docs/v0.1.png)
 ![Bildbogen v0.2](docs/v0.2.png)
 ![Bildbogen v0.3](docs/v0.3.png)
-![Bildbogen v0.4](docs/v0.4.png)
+![Bildbogen v0.5](docs/v0.5.png)
 
 ## So geht's
 1. Einer tippt **Raum eröffnen** und nennt den 4-stelligen Raumcode (oder teilt ihn über ⤴).
@@ -45,6 +45,16 @@ Alle Handys brauchen Internet (WLAN oder Mobilfunk) – die Verbindung zwischen 
 2. Oberfläche `UI.<id>` in `js/main.js` oder einer `js/ui<n>.js` ergänzen (CSS-Klassennamen vorher mit grep prüfen), Einstellungen in `lobby()`, Stil in `style.css`.
 3. Datei in `FILES` von `sw.js` eintragen und `CACHE` erhöhen.
 4. Regeln in `tools/test.mjs`, Ablauf in `tools/e2e.cjs` prüfen.
+
+## Bewegung (v0.5)
+Alles Bewegte kommt aus `js/fx.js` (kennt keine Spielregeln) und dem CSS-Block „v0.5“ am Ende von `style.css`.
+- `data-f="<id>"`: Element wird über das Neuzeichnen hinweg verfolgt und gleitet an seinen neuen Platz; weite Wege fliegt eine Kopie in der Schicht `#fxl`.
+- `data-from="<id>"`: ein neues Element fliegt vom Platz des Elements mit dieser Kennung herein (Karte vom Stapel `pile`, vom Sitz `seat<i>`).
+- `data-k="<wert>"`: ändert sich der Wert, federt das Element; mit `data-u="♥"` steigt „−1 ♥“ auf.
+- Aus `render()` eines Spiels: `fx.later(() => …)` für Effekte, die das fertige Bild brauchen (`fx.burst`, `fx.float`, `fx.toss`, `fx.flash`, `fx.shake`, `fx.bump`).
+- `main.js` ruft nach jedem Zeichnen `fx.play`, `tumbleAll()` (Würfel flackern) und `turnFx()` (Aufleuchten bei „Du bist dran“).
+- Keine endlosen Animationen direkt auf Knöpfen, die der Browser-Test antippt (Playwright wartet sonst ewig auf „stabil“).
+- Vibration gibt es nur auf Android (`fx.buzz`), das iPhone bekommt Bild und Ton.
 
 ## Prüfen
 ```
