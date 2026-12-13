@@ -224,7 +224,7 @@ test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', ()
   sim.s.cust.lena.known = true; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
   sim.newOrder('lena'); const o = sim.s.orders.find((o) => o.who === 'lena'); sim.accept(o.id);
   assert.ok(o.spot >= PARK_SPOT, 'Park-Treffpunkt');
-  assert.equal(PEOPLE.length, 32); assert.equal(new Set(PEOPLE.map((p) => p.id)).size, PEOPLE.length, 'IDs eindeutig');
+  assert.equal(PEOPLE.length, 35); assert.equal(new Set(PEOPLE.map((p) => p.id)).size, PEOPLE.length, 'IDs eindeutig');
 });
 
 test('Tagesbericht: Einnahmen und Ausgaben werden gezählt', () => {
@@ -547,7 +547,7 @@ test('v2.7: Team findet überall hin – Wegfindung, Garten, kein Laufen durch W
 test('v2.8: Möweninsel – über den Steg erreichbar, eigene Kunden und Treffpunkte', async () => {
   const { SPOTS, ISLE_SPOT, ISLE } = await import('../js/data.js');
   const sim = new Sim(null, rng(2)); const s = sim.s;
-  assert.equal(SPOTS.length - ISLE_SPOT, 4);
+  assert.equal(SPOTS.length - ISLE_SPOT, 8);   // 4 Insel + 4 Rummelpier
   for (const [x, z] of SPOTS.slice(ISLE_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35) && sim.free(x + 0.7, z + 0.3), `Platz fürs Team ${x}/${z}`); assert.ok(sim.route(2.6, 1.3, x, z), 'Weg vom Haus'); }
   for (let z = 35; z <= 46; z += 0.2) assert.ok(sim.free(9, z), 'Steg bei ' + z.toFixed(1));
   assert.ok(!sim.free(5, 40) && !sim.free(9, 53) && !sim.free(ISLE.tower[0], ISLE.tower[1]) && !sim.free(5, 45.2), 'Wasser, Turm und Bar sind zu');
@@ -622,4 +622,15 @@ test('v3.4: Juna warnt vor einer nahen Streife', async () => {
   sim.p.x = c.x + 6; sim.p.z = 5; sim.police(0.1); assert.equal(sim.ev.filter((e) => e.t === 'scout' && e.warn).length, 1);
   sim.p.x = c.x + 6; sim.police(0.1); assert.equal(sim.ev.filter((e) => e.warn).length, 1, 'nicht ständig');
   sim.scoutT = 0; s.bags = {}; sim.p.x = c.x + 6; sim.police(0.1); assert.equal(sim.ev.filter((e) => e.warn).length, 1, 'ohne Ware keine Warnung');
+});
+
+test('v3.5: Rummelpier – erreichbar, Treffpunkte frei, Kunden treffen sich dort', async () => {
+  const { SPOTS, FAIR_SPOT, FAIR, PEOPLE } = await import('../js/data.js');
+  const sim = new Sim(null, rng(2)); const s = sim.s;
+  assert.equal(SPOTS.length - FAIR_SPOT, 4);
+  for (const [x, z] of SPOTS.slice(FAIR_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35) && sim.free(x + 0.7, z + 0.3), `Platz fürs Team ${x}/${z}`); assert.ok(sim.route(2.6, 1.3, x, z), 'Weg vom Haus'); }
+  assert.ok(sim.free(FAIR.gx, 20.3) && !sim.free(FAIR.gx + 4, 20.3) && !sim.free(FAIR.wheel[0], FAIR.wheel[1]) && !sim.free(30, 21.8) && !sim.free(26, 26) && !sim.free(35, 34), 'Zaun, Riesenrad, Bude und Wasser sind zu');
+  const w = sim.walkers.filter((q) => PEOPLE.find((p) => p.id === q.id).fair);
+  assert.equal(w.length, 3); for (const q of w) for (let x = q.a; x <= q.b; x += 0.4) assert.ok(sim.free(x, q.z), q.id + ' ' + x + '/' + q.z);
+  s.cust.bodo.known = true; s.bags = { purp: { n: 20, q: 0.9 } }; sim.newOrder('bodo'); const o = s.orders.find((x) => x.who === 'bodo'); assert.ok(o); sim.accept(o.id); assert.ok(o.spot >= FAIR_SPOT, 'Treffpunkt auf dem Pier');
 });

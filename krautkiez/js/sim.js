@@ -1,6 +1,6 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
 import { FERTS } from './data.js';
-import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT, ISLE, ICIRC, ISLE_SPOT } from './data.js';
+import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT, ISLE, ICIRC, ISLE_SPOT, FAIR, FCIRC, FBLOCKS, FAIR_SPOT } from './data.js';
 import { TRAITS, SCOUT, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const R = 0.3;
@@ -130,6 +130,7 @@ export class Sim {
   }
   newWalker(id) {
     const far = this.rng() < 0.5, park = P[id].park, hb = P[id].harbor;
+    if (P[id].fair) return { id, a: FAIR.x0 + 0.8, b: FAIR.x1 - 0.8, x: FAIR.x0 + 1 + this.rng() * (FAIR.x1 - FAIR.x0 - 2), z: 24.4 + this.rng() * 1.2, v: (this.rng() < 0.5 ? -1 : 1) * (0.8 + this.rng() * 0.5), stop: 0 };
     if (P[id].isle) return { id, a: ISLE.x0 + 0.6, b: ISLE.x1 - 0.6, x: ISLE.x0 + 1 + this.rng() * (ISLE.x1 - ISLE.x0 - 2), z: 47.3 + this.rng() * 1.2, v: (this.rng() < 0.5 ? -1 : 1) * (0.8 + this.rng() * 0.5), stop: 0 };
     if (P[id].beach) { const pr = this.rng() < 0.3, a = pr ? -45 : -19, b = pr ? -21 : 20; return { id, a, b, x: a + 1 + this.rng() * (b - a - 2), z: pr ? 30 + this.rng() * 2 : far ? 34.2 + this.rng() * 1.2 : 26.6 + this.rng() * 0.8, v: (this.rng() < 0.5 ? -1 : 1) * (1.0 + this.rng() * 0.6), stop: 0 }; }
     if (P[id].west) { const a = far ? -70 : -45, b = far ? -47 : -26.5; return { id, a, b, x: a + 1 + this.rng() * (b - a - 2), z: far ? 11.1 + this.rng() * 0.5 : (this.rng() < 0.5 ? 1.2 + this.rng() * 1.4 : 10.9 + this.rng() * 0.4), v: (this.rng() < 0.5 ? -1 : 1) * (1.1 + this.rng() * 0.7), stop: 0 }; }
@@ -242,6 +243,12 @@ export class Sim {
     const G = GARDEN, gd = s.ups.garden;
     const inGarden = gd && x >= G.x0 && x <= G.x1 && z >= G.z0 && z <= G.z1, inGGate = gd && Math.abs(x - G.gx) <= G.gate - R && z >= STREET.z1 - 0.1 && z <= G.z0 + 0.1;
     const inHarbor = x >= HARBOR.x0 && x <= HARBOR.x1 && z >= HARBOR.z0 + R && z <= HARBOR.z1;
+    if (z > HARBOR.z1 && x >= FAIR.x0 + R && x <= FAIR.x1 - R && z <= FAIR.z1 - R) {   // Rummelpier
+      if (z < FAIR.z0 + R) return Math.abs(x - FAIR.gx) <= FAIR.gate - R;
+      for (const c of FCIRC) { const dx = x - c[0], dz = z - c[1], r = c[2] + R; if (dx * dx + dz * dz < r * r) return false; }
+      for (const b of FBLOCKS) if (x > b[0] - R && x < b[2] + R && z > b[1] - R && z < b[3] + R) return false;
+      return true;
+    }
     if (z > PARK.z1 - 0.1) {
       const B = BEACH, pr = B.prom, pi = B.pier;
       const ok = (Math.abs(x) <= B.gate - R && z <= B.z0 + 0.1) || (x >= B.x0 && x <= B.x1 && z >= B.z0 && z <= B.z1) || (x >= pr[0] && x <= pr[2] && z >= pr[1] && z <= pr[3]) || (x >= pi[0] + R && x <= pi[2] - R && z >= pi[1] - 0.1 && z <= pi[3] - R);
@@ -801,7 +808,7 @@ export class Sim {
     if (!o) return false;
     const used = s.orders.filter((x) => x.st === 'on').map((x) => x.spot);
     let freeSpots = SPOTS.map((_, i) => i).filter((i) => !used.includes(i));
-    const zone = (i) => (i >= ISLE_SPOT ? 5 : i >= BEACH_SPOT ? 4 : i >= WEST_SPOT ? 3 : i >= HARBOR_SPOT ? 2 : i >= PARK_SPOT ? 1 : 0), mine = P[o.who].isle ? 5 : P[o.who].beach ? 4 : P[o.who].west ? 3 : P[o.who].harbor ? 2 : P[o.who].park ? 1 : 0;
+    const zone = (i) => (i >= FAIR_SPOT ? 6 : i >= ISLE_SPOT ? 5 : i >= BEACH_SPOT ? 4 : i >= WEST_SPOT ? 3 : i >= HARBOR_SPOT ? 2 : i >= PARK_SPOT ? 1 : 0), mine = P[o.who].fair ? 6 : P[o.who].isle ? 5 : P[o.who].beach ? 4 : P[o.who].west ? 3 : P[o.who].harbor ? 2 : P[o.who].park ? 1 : 0;
     const pk = freeSpots.filter((i) => zone(i) === mine);
     if (pk.length) freeSpots = pk;
     o.spot = freeSpots[Math.floor(this.rng() * freeSpots.length)];

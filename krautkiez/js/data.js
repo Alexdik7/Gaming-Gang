@@ -183,6 +183,9 @@ export const PEOPLE = [
   { id: 'luzie', beach: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Luzie', like: 'tee', mix: 'minz', size: [2, 5], pay: 1.3, look: { top: 0xff6f91, leg: 0x2f80c4, hair: 0x14181c, skin: 0xb9855c }, say: 'Strandparty heute Abend. Ich brauch was für die ganze Clique.' },
   { id: 'fiete', isle: true, perk: { heat: 1 }, perkText: 'Leuchtfeuer-Signal: Verdacht sinkt schneller', name: 'Leuchtturmwärter Fiete', like: 'gold', mix: 'honig', size: [4, 8], pay: 1.5, look: { top: 0x23364f, leg: 0x3a3f4a, hair: 0xe8e4da, skin: 0xe2b08c }, say: 'Hier draußen kommt keine Streife vorbei. Nur du und die Möwen.' },
   { id: 'coco', isle: true, perk: { tip: 0.1 }, perkText: '+10 % Trinkgeld auf alle Deals', name: 'Barkeeperin Coco', like: 'tee', mix: 'minz', size: [4, 7], pay: 1.45, look: { top: 0xff8a3c, leg: 0x39c1c1, hair: 0x5a2a1a, skin: 0xb9855c }, say: 'Meine Gäste zahlen für alles das Doppelte. Für deins auch.' },
+  { id: 'rita', fair: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Losverkäuferin Rita', like: 'chili', size: [3, 7], pay: 1.5, look: { top: 0xd0432f, leg: 0x2c3447, hair: 0xf2c14e, skin: 0xe6b58f }, say: 'Jedes Los gewinnt. Bei dir hoffentlich auch.' },
+  { id: 'bodo', fair: true, perk: { bagsDay: 4 }, perkText: 'Schenkt dir jeden Morgen 4 Tütchen', name: 'Schausteller Bodo', like: 'purp', size: [4, 8], pay: 1.55, look: { top: 0x3a6fd0, leg: 0x4a3a2a, hair: 0x23262b, skin: 0xc98f66 }, say: 'Zwölf Stunden Karussell-Musik. Ich brauch was für die Nerven.' },
+  { id: 'zuck', fair: true, perk: { discount: 0.05 }, perkText: '5 % Rabatt im Shop', name: 'Zuckerwatte-Zoe', like: 'tee', size: [3, 6], pay: 1.45, look: { top: 0xf29ac0, leg: 0xfff8e0, hair: 0x8a5cd6, skin: 0xe2b08c }, say: 'Süß verkauf ich selbst. Von dir will ich das andere.' },
   { id: 'tauchi', isle: true, perk: { grow: 0.06 }, perkText: 'Algen-Tipp: Pflanzen wachsen 6 % schneller', name: 'Taucher Malte', like: 'pilz', size: [3, 6], pay: 1.4, look: { top: 0x14181c, leg: 0x14181c, hair: 0xf2c14e, skin: 0xd9a57c }, say: 'Unter Wasser ist es still. Über Wasser hätte ich es auch gern so.' },
   { id: 'kapitaen', beach: true, perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Tretboot-Kapitän Uwe', like: 'gold', mix: 'feuer', size: [4, 8], pay: 1.4, look: { top: 0xf6f1e4, leg: 0x23364f, hair: 0xcfc8b6, skin: 0xe2b08c }, say: 'Auf dem Wasser fragt keiner. Bring es an den Steg.' },
   { id: 'bruno', perk: { speed: 0.07 }, perkText: 'Lauftraining: du läufst 7 % schneller', name: 'Bruno', like: 'hof', mix: 'zit', size: [2, 4], pay: 1.1, park: true, look: { top: 0x7a5a3c, leg: 0x3d4b5c, hair: 0x4a3426, skin: 0xd9a57c }, say: 'Der Hund braucht Auslauf, ich brauch Entspannung.' },
@@ -211,8 +214,13 @@ export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5,
   [27, 3], [37, 6], [44.5, 13.5], [30, 17.5], [36.5, 11.8], [24, 7.5], // ab Index 12: Hafen
   [-30, 1.6], [-41, 8.9], [-52, 1.8], [-63, 8.8], [-40, 14.6], [-29, 21], [-36, 22.4], [-52, 15], [-66, 16], [-54, 28], [-67, 24], // ab Index 18: Weststadt
   [-12, 26], [6, 25.6], [16, 33.5], [-6, 34.5], [9, 41], [-15.5, 31.5], [-27, 30.2], [-38, 32], [-44, 29.6],
-  [6.2, 47.6], [12.4, 46.2], [9.4, 50.6], [13.2, 49.2]]; // ab Index 29: Strand + Promenade, ab 38: Möweninsel
-export const HARBOR_SPOT = 12, WEST_SPOT = 18, BEACH_SPOT = 29, ISLE_SPOT = 38;
+  [6.2, 47.6], [12.4, 46.2], [9.4, 50.6], [13.2, 49.2],
+  [35, 23.6], [35.2, 30.8], [40.4, 26.2], [29.6, 25]]; // ab Index 29: Strand + Promenade, ab 38: Möweninsel, ab 42: Rummelpier
+export const HARBOR_SPOT = 12, WEST_SPOT = 18, BEACH_SPOT = 29, ISLE_SPOT = 38, FAIR_SPOT = 42;
+// Rummelpier (v3.5): Holzpier südlich vom Hafen mit Riesenrad, Karussell und Buden
+export const FAIR = { x0: 28, x1: 42, z0: 20.6, z1: 33, gx: 35, gate: 1.6, wheel: [38.6, 30.6, 1.5], caro: [31.6, 29, 1.9] };
+export const FCIRC = [FAIR.wheel, FAIR.caro];
+export const FBLOCKS = [[29, 21.2, 32, 22.5], [38, 21.2, 41, 22.5]];
 // Südufer (v2.5): Park-Südtor → Strand mit Steg, Promenade nach Westen bis in den Stadtwald
 export const BEACH = { x0: -20, x1: 21, z0: 24.2, z1: 36, gate: 1.3, pier: [8, 36, 10, 44.6], prom: [-46, 28.6, -20, 33] };
 // Möweninsel (v2.8): am Ende des Stegs – Strandbar, Leuchtturm, Palmen
