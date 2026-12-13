@@ -663,3 +663,15 @@ test('v3.7: Revierkampf – selbst zuschlagen stärkt die Verteidigung', async (
   assert.equal(s.gang.raid.hits, 4); assert.equal(sim.defense('street'), d0 + 4);
   run(sim, GANG.fightT); assert.equal(s.gang.raid, null); assert.equal(s.gang.wins, 1, '1 + 3 + 4 = 8 reicht'); assert.equal(sim.owns('street').g, 1);
 });
+
+test('v3.8: Aufpasser mit Namen und Stufen – Siege machen sie stärker, der Unerfahrenste fällt aus', async () => {
+  const { GANG, GEAR } = await import('../js/data.js');
+  const sim = new Sim(null, rng(6)); const s = sim.s; s.money = 99999; s.xp = 999999; sim.xp(0); sim.p.x = -60; sim.p.z = 1.8;
+  sim.claim('street'); sim.hireGuard('street'); sim.hireGuard('street'); const ms = sim.members('street');
+  assert.equal(ms.length, 2); assert.notEqual(ms[0].n, ms[1].n); assert.equal(sim.turfPower('street'), 2);
+  for (let i = 0; i < GANG.lvXp; i++) { s.gang.raid = { id: 'street', t: 0.5, pw: 1 }; sim.gangTick(1); }
+  assert.equal(sim.mLv(ms[0]), 2); assert.equal(sim.turfPower('street'), 4); assert.ok(sim.ev.some((e) => e.t === 'gang' && e.up?.length === 2));
+  sim.hireGuard('street'); const neu = sim.members('street')[2].n; assert.equal(sim.turfPower('street'), 5);
+  s.gang.raid = { id: 'street', t: 0.5, pw: 99 }; sim.gangTick(1); assert.equal(sim.members('street').length, 2); assert.ok(!sim.members('street').some((m) => m.n === neu), 'der Neue geht');
+  for (const m of sim.members('street')) m.xp = 99; assert.equal(sim.turfPower('street'), 2 * (GEAR[0].pw + GANG.maxLv - 1));
+});
