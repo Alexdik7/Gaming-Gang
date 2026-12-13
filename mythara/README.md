@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.79.1:** Das getragene Ei steht im Team-Bildschirm oben rechts (Balken, „noch etwa n Schritte“, wackelt kurz vor dem Schlüpfen).
+
 **v1.79.0 (Eier vom Hegehof):** Imke hat zwei Plätze (`state.hege`, `state.hege2`) und ein Menü (abholen/abgeben/Ei/Tschüss). Teilen die zwei Mythen einen Typ oder die Linie (`passt`), liegt nach 400 gemeinsamen Schritten ein Ei im Heu (`eiStand`, `state.hegePaar`). Das Ei (`state.ei = { sp, bis, nat, star }`, eines zur Zeit) trägt man unsichtbar mit; nach 300 Schritten schlüpft die Grundform (`grundform`) der zuerst abgegebenen Mythe auf Lv 5 mit dem Wesen eines Elternteils, selten als Sternform (`HG.step` in story.step). Wächter und Boten legen keine Eier.
 
 **v1.78.0 (Hegehof):** Hegerin Imke in Erlenfurt (Wiese südlich der oberen Straße, `js/world/hege.js`) nimmt eine Mythe in Pflege: alle 180 Schritte ein Level, höchstens bis zum Level des stärksten Begleiters im Team, 40 Kr je Level beim Abholen (`HEGE`, `state.hege = { m, ab }`, `zuwachs(s)`). Neue Attacken ersetzen die ältesten; bei vollem Team geht die Mythe ins Lager; Entwicklung erst beim nächsten Level im Kampf.
