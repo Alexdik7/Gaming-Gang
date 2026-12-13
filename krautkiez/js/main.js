@@ -2,13 +2,13 @@
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
 import { Music } from './music.js';
-import { TRAITS, SCOUT, TURFS, GEAR, GANG, HIDEOUTS, TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE, FAIR } from './data.js';
+import { TRAITS, SCOUT, TURFS, GEAR, GANG, HIDEOUTS, SPECS, TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE, FAIR } from './data.js';
 import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR, PAL, GARDEN } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '4.0.0';
+const VERSION = '4.1.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -117,13 +117,14 @@ function events() {
     else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'pal' && e.txt) toast(e.txt);
-    else if (e.t === 'gang') { const T = TURFS.find((t) => t.id === (e.raid || e.win || e.hit || e.lost || e.claim || e.guard || e.arm || e.punch || e.fight || e.go || e.back));
+    else if (e.t === 'gang') { const T = TURFS.find((t) => t.id === (e.raid || e.win || e.hit || e.lost || e.claim || e.guard || e.arm || e.punch || e.fight || e.go || e.back || e.spec));
       if (e.raid) { SFX.alarm ? SFX.alarm() : beep(220, 0.3, 'square'); toast(e.boss ? `💀 <b>${GANG.boss.name} kommt nach ${T.name}!</b> Stärke ${e.pw} – lauf hin und schlag zu.` : `⚠️ <b>Angriff auf ${T.icon} ${T.name}!</b> Stärke ${e.pw} – in ${GANG.warn} s sind sie da. Handy → Team`, true); }
       else if (e.win && e.boss) { SFX.rank(); setTimeout(() => SFX.rank(), 350); toast(`👑 <b>${GANG.boss.name} ist besiegt!</b> Die Stadt gehört dir · +${e.loot} €<br>Reviere bringen ab jetzt 50 % mehr.`, true); }
       else if (e.win) { SFX.rank(); toast(`🛡️ <b>${T.name} verteidigt!</b> ${e.def} gegen ${e.pw} · +${e.loot} € Beute${e.up?.length ? `<br>⭐ ${e.up.join(', ')} steig${e.up.length > 1 ? 'en' : 't'} auf` : ''}`, true); }
-      else if (e.hit) toast(`💥 <b>${T.name}:</b> ${e.def} gegen ${e.pw} – ${e.who} fällt aus, ${e.take} € weg.`, true);
+      else if (e.hit) toast(`💥 <b>${T.name}:</b> ${e.def} gegen ${e.pw} – ${e.who ? e.who + ' fällt aus' : 'eure Sani flickt alle zusammen'}, ${e.take} € weg.`, true);
       else if (e.lost) toast(`🏳️ <b>${T.name} verloren!</b> Niemand hat es verteidigt.`, true);
       else if (e.punch) beep(140, 0.09, 'square');
+      else if (e.spec) { SFX.cash(); toast(`${SPECS[e.k].icon} <b>${SPECS[e.k].name}</b> arbeitet jetzt in ${T.name}: ${SPECS[e.k].desc}`); }
       else if (e.go) toast(`⚔️ Die Crew von ${T.name} zieht los: <b>${e.name}</b>`, true);
       else if (e.back) { SFX.rank(); toast(`💰 <b>${e.name} geplündert!</b> +${e.loot} € Beute${e.up?.length ? `<br>⭐ ${e.up.join(', ')} steig${e.up.length > 1 ? 'en' : 't'} auf` : ''}`, true); }
       else if (e.fight) toast(`👊 <b>Sie sind da!</b> ${sim.turfHere(e.fight) ? 'Hau drauf – jeder Treffer zählt +1.' : `Lauf zu ${T.icon} ${T.name} und hilf mit.`}`, true);
@@ -361,6 +362,7 @@ function renderPhone() {
           h += `<div class="card on" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">${T.icon} ${T.name} · Stärke ${sim.turfPower(T.id)}<small>${sim.members(T.id).map((m) => `<b>${m.n}</b> ${'★'.repeat(sim.mLv(m))}`).join(' · ') || '0 Aufpasser'}<br>${G.name} · bringt ${T.inc} € am Tag, Kunden hier zahlen 10 % mehr${o.g ? ` · Lohn ${o.g * GANG.wage} €/Tag` : '<br><b style="color:#d0432f">Unbewacht – beim ersten Angriff weg!</b>'}</small></div>` +
             `<button class="btn hag" data-guard="${T.id}" ${o.g >= GANG.maxGuards || s.money < gc ? 'disabled' : ''}>${o.g >= GANG.maxGuards ? 'Voll besetzt' : `Aufpasser +1<small>${gc} €</small>`}</button>` +
             `<button class="btn hag" data-arm="${T.id}" ${!N || s.money < N.cost ? 'disabled' : ''}>${N ? `${N.name}<small>${N.cost} € · Stärke ×${N.pw}</small>` : 'Beste Ausrüstung'}</button>` +
+            `<div style="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap">${Object.entries(SPECS).map(([k, S]) => `<button class="btn hag" style="flex:1;min-width:0;padding:6px 4px;${o.spec === k ? 'outline:3px solid #2f9e5b' : 'opacity:.85'}" data-spec="${T.id}:${k}" ${o.spec === k || s.money < GANG.specCost ? 'disabled' : ''}>${S.icon} ${S.name}<small>${S.desc}<br>${o.spec === k ? '✓ aktiv' : GANG.specCost + ' €'}</small></button>`).join('')}</div>` +
             (o.g ? `<button class="btn hag" data-strike="${T.id}" ${sim.strikeWhy(T.id) ? 'disabled' : ''}>⚔️ Gegenangriff<small>${sim.strikeWhy(T.id) || sim.hideout.name + ' · +' + sim.hideout.loot + ' €'}</small></button>` : '') +
             (o.g && (s.gang.hq || 0) >= HIDEOUTS.length && !s.gang.beat ? `<button class="btn hag" data-boss="${T.id}" ${sim.bossWhy(T.id) ? 'disabled' : ''}>💀 ${GANG.boss.name} herlocken<small>${sim.bossWhy(T.id) || 'Stärke ' + GANG.boss.pw + ' · Endkampf'}</small></button>` : '') + '</div>'; }
         else { const why = sim.turfWhy(T.id);
@@ -459,6 +461,7 @@ $('phone').addEventListener('click', (e) => {
   else if (d.pal === 'auto' || d.pal === 'samp') { sim.s.pal[d.pal] = sim.s.pal[d.pal] === false; }
   else if (d.claim) { if (!sim.claim(d.claim)) return; events(); }
   else if (d.guard) { if (!sim.hireGuard(d.guard)) return; events(); }
+  else if (d.spec) { const [id, k] = d.spec.split(':'); if (!sim.setSpec(id, k)) return; events(); }
   else if (d.boss) { if (!sim.callBoss(d.boss)) return; events(); }
   else if (d.strike) { if (!sim.strike(d.strike)) return; events(); }
   else if (d.arm) { if (!sim.armTurf(d.arm)) return; events(); }
