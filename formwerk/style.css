@@ -250,3 +250,15 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 .vb i { display: block; height: 100%; border-radius: 5px; background: var(--ac); opacity: .45; } .vb.r i { background: var(--tx); }
 .vr.me b:first-child, .vr.pa b:last-child { color: var(--tx); } .vr.me .vb:not(.r) i, .vr.pa .vb.r i { opacity: 1; }
 .vt { display: block; margin: 12px 0 2px; color: var(--mu); }
+
+/* v0.10 – Wochen-Herausforderung */
+.ch { background: var(--c2); border-radius: 14px; padding: 10px 12px; margin: 8px 0; } .ch.over { opacity: .75; } .chs .ch { margin: 4px 0 0; } .chs .vt { margin: 0; }
+.chh { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .chh b { font-size: 17px; } .chh small { flex: 1; color: var(--mu); }
+.cr { display: grid; grid-template-columns: 76px 1fr 44px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; color: var(--mu); }
+.cr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cr b { text-align: right; font-variant-numeric: tabular-nums; } .cr.me, .cr.me b { color: var(--tx); }
+.cb { height: 9px; border-radius: 5px; background: var(--c1); overflow: hidden; } .cb i { display: block; height: 100%; border-radius: 5px; background: var(--mu); transition: width .5s ease; } .cr.me .cb i { background: var(--ac); }
+.cn { display: grid; grid-template-columns: 1.3fr .8fr auto; gap: 8px; align-items: center; margin-top: 10px; } .cn .btn { margin: 0; width: auto; padding-left: 16px; padding-right: 16px; }
+
+/* v0.11 – Übungs-Herausforderung */
+.cn #chx { grid-column: 1 / -1; } .cn #chx[hidden] { display: none; } .chh b { min-width: 0; }
+.chh { flex-wrap: wrap; } .chh b { flex: 1 1 60%; } .chh small { flex: 1 1 100%; order: 3; }
