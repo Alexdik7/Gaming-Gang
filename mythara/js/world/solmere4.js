@@ -2,6 +2,7 @@
 // geht nur mit Schattentuch), Salzsiederstadt Tamrit mit der Salzhalle (vier Salztafeln in die Reihenfolge der Stunden bringen: Stand im Speicher, Flag so_h21),
 // Weckglocke als neue Funktion (weckt schlafende Mythen: flags.weckglocke, so_schlaf1–3), Glockensteig mit der Glockenhalle der Glöckner
 // (stille Platten: morgens 7, mittags 2, abends 5 – Flag so_h22).
+import { handel } from '../ui/laden.js';
 import { say, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -121,7 +122,7 @@ const [A21, A22] = SO_HALLEN.slice(-2);
 const LADEN = [['glanzsiegel', 160], ['schwersiegel', 220], ['kraeutertee', 110], ['heilkraut', 35], ['aethertrank', 90], ['felsstein', 900], ['sturmstein', 900], ['funkestein', 900]];
 async function laden(G, N) {
   const s = G.state; await say('Walid: Salz haben wir. Alles andere kostet.', N);
-  for (;;) { const c = await choose([...LADEN.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 190 }); if (c === null || c === LADEN.length) return; const [k, p] = LADEN[c]; if (s.money < p) { sfx.bump(); toast('Zu wenig Kronen.'); continue; } s.money -= p; await G.give(k, 1, true); }
+  return handel(G, LADEN);
 }
 const rasten = async (G, id, x, y) => { const s = G.state; await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: id, x, y }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); };
 export function onMap(G, id) { const s = G.state, f = s.flags; if (id === 'salzpfanne') { s.durst = 0; s.brunnen = null; } if (id === 'tamrit') { f.so_tamrit = true; (s.visited ||= {}).tamrit = 1; } if (id === 'glockensteig') f.so_steig = true; if (id !== 'so_halle21') tafel = 0; }

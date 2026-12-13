@@ -2,6 +2,7 @@
 // mit der Zenithalle (Tragjoch ausgleichen: Bitmaske so_h23, Steine 7/5/4/3/2/1, rechts müssen 11 liegen), Rußglas als neue Funktion
 // (an Lichtflecken zu Solvane hinaufsehen: flags.russglas, so_blick1–3), Lichttreppe, Tempelhof mit dem Abendgarten
 // (vier Fragen zur Geschichte: Bitmaske so_h24). Der Sonnentempel selbst bleibt bis W3.6 verschlossen.
+import { handel } from '../ui/laden.js';
 import { say, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -116,7 +117,7 @@ const [A23, A24] = SO_HALLEN.slice(-2);
 const LADEN = [['glanzsiegel', 160], ['schwersiegel', 220], ['sternsiegel', 1200], ['kraeutertee', 110], ['heilkraut', 35], ['aethertrank', 90], ['glutstein', 900], ['florastein', 900]];
 async function laden(G, N) {
   const s = G.state; await say('Sami: Alles hier ist vierhundert Stufen hochgetragen worden. Das merkt man am Preis nicht. Aber an meinem Rücken.', N);
-  for (;;) { const c = await choose([...LADEN.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 190 }); if (c === null || c === LADEN.length) return; const [k, p] = LADEN[c]; if (s.money < p) { sfx.bump(); toast('Zu wenig Kronen.'); continue; } s.money -= p; await G.give(k, 1, true); }
+  return handel(G, LADEN);
 }
 const BLICK = [
   ['Durch das Rußglas wird der Himmel braun, dann schwarz. Mittendrin: die Scheibe. Und darunter – eine Gestalt.', 'Sie ist klein von hier unten. Sie steht breitbeinig, die Arme über dem Kopf. Sie bewegt sich nicht.'],

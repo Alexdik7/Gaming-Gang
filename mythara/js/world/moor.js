@@ -1,4 +1,5 @@
 // Neues Gebiet: Nebelmoor und Kristallschlucht (ab Windreise erreichbar) mit eigenen Mythen, Gegnern und dem uralten Moorahn.
+import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { aushang } from '../story/extras.js';
 import { sfx, fadeTo, wait } from '../engine.js';
@@ -50,7 +51,7 @@ const LADEN = [['siegelstein', 60], ['glanzsiegel', 160], ['nachtsiegel', 180], 
 async function laden(G, N) {
   const s = G.state; await say('Enno: Was das Moor hergibt und was man im Moor braucht. Such dir was aus.', N);
   const what = await choose(['Einkaufen', 'Aushang ansehen (Aufträge)'], { cancel: true, w: 190 }); if (what === null) return; if (what === 1) return aushang(G);
-  for (;;) { const c = await choose([...LADEN.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 190 }); if (c === null || c === LADEN.length) return; const [k, p] = LADEN[c]; if (s.money < p) { await say('Enno: Dafür reicht es nicht.', N); continue; } s.money -= p; s.bag[k] = (s.bag[k] || 0) + 1; sfx.get(); toast(`${G.item(k).n} gekauft`); }
+  return handel(G, LADEN);
 }
 export function onMap(G, id) { const s = G.state; if (s.flags.reise && !(s.visited ||= {}).nebelmoor) { s.visited.nebelmoor = 1; toast('Neuer Ort für die Windreise: Nebelmoor'); } if (id === 'torfstedt') s.visited.torfstedt = 1; }
 export async function talk(G, n) {

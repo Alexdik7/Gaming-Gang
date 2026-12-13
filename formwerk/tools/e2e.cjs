@@ -26,6 +26,8 @@ const out = process.argv[2];
   await tap('[data-a=tab][data-p=plans]'); await tap('.opt'); await tap('[data-a=pshare]'); const code = await p.evaluate(() => window.__c); ok(code.startsWith('FWP.'), 'kein Plan-Code');
   await tap('[data-a=tab][data-p=plans]'); await p.fill('#pcode', code); await tap('[data-a=pload]'); ok(await p.evaluate(() => FW.S().plans.length === 2 && FW.S().plans[1].days[0].items.length === 7), 'Plan-Code nicht geladen');
   await p.evaluate(() => { FW.S().plans.pop(); });
+  // Supersatz im Plan: Übung 1 + 2
+  await tap('[data-a=tab][data-p=plans]'); await tap('.opt'); await tap('[data-a=ss][data-i="0"]'); ok(await p.evaluate(() => FW.S().plans[0].days[0].items[0].ss === 1), 'Supersatz nicht gesetzt'); await shot('07b-supersatz');
   await tap('[data-a=tab][data-p=home]'); await tap('[data-a=start]');
   // Übersicht im Kreis: Übung öffnen, Sätze ändern, überspringen, umsortieren
   await tap('[data-a=wov]'); ok((await p.$$('.ring .rn')).length === await p.evaluate(() => FW.S().cur.items.length) && await p.evaluate(() => FW.S().cur.items.filter((i) => i.warm).length >= 2), 'Kreis unvollständig'); await shot('10a-uebersicht');

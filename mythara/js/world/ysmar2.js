@@ -1,6 +1,7 @@
 // Welt 2 – Ysmar, Etappe W2.2 (docs/WELTEN.md): Schollenhalle (Eis-Rutschrätsel) in Fjordholm, Schlitten als neue Funktion,
 // Firnpass mit den Wachenden, Lampenstadt Glimmvik, Laternenhalle (dunkler Irrgarten).
 // Orden von Ysmar zählen ab 9 (flags.orden_9 …) und stehen bewusst NICHT in ARENEN (dort wird „alle acht Orden von Vaelis“ gezählt).
+import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -90,7 +91,7 @@ const pupil = (A, i, x, y, dir) => { const [name, look, team, reward, pre, lose]
 const LADEN = [['glanzsiegel', 160], ['schlummersiegel', 200], ['heiltrank', 40], ['kraeutertee', 110], ['heilkraut', 35], ['aethertrank', 90], ['schattenstein', 900], ['lichtstein', 900]];
 async function laden(G, N) {
   const s = G.state; await say('Dagrun: Jede Lampe hier hat einen Namen. Deine noch nicht. Was brauchst du?', N);
-  for (;;) { const c = await choose([...LADEN.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 190 }); if (c === null || c === LADEN.length) return; const [k, p] = LADEN[c]; if (s.money < p) { await say('Dagrun: Dafür reicht es nicht.', N); continue; } s.money -= p; s.bag[k] = (s.bag[k] || 0) + 1; sfx.get(); toast(`${G.item(k).n} gekauft`); }
+  return handel(G, LADEN);
 }
 export function onMap(G, id) { if (id === 'glimmvik') { G.state.flags.ys_glimmvik = true; (G.state.visited ||= {}).glimmvik = 1; } }
 // Ziele in Ysmar ab dem Gespräch mit Ragna

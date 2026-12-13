@@ -1,6 +1,7 @@
 // Welt 2 – Ysmar: Das Lied unter dem Eis (Fahrplan docs/WELTEN.md, Etappe W2.1).
 // Fähre ab Salzwacht (alle acht Orden von Vaelis), Hafenstadt Fjordholm, Firnweg mit den ersten Ysmar-Mythen.
 // Schnee-Aussehen: MAPS[id].snow + MAPS[id].terr (Gelände-Übersteuerung) – siehe art/tiles.js (snowy, PAL.snow/ice/plank).
+import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -52,7 +53,7 @@ TRAVEL.push(['fjordholm', 13, 15, 'Fjordholm (Ysmar)']);
 const LADEN = [['siegelstein', 60], ['glanzsiegel', 160], ['schlummersiegel', 200], ['heiltrank', 40], ['kraeutertee', 110], ['heilkraut', 35], ['aethertrank', 90], ['froststein', 900]];
 async function laden(G, N) {
   const s = G.state; await say('Ylfa: Aus dem Süden? Dann brauchst du alles. Fang mit etwas Warmem an.', N);
-  for (;;) { const c = await choose([...LADEN.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 190 }); if (c === null || c === LADEN.length) return; const [k, p] = LADEN[c]; if (s.money < p) { await say('Ylfa: Dafür reicht es nicht.', N); continue; } s.money -= p; s.bag[k] = (s.bag[k] || 0) + 1; sfx.get(); toast(`${G.item(k).n} gekauft`); }
+  return handel(G, LADEN);
 }
 export function onMap(G, id) { const s = G.state; if (MAPS[id]?.welt === 2) { s.flags.welt = 2; if (id === 'fjordholm') (s.visited ||= {}).fjordholm = 1; } else if (MAPS[id] && !MAPS[id].indoor) delete s.flags.welt; }
 // Ziele: in Ysmar die Geschichte von Welt 2, in Vaelis der Hinweis auf die Fähre (sobald Vaelis abgeschlossen ist)

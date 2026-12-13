@@ -138,7 +138,7 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 .cue { color: var(--mu); font-size: 14px; margin: 0 0 10px; }
 .setline { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-top: 1px solid var(--ln); padding-top: 10px; }
 .setline b { font-size: 18px; white-space: nowrap; } .setline span { color: var(--mu); font-size: 13px; text-align: right; }
-.stps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 4px; }
+.stps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 12px 0 4px; }
 .stp { display: flex; align-items: center; background: var(--c2); border-radius: 16px; padding: 4px; }
 .stp button { width: 44px; height: 60px; font-size: 26px; font-weight: 700; color: var(--ac); flex: none; }
 .stp button:active { transform: scale(.85); }
@@ -213,3 +213,17 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 /* v0.5: Aufwärmen, Notiz, Gewicht */
 .warm { margin: 4px 0 10px; flex-wrap: wrap; } .warm small { flex-basis: 100%; color: var(--mu); font-size: 11px; margin: 2px 0 0 30px; }
 .wrow { align-items: center; gap: 10px; } .wrow input { width: 110px; flex: none; font-size: 20px; font-weight: 800; text-align: center; } .wrow span { color: var(--mu); font-size: 13px; }
+
+/* v0.6: Supersatz, Kalender, Abzeichen */
+.ic.sson { background: var(--ac); color: #1b0d02; } .ssl { margin: -2px 0 6px; font-size: 12px; color: var(--ac2); } .upc.ssc { color: var(--ac2); }
+.calh { display: flex; align-items: center; gap: 8px; } .calh h3 { flex: 1; text-align: center; margin: 0; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; text-align: center; } .cal small { font-size: 10px; color: var(--mu); }
+.cal i, .cal button { aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; font: 600 13px inherit; font-style: normal; color: var(--mu); padding: 0; }
+.cal button.on { background: var(--ac); color: #1b0d02; font-weight: 800; } .cal .td { box-shadow: inset 0 0 0 1.5px var(--tx); color: var(--tx); }
+.badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.badges button { background: var(--c2); border-radius: 14px; padding: 10px 2px 8px; opacity: .32; filter: grayscale(1); } .badges button.on { opacity: 1; filter: none; }
+.badges b { display: block; font-size: 24px; line-height: 1.2; } .badges small { display: block; font-size: 10px; color: var(--mu); margin-top: 2px; }
+
+/* v0.7: Zirkel, Erholungswoche */
+.fld.chk { flex-wrap: wrap; } .dl { flex-basis: 100%; color: var(--mu); font-size: 11px; margin: 2px 0 0 30px; } .hint.circ { text-align: left; color: var(--ac2); margin: 2px 0 6px; }
+.stp input { min-width: 0; width: 100%; }

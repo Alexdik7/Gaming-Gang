@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.72.0 (Laden wie im Genre):** Alle 12 Händler nutzen `handel(G, liste, { mul })` aus `js/ui/laden.js`: Kaufen mit Mengenwahl (1/5/10, höchstens 99 je Item), Verkaufen zum halben Grundpreis (`PREIS`, `wert(k)`; Wichtiges und Wächtersiegel sind unverkäuflich), Tschüss. Neue Händler nur noch über `handel` anbinden, neue Items in `PREIS` eintragen.
+
 **v1.71.0 (Speichern wie im Genre):** START → Speichern zeigt eine Übersicht (`SaveScr` in ui/menu.js: Hüter, Ort mit Routen-Nummer, Orden, Sammelbuch, Spielzeit) mit Ja/Nein über der Welt, danach „Gespeichert!“. Beutel per Fingertipp, „Geben“ und „Angeln“ über das Auswahlfenster nachgeprüft.
 
 **v1.70.0 (Beutel wie im Genre):** A auf ein Item öffnet ein Auswahlfenster (`Bag.menu(k)`: Benutzen/Geben/Umschalten/Angeln, Wegwerfen mit Mengenwahl und Rückfrage, Zurück; Wichtiges lässt sich nicht wegwerfen). Die Liste blättert jetzt (`Bag.top`/`vis()`, Hinweis „▼ n weitere“) – vorher waren Items unterhalb des Bildrands unsichtbar (Tasche Heilung hat bis zu 21 Einträge).

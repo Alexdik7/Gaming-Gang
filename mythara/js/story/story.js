@@ -1,4 +1,5 @@
 // Kapitel 1 – Lindenmark. Entscheidungen landen in state.flags / state.rep und wirken in späteren Kapiteln weiter.
+import { handel } from '../ui/laden.js';
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { sfx, wait, fadeTo } from '../engine.js';
 import { SPECIES } from '../data/data.js';
@@ -168,12 +169,5 @@ async function shop(G, N) {
   const s = G.state, list = [['siegelstein', 60], ['lockbeere', 50], ['heiltrank', 40], ['heilkraut', 35], ['kraeutertee', 110], ['aethertrank', 90], ...(s.bag.angel ? [] : [['angel', 400]])];
   await say('Edda: Willkommen! Was darf’s sein?', N);
   const what = await choose(['Einkaufen', 'Aushang ansehen (Aufträge)'], { cancel: true, w: 190 }); if (what === null) return; if (what === 1) return EX.aushang(G);
-  for (;;) { const c = await choose([...list.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 170 });
-    if (c === null || c === list.length) return;
-    const [k, p] = list[c];
-    if (s.money < p) { await say('Edda: Dafür reicht es leider nicht.', N); continue; } s.money -= p;
-    s.bag[k] = (s.bag[k] || 0) + 1;
-    sfx.get();
-    toast(`${G.item(k).n} gekauft`);
-    }
+  return handel(G, list, {});
 }
