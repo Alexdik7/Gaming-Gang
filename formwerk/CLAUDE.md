@@ -1,6 +1,6 @@
 # Formwerk – Projektgedächtnis für Claude Code
 
-Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.6.0**. Ausführliche Doku: `README.md`.
+Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.7.0**. Ausführliche Doku: `README.md`.
 
 ## Starten und prüfen
 - Server: `python3 -m http.server 8057` in diesem Ordner, dann http://localhost:8057/
@@ -20,6 +20,7 @@ Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM
 - v0.4: Muskel-Karte `muscleMap()` (app.js) + `ST.muscles`/`ST.streak` (stats.js), Körper-Einfärbung über `e.map` in body.js; Steigerung in `startWorkout` (`it.up`, `S.profile.prog`); Zwischenhaltungen einer Bewegung über `k: [...]` in `MOVES`; Ansagen `say()`, Vibration `buzz()`, Wischen am Ende von app.js.
 - v0.5: Aufwärmen `warmup(d)` (Einträge mit `warm: 1`, `S.profile.warm`), Notiz `s.note`, Gewichte `S.weights`, Plan teilen `A.pshare`/`A.pload` (Code `FWP.` + Base64).
 - v0.6: Supersatz `it.ss` (mit der nächsten Übung; Ablauf in `logSet`), Kalender `calendar()` (`U.calM`), Abzeichen `ST.badges(log)` + `badgeGrid()`.
+- v0.7: Zirkel `day.circ` → `cur.circ` (in `logSet` nach jedem Satz zur nächsten offenen Übung), Erholungswoche `S.profile.del` (Zeitstempel bis Wochenende, `deload()`, `cur.del` – schreibt nichts in den Plan zurück).
 - `sw.js` – Offline-Speicher. Bei JEDER Änderung `CACHE` erhöhen, neue Dateien in `FILES` eintragen.
 
 ## Offene Punkte
