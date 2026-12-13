@@ -115,6 +115,22 @@ test('Ernährung: Bedarf, Tagesplan, Barcode', async () => {
   assert.equal(wr.nEat, 2); assert.equal(wr.kAvg, 2500); assert.equal(wr.pAvg, 150); assert.equal(wr.wAvg, 2500); assert.equal(wr.slAvg, 7); assert.equal(wr.train, 2); assert.equal(wr.burn, 500); assert.equal(wr.dkg, -0.6); assert.equal(wr.verdict.ok, true);
   assert.equal(F.weekReview({ weights: [{ d: at('2026-12-05'), kg: 80 }, { d: at('2026-12-12'), kg: 80.2 }], need: { kcal: 2500 }, goal: 'cut' }, mon).verdict.ok, false);
   assert.equal(F.weekReview({ need: { kcal: 2500 }, goal: 'lean' }, mon).verdict.ok, null); assert.equal(F.weekReview({}, mon).verdict, null);
+  // Anpassung des Kalorienziels
+  const NOW = at('2026-12-13'), DD = 864e5, fd = {}; for (let i = 0; i < 14; i++) fd[F.dayKey(NOW - i * DD)] = [{ k: 200, p: 15, c: 0, f: 0, g: 1000 }];
+  const wt = (a, b) => [{ d: NOW - 14 * DD, kg: a }, { d: NOW - DD, kg: b }];
+  assert.equal(F.suggest({ weights: wt(80, 80.1), food: fd, goal: 'cut' }, NOW).delta, -150);
+  assert.equal(F.suggest({ weights: wt(80, 79.2), food: fd, goal: 'cut' }, NOW), null);
+  assert.equal(F.suggest({ weights: wt(80, 80), food: fd, goal: 'lean' }, NOW).delta, 150);
+  assert.equal(F.suggest({ weights: wt(80, 82), food: fd, goal: 'lean' }, NOW).delta, -150);
+  assert.equal(F.suggest({ weights: wt(80, 80.1), food: fd, goal: 'cut', adjT: NOW - 3 * DD }, NOW), null);
+  assert.equal(F.suggest({ weights: wt(80, 80.1), food: {}, goal: 'cut' }, NOW), null);
+  assert.equal(F.suggest({ weights: [{ d: NOW - DD, kg: 80 }], food: fd, goal: 'cut' }, NOW), null);
+  assert.equal(F.needs({ ...base, goal: 'hold', adj: -150 }, 80).kcal, n.hold.kcal - 150);
+  // Ernährungs-Abzeichen
+  const nb = (d) => Object.fromEntries(F.nbadges(d).map((b) => [b.id, b.got]));
+  assert.ok(!Object.values(nb({})).some(Boolean)); assert.equal(F.nbadges({}).length, 10);
+  const got = nb({ food: fd, health: Object.fromEntries(Object.keys(fd).map((k) => [k, { w: 3000, sl: 7.5 }])), need: { kcal: 2000, p: 150 }, wgoal: 2750, scans: 10, recipes: 1 });
+  assert.ok(got.e1 && got.e7 && !got.e30 && got.p5 && !got.p25 && got.kz7 && got.wa7 && got.sl7 && got.sc10 && got.rz1);
   const rz = F.recipe('Chili', [{ k: 250, p: 26, c: 0, f: 16, g: 400 }, { k: 130, p: 2.7, c: 28, f: 0.3, g: 600 }], 4);
   assert.equal(rz.u, 250); assert.equal(rz.k, 178); assert.ok(Math.abs(rz.k * rz.u / 100 * 4 - (1000 + 780)) < 10); assert.equal(F.recipe('x', [], 2), null);
 });

@@ -1,7 +1,7 @@
 // Oberfläche für Ernährung und Gesundheit: Tagebuch, Ziel, Tagesplan, Scanner, Wasser/Schlaf.
 // Hängt sich über install(ctx) in PAGES/A/C von app.js ein.
 import { S } from './store.js';
-import { shopList, buyAmount, weekReview, recipe, EXCL, FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
+import { suggest, nbadges, shopList, buyAmount, weekReview, recipe, EXCL, FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
 import { lookup, search, startScan } from './scan.js';
 
 let X = null;            // Helfer aus app.js
@@ -99,8 +99,12 @@ function count(b, k) {
   const m = /^([\d.]+)( g)?$/.exec(b.textContent); if (!m) return; const to = +m[1].replace(/\./g, ''), from = PREVN[k] === undefined ? 0 : PREVN[k]; PREVN[k] = to; if (from === to) return;
   const t0 = performance.now(), suf = m[2] || ''; const step = (t) => { if (!b.isConnected) return; const p = Math.min(1, (t - t0) / 600), e = 1 - (1 - p) ** 3; b.textContent = nf(from + (to - from) * e) + suf; if (p < 1) requestAnimationFrame(step); }; b.textContent = nf(from) + suf; requestAnimationFrame(step);
 }
+/** Abzeichen für Ernährung; neue werden einmal gemeldet und in S.nb gemerkt. */
+export const badges = () => nbadges({ food: S.food, health: S.health, need: nutSet() ? target() : null, wgoal: waterGoal(), scans: (S.nstat || {}).sc || 0, recipes: (S.myfood || []).filter((f) => f.rz).length }).map((b) => ({ ...b, got: b.got || (S.nb || []).includes(b.id) })); // einmal verdient bleibt verdient, auch wenn sich das Ziel ändert
+function badgeCheck() { const have = S.nb = S.nb || [], neu = badges().filter((b) => b.got && !have.includes(b.id)); if (!neu.length) return; neu.forEach((b) => have.push(b.id)); X.save(); const b = neu[neu.length - 1]; setTimeout(() => { X.toast(`${b.i} Abzeichen: ${b.n}`); X.beep && X.beep([660, 880, 1320], 0.08); }, 900); }
+const adjCard = () => { if (!nutSet()) return ''; const s = suggest({ weights: S.weights, food: S.food, goal: S.nut.goal, adjT: S.nut.adjT }); return s ? `<section class="card adj"><b>⚖️ Kalorienziel anpassen?</b><p>${s.t}</p><div class="row"><button class="btn ghost" data-a="adjno">Nicht jetzt</button><button class="btn" data-a="adjok" data-d="${s.delta}">Übernehmen</button></div></section>` : ''; };
 export function animate() {
-  if (!X) return; const day = dayOf() + X.U().page, same = day === prevDay; prevDay = day;
+  if (!X) return; if (['food', 'home', 'week'].includes(X.U().page)) badgeCheck(); const day = dayOf() + X.U().page, same = day === prevDay; prevDay = day;
   document.querySelectorAll('#main .rg').forEach((el) => {
     const k = el.dataset.k, pc = +el.dataset.pc, old = PREV[k], from = old === undefined ? 0 : old, c = el.querySelector('circle.p'); PREV[k] = pc; count(el.querySelector('b'), k);
     if (from !== pc) { c.style.transition = 'none'; c.style.strokeDashoffset = 100 - from * 100; void c.getBoundingClientRect(); c.style.transition = ''; c.style.strokeDashoffset = 100 - pc * 100; }
@@ -144,7 +148,7 @@ export function install(ctx) {
       return `<section class="card meal"><div class="mh"><b>${s}</b><small>${its.length ? nf(ms.k) + ' kcal' : ''}</small>${its.length ? `<button class="ic" data-a="ffav" data-m="${m}" title="Als Lieblingsmahlzeit merken">☆</button>` : ''}<button class="ic add" data-a="fadd" data-m="${m}">＋</button></div>
         ${!its.length && yk ? `<button class="rep" data-a="frep" data-m="${m}">↺ Wie ${k === dayKey() ? 'gestern' : 'am Vortag'} · ${nf(yk)} kcal</button>` : ''}
         ${its.map(([x, i]) => `<button class="fe" data-a="fedit" data-i="${i}"><span>${esc(x.n)}<small>${x.g} g · ${n1(x.p * x.g / 100)} g Eiweiß</small></span><b>${nf(x.k * x.g / 100)}</b></button>`).join('')}</section>`; }).join('');
-    return head('Ernährung', '', `<button class="ic" data-a="go" data-p="nutset">⚙</button>`) + nav + top +
+    return head('Ernährung', '', `<button class="ic" data-a="go" data-p="nutset">⚙</button>`) + nav + top + adjCard() +
       `<div class="qa"><button data-a="fscanq"><i>📷</i>Scannen</button><button data-a="fadd" data-m="${new Date().getHours() < 10 ? 0 : new Date().getHours() < 15 ? 1 : new Date().getHours() < 21 ? 2 : 3}"><i>🔍</i>Suchen</button><button data-a="go" data-p="mealplan"><i>📋</i>Tagesplan</button></div>` + meals + (list.length ? '<p class="hint">Eintrag nach links wischen = löschen · seitlich wischen = anderer Tag</p>' : '');
   };
 
@@ -160,6 +164,7 @@ export function install(ctx) {
       <section class="card"><h3>Das esse ich nicht</h3><div class="chips">${Object.entries(EXCL).map(([k, x]) => `<button class="chip tg ${(n.ex || []).includes(k) ? 'on' : ''}" data-a="nex" data-k="${k}">${x[0]}</button>`).join('')}</div><p class="hint l">Gilt für den Tagesplan – kein Fleisch und kein Fisch ergibt vegetarisch, dazu ohne Milch und Eier vegan.</p></section>
       ${g ? `<section class="card res"><small class="vt">${g.i} ${g.n} – dein Tagesziel</small><b class="kc">${nf(t.kcal)} <small>kcal</small></b>
         <div class="tiles t3"><div><b>${t.p} g</b>Eiweiß</div><div><b>${t.c} g</b>Kohlenhydrate</div><div><b>${t.f} g</b>Fett</div></div>
+        ${n.adj ? `<p class="hint warn">Angepasst um ${n.adj > 0 ? '+' : '−'}${Math.abs(n.adj)} kcal nach deinem Gewichtsverlauf · <button class="lnk in" data-a="adjreset">zurücksetzen</button></p>` : ''}
         <p class="hint">Grundumsatz ${nf(t.bmr)} · Gesamtumsatz ${nf(t.tdee)} kcal${t.wk ? ` · etwa ${t.wk > 0 ? '+' : '−'}${n1(Math.abs(t.wk))} kg pro Woche` : ''}</p>
         ${floor ? '<p class="hint warn">Untergrenze erreicht – weniger wäre auf Dauer nicht gesund.</p>' : ''}${n.goal === 'bulk' ? '<p class="hint warn">Großer Überschuss: Du wirst schnell schwerer, baust aber auch mehr Fett auf als beim Lean Bulk.</p>' : ''}
         <button class="btn big" data-a="go" data-p="food">Fertig</button><button class="btn ghost" data-a="go" data-p="mealplan">📋 Passenden Tagesplan ansehen</button></section>
@@ -198,7 +203,7 @@ export function install(ctx) {
     const off = ctx.U().wk || 0, r = review(off), t = nutSet() ? target() : null, d0 = new Date(r.keys[0] + 'T12:00'), d1 = new Date(r.keys[6] + 'T12:00'), fmt = (d) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
     const nav = `<div class="dnav"><button class="ic" data-a="wknav" data-d="-1">‹</button><b>${off === 0 ? 'Diese Woche' : off === -1 ? 'Letzte Woche' : fmt(d0) + ' – ' + fmt(d1)}</b><button class="ic" data-a="wknav" data-d="1" ${off >= 0 ? 'disabled' : ''}>›</button></div>`;
     const v = r.verdict, tile = (b, l) => `<div><b>${b}</b>${l}</div>`;
-    return head('Wochenrückblick', 'stats') + nav + (v ? `<section class="card vd ${v.ok ? 'vgood' : v.ok === false ? 'vwarn' : ''}"><i>${v.ok ? '✓' : v.ok === false ? '↗' : '…'}</i><p>${v.t}</p></section>` : `<section class="card"><p class="hint l">Mit einem Ernährungsziel bekommst du hier eine Einschätzung, ob du auf Kurs bist.</p><button class="btn ghost" data-a="go" data-p="nutset">Ziel festlegen</button></section>`) + `
+    return head('Wochenrückblick', 'stats') + nav + adjCard() + (v ? `<section class="card vd ${v.ok ? 'vgood' : v.ok === false ? 'vwarn' : ''}"><i>${v.ok ? '✓' : v.ok === false ? '↗' : '…'}</i><p>${v.t}</p></section>` : `<section class="card"><p class="hint l">Mit einem Ernährungsziel bekommst du hier eine Einschätzung, ob du auf Kurs bist.</p><button class="btn ghost" data-a="go" data-p="nutset">Ziel festlegen</button></section>`) + `
       <div class="tiles t3">${tile(r.train, 'Trainings')}${tile(r.burn ? nf(r.burn) : '–', 'kcal verbrannt')}${tile(r.dkg != null ? (r.dkg > 0 ? '+' : '') + n1(r.dkg) + ' kg' : r.kg1 != null ? n1(r.kg1) + ' kg' : '–', 'Gewicht')}</div>
       <section class="card"><h3>Kalorien je Tag${t ? ` · Ziel ${nf(t.kcal)}` : ''}</h3>${r.nEat ? X.bars(r.eat, r.keys.map((k) => new Date(k + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' }))) : '<p class="hint">Nichts eingetragen.</p>'}
         <div class="tiles t2">${tile(r.nEat ? nf(r.kAvg) : '–', 'kcal Ø an ' + r.nEat + (r.nEat === 1 ? ' Tag' : ' Tagen'))}${tile(r.nEat ? r.pAvg + ' g' : '–', 'Eiweiß Ø' + (t ? ' · Ziel ' + t.p + ' g' : ''))}${tile(r.wAvg ? n1(r.wAvg / 1000) + ' l' : '–', 'Wasser Ø')}${tile(r.slAvg ? n1(r.slAvg) + ' h' : '–', 'Schlaf Ø')}</div></section>
@@ -220,7 +225,7 @@ export function install(ctx) {
       const g = Math.round(parseFloat(($('#fg').value || '0').replace(',', '.')) * 10) / 10; if (!(g > 0)) return toast('Bitte eine Menge eintragen');
       const f = P.food, list = diaryW(dayOf()), en = { id: f.id, n: f.n, g, k: f.k, p: f.p, c: f.c, f: f.f, m: P.m };
       if (P.edit === null) { list.push(en); remember(f); } else list[P.edit] = en;
-      const again = P.scan && multi && P.edit === null;
+      const again = P.scan && multi && P.edit === null; if (P.scan && P.edit === null) { S.nstat = S.nstat || {}; S.nstat.sc = (S.nstat.sc || 0) + 1; }
       save(); toast(`${nf(f.k * g / 100)} kcal eingetragen`); ctx.closeSheet(); if (ctx.U().page !== 'food') go('food'); else render();
       if (again) { scanN++; scanSheet(); }
     },
@@ -253,7 +258,10 @@ export function install(ctx) {
       const f = { id: 'my' + Date.now().toString(36), n: n.slice(0, 50), k: Math.round(v('#ok')), p: v('#op'), c: v('#oc'), f: v('#of'), por: 100 }; if (code) f.code = code;
       (S.myfood = S.myfood || []).unshift(f); S.myfood.length = Math.min(S.myfood.length, 200); save(); foodSheet(f, scanM);
     },
-    ngoal: (d) => { nut().goal = d.id; save(); render(); },
+    ngoal: (d) => { const n = nut(); if (n.goal !== d.id) { n.adj = 0; n.adjT = 0; } n.goal = d.id; save(); render(); },
+    adjok: (d) => { const n = nut(); n.adj = Math.max(-400, Math.min(400, (n.adj || 0) + +d.d)); n.adjT = Date.now(); save(); render(); toast(`Neues Ziel: ${nf(target().kcal)} kcal`); },
+    adjno: () => { nut().adjT = Date.now(); save(); render(); toast('Ich frage in zwei Wochen wieder'); },
+    adjreset: () => { const n = nut(); n.adj = 0; n.adjT = 0; save(); render(); },
     mpday: (d) => { ctx.U().mp = +d.i; render(); }, mpnew: () => { nut().seed = (nut().seed || 0) + 1; nut().sw = {}; save(); render(); },
     mpswap: (d) => { const U = ctx.U(), di = U.mp == null ? (new Date().getDay() + 6) % 7 : U.mp, sw = nut().sw = nut().sw || {}, a = sw[di] = sw[di] || []; a[+d.s] = (a[+d.s] || 0) + 1; save(); render(); const c = document.querySelectorAll('.pg-mealplan .meal')[+d.s]; if (c) c.style.animation = 'fromR .24s ease both'; },
     nex: (d) => { const n = nut(), ex = n.ex = n.ex || [], i = ex.indexOf(d.k); if (i < 0) ex.push(d.k); else ex.splice(i, 1); n.sw = {}; save(); render(); },

@@ -53,7 +53,7 @@ export const ACTS = [[1.3, 'Wenig – Büro, kaum Sport'], [1.45, 'Leicht – 1�
 export function needs(n, kg) {
   const g = NGOALS[n.goal] || NGOALS.hold, f = n.sex === 'f';
   const bmr = Math.round(10 * kg + 6.25 * (n.cm || 178) - 5 * (n.age || 28) + (f ? -161 : 5)), tdee = Math.round(bmr * (n.act || 1.45));
-  const kcal = Math.max(f ? 1200 : 1500, Math.round(tdee * (1 + g.d) / 10) * 10);
+  const kcal = Math.max(f ? 1200 : 1500, Math.round((tdee * (1 + g.d) + (n.adj || 0)) / 10) * 10); // n.adj = übernommene Anpassung
   const p = Math.round(g.pk * kg), fat = Math.round(kcal * g.fp / 9), c = Math.max(0, Math.round((kcal - p * 4 - fat * 9) / 4));
   return { bmr, tdee, kcal, p, c, f: fat, wk: Math.round((kcal - tdee) * 7 / 7700 * 100) / 100 };
 }
@@ -182,6 +182,31 @@ export function weekReview(d, mon) {
     r.verdict = { ok, t: ok ? 'Kalorien im Ziel. Trag dein Gewicht ein, dann siehst du hier, ob es wirkt.' : q > 1 ? `Im Schnitt ${Math.round(r.kAvg - need.kcal)} kcal über deinem Ziel.` : `Im Schnitt ${Math.round(need.kcal - r.kAvg)} kcal unter deinem Ziel.` };
   } else r.verdict = { ok: null, t: 'Noch zu wenig Einträge – trag an mindestens 3 Tagen dein Essen ein.' };
   return r;
+}
+/** Vorschlag, das Kalorienziel anzupassen – aus dem Gewichtsverlauf über mindestens 10 Tage.
+ *  d = { weights, food, goal, adjT }; null, wenn Daten fehlen, alles passt oder vor weniger als 14 Tagen entschieden wurde. */
+export function suggest(d, now = Date.now()) {
+  const D = 864e5, ws = (d.weights || []).slice().sort((a, b) => a.d - b.d), last = ws[ws.length - 1];
+  if (!d.goal || !last || now - last.d > 4 * D || (d.adjT && now - d.adjT < 14 * D)) return null;
+  const ref = ws.filter((w) => w.d <= last.d - 10 * D && w.d >= last.d - 24 * D).pop(); if (!ref) return null;
+  let logged = 0; for (let t = ref.d; t <= last.d; t += D) if (sum((d.food || {})[dayKey(t)]).k > 0) logged++;
+  if (logged < 6) return null;
+  const rate = Math.round((last.kg - ref.kg) / ((last.d - ref.d) / (7 * D)) * 100) / 100, g = d.goal, f = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString('de-DE') + ' kg pro Woche';
+  const delta = g === 'cut' ? (rate > -0.1 ? -150 : rate < -1 ? 150 : 0) : g === 'hold' ? (rate > 0.3 ? -150 : rate < -0.3 ? 150 : 0) : rate < 0.05 ? 150 : rate > (g === 'bulk' ? 1 : 0.5) ? -150 : 0;
+  if (!delta) return null;
+  const why = g === 'cut' ? (delta < 0 ? 'Dein Gewicht geht kaum runter' : 'Du nimmst sehr schnell ab') : g === 'hold' ? (delta < 0 ? 'Dein Gewicht steigt' : 'Dein Gewicht sinkt') : delta > 0 ? 'Dein Gewicht steigt kaum' : 'Du nimmst schneller zu als nötig';
+  return { delta, rate, t: `${why} (${f(rate)}). Vorschlag: täglich ${Math.abs(delta)} kcal ${delta > 0 ? 'mehr' : 'weniger'}.` };
+}
+/** Abzeichen für Ernährung und Gesundheit. d = { food, health, need, wgoal, scans, recipes }. */
+export function nbadges(d) {
+  const days = Object.keys(d.food || {}).filter((k) => (d.food[k] || []).length).sort(), sums = days.map((k) => sum(d.food[k])), need = d.need;
+  let best = days.length ? 1 : 0, run = 1; for (let i = 1; i < days.length; i++) { run = Math.round((new Date(days[i] + 'T12:00') - new Date(days[i - 1] + 'T12:00')) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); }
+  const pd = need ? sums.filter((s) => s.p >= need.p * 0.95).length : 0, kd = need ? sums.filter((s) => Math.abs(s.k / need.kcal - 1) <= 0.1).length : 0;
+  const hs = Object.values(d.health || {}), wd = hs.filter((h) => h.w >= (d.wgoal || 2500)).length, sd = hs.filter((h) => h.sl >= 7).length;
+  const B = (id, i, n, t, got) => ({ id, i, n, d: t, got: !!got });
+  return [B('e1', '🍎', 'Erster Bissen', 'Erstes Essen eingetragen', days.length >= 1), B('e7', '📒', 'Buchhalter', '7 Tage in Folge eingetragen', best >= 7), B('e30', '🗓', 'Monatsprotokoll', 'An 30 Tagen eingetragen', days.length >= 30),
+    B('p5', '🥩', 'Eiweiß sitzt', 'An 5 Tagen das Eiweißziel erreicht', pd >= 5), B('p25', '🧱', 'Baumeister', 'An 25 Tagen das Eiweißziel erreicht', pd >= 25), B('kz7', '🎯', 'Punktlandung', 'An 7 Tagen die Kalorien getroffen (±10 %)', kd >= 7),
+    B('wa7', '💧', 'Gut gewässert', 'An 7 Tagen das Wasserziel erreicht', wd >= 7), B('sl7', '😴', 'Ausgeschlafen', '7 Nächte mit mindestens 7 Stunden', sd >= 7), B('sc10', '📷', 'Scanner-Profi', '10 Produkte gescannt', (d.scans || 0) >= 10), B('rz1', '👨‍🍳', 'Küchenchef', 'Erstes eigenes Rezept', (d.recipes || 0) >= 1)];
 }
 /** Menge lesbar: „2 Stück (120 g)“ oder „150 g“. */
 export const amount = (it) => it.u && it.g % it.u === 0 ? `${it.g / it.u} Stück (${it.g} g)` : `${it.g} g`;
