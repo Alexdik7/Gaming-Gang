@@ -6,8 +6,9 @@ import { GAMES, SOON } from './games/index.js';
 import { ROWS, UPPER, points, totals, BONUS_AT } from './games/wuerfel.js';
 import { POOL } from './games/slf.js';
 import { sfx } from './sfx.js';
+import { install } from './ui2.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const Q = new URLSearchParams(location.search);
@@ -104,6 +105,14 @@ function lobby() {
     opt = `<section class="card opts"><h3>Kategorien <small>${o.cats.length} gewählt (3–8)</small></h3><div class="chips">${POOL.map(c => `<button class="chip ${o.cats.includes(c) ? 'on' : ''}" data-a="cat" data-c="${esc(c)}" ${dis}>${esc(c)}</button>`).join('')}</div>
       <h3>Runden</h3><div class="seg">${[3, 5, 8].map(r => `<button class="${o.rounds === r ? 'on' : ''}" data-a="oset" data-k="rounds" data-v="${r}" ${dis}>${r}</button>`).join('')}</div>
       <h3>Zeit pro Runde</h3><div class="seg">${[60, 90, 120].map(r => `<button class="${o.secs === r ? 'on' : ''}" data-a="oset" data-k="secs" data-v="${r}" ${dis}>${r} s</button>`).join('')}</div></section>`;
+  } else if (V.sel === 'mau') {
+    const o = GAMES.mau.options(V.opts.mau), dis = V.host ? '' : 'disabled';
+    opt = `<section class="card opts"><h3>Runden</h3><div class="seg">${[1, 3, 5].map(r => `<button class="${o.rounds === r ? 'on' : ''}" data-a="oset" data-k="rounds" data-v="${r}" ${dis}>${r}</button>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">Gleiche Farbe oder gleicher Wert passt. <b>7</b>: der Nächste zieht 2 (mit eigener 7 weiterreichen). <b>8</b>: der Nächste setzt aus. <b>Bube</b>: passt immer, du wünschst dir eine Farbe. Restkarten zählen als Minuspunkte.</p></section>`;
+  } else if (V.sel === 'max') {
+    const o = GAMES.max.options(V.opts.max), dis = V.host ? '' : 'disabled';
+    opt = `<section class="card opts"><h3>Leben</h3><div class="seg">${[3, 5].map(r => `<button class="${o.lives === r ? 'on' : ''}" data-a="oset" data-k="lives" data-v="${r}" ${dis}>${r} ♥</button>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">Verdeckt würfeln, eine Zahl ansagen (die höhere Augenzahl zuerst) und weitergeben. Der Nächste glaubt und muss höher ansagen – oder deckt auf. Wer falsch liegt, verliert ein Leben. Am besten zu dritt oder mehr.</p></section>`;
   } else if (V.sel === 'wuerfel') opt = `<section class="card opts"><p class="hint">Reihum würfeln: bis zu 3 Würfe, Würfel antippen zum Behalten, dann ein Feld eintragen. Geht auch mit mehreren Spielern an einem Handy.</p></section>`;
   const ok = n >= g.min && n <= g.max;
   return head(`<button class="code" data-a="share"><small>Raumcode</small><b>${esc(V.code)}</b></button>`, `<button class="ic" data-a="share" aria-label="Einladen">⤴</button>`) + `<div class="scroll">
@@ -116,7 +125,7 @@ function endScreen() {
   const rk = GAMES[V.gid].ranking(V.st), top = rk[0].pts;
   return head(`<div class="ttl">${GAMES[V.gid].name}</div>`) + `<div class="scroll end"><div class="confetti">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 6) * .25}s;--c:var(--p${i % 6})"></i>`).join('')}</div>
     <div class="crown">🏆</div><h1 class="win">${rk.filter(r => r.pts === top).map(r => esc(r.name)).join(' & ')} gewinnt!</h1>
-    <section class="card rank">${rk.map((r, i) => `<div class="rk ${r.pts === top ? 'first' : ''}"><em>${r.pts === top ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1 + '.'}</em>${av(V.st.ps[r.i])}<b>${esc(r.name)}</b><span>${r.pts}</span></div>`).join('')}</section></div>
+    <section class="card rank">${rk.map((r, i) => `<div class="rk ${r.pts === top ? 'first' : ''}"><em>${r.pts === top ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1 + '.'}</em>${av(V.st.ps[r.i])}<b>${esc(r.name)}</b><span>${r.txt || r.pts}</span></div>`).join('')}</section></div>
     <footer>${V.host ? `<div class="mrow"><button class="btn ghost" data-a="tolobby">Anderes Spiel</button><button class="btn" data-a="again">Nochmal</button></div>` : `<p class="wait"><span class="dots"></span> Der Gastgeber entscheidet, wie es weitergeht</p>`}</footer>`;
 }
 
@@ -212,6 +221,8 @@ UI.slf = {
 };
 setInterval(() => UI.slf.clock(), 200);
 
+install({ UI, av, esc, head, modal, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, get V() { return V; }, get U() { return U; } });
+
 // ---------------------------------------------------------------- Zeichnen
 const cmd = (c, pi) => sess && sess.act({ t: 'cmd', pi: pi !== undefined ? pi : V.gid === 'wuerfel' ? V.st.turn : myPi(), c });
 function render() {
@@ -249,7 +260,7 @@ const A = {
   },
   sel(d) { sfx.tap(); sess.act({ t: 'sel', g: d.g }); },
   cat(d) { const o = GAMES.slf.options(V.opts.slf), at = o.cats.indexOf(d.c); if (at < 0) { if (o.cats.length >= 8) return toast('Höchstens 8 Kategorien'); o.cats.push(d.c); } else { if (o.cats.length <= 3) return toast('Mindestens 3 Kategorien'); o.cats.splice(at, 1); } o.cats.sort((a, b) => POOL.indexOf(a) - POOL.indexOf(b)); sfx.tap(); sess.act({ t: 'opt', g: 'slf', o }); },
-  oset(d) { const o = GAMES.slf.options(V.opts.slf); o[d.k] = +d.v; sfx.tap(); sess.act({ t: 'opt', g: 'slf', o }); },
+  oset(d) { const g = V.sel, o = GAMES[g].options(V.opts[g]); o[d.k] = +d.v; sfx.tap(); sess.act({ t: 'opt', g, o }); },
   async local() { const n = await modal(`<h3>Mitspieler an diesem Handy</h3><p>Für Spiele, bei denen das Handy herumgereicht wird.</p><input maxlength="12" autocapitalize="words" autocomplete="off" placeholder="Name"><div class="mrow"><button class="btn ghost" data-m="">Abbrechen</button><button class="btn" data-m="ok">Hinzufügen</button></div>`); if (n) sess.act({ t: 'local', name: n }); },
   kick(d) { sess.act({ t: 'kick', id: d.id }); },
   start() { sfx.go(); sess.act({ t: 'start' }); },

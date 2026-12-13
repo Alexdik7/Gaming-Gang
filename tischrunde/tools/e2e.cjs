@@ -81,8 +81,46 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEHLER: ' + msg); };
   await shot(b, '6_ende');
   await a.click('[data-a=again]'); await b.waitForSelector('.sheetT'); assert((await V(b)).st.sheet.every(s => !Object.keys(s).length), 'Nochmal startet frisch');
 
+  // ---- Mau-Mau: 7 stapeln, ziehen, Bube mit Wunschfarbe, Rundenende
+  await a.click('[data-a=exit]'); await a.click('[data-m=lobby]'); await b.waitForSelector('.pls');
+  await a.click('[data-a=sel][data-g=mau]'); await a.click('[data-a=oset][data-v="1"]'); await b.waitForFunction(() => TR.V.opts.mau && TR.V.opts.mau.rounds === 1);
+  await shot(a, '7_lobby4'); await a.click('[data-a=start]');
+  for (const p of [a, b, c]) await p.waitForSelector('.hand .cd');
+  assert((await V(b)).st.ps.length === 3 && (await V(b)).st.hand.length === 5, 'Mau-Mau: 3 Spieler, 5 Karten');
+  await a.evaluate(() => { const h = TR.sess, st = h.room.st; st.turn = 0; st.top = 18; st.suit = 2; st.disc = [18]; st.pend = 0; st.drew = false; st.hands = [[16, 2, 12, 31, 6], [24, 21, 5], [10, 11, 27, 29]]; st.pile = st.pile.filter(c => ![16, 2, 12, 31, 6, 24, 21, 5, 10, 11, 27, 29, 18].includes(c)); h.push(); });
+  await b.waitForFunction(() => TR.V.st.hand.length === 3);
+  assert(await b.isDisabled('.hand .cd[data-c="24"]'), 'Bea ist nicht dran'); assert(await a.isDisabled('.hand .cd[data-c="31"]'), 'Karo-Ass passt nicht auf Herz 9');
+  await shot(a, '8_mau');
+  await a.click('.hand .cd[data-c="16"]'); await b.waitForFunction(() => TR.V.st.pend === 2 && TR.V.st.turn === 1); await shot(b, '8_mau_sieben');
+  await b.click('.hand .cd[data-c="24"]'); await c.waitForFunction(() => TR.V.st.pend === 4 && TR.V.st.turn === 2);
+  await c.click('.pile'); await a.waitForFunction(() => TR.V.st.counts[2] === 8 && TR.V.st.turn === 0);
+  await a.click('.hand .cd[data-c="12"]'); await a.click('#modal [data-m="0"]'); await b.waitForFunction(() => TR.V.st.suit === 0 && TR.V.st.top === 12 && TR.V.st.turn === 1);
+  await shot(b, '8_mau_wunsch');
+  await b.click('.hand .cd[data-c="5"]'); await c.waitForFunction(() => TR.V.st.turn === 2);
+  assert(/Mau!/.test(await a.textContent('.cnt.mau')), 'Mau-Anzeige');
+  await a.evaluate(() => { const h = TR.sess, st = h.room.st; st.turn = 1; h.push(); }); await b.click('.hand .cd'); 
+  for (const p of [a, b, c]) await p.waitForSelector('.win'); assert(/Bea/.test(await c.textContent('.win')), 'Bea gewinnt Mau-Mau');
+
+  // ---- Mäxchen: würfeln, ansagen, aufdecken
+  await a.click('[data-a=tolobby]'); await b.waitForSelector('.pls'); await a.click('[data-a=sel][data-g=max]'); await a.click('[data-a=start]');
+  for (const p of [a, b, c]) await p.waitForSelector('.cupW');
+  await a.click('[data-a=roll]'); await a.waitForSelector('.vals');
+  assert((await V(a)).st.dice.length === 2 && (await V(b)).st.dice === null, 'nur Alex sieht die Würfel');
+  await shot(a, '9_max_ansagen');
+  const real = await a.evaluate(() => { const d = TR.V.st.dice; return Math.max(...d) * 10 + Math.min(...d); });
+  const lie = real === 65 ? 64 : 65; await a.click(`.vb[data-v="${lie}"]`);
+  await b.waitForSelector('[data-a=doubt]'); await shot(b, '9_max_glauben');
+  await b.click('[data-a=doubt]'); await c.waitForSelector('.bub.rev'); await shot(c, '9_max_aufgedeckt');
+  let m = await V(c); assert(m.st.rev.dice && m.st.lives.reduce((x, y) => x + y, 0) === 8, 'ein Leben weg, Würfel offen');
+  await a.waitForFunction(() => TR.V.st.phase === 'roll' && TR.V.st.round === 2, null, { timeout: 9000 });
+  m = await V(a); assert(m.st.turn === m.st.rev_loser || m.st.said === 0, 'neue Runde');
+  await a.evaluate(() => { const h = TR.sess, st = h.room.st; st.lives = [2, 0, 1]; st.out = [1]; st.turn = 0; h.push(); });
+  await a.click('[data-a=roll]'); await a.click('.vb[data-v="21"]'); await c.click('[data-a=believe]');
+  for (const p of [a, b, c]) await p.waitForSelector('.win', { timeout: 9000 }); assert(/Alex/.test(await b.textContent('.win')), 'Alex gewinnt Mäxchen');
+  await shot(b, '9_max_ende');
+
   // ---- Gastgeber schließt den Raum
-  await a.click('[data-a=exit]'); await a.click('[data-m=close]'); await b.waitForSelector('.home'); await a.waitForSelector('.home');
+  await a.click('[data-a=exit]'); await a.click('[data-m=ok]'); await b.waitForSelector('.home'); await a.waitForSelector('.home');
   assert(!errs.length, 'Konsolenfehler: ' + errs.join(' | '));
   console.log('e2e ok – Raum ' + code); await browser.close();
 })().catch(e => { console.error(e.message); process.exit(1); });
