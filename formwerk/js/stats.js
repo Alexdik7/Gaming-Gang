@@ -58,3 +58,17 @@ export function streak(log, now) {
   while (has(w)) { n++; w -= W; }
   return n;
 }
+
+/** Abzeichen: [{ id, i (Symbol), n (Name), d (Bedingung), got }] */
+export function badges(log) {
+  const n = log.length, W = 7 * 864e5, sum = (f) => log.reduce((a, s) => a + f(s), 0), weeks = [...new Set(log.map((s) => weekStart(s.date)))].sort((a, b) => a - b);
+  let best = weeks.length ? 1 : 0, run = 1; for (let i = 1; i < weeks.length; i++) { run = Math.abs(weeks[i] - weeks[i - 1] - W) < 2 * 36e5 ? run + 1 : 1; best = Math.max(best, run); }
+  const kc = sum((s) => s.kcal || 0), vol = sum(volume), B = (id, i, nm, d, got) => ({ id, i, n: nm, d, got: !!got });
+  return [
+    B('n1', '🌱', 'Erster Schritt', 'Erste Einheit gespeichert', n >= 1), B('n5', '🖐', 'Dranbleiber', '5 Einheiten', n >= 5), B('n10', '🔟', 'Zweistellig', '10 Einheiten', n >= 10), B('n25', '💪', 'Gewohnheit', '25 Einheiten', n >= 25), B('n50', '🏅', 'Fünfzig', '50 Einheiten', n >= 50), B('n100', '🏆', 'Hundert', '100 Einheiten', n >= 100),
+    B('w3', '🔥', 'Serie', '3 Wochen in Folge', best >= 3), B('w8', '☄️', 'Zwei Monate', '8 Wochen in Folge', best >= 8), B('w26', '🌋', 'Halbes Jahr', '26 Wochen in Folge', best >= 26),
+    B('k5', '⚡', 'Energie', '5.000 kcal verbrannt', kc >= 5000), B('k25', '🌞', 'Kraftwerk', '25.000 kcal verbrannt', kc >= 25000),
+    B('v10', '🏗', 'Zehn Tonnen', '10 Tonnen bewegt', vol >= 10000), B('v100', '🚂', 'Lokomotive', '100 Tonnen bewegt', vol >= 100000),
+    B('long', '⏱', 'Ausdauernd', 'Eine Einheit über 60 Minuten', log.some((s) => s.dur >= 3600)), B('early', '🌅', 'Frühaufsteher', 'Training vor 7 Uhr', log.some((s) => new Date(s.date).getHours() < 7)), B('hard', '🥵', 'Alles gegeben', 'Anstrengung 10 von 10', log.some((s) => s.rpe >= 10)),
+  ];
+}

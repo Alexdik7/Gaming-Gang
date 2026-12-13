@@ -55,3 +55,11 @@ test('Jede Übung hat eine eigene 3D-Bewegung, Beschreibungen finden die passend
   assert.equal(A.guess('Liegestütze mit engen Händen')[0].k, 'pushclose');
   assert.equal(A.moveOf({ mv: 'squat' }), M.squat);
 });
+
+test('Abzeichen und Serie', async () => {
+  const ST = await import('../js/stats.js'), W = 7 * 864e5, t0 = new Date(2026, 0, 5, 18).getTime();
+  const log = [0, 1, 2].map((i) => ({ date: t0 + i * W, dur: 1800, rpe: 6, kcal: 200, items: [] }));
+  const b = Object.fromEntries(ST.badges(log).map((x) => [x.id, x.got]));
+  assert.ok(b.n1 && b.w3 && !b.n5 && !b.w8 && !b.long);
+  assert.equal(ST.streak(log, t0 + 2 * W + 864e5), 3);
+});
