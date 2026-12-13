@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.80.0 (Erbattacke):** Der Schlüpfling bringt eine Attacke der Eltern mit (`erbe(sp, eltern)` → `state.ei.erb`): die stärkste Schadensattacke eines Elternteils, die zu seinem Typ passt oder Normal ist und die er mit Lv 5 noch nicht könnte.
+
 **v1.79.1:** Das getragene Ei steht im Team-Bildschirm oben rechts (Balken, „noch etwa n Schritte“, wackelt kurz vor dem Schlüpfen).
 
 **v1.79.0 (Eier vom Hegehof):** Imke hat zwei Plätze (`state.hege`, `state.hege2`) und ein Menü (abholen/abgeben/Ei/Tschüss). Teilen die zwei Mythen einen Typ oder die Linie (`passt`), liegt nach 400 gemeinsamen Schritten ein Ei im Heu (`eiStand`, `state.hegePaar`). Das Ei (`state.ei = { sp, bis, nat, star }`, eines zur Zeit) trägt man unsichtbar mit; nach 300 Schritten schlüpft die Grundform (`grundform`) der zuerst abgegebenen Mythe auf Lv 5 mit dem Wesen eines Elternteils, selten als Sternform (`HG.step` in story.step). Wächter und Boten legen keine Eier.
