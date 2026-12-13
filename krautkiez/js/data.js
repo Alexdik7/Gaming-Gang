@@ -35,7 +35,7 @@ export const BAL = {
   friend: 60,            // ab dieser Beziehung gilt der Vorteil des Kunden
   gift: 6,               // Beziehung pro Geschenk (1× pro Tag und Kunde)
   fertYield: 1.25, pestEvery: 260, pestDmg: 0.006,
-  dur: { pest: 1.1, fert: 0.6, mix: 0.45, plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6 },
+  dur: { pest: 1.1, fert: 0.6, mix: 0.45, plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6, punch: 0.45 },
 };
 
 // Zuchtziel einer eigenen Kreuzung: g = Wachstumszeit, y = Ertrag dazu, p = Preis
@@ -167,7 +167,7 @@ export const GEAR = [
   { name: 'Fäuste', pw: 1, cost: 0 }, { name: 'Baseballschläger', pw: 2, cost: 300 },
   { name: 'Elektroschocker', pw: 3, cost: 900 }, { name: 'Schrotflinte', pw: 5, cost: 2500 },
 ];
-export const GANG = { rank: 3, guard: 250, maxGuards: 4, wage: 15, every: 150, raidP: 0.6, warn: 70, here: 3, hereR: 9, pay: 1.1, loot: 30, look: { top: 0x23262b, leg: 0x23262b, hair: 0x14181c, skin: 0xd9a57c } };
+export const GANG = { rank: 3, guard: 250, maxGuards: 4, wage: 15, every: 150, raidP: 0.6, warn: 70, here: 3, hereR: 9, fightT: 14, maxHits: 6, pay: 1.1, loot: 30, look: { top: 0x23262b, leg: 0x23262b, hair: 0x14181c, skin: 0xd9a57c } };
 export const PAL = {
   name: 'Mo', after: 5, tip: 25, look: { top: 0xf2c14e, leg: 0x3a4a6a, hair: 0x2a1d14, skin: 0xb98058 },
   lv: [
