@@ -7,8 +7,9 @@ import { ROWS, UPPER, points, totals, BONUS_AT } from './games/wuerfel.js';
 import { POOL } from './games/slf.js';
 import { sfx } from './sfx.js';
 import { install } from './ui2.js';
+import { install as install3 } from './ui3.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const Q = new URLSearchParams(location.search);
@@ -46,6 +47,7 @@ function wire(s) {
   sess = s; U = {}; LS.set('last', s.isHost ? '' : s.view ? s.view.code : s.code);
   s.on = v => { V = v; render(); };
   s.onStatus = net;
+  s.onX = d => { const ui = V && V.gid && UI[V.gid]; if (ui && ui.x) ui.x(d); };
   s.onEnd = why => { leave(true); toast(why); };
   awake();
 }
@@ -113,6 +115,15 @@ function lobby() {
     const o = GAMES.max.options(V.opts.max), dis = V.host ? '' : 'disabled';
     opt = `<section class="card opts"><h3>Leben</h3><div class="seg">${[3, 5].map(r => `<button class="${o.lives === r ? 'on' : ''}" data-a="oset" data-k="lives" data-v="${r}" ${dis}>${r} ♥</button>`).join('')}</div>
       <p class="hint" style="margin-top:12px">Verdeckt würfeln, eine Zahl ansagen (die höhere Augenzahl zuerst) und weitergeben. Der Nächste glaubt und muss höher ansagen – oder deckt auf. Wer falsch liegt, verliert ein Leben. Am besten zu dritt oder mehr.</p></section>`;
+  } else if (V.sel === 'mm') {
+    const o = GAMES.mm.options(V.opts.mm), dis = V.host ? '' : 'disabled';
+    opt = `<section class="card opts"><h3>Runden <small>jeder zeichnet einmal pro Runde</small></h3><div class="seg">${[1, 2, 3].map(r => `<button class="${o.rounds === r ? 'on' : ''}" data-a="oset" data-k="rounds" data-v="${r}" ${dis}>${r}</button>`).join('')}</div>
+      <h3>Zeit zum Zeichnen</h3><div class="seg">${[60, 80, 100].map(r => `<button class="${o.secs === r ? 'on' : ''}" data-a="oset" data-k="secs" data-v="${r}" ${dis}>${r} s</button>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">Wer zeichnet, sucht sich eins von drei Wörtern aus und malt mit dem Finger. Alle anderen tippen ihre Vermutung ein – je schneller, desto mehr Punkte. Zur Halbzeit gibt es den ersten Buchstaben.</p></section>`;
+  } else if (V.sel === 'spion') {
+    const o = GAMES.spion.options(V.opts.spion), dis = V.host ? '' : 'disabled';
+    opt = `<section class="card opts"><h3>Fragerunde</h3><div class="seg">${[3, 5, 8].map(r => `<button class="${o.mins === r ? 'on' : ''}" data-a="oset" data-k="mins" data-v="${r}" ${dis}>${r} Min.</button>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">Alle sehen denselben geheimen Ort – nur der Spion nicht. Stellt euch reihum laut Fragen zum Ort („Was hast du dort an?“). Danach stimmt ihr ab, wer der Spion ist. Der Spion gewinnt, wenn er unerkannt bleibt oder den Ort errät.</p></section>`;
   } else if (V.sel === 'wuerfel') opt = `<section class="card opts"><p class="hint">Reihum würfeln: bis zu 3 Würfe, Würfel antippen zum Behalten, dann ein Feld eintragen. Geht auch mit mehreren Spielern an einem Handy.</p></section>`;
   const ok = n >= g.min && n <= g.max;
   return head(`<button class="code" data-a="share"><small>Raumcode</small><b>${esc(V.code)}</b></button>`, `<button class="ic" data-a="share" aria-label="Einladen">⤴</button>`) + `<div class="scroll">
@@ -122,9 +133,9 @@ function lobby() {
 }
 
 function endScreen() {
-  const rk = GAMES[V.gid].ranking(V.st), top = rk[0].pts;
+  const G = GAMES[V.gid], rk = G.ranking(V.st), top = rk[0].pts, wins = rk.filter(r => r.pts === top);
   return head(`<div class="ttl">${GAMES[V.gid].name}</div>`) + `<div class="scroll end"><div class="confetti">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 6) * .25}s;--c:var(--p${i % 6})"></i>`).join('')}</div>
-    <div class="crown">🏆</div><h1 class="win">${rk.filter(r => r.pts === top).map(r => esc(r.name)).join(' & ')} gewinnt!</h1>
+    <div class="crown">🏆</div><h1 class="win">${G.title ? esc(G.title(V.st)) : wins.map(r => esc(r.name)).join(' & ') + (wins.length > 1 ? ' gewinnen!' : ' gewinnt!')}</h1>${G.note ? `<p class="hint note">${esc(G.note(V.st))}</p>` : ''}
     <section class="card rank">${rk.map((r, i) => `<div class="rk ${r.pts === top ? 'first' : ''}"><em>${r.pts === top ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1 + '.'}</em>${av(V.st.ps[r.i])}<b>${esc(r.name)}</b><span>${r.txt || r.pts}</span></div>`).join('')}</section></div>
     <footer>${V.host ? `<div class="mrow"><button class="btn ghost" data-a="tolobby">Anderes Spiel</button><button class="btn" data-a="again">Nochmal</button></div>` : `<p class="wait"><span class="dots"></span> Der Gastgeber entscheidet, wie es weitergeht</p>`}</footer>`;
 }
@@ -169,6 +180,7 @@ UI.wuerfel = {
 // ---------------------------------------------------------------- Stadt-Land-Fluss
 const myPi = () => V.mine.length ? V.mine[0] : -1;
 UI.slf = {
+  live: () => V.st.phase === 'write',
   key: () => 'slf:' + V.st.phase + ':' + V.st.round + (V.st.phase === 'write' ? '' : ':' + Math.random()),
   render() {
     const st = V.st, pi = myPi();
@@ -222,6 +234,7 @@ UI.slf = {
 setInterval(() => UI.slf.clock(), 200);
 
 install({ UI, av, esc, head, modal, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, get V() { return V; }, get U() { return U; } });
+install3({ UI, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, app, render: () => render(), get V() { return V; }, get U() { return U; } });
 
 // ---------------------------------------------------------------- Zeichnen
 const cmd = (c, pi) => sess && sess.act({ t: 'cmd', pi: pi !== undefined ? pi : V.gid === 'wuerfel' ? V.st.turn : myPi(), c });
@@ -232,7 +245,7 @@ function render() {
   else if (!V.gid) { key = 'lobby'; html = lobby; }
   else if (V.st.over) { key = 'end' + V.gid; html = endScreen; if (lastKey !== key) sfx.win(); }
   else { ui = UI[V.gid]; key = ui.key(); html = () => ui.render(); }
-  if (key === lastKey && ui && ui.patch && V.st.phase === 'write') { ui.patch(); return; }
+  if (key === lastKey && ui && ui.patch && ui.live && ui.live()) { ui.patch(); return; }
   if (key === 'home' && lastKey === 'home' && document.activeElement && document.activeElement.tagName === 'INPUT') return;
   const sc = app.querySelector('.scroll'), top = sc && key.split(':')[0] === lastKey.split(':')[0] ? sc.scrollTop : 0;
   const fresh = key.split(':').slice(0, 3).join(':') !== lastKey.split(':').slice(0, 3).join(':');
@@ -281,10 +294,15 @@ app.addEventListener('input', e => {
 });
 app.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  if (e.target.dataset.enter) { e.preventDefault(); const ga = V && V.gid && UI[V.gid].acts[e.target.dataset.enter]; if (ga) ga({}); return; }
   if (e.target.id === 'cd') { e.target.blur(); A.join(); return; }
   const all = [...app.querySelectorAll('input:not([disabled])')], i = all.indexOf(e.target);
   if (i >= 0 && i < all.length - 1) all[i + 1].focus(); else e.target.blur();
 });
+
+// iPhone-Tastatur: die App schrumpft auf den sichtbaren Bereich, damit Eingabefeld und Knöpfe über der Tastatur bleiben
+const vv = window.visualViewport;
+if (vv) { const fitV = () => { const r = document.documentElement.style; r.setProperty('--vh', vv.height + 'px'); r.setProperty('--vt', vv.offsetTop + 'px'); }; vv.addEventListener('resize', fitV); vv.addEventListener('scroll', fitV); fitV(); }
 
 render();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

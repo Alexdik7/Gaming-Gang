@@ -119,6 +119,44 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEHLER: ' + msg); };
   for (const p of [a, b, c]) await p.waitForSelector('.win', { timeout: 9000 }); assert(/Alex/.test(await b.textContent('.win')), 'Alex gewinnt Mäxchen');
   await shot(b, '9_max_ende');
 
+  // ---- Montagsmaler: Wort wählen, zeichnen (Striche kommen bei den anderen an), raten
+  await a.click('[data-a=tolobby]'); await b.waitForSelector('.pls'); await a.click('[data-a=sel][data-g=mm]'); await a.click('[data-a=oset][data-k=rounds][data-v="1"]'); await a.click('[data-a=start]');
+  await a.waitForSelector('[data-a=pick]'); await b.waitForSelector('.bigIc'); await shot(a, 'a_mm_wahl');
+  await a.click('[data-a=pick][data-i="0"]'); for (const p of [a, b, c]) await p.waitForSelector('#cv');
+  const word = (await V(a)).st.word; assert(word && (await V(b)).st.word === '' && /_/.test((await V(b)).st.mask), 'Wort bleibt für Rater geheim');
+  const box = await a.locator('#cv').boundingBox(), at = (x, y) => [box.x + box.width * x, box.y + box.height * y];
+  const line = async pts => { await a.mouse.move(...at(...pts[0])); await a.mouse.down(); for (const q of pts.slice(1)) await a.mouse.move(...at(...q), { steps: 6 }); await a.mouse.up(); };
+  await line([[.25, .8], [.25, .45], [.75, .45], [.75, .8], [.25, .8]]); await a.click('.ink[data-c="1"]'); await line([[.2, .45], [.5, .18], [.8, .45]]);
+  await a.click('.ink[data-c="2"]'); await a.click('.wd[data-w="30"]'); await line([[.45, .8], [.45, .62], [.56, .62], [.56, .8]]);
+  await a.click('.ink[data-c="4"]'); await line([[.1, .1], [.1, .1]]); await a.click('[data-a=undo]');
+  await b.waitForFunction(() => TR.U.strokes.length === 3); await a.waitForTimeout(250);
+  const cnt = p => p.evaluate(() => TR.U.strokes.reduce((n, s) => n + s.p.length, 0));
+  assert(await cnt(b) === await cnt(a) && await cnt(c) === await cnt(a) && await cnt(a) > 40, 'Zeichnung kommt vollständig an: ' + await cnt(a) + '/' + await cnt(b));
+  assert(await a.evaluate(() => TR.sess.room.st.strokes.reduce((n, s) => n + s.p.length, 0)) === await cnt(a), 'Gastgeber hat denselben Stand');
+  await b.fill('#gi', 'Hochhaus'); await b.press('#gi', 'Enter'); await a.waitForSelector('.chat p'); await shot(a, 'a_mm_zeichner');
+  await shot(b, 'a_mm_rater');
+  await b.fill('#gi', word.toLowerCase()); await b.click('[data-a=guess]'); await b.waitForSelector('#mmF .wait'); assert((await V(b)).st.word === word && (await V(c)).st.word === '', 'nur wer es hat, sieht das Wort');
+  assert(await cnt(b) === await cnt(a), 'Zeichnung bleibt nach dem Raten stehen');
+  await c.fill('#gi', word); await c.press('#gi', 'Enter'); for (const p of [a, b, c]) await p.waitForSelector('.shw'); await shot(c, 'a_mm_aufloesung');
+  m = await V(a); assert(m.st.total[0] === 10 && m.st.total[1] > 10 && m.st.total[2] > 10, 'Punkte ' + m.st.total);
+  await a.evaluate(() => { const st = TR.sess.room.st; st.k = st.rounds * st.ps.length - 1; st.end = 0; });
+  for (const p of [a, b, c]) await p.waitForSelector('.win', { timeout: 9000 });
+
+  // ---- Spion: Rollen ansehen, abstimmen, letzte Chance
+  await a.click('[data-a=tolobby]'); await b.waitForSelector('.pls'); await a.click('[data-a=sel][data-g=spion]'); await shot(a, 'b_lobby6'); await a.click('[data-a=start]');
+  for (const p of [a, b, c]) { await p.waitForSelector('.role'); await p.click('.role'); await p.waitForSelector('.role.open'); }
+  const sp = await a.evaluate(() => ({ spy: TR.sess.room.st.spy, word: TR.sess.room.st.word })), pages = [a, b, c], spyP = pages[sp.spy], inno = pages[(sp.spy + 1) % 3];
+  assert(/Spion/.test(await spyP.textContent('.role')) && !(await spyP.content()).includes('>' + sp.word + '</b>'), 'Spion sieht den Ort nicht');
+  assert((await inno.textContent('.role')).includes(sp.word), 'die anderen sehen den Ort');
+  await shot(inno, 'b_spion_ort'); await shot(spyP, 'b_spion_spion');
+  await a.click('[data-a=call]'); await a.click('#modal [data-m=ok]'); for (const p of pages) await p.waitForSelector('.votes');
+  for (let i = 0; i < 3; i++) if (i !== sp.spy) await pages[i].click(`.vote[data-p="${sp.spy}"]`);
+  await spyP.waitForFunction(() => TR.V.st.voted.filter(v => v).length === 2); await shot(spyP, 'b_spion_wahl');
+  await spyP.click(`.vote[data-p="${(sp.spy + 1) % 3}"]`); await spyP.waitForSelector('.pc:not([disabled])'); await shot(inno, 'b_spion_enttarnt');
+  const wrong = await spyP.evaluate(w => TR.V.st.list.find(x => x !== w), sp.word); await spyP.click(`.pc[data-w="${wrong}"]`);
+  for (const p of pages) await p.waitForSelector('.win'); assert(/enttarnt/.test(await inno.textContent('.win')), 'Spion verliert');
+  await shot(inno, 'b_spion_ende');
+
   // ---- Gastgeber schließt den Raum
   await a.click('[data-a=exit]'); await a.click('[data-m=ok]'); await b.waitForSelector('.home'); await a.waitForSelector('.home');
   assert(!errs.length, 'Konsolenfehler: ' + errs.join(' | '));
