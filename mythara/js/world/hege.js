@@ -1,6 +1,6 @@
 // Hegehof in Erlenfurt: Eine Mythe bleibt bei Hegerin Imke und wächst mit, während du unterwegs bist.
 import { MAPS } from './maps.js';
-import { SPECIES, TYPES } from '../data/data.js';
+import { SPECIES, TYPES, MOVES } from '../data/data.js';
 import { gainXp, xpFor, monName, restore, mkMon } from '../data/mon.js';
 
 export const HEGE = { schritte: 180, preis: 40, ei: 400, brut: 300 }; // Ei nach 400 Schritten zu zweit, schlüpft nach 300 Schritten // alle 180 Schritte ein Level, 40 Kr je Level
@@ -20,14 +20,17 @@ const einzig = sp => sp === 'sturmgroll' || !SPECIES[sp].evo && !vorMap()[sp] &&
 export const passt = (a, b) => !einzig(a.sp) && !einzig(b.sp) && (grundform(a.sp) === grundform(b.sp) || SPECIES[a.sp].types.some(t => SPECIES[b.sp].types.includes(t)));
 export function eiStand(s) { const a = s.hege, b = s.hege2; if (!a || !b) return null; if (!passt(a.m, b.m)) return { ok: false };
   const rest = HEGE.ei - ((s.steps || 0) - (s.hegePaar ?? (s.steps || 0))); return { ok: true, rest: Math.max(0, rest), da: rest <= 0 }; }
+// Erbattacke: die stärkste Attacke der Eltern, die zum Typ des Jungen passt (oder Normal ist) und die es mit Lv 5 noch nicht könnte.
+export function erbe(sp, eltern) { const S = SPECIES[sp], hat = new Set(S.learn.filter(([l]) => l <= 5).map(x => x[1]));
+  return eltern.flatMap(m => m.moves).filter(id => MOVES[id] && id !== 'ringen' && !hat.has(id) && MOVES[id].p > 0 && (S.types.includes(MOVES[id].t) || MOVES[id].t === 'normal')).sort((a, b) => MOVES[b].p - MOVES[a].p)[0] || null; }
 const paarNeu = s => { s.hegePaar = s.hege && s.hege2 ? s.steps || 0 : null; };
 // Schritt-Haken: Das getragene Ei schlüpft unterwegs.
 export async function step(G, W) { const s = G.state, e = s.ei; if (!e) return; const rest = e.bis - (s.steps || 0);
   const { say, toast } = await import('../ui/ui.js'), { sfx } = await import('../engine.js');
   if (rest === 100) return toast('Das Ei wackelt ein wenig.'); if (rest === 20) return toast('Im Ei knackt es!'); if (rest > 0 || W.M.raetsel) return;
-  W.busy = true; const m = mkMon(e.sp, 5); if (e.nat) m.nat = e.nat; if (e.star) m.star = true; m.bond = 30; s.ei = null; s.caught[m.sp] = s.seen[m.sp] = 1;
+  W.busy = true; const m = mkMon(e.sp, 5); if (e.nat) m.nat = e.nat; if (e.star) m.star = true; m.bond = 30; if (e.erb && MOVES[e.erb] && !m.moves.includes(e.erb)) { if (m.moves.length >= 4) m.moves.shift(); m.moves.push(e.erb); } s.ei = null; s.caught[m.sp] = s.seen[m.sp] = 1;
   const voll = s.team.length >= 6; (voll ? (s.box ||= []) : s.team).push(m); sfx.get();
-  await say(['Oh? Das Ei bewegt sich …', `${monName(m)} ist geschlüpft!` + (voll ? ' Dein Team ist voll – es wartet im Mythen-Lager.' : '')]); G.autosave?.(); W.busy = false; }
+  await say(['Oh? Das Ei bewegt sich …', `${monName(m)} ist geschlüpft!` + (e.erb && m.moves.includes(e.erb) ? ` Es kennt schon ${MOVES[e.erb].n} – das hat es von den Eltern.` : '') + (voll ? ' Dein Team ist voll – es wartet im Mythen-Lager.' : '')]); G.autosave?.(); W.busy = false; }
 export async function talk(G, n) { if (n.id !== 'hg_imke') return false;
   const { say, choose, toast } = await import('../ui/ui.js'), { sfx } = await import('../engine.js'), s = G.state, N = { name: n.name }, nm = m => m.nick || monName(m);
   if (!s.hege && s.hege2) { s.hege = s.hege2; s.hege2 = null; }
@@ -43,7 +46,7 @@ export async function talk(G, n) { if (n.id !== 'hg_imke') return false;
       const m = s.team.splice(i, 1)[0]; restore(m); s[s.hege ? 'hege2' : 'hege'] = { m, ab: s.steps || 0 }; paarNeu(s); sfx.ok(); G.autosave?.();
       await say(`Imke: ${nm(m)} ist bei mir in guten Händen.` + (s.hege2 ? (passt(s.hege.m, s.hege2.m) ? ' Oh, die zwei beschnuppern sich schon.' : ' Hm. Die zwei halten Abstand.') : ''), N); continue; }
     if (k === 'ei') { if (s.ei) { await say('Imke: Du trägst schon ein Ei. Eins nach dem anderen!', N); continue; }
-      const P = [s.hege.m, s.hege2.m], sp = grundform(P[0].sp); s.ei = { sp, bis: (s.steps || 0) + HEGE.brut, nat: P[Math.random() < 0.5 ? 0 : 1].nat, star: Math.random() < 1 / 40 || undefined }; s.hegePaar = s.steps || 0; sfx.get(); G.autosave?.();
+      const P = [s.hege.m, s.hege2.m], sp = grundform(P[0].sp); s.ei = { sp, bis: (s.steps || 0) + HEGE.brut, nat: P[Math.random() < 0.5 ? 0 : 1].nat, erb: erbe(sp, P) || undefined, star: Math.random() < 1 / 40 || undefined }; s.hegePaar = s.steps || 0; sfx.get(); G.autosave?.();
       await say([`Du erhältst ein Ei!`, `Imke: Trag es warm bei dir. Nach etwa ${HEGE.brut} Schritten schlüpft es.`], N); continue; }
     const h = s[k], m = h.m, z = zuwachs(s, h), kost = z * HEGE.preis; if (s.money < kost) { sfx.bump(); await say('Imke: Dafür reicht dein Geld nicht. Sie bleibt gern noch.', N); continue; }
     s.money -= kost; let neu = 0; if (z) for (const e of gainXp(m, xpFor(m.lvl + z) - m.xp)) if (e.t === 'learn') { if (e.full) { m.moves.shift(); m.moves.push(e.id); } neu++; }
