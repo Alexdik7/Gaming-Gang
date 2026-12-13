@@ -1,7 +1,7 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
-import { TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS, ISLE, PALMS } from './data.js';
+import { SCOUT, TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS, ISLE, PALMS } from './data.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const HOLD = { water: 'can', fill: 'can', harvest: 'scis', pack: 'bag', deal: 'bag', sample: 'bag', mix: 'bag', plant: 'seed', pest: 'spray', fert: 'fert' };
@@ -665,6 +665,13 @@ export class View {
         g.bags = [0, 1, 2, 3, 4].map(() => box(g, 0xdfe8d0, 0.16, 0.1, 0.2, 0, 0.61, 0)); g.ph = 0;
       }
       if (this.belt) { this.belt.visible = on; if (on) { if (m.busy) this.belt.ph += dt * 1.6; this.belt.bags.forEach((b, i) => { const u = (this.belt.ph + i / 5) % 1; b.position.x = -0.85 + u * 1.7; b.visible = m.busy; }); } }
+    }
+    if (s.scout) {   // Späherin steht vor der Haustür und schaut zur nächsten Streife
+      let f = this.scoutF; if (!f) { f = this.scoutF = figure(SCOUT.look, false, 11); f.hs = 0.92; f.k = 0.01; f.position.set(SCOUT.post[0], 0, SCOUT.post[1]); this.sc.add(f); }
+      f.k += (1 - f.k) * Math.min(1, dt * 6);
+      let c = null, cd = 1e9; for (const q of sim.cops) { const d = Math.hypot(q.x - f.position.x, q.z - f.position.z); if (d < cd) { cd = d; c = q; } }
+      const near = Math.hypot(p.x - f.position.x, p.z - f.position.z) < 3, t = near || !c ? p : c;
+      turn(f, Math.atan2(t.x - f.position.x, t.z - f.position.z), dt); f.wave = near || cd < 9; f.anim(dt, false, false);
     }
     if (s.pal) {
       let f = this.palF; if (!f) { f = this.palF = figure(PAL.look, true, 3); f.hs = 0.8; f.k = 0.01; this.sc.add(f); }

@@ -144,7 +144,8 @@ export const TEAM = {
 
 // Späherin (v3.3): zweite Loyalitäts-Figur – steht Schmiere, der Verdacht der Polizei steigt langsamer
 export const SCOUT = {
-  name: 'Juna', rank: 2, col: 0x8a5cd6,
+  name: 'Juna', rank: 2, col: 0x8a5cd6, post: [-2.3, 1.0], warnR: 11, warnEvery: 25,
+  look: { top: 0x8a5cd6, leg: 0x2c3447, hair: 0x3a2418, skin: 0xe6b58f },
   lv: [
     { xp: 0, title: 'Aufpasserin', slow: 0.15, text: 'Verdacht steigt 15 % langsamer' },
     { xp: 3, title: 'Späherin', slow: 0.25, text: 'Verdacht steigt 25 % langsamer' },
