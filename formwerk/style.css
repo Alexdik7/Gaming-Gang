@@ -376,3 +376,11 @@ body { background: radial-gradient(120% 60% at 50% -10%, #1b1f2b 0%, var(--bg) 6
 .glc details { border-top: 1px solid var(--ln); } .glc details:first-of-type { border-top: 0; } .glc summary { padding: 13px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; } .glc summary::-webkit-details-marker { display: none; }
 .glc summary::after { content: '＋'; color: var(--mu); } .glc details[open] summary::after { content: '−'; } .glc details p { margin: 0 0 14px; color: var(--mu); line-height: 1.5; font-size: 14px; }
 .grow { border: 1px solid var(--ac); }
+
+/* v1.8: geführte erste Woche, einfache Ernährungs-Ansicht */
+.gd1 { border: 1px solid var(--ac); } .gd1 .vt { margin-top: 0; display: flex; justify-content: space-between; } .gd1 h3 { margin: 4px 0 0; text-transform: none; letter-spacing: 0; font-size: 19px; color: var(--tx); }
+.gtk { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 12px; margin-top: 8px; border-radius: 14px; background: var(--c2); color: var(--tx); }
+.gtk i { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ln); display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 800; color: #06281b; }
+.gtk span { flex: 1; font-weight: 600; font-size: 15px; } .gtk small { display: block; font-weight: 400; color: var(--mu); font-size: 12px; margin-top: 1px; } .gtk em { font-style: normal; color: var(--mu); }
+.gtk.got i { background: var(--ok); border-color: var(--ok); } .gtk.got span { color: var(--mu); text-decoration: line-through; } .gtk.got small { text-decoration: none; }
+.smp { margin: 8px 0 0; } .smc { text-align: left; margin: 10px 0; }

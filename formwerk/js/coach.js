@@ -104,3 +104,25 @@ export const GLOSS = {
   kh: ['Kohlenhydrate', 'Der schnelle Treibstoff: Brot, Reis, Nudeln, Kartoffeln, Obst, Hafer. Geben Kraft fürs Training. Sie machen nicht von sich aus dick – es zählt die Kalorienmenge.'],
   fett: ['Fett', 'Wichtig für Hormone und Vitamine. Steckt in Öl, Nüssen, Avocado, Käse. Hat pro Gramm mehr als doppelt so viele Kalorien wie Eiweiß oder Kohlenhydrate.'],
 };
+
+GLOSS.erwartung = ['Was ist normal?', 'Nach 4 Wochen: Die Übungen fühlen sich sicherer an und du schaffst mehr Wiederholungen – das ist vor allem Übung. Nach 8 Wochen: spürbar mehr Kraft, Kleidung sitzt etwas anders. Nach 12 Wochen: Auch andere sehen es. Die Waage schwankt täglich um 1–2 kg durch Wasser und Essen – schau nur auf den Trend über Wochen. Eine verpasste Einheit ändert nichts, Aufhören schon.'];
+/** Geführte erste Woche: [Tag, Schlüssel, Aufgabe, Hinweis]. Ob eine Aufgabe erledigt ist, prüft app.js (`gDone`). */
+export const WEEK1 = [
+  [1, 'plan', 'Trainingsplan erstellen', 'Ziel wählen, kurzer Test, fertig'],
+  [1, 'nut', 'Ernährungsziel festlegen', 'Die App rechnet deine Kalorien aus'],
+  [1, 'g_satz', 'Lesen: Was ist ein Satz?', '20 Sekunden'],
+  [2, 't1', 'Erstes Training', 'Langsam und sauber – es muss nicht perfekt sein'],
+  [2, 'water', '2 Liter Wasser trinken', 'Unten bei Gesundheit antippen'],
+  [3, 'food1', 'Eine Mahlzeit eintragen', 'Suchen oder Barcode scannen'],
+  [3, 'g_muskelkater', 'Lesen: Muskelkater oder Schmerz?', 'Heute ist Ruhetag'],
+  [4, 't2', 'Zweites Training', 'Zu schwer? Im Training auf „Zu schwer“ tippen'],
+  [4, 'tip', 'Technik einer Übung ansehen', 'Darauf achten und häufige Fehler'],
+  [5, 'food3', 'Einen ganzen Tag Essen eintragen', 'Mindestens drei Einträge'],
+  [5, 'g_eiweiss', 'Lesen: Wozu Eiweiß?', 'Ruhetag'],
+  [6, 't3', 'Drittes Training', 'Vergleiche mit dem ersten Mal'],
+  [6, 'sleep', 'Schlaf eintragen', 'Unten bei Gesundheit'],
+  [7, 'weight', 'Körpergewicht eintragen', 'Morgens, immer zur gleichen Zeit'],
+  [7, 'week', 'Wochenrückblick ansehen', 'Was lief gut?'],
+  [7, 'g_erwartung', 'Lesen: Was ist nach 4, 8, 12 Wochen normal?', 'Damit du dranbleibst'],
+];
+export const WEEK1_DAYS = ['', 'Startklar machen', 'Erstes Training', 'Ruhetag', 'Zweites Training', 'Ruhetag: Essen im Blick', 'Drittes Training', 'Rückblick'];
