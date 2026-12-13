@@ -2,6 +2,7 @@
 // Schiff ab Fjordholm (nach dem Thing von Ysmar, flags.ys_solmere), Hafenstadt Safrana, Dünenweg mit den ersten Solmere-Mythen.
 // Wüsten-Aussehen: MAPS[id].sand + MAPS[id].terr (WUESTE) – Bäume werden Palmen, Tannen Kakteen (world.js), Gras wird trocken.
 // In ganz Solmere steht die Sonne still (world.update: welt 3 → Zeit 12:30, bis flags.so_nacht).
+import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -57,7 +58,7 @@ TRAVEL.push(['safrana', 13, 15, 'Safrana (Solmere)']);
 const LADEN = [['glanzsiegel', 160], ['schlummersiegel', 200], ['glutsiegel', 220], ['kraeutertee', 110], ['heilkraut', 35], ['aethertrank', 90], ['sandstein', 900], ['lichtstein', 900]];
 async function laden(G, N) {
   const s = G.state; await say('Leyla: Guten Mittag! Bei mir gibt es alles außer Schatten. Der ist aus.', N);
-  for (;;) { const c = await choose([...LADEN.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 190 }); if (c === null || c === LADEN.length) return; const [k, p] = LADEN[c]; if (s.money < p) { sfx.bump(); toast('Zu wenig Kronen.'); continue; } s.money -= p; await G.give(k, 1, true); }
+  return handel(G, LADEN);
 }
 export function onMap(G, id) { const s = G.state; if (MAPS[id]?.welt === 3) { s.flags.welt = 3; if (id === 'safrana') (s.visited ||= {}).safrana = 1; } }
 export function goal(s) {

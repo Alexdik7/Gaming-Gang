@@ -1,4 +1,5 @@
 // Kapitel 1, zweite Hälfte: Pass, Erlenfurt, Außenposten. Frühere Entscheidungen (Falke, Pass, Ruf) verändern Gespräche, Kämpfe und das Ende.
+import { handel } from '../ui/laden.js';
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo, tween } from '../engine.js';
 import { T } from '../art/tiles.js';
@@ -166,14 +167,7 @@ export async function shop2(G, N) {
   if (what === null) return;
   if (what === 2) return aushang(G);
   if (what === 1) list.splice(0, list.length, ...HOLD_SHOP);
-  for (;;) { const c = await choose([...list.map(([k, p]) => ({ label: G.item(k).n, right: Math.round(p * (cheap ? 0.9 : 1)) + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 170 });
-    if (c === null || c === list.length) return;
-    const [k, p0] = list[c], p = Math.round(p0 * (cheap ? 0.9 : 1));
-    if (s.money < p) { await say('Rike: Dafür reicht es nicht.', N); continue; } s.money -= p;
-    s.bag[k] = (s.bag[k] || 0) + 1;
-    sfx.get();
-    toast(`${G.item(k).n} gekauft`);
-    }
+  return handel(G, list, { mul: cheap ? 0.9 : 1 });
 }
 // Finale: Sturmgroll an der Pumpe. Der Falke und der Ruf bestimmen, wie schwer es wird – die letzte Entscheidung, wie es weitergeht.
 async function finale(G, n, W) {

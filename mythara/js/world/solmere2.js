@@ -2,6 +2,7 @@
 // Karawanenstraße (Durst: MAPS[id].vorrat + schritt, Brunnen füllen auf), die Glöckner, Stadt Qasr, Brunnenhalle (Krug-Rätsel).
 // Orden von Solmere zählen ab 17 (flags.orden_17 …). Jede Halle hütet eine Stunde (A.stunde) – zusammen der Spruch von den acht Stunden.
 // Spätere Etappen hängen Hallen per SO_HALLEN.push ein; jede Halle bringt sperre(s)/nach(G, N)/reden(s) mit, Kampf und Orden laufen hier.
+import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -111,7 +112,7 @@ const BRUNNEN = [[11, 42], [22, 34], [4, 25], [22, 16], [4, 7]];
 const LADEN = [['glanzsiegel', 160], ['flutsiegel', 220], ['schwersiegel', 220], ['kraeutertee', 110], ['heilkraut', 35], ['aethertrank', 90], ['flutstein', 900], ['felsstein', 900]];
 async function laden(G, N) {
   const s = G.state; await say('Nabil: Guten Mittag. Hier wird alles abgemessen – auch der Preis.', N);
-  for (;;) { const c = await choose([...LADEN.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 190 }); if (c === null || c === LADEN.length) return; const [k, p] = LADEN[c]; if (s.money < p) { sfx.bump(); toast('Zu wenig Kronen.'); continue; } s.money -= p; await G.give(k, 1, true); }
+  return handel(G, LADEN);
 }
 export function onMap(G, id) { const s = G.state; if (id === 'karawanenstrasse') { s.durst = 0; s.brunnen = null; } if (id === 'qasr') { s.flags.so_qasr = true; (s.visited ||= {}).qasr = 1; } if (id !== 'so_halle17') lauf = 0; }
 export function goal(s) {
