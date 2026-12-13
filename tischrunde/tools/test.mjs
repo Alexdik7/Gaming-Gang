@@ -76,3 +76,79 @@ test('Stadt-Land-Fluss: Ablauf, Punkte, Gegenstimmen, Sichtbarkeit', () => {
   slf.tick(st, 9e12); slf.cmd(st, 0, { t: 'next' }, 9e12, rnd);
   assert.ok(st.over); assert.equal(slf.ranking(st)[0].name, 'S0'); assert.equal(new Set(st.used).size, 3);
 });
+
+// ---------------------------------------------------------------- v0.2
+import { mau, canPlay, suit, rank, HAND, PAUSE } from '../js/games/mau.js';
+import { max, ORDER, rk, val, fmt, SHOW } from '../js/games/max.js';
+const C = (s, r) => s * 8 + r;   // Karte aus Farbe 0–3 und Wert 0–7 (7,8,9,10,B,D,K,A)
+
+test('Mau-Mau: was passt worauf', () => {
+  const t = { top: C(2, 2), suit: 2, pend: 0 };
+  assert.ok(canPlay(t, C(2, 7))); assert.ok(canPlay(t, C(0, 2))); assert.ok(!canPlay(t, C(0, 3))); assert.ok(canPlay(t, C(1, 4)), 'Bube geht immer');
+  assert.ok(!canPlay({ top: C(2, 0), suit: 2, pend: 2 }, C(2, 5)), 'auf die 7 nur eine 7'); assert.ok(canPlay({ top: C(2, 0), suit: 2, pend: 2 }, C(3, 0)));
+  const b = { top: C(1, 4), suit: 3, pend: 0 };
+  assert.ok(!canPlay(b, C(0, 4)), 'kein Bube auf Bube'); assert.ok(canPlay(b, C(3, 6)), 'Wunschfarbe'); assert.ok(!canPlay(b, C(1, 6)), 'nicht mehr die Farbe des Buben');
+});
+
+test('Mau-Mau: Sonderkarten', () => {
+  const st = mau.init(P(3), { rounds: 1 }, 0, rng(1));
+  assert.equal(st.hands.every(h => h.length === HAND), true); assert.ok(![0, 1, 4].includes(rank(st.top)));
+  st.turn = 0; st.top = C(0, 2); st.suit = 0; st.hands[0] = [C(0, 0), C(0, 1), C(1, 4), C(3, 7)]; st.hands[1] = [C(1, 0), C(2, 5)]; st.hands[2] = [C(2, 2), C(2, 3)];
+  assert.ok(mau.cmd(st, 1, { t: 'draw' }, 0), 'nur wer dran ist'); assert.ok(mau.cmd(st, 0, { t: 'play', c: C(3, 7) }, 0), 'passt nicht'); assert.ok(mau.cmd(st, 0, { t: 'pass' }, 0), 'erst ziehen');
+  mau.cmd(st, 0, { t: 'play', c: C(0, 0) }, 0); assert.equal(st.pend, 2); assert.equal(st.turn, 1);
+  mau.cmd(st, 1, { t: 'play', c: C(1, 0) }, 0); assert.equal(st.pend, 4, '7 auf 7 stapelt'); assert.match(st.msg, /Mau!/);
+  mau.cmd(st, 2, { t: 'draw' }, 0, rng(2)); assert.equal(st.hands[2].length, 6); assert.equal(st.pend, 0); assert.equal(st.turn, 0, 'nach Strafkarten ist der Nächste dran');
+  assert.ok(mau.cmd(st, 0, { t: 'play', c: C(1, 4) }, 0), 'Bube braucht Wunschfarbe');
+  mau.cmd(st, 0, { t: 'play', c: C(1, 4), wish: 2 }, 0); assert.equal(st.suit, 2); assert.equal(st.turn, 1);
+  mau.cmd(st, 1, { t: 'play', c: C(2, 5) }, 0);
+  assert.equal(st.over, true); assert.equal(st.res.win, 1); assert.deepEqual(st.total.slice(0, 2), [-(8 + 11), 0]);
+  assert.equal(mau.ranking(st)[0].name, 'S1');
+  const st2 = mau.init(P(3), { rounds: 1 }, 0, rng(1)); st2.turn = 0; st2.top = C(0, 2); st2.suit = 0; st2.hands[0] = [C(0, 1), C(3, 3)];
+  mau.cmd(st2, 0, { t: 'play', c: C(0, 1) }, 0); assert.equal(st2.turn, 2, '8 lässt aussetzen');
+});
+
+test('Mau-Mau: ganze Partien mit Bot, Karten gehen nie verloren', () => {
+  for (const n of [2, 4, 6]) {
+    const rnd = rng(40 + n), st = mau.init(P(n), { rounds: 3 }, 0, rnd), all = n > 4 ? 64 : 32; let steps = 0, now = 0;
+    while (!st.over && steps++ < 6000) {
+      if (st.phase === 'pause') { assert.equal(mau.tick(st, now), false); now += PAUSE; assert.equal(mau.tick(st, now, rnd), true); continue; }
+      const pi = st.turn, v = mau.view(st, [pi], now), ok = v.hand.filter(c => canPlay(v, c));
+      assert.equal(v.counts.reduce((a, b) => a + b, 0) + st.pile.length + st.disc.length, all, 'Kartenzahl');
+      assert.equal(mau.view(st, [(pi + 1) % n], now).hand.length, st.hands[(pi + 1) % n].length);
+      const err = ok.length ? mau.cmd(st, pi, { t: 'play', c: ok[0], wish: steps % 4 }, now, rnd) : st.drew ? mau.cmd(st, pi, { t: 'pass' }, now, rnd) : mau.cmd(st, pi, { t: 'draw' }, now, rnd);
+      assert.equal(err, undefined);
+    }
+    assert.ok(st.over, 'Partie endet (' + n + ')'); assert.equal(st.round, 3); assert.ok(st.total.every(t => t <= 0));
+  }
+});
+
+test('Mäxchen: Rangfolge', () => {
+  assert.equal(ORDER.length, 21); assert.equal(val(2, 5), 52); assert.equal(val(1, 2), 21);
+  assert.ok(rk(21) > rk(66) && rk(11) > rk(65) && rk(41) > rk(32) && rk(31) === 0);
+  assert.equal(fmt(21), 'Mäxchen'); assert.equal(fmt(44), '4er-Pasch'); assert.equal(fmt(53), '53');
+});
+
+test('Mäxchen: Ablauf, Lügen, Leben', () => {
+  const dice = (...d) => { let i = 0; return () => (d[i++ % d.length] - 1) / 6 + .01; };
+  const st = max.init(P(3), { lives: 3 });
+  assert.ok(max.cmd(st, 1, { t: 'roll' }, 0), 'nur wer dran ist'); assert.ok(max.cmd(st, 0, { t: 'say', v: 41 }, 0), 'erst würfeln');
+  max.cmd(st, 0, { t: 'roll' }, 0, dice(3, 1)); assert.deepEqual(st.dice, [3, 1]);
+  assert.deepEqual(max.view(st, [0]).dice, [3, 1]); assert.equal(max.view(st, [1]).dice, null, 'andere sehen die Würfel nicht');
+  assert.ok(max.cmd(st, 0, { t: 'say', v: 35 }, 0), 'keine erfundenen Werte');
+  max.cmd(st, 0, { t: 'say', v: 52 }, 0); assert.equal(st.turn, 1); assert.equal(st.phase, 'judge'); assert.equal(max.view(st, [0]).dice, null);
+  max.cmd(st, 1, { t: 'believe' }, 0); assert.equal(st.phase, 'roll');
+  max.cmd(st, 1, { t: 'roll' }, 0, dice(6, 4));
+  assert.ok(max.cmd(st, 1, { t: 'say', v: 52 }, 0), 'muss höher sein'); assert.ok(max.cmd(st, 1, { t: 'say', v: 43 }, 0));
+  max.cmd(st, 1, { t: 'say', v: 64 }, 0);
+  max.cmd(st, 2, { t: 'doubt' }, 1000); assert.equal(st.phase, 'reveal'); assert.deepEqual(st.lives, [3, 3, 2], 'wahr gesagt: der Zweifler verliert'); assert.deepEqual(max.view(st, [0]).rev.dice, [6, 4]);
+  assert.equal(max.tick(st, 1000 + SHOW - 1), false); assert.equal(max.tick(st, 1000 + SHOW), true); assert.equal(st.turn, 2, 'Verlierer beginnt'); assert.equal(st.said, 0);
+  max.cmd(st, 2, { t: 'roll' }, 0, dice(3, 2)); max.cmd(st, 2, { t: 'say', v: 21 }, 0);
+  max.cmd(st, 0, { t: 'doubt' }, 0); assert.deepEqual(st.lives, [3, 3, 0], 'gelogenes Mäxchen kostet 2'); assert.deepEqual(st.out, [2]);
+  max.tick(st, 9e9); assert.equal(st.turn, 0, 'wer raus ist, wird übersprungen');
+  max.cmd(st, 0, { t: 'roll' }, 0, dice(2, 1)); max.cmd(st, 0, { t: 'say', v: 21 }, 0);
+  max.cmd(st, 1, { t: 'believe' }, 0); assert.deepEqual(st.lives, [3, 2, 0], 'Mäxchen glauben kostet 1'); max.tick(st, 9e12);
+  max.cmd(st, 1, { t: 'roll' }, 0, dice(2, 1)); max.cmd(st, 1, { t: 'say', v: 21 }, 0); max.cmd(st, 0, { t: 'doubt' }, 0); assert.deepEqual(st.lives, [1, 2, 0], 'echtes Mäxchen angezweifelt kostet 2');
+  max.tick(st, 9e15); max.cmd(st, 0, { t: 'roll' }, 0, dice(3, 1)); max.cmd(st, 0, { t: 'say', v: 66 }, 0); max.cmd(st, 1, { t: 'doubt' }, 0);
+  assert.equal(max.tick(st, 9e18), true); assert.ok(st.over);
+  assert.deepEqual(max.ranking(st).map(r => r.name), ['S1', 'S0', 'S2']);
+});
