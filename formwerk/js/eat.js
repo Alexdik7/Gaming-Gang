@@ -140,7 +140,7 @@ export function install(ctx) {
     const k = dayOf(), list = diary(k), e = sum(list), set = nutSet(), t = set ? target() : null, left = set ? t.kcal - e.k : 0, b = burned(k);
     const nav = `<div class="dnav"><button class="ic" data-a="fday" data-d="-1">‹</button><b>${dayName(k)}</b><button class="ic" data-a="fday" data-d="1" ${k >= dayKey() ? 'disabled' : ''}>›</button></div>`;
     const top = set ? `<section class="card fsumc"><div class="rgs one">${ring(e.k / t.kcal, nf(Math.abs(left)), left >= 0 ? 'kcal übrig' : 'kcal drüber', 'xl ' + (left < 0 ? 'ov' : ''))}<div class="mbs">${mbar('Eiweiß', e.p, t.p, 'pr')}${mbar('Kohlenhydrate', e.c, t.c, 'kh')}${mbar('Fett', e.f, t.f, 'ft')}</div></div>
-        <p class="hint">Ziel ${nf(t.kcal)} kcal · gegessen ${nf(e.k)}${b ? ` · im Training verbrannt ${nf(b)}` : ''}</p></section>`
+        <p class="hint">Ziel ${nf(t.kcal)} kcal · gegessen ${nf(e.k)}${b ? ` · im Training verbrannt ${nf(b)}` : ''}</p>${ctx.easy() ? ctx.glrow(['kcal', 'bedarf', 'eiweiss', 'kh', 'fett']) : ''}</section>`
       : `<section class="card"><h2>Dein Ernährungsziel</h2><p class="hint l">Abnehmen, halten, Lean Bulk oder Bulk – Formwerk rechnet daraus deine Kalorien und Makros aus und schlägt dir passende Tage vor.</p><button class="btn big" data-a="go" data-p="nutset">Ziel festlegen</button>${list.length ? `<p class="hint">Heute bisher ${nf(e.k)} kcal · ${nf(e.p)} g Eiweiß</p>` : ''}</section>`;
     const prev = diary(shift(k, -1));
     const meals = SLOTS.map((s, m) => { const its = list.map((x, i) => [x, i]).filter(([x]) => (x.m || 0) === m), ms = sum(its.map(([x]) => x));
@@ -163,7 +163,7 @@ export function install(ctx) {
         <label class="fld">Alltag und Sport<select data-c="nut" data-k="act">${ACTS.map(([v, l]) => `<option value="${v}" ${+n.act === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></section>
       <section class="card"><h3>Das esse ich nicht</h3><div class="chips">${Object.entries(EXCL).map(([k, x]) => `<button class="chip tg ${(n.ex || []).includes(k) ? 'on' : ''}" data-a="nex" data-k="${k}">${x[0]}</button>`).join('')}</div><p class="hint l">Gilt für den Tagesplan – kein Fleisch und kein Fisch ergibt vegetarisch, dazu ohne Milch und Eier vegan.</p></section>
       ${g ? `<section class="card res"><small class="vt">${g.i} ${g.n} – dein Tagesziel</small><b class="kc">${nf(t.kcal)} <small>kcal</small></b>
-        <div class="tiles t3"><div><b>${t.p} g</b>Eiweiß</div><div><b>${t.c} g</b>Kohlenhydrate</div><div><b>${t.f} g</b>Fett</div></div>
+        <div class="tiles t3"><div><b>${t.p} g</b>Eiweiß</div><div><b>${t.c} g</b>Kohlenhydrate</div><div><b>${t.f} g</b>Fett</div></div>${ctx.glrow(['bedarf', n.goal === 'cut' ? 'defizit' : 'ueberschuss', 'eiweiss', 'kh', 'fett'])}
         ${n.adj ? `<p class="hint warn">Angepasst um ${n.adj > 0 ? '+' : '−'}${Math.abs(n.adj)} kcal nach deinem Gewichtsverlauf · <button class="lnk in" data-a="adjreset">zurücksetzen</button></p>` : ''}
         <p class="hint">Grundumsatz ${nf(t.bmr)} · Gesamtumsatz ${nf(t.tdee)} kcal${t.wk ? ` · etwa ${t.wk > 0 ? '+' : '−'}${n1(Math.abs(t.wk))} kg pro Woche` : ''}</p>
         ${floor ? '<p class="hint warn">Untergrenze erreicht – weniger wäre auf Dauer nicht gesund.</p>' : ''}${n.goal === 'bulk' ? '<p class="hint warn">Großer Überschuss: Du wirst schnell schwerer, baust aber auch mehr Fett auf als beim Lean Bulk.</p>' : ''}

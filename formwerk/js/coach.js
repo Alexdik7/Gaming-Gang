@@ -79,3 +79,28 @@ export function tips(e) {
   return { ok: t[0], err: t[1], br: t[2], w: LOAD.includes(e.e) ? 'Nimm ein Gewicht, mit dem du am Ende des Satzes noch etwa zwei saubere Wiederholungen geschafft hättest. Im Zweifel leichter anfangen.' : '' };
 }
 export const hasTips = (e) => !!(GROUP[e.p] || String(e.p).startsWith('skill'));
+
+/** Begriffe in einem Satz erklärt: Schlüssel → [Titel, Text]. */
+export const GLOSS = {
+  satz: ['Satz', 'Mehrere Wiederholungen am Stück, danach Pause. „3 Sätze × 10“ heißt: zehnmal machen, Pause, das Ganze dreimal.'],
+  wdh: ['Wiederholung (Wdh)', 'Eine vollständige Ausführung der Übung – zum Beispiel einmal runter und wieder hoch.'],
+  pause: ['Pause', 'Erholung zwischen zwei Sätzen. Für Kraft eher 90–180 Sekunden, für Ausdauer und Fettabbau 30–60. Lieber etwas länger als unsauber weitermachen.'],
+  steigerung: ['Steigerung', 'Der Körper wird nur stärker, wenn die Aufgabe langsam wächst. Schaffst du alle Sätze mit dem Ziel, gibt es beim nächsten Mal eine Wiederholung, ein paar Sekunden oder etwas Gewicht mehr.'],
+  aufwaermen: ['Aufwärmen', 'Ein paar Minuten leichte Bewegung vor dem Training. Bringt den Kreislauf in Gang, macht die Gelenke bereit und senkt das Verletzungsrisiko.'],
+  rpe: ['Anstrengung (1–10)', 'Dein Gefühl nach dem Training: 1 = kaum gemerkt, 10 = alles gegeben. Gute Trainings liegen meist bei 6–8. Jedes Mal 10 ist auf Dauer zu viel.'],
+  belastung: ['Belastung', 'Anstrengung × Minuten. Eine grobe Zahl dafür, wie viel du deinem Körper zugemutet hast – praktisch, um Wochen zu vergleichen.'],
+  muskelkater: ['Muskelkater', 'Dumpfes Ziehen im Muskel ein bis zwei Tage nach ungewohntem Training – harmlos, leichte Bewegung hilft. Stechender Schmerz im Gelenk ist kein Muskelkater: dann Pause machen.'],
+  ruhetag: ['Ruhetag', 'Muskeln wachsen in der Erholung, nicht im Training. Als Einsteiger reichen drei Einheiten pro Woche mit je einem freien Tag dazwischen.'],
+  tempo: ['Tempo', 'Wie schnell du dich bewegst, in Sekunden: Ablassen – Halten – Hoch. „3-1-1“ heißt drei Sekunden ablassen, eine halten, eine hoch. Langsamer ist schwerer und sauberer.'],
+  supersatz: ['Supersatz', 'Zwei Übungen ohne Pause im Wechsel, erst danach Pause. Spart Zeit, ist aber anstrengender.'],
+  zirkel: ['Zirkel', 'Alle Übungen nacheinander, je ein Satz, dann die nächste Runde. Hält den Puls hoch – gut für Ausdauer und Fettabbau.'],
+  deload: ['Erholungswoche', 'Eine bewusst leichtere Woche mit weniger Sätzen und weniger Gewicht. Sinnvoll alle vier bis acht Wochen oder wenn du dich dauerhaft müde fühlst.'],
+  kcal: ['Kalorien (kcal)', 'Die Energie im Essen. Dein Körper verbraucht jeden Tag eine bestimmte Menge – isst du auf Dauer mehr, nimmst du zu, isst du weniger, nimmst du ab.'],
+  bedarf: ['Kalorienziel', 'Formwerk schätzt aus Größe, Gewicht, Alter und Alltag, was du am Tag verbrauchst, und zieht je nach Ziel etwas ab oder schlägt etwas drauf. Es ist ein Richtwert: ±100 kcal am Tag sind egal, der Wochenschnitt zählt.'],
+  defizit: ['Defizit', 'Du isst weniger, als du verbrauchst – der Körper holt den Rest aus den Fettreserven. 300–500 kcal unter dem Verbrauch sind ein gutes Maß, mehr kostet Kraft und Muskeln.'],
+  ueberschuss: ['Überschuss', 'Du isst mehr, als du verbrauchst. Nötig für Muskelaufbau. Lean Bulk = kleiner Überschuss (wenig Fett dazu), Bulk = großer Überschuss (schneller, aber mehr Fett).'],
+  makros: ['Makros', 'Die drei Nährstoffe, aus denen Kalorien kommen: Eiweiß, Kohlenhydrate und Fett. Am wichtigsten für den Anfang: Kalorien und Eiweiß treffen.'],
+  eiweiss: ['Eiweiß (Protein)', 'Der Baustoff für Muskeln. Steckt in Fleisch, Fisch, Eiern, Quark, Hülsenfrüchten und Tofu. Wer trainiert, braucht etwa 1,6–2 g pro Kilo Körpergewicht am Tag.'],
+  kh: ['Kohlenhydrate', 'Der schnelle Treibstoff: Brot, Reis, Nudeln, Kartoffeln, Obst, Hafer. Geben Kraft fürs Training. Sie machen nicht von sich aus dick – es zählt die Kalorienmenge.'],
+  fett: ['Fett', 'Wichtig für Hormone und Vitamine. Steckt in Öl, Nüssen, Avocado, Käse. Hat pro Gramm mehr als doppelt so viele Kalorien wie Eiweiß oder Kohlenhydrate.'],
+};
