@@ -324,6 +324,24 @@ class Pass extends Screen {
     c.globalAlpha = 1;
   }
 }
+// ---------------------------------------------------------------- Speichern: Übersicht mit Rückfrage
+class SaveScr extends Screen {
+  constructor(G, res) { super(res); this.G = G; this.i = 0; this.done = 0; }
+  box() { const W = E.LW, w = Math.min(W - 24, 220), x = (W - w) / 2, y = Math.max(40 + E.top, E.LH / 2 - 100); return { x, y, w, h: 150, bw: (w - 30) / 2, by: y + 116 }; }
+  save() { this.G.autosave(); sfx.get(); this.done = 1; setTimeout(() => { if (this.done) { this.done = 0; pop(this); this.res(true); } }, 900); }
+  update() { if (this.done) return; const B = this.box();
+    if (pressed('left') || pressed('right')) { this.i ^= 1; sfx.blip(); }
+    if (input.tap) { const t = input.tap; if (t.y > B.by && t.y < B.by + 24 && t.x > B.x && t.x < B.x + B.w) { this.i = t.x < B.x + B.w / 2 ? 0 : 1; return this.i ? this.close() : this.save(); } if (t.y > E.LH - 22) return this.close(); }
+    if (pressed('a')) return this.i ? this.close() : this.save(); if (pressed('b') || pressed('menu')) this.close(); }
+  drawUI(c) { const s = this.G.state, f = s.flags, W = E.LW, k = this.k, B = this.box(), sec = Math.floor(s.play || 0);
+    c.globalAlpha = k; c.fillStyle = 'rgba(8,10,24,.72)'; c.fillRect(0, 0, W, E.LH);
+    panel(c, B.x, B.y + (1 - k) * 12, B.w, B.h, { line: 'rgba(242,193,78,.8)' }); label(c, this.done ? 'Gespeichert!' : 'Spielstand sichern?', W / 2, B.y + 9, 10.5, COL.gold, 'center', 800);
+    const ort = MAPS[rootMap(s.map)] || {}, orden = Object.keys(f).filter(q => /^orden_\d+$/.test(q) && f[q]).length;
+    [['Hüter', s.name], ['Ort', (ort.route ? 'Route ' + ort.route + ' · ' : '') + (ort.name || '–')], ['Orden', orden + ' von 24'], ['Sammelbuch', Object.keys(s.caught).length + ' gebunden'], ['Spielzeit', `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')} Std.`]].forEach(([a, b], i) => { const y = B.y + 30 + i * 16; label(c, a, B.x + 14, y, 8, COL.dim, 'left', 600); label(c, String(b), B.x + B.w - 14, y, 8.5, COL.ink, 'right', 700); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(B.x + 12, y + 12, B.w - 24, 1); });
+    if (!this.done) ['Ja', 'Nein'].forEach((t, i) => { const x = B.x + 10 + i * (B.bw + 10), on = i === this.i; if (on) selBox(c, x, B.by, B.bw, 22, 7); else panel(c, x, B.by, B.bw, 22, { r: 7 }); (on ? dark : label)(c, t, x + B.bw / 2, B.by + 6, 9.5, on ? SELINK : COL.ink, 'center', 800); });
+    else label(c, 'Dein Abenteuer ist gesichert.', W / 2, B.by + 6, 8.5, COL.green, 'center', 700);
+    c.globalAlpha = 1; }
+}
 const open = (C, G) => new Promise(res => push(new C(G, res)));
 export async function mainMenu(G) {
   for (;;) {
@@ -332,7 +350,7 @@ export async function mainMenu(G) {
     if (c === 'bag') { await open(Bag, G); if (G.fishNow) return; } if (c === 'map') { await open(MapScr, G); if (G.flyTo) return; continue; } if (c === 'map') await open(MapScr, G);
     if (c === 'dex') await open(Dex, G);
     if (c === 'pass') await open(Pass, G);
-    if (c === 'save') { G.autosave(); sfx.ok(); toast('Gespeichert'); }
+    if (c === 'save') await open(SaveScr, G);
     if (c === 'opt') { let o = await choose([{ label: 'Anspruch', right: G.state.flags.leicht ? 'entspannt' : 'fordernd', desc: 'Fordernd: Gegner wachsen mit deinem Team mit, Hallenmeister tragen Items, denken jeden Zug durch und erlauben nur 3 Items. Entspannt: wie früher.' }, { label: 'Musik', right: music.on ? 'an' : 'aus' }, { label: 'Steuerung', right: E.joy ? 'Joystick' : 'Steuerkreuz', desc: 'Joystick: weit nach außen drücken = rennen. Steuerkreuz: B halten = rennen.' }, { label: 'Kampftempo', right: G.state.flags.fast ? 'schnell' : 'normal', desc: 'Schnell: Kampftexte laufen zügig und blättern von selbst weiter.' }, { label: 'Spielhilfe', desc: 'Kurz erklärt: Fangen, Typen, Wesen, Bindung, Entwicklung, Wetter, Arenen.' }, { label: 'Mit Freunden: Tausch und Kampf', desc: 'Mythen per Code verschicken und empfangen oder gegen das Team eines Freundes antreten – ganz ohne Internet-Konto.' }, { label: 'Spielstand-Code kopieren', desc: 'Sichert deinen Spielstand als Text – zum Aufbewahren oder für ein anderes Gerät.' }, { label: 'Spielstand-Code laden', desc: 'Ersetzt den Spielstand auf diesem Gerät durch einen gesicherten Code.' }, { label: 'Zurück' }], { title: 'Optionen', cancel: true, w: 220 }); if (o === 0) { G.state.flags.leicht = !G.state.flags.leicht; sfx.ok(); toast(G.state.flags.leicht ? 'Anspruch: entspannt' : 'Anspruch: fordernd'); o = -1; } else if (o > 0) o--; if (o === 3) { await say(HILFE); o = -1; } if (o > 3) o--; if (o === 3) { await friends(G); o = -1; } if (o > 3) o--; if (o === 2) { G.state.flags.fast = !G.state.flags.fast; sfx.ok(); } if (o === 3) { G.autosave(); const code = exportCode(G.state); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch { } if (ok) toast('Code in die Zwischenablage kopiert'); else window.prompt('Code markieren und kopieren:', code); } if (o === 4) { const code = window.prompt('Spielstand-Code einfügen:'); if (code) { if (importCode(code)) { location.reload(); return; } sfx.bump(); toast('Dieser Code ist ungültig.'); } } if (o === 0) { music.toggle(); sfx.ok(); } if (o === 1) { E.joy = !E.joy; try { localStorage.setItem('mythara-ctl', E.joy ? 'joy' : 'pad'); } catch { } sfx.ok(); } }
   }
 }

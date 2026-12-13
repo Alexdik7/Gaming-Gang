@@ -42,7 +42,7 @@ export const BAL = {
 export const TRAITS = {
   mix:  { name: 'Ausgewogen', icon: '⚖️', text: 'von allem etwas', g: 0.9, y: 1, p: 1.4 },
   fast: { name: 'Blitzwuchs', icon: '⚡', text: 'wächst viel schneller', g: 0.7, y: 0, p: 1.25 },
-  rich: { name: 'Ertragreich', icon: '🌾', text: 'deutlich mehr Ernte', g: 1, y: 4, p: 1.25 },
+  rich: { name: 'Ertragreich', icon: '🌾', text: 'deutlich mehr Ernte', g: 1, y: 3, p: 1.25 },
   fine: { name: 'Edel', icon: '💎', text: 'höchster Preis, braucht Zeit', g: 1.1, y: 0, p: 1.8 },
 };
 export const STRAINS = {

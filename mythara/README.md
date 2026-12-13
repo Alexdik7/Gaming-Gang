@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.71.0 (Speichern wie im Genre):** START → Speichern zeigt eine Übersicht (`SaveScr` in ui/menu.js: Hüter, Ort mit Routen-Nummer, Orden, Sammelbuch, Spielzeit) mit Ja/Nein über der Welt, danach „Gespeichert!“. Beutel per Fingertipp, „Geben“ und „Angeln“ über das Auswahlfenster nachgeprüft.
+
 **v1.70.0 (Beutel wie im Genre):** A auf ein Item öffnet ein Auswahlfenster (`Bag.menu(k)`: Benutzen/Geben/Umschalten/Angeln, Wegwerfen mit Mengenwahl und Rückfrage, Zurück; Wichtiges lässt sich nicht wegwerfen). Die Liste blättert jetzt (`Bag.top`/`vis()`, Hinweis „▼ n weitere“) – vorher waren Items unterhalb des Bildrands unsichtbar (Tasche Heilung hat bis zu 21 Einträge).
 
 **v1.69.0 (Verstecke und Wetter für die Durchgänge):** Erlenforst, Wurzelgrotte und Alte Zisterne haben jetzt je ein Versteck (`REGION` in geheim.js; Höhlen: Verstecke auch auf Steinboden `x`, wenn die Karte `indoor` ist; geheim.js importiert durchgang.js). Der Erlenforst hat eigenes Wetter (Nebel/Regen, wx.js). 76 Verstecke insgesamt.

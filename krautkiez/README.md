@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v3.4.0)
+## Spielablauf (v3.4.1)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -83,5 +83,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v3.2** – Zuchtziel: beim Kreuzen wählst du eine Richtung (`TRAITS`: Ausgewogen, Blitzwuchs, Ertragreich, Edel) – `sim.breed(a, b, trait)`, gespeichert als `breed.trait`.
 - ✅ **v3.3** – Späherin Juna: zweite Loyalitäts-Figur ab Rang 3 (`SCOUT`, `s.scout`, `sim.scoutJoin/scoutXp/scoutL`). Der Verdacht steigt langsamer, später werden Strafen kleiner; sie lernt mit jedem Tag ohne Festnahme und jeder Flucht. Keine eigene Figur in der Welt.
 - ✅ **v3.4** – Juna ist sichtbar: sie steht vor der Haustür (`SCOUT.post`), schaut zur nächsten Streife, winkt und ruft eine Warnung, wenn eine Streife näher als `SCOUT.warnR` kommt und dich mit Ware noch nicht sieht (Ereignis `scout` mit `warn`).
+- ✅ **v3.4.1** – Feinschliff: Warnton für Junas Ruf, Zuchtziel und Werte stehen bei jeder eigenen Sorte, „Ertragreich“ leicht abgeschwächt (+3 statt +4).
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest
