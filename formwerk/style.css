@@ -209,3 +209,7 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; } .confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2.6s cubic-bezier(.3, .6, .6, 1) both; }
 @keyframes fall { to { top: 105%; transform: rotate(540deg) translateX(30px); opacity: .2; } }
 .btn.big:active { transform: scale(.97); } .rc:active { transform: translate(-50%, -50%) scale(.96); } .btn, .chip, .opt, .ex { transition: transform .12s ease, background .15s ease; }
+
+/* v0.5: Aufwärmen, Notiz, Gewicht */
+.warm { margin: 4px 0 10px; flex-wrap: wrap; } .warm small { flex-basis: 100%; color: var(--mu); font-size: 11px; margin: 2px 0 0 30px; }
+.wrow { align-items: center; gap: 10px; } .wrow input { width: 110px; flex: none; font-size: 20px; font-weight: 800; text-align: center; } .wrow span { color: var(--mu); font-size: 13px; }

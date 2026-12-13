@@ -6,7 +6,7 @@ import { drawIcon } from '../art/icons.js';
 import { SPECIES, ITEMS, TYPES, WILD, FISH } from '../data/data.js';
 import { maxHp, roleOf } from '../data/mon.js';
 import { MAPS } from '../world/maps.js';
-import { panel, label, font, wrap, COL, choose, say, toast, selBox, selFrame, pointer, dark, SELINK } from './ui.js';
+import { panel, label, font, wrap, COL, choose, say, ask, toast, selBox, selFrame, pointer, dark, SELINK } from './ui.js';
 import { teamScreen } from './team.js';
 import { feldMenu } from '../world/feld.js';
 import { ARENEN } from '../story/arena.js';
@@ -86,14 +86,26 @@ class Main extends Screen {
 // ---------------------------------------------------------------- Beutel mit Taschen
 const POCKETS = [['Heilung', k => ITEMS[k].heal || ITEMS[k].apfill || ITEMS[k].cure || ITEMS[k].hold], ['Fangen', k => ITEMS[k].ball || ITEMS[k].bait], ['Wichtiges', k => ITEMS[k].key]];
 class Bag extends Screen {
-  constructor(G, res) { super(res); this.G = G; this.t = 0; this.i = 0; }
+  constructor(G, res) { super(res); this.G = G; this.t = 0; this.i = 0; this.top = 0; }
+  vis() { return Math.max(1, Math.floor((E.LH - 98 - (56 + E.top)) / 22) + 1); }
   list() { const b = this.G.state.bag; return Object.keys(b).filter(k => b[k] > 0 && ITEMS[k] && POCKETS[this.t][1](k)); }
   update() {
     const L = this.list(), n = Math.max(1, L.length);
     if (pressed('right')) { this.t = (this.t + 1) % 3; this.i = 0; sfx.blip(); } if (pressed('left')) { this.t = (this.t + 2) % 3; this.i = 0; sfx.blip(); } if (pressed('down')) { this.i = (this.i + 1) % n; sfx.blip(); } if (pressed('up')) { this.i = (this.i + n - 1) % n; sfx.blip(); }
-    if (input.tap) { const t = input.tap, y0 = 30 + E.top; if (t.y > y0 && t.y < y0 + 18) { this.t = Math.min(2, Math.floor(t.x / (E.LW / 3))); this.i = 0; sfx.blip(); return; } const r = Math.floor((t.y - y0 - 26) / 22); if (r >= 0 && r < L.length) { if (r === this.i) return this.use(L[r]); this.i = r; sfx.blip(); return; } }
-    if (pressed('a') && L.length) return this.use(L[this.i]); if (this.back()) this.close();
+    if (input.tap) { const t = input.tap, y0 = 30 + E.top; if (t.y > y0 && t.y < y0 + 18) { this.t = Math.min(2, Math.floor(t.x / (E.LW / 3))); this.i = 0; sfx.blip(); return; } const r = Math.floor((t.y - y0 - 26) / 22); if (r >= 0 && r < this.vis() && r + this.top < L.length) { const q = r + this.top; if (q === this.i) return this.menu(L[q]); this.i = q; sfx.blip(); return; } }
+    this.top = Math.max(0, Math.min(this.top, L.length - this.vis())); if (this.i < this.top) this.top = this.i; if (this.i >= this.top + this.vis()) this.top = this.i - this.vis() + 1;
+    if (pressed('a') && L.length) return this.menu(L[this.i]); if (this.back()) this.close();
   }
+  // Auswahlfenster wie beim Team: erst das Item wählen, dann entscheiden, was damit geschieht
+  async menu(k) { const s = this.G.state, I = ITEMS[k], b = s.bag; sfx.ok();
+    const tun = k === 'epteiler' ? ['Umschalten', 'EP-Teiler an- oder ausschalten.'] : k === 'angel' ? ['Angeln', 'Die Angel am Wasser auswerfen.'] : I.hold ? ['Geben', 'Einer Mythe zum Tragen geben.'] : I.heal || I.cure || I.apfill ? ['Benutzen', 'Bei einer Mythe im Team anwenden.'] : null;
+    const O = [...(tun ? [{ label: tun[0], desc: tun[1], f: 'use' }] : []), ...(I.key ? [] : [{ label: 'Wegwerfen', desc: 'Aus dem Beutel entfernen. Das lässt sich nicht rückgängig machen.', f: 'weg' }]), { label: 'Zurück', f: 0 }];
+    if (O.length === 1) { sfx.bump(); return toast('Das kannst du hier nicht benutzen.'); }
+    const c = await choose(O, { title: I.n + (I.key ? '' : '  ×' + b[k]), cancel: true, w: 130 }); if (c === null || !O[c].f) return;
+    if (O[c].f === 'use') return this.use(k);
+    let n = 1; if (b[k] > 1) { const Q = [1, ...(b[k] > 5 ? [5] : []), b[k]], j = await choose(Q.map((q, x) => ({ label: x === Q.length - 1 ? `Alle (${q})` : q + ' Stück' })), { title: 'Wie viele wegwerfen?', cancel: true, w: 130 }); if (j === null) return; n = Q[j]; }
+    if (!(await ask(`${n}× ${I.n} wirklich wegwerfen?`))) return;
+    b[k] -= n; sfx.bump(); toast(`${n}× ${I.n} weggeworfen`); this.i = Math.min(this.i, Math.max(0, this.list().length - 1)); }
   async use(k) {
     const s = this.G.state, I = ITEMS[k];
     if (k === 'epteiler') { s.flags.epOff = !s.flags.epOff; sfx.ok(); return say(s.flags.epOff ? 'Der EP-Teiler ist jetzt AUS. Nur Mythen, die kämpfen, bekommen EP.' : 'Der EP-Teiler ist jetzt AN. Das ganze Team bekommt EP!'); }
@@ -110,9 +122,10 @@ class Bag extends Screen {
     const W = E.LW, y0 = this.head(c, 'Beutel', '◀ ▶ Tasche wechseln', 'bag') + 4, L = this.list(), b = this.G.state.bag;
     POCKETS.forEach(([n], i) => { const w = (W - 20) / 3, x = 10 + i * w, on = i === this.t; if (on) selBox(c, x + 2, y0, w - 4, 17, 6); else { c.fillStyle = '#6a4628'; c.beginPath(); c.roundRect(x + 2, y0, w - 4, 17, 6); c.fill(); c.save(); c.setLineDash([3, 2]); c.strokeStyle = 'rgba(255,220,160,.5)'; c.beginPath(); c.roundRect(x + 4, y0 + 2, w - 8, 13, 4); c.stroke(); c.restore(); } (on ? dark : label)(c, n, x + w / 2, y0 + 4.5, 7.5, on ? SELINK : '#f0dcb8', 'center', 800); });
     if (!L.length) label(c, 'Diese Tasche ist leer.', W / 2, y0 + 50, 8.5, COL.dim, 'center', 500);
-    L.forEach((k, i) => { const y = y0 + 26 + i * 22, on = i === this.i; if (y > E.LH - 70) return; if (on) { selBox(c, 10, y, W - 20, 19, 6); pointer(c, 3, y + 9.5, '#fff0b0'); } else panel(c, 10, y, W - 20, 19, { r: 6, line: 'rgba(255,220,160,.25)', top: 'rgba(58,40,26,.95)', bot: 'rgba(38,26,16,.95)' }); drawIcon(c, k, 13, y + 1.5, 16); (on ? dark : label)(c, ITEMS[k].n, 31, y + 5, 9, on ? SELINK : COL.ink, 'left', on ? 800 : 700); if (!ITEMS[k].key) (on ? dark : label)(c, '×' + b[k], W - 18, y + 5.5, 8, on ? '#5a4210' : COL.gold, 'right', 800); else if (k === 'epteiler') label(c, this.G.state.flags.epOff ? 'AUS' : 'AN', W - 18, y + 5.5, 8, this.G.state.flags.epOff ? COL.dim : COL.green, 'right', 800); });
+    const V = this.vis(); L.forEach((k, i) => { if (i < this.top || i >= this.top + V) return; const y = y0 + 26 + (i - this.top) * 22, on = i === this.i; if (on) { selBox(c, 10, y, W - 20, 19, 6); pointer(c, 3, y + 9.5, '#fff0b0'); } else panel(c, 10, y, W - 20, 19, { r: 6, line: 'rgba(255,220,160,.25)', top: 'rgba(58,40,26,.95)', bot: 'rgba(38,26,16,.95)' }); drawIcon(c, k, 13, y + 1.5, 16); (on ? dark : label)(c, ITEMS[k].n, 31, y + 5, 9, on ? SELINK : COL.ink, 'left', on ? 800 : 700); if (!ITEMS[k].key) (on ? dark : label)(c, '×' + b[k], W - 18, y + 5.5, 8, on ? '#5a4210' : COL.gold, 'right', 800); else if (k === 'epteiler') label(c, this.G.state.flags.epOff ? 'AUS' : 'AN', W - 18, y + 5.5, 8, this.G.state.flags.epOff ? COL.dim : COL.green, 'right', 800); });
+    if (this.top > 0) label(c, '▲', W / 2, y0 + 18.5, 7, COL.gold, 'center', 800); if (this.top + V < L.length) label(c, '▼ ' + (L.length - this.top - V) + ' weitere', W / 2, y0 + 26 + V * 22 - 1, 7, COL.gold, 'center', 800);
     const k = L[this.i];
-    if (k) { c.font = font(8, 500); const ls = wrap(c, ITEMS[k].d + (ITEMS[k].hold ? '  (A: einer Mythe geben)' : ITEMS[k].heal || ITEMS[k].apfill || ITEMS[k].cure ? '  (A: benutzen)' : k === 'epteiler' ? '  (A: umschalten)' : ''), W - 40); panel(c, 10, E.LH - 26 - ls.length * 10.5 - 10, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, E.LH - 31 - ls.length * 10.5 + j * 10.5, 8, COL.dim, 'left', 500)); }
+    if (k) { c.font = font(8, 500); const ls = wrap(c, ITEMS[k].d, W - 40); panel(c, 10, E.LH - 26 - ls.length * 10.5 - 10, W - 20, ls.length * 10.5 + 10, { line: 'rgba(88,216,232,.5)' }); ls.forEach((l, j) => label(c, l, 20, E.LH - 31 - ls.length * 10.5 + j * 10.5, 8, COL.dim, 'left', 500)); }
     c.globalAlpha = 1;
   }
 }
@@ -311,6 +324,24 @@ class Pass extends Screen {
     c.globalAlpha = 1;
   }
 }
+// ---------------------------------------------------------------- Speichern: Übersicht mit Rückfrage
+class SaveScr extends Screen {
+  constructor(G, res) { super(res); this.G = G; this.i = 0; this.done = 0; }
+  box() { const W = E.LW, w = Math.min(W - 24, 220), x = (W - w) / 2, y = Math.max(40 + E.top, E.LH / 2 - 100); return { x, y, w, h: 150, bw: (w - 30) / 2, by: y + 116 }; }
+  save() { this.G.autosave(); sfx.get(); this.done = 1; setTimeout(() => { if (this.done) { this.done = 0; pop(this); this.res(true); } }, 900); }
+  update() { if (this.done) return; const B = this.box();
+    if (pressed('left') || pressed('right')) { this.i ^= 1; sfx.blip(); }
+    if (input.tap) { const t = input.tap; if (t.y > B.by && t.y < B.by + 24 && t.x > B.x && t.x < B.x + B.w) { this.i = t.x < B.x + B.w / 2 ? 0 : 1; return this.i ? this.close() : this.save(); } if (t.y > E.LH - 22) return this.close(); }
+    if (pressed('a')) return this.i ? this.close() : this.save(); if (pressed('b') || pressed('menu')) this.close(); }
+  drawUI(c) { const s = this.G.state, f = s.flags, W = E.LW, k = this.k, B = this.box(), sec = Math.floor(s.play || 0);
+    c.globalAlpha = k; c.fillStyle = 'rgba(8,10,24,.72)'; c.fillRect(0, 0, W, E.LH);
+    panel(c, B.x, B.y + (1 - k) * 12, B.w, B.h, { line: 'rgba(242,193,78,.8)' }); label(c, this.done ? 'Gespeichert!' : 'Spielstand sichern?', W / 2, B.y + 9, 10.5, COL.gold, 'center', 800);
+    const ort = MAPS[rootMap(s.map)] || {}, orden = Object.keys(f).filter(q => /^orden_\d+$/.test(q) && f[q]).length;
+    [['Hüter', s.name], ['Ort', (ort.route ? 'Route ' + ort.route + ' · ' : '') + (ort.name || '–')], ['Orden', orden + ' von 24'], ['Sammelbuch', Object.keys(s.caught).length + ' gebunden'], ['Spielzeit', `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')} Std.`]].forEach(([a, b], i) => { const y = B.y + 30 + i * 16; label(c, a, B.x + 14, y, 8, COL.dim, 'left', 600); label(c, String(b), B.x + B.w - 14, y, 8.5, COL.ink, 'right', 700); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(B.x + 12, y + 12, B.w - 24, 1); });
+    if (!this.done) ['Ja', 'Nein'].forEach((t, i) => { const x = B.x + 10 + i * (B.bw + 10), on = i === this.i; if (on) selBox(c, x, B.by, B.bw, 22, 7); else panel(c, x, B.by, B.bw, 22, { r: 7 }); (on ? dark : label)(c, t, x + B.bw / 2, B.by + 6, 9.5, on ? SELINK : COL.ink, 'center', 800); });
+    else label(c, 'Dein Abenteuer ist gesichert.', W / 2, B.by + 6, 8.5, COL.green, 'center', 700);
+    c.globalAlpha = 1; }
+}
 const open = (C, G) => new Promise(res => push(new C(G, res)));
 export async function mainMenu(G) {
   for (;;) {
@@ -319,7 +350,7 @@ export async function mainMenu(G) {
     if (c === 'bag') { await open(Bag, G); if (G.fishNow) return; } if (c === 'map') { await open(MapScr, G); if (G.flyTo) return; continue; } if (c === 'map') await open(MapScr, G);
     if (c === 'dex') await open(Dex, G);
     if (c === 'pass') await open(Pass, G);
-    if (c === 'save') { G.autosave(); sfx.ok(); toast('Gespeichert'); }
+    if (c === 'save') await open(SaveScr, G);
     if (c === 'opt') { let o = await choose([{ label: 'Anspruch', right: G.state.flags.leicht ? 'entspannt' : 'fordernd', desc: 'Fordernd: Gegner wachsen mit deinem Team mit, Hallenmeister tragen Items, denken jeden Zug durch und erlauben nur 3 Items. Entspannt: wie früher.' }, { label: 'Musik', right: music.on ? 'an' : 'aus' }, { label: 'Steuerung', right: E.joy ? 'Joystick' : 'Steuerkreuz', desc: 'Joystick: weit nach außen drücken = rennen. Steuerkreuz: B halten = rennen.' }, { label: 'Kampftempo', right: G.state.flags.fast ? 'schnell' : 'normal', desc: 'Schnell: Kampftexte laufen zügig und blättern von selbst weiter.' }, { label: 'Spielhilfe', desc: 'Kurz erklärt: Fangen, Typen, Wesen, Bindung, Entwicklung, Wetter, Arenen.' }, { label: 'Mit Freunden: Tausch und Kampf', desc: 'Mythen per Code verschicken und empfangen oder gegen das Team eines Freundes antreten – ganz ohne Internet-Konto.' }, { label: 'Spielstand-Code kopieren', desc: 'Sichert deinen Spielstand als Text – zum Aufbewahren oder für ein anderes Gerät.' }, { label: 'Spielstand-Code laden', desc: 'Ersetzt den Spielstand auf diesem Gerät durch einen gesicherten Code.' }, { label: 'Zurück' }], { title: 'Optionen', cancel: true, w: 220 }); if (o === 0) { G.state.flags.leicht = !G.state.flags.leicht; sfx.ok(); toast(G.state.flags.leicht ? 'Anspruch: entspannt' : 'Anspruch: fordernd'); o = -1; } else if (o > 0) o--; if (o === 3) { await say(HILFE); o = -1; } if (o > 3) o--; if (o === 3) { await friends(G); o = -1; } if (o > 3) o--; if (o === 2) { G.state.flags.fast = !G.state.flags.fast; sfx.ok(); } if (o === 3) { G.autosave(); const code = exportCode(G.state); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch { } if (ok) toast('Code in die Zwischenablage kopiert'); else window.prompt('Code markieren und kopieren:', code); } if (o === 4) { const code = window.prompt('Spielstand-Code einfügen:'); if (code) { if (importCode(code)) { location.reload(); return; } sfx.bump(); toast('Dieser Code ist ungültig.'); } } if (o === 0) { music.toggle(); sfx.ok(); } if (o === 1) { E.joy = !E.joy; try { localStorage.setItem('mythara-ctl', E.joy ? 'joy' : 'pad'); } catch { } sfx.ok(); } }
   }
 }

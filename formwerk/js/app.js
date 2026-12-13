@@ -6,7 +6,7 @@ import { S, load, save, exportCode, importCode, reset } from './store.js';
 import { figure, figInit, guess, moveName } from './anim.js';
 import { initBody, setSex, bodyState } from './body.js';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -25,7 +25,7 @@ const isMin = (it) => it.t && X(it.ex).p === 'cardio';
 const tgt = (it) => it.t ? (isMin(it) ? Math.round(it.tgt / 60) + ' min' : it.tgt + ' s') : it.tgt + ' Wdh';
 const kg = (w) => (Math.round(w * 100) / 100).toString().replace('.', ',');
 const line = (it) => `${it.sets} × ${tgt(it)}${it.w ? ' · ' + kg(it.w) + ' kg' : ''}`;
-const val = (m) => m.unit === 's' ? fmt(m.v) : m.unit === 'kg' ? kg(Math.round(m.v * 2) / 2) + ' kg' : Math.round(m.v) + ' Wdh';
+const val = (m) => m.unit === 'kgw' ? kg(m.v) + ' kg' : m.unit === 's' ? fmt(m.v) : m.unit === 'kg' ? kg(Math.round(m.v * 2) / 2) + ' kg' : Math.round(m.v) + ' Wdh';
 const plan = (id) => S.plans.find((p) => p.id === id);
 const active = () => plan(S.active) || S.plans[0] || null;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 2600); }
@@ -91,6 +91,7 @@ PAGES.home = () => {
       <small>${esc(p.name)}</small><h2>${esc(d.name)}</h2>
       <div class="daysel">${p.days.map((x, i) => `<button data-a="pickday" data-i="${i}" class="${i === p.next % p.days.length ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
       <ol class="prev">${d.items.map((it) => `<li data-a="ex" data-id="${it.ex}">${media(X(it.ex))}<span><b>${esc(X(it.ex).n)}</b><small>${line(it)}</small></span></li>`).join('')}</ol>
+      <label class="fld chk warm"><input type="checkbox" ${S.profile.warm === 0 ? '' : 'checked'} data-c="pset" data-k="warm"> Mit Aufwärmen starten <small>${warmup(d).map((w) => X(w.ex).n).join(' · ')}</small></label>
       <button class="btn big" data-a="start" ${d.items.length ? '' : 'disabled'}>Training starten</button>
       <button class="btn ghost" data-a="go" data-p="plan" data-id="${p.id}">Plan anpassen</button>
     </section>
@@ -132,7 +133,8 @@ PAGES.wizard = () => {
 
 // ---------- Pläne ----------
 PAGES.plans = () => head('Pläne') + (S.plans.length ? S.plans.map((p) => `<button class="opt ${p.id === S.active ? 'on' : ''}" data-a="go" data-p="plan" data-id="${p.id}"><span><b>${esc(p.name)}${p.id === S.active ? ' <em>aktiv</em>' : ''}</b><small>${esc(p.info || '')} · ${p.days.length} ${p.days.length === 1 ? 'Tag' : 'Tage'}</small></span><i>›</i></button>`).join('') : `<p class="empty">Noch kein Plan. Lass dir einen vorschlagen oder bau dir einen eigenen.</p>`) + `
-  <button class="btn big" data-a="wiz">＋ Plan vorschlagen lassen</button><button class="btn ghost" data-a="newplan">＋ Leerer Plan</button>`;
+  <button class="btn big" data-a="wiz">＋ Plan vorschlagen lassen</button><button class="btn ghost" data-a="newplan">＋ Leerer Plan</button>
+  <section class="card"><h3>Plan von Freunden</h3><p class="hint">Füge einen geteilten Plan-Code ein. Eigene Übungen daraus kommen mit.</p><textarea id="pcode" placeholder="FWP. …"></textarea><button class="btn ghost" data-a="pload">Plan-Code laden</button></section>`;
 
 PAGES.plan = () => {
   const p = plan(U.arg.id); if (!p) return PAGES.plans();
@@ -150,6 +152,7 @@ PAGES.plan = () => {
     <button class="btn ghost" data-a="addex">＋ Übung hinzufügen</button>` : ''}
     <div class="sp"></div>
     ${p.id === S.active ? '' : `<button class="btn" data-a="setactive">Als aktiven Plan setzen</button>`}
+    <button class="btn ghost" data-a="pshare">Plan teilen (Code kopieren)</button>
     <button class="btn ghost danger" data-a="delplan">Plan löschen</button>`;
 };
 
@@ -178,11 +181,11 @@ function bars(vals, labels) {
   const mx = Math.max(1, ...vals);
   return `<div class="bars">${vals.map((v, i) => `<div><span>${v || ''}</span><i style="height:${Math.round(v / mx * 100)}%"></i><small>${labels[i]}</small></div>`).join('')}</div>`;
 }
-function chart(pts) {
+function chart(pts, label) {
   if (pts.length < 2) return `<p class="hint">Nach der zweiten Einheit siehst du hier deine Kurve.</p>`;
   const W = 320, H = 130, v = pts.map((p) => p.v), lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1;
   const xy = pts.map((p, i) => [12 + i * (W - 24) / (pts.length - 1), H - 18 - (p.v - lo) / sp * (H - 40)]);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><polyline points="${xy.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === xy.length - 1 ? 5 : 3}"/>`).join('')}<text x="12" y="${H - 2}">${day(pts[0].d)}</text><text x="${W - 12}" y="${H - 2}" text-anchor="end">${day(pts[pts.length - 1].d)}</text><text x="${W - 12}" y="12" text-anchor="end">Bestwert ${val({ v: hi, unit: pts[0].unit })}</text></svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><polyline points="${xy.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === xy.length - 1 ? 5 : 3}"/>`).join('')}<text x="12" y="${H - 2}">${day(pts[0].d)}</text><text x="${W - 12}" y="${H - 2}" text-anchor="end">${day(pts[pts.length - 1].d)}</text><text x="${W - 12}" y="12" text-anchor="end">${label || 'Bestwert ' + val({ v: hi, unit: pts[0].unit })}</text></svg>`;
 }
 const ARROW = { 1: ['▲', 'up', 'besser'], 0: ['●', 'eq', 'gleich'], '-1': ['▼', 'dn', 'schwächer'] };
 PAGES.stats = () => {
@@ -190,7 +193,7 @@ PAGES.stats = () => {
   const now = ST.weekStart(Date.now()), W = 7 * 864e5, wk = [...Array(8)].map((_, i) => now - (7 - i) * W);
   const F = { load: ['Belastung', ST.load], kcal: ['kcal', (s) => s.kcal], min: ['Minuten', (s) => Math.round(s.dur / 60)], vol: ['Gewicht (kg)', ST.volume] };
   const vals = wk.map((w) => S.log.filter((s) => s.date >= w - 36e5 && s.date < w + W - 36e5).reduce((a, s) => a + F[U.stat][1](s), 0));
-  const tr = ST.trend(vals.slice(-4)), ids = [...new Set(S.log.flatMap((s) => s.items.map((i) => i.ex)))];
+  const tr = ST.trend(vals.slice(-4)), ids = [...new Set(S.log.flatMap((s) => s.items.filter((i) => !i.warm).map((i) => i.ex)))];
   const rows = ids.map((id) => ({ id, se: ST.series(S.log, id, BY) })).filter((r) => r.se.length).sort((a, b) => b.se[b.se.length - 1].d - a.se[a.se.length - 1].d);
   const tot = (f) => S.log.reduce((a, s) => a + f(s), 0);
   return head('Fortschritt') + `
@@ -199,6 +202,8 @@ PAGES.stats = () => {
     ${bars(vals, wk.map((w) => new Date(w).getDate() + '.' + (new Date(w).getMonth() + 1) + '.'))}
     <p class="hint">Je Woche, letzte 8 Wochen · Tendenz <span class="${ARROW[tr][1]}">${ARROW[tr][0]} ${ARROW[tr][2]}</span></p></section>
     ${muscleMap(Date.now() - (U.mapR || 7) * 864e5, 'Muskel-Karte', `<div class="seg sm">${[[7, '7 Tage'], [28, '4 Wochen'], [90, '3 Monate']].map(([d, n]) => `<button data-a="mapr" data-v="${d}" class="${(U.mapR || 7) === d ? 'on' : ''}">${n}</button>`).join('')}</div>`)}
+    <section class="card"><h3>Körpergewicht</h3><div class="row wrow"><input type="number" inputmode="decimal" value="${S.profile.kg}" data-c="kg"><span>kg – heute eintragen</span></div>
+    ${(S.weights || []).length > 1 ? chart(S.weights.map((w) => ({ d: w.d, v: w.kg, unit: 'kgw' })), (S.weights[S.weights.length - 1].kg - S.weights[0].kg >= 0 ? '+' : '') + kg(Math.round((S.weights[S.weights.length - 1].kg - S.weights[0].kg) * 10) / 10) + ' kg seit Beginn') : '<p class="hint">Trag dein Gewicht regelmäßig ein – ab dem zweiten Wert siehst du hier den Verlauf.</p>'}</section>
     <h3>Entwicklung je Übung</h3>
     ${rows.map((r) => { const t = ST.trend(r.se.map((x) => x.v)), l = r.se[r.se.length - 1]; return `<button class="ex" data-a="ex" data-id="${r.id}">${media(X(r.id))}<span><b>${esc(X(r.id).n)}</b><small>${val(l)}${l.unit === 'kg' ? ' geschätzte Maximalkraft' : ''} · ${r.se.length}×</small></span><i class="${ARROW[t][1]}">${ARROW[t][0]}</i></button>`; }).join('')}
     <h3>Verlauf</h3>
@@ -209,6 +214,7 @@ PAGES.session = () => {
   return head(s.name, 'stats') + `<p class="hint">${day(s.date)} · ${esc(s.plan || '')}</p>
     <section class="tiles"><div><b>${dur(s.dur).replace(' min', '')}</b>Minuten</div><div><b>${s.kcal}</b>kcal</div><div><b>${s.rpe}/10</b>Anstrengung</div><div><b>${ST.load(s)}</b>Belastung</div></section>
     ${s.items.map((it) => `<div class="item"><div class="ih" data-a="ex" data-id="${it.ex}">${media(X(it.ex))}<b>${esc(X(it.ex).n)}</b></div><div class="done">${it.sets.filter((x) => x.done).map((x) => chip(it.t ? fmt(x.v) : x.v + (x.w ? ' × ' + kg(x.w) + ' kg' : ' Wdh'))).join('') || chip('ausgelassen')}</div></div>`).join('')}
+    ${s.note ? `<section class="card"><h3>Notiz</h3><p>${esc(s.note)}</p></section>` : ''}
     <button class="btn ghost danger" data-a="delsession">Einheit löschen</button>`;
 };
 
@@ -258,6 +264,12 @@ function nxUpdate(full) {
 // ---------- Training ----------
 const cur = () => S.cur;
 function lastSets(id) { for (let i = S.log.length - 1; i >= 0; i--) { const it = S.log[i].items.find((x) => x.ex === id); if (it && it.sets.some((x) => x.done)) return it.sets.filter((x) => x.done); } return null; }
+/** Kurzes Aufwärmen passend zum Tag: Kreislauf + Beweglichkeit für Ober- oder Unterkörper. */
+function warmup(d) {
+  const leg = d.items.filter((it) => ['quad', 'po', 'beinb', 'waden'].includes(X(it.ex).m)).length, up = d.items.length - leg;
+  const l = [['hampelmann', 45], ...(leg > up ? [['weltbeste', 40], ['tiefe_hocke', 30]] : [['armkreisen', 30], ['katze_kuh', 30]]), ...(leg && up && leg <= up ? [['tiefe_hocke', 30]] : [])];
+  return l.filter(([id]) => BY[id] && !d.items.some((it) => it.ex === id)).map(([ex, tg]) => ({ ex, t: 1, tgt: tg, rest: 10, w0: 0, up: '', warm: 1, sets: [{ v: tg, w: 0, done: 0 }] }));
+}
 function startWorkout() {
   const p = active(), di = p.next % p.days.length, d = p.days[di];
   S.cur = { plan: p.id, pname: p.name, di, name: d.name, start: Date.now(), i: 0, rest: 0, hold: 0,
@@ -269,6 +281,7 @@ function startWorkout() {
       }
       return { ex: it.ex, t: it.t, tgt: tg, rest: it.rest, w0: w, up, sets: [...Array(it.sets)].map(() => ({ v: tg, w, done: 0 })) };
     }) };
+  if (S.profile.warm !== 0) S.cur.items.unshift(...warmup(d));
   seek(0); save(); beep([660]); go('workout'); if (S.cur.items[0]) say('Los geht’s. Erste Übung: ' + X(S.cur.items[0].ex).n);
 }
 const setIdx = (it) => it.skip ? -1 : it.sets.findIndex((x) => !x.done);
@@ -292,13 +305,13 @@ PAGES.workout = () => {
   if (it.skip) body = `<p class="ok skp">Übersprungen</p><button class="btn" data-a="wsk" data-i="${c.i}">Doch machen</button><button class="btn big" data-a="wnext">${nextOpen(c.i) < 0 ? 'Training abschließen' : 'Nächste Übung'}</button>`;
   else if (k < 0) body = `<p class="ok">Alle Sätze erledigt ✓</p><button class="btn big" data-a="wnext">${nextOpen(c.i) < 0 ? 'Training abschließen' : 'Nächste Übung'}</button>`;
   else if (it.t) body = `<div class="clock ${c.hold ? 'run' : ''}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle id="ring" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><b id="hold">${fmt(it.tgt)}</b><small id="holdmsg">Ziel ${tgt(it)}</small></div>
-      ${c.hold ? `<button class="btn big stop" data-a="hstop">Stopp &amp; eintragen</button>` : `<button class="btn big" data-a="hstart">▶ Timer starten</button><button class="btn ghost" data-a="hskip">Ohne Timer abhaken (${tgt(it)})</button>`}`;
+      ${c.hold ? `<button class="btn big stop" data-a="hstop" id="hbtn">Stopp &amp; eintragen</button>` : `<button class="btn big" data-a="hstart">▶ Timer starten</button><button class="btn ghost" data-a="hskip">Ohne Timer abhaken (${tgt(it)})</button>`}`;
   else body = `<div class="stps">${stp('v', c.in.v, 1, 'Wiederholungen')}${stp('w', kg(c.in.w).replace(',', '.'), 2.5, ['none', 'bar', 'dip', 'ring'].includes(e.e) ? 'kg Zusatzgewicht' : 'kg')}</div><button class="btn big" data-a="setdone">Satz fertig ✓</button>`;
   return `<header class="hd w"><button class="ic" data-a="wquit">✕</button><h1>${esc(c.name)}</h1><button class="chip ovb" data-a="wov">◎ Übersicht</button><b id="wclock">${fmt((Date.now() - c.start) / 1000)}</b></header>
     <div class="dots">${c.items.map((x, i) => `<button data-a="wjump" data-i="${i}" class="${i === c.i ? 'on' : ''} ${x.skip ? 'sk' : setIdx(x) < 0 ? 'dd' : ''}">${i + 1}</button>`).join('')}</div>
     <div id="rest" class="rest" style="display:none"><div><small>Pause</small><b id="restt">0:00</b></div><div class="rbar"><i id="restbar"></i></div><button data-a="radd">+15 s</button><button data-a="rskip">Weiter</button></div>
     <section class="wcard">${media(e, 'anim')}
-      <small class="cnt">Übung ${c.i + 1} von ${n}${it.up ? ` <em class="upc">↑ Steigerung ${it.up}</em>` : ''}</small><h2 data-a="ex" data-id="${e.id}">${esc(e.n)}</h2><p class="cue">${esc(e.h || '')}</p>
+      <small class="cnt">${it.warm ? 'Aufwärmen · ' : ''}Übung ${c.i + 1} von ${n}${it.up ? ` <em class="upc">↑ Steigerung ${it.up}</em>` : ''}</small><h2 data-a="ex" data-id="${e.id}">${esc(e.n)}</h2><p class="cue">${esc(e.h || '')}</p>
       <div class="setline"><b>${k < 0 ? '' : `Satz ${k + 1} von ${it.sets.length}`}</b><span>Ziel ${tgt(it)}${l ? ' · zuletzt ' + (it.t ? fmt(Math.max(...l.map((x) => x.v))) : l.map((x) => x.v).join('/') + (l[0].w ? ' @ ' + kg(l[0].w) + ' kg' : '')) : ''}</span></div>
       ${body}
       <div class="done">${done.map((x, i) => `<button class="chip on" data-a="undo" data-i="${i}">${it.t ? fmt(x.v) : x.v + (x.w ? ' × ' + kg(x.w) : '')} ✓</button>`).join('')}${k >= 0 ? `<button class="chip" data-a="addset">＋ Satz</button>` : ''}</div>
@@ -338,15 +351,16 @@ PAGES.finish = () => {
   const n = c.items.reduce((a, it) => a + it.sets.filter((x) => x.done).length, 0);
   return head('Geschafft!') + `<div class="confetti">${[...Array(26)].map((_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.12}s;background:${['#ff8a28', '#ffd166', '#3ddc97', '#6cc4ff', '#f3f5f9'][i % 5]};transform:rotate(${i * 47}deg)"></i>`).join('')}</div><section class="hero fin"><div class="logo">✓</div><h2>${esc(c.name)}</h2><p>${dur((c.end - c.start) / 1000)} · ${n} Sätze</p></section>
     <section class="card"><h3>Wie anstrengend war es?</h3><div class="rpe">${[...Array(10)].map((_, i) => `<button data-a="rpe" data-v="${i + 1}" class="${c.rpe === i + 1 ? 'on' : ''}">${i + 1}</button>`).join('')}</div><p class="hint" id="rpet">${c.rpe} – ${RPE[c.rpe]}</p></section>
+    <section class="card"><h3>Notiz</h3><textarea data-c="note" placeholder="Wie lief es? Schlaf, Form, Schmerzen, Besonderes …">${esc(c.note || '')}</textarea></section>
     <button class="btn big" data-a="wsave" ${n ? '' : 'disabled'}>Einheit speichern</button><button class="btn ghost" data-a="resume">Zurück ins Training</button><button class="btn ghost danger" data-a="wdrop">Verwerfen</button>`;
 };
 function saveWorkout() {
-  const c = cur(), s = { id: 's' + c.start.toString(36), date: c.start, plan: c.pname, name: c.name, dur: Math.round((c.end - c.start) / 1000), rpe: c.rpe, items: c.items.map((it) => ({ ex: it.ex, t: it.t, sets: it.sets.map((x) => ({ v: x.v, w: x.w, done: x.done })) })) };
+  const c = cur(), s = { id: 's' + c.start.toString(36), date: c.start, plan: c.pname, name: c.name, dur: Math.round((c.end - c.start) / 1000), rpe: c.rpe, note: (c.note || '').trim(), items: c.items.map((it) => ({ ex: it.ex, t: it.t, ...(it.warm ? { warm: 1 } : {}), sets: it.sets.map((x) => ({ v: x.v, w: x.w, done: x.done })) })) };
   s.kcal = ST.kcal(s, S.profile.kg, BY);
-  const prs = s.items.filter((it) => { const m = ST.metric(it, BY[it.ex]), old = ST.series(S.log, it.ex, BY); return m && old.length && old[0].unit === m.unit && m.v > Math.max(...old.map((x) => x.v)) * 1.001; }).map((it) => X(it.ex).n);
+  const prs = s.items.filter((it) => { if (it.warm) return false; const m = ST.metric(it, BY[it.ex]), old = ST.series(S.log, it.ex, BY); return m && old.length && old[0].unit === m.unit && m.v > Math.max(...old.map((x) => x.v)) * 1.001; }).map((it) => X(it.ex).n);
   S.log.push(s);
   const p = plan(c.plan);
-  if (p) { p.next = (c.di + 1) % p.days.length; const d = p.days[c.di]; if (d) c.items.forEach((it) => { const pi = d.items.find((x) => x.ex === it.ex), ds = it.sets.filter((x) => x.done); if (pi && !it.t && ds.length) pi.w = ds[ds.length - 1].w; if (pi && it.up && ds.length >= pi.sets && ds.every((x) => x.v >= it.tgt)) pi.tgt = it.tgt; }); }
+  if (p) { p.next = (c.di + 1) % p.days.length; const d = p.days[c.di]; if (d) c.items.forEach((it) => { const pi = it.warm ? null : d.items.find((x) => x.ex === it.ex), ds = it.sets.filter((x) => x.done); if (pi && !it.t && ds.length) pi.w = ds[ds.length - 1].w; if (pi && it.up && ds.length >= pi.sets && ds.every((x) => x.v >= it.tgt)) pi.tgt = it.tgt; }); }
   S.cur = null; save(); beep([523, 659, 784]);
   go('session', { id: s.id });
   toast(prs.length ? '🏆 Neuer Bestwert: ' + prs.slice(0, 2).join(', ') : `Gespeichert · ${s.kcal} kcal`);
@@ -367,8 +381,8 @@ function tick() {
   const h = $('#hold');
   if (h && c.hold) {
     const it = c.items[c.i], el = (now - c.hold) / 1000, left = it.tgt - el;
-    if (el < 0) { const s = Math.ceil(-el); h.textContent = s; $('#holdmsg').textContent = 'Bereit machen …'; if (c.hb !== -s) { c.hb = -s; beep([440], 0.07); } return; }
-    if (!c.hgo) { c.hgo = 1; beep([880], 0.2); buzz(40); $('#holdmsg').textContent = 'Ziel ' + tgt(it); }
+    if (el < 0) { const s = Math.ceil(-el); h.textContent = s; $('#holdmsg').textContent = 'Bereit machen …'; $('#hbtn').textContent = 'Abbrechen'; if (c.hb !== -s) { c.hb = -s; beep([440], 0.07); } return; }
+    if (!c.hgo) { c.hgo = 1; beep([880], 0.2); buzz(40); $('#holdmsg').textContent = 'Ziel ' + tgt(it); $('#hbtn').textContent = 'Stopp & eintragen'; }
     if (it.tgt >= 30 && !c.half && left <= it.tgt / 2) { c.half = 1; say('Halbzeit'); }
     h.textContent = left > 0 ? fmt(Math.ceil(left)) : '+' + fmt(-left);
     $('#ring').style.strokeDashoffset = Math.max(0, left / it.tgt * 100);
@@ -401,6 +415,18 @@ const A = {
   mode: (d) => { const it = curDay().items[+d.i]; it.t = it.t ? 0 : 1; it.tgt = it.t ? (isMin(it) ? 600 : 30) : 10; save(); render(); },
   addex: () => go('lib', { pick: { id: U.arg.id, day: U.arg.day || 0 } }),
   pickex: (d) => { const pk = U.arg.pick, p = plan(pk.id); p.days[pk.day].items.push(defItem(X(d.id), p.lvl || 2, 'acc', p.goal || 'muskel')); save(); go('plan', pk); toast('Hinzugefügt'); },
+  pshare: async () => {
+    const p = plan(U.arg.id), ids = new Set(p.days.flatMap((d) => d.items.map((i) => i.ex))), code = 'FWP.' + btoa(unescape(encodeURIComponent(JSON.stringify({ p, x: S.custom.filter((e) => ids.has(e.id)) }))));
+    try { await navigator.clipboard.writeText(code); toast('Plan-Code kopiert – einfach verschicken'); } catch (e) { prompt('Plan-Code zum Kopieren:', code); }
+  },
+  pload: () => {
+    try {
+      const t = $('#pcode').value.trim(); if (!t.startsWith('FWP.')) throw 0; const d = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); if (!d.p || !Array.isArray(d.p.days)) throw 0;
+      (d.x || []).forEach((e) => { if (!BY[e.id]) S.custom.push(e); }); reindex();
+      d.p.days.forEach((x) => x.items = x.items.filter((i) => BY[i.ex]));
+      const p = { ...d.p, id: 'p' + Date.now().toString(36), next: 0 }; S.plans.push(p); if (!S.active) S.active = p.id; save(); go('plan', { id: p.id }); toast('Plan geladen');
+    } catch (e) { toast('Das ist kein gültiger Plan-Code'); }
+  },
   setactive: () => { S.active = U.arg.id; save(); render(); toast('Aktiver Plan gewechselt'); },
   delplan: () => { if (!confirm('Diesen Plan wirklich löschen?')) return; S.plans = S.plans.filter((p) => p.id !== U.arg.id); if (S.active === U.arg.id) S.active = S.plans[0] ? S.plans[0].id : null; save(); go('plans'); },
   fcat: (d) => { U.f.c = d.v; render(); },
@@ -448,7 +474,8 @@ const C = {
   pname: (el) => { plan(U.arg.id).name = el.value.trim() || 'Plan'; }, dname: (el) => { curDay().name = el.value.trim() || 'Tag'; },
   item: (el, d) => { const it = curDay().items[+d.i]; let v = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); if (d.k === 'tgt' && isMin(it)) v *= 60; if (d.k === 'sets') v = Math.max(1, Math.min(20, Math.round(v))); it[d.k] = v; },
   filter: (el, d) => { U.f[d.k] = el.value; $('#liblist').innerHTML = libList(); return 1; },
-  kg: (el) => { S.profile.kg = Math.max(30, Math.min(250, parseFloat(el.value.replace(',', '.')) || 75)); }, sound: (el) => { S.profile.sound = el.checked ? 1 : 0; }, fig: (el) => { S.profile.fig = el.value; setSex(el.value); }, pset: (el, d) => { S.profile[d.k] = el.checked ? 1 : 0; if (d.k === 'voice' && el.checked) say('Sprachansagen sind an'); return 1; },
+  kg: (el) => { S.profile.kg = Math.max(30, Math.min(250, parseFloat(el.value.replace(',', '.')) || 75)); const w = S.weights = S.weights || [], t = new Date().toDateString(); if (w.length && new Date(w[w.length - 1].d).toDateString() === t) w.pop(); w.push({ d: Date.now(), kg: S.profile.kg }); },
+  note: (el) => { if (cur()) cur().note = el.value; return 1; }, sound: (el) => { S.profile.sound = el.checked ? 1 : 0; }, fig: (el) => { S.profile.fig = el.value; setSex(el.value); }, pset: (el, d) => { S.profile[d.k] = el.checked ? 1 : 0; if (d.k === 'voice' && el.checked) say('Sprachansagen sind an'); return 1; },
   win: (el, d) => { cur().in[d.k] = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); return 1; },
 };
 document.addEventListener('click', (ev) => {
