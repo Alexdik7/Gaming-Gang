@@ -152,3 +152,57 @@ test('Mäxchen: Ablauf, Lügen, Leben', () => {
   assert.equal(max.tick(st, 9e18), true); assert.ok(st.over);
   assert.deepEqual(max.ranking(st).map(r => r.name), ['S1', 'S0', 'S2']);
 });
+
+// ---------------------------------------------------------------- v0.3
+import { mm, WORDS, PICK, MAXPTS } from '../js/games/mm.js';
+import { spion, PLACES, GUESS } from '../js/games/spion.js';
+
+test('Montagsmaler: Wörter, Geheimhaltung, Striche, Punkte', () => {
+  assert.equal(new Set(WORDS).size, WORDS.length, 'keine doppelten Wörter'); assert.ok(WORDS.length >= 150);
+  const rnd = rng(5), st = mm.init(P(3), { rounds: 1, secs: 60 }, 0, rnd);
+  assert.equal(st.drawer, 0); assert.equal(mm.view(st, [0], 0).choices.length, 3); assert.equal(mm.view(st, [1], 0).choices, null, 'Auswahl sieht nur der Zeichner');
+  assert.ok(mm.cmd(st, 1, { t: 'pick', i: 0 }, 0), 'nur der Zeichner wählt'); assert.ok(mm.cmd(st, 0, { t: 'ink', k: 0, c: 0, w: 10, p: [1, 2] }, 0), 'erst nach der Wortwahl');
+  mm.cmd(st, 0, { t: 'pick', i: 1 }, 1000); const W = st.word; assert.equal(st.phase, 'draw'); assert.equal(W, st.choices[1]);
+  let v = mm.view(st, [1], 1000); assert.equal(v.word, ''); assert.ok(/^[_ -]+$/.test(v.mask) && v.mask.length === W.length); assert.equal(mm.view(st, [0], 1000).word, W);
+  const r = mm.cmd(st, 0, { t: 'ink', k: 0, c: 2, w: 14, p: [10, 20, 30, 40, 5000, -3] }, 1000);
+  assert.deepEqual(r, { x: { k: 0, c: 2, w: 14, p: [10, 20, 30, 40, 1000, 0] } }, 'Punkte werden begrenzt und als Ereignis verteilt');
+  assert.ok(mm.cmd(st, 1, { t: 'ink', k: 1, c: 0, w: 10, p: [1, 2] }, 1000), 'Rater malen nicht'); assert.equal(typeof mm.cmd(st, 0, { t: 'ink', k: 5, c: 0, w: 10, p: [1, 2] }, 1000), 'string');
+  mm.cmd(st, 0, { t: 'ink', k: 0, c: 2, w: 14, p: [50, 60] }, 1000); mm.cmd(st, 0, { t: 'ink', k: 1, c: 1, w: 6, p: [7, 7] }, 1000);
+  assert.deepEqual(mm.view(st, [2], 1000).strokes, [{ c: 2, w: 14, p: [10, 20, 30, 40, 1000, 0, 50, 60] }, { c: 1, w: 6, p: [7, 7] }]);
+  mm.cmd(st, 0, { t: 'undo' }, 1000); assert.equal(st.strokes.length, 1); assert.equal(st.pts, 4);
+  assert.ok(mm.cmd(st, 0, { t: 'guess', g: W }, 1000), 'der Zeichner rät nicht');
+  mm.cmd(st, 1, { t: 'guess', g: 'Quatsch <b>' }, 2000); assert.deepEqual(st.chat[0], { p: 1, t: 'Quatsch b' });
+  assert.equal(mm.tick(st, 1000 + 29000), false); assert.equal(mm.tick(st, 1000 + 30001), true); assert.equal(mm.view(st, [1], 0).mask[0], W[0], 'Hinweis zur Halbzeit');
+  mm.cmd(st, 1, { t: 'guess', g: '  ' + W.toUpperCase() + ' ' }, 1000 + 30000);
+  assert.equal(st.got[1], 15); assert.deepEqual(st.total, [5, 15, 0]); assert.deepEqual(st.chat[1], { p: 1, ok: 1 }, 'richtige Antwort bleibt im Chat geheim');
+  assert.equal(mm.view(st, [1], 0).word, W); assert.equal(mm.view(st, [2], 0).word, ''); assert.ok(mm.cmd(st, 1, { t: 'guess', g: W }, 0), 'nur einmal');
+  mm.cmd(st, 2, { t: 'guess', g: W }, 1000 + 60000); assert.equal(st.phase, 'show', 'alle haben es: Zug endet'); assert.deepEqual(st.total, [10, 15, 10]);
+  assert.equal(mm.view(st, [], 0).word, W);
+  mm.tick(st, 9e9, rnd); assert.equal(st.drawer, 1); assert.equal(st.phase, 'pick'); assert.ok(!st.choices.includes(W)); assert.deepEqual(st.strokes, []);
+  mm.tick(st, 9e9 + PICK, rnd); assert.equal(st.phase, 'draw', 'ohne Wahl nimmt er das erste Wort'); assert.equal(st.word, st.choices[0]);
+  for (let i = 0; i < 40 && !st.over; i++) mm.tick(st, 9e12 * (i + 2), rnd);
+  assert.ok(st.over); assert.equal(st.k, 3); assert.equal(mm.ranking(st)[0].name, 'S1');
+  const big = mm.init(P(2), {}, 0, rng(9)); mm.cmd(big, 0, { t: 'pick', i: 0 }, 0); let k = 0;
+  while (!mm.cmd(big, 0, { t: 'ink', k: k++, c: 0, w: 10, p: Array(400).fill(5) }, 0).length) ; assert.ok(big.pts <= MAXPTS && big.pts > MAXPTS - 200, 'Blatt hat eine Obergrenze');
+});
+
+test('Spion: Rollen, Abstimmung, Raten', () => {
+  assert.equal(new Set(PLACES).size, PLACES.length);
+  const mk = seed => spion.init(P(4), { mins: 3 }, 0, rng(seed));
+  let st = mk(1); const spy = st.spy, team = [0, 1, 2, 3].filter(i => i !== spy);
+  assert.ok(st.list.includes(st.word) && st.list.length === 16);
+  assert.equal(spion.view(st, [spy], 0).word, '', 'der Spion kennt den Ort nicht'); assert.equal(spion.view(st, [spy], 0).iSpy, true);
+  assert.equal(spion.view(st, [team[0]], 0).word, st.word); assert.equal(spion.view(st, [team[0]], 0).spy, -1, 'niemand sieht, wer der Spion ist'); assert.equal(spion.view(st, [], 0).word, '');
+  assert.ok(spion.cmd(st, team[0], { t: 'guess', w: st.word }, 0), 'nur der Spion rät'); assert.ok(spion.cmd(st, 0, { t: 'vote', p: 1 }, 0), 'noch keine Abstimmung');
+  assert.equal(spion.tick(st, 179999), false); assert.equal(spion.tick(st, 180000), true); assert.equal(st.phase, 'vote');
+  assert.ok(spion.cmd(st, 0, { t: 'vote', p: 0 }, 0), 'nicht sich selbst');
+  team.forEach(i => spion.cmd(st, i, { t: 'vote', p: spy }, 0)); assert.equal(spion.view(st, [team[0]], 0).votes, null, 'Stimmen bleiben verdeckt');
+  spion.cmd(st, spy, { t: 'vote', p: team[0] }, 5000); assert.equal(st.phase, 'guess'); assert.equal(spion.view(st, [team[0]], 0).spy, spy);
+  spion.cmd(st, spy, { t: 'guess', w: st.list.find(w => w !== st.word) }, 6000); assert.ok(st.over && !st.res.spyWins);
+  assert.deepEqual(spion.ranking(st).filter(r => r.pts).map(r => r.i).sort(), team); assert.match(spion.title(st), /enttarnt/); assert.match(spion.note(st), new RegExp(st.word));
+  st = mk(2); spion.cmd(st, 1, { t: 'call' }, 0); [0, 1, 2, 3].forEach(i => spion.cmd(st, i, { t: 'vote', p: i === st.spy ? (i + 1) % 4 : st.spy }, 0)); spion.cmd(st, st.spy, { t: 'guess', w: st.word }, 0); assert.ok(st.res.spyWins, 'enttarnt, aber Ort erraten');
+  st = mk(3); spion.cmd(st, 0, { t: 'call' }, 0); const inno = [0, 1, 2, 3].find(i => i !== st.spy); [0, 1, 2, 3].forEach(i => spion.cmd(st, i, { t: 'vote', p: i === inno ? st.spy : inno }, 0)); assert.ok(st.over && st.res.spyWins, 'falscher Verdacht');
+  st = mk(4); spion.cmd(st, 0, { t: 'call' }, 0); spion.cmd(st, 0, { t: 'vote', p: 1 }, 0); spion.cmd(st, 1, { t: 'vote', p: 0 }, 0); assert.ok(spion.cmd(st, 1, { t: 'tally' }, 0), 'nur der Gastgeber zählt vorzeitig aus'); spion.cmd(st, 0, { t: 'tally' }, 0); assert.ok(st.res.spyWins, 'unentschieden');
+  st = mk(5); spion.cmd(st, st.spy, { t: 'guess', w: st.word }, 0); assert.ok(st.res.spyWins, 'früh richtig geraten');
+  st = mk(6); spion.cmd(st, 0, { t: 'call' }, 0); [0, 1, 2, 3].forEach(i => spion.cmd(st, i, { t: 'vote', p: i === st.spy ? (i + 1) % 4 : st.spy }, 1000)); assert.equal(spion.tick(st, 1000 + GUESS), true); assert.ok(!st.res.spyWins, 'Zeit abgelaufen');
+});

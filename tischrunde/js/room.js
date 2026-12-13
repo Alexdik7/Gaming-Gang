@@ -48,8 +48,10 @@ export class Host {
       case 'cmd': {
         if (!R.st) return;
         const pi = m.pi | 0, p = R.st.ps[pi]; if (!p || p.dev !== dev) return;   // wer darf: entscheidet die Verbindung, nicht die Nachricht
-        const err = G.cmd(R.st, pi, m.c || {}, now);
-        if (!err) this.push(); return;
+        const r = G.cmd(R.st, pi, m.c || {}, now);
+        if (r && r.x) { this.tr.send(null, { t: 'x', d: r.x }); this.onX && this.onX(r.x); }   // kleines Ereignis (z. B. Zeichenstriche) statt vollem Stand
+        else if (!r) this.push();
+        return;
       }
       case 'name': { if (R.gid) return; const p = R.players.find(p => p.id === dev); if (p) { p.name = name(m.name); this.push(); } return; }
       case 'leave': { if (boss) return; if (!R.gid) R.players = R.players.filter(p => p.dev !== dev); this.push(); return; }
@@ -101,6 +103,7 @@ export class Client {
     tr.onMsg = (from, m) => {
       if (!m) return; this.last = Date.now();
       if (m.t === 'room') { this.view = m.v; this.on && this.on(m.v); }
+      else if (m.t === 'x') { this.onX && this.onX(m.d); }
       else if (m.t === 'no') { this.onEnd && this.onEnd(m.why); }
       else if (m.t === 'bye') { this.onEnd && this.onEnd('Der Gastgeber hat den Raum geschlossen.'); }
     };
