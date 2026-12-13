@@ -3,7 +3,8 @@ import { SUITS, RANKS, suit, rank, canPlay } from './games/mau.js';
 import { ORDER, rk, val, fmt } from './games/max.js';
 
 export function install(x) {
-  const { UI, av, esc, head, modal, sfx, cmd, myPi, dieHtml } = x;
+  const { UI, fx, av, esc, head, modal, sfx, cmd, myPi, dieHtml } = x;
+  const $ = s => document.querySelector('#app ' + s), BK = '<span class="bk"></span>';
   const card = (c, cls = '', attr = '') => `<${attr ? 'button' : 'span'} class="cd ${suit(c) > 1 ? 'red' : ''} ${cls}" ${attr}><b>${RANKS[rank(c)]}<i>${SUITS[suit(c)]}</i></b><u>${SUITS[suit(c)]}</u></${attr ? 'button' : 'span'}>`;
 
   // ---------------------------------------------------------------- Mau-Mau
@@ -15,11 +16,22 @@ export function install(x) {
       if (fresh) {
         if (U.n !== undefined) ({ play: sfx.card, mau: sfx.mau, draw: sfx.draw, pass: sfx.draw, end: sfx.score, deal: sfx.go }[st.ev] || sfx.tap)(true);
         if (U.n !== undefined && my && st.ev !== 'end') setTimeout(sfx.turn, 250);
-        U.n = st.n;
+        const by = st.by, was = U.cnt, first = U.n === undefined;
+        if (st.ev === 'deal' || U.topC === undefined) { U.prev = undefined; U.topC = st.top; }
+        else if (U.topC !== st.top) { U.prev = U.topC; U.topC = st.top; }
+        if (!first && by >= 0) fx.later(() => {
+          const seat = $(`[data-f="seat${by}"]`), got = was ? st.counts[by] - was[by] : 0;
+          if ((st.ev === 'draw' || st.ev === 'pass') && by !== pi && got > 0) fx.toss($('.pile'), seat, BK, got);
+          if (st.ev === 'mau') { fx.float(seat, 'Mau!', 'hot'); fx.burst(seat, 10); }
+          if (st.ev === 'end') { fx.burst($('.disc'), 30); fx.buzz(40); }
+          if (st.ev === 'play' && [0, 1, 4].includes(rank(st.top))) fx.bump($('.disc'), true);
+          if (st.ev === 'draw' && got > 1 && by === pi) fx.flash('bad');
+        });
+        U.cnt = st.counts.slice(); U.n = st.n;
       }
-      const opp = st.ps.map((p, i) => `<div class="opp ${i === st.turn && st.phase === 'play' ? 'cur' : ''}">${av(p)}<b>${i === pi ? 'Du' : esc(p.name)}</b><span class="cnt ${st.counts[i] === 1 ? 'mau' : ''}">${st.counts[i] === 1 ? 'Mau!' : st.counts[i] + ' Karten'}</span>${st.rounds > 1 ? `<small>${st.total[i]}</small>` : ''}</div>`).join('');
+      const opp = st.ps.map((p, i) => `<div class="opp ${i === st.turn && st.phase === 'play' ? 'cur' : ''}" data-f="seat${i}" data-k="${st.counts[i]}">${av(p)}<b>${i === pi ? 'Du' : esc(p.name)}</b><span class="cnt ${st.counts[i] === 1 ? 'mau' : ''}">${st.counts[i] === 1 ? 'Mau!' : st.counts[i] + ' Karten'}</span>${st.rounds > 1 ? `<small>${st.total[i]}</small>` : ''}</div>`).join('');
       const hand = st.hand || [], w = Math.min(innerWidth, 560) - 28, stepPx = hand.length > 1 ? Math.max(24, Math.min(70, (w - 66) / (hand.length - 1))) : 70;
-      const cards = hand.map((c, i) => card(c, (my && canPlay(st, c) ? 'ok' : my ? 'no' : '') + (fresh && st.ev === 'deal' ? ' deal' : ''), `data-a="play" data-c="${c}" style="--i:${i}" ${my && canPlay(st, c) ? '' : 'disabled'}`)).join('');
+      const cards = hand.map((c, i) => card(c, (my && canPlay(st, c) ? 'ok' : my ? 'no' : '') + (fresh && st.ev === 'deal' ? ' deal' : ''), `data-a="play" data-c="${c}" data-f="c${c}" data-from="pile" style="--i:${i}" ${my && canPlay(st, c) ? '' : 'disabled'}`)).join('');
       let foot;
       if (pi < 0) foot = '<p class="hint">Du schaust in dieser Partie zu.</p>';
       else if (!my) foot = `<p class="hint">${esc(cur.name)} ist dran</p>`;
@@ -29,8 +41,8 @@ export function install(x) {
       const pause = st.phase === 'pause' ? `<div class="over"><section class="card rank"><h3>Runde ${st.round} von ${st.rounds}: ${esc(st.ps[st.res.win].name)} ist fertig!</h3>${st.ps.map((p, i) => `<div class="rk ${i === st.res.win ? 'first' : ''}">${av(p, 'sm')}<b>${esc(p.name)}</b><i>${st.res.pts[i] ? '−' + st.res.pts[i] : '±0'}</i><span>${st.total[i]}</span></div>`).join('')}<p class="hint"><span class="dots"></span>Die nächste Runde startet gleich …</p></section></div>` : '';
       return head(`<div class="ttl ${my ? 'me' : ''}">${av(cur, 'sm')} ${my ? 'Du bist dran!' : esc(cur.name) + ' ist dran'}</div>`, `<span class="rc">${st.rounds > 1 ? 'Runde ' + st.round + '/' + st.rounds : esc(V.code)}</span>`) + `
         <section class="opps n${st.ps.length}">${opp}</section>
-        <section class="tbl"><button class="pile ${my && !st.drew ? 'can' : ''}" data-a="draw" ${my && !st.drew ? '' : 'disabled'}><span class="bk"></span><span class="bk"></span><span class="bk"></span><small>${st.pileN}</small>${st.pend ? `<em>+${st.pend}</em>` : ''}</button>
-          <div class="disc">${card(st.top, fresh && (st.ev === 'play' || st.ev === 'mau' || st.ev === 'end') ? 'drop' : '')}${rank(st.top) === 4 ? `<span class="wish ${st.suit > 1 ? 'red' : ''}">${SUITS[st.suit]}</span>` : ''}</div></section>
+        <section class="tbl"><button class="pile ${my && !st.drew ? 'can' : ''}" data-f="pile" data-a="draw" ${my && !st.drew ? '' : 'disabled'}><span class="bk"></span><span class="bk"></span><span class="bk"></span><small>${st.pileN}</small>${st.pend ? `<em>+${st.pend}</em>` : ''}</button>
+          <div class="disc">${U.prev !== undefined ? card(U.prev, 'below') : ''}${card(st.top, '', '').replace('<span ', `<span data-f="c${st.top}" data-from="seat${st.by}" `)}${rank(st.top) === 4 ? `<span class="wish ${st.suit > 1 ? 'red' : ''}">${SUITS[st.suit]}</span>` : ''}</div></section>
         <p class="say ${fresh ? 'new' : ''}">${esc(st.msg)}</p>
         <div class="handW"><div class="hand" style="--st:${stepPx}px">${cards}</div></div><footer>${foot}</footer>${pause}`;
     },
@@ -55,12 +67,12 @@ export function install(x) {
       const V = x.V, U = x.U, st = V.st, pi = myPi(), my = pi === st.turn, cur = st.ps[st.turn], rev = st.rev;
       const fresh = U.n !== st.n;
       if (fresh) {
-        if (U.n !== undefined) { if (st.phase === 'say') sfx.roll(); else if (st.phase === 'reveal') (rev.loser === pi ? sfx.zero : sfx.stop)(); else if (st.phase === 'judge') sfx.card(); else sfx.tap(); if (my && st.phase !== 'reveal') setTimeout(sfx.turn, 300); }
+        if (U.n !== undefined) { if (st.phase === 'say') sfx.roll(); else if (st.phase === 'reveal') (rev.loser === pi ? sfx.zero : sfx.stop)(); else if (st.phase === 'judge') sfx.card(); else sfx.tap(); if (st.phase === 'reveal') fx.later(() => { if (rev.loser === pi) { fx.flash('bad'); fx.buzz(60); } fx.shake($('.cupW')); }); if (st.said === 21 && st.phase === 'judge') fx.later(() => fx.burst($('.bub'), 18)); if (my && st.phase !== 'reveal') setTimeout(sfx.turn, 300); }
         U.n = st.n;
       }
-      const seats = st.ps.map((p, i) => `<div class="opp ${i === st.turn && st.phase !== 'reveal' ? 'cur' : ''} ${st.lives[i] ? '' : 'dead'} ${rev && rev.loser === i ? 'hit' : ''}">${av(p)}<b>${i === pi ? 'Du' : esc(p.name)}</b><span class="hearts">${Array.from({ length: st.max }, (_, k) => `<i class="${k < st.lives[i] ? 'on' : ''}">♥</i>`).join('')}</span></div>`).join('');
+      const seats = st.ps.map((p, i) => `<div class="opp ${i === st.turn && st.phase !== 'reveal' ? 'cur' : ''} ${st.lives[i] ? '' : 'dead'} ${rev && rev.loser === i ? 'hit' : ''}" data-f="seat${i}" data-k="${st.lives[i]}" data-u="♥">${av(p)}<b>${i === pi ? 'Du' : esc(p.name)}</b><span class="hearts">${Array.from({ length: st.max }, (_, k) => `<i class="${k < st.lives[i] ? 'on' : ''}">♥</i>`).join('')}</span></div>`).join('');
       const shown = rev ? rev.dice : st.dice, open = !!shown;
-      const cup = `<div class="cupW ${open ? 'open' : ''} ${fresh && st.phase === 'say' ? 'shake' : ''}"><div class="cup"><span></span></div><div class="under">${open ? shown.map((v, i) => dieHtml(v, i, 0, fresh, 0)).join('') : ''}</div></div>`;
+      const cup = `<div class="cupW ${open ? 'open' : ''} ${fresh && st.phase === 'say' ? 'shake' : fresh && open ? 'lift' : ''}"><div class="cup"><span></span></div><div class="under">${open ? shown.map((v, i) => dieHtml(v, i, 0, fresh, 0)).join('') : ''}</div></div>`;
       let bubble = '', foot = '';
       if (rev) bubble = `<div class="bub rev ${rev.loser === pi ? 'bad' : ''}">${rev.dice ? `<small>${esc(st.ps[rev.from].name)} sagte ${fmt(rev.said)}</small>` : ''}<b>${esc(rev.msg)}</b>${rev.gone ? `<em>${esc(st.ps[rev.loser].name)} ist raus!</em>` : ''}</div>`;
       else if (st.said) bubble = `<div class="bub ${fresh && st.phase === 'judge' ? 'new' : ''}">${av(st.ps[st.from], 'sm')}<small>${esc(st.ps[st.from].name)} sagt</small><b class="${st.said === 21 ? 'mx' : ''}">${fmt(st.said)}${st.said === 21 ? '!' : ''}</b></div>`;

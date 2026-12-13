@@ -3,7 +3,7 @@ import { SUITS, RANKS, suit, rank } from './games/mau.js';
 import { valTxt, handVal, LIVES } from './games/schwimmen.js';
 
 export function install(x) {
-  const { UI, av, esc, head, ask, sfx, cmd, myPi, dieHtml, app, render } = x;
+  const { UI, fx, av, esc, head, ask, sfx, cmd, myPi, dieHtml, app, render } = x;
   const $ = s => app.querySelector(s);
   const card = (c, cls = '', attr = '') => `<${attr ? 'button' : 'span'} class="cd ${suit(c) > 1 ? 'red' : ''} ${cls}" ${attr}><b>${RANKS[rank(c)]}<i>${SUITS[suit(c)]}</i></b><u>${SUITS[suit(c)]}</u></${attr ? 'button' : 'span'}>`;
 
@@ -14,10 +14,17 @@ export function install(x) {
     render() {
       const V = x.V, U = x.U, st = V.st, pi = myPi(), my = pi === st.turn && st.phase === 'play', cur = st.ps[st.turn], show = st.phase === 'show';
       const fresh = U.n !== st.n;
-      if (fresh) { if (U.n !== undefined) { show ? (st.res.losers.includes(pi) ? sfx.zero() : sfx.stop()) : st.knock >= 0 && U.kn !== st.knock ? sfx.mau() : sfx.card(); if (my) setTimeout(sfx.turn, 250); } U.n = st.n; U.kn = st.knock; U.selH = U.selM = null; }
+      if (fresh) { if (U.n !== undefined) { show ? (st.res.losers.includes(pi) ? sfx.zero() : sfx.stop()) : st.knock >= 0 && U.kn !== st.knock ? sfx.mau() : sfx.card(); if (my) setTimeout(sfx.turn, 250);
+        const kn = st.knock >= 0 && U.kn !== st.knock, by = st.by;
+        fx.later(() => {
+          if (kn) { const s = $(`[data-f="seat${st.knock}"]`); fx.float(s, '👊 Klopf!', 'hot'); fx.shake($('.tbl')); fx.buzz(40); }
+          if (show) { if (st.res.losers.includes(pi)) { fx.flash('bad'); fx.buzz(60); } else if (pi >= 0 && st.res.losers.length) fx.flash('good'); }
+          else if (!kn && by >= 0 && by !== pi && /schiebt/.test(st.msg)) fx.float($(`[data-f="seat${by}"]`), 'schiebt', 'soft');
+        });
+      } U.deal = U.rd !== st.round; U.rd = st.round; U.n = st.n; U.kn = st.knock; U.selH = U.selM = null; }
       const hand = st.hand || [];
       if (!my) U.selH = U.selM = null;
-      const seats = st.ps.map((p, i) => `<div class="opp ${i === st.turn && !show ? 'cur' : ''} ${st.lives[i] < 0 ? 'dead' : ''} ${show && st.res.losers.includes(i) ? 'hit' : ''}">${av(p)}<b>${i === pi ? 'Du' : esc(p.name)}</b>${lifeHtml(st.lives[i])}${st.knock === i ? '<em>👊</em>' : ''}</div>`).join('');
+      const seats = st.ps.map((p, i) => `<div class="opp ${i === st.turn && !show ? 'cur' : ''} ${st.lives[i] < 0 ? 'dead' : ''} ${show && st.res.losers.includes(i) ? 'hit' : ''}" data-f="seat${i}" data-k="${st.lives[i]}" data-u="♥">${av(p)}<b>${i === pi ? 'Du' : esc(p.name)}</b>${lifeHtml(st.lives[i])}${st.knock === i ? '<em>👊</em>' : ''}</div>`).join('');
       let foot;
       if (pi < 0 || st.lives[pi] < 0) foot = `<p class="hint">${pi < 0 ? 'Du schaust in dieser Partie zu.' : 'Du bist raus – schau zu, wer übrig bleibt.'}</p>`;
       else if (show) foot = '<p class="wait"><span class="dots"></span>Gleich geht es weiter …</p>';
@@ -28,9 +35,9 @@ export function install(x) {
         <p class="hint">${st.res.losers.length ? esc(st.res.losers.map(i => st.ps[i].name).join(' und ')) + (st.res.losers.length > 1 ? ' verlieren' : ' verliert') + ' ein Leben.' : 'Gleichstand – niemand verliert ein Leben.'}</p></section></div>` : '';
       return head(`<div class="ttl ${my ? 'me' : ''}">${av(cur, 'sm')} ${my ? 'Du bist dran!' : esc(cur.name) + ' ist dran'}</div>`, `<span class="rc">Runde ${st.round}</span>`) + `
         <section class="opps n${st.ps.length}">${seats}</section>
-        <section class="tbl col"><small class="lbl">Mitte</small><div class="mid3">${st.mid.map((c, i) => card(c, (U.selM === c ? 'sel ' : '') + (fresh ? 'deal' : ''), `data-a="selM" data-c="${c}" style="--i:${i}" ${my ? '' : 'disabled'}`)).join('')}</div></section>
+        <section class="tbl col"><small class="lbl">Mitte</small><div class="mid3">${st.mid.map((c, i) => card(c, U.selM === c ? 'sel ' : '', `data-a="selM" data-c="${c}" data-f="c${c}" ${st.by >= 0 && !U.deal ? `data-from="seat${st.by}"` : ''} style="--i:${i}" ${my ? '' : 'disabled'}`)).join('')}</div></section>
         <p class="say ${fresh ? 'new' : ''}">${esc(st.msg)}</p>
-        <section class="tbl col mine"><div class="mid3">${hand.map((c, i) => card(c, U.selH === c ? 'sel' : '', `data-a="selH" data-c="${c}" style="--i:${i}" ${my ? '' : 'disabled'}`)).join('')}</div><small class="lbl">${hand.length ? `Deine Hand: <b>${valTxt(st.val)}</b> Punkte` : ''}</small></section>
+        <section class="tbl col mine"><div class="mid3">${hand.map((c, i) => card(c, U.selH === c ? 'sel' : '', `data-a="selH" data-c="${c}" data-f="c${c}" style="--i:${i}" ${my ? '' : 'disabled'}`)).join('')}</div><small class="lbl">${hand.length ? `Deine Hand: <b>${valTxt(st.val)}</b> Punkte` : ''}</small></section>
         <footer>${foot}</footer>${res}`;
     },
     acts: {
@@ -55,11 +62,13 @@ export function install(x) {
     };
   };
   const f1 = v => v.toFixed(1);
+  // Brett-Koordinate → Bildschirmpunkt (für Funken an der Stelle, an der geschlagen wurde)
+  const G2 = (el, q, i, k) => { const svg = el.ownerSVGElement, r = svg.getBoundingClientRect(), [ax, ay] = geo(x.V.st).of(i, k, q); return { x: r.left + ax / 400 * r.width, y: r.top + ay / 400 * r.height }; };
   UI.ludo = {
     key: () => 'ludo',
     live: () => true,
     render() {
-      const st = x.V.st, G = geo(st), U = x.U; U.n = undefined;
+      const st = x.V.st, G = geo(st), U = x.U; U.n = undefined; U.pp = null;
       let s = '';
       for (let a = 0; a < st.L; a++) { const [fx, fy] = G.field(a), own = st.start.indexOf(a); s += `<circle class="fd ${own >= 0 ? 'st c' + st.ps[own].col : ''}" cx="${f1(fx)}" cy="${f1(fy)}" r="${st.L > 44 ? 8.6 : 9.6}"/>`; }
       st.ps.forEach((p, i) => {
@@ -74,8 +83,23 @@ export function install(x) {
       const V = x.V, U = x.U, st = V && V.st; if (!st || V.gid !== 'ludo' || st.over) return;
       const G = geo(st), my = V.mine.includes(st.turn), cur = st.ps[st.turn], fresh = U.n !== st.n;
       if (fresh) { if (U.n !== undefined) ({ hit: sfx.stop, home: () => sfx.score(true), out: sfx.go, move: sfx.card, roll: sfx.roll }[st.ev] || sfx.tap)(); U.n = st.n; }
+      const P0 = U.pp, tf = (i, k, q, s = 1, up = 0) => { const [ax, ay] = G.of(i, k, q); return `translate(${f1(ax)}px,${f1(ay - up)}px) scale(${s})`; };
+      U.pp = st.pos.map(a => a.slice());
+      let walk = 320; if (P0) st.pos.forEach((a, i) => a.forEach((q, k) => { const q0 = P0[i] ? P0[i][k] : q; if (q0 >= 0 && q > q0) walk = Math.max(walk, 125 * (q - q0)); }));
       st.ps.forEach((p, i) => st.pos[i].forEach((q, k) => {
-        const el = $(`#pc${i}_${k}`); if (!el) return; const [px, py] = G.of(i, k, q);
+        const el = $(`#pc${i}_${k}`); if (!el) return; const [px, py] = G.of(i, k, q), q0 = P0 && P0[i] ? P0[i][k] : q;
+        if (q0 !== q && !fx.off && el.animate) {
+          if (q0 >= 0 && q > q0 && q - q0 <= 6) {            // Feld für Feld hüpfen
+            const kf = [];
+            for (let s = q0; s <= q; s++) { kf.push({ transform: tf(i, k, s) }); if (s < q) { const [ax, ay] = G.of(i, k, s), [bx, by] = G.of(i, k, s + 1); kf.push({ transform: `translate(${f1((ax + bx) / 2)}px,${f1((ay + by) / 2 - 10)}px) scale(1.3)` }); } }
+            const a = el.animate(kf, { duration: 125 * (q - q0), easing: 'linear' }), home = q >= st.L;
+            a.onfinish = () => { fx.bump(el.querySelector('.bd')); if (home) { fx.burst(el, 22); fx.float(el, 'Im Ziel!', 'good'); fx.buzz(30); } };
+          } else if (q < 0) {                                  // geschlagen: nach dem Treffer im Bogen zurück ins Haus
+            const a = el.animate([{ transform: tf(i, k, q0) }, { transform: tf(i, k, q0, 1.7, 26), offset: .3 }, { transform: tf(i, k, q, 1) }], { duration: 560, delay: walk - 40, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'backwards' });
+            setTimeout(() => { if (!el.isConnected) return; const b = app.querySelector('.board'); fx.burst({ ...G2(el, q0, i, k), w: 0, h: 0 }, 16, ['#fff', '#ff7a59', '#ffb020']); fx.shake(b); fx.buzz(50); }, walk - 40);
+            void a;
+          } else if (q0 < 0) el.animate([{ transform: tf(i, k, q0) }, { transform: tf(i, k, q, 1.5, 22), offset: .55 }, { transform: tf(i, k, q) }], { duration: 380, easing: 'cubic-bezier(.3,.7,.4,1)' });
+        }
         el.style.transform = `translate(${f1(px)}px,${f1(py)}px)`;
         el.classList.toggle('can', my && st.phase === 'move' && i === st.turn && st.moves.includes(k));
         el.classList.toggle('done', q >= st.L);
@@ -83,7 +107,7 @@ export function install(x) {
       const T = $('#ldT'); if (T) { T.className = 'ttl ' + (my ? 'me' : ''); T.innerHTML = av(cur, 'sm') + ' ' + (my ? (V.mine.length > 1 ? esc(cur.name) + ' ist dran' : 'Du bist dran!') : esc(cur.name) + ' ist dran'); }
       const S = $('#ldS'); if (S) S.innerHTML = st.ps.map((p, i) => `<div class="opp ${i === st.turn ? 'cur' : ''}">${av(p)}<b>${V.mine.includes(i) && V.mine.length === 1 ? 'Du' : esc(p.name)}</b><span class="cnt">${st.pos[i].filter(q => q >= st.L).length}/${st.P} im Ziel</span></div>`).join('');
       const Cn = $('#ldC'), sig = st.n + ':' + st.phase + ':' + my;
-      if (Cn && U.cSig !== sig) { U.cSig = sig; Cn.innerHTML = (st.die ? dieHtml(st.die, 0, 0, fresh && st.ev === 'roll', 0) : dieHtml(0, 0, 0, 0, 0)) + (my && st.phase === 'roll' ? '<button class="btn" data-a="roll">Würfeln</button>' : ''); }
+      if (Cn && U.cSig !== sig) { U.cSig = sig; Cn.innerHTML = (st.die ? dieHtml(st.die, 0, 0, fresh && st.ev === 'roll', 0) : dieHtml(0, 0, 0, 0, 0)) + (my && st.phase === 'roll' ? '<button class="btn" data-a="roll">Würfeln</button>' : ''); x.tumbleAll(); }
       const M = $('#ldM'); if (M && M.textContent !== st.msg) { M.textContent = st.msg; M.classList.remove('new'); void M.offsetWidth; M.classList.add('new'); }
       const F = $('#ldF'), hint = my ? (st.phase === 'move' ? 'Tippe eine deiner leuchtenden Figuren an' : 'Du bist dran – würfle in der Mitte') : esc(cur.name) + ' ist dran';
       if (F && U.hint !== hint) { U.hint = hint; F.innerHTML = `<p class="hint">${hint}</p>`; }
