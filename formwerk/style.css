@@ -358,3 +358,10 @@ body { background: radial-gradient(120% 60% at 50% -10%, #1b1f2b 0%, var(--bg) 6
 /* v1.5 – Vorschlag zum Kalorienziel */
 .adj { border-color: rgba(255, 179, 71, .45); } .adj b { font-size: 16px; } .adj p { color: var(--mu); margin: 6px 0 4px; font-size: 14px; } .adj .row { margin: 0; } .adj .btn { margin: 6px 0 0; min-height: 46px; } .adj .btn:not(.ghost) { background: linear-gradient(135deg, var(--ac2), var(--ac)); color: #1b0d02; }
 .lnk.in { display: inline; margin: 0; text-decoration: underline; }
+
+/* v1.6: Einsteiger-Hilfe */
+.ease { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; } .ease .chip { min-height: 34px; }
+.tip { margin: 0 0 6px; padding: 0; list-style: none; } .tip li { position: relative; padding: 5px 0 5px 26px; font-size: 14px; line-height: 1.35; }
+.tip li::before { content: '✓'; position: absolute; left: 2px; color: var(--ok); font-weight: 700; } .tip.bad li::before { content: '✕'; color: #ff6b5e; }
+.fitq { flex-wrap: wrap; margin-bottom: 4px; } .fitq .chip { min-height: 38px; padding: 8px 14px; } .fitr { margin-top: 14px; } .lnk.fitl { margin: 8px 0 0; text-align: left; }
+.sh > h2 { padding-right: 44px; }

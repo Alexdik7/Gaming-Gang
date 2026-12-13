@@ -1,0 +1,81 @@
+// Hilfe für Einsteiger – ohne DOM: Einstufung, leichtere/schwerere Varianten, Technik-Hinweise.
+
+/** Reihen von leicht nach schwer. Getauscht wird nur innerhalb einer Reihe. */
+export const LADDERS = [
+  ['erhoehte_liegestuetz', 'knie_liegestuetz', 'liegestuetz', 'decline_liegestuetz', 'archer_liegestuetz', 'pseudo_planche_pu', 'einarm_liegestuetz'],
+  ['pike_pu', 'erhoehte_pike_pu', 'hspu_wand', 'hspu_frei'],
+  ['scap_pull', 'neg_klimmzug', 'chinup', 'klimmzug', 'weite_klimmzug', 'archer_klimmzug', 'gewichts_klimmzug', 'einarm_klimmzug'],
+  ['tisch_rudern', 'australian', 'ring_rudern'],
+  ['kniebeuge_kg', 'pistol_box', 'shrimp', 'pistol'],
+  ['step_up', 'ausfallschritt', 'bulgarian_kg', 'cossack'],
+  ['bank_dips', 'dip_neg', 'dips', 'ring_dips'],
+  ['knieheben_haeng', 'beinheben_haeng', 'toes_to_bar'],
+  ['dead_bug', 'crunch', 'reverse_crunch', 'beinheben_liegend', 'v_ups', 'dragon_flag'],
+  ['glute_bridge', 'einbein_bridge'],
+  ['plank', 'hollow'],
+];
+
+/** Nächste leichtere (dir −1) oder schwerere (dir +1) Variante, die mit der Ausstattung geht. */
+export function variant(id, dir, eq, by) {
+  for (const L of LADDERS) {
+    const i = L.indexOf(id); if (i < 0) continue;
+    for (let j = i + dir; j >= 0 && j < L.length; j += dir) { const e = by[L[j]]; if (e && eq.has(e.e) && !e.t === !by[id].t) return e.id; }
+  }
+  return null;
+}
+
+/** Fragen der Einstufung: je vier Antworten (0–3). */
+export const FIT = [
+  ['pu', 'Liegestütze am Stück', ['0–2', '3–10', '11–25', 'mehr']],
+  ['sq', 'Kniebeugen am Stück', ['unter 10', '10–25', '26–50', 'mehr']],
+  ['kz', 'Klimmzüge am Stück', ['keinen', '1–3', '4–10', 'mehr']],
+  ['pl', 'Unterarmstütz halten', ['unter 20 s', '20–45 s', '45–90 s', 'länger']],
+];
+/** Antworten → Stand 1–3. Profi nur, wer auch Klimmzüge schafft. */
+export function rate(a) {
+  const s = FIT.reduce((n, [k]) => n + (a[k] || 0), 0);
+  return s >= 10 && a.kz >= 2 ? 3 : s >= 5 ? 2 : 1;
+}
+/** Passt einen Plan an die Einstufung an: keine Liegestütze/Klimmzüge → Vorstufen, kurzer Stütz. Liefert die Zahl der Änderungen. */
+export function adapt(p, fit, by) {
+  let n = 0;
+  const cap = (it, d, L, max) => { const i = L.indexOf(it.ex); if (i > L.indexOf(max) && !d.items.some((x) => x.ex === max) && by[max]) { it.ex = max; n++; } };
+  for (const d of p.days) for (const it of d.items) {
+    if (fit.pu === 0) cap(it, d, LADDERS[0], 'knie_liegestuetz');
+    if (fit.kz === 0) cap(it, d, LADDERS[2], 'neg_klimmzug');
+    if (fit.pl === 0 && it.ex === 'plank' && it.tgt > 20) { it.tgt = 20; n++; }
+  }
+  return n;
+}
+
+// Technik je Bewegungsmuster: [darauf achten], [häufige Fehler], Atmung
+const T = {
+  push: [['Körper von Kopf bis Ferse eine Linie, Bauch und Po fest', 'Schulterblätter beim Ablassen zusammen, Ellbogen etwa 45° zum Körper', 'Ganze Bewegung: tief runter, oben ganz strecken'], ['Hüfte hängt durch oder ragt nach oben', 'Ellbogen stehen im rechten Winkel ab', 'Nur halbe Wiederholungen'], 'Runter einatmen, beim Drücken ausatmen.'],
+  over: [['Bauch fest, Rippen unten – kein Hohlkreuz', 'Unterarme senkrecht, Handgelenke gerade', 'Oben Arme ganz strecken, Kopf leicht nach vorn durch'], ['Starkes Hohlkreuz, um das Gewicht hochzubekommen', 'Schwung aus den Beinen holen'], 'Unten einatmen, beim Drücken ausatmen.'],
+  dip: [['Schultern tief halten, weg von den Ohren', 'Ellbogen zeigen nach hinten, nicht zur Seite', 'Nur so tief, wie es die Schulter schmerzfrei mitmacht'], ['Schultern rollen nach vorn', 'In die tiefste Stellung fallen lassen'], 'Runter einatmen, hoch ausatmen.'],
+  arm: [['Oberarme bleiben ruhig am Körper', 'Langsam ablassen, nicht fallen lassen', 'Voller Weg: ganz strecken und ganz beugen'], ['Mit dem Oberkörper Schwung holen', 'Zu schweres Gewicht, halber Weg'], 'Bei der Anstrengung ausatmen.'],
+  iso: [['Wenig Gewicht, saubere Bahn', 'Am Endpunkt kurz halten und den Muskel spüren', 'Langsam zurückführen'], ['Schwung statt Muskelkraft', 'Schultern hochziehen'], 'Bei der Anstrengung ausatmen.'],
+  pullv: [['Aus dem ruhigen Hang starten, zuerst Schulterblätter nach unten ziehen', 'Brust zur Stange, Ellbogen Richtung Hüfte', 'Kontrolliert ablassen bis fast gestreckt'], ['Mit den Beinen Schwung holen', 'Kinn nach vorn recken statt hochziehen', 'Oben nur halb hoch, unten nie ganz runter'], 'Beim Hochziehen ausatmen, beim Ablassen einatmen.'],
+  pullh: [['Rücken gerade, Brust raus', 'Ellbogen nah am Körper nach hinten ziehen', 'Am Ende die Schulterblätter zusammenführen'], ['Runder Rücken', 'Mit dem Oberkörper reißen', 'Schultern zu den Ohren ziehen'], 'Beim Ziehen ausatmen.'],
+  hang: [['Schultern aktiv: leicht nach unten ziehen', 'Griff fest, Körper ruhig', 'Lieber kürzer und sauber halten'], ['Völlig in die Gelenke hängen', 'Pendeln'], 'Ruhig weiteratmen, nicht die Luft anhalten.'],
+  knee: [['Füße etwa schulterbreit, ganzer Fuß am Boden', 'Knie zeigen in Richtung der Zehen', 'Rücken gerade, Brust aufrecht, so tief wie sauber möglich'], ['Knie fallen nach innen', 'Fersen heben ab', 'Rücken wird unten rund'], 'Runter einatmen, hoch ausatmen.'],
+  lunge: [['Großer Schritt, Oberkörper aufrecht', 'Vorderes Knie über dem Fuß, Ferse bleibt am Boden', 'Gewicht auf dem vorderen Bein'], ['Knie kippt nach innen', 'Zu kurzer Schritt – Ferse hebt ab', 'Vom hinteren Bein abdrücken'], 'Runter einatmen, hoch ausatmen.'],
+  hinge: [['Bewegung kommt aus der Hüfte: Po nach hinten schieben', 'Rücken bleibt gerade, Blick schräg nach unten', 'Gewicht nah am Körper führen'], ['Runder Rücken – wichtigster Fehler, dann leichter nehmen', 'Aus den Armen reißen', 'Oben ins Hohlkreuz lehnen'], 'Vor dem Heben einatmen und Bauch anspannen, oben ausatmen.'],
+  glute: [['Über die Fersen drücken', 'Oben Po fest anspannen, kurz halten', 'Rippen unten, kein Hohlkreuz'], ['Aus dem unteren Rücken statt aus dem Po heben', 'Zu schnell, ohne Halt oben'], 'Beim Hochdrücken ausatmen.'],
+  calf: [['Ganz hoch auf die Zehenspitzen, kurz halten', 'Langsam bis in die Dehnung ablassen'], ['Wippen mit Schwung', 'Nur kleiner Weg'], 'Gleichmäßig weiteratmen.'],
+  core: [['Unterer Rücken bleibt am Boden bzw. der Rumpf fest', 'Langsam und kontrolliert, ohne Schwung', 'Die Kraft kommt aus dem Bauch, nicht aus dem Nacken'], ['Am Kopf ziehen', 'Hohlkreuz – dann Beine weniger weit absenken', 'Schwung holen'], 'Bei der Anstrengung ausatmen.'],
+  hold: [['Körper eine Linie, Po und Bauch fest', 'Ellbogen unter den Schultern', 'Aufhören, sobald die Haltung zerfällt'], ['Hüfte hängt durch', 'Po ragt nach oben', 'Luft anhalten'], 'Ruhig und flach weiteratmen.'],
+  skill: [['Vorher gut aufwärmen: Handgelenke und Schultern', 'Ganzkörperspannung – Bauch, Po, Beine fest', 'Kurze, saubere Versuche mit langen Pausen'], ['Müde weiterüben – die Technik leidet', 'Stufen überspringen'], 'Spannung halten, flach weiteratmen.'],
+  cardio: [['Tempo so, dass du noch in kurzen Sätzen sprechen kannst', 'Locker beginnen, erst nach ein paar Minuten steigern', 'Aufrecht bleiben, Schultern locker'], ['Zu schnell starten', 'Jede Einheit am Limit'], 'Gleichmäßig durch Nase und Mund atmen.'],
+  hiit: [['Weich landen: über den Vorfuß, Knie leicht gebeugt', 'Rumpf fest, saubere Bewegung geht vor Tempo', 'Pausen wirklich einhalten'], ['Harte, laute Landungen', 'Technik bricht ein, weil es zu schnell ist'], 'Kräftig ausatmen, nicht die Luft anhalten.'],
+  mob: [['Langsam in die Dehnung gehen, nicht federn', 'Leichtes Ziehen ist richtig, Schmerz nicht', 'Mit jedem Ausatmen etwas weiter nachgeben'], ['Wippen', 'Luft anhalten und verkrampfen'], 'Tief und ruhig atmen.'],
+  any: [['Langsam und kontrolliert bewegen', 'Voller Bewegungsweg vor mehr Gewicht', 'Aufhören, wenn die Technik nicht mehr sauber ist'], ['Schwung holen', 'Zu schwer einsteigen'], 'Bei der Anstrengung ausatmen.'],
+};
+const GROUP = { push_h: 'push', push_v: 'over', dip: 'dip', triceps: 'arm', biceps: 'arm', forearm: 'arm', chest_iso: 'iso', delts: 'iso', reardelt: 'iso', traps: 'iso', lat_iso: 'iso', quad_iso: 'iso', ham_iso: 'iso', adduct: 'iso', pull_v: 'pullv', pull_h: 'pullh', hang: 'hang', carry: 'hang', knee: 'knee', lunge: 'lunge', hinge: 'hinge', back_ext: 'hinge', glute: 'glute', calves: 'calf', core: 'core', core_s: 'hold', cardio: 'cardio', hiit: 'hiit', plyo: 'hiit', mob: 'mob' };
+const LOAD = ['kh', 'lh', 'kb', 'masch', 'kabel'];
+/** Technik zu einer Übung: { ok: [...], err: [...], br, w } – w = Faustregel fürs Gewicht (nur mit Gewicht). */
+export function tips(e) {
+  const t = T[GROUP[e.p] || (String(e.p).startsWith('skill') ? 'skill' : 'any')];
+  return { ok: t[0], err: t[1], br: t[2], w: LOAD.includes(e.e) ? 'Nimm ein Gewicht, mit dem du am Ende des Satzes noch etwa zwei saubere Wiederholungen geschafft hättest. Im Zweifel leichter anfangen.' : '' };
+}
+export const hasTips = (e) => !!(GROUP[e.p] || String(e.p).startsWith('skill'));

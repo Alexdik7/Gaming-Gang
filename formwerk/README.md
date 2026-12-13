@@ -4,7 +4,8 @@ Web-App fürs iPhone (über „Zum Home-Bildschirm“): Ziel wählen, Trainingsp
 
 Live: https://alexdik7.github.io/Gaming-Gang/formwerk/
 
-## Was die App kann (v1.5.0)
+## Was die App kann (v1.6.0)
+- **Neu in v1.6 (Einsteiger-Hilfe):** Kurze Einstufung beim Plan-Vorschlag (vier Schätzfragen → Stand, Plan nutzt bei Bedarf Vorstufen wie Knie-Liegestütze). Im Training „Zu schwer“ / „Zu leicht“: tauscht auf die nächste Variante (auch im Plan) oder passt Gewicht bzw. Ziel an, mit Rückgängig. „Technik“ zeigt je Übung: darauf achten, häufige Fehler, Atmung, Faustregel fürs Gewicht.
 - **Neu in v1.5:** Die App schlägt vor, das Kalorienziel um 150 kcal anzupassen, wenn dein Gewicht über mindestens 10 Tage nicht zum Ziel passt (du entscheidest), und es gibt 10 Abzeichen für Ernährung, Wasser und Schlaf.
 - **Neu in v1.4:** Einkaufsliste für den Wochenplan (nach Regalen sortiert, zum Abhaken und Teilen) und Wochenrückblick (Training, Kalorien, Eiweiß, Wasser, Schlaf, Gewicht – mit Einschätzung, ob du auf Kurs bist).
 - **Neu in v1.3:** eigene Rezepte (Zutaten als Mahlzeit eintragen, ☆ antippen, Portionen angeben – danach portionsweise eintragen) und Mehrfach-Scan (mehrere Produkte hintereinander scannen).
@@ -70,6 +71,8 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v1.3: Rezepte, Mehrfach-Scan
 - [x] v1.4: Einkaufsliste, Wochenrückblick
 - [x] v1.5: Vorschlag zur Ziel-Anpassung, Ernährungs-Abzeichen
+- [x] v1.6: Einsteiger-Hilfe 1 – Einstufung, Zu schwer/Zu leicht, Technik-Hinweise
+- [ ] Einsteiger-Hilfe 2: Begriffe erklären („?“), Einsteiger-Modus, geführte erste Woche, einfacher Ernährungs-Modus
 - [ ] Ideen: Erinnerungen
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten
 - [ ] Feinschliff nach iPhone-Test (Kalorien-Schätzung, Vorschläge, Töne)

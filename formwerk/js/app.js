@@ -6,8 +6,9 @@ import { S, load, save, exportCode, importCode, reset } from './store.js';
 import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
 import { initBody, setSex, bodyState, setPace } from './body.js';
 import * as EAT from './eat.js';
+import { FIT, rate, adapt, variant, tips } from './coach.js';
 
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -129,13 +130,14 @@ PAGES.wizard = () => {
   else if (w.step === 1) b = `<p class="lead">${G.n}: Worauf liegt der Schwerpunkt?</p>` + G.focus.map((f) => `<button class="opt" data-a="wfocus" data-id="${f.id}"><span><b>${f.n}</b><small>${f.d}</small></span></button>`).join('');
   else if (w.step === 2) b = `
     <p class="lead">Dein Stand</p><div class="seg">${[1, 2, 3].map((l) => `<button data-a="wset" data-k="lvl" data-v="${l}" class="${w.lvl === l ? 'on' : ''}">${LVL[l]}</button>`).join('')}</div>
+    <button class="lnk fitl" data-a="fit">${S.profile.fit ? 'Einstufung wiederholen' : 'Unsicher? Kurzer Test in 30 Sekunden'}</button>
     <p class="lead">Trainingstage pro Woche</p><div class="seg">${[2, 3, 4, 5, 6].map((l) => `<button data-a="wset" data-k="days" data-v="${l}" class="${w.days === l ? 'on' : ''}">${l}</button>`).join('')}</div>
     <p class="lead">Was hast du zur Verfügung?</p><div class="grid2">${EQ_SETS.map((s) => `<button class="opt sm ${w.set === s.id ? 'on' : ''}" data-a="weq" data-id="${s.id}"><span><b>${s.n}</b><small>${s.d}</small></span></button>`).join('')}</div>
     <div class="chips">${Object.keys(EQ).filter((k) => k !== 'none').map((k) => `<button class="chip ${w.eq.includes(k) ? 'on' : ''}" data-a="wtog" data-id="${k}">${EQ[k]}</button>`).join('')}</div>
     <button class="btn big" data-a="wstep" data-s="3">Plan vorschlagen</button>`;
   else {
-    const p = generate({ ...w, done: S.skills }, all()); U.draft = p;
-    b = `<section class="card"><small>Vorschlag</small><h2>${esc(p.name)}</h2><p class="hint">${p.info}</p>
+    const p = generate({ ...w, done: S.skills }, all()); U.draft = p; const fitN = S.profile.fit ? adapt(p, S.profile.fit, BY) : 0;
+    b = `<section class="card"><small>Vorschlag</small><h2>${esc(p.name)}</h2><p class="hint">${p.info}${fitN ? ' · an deine Einstufung angepasst' : ''}</p>
       ${p.days.map((d) => `<h3>${esc(d.name)}</h3><ol class="prev">${d.items.map((it) => `<li data-a="ex" data-id="${it.ex}">${media(X(it.ex))}<span><b>${esc(X(it.ex).n)}</b><small>${line(it)}</small></span></li>`).join('')}</ol>`).join('')}
       </section><button class="btn big" data-a="wtake">Plan übernehmen</button><p class="hint">Danach kannst du jede Übung, Sätze, Wiederholungen, Zeiten und Gewichte frei anpassen.</p>`;
   }
@@ -312,9 +314,21 @@ function openSheet(html) { EAT.stopCam(); const was = sheet.className === 'on'; 
   sheet.addEventListener('touchmove', (ev) => { if (!d) return; const dy = ev.touches[0].clientY - d.y, dx = ev.touches[0].clientX - d.x; if (!d.on) { if (dy < -6 || Math.abs(dx) > Math.abs(dy) + 6) { d = null; return; } if (dy < 10) return; d.on = 1; } d.dy = Math.max(0, dy); d.sh.style.animation = 'none'; d.sh.style.transition = 'none'; d.sh.style.transform = `translateY(${d.dy}px)`; sheet.style.background = `rgba(0, 0, 0, ${Math.max(0.15, 0.6 - d.dy / 700)})`; }, { passive: true });
   const end = () => { if (!d || !d.on) { d = null; return; } const { sh, dy } = d; d = null; sheet.style.background = ''; if (dy > 110) { shY = dy; return closeSheet(); } sh.style.transition = 'transform .22s cubic-bezier(.2, .9, .3, 1)'; sh.style.transform = ''; };
   sheet.addEventListener('touchend', end, { passive: true }); sheet.addEventListener('touchcancel', end, { passive: true }); }
+function tipHtml(e) {
+  if (e.own) return '';
+  const t = tips(e);
+  return `<h3>Darauf achten</h3><ul class="tip">${t.ok.map((x) => `<li>${x}</li>`).join('')}</ul><h3>Häufige Fehler</h3><ul class="tip bad">${t.err.map((x) => `<li>${x}</li>`).join('')}</ul><p class="hint"><b>Atmung:</b> ${t.br}</p>${t.w ? `<p class="hint"><b>Gewicht:</b> ${t.w}</p>` : ''}<p class="hint">Muskelbrennen und Anstrengung sind normal. Bei stechendem Schmerz im Gelenk sofort aufhören.</p>`;
+}
+function fitSheet() {
+  const a = U.fit, full = FIT.every(([k]) => a[k] != null), l = full ? rate(a) : 0;
+  openSheet(`<h2>Kurze Einstufung</h2><p class="hint">Schätze ehrlich – es geht nur darum, dass der Plan zu dir passt. Du musst nichts ausprobieren.</p>
+    ${FIT.map(([k, n, o]) => `<p class="lead">${n}</p><div class="chips fitq">${o.map((x, i) => `<button class="chip ${a[k] === i ? 'on' : ''}" data-a="fitset" data-k="${k}" data-v="${i}">${x}</button>`).join('')}</div>`).join('')}
+    ${full ? `<section class="card fitr"><small>Dein Stand</small><h2>${LVL[l]}</h2><p class="hint">${['', 'Wir starten mit einfachen Varianten und steigern Schritt für Schritt.', 'Die Grundlagen sitzen – der Plan nutzt die normalen Varianten.', 'Du bekommst auch schwere Varianten und Skills.'][l]}</p></section><button class="btn big" data-a="fitok">Übernehmen</button>` : `<p class="hint">Noch ${FIT.filter(([k]) => a[k] == null).length} Antworten offen.</p>`}`);
+}
+function eqHave() { const p = active(); return new Set(['none', ...((S.wiz && S.wiz.eq) || []), ...(p ? p.days.flatMap((d) => d.items.map((it) => X(it.ex).e)) : [])]); }
 function exSheet(id) {
   const e = X(id), se = ST.series(S.log, id, BY), pk = U.page === 'lib' && U.arg.pick;
-  openSheet(`${media(e, 'anim')}<h2>${esc(e.n)}</h2><div class="chips">${tags(e)}</div><p>${esc(e.h || '')}</p>
+  openSheet(`${media(e, 'anim')}<h2>${esc(e.n)}</h2><div class="chips">${tags(e)}</div><p>${esc(e.h || '')}</p>${tipHtml(e)}
     ${se.length ? `<h3>Deine Entwicklung</h3>${chart(se)}` : ''}
     ${pk ? `<button class="btn big" data-a="pickex" data-id="${id}">Zum Plan hinzufügen</button>` : ''}
     ${e.own ? `<button class="btn ghost danger" data-a="delex" data-id="${id}">Eigene Übung löschen</button>` : ''}`);
@@ -409,6 +423,7 @@ PAGES.workout = () => {
     <div id="rest" class="rest" style="display:none"><div><small>Pause</small><b id="restt">0:00</b></div><div class="rbar"><i id="restbar"></i></div><button data-a="radd">+15 s</button><button data-a="rskip">Weiter</button></div>
     <section class="wcard">${media(e, 'anim')}
       <small class="cnt">${it.warm ? 'Aufwärmen · ' : c.del ? 'Erholungswoche · ' : c.circ ? 'Zirkel · ' : ''}Übung ${c.i + 1} von ${n}${it.up ? ` <em class="upc">↑ Steigerung ${it.up}</em>` : ''}${it.ss && c.items[c.i + 1] ? ` <em class="upc ssc">⛓ Supersatz mit ${esc(X(c.items[c.i + 1].ex).n)}</em>` : c.i && c.items[c.i - 1].ss ? ` <em class="upc ssc">⛓ Supersatz</em>` : ''}</small><h2 data-a="ex" data-id="${e.id}">${esc(e.n)}</h2><p class="cue">${esc(e.h || '')}</p>
+      ${k >= 0 && !it.skip && !c.hold && !c.pace ? `<div class="ease"><button class="chip" data-a="wease" data-d="-1">Zu schwer</button><button class="chip" data-a="wease" data-d="1">Zu leicht</button><button class="chip" data-a="wtip">ⓘ Technik</button></div>` : ''}
       <div class="setline"><b>${k < 0 ? '' : `${c.circ && !it.warm ? 'Runde' : 'Satz'} ${k + 1} von ${it.sets.length}`}</b><span>Ziel ${tgt(it)}${l ? ' · zuletzt ' + (it.t ? fmt(Math.max(...l.map((x) => x.v))) : l.map((x) => x.v).join('/') + (l[0].w ? ' @ ' + kg(l[0].w) + ' kg' : '')) : ''}</span></div>
       ${body}
       <div class="done">${done.map((x, i) => `<button class="chip on" data-a="undo" data-i="${i}">${it.t ? fmt(x.v) : x.v + (x.w ? ' × ' + kg(x.w) : '')} ✓</button>`).join('')}${k >= 0 ? `<button class="chip" data-a="addset">＋ Satz</button>` : ''}</div>
@@ -512,6 +527,29 @@ const curDay = () => { const p = plan(U.arg.id); return p.days[Math.min(U.arg.da
 const A = {
   tab: (d) => go(d.p), go: (d) => go(d.p, d.id ? { id: d.id } : U.page === 'lib' && d.p === 'plan' ? U.arg.pick : {}),
   close: closeSheet, ex: (d) => exSheet(d.id),
+  fit: () => { U.fit = { ...(S.profile.fit || {}) }; fitSheet(); },
+  fitset: (d) => { U.fit[d.k] = +d.v; fitSheet(); },
+  fitok: () => { S.profile.fit = U.fit; if (S.wiz) S.wiz.lvl = rate(U.fit); save(); closeSheet(); render(); toast('Stand: ' + LVL[rate(U.fit)]); },
+  wtip: () => { const e = X(cur().items[cur().i].ex); openSheet(`<h2>${esc(e.n)}</h2><p>${esc(e.h || '')}</p>${tipHtml(e) || '<p class="hint">Für eigene Übungen gibt es keine Hinweise.</p>'}`); },
+  wease: (d) => {
+    const c = cur(), it = c.items[c.i], dir = +d.d; if (setIdx(it) < 0) return;
+    const snap = JSON.stringify(it), open = it.sets.filter((x) => !x.done), pl = plan(c.plan), pit = pl && pl.days[c.di] && pl.days[c.di].items.find((x) => x.ex === it.ex), old = it.ex;
+    let msg;
+    if (!it.t && c.in.w > 0) {
+      let w = Math.max(0, Math.round(c.in.w * (dir < 0 ? 0.9 : 1.05) * 2) / 2); if (w === c.in.w) w = Math.max(0, w + dir * 0.5);
+      open.forEach((x) => x.w = w); msg = `Gewicht ${dir < 0 ? 'gesenkt' : 'erhöht'}: ${kg(w)} kg`;
+    } else {
+      const v = it.warm || it.sets.some((x) => x.done) ? null : variant(it.ex, dir, eqHave(), BY);
+      if (v && !c.items.some((x) => x.ex === v)) { it.ex = v; it.up = ''; if (pit) pit.ex = v; msg = `Jetzt: ${X(v).n}`; }
+      else {
+        const st = it.t ? Math.max(5, Math.round(it.tgt * 0.25 / 5) * 5) : 2, nt = Math.max(it.t ? 10 : 1, it.tgt + dir * st);
+        if (nt === it.tgt) return toast('Leichter geht es hier nicht – lieber überspringen');
+        it.tgt = nt; open.forEach((x) => x.v = nt); msg = `Ziel ${dir < 0 ? 'gesenkt' : 'erhöht'}: ${tgt(it)}`;
+      }
+    }
+    seek(c.i); save(); render();
+    toast(msg + ' · rückgängig', () => { c.items[c.i] = JSON.parse(snap); if (pit) pit.ex = old; seek(c.i); save(); render(); });
+  },
   wiz: () => { S.wiz = S.wiz && S.wiz.eq ? { ...S.wiz, step: 0 } : { step: 0, goal: null, focus: null, lvl: 1, days: 3, set: 'nix', eq: [] }; go('wizard'); },
   wstep: (d) => { S.wiz.step = +d.s; render(); main.scrollTop = 0; },
   wgoal: (d) => { const g = GOALS.find((x) => x.id === d.id); Object.assign(S.wiz, { goal: d.id, focus: g.focus.length === 1 ? g.focus[0].id : null, step: g.focus.length === 1 ? 2 : 1 }); render(); main.scrollTop = 0; },
