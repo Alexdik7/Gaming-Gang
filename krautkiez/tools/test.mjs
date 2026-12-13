@@ -613,3 +613,13 @@ test('v3.3: Späherin bremst den Verdacht und lernt dazu', async () => {
   s.money = 1000; b.s.money = 1000; sim.bust(); b.bust(); assert.ok(1000 - s.money < 1000 - b.s.money, 'Strafe kleiner');
   const x = s.scout.xp; sim.sleep(); assert.equal(s.scout.xp, x, 'Tag mit Festnahme zählt nicht');
 });
+
+test('v3.4: Juna warnt vor einer nahen Streife', async () => {
+  const { SCOUT } = await import('../js/data.js');
+  const sim = new Sim(null, rng(2)); const s = sim.s; sim.ev = []; s.xp = 99999; run(sim, 1); sim.scoutJoin(); sim.ev = [];
+  assert.ok(sim.free(SCOUT.post[0], SCOUT.post[1]), 'Posten ist begehbar');
+  s.bags = { hof: { n: 3, q: 0.8 } }; const c = sim.cops[0]; sim.copSees = () => false;
+  sim.p.x = c.x + 6; sim.p.z = 5; sim.police(0.1); assert.equal(sim.ev.filter((e) => e.t === 'scout' && e.warn).length, 1);
+  sim.p.x = c.x + 6; sim.police(0.1); assert.equal(sim.ev.filter((e) => e.warn).length, 1, 'nicht ständig');
+  sim.scoutT = 0; s.bags = {}; sim.p.x = c.x + 6; sim.police(0.1); assert.equal(sim.ev.filter((e) => e.warn).length, 1, 'ohne Ware keine Warnung');
+});

@@ -194,6 +194,8 @@ export class Sim {
       return;
     }
     const goods = this.total(s.bags), h0 = this.heat;
+    this.scoutT = (this.scoutT || 0) - dt;   // Juna ruft, wenn eine Streife nah kommt und dich noch nicht sieht
+    if (s.scout && out && goods > 0 && this.scoutT <= 0 && !this.seenBy() && this.cops.some((c) => c.pd < SCOUT.warnR)) { this.scoutT = SCOUT.warnEvery; this.emit('scout', { warn: 1 }); }
     if (goods > 0 && this.seenBy()) this.heat += (C.rise + C.perBag * Math.min(goods, 10)) * (1 - (this.scoutL.slow || 0)) * dt;
     else this.heat -= C.decay * (1 + this.perk('heat')) * dt;
     this.heat = clamp(this.heat, 0, 100);
