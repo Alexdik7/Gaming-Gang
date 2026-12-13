@@ -1,6 +1,6 @@
 # Formwerk – Projektgedächtnis für Claude Code
 
-Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v1.4.0**. Ausführliche Doku: `README.md`.
+Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v1.5.0**. Ausführliche Doku: `README.md`.
 
 ## Starten und prüfen
 - Server: `python3 -m http.server 8057` in diesem Ordner, dann http://localhost:8057/
@@ -31,6 +31,7 @@ Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM
 - v1.2: `dayPlan(need, goal, seed, { ex, sw })` trifft Kalorien und Eiweiß (Eiweißträger und Rest getrennt skaliert), Ausschlüsse `EXCL` (`S.nut.ex`, Aktion `nex`), Gericht tauschen `S.nut.sw[Tag][Fach]` (`mpswap`), „Wie gestern“ `frep`, Lieblingsmahlzeiten `S.favs` (`ffav/favsave/favadd/favdel`, höchstens 15), Löschen mit Rückgängig über `toast(t, fn)` (antippbare Meldung).
 - v1.3: Rezepte – `recipe(name, items, portionen)` (food.js) macht aus einer Mahlzeit ein Lebensmittel in `S.myfood` mit `rz: 1` und `u` = Gramm je Portion (Aktion `rzsave` im ☆-Blatt, Mengen-Knöpfe „Portion“); Mehrfach-Scan `multi`/`scanN` in eat.js (`fmulti`, `P.scan` → nach `fsave` öffnet `scanSheet()` wieder).
 - v1.4: Einkaufsliste `shopList()`/`buyAmount()` (food.js, Regale `SHOPCAT`), Seite `shop` (Haken in `S.shop.done`, `shtog/shclr/shcopy`); Wochenrückblick `weekReview(d, montag)` (food.js) → Seite `week` (`U.wk` = Wochen-Versatz, `wkgo/wknav`), Startkarte `EAT.weekTeaser()` nur sonntags/montags. CSS-Klassen vor dem Anlegen mit grep prüfen – `ghost`, `sh`, `ok` sind vergeben.
+- v1.5: Ziel-Anpassung `suggest(d, now)` (food.js; Gewicht über ≥ 10 Tage + ≥ 6 Tage Essen eingetragen, ±150 kcal, höchstens alle 14 Tage) → Karte `adjCard()` (`adjok/adjno/adjreset`, `S.nut.adj` bis ±400 fließt in `needs`, `S.nut.adjT`); Ernährungs-Abzeichen `nbadges(d)` (food.js, 10 Stück) → `EAT.badges()` (verdiente in `S.nb`, Meldung über `badgeCheck()` in `animate`), Scan-Zähler `S.nstat.sc`; `badgeGrid()` hängt sie an die Trainings-Abzeichen an.
 - `sw.js` – Offline-Speicher. Bei JEDER Änderung `CACHE` erhöhen, neue Dateien in `FILES` eintragen.
 
 ## Offene Punkte

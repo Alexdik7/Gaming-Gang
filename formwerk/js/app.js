@@ -7,7 +7,7 @@ import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
 import { initBody, setSex, bodyState, setPace } from './body.js';
 import * as EAT from './eat.js';
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -207,7 +207,7 @@ function calendar() {
     <div class="cal">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((x) => `<small>${x}</small>`).join('')}${cells.join('')}</div><p class="hint">${Object.keys(by).length} Trainingstage in diesem Monat</p></section>`;
 }
 function badgeGrid() {
-  chCheck(); const b = ST.badges(S.log, S.chs), got = b.filter((x) => x.got).length;
+  chCheck(); const b = ST.badges(S.log, S.chs).concat(EAT.badges()), got = b.filter((x) => x.got).length;
   return `<section class="card"><h3>Abzeichen · ${got} von ${b.length}</h3><div class="badges">${b.map((x) => `<button class="${x.got ? 'on' : ''}" data-a="badge" data-n="${esc(x.n)}" data-d="${esc(x.d)}"><b>${x.i}</b><small>${esc(x.n)}</small></button>`).join('')}</div></section>`;
 }
 const ARROW = { 1: ['▲', 'up', 'besser'], 0: ['●', 'eq', 'gleich'], '-1': ['▼', 'dn', 'schwächer'] };
@@ -253,7 +253,7 @@ function partners() {
     <textarea id="vcode" placeholder="FWV. … oder FWC. … Code vom Partner"></textarea><button class="btn ghost" data-a="vload">Code laden</button></section>`;
 }
 PAGES.stats = () => {
-  if (!S.log.length) return head('Fortschritt') + `<p class="empty">Noch keine Einheit gespeichert. Nach deinem ersten Training findest du hier Verlauf, Kalorien, Belastung und deine Entwicklung je Übung.</p>` + EAT.statsCard();
+  if (!S.log.length) return head('Fortschritt') + `<p class="empty">Noch keine Einheit gespeichert. Nach deinem ersten Training findest du hier Verlauf, Kalorien, Belastung und deine Entwicklung je Übung.</p>` + EAT.statsCard() + badgeGrid();
   const now = ST.weekStart(Date.now()), W = 7 * 864e5, wk = [...Array(8)].map((_, i) => now - (7 - i) * W);
   const F = { load: ['Belastung', ST.load], kcal: ['kcal', (s) => s.kcal], min: ['Minuten', (s) => Math.round(s.dur / 60)], vol: ['Gewicht (kg)', ST.volume] };
   const vals = wk.map((w) => S.log.filter((s) => s.date >= w - 36e5 && s.date < w + W - 36e5).reduce((a, s) => a + F[U.stat][1](s), 0));
