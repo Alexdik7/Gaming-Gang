@@ -1,7 +1,7 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
-import { SCOUT, TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS, ISLE, PALMS } from './data.js';
+import { SCOUT, TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS, ISLE, PALMS, FAIR, FBLOCKS } from './data.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const HOLD = { water: 'can', fill: 'can', harvest: 'scis', pack: 'bag', deal: 'bag', sample: 'bag', mix: 'bag', plant: 'seed', pest: 'spray', fert: 'fert' };
@@ -235,6 +235,37 @@ export class View {
       box(w, 0x3f7a40, 0.6, 0.7, B.z0 - PARK.z1 + 0.6, B.x1 + 1.2, 0.35, (B.z0 + PARK.z1) / 2);
       flat(0x9a7648, pi[0], pi[1] - 0.4, pi[2], pi[3], 0.14); for (let z = pi[1] + 0.4; z < pi[3]; z += 2) for (const x of [pi[0] + 0.1, pi[2] - 0.1]) box(w, 0x6a5038, 0.16, 0.9, 0.16, x, 0.1, z);
       const boat = this.boat = new T.Group(); boat.position.set(pi[2] + 1.3, 0.05, pi[3] - 1.6); w.add(boat); box(boat, 0xf2c14e, 1.1, 0.3, 2, 0, 0.12, 0); box(boat, 0xfff8e0, 0.9, 0.08, 1.6, 0, 0.3, 0); box(boat, 0xd0432f, 0.9, 0.3, 0.12, 0, 0.45, -0.5);
+      { // Rummelpier
+        const F = FAIR, [wx, wz, wr] = F.wheel, [kx, kz, kr] = F.caro, wood = 0x9a7648, dark = 0x6a5038;
+        for (const q of [flat(this.sea0, 21.6, HARBOR.z1 + 0.8, 64, 62, -0.004), flat(this.sea0, HARBOR.x1 + 0.8, -16, 64, HARBOR.z1 + 0.8, -0.004)]) q.receiveShadow = true;   // Hafenbecken sichtbar machen (lag unter der Wiese)
+        flat(wood, F.x0, F.z0, F.x1, F.z1, 0.14); flat(wood, F.gx - F.gate, HARBOR.z1 - 0.2, F.gx + F.gate, F.z0, 0.14);
+        for (let x = F.x0 + 0.5; x < F.x1; x += 1) flat(0x8a6a40, x, F.z0, x + 0.06, F.z1, 0.145).castShadow = false;
+        for (let x = F.x0; x <= F.x1; x += 2) for (const z of [F.z0, F.z1]) if (z > F.z0 || Math.abs(x - F.gx) > F.gate) { box(w, dark, 0.16, 1.5, 0.16, x, 0.2, z); mesh('sph', new T.MeshBasicMaterial({ color: [0xfff3a0, 0xff8a8a, 0x8ad0ff][(x / 2) % 3 | 0] }), 0.1, 0.1, 0.1, x, 1.05, z, w).castShadow = false; }
+        for (let z = F.z0; z <= F.z1; z += 2) for (const x of [F.x0, F.x1]) box(w, dark, 0.16, 1.5, 0.16, x, 0.2, z);
+        box(w, dark, F.x1 - F.x0, 0.08, 0.08, (F.x0 + F.x1) / 2, 0.8, F.z1); for (const x of [F.x0, F.x1]) box(w, dark, 0.08, 0.08, F.z1 - F.z0, x, 0.8, (F.z0 + F.z1) / 2);
+        for (const sx of [-1, 1]) box(w, dark, (F.x1 - F.x0) / 2 - F.gate, 0.08, 0.08, F.gx + sx * ((F.x1 - F.x0) / 4 + F.gate / 2), 0.8, F.z0);
+        // Eingangsbogen
+        for (const sx of [-1, 1]) box(w, 0xd0432f, 0.22, 3, 0.22, F.gx + sx * F.gate, 1.5, F.z0); box(w, 0xf2c14e, F.gate * 2 + 0.5, 0.5, 0.2, F.gx, 3.1, F.z0);
+        const gm = marker('🎡', '#fff8e0', '#14181c'); gm.position.set(F.gx, 4, F.z0); w.add(gm);
+        // Buden
+        FBLOCKS.forEach((b, i) => { const bx = (b[0] + b[2]) / 2, bz = (b[1] + b[3]) / 2, sw = b[2] - b[0], sd = b[3] - b[1];
+          box(w, 0xfff8e0, sw, 1.1, sd, bx, 0.7, bz); for (const dx of [-1, 1]) box(w, dark, 0.1, 2.3, 0.1, bx + dx * (sw / 2 - 0.05), 1.3, b[3]);
+          for (let k = 0; k < 6; k++) box(w, k % 2 ? 0xfff8e0 : (i ? 0x3a6fd0 : 0xd0432f), sw / 6, 0.1, sd + 0.6, b[0] + sw / 12 + k * sw / 6, 2.45, bz + 0.2).rotation.x = 0.14;
+          const m = marker(i ? '🍭' : '🎟️', '#fff8e0', '#14181c'); m.position.set(bx, 3.3, bz); w.add(m); });
+        // Riesenrad
+        for (const sx of [-1, 1]) { const l = box(w, 0xe8e4da, 0.16, 4.4, 0.16, wx + sx * 0.9, 2.2, wz); l.rotation.z = sx * 0.4; }
+        const wh = this.wheel = new T.Group(); wh.position.set(wx, 4.1, wz); w.add(wh);
+        const ring = new T.Mesh(new T.TorusGeometry(3, 0.07, 6, 28), M(0xd0432f)); ring.castShadow = true; wh.add(ring); mesh('sph', 0xf2c14e, 0.28, 0.28, 0.28, 0, 0, 0, wh);
+        this.gond = [];
+        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, sp = box(wh, 0xe8e4da, 0.06, 3, 0.06, Math.sin(a) * 1.5, Math.cos(a) * 1.5, 0); sp.rotation.z = -a;
+          const g = box(wh, [0xf2c14e, 0x3a6fd0, 0x4fae6a, 0xf29ac0][k % 4], 0.5, 0.42, 0.5, Math.sin(a) * 3, Math.cos(a) * 3 - 0.3, 0); this.gond.push(g); }
+        // Karussell
+        mesh('cyl', 0xd0432f, kr, 0.2, kr, kx, 0.25, kz, w); mesh('cyl', 0xf2c14e, 0.14, 2.6, 0.14, kx, 1.5, kz, w);
+        const roof = new T.Mesh(new T.ConeGeometry(kr + 0.25, 1.1, 12), M(0xd0432f)); roof.position.set(kx, 3.3, kz); roof.castShadow = true; w.add(roof); mesh('sph', 0xf2c14e, 0.16, 0.16, 0.16, kx, 3.95, kz, w);
+        const ca = this.caro = new T.Group(); ca.position.set(kx, 0, kz); w.add(ca);
+        for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, x = Math.sin(a) * (kr - 0.5), z = Math.cos(a) * (kr - 0.5); mesh('cyl', 0xfff8e0, 0.04, 2.4, 0.04, x, 1.55, z, ca);
+          const h = box(ca, [0xfff8e0, 0x8a5cd6, 0x3a6fd0][k % 3], 0.22, 0.3, 0.6, x, 1.0, z); h.rotation.y = a + Math.PI / 2; h.userData.k = k; }
+      }
       { // Möweninsel
         const I = ISLE, cx = (I.x0 + I.x1) / 2, cz = (I.z0 + I.z1) / 2, b = I.bar, bx = (b[0] + b[2]) / 2, bz = (b[1] + b[3]) / 2, [lx, lz] = I.tower;
         flat(0xf3e6b8, I.x0 - 1.1, I.z0 - 0.5, I.x1 + 1.1, I.z1 + 1.1, 0.004); flat(0xe8d6a0, I.x0 - 0.3, I.z0 - 0.1, I.x1 + 0.3, I.z1 + 0.4, 0.008);
@@ -367,7 +398,7 @@ export class View {
     });
     for (const z of [9.5, 17.5]) box(w, 0xf2a23a, 0.7, 9, 0.7, 43.5, 4.5, z);
     box(w, 0xf2a23a, 1, 0.8, 9.5, 43.5, 9.2, 13.5); box(w, 0xf2a23a, 0.6, 0.6, 12, 43.5, 9.9, 16); box(w, 0x30343a, 0.08, 4, 0.08, 43.5, 7.6, 21.2);
-    const ship = this.ship = new T.Group(); ship.position.set(34, -0.2, 25); w.add(ship);
+    const ship = this.ship = new T.Group(); ship.position.set(34, -0.2, 37.4); w.add(ship);
     box(ship, 0x7a2f2a, 16, 2.2, 4.4, 0, 1.0, 0); box(ship, 0xf2f0ea, 4, 2.4, 3.2, -5, 3.2, 0); box(ship, 0x30343a, 0.9, 1.6, 0.9, -5.5, 5.1, 0);
     for (let k = 0; k < 4; k++) box(ship, CC[k], 2.3, 1.4, 3.4, -1 + k * 2.6, 2.8, 0);
     for (let x = HB.x0 + 2; x < HB.x1; x += 4) mesh('cyl', 0x30343a, 0.2, 0.5, 0.2, x, 0.25, HB.z1 + 0.3, w);
@@ -484,6 +515,7 @@ export class View {
   update(dt, rdt = dt) {
     const sim = this.sim, s = sim.s, p = sim.p;
     this.t += dt; this.rt = (this.rt || 0) + rdt;
+    if (this.wheel) { this.wheel.rotation.z = this.rt * 0.25; for (const g of this.gond) g.rotation.z = -this.wheel.rotation.z; this.caro.rotation.y = this.rt * 0.9; for (const h of this.caro.children) if (h.userData.k !== undefined) h.position.y = 1.0 + 0.18 * Math.sin(this.rt * 3 + h.userData.k * 2); }
     if (this.beacon) { const k = 0.5 + 0.5 * Math.sin(this.rt * 2.2); this.beacon.material.color.setRGB(1, 0.85 + 0.15 * k, 0.3 + 0.6 * k); this.beacon.scale.x = this.beacon.scale.z = 0.36 * (0.85 + 0.3 * k); this.fire.scale.y = 0.26 * (0.8 + 0.35 * Math.sin(this.rt * 13) * Math.sin(this.rt * 7.3)); this.fire.scale.x = this.fire.scale.z = 0.16 * (0.9 + 0.2 * Math.sin(this.rt * 9.1)); }
     // Spieler
     const pl = this.player;
