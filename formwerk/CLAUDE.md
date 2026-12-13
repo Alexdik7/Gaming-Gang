@@ -1,6 +1,6 @@
 # Formwerk – Projektgedächtnis für Claude Code
 
-Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v1.3.0**. Ausführliche Doku: `README.md`.
+Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v1.4.0**. Ausführliche Doku: `README.md`.
 
 ## Starten und prüfen
 - Server: `python3 -m http.server 8057` in diesem Ordner, dann http://localhost:8057/
@@ -30,6 +30,7 @@ Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM
 - v1.1: Bewegung – `slide(c)`/`ROOT` in app.js (Reiterwechsel gleitet `sl`/`sr`), Blätter: Griff `.grab`, nach unten wegziehen, Schließen über Kopie `.shgone` (Klasse `ghost` ist für Knöpfe vergeben – nicht wiederverwenden), `EAT.animate()` nach jedem `render` (Ringe `data-k`/`data-pc`, Balken, Zahlen laufen vom alten Wert; Ziel-Feier für Eiweiß/Training/Wasser), Wischen im Tagebuch (Eintrag links = löschen, sonst Tag wechseln), Scanner-Rahmen `.frame.ok` mit Ton. Vibration (`navigator.vibrate`) gibt es auf dem iPhone nicht – Rückmeldung dort nur über Bild und Ton.
 - v1.2: `dayPlan(need, goal, seed, { ex, sw })` trifft Kalorien und Eiweiß (Eiweißträger und Rest getrennt skaliert), Ausschlüsse `EXCL` (`S.nut.ex`, Aktion `nex`), Gericht tauschen `S.nut.sw[Tag][Fach]` (`mpswap`), „Wie gestern“ `frep`, Lieblingsmahlzeiten `S.favs` (`ffav/favsave/favadd/favdel`, höchstens 15), Löschen mit Rückgängig über `toast(t, fn)` (antippbare Meldung).
 - v1.3: Rezepte – `recipe(name, items, portionen)` (food.js) macht aus einer Mahlzeit ein Lebensmittel in `S.myfood` mit `rz: 1` und `u` = Gramm je Portion (Aktion `rzsave` im ☆-Blatt, Mengen-Knöpfe „Portion“); Mehrfach-Scan `multi`/`scanN` in eat.js (`fmulti`, `P.scan` → nach `fsave` öffnet `scanSheet()` wieder).
+- v1.4: Einkaufsliste `shopList()`/`buyAmount()` (food.js, Regale `SHOPCAT`), Seite `shop` (Haken in `S.shop.done`, `shtog/shclr/shcopy`); Wochenrückblick `weekReview(d, montag)` (food.js) → Seite `week` (`U.wk` = Wochen-Versatz, `wkgo/wknav`), Startkarte `EAT.weekTeaser()` nur sonntags/montags. CSS-Klassen vor dem Anlegen mit grep prüfen – `ghost`, `sh`, `ok` sind vergeben.
 - `sw.js` – Offline-Speicher. Bei JEDER Änderung `CACHE` erhöhen, neue Dateien in `FILES` eintragen.
 
 ## Offene Punkte

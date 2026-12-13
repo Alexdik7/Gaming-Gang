@@ -147,6 +147,42 @@ export function recipe(name, items, portions = 1) {
   const r = (v) => Math.round(v / g * 1000) / 10, u = Math.max(1, Math.round(g / Math.max(1, portions)));
   return { id: 'rz' + Date.now().toString(36), n: name, k: Math.round(t.k / g * 100), p: r(t.p), c: r(t.c), f: r(t.f), por: u, u, rz: 1 };
 }
+/** Regale der Einkaufsliste; was nirgends steht, landet unter „Vorrat“. */
+const SHOPCAT = [
+  ['Obst & Gemüse', ['banane', 'apfel', 'beeren', 'orange', 'trauben', 'brokkoli', 'gemuese', 'salat', 'tomate', 'gurke', 'paprika', 'spinat', 'avocado', 'kartoffel', 'suesskart']],
+  ['Fleisch & Fisch', ['haehnchen', 'pute', 'rinderhack', 'tatar', 'steak', 'schinken', 'lachs', 'thunfisch', 'lachsr', 'garnelen', 'burger', 'doener']],
+  ['Kühlregal', ['ei', 'magerquark', 'skyr', 'joghurt', 'grjoghurt', 'milch', 'vollmilch', 'kaese', 'mozzarella', 'huettenkaese', 'feta', 'butter', 'frischkaese', 'tofu', 'hummus', 'sojadrink', 'sojajoghurt', 'eis', 'pizza', 'pommes']],
+  ['Brot & Getreide', ['hafer', 'reis', 'nudeln', 'vnudeln', 'vollkornbrot', 'broetchen', 'toast', 'wrap', 'muesli', 'cornflakes', 'couscous', 'reiswaffel']],
+];
+/** Einkaufsliste für die Woche: alle Zutaten der Tagespläne zusammengezählt. sw = { Tag: [Tausch je Fach] }, base = seed-Versatz. */
+export function shopList(need, goal, base = 0, opt = {}, days = [0, 1, 2, 3, 4, 5, 6]) {
+  const tot = {};
+  for (const di of days) for (const m of dayPlan(need, goal, di + base, { ex: opt.ex, sw: (opt.sw || {})[di] }).meals) for (const it of m.items) { const t = tot[it.id] = tot[it.id] || { id: it.id, n: it.n, g: 0, u: it.u }; t.g += it.g; }
+  const left = new Set(Object.keys(tot)), out = [];
+  for (const [cat, ids] of [...SHOPCAT, ['Vorrat', null]]) { const items = (ids || [...left]).filter((id) => left.has(id)).map((id) => (left.delete(id), tot[id])).sort((a, b) => a.n.localeCompare(b.n, 'de')); if (items.length) out.push({ cat, items }); }
+  return out;
+}
+/** Einkaufsmenge lesbar: Stück, kg oder auf 10 g aufgerundet. */
+export const buyAmount = (it) => it.u ? `${Math.ceil(it.g / it.u)} Stück` : it.g >= 1000 ? `${(Math.ceil(it.g / 100) / 10).toLocaleString('de-DE')} kg` : `${Math.ceil(it.g / 10) * 10} g`;
+/** Wochenrückblick. d = { food, health, weights, log, need, goal }, mon = Tages-Schlüssel des Montags. */
+export function weekReview(d, mon) {
+  const t0 = new Date(mon + 'T00:00').getTime(), keys = [...Array(7)].map((_, i) => { const x = new Date(mon + 'T12:00'); x.setDate(x.getDate() + i); return dayKey(x.getTime()); }), t1 = new Date(keys[6] + 'T23:59:59').getTime();
+  const sums = keys.map((k) => sum((d.food || {})[k])), eat = sums.map((s) => Math.round(s.k)), on = sums.filter((s) => s.k > 0), avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const hs = keys.map((k) => (d.health || {})[k]).filter(Boolean), pos = (f) => hs.map(f).filter((v) => v > 0), log = (d.log || []).filter((s) => s.date >= t0 && s.date <= t1);
+  const ws = (d.weights || []).slice().sort((a, b) => a.d - b.d), before = ws.filter((w) => w.d < t0).pop(), inWk = ws.filter((w) => w.d >= t0 && w.d <= t1);
+  const kg1 = inWk.length ? inWk[inWk.length - 1].kg : null, kg0 = before ? before.kg : inWk.length > 1 ? inWk[0].kg : null, dkg = kg0 != null && kg1 != null ? Math.round((kg1 - kg0) * 10) / 10 : null;
+  const r = { keys, eat, nEat: on.length, kAvg: Math.round(avg(on.map((s) => s.k))), pAvg: Math.round(avg(on.map((s) => s.p))), wAvg: Math.round(avg(pos((h) => h.w))), slAvg: Math.round(avg(pos((h) => h.sl)) * 10) / 10, train: log.length, burn: Math.round(log.reduce((a, s) => a + (s.kcal || 0), 0)), kg1, dkg, verdict: null };
+  const need = d.need, g = d.goal; if (!need) return r;
+  const f = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString('de-DE') + ' kg';
+  if (dkg != null) {
+    const ok = g === 'cut' ? dkg <= -0.1 : g === 'hold' ? Math.abs(dkg) <= 0.4 : dkg >= 0.1 && (g === 'bulk' || dkg <= 0.6);
+    r.verdict = { ok, t: ok ? `Auf Kurs: ${f(dkg)} in dieser Woche.` : g === 'cut' ? `Gewicht ${f(dkg)} – wenn das zwei Wochen so bleibt, iss täglich etwa 150 kcal weniger.` : g === 'hold' ? `Gewicht ${f(dkg)} – ${dkg > 0 ? 'etwas weniger' : 'etwas mehr'} essen hält dich stabiler.` : dkg > 0.6 ? `Gewicht ${f(dkg)} – das ist schneller als nötig, etwa 150 kcal weniger reichen.` : `Gewicht ${f(dkg)} – wenn das zwei Wochen so bleibt, iss täglich etwa 150 kcal mehr.` };
+  } else if (r.nEat >= 3) {
+    const q = r.kAvg / need.kcal, ok = Math.abs(q - 1) <= 0.08;
+    r.verdict = { ok, t: ok ? 'Kalorien im Ziel. Trag dein Gewicht ein, dann siehst du hier, ob es wirkt.' : q > 1 ? `Im Schnitt ${Math.round(r.kAvg - need.kcal)} kcal über deinem Ziel.` : `Im Schnitt ${Math.round(need.kcal - r.kAvg)} kcal unter deinem Ziel.` };
+  } else r.verdict = { ok: null, t: 'Noch zu wenig Einträge – trag an mindestens 3 Tagen dein Essen ein.' };
+  return r;
+}
 /** Menge lesbar: „2 Stück (120 g)“ oder „150 g“. */
 export const amount = (it) => it.u && it.g % it.u === 0 ? `${it.g / it.u} Stück (${it.g} g)` : `${it.g} g`;
 /** Prüfziffer von EAN-8/EAN-13/UPC-A. */

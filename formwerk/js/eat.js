@@ -1,7 +1,7 @@
 // Oberfläche für Ernährung und Gesundheit: Tagebuch, Ziel, Tagesplan, Scanner, Wasser/Schlaf.
 // Hängt sich über install(ctx) in PAGES/A/C von app.js ein.
 import { S } from './store.js';
-import { recipe, EXCL, FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
+import { shopList, buyAmount, weekReview, recipe, EXCL, FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
 import { lookup, search, startScan } from './scan.js';
 
 let X = null;            // Helfer aus app.js
@@ -45,13 +45,17 @@ export function healthCard() {
     <div class="hrow"><label>😴 Schlaf letzte Nacht<input type="number" inputmode="decimal" step="0.5" min="0" max="16" value="${h.sl || ''}" placeholder="Std." data-c="sleep"></label><label>⚖️ Gewicht in kg<input type="number" inputmode="decimal" value="${S.profile.kg}" data-c="kg"></label></div></section>`;
 }
 /** Abschnitt für die Fortschritt-Seite: Kalorien der letzten 7 Tage, Schnitt Wasser/Schlaf. */
+const monday = (off = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + off * 7); return dayKey(d.getTime()); };
+const review = (off) => weekReview({ food: S.food, health: S.health, weights: S.weights, log: S.log, need: nutSet() ? target() : null, goal: nutSet() ? S.nut.goal : '' }, monday(off));
+/** Kleine Karte für die Startseite: sonntags der Blick auf diese, montags auf die letzte Woche. */
+export function weekTeaser() { const wd = new Date().getDay(); if (wd > 1) return ''; const off = wd === 1 ? -1 : 0, r = review(off); if (!r.nEat && !r.train) return ''; return `<section class="card wkt" data-a="wkgo" data-o="${off}"><b>📅 Dein Wochenrückblick</b><small>${r.train} × Training${r.nEat ? ` · Ø ${nf(r.kAvg)} kcal` : ''}${r.dkg != null ? ` · ${r.dkg > 0 ? '+' : ''}${n1(r.dkg)} kg` : ''}</small><i>›</i></section>`; }
 export function statsCard() {
   const ks = [...Array(7)].map((_, i) => dayKey(Date.now() - (6 - i) * DAY)), eat = ks.map((k) => Math.round(sum((S.food || {})[k]).k));
   const hs = ks.map((k) => (S.health || {})[k]).filter(Boolean), avg = (f) => { const v = hs.map(f).filter((x) => x > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
-  if (!eat.some(Boolean) && !hs.length) return '';
+  if (!eat.some(Boolean) && !hs.length) return '<button class="btn ghost" data-a="wkgo" data-o="0">📅 Wochenrückblick</button>';
   const days = eat.filter(Boolean), t = nutSet() ? target() : null;
   return `<section class="card"><h3>Ernährung &amp; Gesundheit · 7 Tage</h3>${eat.some(Boolean) ? X.bars(eat, ks.map((k) => new Date(k + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' }))) + `<p class="hint">Gegessen: Ø ${nf(days.reduce((a, b) => a + b, 0) / days.length)} kcal an ${days.length} ${days.length === 1 ? 'Tag' : 'Tagen'}${t ? ` · Ziel ${nf(t.kcal)}` : ''}</p>` : ''}
-    <div class="tiles t2"><div><b>${avg((h) => h.w) ? n1(avg((h) => h.w) / 1000) + ' l' : '–'}</b>Wasser Ø</div><div><b>${avg((h) => h.sl) ? n1(avg((h) => h.sl)) + ' h' : '–'}</b>Schlaf Ø</div></div></section>`;
+    <div class="tiles t2"><div><b>${avg((h) => h.w) ? n1(avg((h) => h.w) / 1000) + ' l' : '–'}</b>Wasser Ø</div><div><b>${avg((h) => h.sl) ? n1(avg((h) => h.sl)) + ' h' : '–'}</b>Schlaf Ø</div></div><button class="btn ghost" data-a="wkgo" data-o="0">📅 Wochenrückblick</button></section>`;
 }
 
 // ---------- Blätter ----------
@@ -173,8 +177,32 @@ export function install(ctx) {
         <button class="lnk" data-a="go" data-p="nutset">${exn.length ? esc(exn.join(' · ')) + ' – ändern' : 'Etwas weglassen? (vegetarisch, ohne Milch …)'}</button></section>
       ${pl.meals.map((m, s) => { const ms = sum(m.items); return `<section class="card meal"><div class="mh"><b>${SLOTS[s]}</b><small>${nf(ms.k)} kcal · ${nf(ms.p)} g Eiweiß</small><button class="ic" data-a="mpswap" data-s="${s}" title="Anderes Gericht">⇄</button><button class="ic add" data-a="mpadd" data-s="${s}" title="Ins Tagebuch">＋</button></div><p class="mn">${esc(m.n)}</p>
         ${m.items.map((it) => `<div class="fe st"><span>${esc(it.n)}<small>${amount(it)}</small></span><b>${nf(it.k * it.g / 100)}</b></div>`).join('')}</section>`; }).join('')}
+      <button class="btn ghost" data-a="go" data-p="shop">🛒 Einkaufsliste für die Woche</button>
       <button class="btn big" data-a="mpall">Ganzen Tag ins Tagebuch übernehmen</button><button class="btn ghost" data-a="mpnew">↻ Andere Gerichte vorschlagen</button>
       <p class="hint">Die Portionen sind auf dein Kalorien- und Eiweißziel gerechnet. ⇄ tauscht ein Gericht, ＋ trägt es für heute ein.</p>`;
+  };
+
+  // ---------- Einkaufsliste ----------
+  const shopData = () => { const n = nut(); return shopList(target(), n.goal, (n.seed || 0) * 7, { ex: n.ex, sw: n.sw }); };
+  const shopDone = () => (S.shop = S.shop || { done: [] }).done; // Haken bleiben, auch wenn sich der Plan ändert – gezählt wird nur, was noch auf der Liste steht
+  PAGES.shop = () => {
+    if (!nutSet()) return head('Einkaufsliste', 'food') + `<p class="empty">Lege zuerst dein Ernährungsziel fest.</p><button class="btn big" data-a="go" data-p="nutset">Ziel festlegen</button>`;
+    const L = shopData(), ids = new Set(L.flatMap((c) => c.items.map((it) => it.id))), done = shopDone().filter((id) => ids.has(id)), all = ids.size;
+    return head('Einkaufsliste', 'mealplan', `<button class="ic" data-a="shcopy" title="Teilen">⇪</button>`) + `
+      <section class="card shp"><b>${done.length} von ${all} im Korb</b><div class="pbar2"><i style="width:${all ? done.length / all * 100 : 0}%"></i></div><small>Alles für deinen Wochenplan Mo–So. Reis, Nudeln, Kartoffeln und Hülsenfrüchte sind gekocht gewogen – trocken brauchst du etwa ein Drittel.</small></section>
+      ${L.map((c) => `<section class="card meal"><div class="mh"><b>${c.cat}</b><small>${c.items.filter((it) => done.includes(it.id)).length}/${c.items.length}</small></div>${c.items.map((it) => `<button class="fe bi ${done.includes(it.id) ? 'got' : ''}" data-a="shtog" data-id="${it.id}"><i class="cb"></i><span>${esc(it.n)}</span><b>${buyAmount(it)}</b></button>`).join('')}</section>`).join('')}
+      ${done.length ? '<button class="btn ghost" data-a="shclr">Alle Haken entfernen</button>' : ''}<p class="hint">Die Liste folgt deinem Tagesplan – tauschst du dort Gerichte, ändert sie sich mit.</p>`;
+  };
+  // ---------- Wochenrückblick ----------
+  PAGES.week = () => {
+    const off = ctx.U().wk || 0, r = review(off), t = nutSet() ? target() : null, d0 = new Date(r.keys[0] + 'T12:00'), d1 = new Date(r.keys[6] + 'T12:00'), fmt = (d) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+    const nav = `<div class="dnav"><button class="ic" data-a="wknav" data-d="-1">‹</button><b>${off === 0 ? 'Diese Woche' : off === -1 ? 'Letzte Woche' : fmt(d0) + ' – ' + fmt(d1)}</b><button class="ic" data-a="wknav" data-d="1" ${off >= 0 ? 'disabled' : ''}>›</button></div>`;
+    const v = r.verdict, tile = (b, l) => `<div><b>${b}</b>${l}</div>`;
+    return head('Wochenrückblick', 'stats') + nav + (v ? `<section class="card vd ${v.ok ? 'vgood' : v.ok === false ? 'vwarn' : ''}"><i>${v.ok ? '✓' : v.ok === false ? '↗' : '…'}</i><p>${v.t}</p></section>` : `<section class="card"><p class="hint l">Mit einem Ernährungsziel bekommst du hier eine Einschätzung, ob du auf Kurs bist.</p><button class="btn ghost" data-a="go" data-p="nutset">Ziel festlegen</button></section>`) + `
+      <div class="tiles t3">${tile(r.train, 'Trainings')}${tile(r.burn ? nf(r.burn) : '–', 'kcal verbrannt')}${tile(r.dkg != null ? (r.dkg > 0 ? '+' : '') + n1(r.dkg) + ' kg' : r.kg1 != null ? n1(r.kg1) + ' kg' : '–', 'Gewicht')}</div>
+      <section class="card"><h3>Kalorien je Tag${t ? ` · Ziel ${nf(t.kcal)}` : ''}</h3>${r.nEat ? X.bars(r.eat, r.keys.map((k) => new Date(k + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' }))) : '<p class="hint">Nichts eingetragen.</p>'}
+        <div class="tiles t2">${tile(r.nEat ? nf(r.kAvg) : '–', 'kcal Ø an ' + r.nEat + (r.nEat === 1 ? ' Tag' : ' Tagen'))}${tile(r.nEat ? r.pAvg + ' g' : '–', 'Eiweiß Ø' + (t ? ' · Ziel ' + t.p + ' g' : ''))}${tile(r.wAvg ? n1(r.wAvg / 1000) + ' l' : '–', 'Wasser Ø')}${tile(r.slAvg ? n1(r.slAvg) + ' h' : '–', 'Schlaf Ø')}</div></section>
+      <p class="hint">Eine Woche schwankt immer – wichtig ist die Richtung über mehrere Wochen.</p>`;
   };
 
   const plan = () => { const U = ctx.U(), td = (new Date().getDay() + 6) % 7, n = nut(); const di = U.mp == null ? td : U.mp; return dayPlan(target(), n.goal, di + (n.seed || 0) * 7, popt(di)); };
@@ -205,6 +233,10 @@ export function install(ctx) {
     favsave: () => { const m = +$('#favm').value, its = diary(dayOf()).filter((x) => (x.m || 0) === m).map(({ id, n, g, k, p, c, f }) => ({ id, n, g, k, p, c, f })), n = $('#favn').value.trim() || SLOTS[m]; const fv = S.favs = S.favs || []; fv.unshift({ n: n.slice(0, 40), items: its }); fv.length = Math.min(fv.length, 15); save(); ctx.closeSheet(); toast('★ ' + n + ' gemerkt'); },
     favadd: (d) => { const f = (S.favs || [])[+d.i]; if (!f) return; diaryW(dayOf()).push(...f.items.map((x) => ({ ...x, m: scanM }))); save(); ctx.closeSheet(); toast(`${f.n} eingetragen · ${nf(sum(f.items).k)} kcal`); if (ctx.U().page !== 'food') go('food'); else render(); },
     favdel: (d) => { S.favs.splice(+d.i, 1); save(); $('#favs').innerHTML = favHtml(); },
+    shtog: (d, el) => { const dn = shopDone(), i = dn.indexOf(d.id); if (i < 0) dn.push(d.id); else dn.splice(i, 1); save(); ctx.buzz && ctx.buzz(10); const y = document.querySelector('#main').scrollTop; render(); document.querySelector('#main').scrollTop = y; },
+    shclr: () => { shopDone().length = 0; save(); render(); },
+    shcopy: async () => { const txt = 'Einkaufsliste (Formwerk)\n' + shopData().map((c) => '\n' + c.cat + '\n' + c.items.map((it) => '☐ ' + it.n + ' – ' + buyAmount(it)).join('\n')).join('\n'); if (navigator.share) { try { await navigator.share({ text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } ctx.copy(txt, 'Einkaufsliste kopiert', 'Einkaufsliste:'); },
+    wkgo: (d) => { ctx.U().wk = +d.o || 0; go('week'); }, wknav: (d) => { const U = ctx.U(), o = (U.wk || 0) + +d.d; if (o > 0) return; U.wk = o; render(); ctx.slide(+d.d > 0 ? 'sl' : 'sr'); },
     fmulti: (d, el) => { multi = !multi; el.classList.toggle('on', multi); },
     fscan: () => { scanN = 0; scanSheet(); }, fscanq: () => { scanN = 0; const h = new Date().getHours(); scanM = h < 10 ? 0 : h < 15 ? 1 : h < 21 ? 2 : 3; scanSheet(); },
     fcode: () => { const c = ($('#fcode').value || '').replace(/\D/g, ''); if (!eanOk(c)) return toast('Das ist keine gültige Barcode-Nummer'); stopCam(); found(c.length === 12 ? '0' + c : c); },

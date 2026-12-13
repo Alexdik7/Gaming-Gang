@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.81.0 (Beerensträucher):** An 13 der 18 Routen stehen jetzt 16 Beerensträucher am Waldrand (`js/world/beeren.js`). Ansprechen mit A pflückt 2 Beeren (Heil-, Klar- oder Lockbeeren je nach Strauch); nach 500 Schritten trägt der Strauch wieder. Ding `strauch` mit `beere` (Schlüssel `<karte>:<n>`) und `art`, Stand in `state.beeren`, Regler `BEERE.nach`. Plätze werden beim Import berechnet (freies Feld unter einem Baum, nicht an Wegen/Kanten/Ausgängen).
+
 **v1.80.0 (Erbattacke):** Der Schlüpfling bringt eine Attacke der Eltern mit (`erbe(sp, eltern)` → `state.ei.erb`): die stärkste Schadensattacke eines Elternteils, die zu seinem Typ passt oder Normal ist und die er mit Lv 5 noch nicht könnte.
 
 **v1.79.1:** Das getragene Ei steht im Team-Bildschirm oben rechts (Balken, „noch etwa n Schritte“, wackelt kurz vor dem Schlüpfen).
