@@ -54,7 +54,7 @@ const out = process.argv[2];
   // zweite Einheit (älter) für die Kurven, dann Auswertung
   await p.evaluate(() => { const S = FW.S(), a = JSON.parse(JSON.stringify(S.log[0])); for (let k = 1; k <= 5; k++) { const c = JSON.parse(JSON.stringify(a)); c.id = 'o' + k; c.date -= k * 4 * 864e5; c.kcal -= k * 12; c.dur -= k * 120; c.items.forEach((it) => it.sets.forEach((x) => x.v = Math.max(1, x.v - k))); S.log.unshift(c); } FW.go('stats'); });
   await shot('15-fortschritt'); await tap('.ex'); await shot('16-kurve'); await tap('[data-a=close]');
-  await tap('[data-a=tab][data-p=lib]'); await tap('[data-a=go][data-p=skills]'); await tap('[data-a=skill][data-id=klimmzug]'); await shot('17-skills');
+  await tap('[data-a=tab][data-p=plans]'); await tap('[data-a=go][data-p=lib]'); await tap('[data-a=go][data-p=skills]'); await tap('[data-a=skill][data-id=klimmzug]'); await shot('17-skills');
   await tap('.step span[data-id=front_lever]'); await shot('18-figur'); await tap('[data-a=close]');
   // eigene Übung
   await tap('[data-a=go][data-p=lib]'); await tap('[data-a=newex]'); await p.fill('#nx_n', 'Sandsack tragen'); await tap('[data-a=saveex]');

@@ -76,3 +76,22 @@ test('Vergleichs-Karte für Trainingspartner', async () => {
   assert.deepEqual([ch('w'), ch('m'), ch('k'), ch('s')], [1, 30, 200, 2]);
   assert.equal(ST.chalVal(log, { k: 'x', x: 'a', a: now - 7 * 864e5, e: now }), 8);
 });
+
+test('Ernährung: Bedarf, Tagesplan, Barcode', async () => {
+  const F = await import('../js/food.js');
+  const base = { sex: 'm', age: 30, cm: 180, act: 1.55 };
+  const n = Object.fromEntries(Object.keys(F.NGOALS).map((g) => [g, F.needs({ ...base, goal: g }, 80)]));
+  assert.ok(n.cut.kcal < n.hold.kcal && n.hold.kcal < n.lean.kcal && n.lean.kcal < n.bulk.kcal);
+  assert.equal(n.hold.bmr, Math.round(10 * 80 + 6.25 * 180 - 5 * 30 + 5));
+  assert.ok(F.needs({ ...base, sex: 'f', age: 50, cm: 150, act: 1.3, goal: 'cut' }, 45).kcal >= 1200);
+  for (const g of Object.keys(F.NGOALS)) for (let seed = 0; seed < 7; seed++) {
+    const pl = F.dayPlan(n[g], g, seed);
+    assert.equal(pl.meals.length, 4);
+    assert.ok(Math.abs(pl.tot.k - n[g].kcal) / n[g].kcal < 0.12, `${g}/${seed}: ${pl.tot.k} statt ${n[g].kcal}`);
+    assert.ok(pl.tot.p >= n[g].p * 0.8, `${g}/${seed}: Eiweiß ${pl.tot.p} < ${n[g].p}`);
+  }
+  assert.ok(F.eanOk('4006381333931') && !F.eanOk('4006381333932') && F.eanOk('96385074'));
+  const p = F.fromOFF({ product_name: 'Skyr', brands: 'Test', nutriments: { 'energy-kcal_100g': 63, proteins_100g: 11, carbohydrates_100g: 4, fat_100g: 0.2 } }, '123');
+  assert.equal(p.k, 63); assert.equal(p.p, 11);
+  assert.equal(F.sum([{ k: 100, p: 10, c: 5, f: 1, g: 200 }]).k, 200);
+});
