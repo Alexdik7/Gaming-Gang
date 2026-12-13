@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.78.0 (Hegehof):** Hegerin Imke in Erlenfurt (Wiese südlich der oberen Straße, `js/world/hege.js`) nimmt eine Mythe in Pflege: alle 180 Schritte ein Level, höchstens bis zum Level des stärksten Begleiters im Team, 40 Kr je Level beim Abholen (`HEGE`, `state.hege = { m, ab }`, `zuwachs(s)`). Neue Attacken ersetzen die ältesten; bei vollem Team geht die Mythe ins Lager; Entwicklung erst beim nächsten Level im Kampf.
+
 **v1.77.0 (Pflege im Rasthaus):** Statt einer schwarzen Blende zeigt das Ausruhen jetzt eine kleine Szene (`pflege(G)` in `js/ui/pflege.js`): die Siegel des Teams kommen nacheinander aufs Tablett (Farbe = Typ), leuchten reihum auf, dann „Ausgeruht!“. Alle 15 Wirte, Falk in Glutheim und Edda nutzen sie; neue Wirte nur noch `s.respawn = …; await pflege(G);`.
 
 **v1.76.1 (Nachprüfung):** Die Lagertruhe hält Abstand zu Personen hinter dem Tresen (Hochrast: jetzt mittig zwischen den Tresen). Nachgetestet: Optionen-Zeilen Musik, Freunde, Code kopieren/laden; Ordenskasten mit allen 24 Orden und Blättern per Fingertipp.
