@@ -9,7 +9,7 @@ const V3 = THREE.Vector3, Qn = THREE.Quaternion;
 const X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
 const W = 900, H = 600, TH = 200;
 const COL = { body: 0xdcd6cf, joint: 0x343947, hot: 0xff7a2f, steel: 0x8b94a8, dark: 0x3b4152, wood: 0x5a6074 };
-let B = null, find = null, cache = new Map(), az = 0, failed = false;
+let B = null, find = null, cache = new Map(), az = 0, failed = false, pace = null;
 
 // Welche Körperteile leuchten bei welchem Muskel? [Knochen-Muster, Seite: 1 vorn, -1 hinten, 0 beide]
 const HOT = {
@@ -272,7 +272,7 @@ function frame(ts) {
     const e = find(cv.dataset.ex); if (!e) continue;
     const ds = cv.dataset, w = ds.tall ? 400 : W;
     if (cv.width !== w) { cv.width = w; cv.height = H; }
-    const m = moveOf(e); shoot(e, ds.still ? 0.5 : phase(m, ts / 1000), w, H, az + (+ds.turn || 0), +ds.zoom || 1); blit(cv, w, H); done(cv);
+    const m = moveOf(e), pt = pace ? pace(e, m) : null; shoot(e, ds.still ? 0.5 : pt != null ? pt : phase(m, ts / 1000), w, H, az + (+ds.turn || 0), +ds.zoom || 1); blit(cv, w, H); done(cv);
   }
   let n = 0;
   for (const cv of document.querySelectorAll('canvas.b3:not([data-live]):not(.ok)')) {
@@ -298,5 +298,7 @@ export function initBody(finder, sex) {
   const end = () => { drag = null; }; document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 }
 export async function setSex(sex) { if (B && B.sex === sex) return; const old = B; B = null; cache.clear(); if (old) { old.renderer.dispose(); old.renderer.forceContextLoss(); } for (const k of Object.values(_test.MOVES)) { delete k._p; delete k._fit; delete k._m; } document.querySelectorAll('canvas.b3.ok:not([data-live])').forEach((c) => c.classList.remove('ok')); await load(sex); }
+/** fn(e, m) → Bewegungsstand 0…1 oder null (dann läuft die normale Schleife) – für das Tempo im Training. */
+export const setPace = (fn) => { pace = fn; };
 export const bodyState = () => ({ ready: !!B, failed, cached: cache.size });
 export const _dbg = { shoot: (e, t, w, h, turn = 0) => { shoot(e, t, w, h, turn); return B.renderer.domElement; }, B: () => B, rebuild };

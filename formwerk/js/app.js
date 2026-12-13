@@ -3,10 +3,10 @@ import { EXERCISES } from './exercises.js';
 import { MUS, EQ, CAT, LVL, EQ_SETS, GOALS, SKILLS, generate, defItem } from './plans.js';
 import * as ST from './stats.js';
 import { S, load, save, exportCode, importCode, reset } from './store.js';
-import { figure, figInit, guess, moveName } from './anim.js';
-import { initBody, setSex, bodyState } from './body.js';
+import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
+import { initBody, setSex, bodyState, setPace } from './body.js';
 
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -151,7 +151,7 @@ PAGES.plan = () => {
       <div class="ih" >${media(e)}<b data-a="ex" data-id="${e.id}">${esc(e.n)}</b><button class="ic" data-a="mv" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'}>↑</button><button class="ic" data-a="mv" data-i="${i}" data-d="1" ${i < d.items.length - 1 ? '' : 'disabled'}>↓</button>${i < d.items.length - 1 ? `<button class="ic ${it.ss ? 'sson' : ''}" data-a="ss" data-i="${i}" title="Supersatz mit der nächsten Übung">⛓</button>` : ''}<button class="ic danger" data-a="rm" data-i="${i}">✕</button></div>${it.ss && i < d.items.length - 1 ? `<p class="ssl">⛓ Supersatz mit ${esc(X(d.items[i + 1].ex).n)} – ohne Pause im Wechsel</p>` : ''}
       <div class="ir"><label>Sätze${num('sets', i, it.sets)}</label>
       <label><button class="mode" data-a="mode" data-i="${i}">${it.t ? (isMin(it) ? 'Minuten' : 'Sekunden') : 'Wdh'} ⇄</button>${num('tgt', i, isMin(it) ? Math.round(it.tgt / 60) : it.tgt)}</label>
-      <label>kg${num('w', i, it.w, 0.5)}</label><label>Pause s${num('rest', i, it.rest, 5)}</label></div></div>`; }).join('')}
+      <label>kg${num('w', i, it.w, 0.5)}</label><label>Pause s${num('rest', i, it.rest, 5)}</label></div>${it.t ? '' : `<label class="tpo">Tempo<select data-c="tempo" data-i="${i}">${Object.entries(TEMPI).map(([v, n]) => `<option value="${v}" ${(it.tempo || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}</div>`; }).join('')}
     <button class="btn ghost" data-a="addex">＋ Übung hinzufügen</button>` : ''}
     <div class="sp"></div>
     ${p.id === S.active ? '' : `<button class="btn" data-a="setactive">Als aktiven Plan setzen</button>`}
@@ -286,6 +286,17 @@ function warmup(d) {
   return l.filter(([id]) => BY[id] && !d.items.some((it) => it.ex === id)).map(([ex, tg]) => ({ ex, t: 1, tgt: tg, rest: 10, w0: 0, up: '', warm: 1, sets: [{ v: tg, w: 0, done: 0 }] }));
 }
 const deload = () => (S.profile.del || 0) > Date.now();
+// Tempo: Ablassen – Halten – Hoch in Sekunden. Der Takt beginnt immer in der Ausgangshaltung der Übung.
+const TEMPI = { '': 'frei', '2-0-1': '2-0-1 · zügig', '2-1-1': '2-1-1 · mit Halt', '3-1-1': '3-1-1 · kontrolliert', '4-0-1': '4-0-1 · langsam ablassen', '5-0-1': '5-0-1 · Negativ', '3-3-1': '3-3-1 · lange halten', '3-0-3': '3-0-3 · Zeitlupe' };
+function paceAt(it, el) {
+  const [ec, pa, co] = it.tempo.split('-').map(Number), low = lowers(moveOf(X(it.ex)));
+  const ph = low ? [['Ablassen', ec], ['Halten', pa], ['Hoch', co]] : [['Hoch', co], ['Halten', pa], ['Ablassen', ec]];
+  const cyc = ec + pa + co, rep = Math.floor(el / cyc); let x = el - rep * cyc, i = 0;
+  while (i < 2 && x >= ph[i][1]) { x -= ph[i][1]; i++; }
+  const f = ph[i][1] ? Math.min(1, x / ph[i][1]) : 1, sm = f * f * (3 - 2 * f);
+  return { rep, i, name: ph[i][0], f, left: Math.ceil(ph[i][1] - x), t: i === 0 ? sm : i === 1 ? 1 : 1 - sm };
+}
+setPace((e) => { const c = S.cur; if (!c || !c.pace || U.page !== 'workout') return null; const it = c.items[c.i]; if (!it || it.ex !== e.id || !it.tempo) return null; const el = (Date.now() - c.pace) / 1000; return el < 0 ? 0 : paceAt(it, el).t; });
 function startWorkout() {
   const p = active(), di = p.next % p.days.length, d = p.days[di], del = deload();
   S.cur = { plan: p.id, pname: p.name, di, name: d.name, start: Date.now(), i: 0, rest: 0, hold: 0, circ: d.circ ? 1 : 0, del: del ? 1 : 0,
@@ -296,19 +307,19 @@ function startWorkout() {
         if (it.t) { tg += 5; up = '+5 s'; } else if (w > 0 && it.tgt >= 12) { w += 2.5; tg = Math.max(6, it.tgt - 4); up = '+2,5 kg'; } else if (it.tgt < 20) { tg += 1; up = '+1 Wdh'; }
       }
       if (del) w = Math.round(w * 0.9 / 2.5) * 2.5;
-      return { ex: it.ex, t: it.t, tgt: tg, rest: it.rest, w0: w, up, ss: !d.circ && it.ss && ix < d.items.length - 1 ? 1 : 0, sets: [...Array(del ? Math.max(1, Math.ceil(it.sets * 0.6)) : it.sets)].map(() => ({ v: tg, w, done: 0 })) };
+      return { ex: it.ex, t: it.t, tgt: tg, rest: it.rest, w0: w, up, tempo: it.t ? '' : it.tempo || '', ss: !d.circ && it.ss && ix < d.items.length - 1 ? 1 : 0, sets: [...Array(del ? Math.max(1, Math.ceil(it.sets * 0.6)) : it.sets)].map(() => ({ v: tg, w, done: 0 })) };
     }) };
   if (S.profile.warm !== 0) S.cur.items.unshift(...warmup(d));
   seek(0); save(); beep([660]); go('workout'); if (S.cur.items[0]) say('Los geht’s. Erste Übung: ' + X(S.cur.items[0].ex).n);
 }
 const setIdx = (it) => it.skip ? -1 : it.sets.findIndex((x) => !x.done);
-function seek(i) { const c = cur(); c.i = i; c.hold = 0; const it = c.items[i], k = setIdx(it); c.in = k < 0 ? null : { v: it.sets[k].v, w: it.sets[k].w }; }
+function seek(i) { const c = cur(); c.i = i; c.hold = 0; c.pace = 0; const it = c.items[i], k = setIdx(it); c.in = k < 0 ? null : { v: it.sets[k].v, w: it.sets[k].w }; }
 function nextOpen(from) { const c = cur(), n = c.items.length; for (let k = 1; k <= n; k++) { const j = (from + k) % n; if (setIdx(c.items[j]) >= 0) return j; } return -1; }
 function logSet(v) {
   const c = cur(), it = c.items[c.i], k = setIdx(it); if (k < 0) return;
   Object.assign(it.sets[k], { v, w: it.t ? 0 : c.in.w, done: 1 });
   it.sets.slice(k + 1).forEach((x) => { if (!it.t) x.w = c.in.w; });
-  c.hold = 0;
+  c.hold = 0; c.pace = 0;
   // Supersatz: A → sofort B, nach B Pause und zurück zu A
   const nxt = c.items[c.i + 1], prv = c.items[c.i - 1];
   if (it.ss && nxt && setIdx(nxt) >= 0) { c.rest = 0; seek(c.i + 1); save(); return render(); }
@@ -327,7 +338,8 @@ PAGES.workout = () => {
   else if (k < 0) body = `<p class="ok">Alle Sätze erledigt ✓</p><button class="btn big" data-a="wnext">${nextOpen(c.i) < 0 ? 'Training abschließen' : 'Nächste Übung'}</button>`;
   else if (it.t) body = `<div class="clock ${c.hold ? 'run' : ''}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle id="ring" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><b id="hold">${fmt(it.tgt)}</b><small id="holdmsg">Ziel ${tgt(it)}</small></div>
       ${c.hold ? `<button class="btn big stop" data-a="hstop" id="hbtn">Stopp &amp; eintragen</button>` : `<button class="btn big" data-a="hstart">▶ Timer starten</button><button class="btn ghost" data-a="hskip">Ohne Timer abhaken (${tgt(it)})</button>`}`;
-  else body = `<div class="stps">${stp('v', c.in.v, 1, 'Wiederholungen')}${stp('w', kg(c.in.w).replace(',', '.'), 2.5, ['none', 'bar', 'dip', 'ring'].includes(e.e) ? 'kg Zusatzgewicht' : 'kg')}</div><button class="btn big" data-a="setdone">Satz fertig ✓</button>`;
+  else if (c.pace) body = `<div class="pace"><b id="prep">0</b><small>von ${c.in.v} Wdh · Tempo ${it.tempo}</small><strong id="pph">Bereit machen …</strong><div class="pbar"><i id="pbar"></i></div></div><button class="btn big stop" data-a="pstop" id="pbtn">Abbrechen</button>`;
+  else body = `<div class="stps">${stp('v', c.in.v, 1, 'Wiederholungen')}${stp('w', kg(c.in.w).replace(',', '.'), 2.5, ['none', 'bar', 'dip', 'ring'].includes(e.e) ? 'kg Zusatzgewicht' : 'kg')}</div>${it.tempo ? `<button class="btn big" data-a="pstart">▶ Im Takt · ${it.tempo}</button><button class="btn ghost" data-a="setdone">Ohne Takt abhaken ✓</button>` : `<button class="btn big" data-a="setdone">Satz fertig ✓</button>`}`;
   return `<header class="hd w"><button class="ic" data-a="wquit">✕</button><h1>${esc(c.name)}</h1><button class="chip ovb" data-a="wov">◎ Übersicht</button><b id="wclock">${fmt((Date.now() - c.start) / 1000)}</b></header>
     <div class="dots">${c.items.map((x, i) => `<button data-a="wjump" data-i="${i}" class="${i === c.i ? 'on' : ''} ${x.skip ? 'sk' : setIdx(x) < 0 ? 'dd' : ''}">${i + 1}</button>`).join('')}</div>
     <div id="rest" class="rest" style="display:none"><div><small>Pause</small><b id="restt">0:00</b></div><div class="rbar"><i id="restbar"></i></div><button data-a="radd">+15 s</button><button data-a="rskip">Weiter</button></div>
@@ -401,6 +413,22 @@ function tick() {
       const s = Math.ceil(left); if (s <= 3 && c.beeped !== s) { c.beeped = s; beep([440], 0.07); }
     } else { if (c.rest) { c.rest = 0; beep([880, 880]); buzz([60, 60, 60]); const it = c.items[c.i]; say('Weiter mit ' + X(it.ex).n + (setIdx(it) > 0 ? ', Satz ' + (setIdx(it) + 1) : '')); save(); } r.style.display = 'none'; }
   }
+  const pp = $('#pph');
+  if (pp && c.pace) {
+    const it = c.items[c.i], el = (now - c.pace) / 1000;
+    if (el < 0) { const s = Math.ceil(-el); $('#prep').textContent = s; if (c.pb !== -s) { c.pb = -s; beep([440], 0.07); } return; }
+    const q = paceAt(it, el), key = q.rep * 3 + q.i;
+    if (q.rep >= c.in.v) { c.pace = 0; beep([784, 988]); buzz(40); return logSet(c.in.v); }
+    if (c.pb !== key) {
+      $('#pbtn').textContent = 'Stopp & eintragen';
+      if (q.i === 0 && q.rep > 0) { buzz(15); if (c.in.v - q.rep === 2) say('Noch zwei'); }
+      c.pb = key; beep([q.name === 'Hoch' ? 880 : q.name === 'Halten' ? 660 : 520], q.i === 0 ? 0.12 : 0.07);
+      pp.className = 'p' + q.name[1];
+    }
+    $('#prep').textContent = q.rep; pp.textContent = q.name + (q.left > 1 || q.name !== 'Hoch' ? ' · ' + q.left : '');
+    $('#pbar').style.width = q.f * 100 + '%';
+    return;
+  }
   const h = $('#hold');
   if (h && c.hold) {
     const it = c.items[c.i], el = (now - c.hold) / 1000, left = it.tgt - el;
@@ -467,6 +495,8 @@ const A = {
   start: startWorkout, resume: () => { S.cur.end = 0; go('workout'); },
   stp: (d) => { const c = cur(); c.in[d.k] = Math.max(0, Math.round((+c.in[d.k] + +d.d) * 100) / 100); save(); render(); },
   setdone: () => { beep([784]); buzz(15); logSet(cur().in.v); },
+  pstart: () => { const c = cur(); c.pace = Date.now() + (S.profile.cd === 0 ? 0 : 3000); c.pb = -9; c.rest = 0; say('Tempo ' + c.items[c.i].tempo.split('-').join(' ')); save(); render(); },
+  pstop: () => { const c = cur(), it = c.items[c.i], el = (Date.now() - c.pace) / 1000, n = el > 0 ? paceAt(it, el).rep : 0; c.pace = 0; if (n < 1) { save(); return render(); } logSet(n); },
   hstart: () => { const c = cur(); c.hold = Date.now() + (S.profile.cd === 0 ? 0 : 3000); c.hgoal = 0; c.hb = 0; c.hgo = 0; c.half = 0; c.rest = 0; save(); render(); },
   hstop: () => { const c = cur(); if (Date.now() < c.hold) { c.hold = 0; save(); return render(); } logSet(Math.max(1, Math.round((Date.now() - c.hold) / 1000))); },
   hskip: () => logSet(cur().items[cur().i].tgt),
@@ -496,6 +526,7 @@ const A = {
 };
 const C = {
   pname: (el) => { plan(U.arg.id).name = el.value.trim() || 'Plan'; }, dname: (el) => { curDay().name = el.value.trim() || 'Tag'; },
+  tempo: (el, d) => { const it = curDay().items[+d.i]; if (el.value) it.tempo = el.value; else delete it.tempo; return 1; },
   item: (el, d) => { const it = curDay().items[+d.i]; let v = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); if (d.k === 'tgt' && isMin(it)) v *= 60; if (d.k === 'sets') v = Math.max(1, Math.min(20, Math.round(v))); it[d.k] = v; },
   filter: (el, d) => { U.f[d.k] = el.value; $('#liblist').innerHTML = libList(); return 1; },
   kg: (el) => { S.profile.kg = Math.max(30, Math.min(250, parseFloat(el.value.replace(',', '.')) || 75)); const w = S.weights = S.weights || [], t = new Date().toDateString(); if (w.length && new Date(w[w.length - 1].d).toDateString() === t) w.pop(); w.push({ d: Date.now(), kg: S.profile.kg }); },

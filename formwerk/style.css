@@ -225,5 +225,15 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 .badges b { display: block; font-size: 24px; line-height: 1.2; } .badges small { display: block; font-size: 10px; color: var(--mu); margin-top: 2px; }
 
 /* v0.7: Zirkel, Erholungswoche */
-.fld.chk { flex-wrap: wrap; } .dl { flex-basis: 100%; color: var(--mu); font-size: 11px; margin: 2px 0 0 30px; } .hint.circ { text-align: left; color: var(--ac2); margin: 2px 0 6px; }
+.fld.chk:has(.dl) { flex-wrap: wrap; } .fld.chk input { flex: none; } .dl { flex-basis: 100%; color: var(--mu); font-size: 11px; margin: 2px 0 0 30px; } .hint.circ { text-align: left; color: var(--ac2); margin: 2px 0 6px; }
 .stp input { min-width: 0; width: 100%; }
+
+/* v0.8 – Tempo */
+.tpo { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--mu); }
+.tpo select { flex: 1; min-width: 0; }
+.pace { text-align: center; margin: 10px 0 6px; display: grid; gap: 4px; justify-items: center; }
+.pace b { font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.pace strong { font-size: 26px; margin-top: 8px; transition: color .15s; font-variant-numeric: tabular-nums; }
+.pace strong.pb { color: var(--ac); } .pace strong.pa { color: #ffd166; } .pace strong.po { color: #7be495; }
+.pbar { width: 100%; height: 10px; border-radius: 6px; background: var(--c2); overflow: hidden; margin-top: 6px; }
+.pbar i { display: block; height: 100%; width: 0; background: var(--ac); border-radius: 6px; }

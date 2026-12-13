@@ -1,6 +1,6 @@
 # Formwerk – Projektgedächtnis für Claude Code
 
-Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.7.0**. Ausführliche Doku: `README.md`.
+Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.8.0**. Ausführliche Doku: `README.md`.
 
 ## Starten und prüfen
 - Server: `python3 -m http.server 8057` in diesem Ordner, dann http://localhost:8057/
@@ -21,6 +21,7 @@ Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM
 - v0.5: Aufwärmen `warmup(d)` (Einträge mit `warm: 1`, `S.profile.warm`), Notiz `s.note`, Gewichte `S.weights`, Plan teilen `A.pshare`/`A.pload` (Code `FWP.` + Base64).
 - v0.6: Supersatz `it.ss` (mit der nächsten Übung; Ablauf in `logSet`), Kalender `calendar()` (`U.calM`), Abzeichen `ST.badges(log)` + `badgeGrid()`.
 - v0.7: Zirkel `day.circ` → `cur.circ` (in `logSet` nach jedem Satz zur nächsten offenen Übung), Erholungswoche `S.profile.del` (Zeitstempel bis Wochenende, `deload()`, `cur.del` – schreibt nichts in den Plan zurück).
+- v0.8: Tempo `it.tempo` = `'e-p-c'` (Ablassen–Halten–Hoch in s, Auswahl `TEMPI`, Eingabe `C.tempo`), Takt im Training `cur.pace` (Zeitstempel, `paceAt(it, el)`, `A.pstart`/`A.pstop`, Anzeige in `tick`), Figur läuft über `setPace(fn)` (body.js) im selben Takt; `lowers(m)` (anim.js) sagt, ob a→b ein Ablassen ist – der Takt beginnt immer in der Ausgangshaltung.
 - `sw.js` – Offline-Speicher. Bei JEDER Änderung `CACHE` erhöhen, neue Dateien in `FILES` eintragen.
 
 ## Offene Punkte
