@@ -278,10 +278,23 @@ export function dexInfo(id, s) {
 }
 // ---------------------------------------------------------------- Hüterpass
 class Pass extends Screen {
-  constructor(G, res) { super(res); this.G = G; }
-  update() { if (this.back() || pressed('a') || input.tap) this.close(); }
+  constructor(G, res) { super(res); this.G = G; this.pg = 0; }
+  update() { if (this.back()) return this.close(); if (pressed('a') || pressed('left') || pressed('right') || input.tap) { this.pg ^= 1; sfx.blip(); } }
+  // Seite 2: Ordenskasten – je Welt acht Fächer, leere Fächer zeigen nur den Umriss
+  orden(c, y0) { const s = this.G.state, f = s.flags, W = E.LW, cw = (W - 28) / 4; let y = y0 + 8;
+    const welten = [['Vaelis', [...ARENEN].sort((a, b) => a.n - b.n), true], ['Ysmar', YS_HALLEN, f.ysmar], ['Solmere', SO_HALLEN, f.solmere]];
+    for (const [name, L, da] of welten) { const got = L.filter(A => f['orden_' + A.n]).length;
+      label(c, name, 14, y, 9, COL.gold, 'left', 800); label(c, da ? `${got} von 8` : 'noch unentdeckt', W - 14, y + 1, 7, COL.dim, 'right', 600); y += 14;
+      panel(c, 10, y, W - 20, 70, { r: 8, line: 'rgba(242,193,78,.35)', top: 'rgba(10,34,26,.95)', bot: 'rgba(6,22,18,.95)' });
+      for (let i = 0; i < 8; i++) { const A = L[i], on = da && A && f['orden_' + A.n], x = 14 + (i % 4) * cw + cw / 2, yy = y + 14 + (i >> 2) * 33;
+        c.fillStyle = on ? A.col : 'rgba(0,0,0,.4)'; c.beginPath(); if (name === 'Ysmar') { c.moveTo(x, yy - 9); c.lineTo(x + 8, yy); c.lineTo(x, yy + 9); c.lineTo(x - 8, yy); } else if (name === 'Solmere') { for (let k = 0; k < 8; k++) { const r = k % 2 ? 5.5 : 9, a = k * Math.PI / 4 - Math.PI / 2; c.lineTo(x + Math.cos(a) * r, yy + Math.sin(a) * r); } } else c.arc(x, yy, 8, 0, 7); c.fill();
+        if (on) { c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(x - 2.5, yy - 2.5, 2, 0, 7); c.fill(); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.beginPath(); c.arc(x, yy, 4, 0, 7); c.stroke(); } else { c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; c.stroke(); }
+        label(c, on ? A.orden.replace(/orden$/, '') : da && A ? '???' : '·', x, yy + 11, 6, on ? COL.ink : COL.dim, 'center', on ? 700 : 500); }
+      y += 78; }
+    c.globalAlpha = 1; }
   drawUI(c) {
-    const s = this.G.state, f = s.flags, W = E.LW, y0 = this.head(c, 'Hüterpass', '', 'pass'), sec = Math.floor(s.play || 0);
+    const s = this.G.state, f = s.flags, W = E.LW, y0 = this.head(c, 'Hüterpass', `◀ ▶ Seite ${this.pg + 1}/2`, 'pass'), sec = Math.floor(s.play || 0);
+    if (this.pg) return this.orden(c, y0);
     const g = c.createLinearGradient(0, y0, W, y0 + 110);
     g.addColorStop(0, '#2f7d5a');
     g.addColorStop(1, '#1f4a58');

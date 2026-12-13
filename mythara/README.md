@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.75.0 (Ordenskasten im Hüterpass):** Der Hüterpass hat eine zweite Seite (`Pass.orden`, ◀ ▶ oder A blättert, B schließt): je Welt acht Fächer mit Orden-Namen, leere Fächer zeigen „???“, unentdeckte Welten nur Umrisse. Nachgeprüft: Lager bei vollem Team, Freilassen, Fingertipp im Lager, Händler-Rabatt, 99er-Grenze.
+
 **v1.74.0 (Mythen-Lager mit Auswahlfenster):** A auf eine Mythe öffnet `Box.menu()` (ui/team.js): Ins Team / Ins Lager (direkt auf den nächsten freien Platz), Bewegen (greifen und tauschen wie bisher), Bericht (die drei Bericht-Seiten, blättert durch Team bzw. Lager), Freilassen (nur im Lager), Zurück.
 
 **v1.73.0 (Optionen als eigener Bildschirm):** `Opt` in ui/menu.js – Schalter mit ◀ ▶ (Anspruch, Kampftempo, Musik, Steuerung, neu: Minikarte an/aus), bleibt beim Umschalten offen; darunter Spielhilfe, Freunde, Spielstand-Code. Neue Optionen als Zeile in `Opt.rows` (`v`/`set` = Schalter, `act` = Aktion in `mainMenu`).
