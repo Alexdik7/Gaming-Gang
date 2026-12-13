@@ -1,6 +1,7 @@
 // Welt 2 – Ysmar, Etappe W2.3 (docs/WELTEN.md): Erzhalle (Echo-Rätsel) in Glimmvik, neue Funktion Eisfischen,
 // Stollen von Glimmvik mit dem Großen Horn der Wachenden (Entscheidung flags.ys_horn), Reusvik am Spiegelsee, Reusenhalle (Strömung).
 // Die Hallen hängen sich in YS_HALLEN (ysmar2.js) ein; Kampf und Orden laufen dort, hier stehen nur Rätsel, Texte und Karten.
+import { pflege } from '../ui/pflege.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -124,7 +125,7 @@ export async function talk(G, n, W) {
     else if (!f.orden_12) await say(f.ys_horn === 'still' ? ['Ragna: Du hast es zum Schweigen gebracht. Gut. Oder schlimm. Wir werden es am Eis sehen.', 'Ragna: Hinter dem Stollen liegt Reusvik. Ran hütet die vierte Zeile.'] : ['Ragna: Du hast es klingen lassen. Ich hätte anders entschieden. Aber ich habe auch niemanden verloren.', 'Ragna: Hinter dem Stollen liegt Reusvik. Ran hütet die vierte Zeile.'], N);
     else await say(['Ragna: Vier Zeilen. Wer wacht, der friert. Ein Licht für jeden. Der Berg behält. Was steht, zerbricht.', 'Ragna: Die andere Hälfte liegt im Ewigen Eis. Dorthin ist seit Menschengedenken niemand gegangen. Ruh dich aus. Ich lasse den Weg erkunden.', `Zeilen des Lieds unter dem Eis: ${ysOrden(s)}/8`], N);
     return true; }
-  if (n.id === 'rv_wirt') { await say('Jorid: Fischsuppe steht auf dem Ofen, Decken liegen am Feuer. Frag nicht, was drin ist. Es ist Fisch.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'rv_gasthof', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'rv_wirt') { await say('Jorid: Fischsuppe steht auf dem Ofen, Decken liegen am Feuer. Frag nicht, was drin ist. Es ist Fisch.', N); s.respawn = { map: 'rv_gasthof', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'rv_fischer') { await say(f.eisbohrer ? ['Gorm: Eine Eisangel von Bjarki? Dann weißt du ja, wie es geht: aufs Eis, vor ein Loch, A.', 'Gorm: Nachts beißen die Aale. Die großen stehen ganz unten und kommen nur selten. Geduld.'] : ['Gorm: Ohne Eisangel schaust du nur in ein Loch. Bjarki in Glimmvik gibt eine heraus, wenn du seinen Orden trägst.'], N); return true; }
   if (n.id === 'rv_kind') { await say(['Ylvi: Ich kann übers Eis rutschen, ohne umzufallen! Bis zum Stein und zurück!', 'Ylvi: Papa sagt, früher konnte man im Sommer im See schwimmen. Das glaub ich nicht. Wo soll denn da das Eis hin?'], N); return true; }
   if (n.id === 'rv_alt') { await say(f.ys_horn === 'still' ? ['Hild: Hörst du? Der See knackt wieder. Das hat er zuletzt getan, als ich ein Mädchen war.', 'Hild: Die Jungen fürchten sich. Ich finde, es klingt wie jemand, der sich endlich streckt.'] : ['Hild: Jedes Jahr flechte ich die Reusen enger. Jedes Jahr ist weniger drin.', 'Hild: Ein See, der nie auftaut, ist wie ein Netz, das man nie einholt. Irgendwann ist nichts mehr da, was sich lohnt.'], N); return true; }

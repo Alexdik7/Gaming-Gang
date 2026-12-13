@@ -1,4 +1,5 @@
 // Kapitel 1 – Lindenmark. Entscheidungen landen in state.flags / state.rep und wirken in späteren Kapiteln weiter.
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { sfx, wait, fadeTo } from '../engine.js';
@@ -75,7 +76,7 @@ export async function talk(G, n, W) {
     case 'mum':
       if (!f.intro) { f.intro = true; return say([`Guten Morgen, ${s.name}! Heute ist es so weit.`, 'Hüterin Maelis hat gesagt, sie vertraut dir eine eigene Mythe an. Deine Oma wäre stolz – sie war selbst Hüterin.', 'Seit der Sturmwächter im Norden verstummt ist, zieht das Wetter merkwürdig. Pass auf dich auf, ja?'], N); }
       await say(f.starter ? ['Du hast jetzt eine Verantwortung. Aber ich weiß, dass du das gut machst.', 'Ruh dich aus, wann immer du magst.'] : 'Maelis wartet im Hüterhaus – das große Haus mit dem grünen Dach.', N);
-      if (s.team.length) { await fadeTo(1, 0.3); s.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); }
+      if (s.team.length) { await pflege(G); }
       return;
     case 'maelis': return maelis(G, N);
     case 'elder': return say(f.starter ? ['Runa: Drei Wächter hielten einst das Wetter von Vaelis im Gleichgewicht.', 'Runa: Der Sturmwächter schlief in den Bergen über Erlenfurt. Seit er schweigt, kommen die Stürme ohne Warnung.', 'Runa: Gilde, Helix, die Freien – alle behaupten, sie wüssten warum. Hör dir alle an, Kind. Und glaub keinem sofort.'] : ['Runa: Ah, der große Tag! Maelis hat dich schon dreimal aus dem Fenster gesucht.'], N);

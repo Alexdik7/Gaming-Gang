@@ -1,6 +1,7 @@
 // Welt 2 – Ysmar, Etappe W2.4 (docs/WELTEN.md): das Ewige Eis hinter dem Spiegelsee, Harschhalle (dünnes Eis), neue Funktion Lagerfeuer-Rast,
 // Kloster Hochwacht mit der Urschrift des Lieds (Abt Vetle, flags.ys_vetle) und Prismenhalle (Lichterkreis).
 // Die Hallen hängen sich in YS_HALLEN (ysmar2.js) ein; Kampf und Orden laufen dort, hier stehen nur Rätsel, Texte und Karten.
+import { pflege } from '../ui/pflege.js';
 import { say, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -131,7 +132,7 @@ export async function talk(G, n, W) {
       f.ys_vetle = true; sfx.get(); toast(`Zeilen des Lieds unter dem Eis: ${ysOrden(s)}/8`); G.autosave(); return true; }
     await say(['Vetle: Der Steig zum Gipfel wird freigeräumt. Es dauert. Zwölf Winter Schnee liegen darauf.', 'Vetle: Ich schreibe inzwischen das Wort zurück. Mit brauner Tinte. Es soll aussehen, als wäre es nie weg gewesen. Und daneben schreibe ich, dass es weg war.'], N); return true; }
   if (n.id === 'hw_schreiber') { await say(f.ys_vetle ? ['Finn: Der Abt hat uns heute Morgen alle zusammengerufen und es gesagt. Einfach so.', 'Finn: Die Hälfte von uns hat es gewusst. Die andere Hälfte hat es geahnt. Keiner hat je gefragt.'] : ['Finn: Ich schreibe Wetterbücher ab. Zwölf Winter, jede Zeile gleich. Mein Handgelenk kennt den Satz auswendig.', 'Finn: Der Abt schläft schlecht. Er sagt, das sei das Alter. Er war aber schon vor zwölf Wintern alt.'], N); return true; }
-  if (n.id === 'hw_wirt') { await say('Inga: Eine Zelle, eine Decke, Gerstenbrei. Mehr haben wir nicht. Weniger braucht man nicht.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'hw_gast', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'hw_wirt') { await say('Inga: Eine Zelle, eine Decke, Gerstenbrei. Mehr haben wir nicht. Weniger braucht man nicht.', N); s.respawn = { map: 'hw_gast', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'hw_odd') { await say(['Odd: Wir singen hier nicht. Wir schreiben auf, was andere singen. So bleibt es, wie es ist.', f.ys_vetle ? 'Odd: … Dachten wir.' : 'Odd: Das ist der ganze Sinn eines Klosters: dass sich nichts ändert, was einmal aufgeschrieben wurde.'], N); return true; }
   if (n.id === 'hw_novize') { await say(['Eskil: Ich darf die Glanzlinge füttern! Sie fressen Sonnenlicht. Im Winter stell ich sie ans Fenster.', 'Eskil: Schwester Liv sagt, früher gab es hier Sommer. Mit Gras. Ich hab noch nie Gras gesehen. Ist das weich?'], N); return true; }
   if (n.id === 'hw_alt') { await say(f.ys_horn === 'still' ? ['Thora: Heute Nacht hat der Wind gedreht. Zum ersten Mal, seit ich die Wetterfahne öle.', 'Thora: Ich habe sie vor Schreck fast fallen lassen.'] : ['Thora: Ich öle jeden Morgen die Wetterfahne. Sie zeigt seit zwölf Wintern nach Süden. Der Wind kommt von Norden. Immer.', 'Thora: Ich öle sie trotzdem. Man weiß ja nie.'], N); return true; }

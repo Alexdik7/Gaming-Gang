@@ -1,6 +1,7 @@
 // Welt 2 – Ysmar, Etappe W2.5 (docs/WELTEN.md): Gipfelsteig mit der Nordlichthalle (Lichtfolge), Kratersee mit dem Lager der Wachenden
 // und der Wachfeuerhalle (Flamme tragen), neue Funktion Tauchen unter dem Eis (flags.tauchen, MAPS[id].tauch), Liedzeilen 7 und 8.
 // Die Hallen hängen sich in YS_HALLEN (ysmar2.js) ein; Kampf und Orden laufen dort, hier stehen nur Rätsel, Texte und Karten.
+import { pflege } from '../ui/pflege.js';
 import { say, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -157,7 +158,7 @@ export async function talk(G, n, W) {
       f.ys_auge = true; sfx.get(); await fadeTo(0.5, 0.3, '#a8d8ff'); await fadeTo(0, 0.8, '#a8d8ff'); await say('„Lösch das Feuer. Lass sie ruhn.“ – Du verstehst die achte Zeile jetzt.'); G.autosave(); }
     else await say(['Das Auge folgt dir. Offen. Müde.', 'Oben brennen die Feuer.']); return true; }
   // Kratersee
-  if (n.id === 'ks_wirt') { await say('Egil: Betten haben wir. Geschlafen wird darin nicht – aber du bist ja keine von uns. Leg dich hin.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'ks_zelt', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'ks_wirt') { await say('Egil: Betten haben wir. Geschlafen wird darin nicht – aber du bist ja keine von uns. Leg dich hin.', N); s.respawn = { map: 'ks_zelt', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'ks_hakon') { await say(f.ys_horn === 'still' ? ['Hakon: Du. … Setz dich nicht, ich hacke.', 'Hakon: Ich habe drei Tage geschlafen, nachdem du den Keil gezogen hast. Ich habe von meiner Tochter geträumt. Zum ersten Mal war sie nicht nass.', 'Hakon: Ich weiß nicht, ob du recht hattest. Aber ich hacke lieber Holz, als einen Blasebalg zu treten.'] : ['Hakon: Ich bin heraufgekommen, um nach den Feuern zu sehen. Das Horn läuft allein, der Balg hält.', 'Hakon: Du hast es mir gelassen. Ich habe seitdem jede Nacht wach gelegen und überlegt, ob das eine Gnade war.', f.ys_auge ? 'Hakon: Du warst unten. Ich seh es dir an. … Ich war auch unten. Einmal. Ich hab danach lauter geblasen.' : 'Hakon: Geh zu Sigrun. Sie redet nicht gern. Aber sie lügt nicht.'], N); return true; }
   if (n.id === 'ks_wache') { await say(f.tauchen ? ['Thrain: Du hast ein Tauchfell. Dann hat Sigrun dich hinuntergeschickt.', 'Thrain: Stell dich aufs Eis, vor ein Loch, drück A. Und komm wieder herauf. Das ist der wichtigere Teil.'] : ['Thrain: Der See ist unser. Angeln darfst du. Hinunter darf nur, wen Sigrun schickt.', 'Thrain: Frag nicht, was da unten ist. Frag Sigrun.'], N); return true; }
   if (n.id === 'ks_kind') { await say(['Runa: Ich bin hier oben geboren. Ich heiße wie ein Feuer! Oder das Feuer heißt wie ich, das weiß keiner mehr.', 'Runa: Ich darf nachts Holz nachlegen. Aber ich schlaf immer ein. Dann schimpft keiner. Komisch, oder?'], N); return true; }
