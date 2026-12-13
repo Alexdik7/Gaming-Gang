@@ -1,7 +1,7 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
 import { FERTS } from './data.js';
 import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT, ISLE, ICIRC, ISLE_SPOT, FAIR, FCIRC, FBLOCKS, FAIR_SPOT } from './data.js';
-import { TRAITS, SCOUT, TURFS, GEAR, GANG, HIDEOUTS, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
+import { TRAITS, SCOUT, TURFS, GEAR, GANG, HIDEOUTS, SPECS, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -589,13 +589,14 @@ export class Sim {
     while (o.m.length > o.g) o.m.splice(o.m.reduce((b, m, i) => (m.xp < o.m[b].xp ? i : b), 0), 1);
     return o.m; }
   mLv(m) { return Math.min(GANG.maxLv, 1 + Math.floor(m.xp / GANG.lvXp)); }
-  turfPower(id) { const o = this.owns(id); return o ? this.members(id).reduce((n, m) => n + GEAR[o.gear].pw + this.mLv(m) - 1, 0) : 0; }
+  turfPower(id) { const o = this.owns(id); return o ? this.members(id).reduce((n, m) => n + GEAR[o.gear].pw + this.mLv(m) - 1, 0) + (o.g ? SPECS[o.spec]?.pw || 0 : 0) : 0; }
+  setSpec(id, k) { const s = this.s, o = this.owns(id); if (!o || !SPECS[k] || o.spec === k || s.money < GANG.specCost) return false; s.money -= GANG.specCost; this.td.spent += GANG.specCost; o.spec = k; this.emit('gang', { spec: id, k }); return true; }
   // Gegenangriff: die Crew eines Viertels zieht los (einmal am Tag), ist `GANG.strikeT` s weg und bringt Beute mit
   get hideout() { const n = this.s.gang.hq || 0, H = HIDEOUTS[Math.min(n, HIDEOUTS.length - 1)]; return { ...H, loot: Math.round(H.loot * (n >= HIDEOUTS.length ? GANG.again : 1)), again: n >= HIDEOUTS.length }; }
   strikeWhy(id) { const g = this.s.gang, o = this.owns(id); if (!o || !o.g) return 'Keine Aufpasser'; if (g.strike) return 'Crew ist schon unterwegs'; if (g.raid) return 'Erst den Angriff abwehren'; if (g.strikeDay === this.s.day) return 'Heute schon zugeschlagen'; if (this.turfPower(id) < this.hideout.pw) return `Zu schwach (${this.turfPower(id)}/${this.hideout.pw})`; return ''; }
   strike(id) { const g = this.s.gang; if (this.strikeWhy(id)) return false; const H = this.hideout; g.strike = { id, t: GANG.strikeT, loot: H.loot, name: H.name }; g.strikeDay = this.s.day; this.emit('gang', { go: id, name: H.name }); return true; }
   defense(id) { const o = this.owns(id); return o ? this.turfPower(id) + (this.turfHere(id) ? GANG.here : 0) + (this.s.gang.raid?.id === id ? this.s.gang.raid.hits || 0 : 0) : 0; }
-  get turfIncome() { return Math.round(TURFS.reduce((n, t) => n + (this.owns(t.id) ? t.inc : 0), 0) * (this.s.gang.beat ? GANG.boss.inc : 1)); }
+  get turfIncome() { return Math.round(TURFS.reduce((n, t) => n + (this.owns(t.id) ? t.inc * (SPECS[this.owns(t.id).spec]?.inc || 1) : 0), 0) * (this.s.gang.beat ? GANG.boss.inc : 1)); }
   // Endkampf: sind alle Verstecke geplündert, kann man den Boss in ein eigenes Viertel locken
   bossWhy(id) { const g = this.s.gang, o = this.owns(id); if (g.beat) return 'Schon besiegt'; if ((g.hq || 0) < HIDEOUTS.length) return 'Erst alle Verstecke plündern'; if (!o || !o.g) return 'Keine Aufpasser'; if (g.raid || g.strike) return 'Gerade nicht'; if (g.bossDay === this.s.day) return 'Morgen wieder'; return ''; }
   callBoss(id) { const g = this.s.gang, B = GANG.boss; if (this.bossWhy(id)) return false; g.bossDay = this.s.day; g.raid = { id, t: B.warn, pw: B.pw, boss: 1 }; this.emit('gang', { raid: id, pw: B.pw, boss: 1 }); return true; }
@@ -614,7 +615,7 @@ export class Sim {
         const o = this.owns(r.id), def = this.defense(r.id), T = TURFS.find((t) => t.id === r.id); g.raid = null;
         if (!o) return;
         if (def >= r.pw) { const loot = r.boss ? GANG.boss.loot : r.pw * GANG.loot; if (r.boss) g.beat = 1; s.money += loot; s.stat.earned += loot; this.td.earn += loot; g.wins = (g.wins || 0) + 1; this.xp(8); const up = []; for (const m of this.members(r.id)) { const l = this.mLv(m); m.xp++; if (this.mLv(m) > l) up.push(m.n); } this.emit('gang', { win: r.id, loot, def, pw: r.pw, up, boss: r.boss }); }
-        else if (o.g > 0) { const ms = this.members(r.id), who = ms.reduce((b, m) => (m.xp < b.xp ? m : b), ms[0]).n; o.g--; this.members(r.id); const take = Math.min(s.money, T.inc * 2); s.money -= take; this.td.spent += take; this.emit('gang', { hit: r.id, take, def, pw: r.pw, who }); }
+        else if (o.g > 0) { const ms = this.members(r.id), saved = SPECS[o.spec]?.save, who = saved ? '' : ms.reduce((b, m) => (m.xp < b.xp ? m : b), ms[0]).n; if (!saved) o.g--; this.members(r.id); const take = Math.min(s.money, T.inc * 2); s.money -= take; this.td.spent += take; this.emit('gang', { hit: r.id, take, def, pw: r.pw, who }); }
         else { delete g.own[r.id]; this.emit('gang', { lost: r.id, def, pw: r.pw }); }
       }
       return;

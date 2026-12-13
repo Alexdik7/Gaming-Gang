@@ -699,3 +699,13 @@ test('v4.0: Endkampf – Boss erst nach allen Verstecken, Sieg macht die Stadt r
   for (let i = 0; i < GANG.boss.hits; i++) { sim.act(); run(sim, 0.6); } assert.equal(s.gang.raid.hits, GANG.boss.hits);
   const m = s.money; run(sim, GANG.fightT); assert.equal(s.gang.beat, 1); assert.equal(s.money, m + GANG.boss.loot); assert.equal(sim.turfIncome, Math.round(inc * GANG.boss.inc)); assert.match(sim.bossWhy('street'), /besiegt/);
 });
+
+test('v4.1: Spezialisten – Schläger, Kassierer, Sanitäterin je Viertel', async () => {
+  const { GANG, SPECS, TURFS } = await import('../js/data.js');
+  const sim = new Sim(null, rng(9)); const s = sim.s; s.money = 99999; s.xp = 999999; sim.xp(0); sim.p.x = -60; sim.p.z = 1.8;
+  sim.claim('street'); assert.ok(sim.setSpec('street', 'brawl')); assert.equal(sim.turfPower('street'), 0, 'ohne Aufpasser wirkt er nicht');
+  sim.hireGuard('street'); sim.hireGuard('street'); assert.equal(sim.turfPower('street'), 2 + SPECS.brawl.pw); assert.equal(sim.setSpec('street', 'brawl'), false);
+  const m = s.money; assert.ok(sim.setSpec('street', 'cash')); assert.equal(s.money, m - GANG.specCost); assert.equal(sim.turfPower('street'), 2); assert.equal(sim.turfIncome, Math.round(TURFS[0].inc * 1.5));
+  sim.setSpec('street', 'medic'); s.gang.raid = { id: 'street', t: 0.5, pw: 99 }; sim.gangTick(1); assert.equal(sim.owns('street').g, 2, 'niemand fällt aus');
+  assert.ok(sim.ev.some((e) => e.t === 'gang' && e.hit && !e.who)); assert.equal(sim.setSpec('park', 'cash'), false);
+});
