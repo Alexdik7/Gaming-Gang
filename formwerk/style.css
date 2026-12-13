@@ -262,3 +262,7 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 /* v0.11 – Übungs-Herausforderung */
 .cn #chx { grid-column: 1 / -1; } .cn #chx[hidden] { display: none; } .chh b { min-width: 0; }
 .chh { flex-wrap: wrap; } .chh b { flex: 1 1 60%; } .chh small { flex: 1 1 100%; order: 3; }
+
+/* v0.12 */
+.chh em { font-style: normal; color: var(--ok); font-weight: 800; font-size: 17px; }
+.chh b { flex: 1 1 0; min-width: 40%; }

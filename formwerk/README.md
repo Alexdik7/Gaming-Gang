@@ -4,7 +4,7 @@ Web-App fürs iPhone (über „Zum Home-Bildschirm“): Ziel wählen, Trainingsp
 
 Live: https://alexdik7.github.io/Gaming-Gang/formwerk/
 
-## Was die App kann (v0.11.0)
+## Was die App kann (v0.12.0)
 - **Ziel-Hierarchie:** Ziel → Schwerpunkt → Rahmen (Stand, Tage pro Woche, Ausstattung) → Planvorschlag.
   Ziele: Calisthenics (mit Skill-Schwerpunkten Muscle-up, Handstand, Front Lever, Planche, L-Sit, Pistol Squat), Muskelaufbau, Maximalkraft, Fettabbau, Ausdauer, Beweglichkeit, Allgemeine Fitness.
 - **Plan anpassen:** Tage, Übungen, Reihenfolge, Sätze, Wiederholungen **oder** Zeit, Gewicht, Pause. Eigene leere Pläne möglich.
@@ -57,7 +57,8 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v0.9: Trainingspartner – Vergleich per Code (letzte 4 Wochen + Bestwerte in gemeinsamen Übungen), ohne Server
 - [x] v0.10: Wochen-Herausforderung mit Partnern (Einheiten, Minuten, kcal oder Sätze in 7 Tagen; Code teilen, Stände über den Vergleichs-Code)
 - [x] v0.11: Übungs-Herausforderung (z. B. 200 Klimmzüge oder 600 s Plank in 7 Tagen)
-- [ ] Ideen: Erinnerungen, Abzeichen für gewonnene Herausforderungen
+- [x] v0.12: Abzeichen für geschaffte und gewonnene Herausforderungen (jetzt 20 Abzeichen)
+- [ ] Ideen: Erinnerungen
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten
 - [ ] Ernährungs-/Kalorien-Tracker als **eigene** App (später)
 - [ ] Feinschliff nach iPhone-Test (Kalorien-Schätzung, Vorschläge, Töne)

@@ -1,6 +1,6 @@
 # Formwerk – Projektgedächtnis für Claude Code
 
-Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.11.0**. Ausführliche Doku: `README.md`.
+Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM, kein Build-Schritt, Hochformat fürs iPhone (Web-App über „Zum Home-Bildschirm“), dunkel/orange. Stand: **v0.12.0**. Ausführliche Doku: `README.md`.
 
 ## Starten und prüfen
 - Server: `python3 -m http.server 8057` in diesem Ordner, dann http://localhost:8057/
@@ -25,6 +25,7 @@ Trainings-App mit Schwerpunkt Calisthenics (kein Spiel). Vanilla-JS-Module + DOM
 - v0.9: Trainingspartner – `ST.card(log, now, BY)` (4 Wochen + Bestwerte `b[id] = [Wert, Einheit]`, ohne eigene Übungen), Code `FWV.` + Base64 (`A.vshare`/`A.vload`/`A.vdel`), gespeichert in `S.partners` (höchstens 5, je Name einer), Anzeige `partners()` auf der Fortschritt-Seite, Name `S.profile.name`.
 - v0.10: Wochen-Herausforderung – `S.chals` (`{ id, k, g, a, e, by }`, Arten `CHK`, höchstens 4, über `chals()` lesen – räumt alte weg), Stand `ST.chalVal(log, c)`, Code `FWC.` (`A.cnew`/`A.cshare`/`A.cdel`, Laden über `A.vload`), Partner-Stände reisen im Vergleichs-Code als `c.ch[id]`, Anzeige `chalCard(c, i, small)` (klein auf der Startseite).
 - v0.11: Übungs-Herausforderung – Art `x` mit `c.x` = Übungs-ID (nur eingebaute Übungen), zählt Wdh bzw. Sekunden; Auswahl `#chx` aus `chExs()`, Beschriftung `chUnit(c)`.
+- v0.12: `chCheck()` setzt `c.done`/`c.won` und zählt in `S.chs = { d, w }`; `ST.badges(log, S.chs)` – Abzeichen `c1`/`c5`/`cw`/`cw5` (immer mit `S.chs` aufrufen).
 - `sw.js` – Offline-Speicher. Bei JEDER Änderung `CACHE` erhöhen, neue Dateien in `FILES` eintragen.
 
 ## Offene Punkte

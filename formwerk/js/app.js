@@ -6,7 +6,7 @@ import { S, load, save, exportCode, importCode, reset } from './store.js';
 import { figure, figInit, guess, moveName, moveOf, lowers } from './anim.js';
 import { initBody, setSex, bodyState, setPace } from './body.js';
 
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -199,7 +199,7 @@ function calendar() {
     <div class="cal">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((x) => `<small>${x}</small>`).join('')}${cells.join('')}</div><p class="hint">${Object.keys(by).length} Trainingstage in diesem Monat</p></section>`;
 }
 function badgeGrid() {
-  const b = ST.badges(S.log), got = b.filter((x) => x.got).length;
+  chCheck(); const b = ST.badges(S.log, S.chs), got = b.filter((x) => x.got).length;
   return `<section class="card"><h3>Abzeichen · ${got} von ${b.length}</h3><div class="badges">${b.map((x) => `<button class="${x.got ? 'on' : ''}" data-a="badge" data-n="${esc(x.n)}" data-d="${esc(x.d)}"><b>${x.i}</b><small>${esc(x.n)}</small></button>`).join('')}</div></section>`;
 }
 const ARROW = { 1: ['▲', 'up', 'besser'], 0: ['●', 'eq', 'gleich'], '-1': ['▼', 'dn', 'schwächer'] };
@@ -208,14 +208,24 @@ const CHK = { w: ['Einheiten', 4], m: ['Minuten', 150], k: ['kcal', 1200], s: ['
 const chUnit = (c) => c.k === 'x' ? (X(c.x).t ? 's ' : '× ') + X(c.x).n : CHK[c.k][0];
 // Übungen zur Auswahl: zuerst die aus Plan und Verlauf, sonst alle (eigene Übungen gehen nicht – der Partner hätte sie nicht)
 function chExs() { const p = active(), ids = new Set([...(p ? p.days.flatMap((d) => d.items.map((i) => i.ex)) : []), ...S.log.flatMap((s) => s.items.filter((i) => !i.warm).map((i) => i.ex))]); const l = [...ids].map((id) => BY[id]).filter((e) => e && !e.own); return (l.length ? l : Object.values(BY).filter((e) => !e.own)).sort((a, b) => a.n.localeCompare(b.n, 'de')); }
-const chals = () => (S.chals = (S.chals || []).filter((c) => c.e > Date.now() - 7 * 864e5));
+// geschafft = Ziel erreicht; gewonnen = beendet, Ziel erreicht und vor allen Partnern, deren Stand bekannt ist (zählt je Herausforderung einmal → S.chs)
+function chCheck() {
+  let ch = 0; const st = S.chs || (S.chs = { d: 0, w: 0 });
+  for (const c of S.chals || []) {
+    const v = ST.chalVal(S.log, c), ps = (S.partners || []).filter((p) => p.c.ch && p.c.ch[c.id] != null).map((p) => p.c.ch[c.id]);
+    if (!c.done && v >= c.g) { c.done = 1; st.d++; ch = 1; }
+    if (!c.won && c.done && Date.now() >= c.e && ps.length && ps.every((x) => v > x)) { c.won = 1; st.w++; ch = 1; }
+  }
+  if (ch) save();
+}
+const chals = () => { chCheck(); return (S.chals = (S.chals || []).filter((c) => c.e > Date.now() - 7 * 864e5)); };
 const chCode = (c) => 'FWC.' + btoa(unescape(encodeURIComponent(JSON.stringify(c))));
 async function copy(code, msg, lbl) { try { await navigator.clipboard.writeText(code); toast(msg); } catch (e) { prompt(lbl, code); } }
 function chalCard(c, i, small) {
   const v = ST.chalVal(S.log, c), over = Date.now() >= c.e, left = Math.ceil((c.e - Date.now()) / 864e5), u = esc(chUnit(c));
   const rows = [['Du', v, 1], ...(S.partners || []).filter((p) => p.c.ch && p.c.ch[c.id] != null).map((p) => [p.n, p.c.ch[c.id], 0])].sort((a, b) => b[1] - a[1]);
   const bar = ([n, x, me]) => `<div class="cr ${me ? 'me' : ''}"><span>${esc(n)}${x >= c.g ? ' ✓' : ''}</span><div class="cb"><i style="width:${Math.min(100, x / c.g * 100)}%"></i></div><b>${x}</b></div>`;
-  return `<div class="ch ${over ? 'over' : ''}"><div class="chh"><b>${c.g} ${u}</b><small>${over ? 'beendet' : left <= 1 ? 'letzter Tag' : 'noch ' + left + ' Tage'}${c.by ? ' · von ' + esc(c.by) : ''}</small>${small ? '' : `<button class="ic" data-a="cshare" data-i="${i}" title="Code teilen">⇪</button><button class="ic danger" data-a="cdel" data-i="${i}">✕</button>`}</div>${(small ? rows.filter((r) => r[2]) : rows).map(bar).join('')}${small ? '' : rows.length < 2 ? '<p class="hint">Schick den Code (⇪) an deine Partner. Ihre Stände erscheinen, sobald du ihren Vergleichs-Code lädst.</p>' : over ? `<p class="hint">🏆 ${esc(rows[0][0])} ${rows[0][2] ? 'hast' : 'hat'} gewonnen</p>` : ''}</div>`;
+  return `<div class="ch ${over ? 'over' : ''}"><div class="chh"><b>${c.g} ${u}</b><small>${over ? 'beendet' : left <= 1 ? 'letzter Tag' : 'noch ' + left + ' Tage'}${c.by ? ' · von ' + esc(c.by) : ''}</small>${c.won ? '<em>👑</em>' : c.done ? '<em>✓</em>' : ''}${small ? '' : `<button class="ic" data-a="cshare" data-i="${i}" title="Code teilen">⇪</button><button class="ic danger" data-a="cdel" data-i="${i}">✕</button>`}</div>${(small ? rows.filter((r) => r[2]) : rows).map(bar).join('')}${small ? '' : rows.length < 2 ? '<p class="hint">Schick den Code (⇪) an deine Partner. Ihre Stände erscheinen, sobald du ihren Vergleichs-Code lädst.</p>' : over ? `<p class="hint">🏆 ${esc(rows[0][0])} ${rows[0][2] ? 'hast' : 'hat'} gewonnen</p>` : ''}</div>`;
 }
 // Trainingspartner: Vergleich per Code (kein Server – jeder schickt seinen Code, z. B. per Chat)
 function partners() {
@@ -423,9 +433,9 @@ function saveWorkout() {
   const c = cur(), s = { id: 's' + c.start.toString(36), date: c.start, plan: c.pname, name: c.name, dur: Math.round((c.end - c.start) / 1000), rpe: c.rpe, note: (c.note || '').trim(), items: c.items.map((it) => ({ ex: it.ex, t: it.t, ...(it.warm ? { warm: 1 } : {}), sets: it.sets.map((x) => ({ v: x.v, w: x.w, done: x.done })) })) };
   s.kcal = ST.kcal(s, S.profile.kg, BY);
   const prs = s.items.filter((it) => { if (it.warm) return false; const m = ST.metric(it, BY[it.ex]), old = ST.series(S.log, it.ex, BY); return m && old.length && old[0].unit === m.unit && m.v > Math.max(...old.map((x) => x.v)) * 1.001; }).map((it) => X(it.ex).n);
-  const b0 = ST.badges(S.log).filter((x) => x.got).map((x) => x.id);
-  S.log.push(s);
-  const nb = ST.badges(S.log).filter((x) => x.got && !b0.includes(x.id));
+  chCheck(); const b0 = ST.badges(S.log, S.chs).filter((x) => x.got).map((x) => x.id);
+  S.log.push(s); chCheck();
+  const nb = ST.badges(S.log, S.chs).filter((x) => x.got && !b0.includes(x.id));
   const p = plan(c.plan);
   if (p) { p.next = (c.di + 1) % p.days.length; const d = p.days[c.di]; if (d && !c.del) c.items.forEach((it) => { const pi = it.warm ? null : d.items.find((x) => x.ex === it.ex), ds = it.sets.filter((x) => x.done); if (pi && !it.t && ds.length) pi.w = ds[ds.length - 1].w; if (pi && it.up && ds.length >= pi.sets && ds.every((x) => x.v >= it.tgt)) pi.tgt = it.tgt; }); }
   S.cur = null; save(); beep([523, 659, 784]);
