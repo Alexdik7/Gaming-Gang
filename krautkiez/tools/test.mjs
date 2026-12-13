@@ -675,3 +675,15 @@ test('v3.8: Aufpasser mit Namen und Stufen – Siege machen sie stärker, der Un
   s.gang.raid = { id: 'street', t: 0.5, pw: 99 }; sim.gangTick(1); assert.equal(sim.members('street').length, 2); assert.ok(!sim.members('street').some((m) => m.n === neu), 'der Neue geht');
   for (const m of sim.members('street')) m.xp = 99; assert.equal(sim.turfPower('street'), 2 * (GEAR[0].pw + GANG.maxLv - 1));
 });
+
+test('v3.9: Gegenangriff – Crew zieht los, bringt Beute, Bande hält still', async () => {
+  const { GANG, HIDEOUTS } = await import('../js/data.js');
+  const sim = new Sim(null, rng(7)); const s = sim.s; s.money = 99999; s.xp = 999999; sim.xp(0); sim.p.x = -60; sim.p.z = 1.8;
+  sim.claim('street'); assert.equal(sim.strike('street'), false, 'ohne Aufpasser nicht');
+  for (let i = 0; i < 3; i++) sim.hireGuard('street'); assert.match(sim.strikeWhy('street'), /schwach/); sim.armTurf('street');
+  assert.ok(sim.turfPower('street') >= HIDEOUTS[0].pw); const m = s.money; assert.ok(sim.strike('street')); assert.equal(sim.strike('street'), false);
+  run(sim, GANG.strikeT - 2); assert.ok(s.gang.strike); assert.ok(!s.gang.raid, 'kein Angriff, solange die Crew weg ist');
+  run(sim, 3); assert.equal(s.gang.strike, null); assert.equal(s.money, m + HIDEOUTS[0].loot); assert.equal(s.gang.hq, 1); assert.equal(sim.members('street')[0].xp, 1);
+  assert.ok(sim.raidT < 0, 'Bande hält still'); assert.match(sim.strikeWhy('street'), /Heute/); assert.equal(sim.hideout.name, HIDEOUTS[1].name);
+  s.gang.hq = HIDEOUTS.length; assert.ok(sim.hideout.again); assert.equal(sim.hideout.loot, Math.round(HIDEOUTS.at(-1).loot * GANG.again));
+});

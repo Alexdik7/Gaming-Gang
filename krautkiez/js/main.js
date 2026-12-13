@@ -2,13 +2,13 @@
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
 import { Music } from './music.js';
-import { TRAITS, SCOUT, TURFS, GEAR, GANG, TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE, FAIR } from './data.js';
+import { TRAITS, SCOUT, TURFS, GEAR, GANG, HIDEOUTS, TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE, FAIR } from './data.js';
 import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR, PAL, GARDEN } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '3.8.0';
+const VERSION = '3.9.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -117,12 +117,14 @@ function events() {
     else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'pal' && e.txt) toast(e.txt);
-    else if (e.t === 'gang') { const T = TURFS.find((t) => t.id === (e.raid || e.win || e.hit || e.lost || e.claim || e.guard || e.arm || e.punch || e.fight));
+    else if (e.t === 'gang') { const T = TURFS.find((t) => t.id === (e.raid || e.win || e.hit || e.lost || e.claim || e.guard || e.arm || e.punch || e.fight || e.go || e.back));
       if (e.raid) { SFX.alarm ? SFX.alarm() : beep(220, 0.3, 'square'); toast(`⚠️ <b>Angriff auf ${T.icon} ${T.name}!</b> Stärke ${e.pw} – in ${GANG.warn} s sind sie da. Handy → Team`, true); }
       else if (e.win) { SFX.rank(); toast(`🛡️ <b>${T.name} verteidigt!</b> ${e.def} gegen ${e.pw} · +${e.loot} € Beute${e.up?.length ? `<br>⭐ ${e.up.join(', ')} steig${e.up.length > 1 ? 'en' : 't'} auf` : ''}`, true); }
       else if (e.hit) toast(`💥 <b>${T.name}:</b> ${e.def} gegen ${e.pw} – ${e.who} fällt aus, ${e.take} € weg.`, true);
       else if (e.lost) toast(`🏳️ <b>${T.name} verloren!</b> Niemand hat es verteidigt.`, true);
       else if (e.punch) beep(140, 0.09, 'square');
+      else if (e.go) toast(`⚔️ Die Crew von ${T.name} zieht los: <b>${e.name}</b>`, true);
+      else if (e.back) { SFX.rank(); toast(`💰 <b>${e.name} geplündert!</b> +${e.loot} € Beute${e.up?.length ? `<br>⭐ ${e.up.join(', ')} steig${e.up.length > 1 ? 'en' : 't'} auf` : ''}`, true); }
       else if (e.fight) toast(`👊 <b>Sie sind da!</b> ${sim.turfHere(e.fight) ? 'Hau drauf – jeder Treffer zählt +1.' : `Lauf zu ${T.icon} ${T.name} und hilf mit.`}`, true);
       else if (e.claim) { SFX.rank(); toast(`${T.icon} <b>${T.name} gehört jetzt dir.</b> Stell Aufpasser hin, bevor die Bande kommt.`, true); }
       else { SFX.cash(); if (e.guard) toast(`🧍 <b>${e.who}</b> passt jetzt auf ${T.icon} ${T.name} auf.`); } }
@@ -348,11 +350,15 @@ function renderPhone() {
       const r = s.gang.raid;
       if (r) { const T = TURFS.find((t) => t.id === r.id), def = sim.defense(r.id), ok = def >= r.pw;
         h += `<div class="card" style="border-color:#d0432f;background:#ffe9e4"><div class="g">⚠️ Angriff auf ${T.icon} ${T.name} in ${Math.ceil(r.t)} s<small>Angreifer <b>${r.pw}</b> · deine Verteidigung <b style="color:${ok ? '#2f9e5b' : '#d0432f'}">${def}</b>${sim.turfHere(r.id) ? ' (du bist dabei)' : ` · +${GANG.here}, wenn du selbst hingehst`} · jeder eigene Treffer +1<br>${ok ? 'Das reicht – deine Leute halten das Viertel.' : 'Zu schwach! Aufpasser anheuern, bewaffnen oder selbst hin.'}</small></div></div>`; }
+      { const H = sim.hideout, k = s.gang.strike, n = Math.min(s.gang.hq || 0, HIDEOUTS.length);
+        if (k) h += `<div class="card on"><div class="g">⚔️ Crew unterwegs: ${k.name}<small>${TURFS.find((t) => t.id === k.id).name} ist in ${Math.ceil(k.t)} s zurück · Beute ${k.loot} €</small></div></div>`;
+        else if (Object.keys(s.gang.own).length) h += `<div class="card"><div class="g">${H.icon} Gegenangriff: ${H.name}<small>Stärke <b>${H.pw}</b> nötig · Beute <b>${H.loot} €</b>${H.again ? ' (schon geplündert)' : ''} · Versteck ${Math.min(n + 1, HIDEOUTS.length)}/${HIDEOUTS.length}<br>Einmal am Tag, die Crew ist ${GANG.strikeT} s weg. Danach hält die Bande länger still.</small></div></div>`; }
       for (const T of TURFS) { const o = sim.owns(T.id);
         if (o) { const G = GEAR[o.gear], N = GEAR[o.gear + 1], gc = sim.guardCost(T.id);
           h += `<div class="card on" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">${T.icon} ${T.name} · Stärke ${sim.turfPower(T.id)}<small>${sim.members(T.id).map((m) => `<b>${m.n}</b> ${'★'.repeat(sim.mLv(m))}`).join(' · ') || '0 Aufpasser'}<br>${G.name} · bringt ${T.inc} € am Tag, Kunden hier zahlen 10 % mehr${o.g ? ` · Lohn ${o.g * GANG.wage} €/Tag` : '<br><b style="color:#d0432f">Unbewacht – beim ersten Angriff weg!</b>'}</small></div>` +
             `<button class="btn hag" data-guard="${T.id}" ${o.g >= GANG.maxGuards || s.money < gc ? 'disabled' : ''}>${o.g >= GANG.maxGuards ? 'Voll besetzt' : `Aufpasser +1<small>${gc} €</small>`}</button>` +
-            `<button class="btn hag" data-arm="${T.id}" ${!N || s.money < N.cost ? 'disabled' : ''}>${N ? `${N.name}<small>${N.cost} € · Stärke ×${N.pw}</small>` : 'Beste Ausrüstung'}</button></div>`; }
+            `<button class="btn hag" data-arm="${T.id}" ${!N || s.money < N.cost ? 'disabled' : ''}>${N ? `${N.name}<small>${N.cost} € · Stärke ×${N.pw}</small>` : 'Beste Ausrüstung'}</button>` +
+            (o.g ? `<button class="btn hag" data-strike="${T.id}" ${sim.strikeWhy(T.id) ? 'disabled' : ''}>⚔️ Gegenangriff<small>${sim.strikeWhy(T.id) || sim.hideout.name + ' · +' + sim.hideout.loot + ' €'}</small></button>` : '') + '</div>'; }
         else { const why = sim.turfWhy(T.id);
           h += `<div class="card"><div class="g">${T.icon} ${T.name}<small>+${T.inc} € am Tag · Kunden dort zahlen 10 % mehr${why && why !== 'Zu teuer' ? `<br>${why}` : ''}</small></div><button class="btn" data-claim="${T.id}" ${why ? 'disabled' : ''}>Übernehmen<small>${T.cost} €</small></button></div>`; } }
     }
@@ -449,6 +455,7 @@ $('phone').addEventListener('click', (e) => {
   else if (d.pal === 'auto' || d.pal === 'samp') { sim.s.pal[d.pal] = sim.s.pal[d.pal] === false; }
   else if (d.claim) { if (!sim.claim(d.claim)) return; events(); }
   else if (d.guard) { if (!sim.hireGuard(d.guard)) return; events(); }
+  else if (d.strike) { if (!sim.strike(d.strike)) return; events(); }
   else if (d.arm) { if (!sim.armTurf(d.arm)) return; events(); }
   else if (d.scout) { if (!sim.scoutJoin()) return; events(); }
   else if (d.pal) { if (!(d.pal === 'join' ? sim.palJoin() : sim.palTip())) return; events(); }

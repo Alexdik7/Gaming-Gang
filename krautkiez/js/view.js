@@ -701,7 +701,7 @@ export class View {
     }
     { // Reviere: Aufpasser stehen am Posten, bei einem Angriff kommen die Angreifer
       this.guards ||= {}; this.raiders ||= [];
-      for (const T of TURFS) { const o = sim.owns(T.id), n = o ? o.g : 0, a = this.guards[T.id] ||= [];
+      for (const T of TURFS) { const o = sim.owns(T.id), n = o && s.gang.strike?.id !== T.id ? o.g : 0, a = this.guards[T.id] ||= [];
         while (a.length < n) { const f = figure(GANG.look, true, a.length * 5 + 2); f.k = 0.01; f.position.set(T.at[0] + (a.length - 1.5) * 0.9, 0, T.at[1] + (a.length % 2) * 0.5); this.sc.add(f); a.push(f); }
         while (a.length > n) this.sc.remove(a.pop());
         const raid = s.gang.raid?.id === T.id;

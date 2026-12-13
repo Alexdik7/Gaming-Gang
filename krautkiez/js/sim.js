@@ -1,7 +1,7 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
 import { FERTS } from './data.js';
 import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT, ISLE, ICIRC, ISLE_SPOT, FAIR, FCIRC, FBLOCKS, FAIR_SPOT } from './data.js';
-import { TRAITS, SCOUT, TURFS, GEAR, GANG, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
+import { TRAITS, SCOUT, TURFS, GEAR, GANG, HIDEOUTS, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -558,7 +558,7 @@ export class Sim {
     this.heat = 0; this.endChase(0);
     s.stat.best = Math.max(s.stat.best || 0, this.td.earn);
     const biz = this.bizIncome; s.money += biz; s.stat.earned += biz; this.td.earn += biz;
-    const turfInc = this.turfIncome, gw = Math.min(s.money + turfInc, this.guardWage); s.money += turfInc - gw; s.stat.earned += turfInc; this.td.earn += turfInc; this.td.spent += gw; s.gang.raid = null; this.raidT = 0;
+    const turfInc = this.turfIncome, gw = Math.min(s.money + turfInc, this.guardWage); s.money += turfInc - gw; s.stat.earned += turfInc; this.td.earn += turfInc; this.td.spent += gw; s.gang.raid = null; s.gang.strike = null; this.raidT = 0;
     this.rollEvent(); this.rollHot();
     this.emit('day', { day: s.day, biz, turfInc, guardWage: gw, hot: s.hot, event: s.event, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
     s.today = { earn: 0, spent: 0, deals: 0 };
@@ -589,11 +589,20 @@ export class Sim {
     return o.m; }
   mLv(m) { return Math.min(GANG.maxLv, 1 + Math.floor(m.xp / GANG.lvXp)); }
   turfPower(id) { const o = this.owns(id); return o ? this.members(id).reduce((n, m) => n + GEAR[o.gear].pw + this.mLv(m) - 1, 0) : 0; }
+  // Gegenangriff: die Crew eines Viertels zieht los (einmal am Tag), ist `GANG.strikeT` s weg und bringt Beute mit
+  get hideout() { const n = this.s.gang.hq || 0, H = HIDEOUTS[Math.min(n, HIDEOUTS.length - 1)]; return { ...H, loot: Math.round(H.loot * (n >= HIDEOUTS.length ? GANG.again : 1)), again: n >= HIDEOUTS.length }; }
+  strikeWhy(id) { const g = this.s.gang, o = this.owns(id); if (!o || !o.g) return 'Keine Aufpasser'; if (g.strike) return 'Crew ist schon unterwegs'; if (g.raid) return 'Erst den Angriff abwehren'; if (g.strikeDay === this.s.day) return 'Heute schon zugeschlagen'; if (this.turfPower(id) < this.hideout.pw) return `Zu schwach (${this.turfPower(id)}/${this.hideout.pw})`; return ''; }
+  strike(id) { const g = this.s.gang; if (this.strikeWhy(id)) return false; const H = this.hideout; g.strike = { id, t: GANG.strikeT, loot: H.loot, name: H.name }; g.strikeDay = this.s.day; this.emit('gang', { go: id, name: H.name }); return true; }
   defense(id) { const o = this.owns(id); return o ? this.turfPower(id) + (this.turfHere(id) ? GANG.here : 0) + (this.s.gang.raid?.id === id ? this.s.gang.raid.hits || 0 : 0) : 0; }
   get turfIncome() { return TURFS.reduce((n, t) => n + (this.owns(t.id) ? t.inc : 0), 0); }
   get guardWage() { return Object.values(this.s.gang.own).reduce((n, o) => n + o.g * GANG.wage, 0); }
   gangTick(dt) {
     const s = this.s, g = s.gang, ids = Object.keys(g.own);
+    if (g.strike) { const k = g.strike; k.t -= dt;
+      if (k.t <= 0) { g.strike = null; s.money += k.loot; s.stat.earned += k.loot; this.td.earn += k.loot; g.hq = (g.hq || 0) + 1; this.xp(12); this.raidT = -GANG.calm;
+        const up = []; for (const m of this.members(k.id)) { const l = this.mLv(m); m.xp++; if (this.mLv(m) > l) up.push(m.n); }
+        this.emit('gang', { back: k.id, loot: k.loot, name: k.name, up }); }
+      return; }
     if (g.raid) {
       const r = g.raid; r.t -= dt;
       if (!r.fight && r.t <= GANG.fightT) { r.fight = 1; this.emit('gang', { fight: r.id }); }

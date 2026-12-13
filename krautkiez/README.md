@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v3.8.0)
+## Spielablauf (v3.9.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -88,5 +88,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v3.6** – Reviere: Viertel übernehmen (`TURFS`, ab Rang 3), Aufpasser anheuern und bewaffnen (`GEAR`), Angriffe der Bande mit Vorwarnung (`sim.gangTick`, `s.gang.raid`), Tageseinnahmen + 10 % mehr Lohn von Kunden im eigenen Viertel; Team-Reiter „Reviere“, Aufpasser/Angreifer als Figuren, Punkte auf der Minikarte
 - ✅ **v3.7** – Revierkampf: in den letzten Sekunden eines Angriffs (`GANG.fightT`) kann man vor Ort selbst zuschlagen (Ziel `raid`, Aktion `punch`, `raid.hits` bis `GANG.maxHits`, jeder Treffer +1 Verteidigung)
 - ✅ **v3.8** – Aufpasser mit Namen und Stufen: `sim.members(id)` (`o.m` = `{ n, xp }`), Stufe `sim.mLv(m)` (je `GANG.lvXp` Siege +1 Stärke, bis `GANG.maxLv`), `sim.turfPower(id)`; bei einer Niederlage geht der Unerfahrenste
+- ✅ **v3.9** – Gegenangriffe: Verstecke der Bande `HIDEOUTS` der Reihe nach plündern (`sim.strike(id)`, `strikeWhy`, `sim.hideout`, `s.gang.strike/hq/strikeDay`), Crew ist `GANG.strikeT` s weg, danach Ruhe vor Angriffen (`GANG.calm`)
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest
