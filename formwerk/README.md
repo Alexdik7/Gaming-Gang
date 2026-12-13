@@ -4,7 +4,10 @@ Web-App fürs iPhone (über „Zum Home-Bildschirm“): Ziel wählen, Trainingsp
 
 Live: https://alexdik7.github.io/Gaming-Gang/formwerk/
 
-## Was die App kann (v1.0.0)
+## Was die App kann (v1.3.0)
+- **Neu in v1.3:** eigene Rezepte (Zutaten als Mahlzeit eintragen, ☆ antippen, Portionen angeben – danach portionsweise eintragen) und Mehrfach-Scan (mehrere Produkte hintereinander scannen).
+- **Neu in v1.2 – schneller eintragen, besserer Plan:** „Wie gestern“ übernimmt eine Mahlzeit vom Vortag, Lieblingsmahlzeiten (☆) trägst du mit einem Tipp ein, Löschen lässt sich rückgängig machen. Der Tagesplan trifft jetzt auch das Eiweißziel, einzelne Gerichte lassen sich tauschen (⇄), und du kannst Fleisch, Fisch, Milchprodukte, Eier oder Nüsse weglassen.
+- **Neu in v1.1 – flüssiger:** Seiten gleiten beim Reiterwechsel, Blätter lassen sich nach unten wegziehen, Ringe und Zahlen laufen mit, Ziele werden gefeiert, im Tagebuch wischen (links = löschen, seitlich = anderer Tag), Scanner bestätigt mit grünem Rahmen und Ton.
 - **Neu in v1.0 – Ernährung und Gesundheit:** fünf Reiter (Heute, Training, Essen, Fortschritt, Profil), Tagesübersicht mit Ringen für Kalorien, Eiweiß und Training. Ernährungsziel Abnehmen / Halten / Lean Bulk / Bulk → Kalorien und Makros (Mifflin-St Jeor, Schätzwerte). Ernährungstagebuch mit Grammangabe, Suche in rund 70 Grundlebensmitteln, eigene Lebensmittel, Barcode-Scanner per Kamera (Produktdaten: Open Food Facts, braucht Internet), Tagesplan mit Portionen passend zum Ziel, Wasser und Schlaf.
 - **Ziel-Hierarchie:** Ziel → Schwerpunkt → Rahmen (Stand, Tage pro Woche, Ausstattung) → Planvorschlag.
   Ziele: Calisthenics (mit Skill-Schwerpunkten Muscle-up, Handstand, Front Lever, Planche, L-Sit, Pistol Squat), Muskelaufbau, Maximalkraft, Fettabbau, Ausdauer, Beweglichkeit, Allgemeine Fitness.
@@ -60,7 +63,10 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v0.11: Übungs-Herausforderung (z. B. 200 Klimmzüge oder 600 s Plank in 7 Tagen)
 - [x] v0.12: Abzeichen für geschaffte und gewonnene Herausforderungen (jetzt 20 Abzeichen)
 - [x] v1.0: neues Design, Kalorienzähler mit Barcode-Scanner, Ernährungsziele und Tagespläne, Wasser/Schlaf
-- [ ] Scanner und Online-Suche auf dem iPhone prüfen, Tagesplan beim Eiweiß genauer treffen, Wochen-Einkaufsliste
+- [x] v1.1: Übergänge, Wisch-Gesten, mitlaufende Ringe, Scanner-Rückmeldung
+- [x] v1.2: Wie gestern, Lieblingsmahlzeiten, Rückgängig, Tagesplan mit Eiweißziel, Tauschen und Ausschlüssen
+- [x] v1.3: Rezepte, Mehrfach-Scan
+- [ ] Einkaufsliste, Wochenrückblick, anpassendes Kalorienziel, Ernährungs-Abzeichen
 - [ ] Ideen: Erinnerungen
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten
 - [ ] Ernährungs-/Kalorien-Tracker als **eigene** App (später)
