@@ -312,6 +312,7 @@ export class Sim {
     if (s.ups.mixer) tryT(MIXER[0] - 1.25, MIXER[1], { kind: 'mixer' });
     for (const o of s.orders) if (o.st === 'on') tryT(SPOTS[o.spot][0], SPOTS[o.spot][1], { kind: 'deal', o }, 1.7);
     for (const w of this.walkers) if (!s.cust[w.id].known) tryT(w.x, w.z, { kind: 'walker', w }, 2.3);
+    { const r = s.gang.raid; if (r && r.t <= GANG.fightT && this.owns(r.id)) { const T = TURFS.find((t) => t.id === r.id); bd = Infinity; best = null; tryT(T.at[0], T.at[1] + 1.6, { kind: 'raid' }, 3.2); if (best) return best; } }
     return best;
   }
   seedSel() {
@@ -358,6 +359,10 @@ export class Sim {
       a.label = `Übergeben (${o.n}× ${STRAINS[o.strain].name})`;
       if (have < o.n) return no(a.label, `Du hast nur ${have} abgepackt`);
       a.do = 'deal';
+    } else if (t.kind === 'raid') {
+      const r = s.gang.raid;
+      if ((r.hits || 0) >= GANG.maxHits) return no('Angreifer wanken!', '');
+      a.label = `Zuschlagen (${r.hits || 0}/${GANG.maxHits})`; a.do = 'punch';
     } else if (t.kind === 'walker') {
       const c = s.cust[t.w.id];
       if (c.tried === s.day) return no('Probe anbieten', 'Heute kein Interesse mehr');
@@ -402,6 +407,7 @@ export class Sim {
       s.buds[k].n--; s.baggies--; this.addStock(s.bags, k, 1, s.buds[k].q); s.stat.packed++;
     } else if (b.do === 'deal') this.deal(tg.o);
     else if (b.do === 'sample') this.sample(tg.w);
+    else if (b.do === 'punch') { const r = s.gang.raid; if (r) { r.hits = Math.min(GANG.maxHits, (r.hits || 0) + 1); this.emit('gang', { punch: r.id, x: tg.x, z: tg.z }); } }
     else if (b.do === 'sleep') this.sleep();
     this.emit('done', { do: b.do });
   }
@@ -576,13 +582,14 @@ export class Sim {
   hireGuard(id) { const s = this.s, o = this.owns(id), c = this.guardCost(id); if (!o || o.g >= GANG.maxGuards || s.money < c) return false; s.money -= c; this.td.spent += c; o.g++; this.emit('gang', { guard: id }); return true; }
   armTurf(id) { const s = this.s, o = this.owns(id), G = o && GEAR[o.gear + 1]; if (!G || s.money < G.cost) return false; s.money -= G.cost; this.td.spent += G.cost; o.gear++; this.emit('gang', { arm: id }); return true; }
   turfHere(id) { const T = TURFS.find((t) => t.id === id); return Math.hypot(this.p.x - T.at[0], this.p.z - T.at[1]) < GANG.hereR; }
-  defense(id) { const o = this.owns(id); return o ? o.g * GEAR[o.gear].pw + (this.turfHere(id) ? GANG.here : 0) : 0; }
+  defense(id) { const o = this.owns(id); return o ? o.g * GEAR[o.gear].pw + (this.turfHere(id) ? GANG.here : 0) + (this.s.gang.raid?.id === id ? this.s.gang.raid.hits || 0 : 0) : 0; }
   get turfIncome() { return TURFS.reduce((n, t) => n + (this.owns(t.id) ? t.inc : 0), 0); }
   get guardWage() { return Object.values(this.s.gang.own).reduce((n, o) => n + o.g * GANG.wage, 0); }
   gangTick(dt) {
     const s = this.s, g = s.gang, ids = Object.keys(g.own);
     if (g.raid) {
       const r = g.raid; r.t -= dt;
+      if (!r.fight && r.t <= GANG.fightT) { r.fight = 1; this.emit('gang', { fight: r.id }); }
       if (r.t <= 0) {
         const o = this.owns(r.id), def = this.defense(r.id), T = TURFS.find((t) => t.id === r.id); g.raid = null;
         if (!o) return;

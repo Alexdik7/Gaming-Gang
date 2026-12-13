@@ -8,7 +8,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '3.6.0';
+const VERSION = '3.7.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -117,11 +117,13 @@ function events() {
     else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'pal' && e.txt) toast(e.txt);
-    else if (e.t === 'gang') { const T = TURFS.find((t) => t.id === (e.raid || e.win || e.hit || e.lost || e.claim || e.guard || e.arm));
+    else if (e.t === 'gang') { const T = TURFS.find((t) => t.id === (e.raid || e.win || e.hit || e.lost || e.claim || e.guard || e.arm || e.punch || e.fight));
       if (e.raid) { SFX.alarm ? SFX.alarm() : beep(220, 0.3, 'square'); toast(`⚠️ <b>Angriff auf ${T.icon} ${T.name}!</b> Stärke ${e.pw} – in ${GANG.warn} s sind sie da. Handy → Team`, true); }
       else if (e.win) { SFX.rank(); toast(`🛡️ <b>${T.name} verteidigt!</b> ${e.def} gegen ${e.pw} · +${e.loot} € Beute`, true); }
       else if (e.hit) toast(`💥 <b>${T.name}:</b> ${e.def} gegen ${e.pw} – ein Aufpasser fällt aus, ${e.take} € weg.`, true);
       else if (e.lost) toast(`🏳️ <b>${T.name} verloren!</b> Niemand hat es verteidigt.`, true);
+      else if (e.punch) beep(140, 0.09, 'square');
+      else if (e.fight) toast(`👊 <b>Sie sind da!</b> ${sim.turfHere(e.fight) ? 'Hau drauf – jeder Treffer zählt +1.' : `Lauf zu ${T.icon} ${T.name} und hilf mit.`}`, true);
       else if (e.claim) { SFX.rank(); toast(`${T.icon} <b>${T.name} gehört jetzt dir.</b> Stell Aufpasser hin, bevor die Bande kommt.`, true); }
       else SFX.cash(); }
     else if (e.t === 'scout') { if (e.warn) { beep(660, 0.07, 'sine'); setTimeout(() => beep(660, 0.07, 'sine'), 130); } else SFX.rank(); toast(e.warn ? `👀 <b>${SCOUT.name}</b>: „Streife in der Nähe!“` : e.ask ? `<b>${SCOUT.name}</b> will für dich Schmiere stehen – schau im Handy unter Team` : e.join ? `<b>${SCOUT.name}</b> passt jetzt auf. Der Verdacht steigt langsamer.` : `${SCOUT.name} ist jetzt <b>${SCOUT.lv[e.lvl].title}</b>: ${SCOUT.lv[e.lvl].text}`, true); }
@@ -148,7 +150,7 @@ function events() {
 }
 
 let invKey = '';
-const ICON = { plant: '🌱', water: '💧', harvest: '✂️', pack: '📦', mix: '🧪', fill: '🚰', deal: '🤝', sample: '🎁', sleep: '😴', pest: '🐛', fert: '🧴' };
+const ICON = { plant: '🌱', water: '💧', harvest: '✂️', pack: '📦', mix: '🧪', fill: '🚰', deal: '🤝', sample: '🎁', sleep: '😴', pest: '🐛', fert: '🧴', punch: '👊' };
 let shownM = null, lastM = null, actLabel = '';
 // Minikarte: Kiez von oben, eigener Punkt, wartende Kunden, Streife und Bande
 let guideNow = null;
@@ -345,7 +347,7 @@ function renderPhone() {
       h += '<div class="h">Reviere – dein Gebiet, deine Leute</div>';
       const r = s.gang.raid;
       if (r) { const T = TURFS.find((t) => t.id === r.id), def = sim.defense(r.id), ok = def >= r.pw;
-        h += `<div class="card" style="border-color:#d0432f;background:#ffe9e4"><div class="g">⚠️ Angriff auf ${T.icon} ${T.name} in ${Math.ceil(r.t)} s<small>Angreifer <b>${r.pw}</b> · deine Verteidigung <b style="color:${ok ? '#2f9e5b' : '#d0432f'}">${def}</b>${sim.turfHere(r.id) ? ' (du bist dabei)' : ` · +${GANG.here}, wenn du selbst hingehst`}<br>${ok ? 'Das reicht – deine Leute halten das Viertel.' : 'Zu schwach! Aufpasser anheuern, bewaffnen oder selbst hin.'}</small></div></div>`; }
+        h += `<div class="card" style="border-color:#d0432f;background:#ffe9e4"><div class="g">⚠️ Angriff auf ${T.icon} ${T.name} in ${Math.ceil(r.t)} s<small>Angreifer <b>${r.pw}</b> · deine Verteidigung <b style="color:${ok ? '#2f9e5b' : '#d0432f'}">${def}</b>${sim.turfHere(r.id) ? ' (du bist dabei)' : ` · +${GANG.here}, wenn du selbst hingehst`} · jeder eigene Treffer +1<br>${ok ? 'Das reicht – deine Leute halten das Viertel.' : 'Zu schwach! Aufpasser anheuern, bewaffnen oder selbst hin.'}</small></div></div>`; }
       for (const T of TURFS) { const o = sim.owns(T.id);
         if (o) { const G = GEAR[o.gear], N = GEAR[o.gear + 1], gc = sim.guardCost(T.id);
           h += `<div class="card on" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">${T.icon} ${T.name} · Stärke ${o.g * G.pw}<small>${o.g} Aufpasser · ${G.name} · bringt ${T.inc} € am Tag, Kunden hier zahlen 10 % mehr${o.g ? ` · Lohn ${o.g * GANG.wage} €/Tag` : '<br><b style="color:#d0432f">Unbewacht – beim ersten Angriff weg!</b>'}</small></div>` +

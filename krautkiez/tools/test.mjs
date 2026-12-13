@@ -652,3 +652,14 @@ test('v3.6: Reviere – übernehmen, Aufpasser, Waffen, Angriff abwehren oder ve
   assert.equal(sim.turfOf('bodo'), 'fair'); sim.ev.length = 0; sim.raidT = 0;
   let seen = 0; for (let i = 0; i < 3000 && !seen; i++) { sim.gangTick(1); if (s.gang.raid) seen = 1; } assert.ok(seen, 'Angriff kommt irgendwann'); assert.ok(sim.ev.some((e) => e.t === 'gang' && e.raid));
 });
+
+test('v3.7: Revierkampf – selbst zuschlagen stärkt die Verteidigung', async () => {
+  const { TURFS, GANG } = await import('../js/data.js');
+  const sim = new Sim(null, rng(5)); const s = sim.s; s.money = 9000; s.xp = 999999; sim.xp(0);
+  sim.claim('street'); sim.hireGuard('street'); const [x, z] = TURFS[0].at; sim.p.x = x; sim.p.z = z + 0.4;
+  s.gang.raid = { id: 'street', t: GANG.fightT + 5, pw: 8 }; assert.notEqual(sim.target()?.kind, 'raid', 'vor dem Kampf kein Ziel');
+  sim.gangTick(6); assert.ok(s.gang.raid.fight); assert.equal(sim.target().kind, 'raid'); const d0 = sim.defense('street');
+  for (let i = 0; i < 4; i++) { assert.ok(sim.act()); run(sim, 0.6); }
+  assert.equal(s.gang.raid.hits, 4); assert.equal(sim.defense('street'), d0 + 4);
+  run(sim, GANG.fightT); assert.equal(s.gang.raid, null); assert.equal(s.gang.wins, 1, '1 + 3 + 4 = 8 reicht'); assert.equal(sim.owns('street').g, 1);
+});

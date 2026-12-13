@@ -489,6 +489,7 @@ export class View {
   // Rückmeldung zu Ereignissen aus der Simulation (Partikel, Nachfedern, Kamera)
   on(e) {
     const p = this.sim.p, fx = this.fx, fxp = [p.x + Math.sin(p.dir) * 0.8, 0, p.z + Math.cos(p.dir) * 0.8];
+    if (e.t === 'gang' && e.punch) { fx.burst(e.x, 1.0, e.z, { n: 12, cols: [0xffd23f, 0xff7a3d, 0xffffff], spd: 2.4, up: 1.6, life: 0.35, size: 0.07 }); this.shake = Math.max(this.shake || 0, 0.25); this.player.pop(0.4); for (const f of this.raiders || []) f.pop && f.pop(0.5); }
     if (e.t === 'done') {
       this.player.pop(0.5);
       if (e.do === 'plant') fx.burst(fxp[0], 0.6, fxp[2], { n: 9, cols: [0x5a3f2a, 0x7a5a3c, 0x6dbb58], spd: 1.3, up: 2.2, life: 0.5, size: 0.06 });
@@ -704,11 +705,11 @@ export class View {
         while (a.length < n) { const f = figure(GANG.look, true, a.length * 5 + 2); f.k = 0.01; f.position.set(T.at[0] + (a.length - 1.5) * 0.9, 0, T.at[1] + (a.length % 2) * 0.5); this.sc.add(f); a.push(f); }
         while (a.length > n) this.sc.remove(a.pop());
         const raid = s.gang.raid?.id === T.id;
-        for (const f of a) { f.k += (1 - f.k) * Math.min(1, dt * 6); turn(f, raid ? 0 : Math.atan2(p.x - f.position.x, p.z - f.position.z), dt); f.anim(dt, false, raid && s.gang.raid.t < 6); f.hold(o.gear ? 'bag' : ''); } }
+        for (const f of a) { f.k += (1 - f.k) * Math.min(1, dt * 6); turn(f, raid ? 0 : Math.atan2(p.x - f.position.x, p.z - f.position.z), dt); f.anim(dt, false, raid && s.gang.raid.t < GANG.fightT); f.hold(o.gear ? 'bag' : ''); } }
       const r = s.gang.raid, T = r && TURFS.find((t) => t.id === r.id), want = r ? 3 : 0;
       while (this.raiders.length < want) { const f = figure({ top: 0x5a1f2a, leg: 0x1a1a1f, hair: 0x1a1a1f, skin: 0xd9a57c }, true, this.raiders.length); this.sc.add(f); this.raiders.push(f); }
       while (this.raiders.length > want) this.sc.remove(this.raiders.pop());
-      this.raiders.forEach((f, i) => { const d = 1.6 + Math.max(0, r.t - 6) * 0.25; f.position.set(T.at[0] + (i - 1) * 1.1, 0, T.at[1] + d); f.rotation.y = Math.PI; f.anim(dt, r.t > 6, r.t <= 6); });
+      this.raiders.forEach((f, i) => { const d = 1.6 + Math.max(0, r.t - GANG.fightT) * 0.25 + (r.hits || 0) * 0.12; f.position.set(T.at[0] + (i - 1) * 1.1 + (r.fight ? Math.sin(this.rt * 9 + i * 2) * 0.06 : 0), 0, T.at[1] + d); f.rotation.y = Math.PI; f.anim(dt, r.t > GANG.fightT, r.t <= GANG.fightT); });
     }
     if (s.scout) {   // Späherin steht vor der Haustür und schaut zur nächsten Streife
       let f = this.scoutF; if (!f) { f = this.scoutF = figure(SCOUT.look, false, 11); f.hs = 0.92; f.k = 0.01; f.position.set(SCOUT.post[0], 0, SCOUT.post[1]); this.sc.add(f); }

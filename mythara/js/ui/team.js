@@ -208,3 +208,5 @@ class Team {
   }
 }
 export const teamScreen = G => new Promise(res => push(new Team(G, res)));
+// Lagertruhe im Rasthaus: öffnet das Mythen-Lager direkt
+export const lager = G => new Promise(res => push(new Box(G, res, new Team(G, () => { }))));
