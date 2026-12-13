@@ -600,3 +600,16 @@ test('v3.2: Zuchtziel bestimmt die Werte der Kreuzung', async () => {
   assert.ok(f.grow < m.grow && m.grow < e.grow, 'Blitzwuchs am schnellsten'); assert.ok(r.yield > m.yield && r.yield > e.yield); assert.ok(e.price > m.price && m.price > f.price);
   assert.equal(Object.keys(TRAITS).length, 4);
 });
+
+test('v3.3: Späherin bremst den Verdacht und lernt dazu', async () => {
+  const { SCOUT } = await import('../js/data.js');
+  const sim = new Sim(null, rng(2)); const s = sim.s; sim.ev = [];
+  assert.ok(!sim.scoutJoin(), 'erst ab Rang 3'); s.xp = 99999; run(sim, 1);
+  assert.ok(sim.ev.some((e) => e.t === 'scout' && e.ask)); assert.ok(sim.scoutJoin()); assert.equal(sim.scoutLv, 0);
+  const rise = (S) => { S.s.bags = { hof: { n: 5, q: 0.8 } }; S.p.x = 0; S.p.z = 5; S.heat = 0; S.seenBy = () => S.cops[0]; S.police(1); return S.heat; };
+  const b = new Sim(null, rng(2)); b.s.xp = 99999; run(b, 1);
+  const h0 = rise(b), h1 = rise(sim); assert.ok(Math.abs(h1 / h0 - (1 - SCOUT.lv[0].slow)) < 0.01, `${h0} → ${h1}`);
+  sim.sleep(); assert.equal(s.scout.xp, 1); for (let i = 0; i < 20; i++) sim.sleep(); assert.equal(sim.scoutLv, 3);
+  s.money = 1000; b.s.money = 1000; sim.bust(); b.bust(); assert.ok(1000 - s.money < 1000 - b.s.money, 'Strafe kleiner');
+  const x = s.scout.xp; sim.sleep(); assert.equal(s.scout.xp, x, 'Tag mit Festnahme zählt nicht');
+});

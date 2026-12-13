@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v3.2.0)
+## Spielablauf (v3.3.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -81,5 +81,6 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v3.0** – Nachtschicht: während du schläfst, arbeiten Botanikerin und Abpacker weiter (ernten, nachpflanzen, pflegen, abpacken; `BAL.nightShift` Sekunden). Geliefert wird nachts nicht. Der Tagesbericht zeigt die Zeile „🌙 Nachtschicht“.
 - ✅ **v3.1** – Streife in der Weststadt: ab Rang 3 läuft ein eigener Polizist die Weststraße ab (`COP_WEST`, `BAL.cop.west`, `cop.west`/`cop.R`). Der Westen ist damit nicht mehr risikofrei.
 - ✅ **v3.2** – Zuchtziel: beim Kreuzen wählst du eine Richtung (`TRAITS`: Ausgewogen, Blitzwuchs, Ertragreich, Edel) – `sim.breed(a, b, trait)`, gespeichert als `breed.trait`.
+- ✅ **v3.3** – Späherin Juna: zweite Loyalitäts-Figur ab Rang 3 (`SCOUT`, `s.scout`, `sim.scoutJoin/scoutXp/scoutL`). Der Verdacht steigt langsamer, später werden Strafen kleiner; sie lernt mit jedem Tag ohne Festnahme und jeder Flucht. Keine eigene Figur in der Welt.
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest
