@@ -255,7 +255,7 @@ button.tile:not(:disabled):active{transform:scale(.97)}
 @keyframes drop{from{transform:translateY(120px) rotate(-18deg) scale(.8);opacity:.2}}
 .wish{position:absolute;right:-22px;top:-18px;width:46px;height:46px;border-radius:50%;background:var(--amber);color:#1d2a23;display:grid;place-items:center;font-size:28px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:rotate(-4deg);animation:pop .3s both}
 .wish.red,.wb.red{color:#d2312a}
-.say{flex:none;margin:0 14px 6px;text-align:center;font-weight:700;font-size:14.5px;min-height:20px;color:rgba(255,255,255,.92)}
+.say{flex:none;margin:0 14px 14px;text-align:center;font-weight:700;font-size:14.5px;min-height:20px;color:rgba(255,255,255,.92)}
 .say.new{animation:rise .25s both}
 .handW{flex:none;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 6px}
 .hand{display:flex;justify-content:center;min-width:min-content}
@@ -361,3 +361,41 @@ button.tile:not(:disabled):active{transform:scale(.97)}
 .vote.on{box-shadow:0 0 0 4px var(--coral),0 8px 18px rgba(0,0,0,.3);transform:translateY(-2px)}
 .vote:disabled{opacity:.5}
 .vote:not(:disabled):active{transform:scale(.97)}
+
+/* ---------- v0.4: Schwimmen, Ludo ---------- */
+.tbl.col{flex-direction:column;gap:6px;min-height:0}
+.tbl.col.mine{flex:none;padding-bottom:4px}
+.lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;opacity:.75}
+.lbl b{color:var(--amber);font-size:17px}
+.mid3{display:flex;gap:10px;justify-content:center}
+.mid3 .cd{width:84px;height:120px;border-radius:13px;transition:transform .15s,box-shadow .15s}
+.mid3 .cd b{font-size:24px;left:8px;top:6px}.mid3 .cd b i{font-size:19px}.mid3 .cd u{font-size:48px}
+.mid3 .cd.sel{transform:translateY(-10px);box-shadow:0 0 0 4px var(--amber),0 10px 16px rgba(0,0,0,.4)}
+.mid3 .cd:disabled{opacity:1}
+.mid3 .cd.deal{animation:drop .3s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i)*60ms)}
+.mrow.three .btn{padding:0 6px;font-size:15.5px;min-height:46px}
+.minis{display:flex;gap:3px;flex:none}
+.cd.mini{width:34px;height:46px;border-radius:6px}
+.cd.mini b{font-size:12px;left:3px;top:3px}.cd.mini b i{font-size:10px;margin:0}.cd.mini u{font-size:17px;right:3px;bottom:2px}
+.rank .rk.lose{background:#ffd9cf;margin:0 -8px;padding:7px 10px;border-radius:12px;border:0}
+.rank .rk.lose+.rk{border-top:0}
+.opp .cnt.mau{font-size:10px;padding:1px 6px}
+
+.board{position:relative;flex:1;min-height:0;margin:0 8px;display:grid;place-items:center}
+.board svg{width:100%;height:100%;display:block;overflow:visible}
+.fd{fill:#fbf3df;opacity:.92}
+.fd.st{fill:var(--pc);opacity:.55;stroke:var(--pc);stroke-width:3}
+.hm{fill:var(--pc);opacity:.42;stroke:var(--pc);stroke-width:1.5}
+.bs{fill:rgba(0,0,0,.22);stroke:var(--pc);stroke-width:2.5}
+.lp{transition:transform .45s cubic-bezier(.3,1.25,.5,1);pointer-events:none}
+.lp .bd{fill:var(--pc);stroke:#fff;stroke-width:2.6;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.45))}
+.lp .gl{fill:rgba(255,255,255,.55)}
+.lp .ht{fill:transparent}
+.lp .ring{fill:none;stroke:#fff;stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.lp.can{pointer-events:auto;cursor:pointer}
+.lp.can .ring{opacity:1;animation:pulse .8s ease-in-out infinite alternate}
+.lp.done .bd{stroke:var(--amber)}
+@keyframes pulse{from{transform:scale(.8);opacity:.5}to{transform:scale(1.25);opacity:1}}
+.lcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.lcenter .die{width:50px;height:50px}
+.lcenter .btn{pointer-events:auto;min-height:40px;padding:0 14px;font-size:15px;border-radius:13px;position:absolute;top:58px;white-space:nowrap}

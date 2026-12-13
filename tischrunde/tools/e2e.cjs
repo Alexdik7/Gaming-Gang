@@ -157,6 +157,36 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEHLER: ' + msg); };
   for (const p of pages) await p.waitForSelector('.win'); assert(/enttarnt/.test(await inno.textContent('.win')), 'Spion verliert');
   await shot(inno, 'b_spion_ende');
 
+  // ---- Schwimmen: tauschen, klopfen, aufdecken
+  await a.click('[data-a=tolobby]'); await b.waitForSelector('.pls'); await a.click('[data-a=sel][data-g=schwimmen]'); await a.click('[data-a=start]');
+  for (const p of [a, b, c]) await p.waitForSelector('.mid3');
+  await a.evaluate(() => { const h = TR.sess, st = h.room.st; st.phase = 'play'; st.res = null; st.turn = 0; st.knock = -1; st.passes = 0; st.hands = [[0, 9, 18], [24, 25, 2], [13, 14, 19]]; st.mid = [7, 6, 3]; st.n++; h.push(); });
+  await b.waitForFunction(() => TR.V.st.val === 15); assert((await V(b)).st.res === null && (await V(b)).st.hand.length === 3, 'fremde Hände verdeckt');
+  assert(await a.isDisabled('[data-a=swap]'), 'erst zwei Karten wählen');
+  await a.click('.mine .cd[data-c="9"]'); await a.click('.mid3 .cd[data-c="7"]'); await shot(a, 'c_schwimmen'); await a.click('[data-a=swap]');
+  await b.waitForFunction(() => TR.V.st.turn === 1 && TR.V.st.mid.includes(9)); await b.click('[data-a=knock]'); await b.click('#modal [data-m=ok]');
+  await c.waitForFunction(() => TR.V.st.turn === 2 && TR.V.st.knock === 1); await shot(c, 'c_schwimmen_klopfen'); await c.click('[data-a=pass]');
+  await a.waitForFunction(() => TR.V.st.turn === 0); await a.click('[data-a=pass]');
+  for (const p of [a, b, c]) await p.waitForSelector('.over'); await shot(b, 'c_schwimmen_auf');
+  m = await V(c); assert(m.st.res.vals.join() === '18,15,20' && m.st.lives.join() === '3,2,3', 'Bea verliert ein Leben: ' + m.st.res.vals + ' / ' + m.st.lives);
+  await a.evaluate(() => { const st = TR.sess.room.st; st.lives = [3, -1, -1]; st.out = [1, 2]; st.until = 0; });
+  for (const p of [a, b, c]) await p.waitForSelector('.win', { timeout: 9000 }); assert(/Alex/.test(await b.textContent('.win')), 'Alex gewinnt Schwimmen');
+
+  // ---- Ludo zu viert (Dana am Handy von Alex): würfeln, Figur wählen, rauswerfen
+  await a.click('[data-a=tolobby]'); await b.waitForSelector('.pls'); await a.click('[data-a=sel][data-g=ludo]'); await a.click('[data-a=start]');
+  for (const p of [a, b, c]) await p.waitForSelector('.board svg');
+  assert((await V(b)).st.ps.length === 4 && (await V(b)).st.L === 40, 'Ludo zu viert');
+  assert(await b.locator('[data-a=roll]').count() === 0 && await a.locator('[data-a=roll]').count() === 1, 'nur Alex darf würfeln');
+  await a.click('[data-a=roll]'); await b.waitForFunction(() => TR.V.st.die > 0);
+  await a.evaluate(() => { const h = TR.sess, st = h.room.st; st.pos = [[12, 27, -1, 41], [5, 2, -1, -1], [33, 40, 41, -1], [-1, 18, 9, 3]]; st.turn = 0; st.die = 3; st.dieBy = 0; st.phase = 'move'; st.moves = [0, 1]; st.tries = 0; st.msg = 'Alex würfelt 3 – welche Figur?'; st.n++; h.push(); });
+  await a.waitForSelector('.lp.can'); await a.waitForTimeout(600); await shot(a, 'd_ludo'); await shot(b, 'd_ludo_gast');
+  assert(await a.locator('.lp.can').count() === 2 && await b.locator('.lp.can').count() === 0, 'nur der Spieler am Zug sieht wählbare Figuren');
+  await a.click('#pc0_0 .ht', { force: true }); await b.waitForFunction(() => TR.V.st.turn === 1);
+  m = await V(b); assert(m.st.pos[0][0] === 15 && m.st.pos[1][0] === -1, 'Alex wirft Bea raus: ' + JSON.stringify(m.st.pos)); await b.waitForTimeout(600); await shot(b, 'd_ludo_raus');
+  await b.click('[data-a=roll]'); await a.waitForFunction(() => TR.V.st.dieBy === 1);
+  await a.evaluate(() => { const h = TR.sess, st = h.room.st; st.pos[3] = [40, 41, 42, 43]; st.over = true; st.phase = 'end'; h.push(); });
+  for (const p of [a, b, c]) await p.waitForSelector('.win'); assert(/Dana/.test(await c.textContent('.win')), 'Dana gewinnt Ludo');
+
   // ---- Gastgeber schließt den Raum
   await a.click('[data-a=exit]'); await a.click('[data-m=ok]'); await b.waitForSelector('.home'); await a.waitForSelector('.home');
   assert(!errs.length, 'Konsolenfehler: ' + errs.join(' | '));

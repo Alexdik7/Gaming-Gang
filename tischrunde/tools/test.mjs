@@ -206,3 +206,77 @@ test('Spion: Rollen, Abstimmung, Raten', () => {
   st = mk(5); spion.cmd(st, st.spy, { t: 'guess', w: st.word }, 0); assert.ok(st.res.spyWins, 'früh richtig geraten');
   st = mk(6); spion.cmd(st, 0, { t: 'call' }, 0); [0, 1, 2, 3].forEach(i => spion.cmd(st, i, { t: 'vote', p: i === st.spy ? (i + 1) % 4 : st.spy }, 1000)); assert.equal(spion.tick(st, 1000 + GUESS), true); assert.ok(!st.res.spyWins, 'Zeit abgelaufen');
 });
+
+// ---------------------------------------------------------------- v0.4
+import { schwimmen, handVal, valTxt, SHOW as SSHOW } from '../js/games/schwimmen.js';
+import { ludo, layout, legal } from '../js/games/ludo.js';
+
+test('Schwimmen: Handwerte', () => {
+  assert.equal(handVal([C(2, 7), C(2, 6), C(2, 3)]), 31); assert.equal(handVal([C(2, 7), C(1, 6), C(0, 3)]), 11); assert.equal(handVal([C(0, 0), C(0, 1), C(3, 7)]), 15);
+  assert.equal(handVal([C(0, 5), C(1, 5), C(2, 5)]), 30.5); assert.equal(handVal([C(0, 7), C(1, 7), C(2, 7)]), 33); assert.equal(valTxt(30.5), '30½');
+});
+
+test('Schwimmen: Tauschen, Schieben, Klopfen, Leben', () => {
+  const st = schwimmen.init(P(3), {}, 0, rng(11));
+  assert.equal(st.phase, 'play'); assert.ok(st.hands.every(h => h.length === 3) && st.mid.length === 3 && st.pile.length === 32 - 12);
+  st.hands = [[C(0, 0), C(1, 1), C(2, 2)], [C(3, 0), C(3, 1), C(0, 2)], [C(1, 5), C(1, 6), C(2, 3)]]; st.mid = [C(0, 7), C(0, 6), C(0, 3)]; st.turn = 0;
+  assert.equal(schwimmen.view(st, [1]).hand.length, 3); assert.equal(schwimmen.view(st, [1]).res, null, 'fremde Hände bleiben verdeckt'); assert.equal(schwimmen.view(st, [1]).val, 15);
+  assert.ok(schwimmen.cmd(st, 1, { t: 'pass' }, 0), 'nur wer dran ist'); assert.ok(schwimmen.cmd(st, 0, { t: 'swap', h: C(3, 3), m: C(0, 7) }, 0), 'Karte muss da sein');
+  schwimmen.cmd(st, 0, { t: 'swap', h: C(1, 1), m: C(0, 7) }, 0); assert.deepEqual(st.hands[0], [C(0, 0), C(0, 7), C(2, 2)]); assert.ok(st.mid.includes(C(1, 1))); assert.equal(st.turn, 1);
+  schwimmen.cmd(st, 1, { t: 'knock' }, 0); assert.equal(st.knock, 1); assert.ok(schwimmen.cmd(st, 2, { t: 'knock' }, 0), 'nur einmal klopfen');
+  schwimmen.cmd(st, 2, { t: 'pass' }, 0); assert.equal(st.phase, 'play');
+  schwimmen.cmd(st, 0, { t: 'all' }, 1000); assert.equal(st.phase, 'show', 'nach dem Klopfen ist jeder noch einmal dran');
+  assert.deepEqual(st.res.vals, [20, 15, 20]); assert.deepEqual(st.res.losers, [1]); assert.deepEqual(st.lives, [3, 2, 3]); assert.ok(schwimmen.view(st, [2]).res.hands[0]);
+  assert.equal(schwimmen.tick(st, 1000 + SSHOW - 1), false); assert.equal(schwimmen.tick(st, 1000 + SSHOW, rng(12)), true); assert.equal(st.round, 2); assert.equal(st.turn, 1, 'Startspieler wandert');
+  if (st.phase === 'play') { st.hands[st.turn] = [C(2, 7), C(2, 6), C(1, 0)]; st.mid = [C(2, 5), C(3, 2), C(3, 3)]; schwimmen.cmd(st, st.turn, { t: 'swap', h: C(1, 0), m: C(2, 5) }, 0); assert.equal(st.phase, 'show', '31 deckt sofort auf'); }
+  const s2 = schwimmen.init(P(3), {}, 0, rng(13)); s2.phase = 'play'; s2.turn = 0; const mid0 = s2.mid.slice();
+  s2.hands = [[C(0, 0), C(1, 1), C(2, 2)], [C(3, 0), C(3, 1), C(0, 2)], [C(1, 5), C(2, 6), C(2, 3)]]; [0, 1, 2].forEach(i => schwimmen.cmd(s2, i, { t: 'pass' }, 0));
+  assert.notDeepEqual(s2.mid, mid0, 'alle schieben: neue Mitte'); assert.equal(s2.passes, 0);
+  const s3 = schwimmen.init(P(2), {}, 0, rng(14)); s3.lives = [0, 3]; s3.phase = 'play'; s3.turn = 1; s3.hands = [[C(0, 0), C(1, 1), C(2, 2)], [C(3, 7), C(3, 6), C(0, 2)]]; s3.knock = -1;
+  schwimmen.cmd(s3, 1, { t: 'knock' }, 0); schwimmen.cmd(s3, 0, { t: 'pass' }, 0); assert.deepEqual(s3.out, [0]); schwimmen.tick(s3, 9e9); assert.ok(s3.over); assert.equal(schwimmen.ranking(s3)[0].name, 'S1');
+});
+
+test('Schwimmen: ganze Partien mit Bot', () => {
+  for (const n of [2, 4, 6]) {
+    const rnd = rng(70 + n), st = schwimmen.init(P(n), {}, 0, rnd); let steps = 0, now = 0;
+    while (!st.over && steps++ < 5000) {
+      if (st.phase === 'show') { now += SSHOW; schwimmen.tick(st, now, rnd); continue; }
+      const pi = st.turn, h = st.hands[pi], r = rnd();
+      const err = r < .15 && st.knock < 0 ? schwimmen.cmd(st, pi, { t: 'knock' }, now, rnd) : r < .3 ? schwimmen.cmd(st, pi, { t: 'pass' }, now, rnd) : r < .4 ? schwimmen.cmd(st, pi, { t: 'all' }, now, rnd) : schwimmen.cmd(st, pi, { t: 'swap', h: h[steps % 3], m: st.mid[(steps >> 2) % 3] }, now, rnd);
+      assert.equal(err, undefined); assert.equal(new Set([...st.hands.flat(), ...st.mid, ...st.pile]).size + 0 <= 32, true);
+    }
+    assert.ok(st.over, 'Partie endet (' + n + ')'); assert.equal(st.lives.filter(l => l >= 0).length, 1);
+  }
+});
+
+test('Ludo: Brett, Züge, Rauswerfen', () => {
+  assert.deepEqual(layout(2).start, [0, 20]); assert.equal(layout(4).L, 40); assert.equal(layout(3).L, 30); assert.equal(layout(6).L, 48); assert.deepEqual(layout(5).start, [0, 8, 16, 24, 32]);
+  const die = (...d) => { let i = 0; return () => (d[i++ % d.length] - 1) / 6 + .01; };
+  const st = ludo.init(P(2), { pieces: 2 });
+  assert.ok(ludo.cmd(st, 1, { t: 'roll' }, 0), 'nur wer dran ist');
+  ludo.cmd(st, 0, { t: 'roll' }, 0, die(3)); assert.equal(st.turn, 0, 'drei Versuche ohne Figur auf der Bahn'); assert.equal(st.tries, 1);
+  ludo.cmd(st, 0, { t: 'roll' }, 0, die(2)); ludo.cmd(st, 0, { t: 'roll' }, 0, die(5)); assert.equal(st.turn, 1, 'nach drei Fehlversuchen ist der Nächste dran');
+  ludo.cmd(st, 1, { t: 'roll' }, 0, die(6)); assert.deepEqual(st.pos[1], [0, -1], 'mit einer Sechs heraus (einziger Zug: automatisch)'); assert.equal(st.turn, 1, 'Sechs = nochmal');
+  ludo.cmd(st, 1, { t: 'roll' }, 0, die(6)); assert.deepEqual(st.pos[1], [6, -1], 'Startfeld ist selbst besetzt: die Figur davor zieht'); assert.equal(st.turn, 1);
+  ludo.cmd(st, 1, { t: 'roll' }, 0, die(6)); assert.equal(st.phase, 'move', 'zwei Möglichkeiten: wählen'); assert.deepEqual(st.moves, [0, 1]);
+  st.pos = [[18, -1, -1], [0, 5, -1]]; assert.deepEqual(legal(st, 0, 6), [0, 1], 'mehrere Figuren im Haus: nur eine zur Auswahl');
+  st.phase = 'roll'; st.pos = [[18, -1], [0, 5]]; st.turn = 0; st.moves = [];
+  ludo.cmd(st, 0, { t: 'roll' }, 0, die(2)); assert.deepEqual(st.pos, [[20, -1], [-1, 5]], 'Gegner auf dem Feld fliegt raus'); assert.equal(st.ev, 'hit'); assert.equal(st.turn, 1);
+  st.pos = [[38, 39], [3, 5]]; st.turn = 0; st.phase = 'roll';
+  ludo.cmd(st, 0, { t: 'roll' }, 0, die(2)); assert.equal(st.phase, 'move'); assert.deepEqual(st.moves, [0, 1]);
+  assert.ok(ludo.cmd(st, 0, { t: 'move', k: 5 }, 0)); ludo.cmd(st, 0, { t: 'move', k: 1 }, 0); assert.deepEqual(st.pos[0], [38, 41], 'ins Ziel'); assert.equal(st.ev, 'home');
+  st.turn = 0; st.phase = 'roll'; ludo.cmd(st, 0, { t: 'roll' }, 0, die(4)); assert.equal(st.pos[0][0], 38, 'zu weit gewürfelt: kein Zug'); assert.equal(st.turn, 1);
+  st.turn = 0; st.phase = 'roll'; ludo.cmd(st, 0, { t: 'roll' }, 0, die(2)); assert.ok(st.over, 'alle im Ziel'); assert.equal(ludo.ranking(st)[0].name, 'S0');
+});
+
+test('Ludo: ganze Partien mit Bot', () => {
+  for (const n of [2, 3, 4, 6]) {
+    const rnd = rng(90 + n), st = ludo.init(P(n), { pieces: n > 4 ? 2 : 4 }); let steps = 0;
+    while (!st.over && steps++ < 60000) {
+      const pi = st.turn, err = st.phase === 'roll' ? ludo.cmd(st, pi, { t: 'roll' }, 0, rnd) : ludo.cmd(st, pi, { t: 'move', k: st.moves[steps % st.moves.length] }, 0, rnd);
+      assert.equal(err, undefined);
+      const seen = new Set(); st.pos.forEach((q, i) => q.forEach(p => { if (p >= 0 && p < st.L) { const a = (st.start[i] + p) % st.L; assert.ok(!seen.has(a), 'nie zwei Figuren auf einem Feld'); seen.add(a); } }));
+    }
+    assert.ok(st.over, 'Partie endet (' + n + ') nach ' + steps);
+  }
+});

@@ -8,8 +8,9 @@ import { POOL } from './games/slf.js';
 import { sfx } from './sfx.js';
 import { install } from './ui2.js';
 import { install as install3 } from './ui3.js';
+import { install as install4 } from './ui4.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const Q = new URLSearchParams(location.search);
@@ -124,6 +125,12 @@ function lobby() {
     const o = GAMES.spion.options(V.opts.spion), dis = V.host ? '' : 'disabled';
     opt = `<section class="card opts"><h3>Fragerunde</h3><div class="seg">${[3, 5, 8].map(r => `<button class="${o.mins === r ? 'on' : ''}" data-a="oset" data-k="mins" data-v="${r}" ${dis}>${r} Min.</button>`).join('')}</div>
       <p class="hint" style="margin-top:12px">Alle sehen denselben geheimen Ort – nur der Spion nicht. Stellt euch reihum laut Fragen zum Ort („Was hast du dort an?“). Danach stimmt ihr ab, wer der Spion ist. Der Spion gewinnt, wenn er unerkannt bleibt oder den Ort errät.</p></section>`;
+  } else if (V.sel === 'schwimmen') {
+    opt = `<section class="card opts"><p class="hint">Jeder hat 3 Karten, 3 liegen offen in der Mitte. Wer dran ist, tauscht eine oder alle drei Karten, schiebt oder klopft. Es zählen nur Karten <b>einer Farbe</b> (Ass 11, Bilder 10); drei gleiche sind 30½, drei Asse „Feuer“. Nach dem Klopfen sind alle noch einmal dran – wer am wenigsten hat, verliert eins von 3 Leben. Bei 31 wird sofort aufgedeckt. Ohne Leben „schwimmt“ man noch eine Runde.</p></section>`;
+  } else if (V.sel === 'ludo') {
+    const o = GAMES.ludo.options(V.opts.ludo), dis = V.host ? '' : 'disabled';
+    opt = `<section class="card opts"><h3>Figuren pro Spieler <small>weniger = kürzere Partie</small></h3><div class="seg">${[2, 3, 4].map(r => `<button class="${o.pieces === r ? 'on' : ''}" data-a="oset" data-k="pieces" data-v="${r}" ${dis}>${r}</button>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">Mit einer Sechs kommt eine Figur aus dem Haus und du würfelst nochmal. Landest du auf einem Gegner, muss er zurück ins Haus. Wer zuerst alle Figuren einmal um die Runde ins Ziel bringt, gewinnt. Geht auch mit mehreren Spielern an einem Handy.</p></section>`;
   } else if (V.sel === 'wuerfel') opt = `<section class="card opts"><p class="hint">Reihum würfeln: bis zu 3 Würfe, Würfel antippen zum Behalten, dann ein Feld eintragen. Geht auch mit mehreren Spielern an einem Handy.</p></section>`;
   const ok = n >= g.min && n <= g.max;
   return head(`<button class="code" data-a="share"><small>Raumcode</small><b>${esc(V.code)}</b></button>`, `<button class="ic" data-a="share" aria-label="Einladen">⤴</button>`) + `<div class="scroll">
@@ -235,9 +242,10 @@ setInterval(() => UI.slf.clock(), 200);
 
 install({ UI, av, esc, head, modal, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, get V() { return V; }, get U() { return U; } });
 install3({ UI, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, app, render: () => render(), get V() { return V; }, get U() { return U; } });
+install4({ UI, av, esc, head, ask, sfx, cmd: (c, pi) => cmd(c, pi), myPi, dieHtml, app, render: () => render(), get V() { return V; }, get U() { return U; } });
 
 // ---------------------------------------------------------------- Zeichnen
-const cmd = (c, pi) => sess && sess.act({ t: 'cmd', pi: pi !== undefined ? pi : V.gid === 'wuerfel' ? V.st.turn : myPi(), c });
+const cmd = (c, pi) => sess && sess.act({ t: 'cmd', pi: pi !== undefined ? pi : GAMES[V.gid].hot ? V.st.turn : myPi(), c });
 function render() {
   let key, html, ui = null;
   if (!sess) { key = 'home' + busy; html = home; }
