@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.73.0 (Optionen als eigener Bildschirm):** `Opt` in ui/menu.js – Schalter mit ◀ ▶ (Anspruch, Kampftempo, Musik, Steuerung, neu: Minikarte an/aus), bleibt beim Umschalten offen; darunter Spielhilfe, Freunde, Spielstand-Code. Neue Optionen als Zeile in `Opt.rows` (`v`/`set` = Schalter, `act` = Aktion in `mainMenu`).
+
 **v1.72.0 (Laden wie im Genre):** Alle 12 Händler nutzen `handel(G, liste, { mul })` aus `js/ui/laden.js`: Kaufen mit Mengenwahl (1/5/10, höchstens 99 je Item), Verkaufen zum halben Grundpreis (`PREIS`, `wert(k)`; Wichtiges und Wächtersiegel sind unverkäuflich), Tschüss. Neue Händler nur noch über `handel` anbinden, neue Items in `PREIS` eintragen.
 
 **v1.71.0 (Speichern wie im Genre):** START → Speichern zeigt eine Übersicht (`SaveScr` in ui/menu.js: Hüter, Ort mit Routen-Nummer, Orden, Sammelbuch, Spielzeit) mit Ja/Nein über der Welt, danach „Gespeichert!“. Beutel per Fingertipp, „Geben“ und „Angeln“ über das Auswahlfenster nachgeprüft.
