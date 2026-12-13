@@ -2,6 +2,7 @@
 // (Spiegel drehen: Flag so_h19 = vier Ziffern/'ok'), Handspiegel als neue Funktion (löst Luftspiegelungen auf: flags.spiegel, so_trug1–3),
 // Schattenschlucht mit der Schattenhalle (fünf gleiche Kammern – dorthin gehen, wo KEIN Licht brennt; Stand nur im Speicher, Flag so_h20 = 'ok').
 // Schattentuch (flags.schattentuch) verdoppelt die Reichweite des Wasserschlauchs – gebraucht ab W3.4.
+import { handel } from '../ui/laden.js';
 import { say, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
 import { MAPS } from './maps.js';
@@ -118,7 +119,7 @@ const [A19, A20] = SO_HALLEN.slice(-2);
 const LADEN = [['glanzsiegel', 160], ['schwersiegel', 220], ['kraeutertee', 110], ['heilkraut', 35], ['aethertrank', 90], ['lichtstein', 900], ['schattenstein', 900], ['sandstein', 900]];
 async function laden(G, N) {
   const s = G.state; await say('Rana: Spiegel verkaufe ich nicht, die behalte ich. Aber sonst habe ich alles.', N);
-  for (;;) { const c = await choose([...LADEN.map(([k, p]) => ({ label: G.item(k).n, right: p + ' Kr', desc: G.item(k).d + `  (Du hast ${s.bag[k] || 0}.)` })), { label: 'Nichts, danke' }], { title: `Kronen: ${s.money}`, cancel: true, w: 190 }); if (c === null || c === LADEN.length) return; const [k, p] = LADEN[c]; if (s.money < p) { sfx.bump(); toast('Zu wenig Kronen.'); continue; } s.money -= p; await G.give(k, 1, true); }
+  return handel(G, LADEN);
 }
 export function onMap(G, id) { const s = G.state, f = s.flags; if (id === 'sonnenstrasse') f.so_sonnenstrasse = true; if (id === 'mirabad') { f.so_mirabad = true; (s.visited ||= {}).mirabad = 1; } if (id === 'schattenschlucht') f.so_schlucht = true; if (id !== 'so_halle20') stufe = 0; }
 export function goal(s) {
