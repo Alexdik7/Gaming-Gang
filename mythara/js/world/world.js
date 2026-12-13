@@ -113,7 +113,7 @@ export class World {
   hint() {
     hud.hint = null; if (this.busy || this.p.moving || top() !== this) return;
     const [x, y] = this.front(), t = this.thingAt(x, y), n = this.npcAt(x, y) || this.overCounter(x, y, t);
-    if (n) hud.hint = n.beast ? 'Ansehen' : 'Sprechen'; else if (this.items.some(i => i.x === x && i.y === y)) hud.hint = 'Aufheben'; else if (t?.text) hud.hint = 'Lesen';
+    if (n) hud.hint = n.beast ? 'Ansehen' : 'Sprechen'; else if (this.items.some(i => i.x === x && i.y === y)) hud.hint = 'Aufheben'; else if (t?.lager) hud.hint = 'Lager'; else if (t?.text) hud.hint = 'Lesen';
     else if (this.ch(x, y) === 'b') hud.hint = this.s.flags.schneiden ? 'Schneiden' : 'Ansehen';
     else if (this.ch(x, y) === 'r') hud.hint = this.s.flags.brecher ? 'Zerschlagen' : 'Ansehen';
     else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') hud.hint = this.M.tauch && this.s.flags.tauchen ? 'Eisloch' : this.s.flags.eisbohrer ? 'Eisfischen' : 'Ansehen';
@@ -125,6 +125,7 @@ export class World {
     else if (await this.G.secret?.(this, x, y, this.thingAt(x, y))) { /* Etappe 6: Male und Verstecke */ }
     else { const it = this.items.find(i => i.x === x && i.y === y), t = this.thingAt(x, y);
       if (it) { s.flags[it.id] = true; this.items = this.items.filter(i => i !== it); await this.G.give(it.item, it.n); }
+      else if (t?.lager) { const { lager } = await import('../ui/team.js'); await say('Die Lagertruhe der Hüter. Hier ruhen deine Mythen, die gerade nicht im Team sind.'); await lager(this.G); }
       else if (t?.text) await say(t.text);
       else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') { if (this.M.tauch && s.flags.tauchen && await this.M.tauch(this.G, this)) { /* getaucht */ } else if (s.flags.eisbohrer) { this.busy = false; await this.fish(); } else await say('Ein Loch im Eis, frisch gesägt. Darunter zieht etwas Silbernes vorbei. Ohne Eisangel kommst du nicht heran.'); }
       else if (this.ch(x, y) === '~' && !this.p.swim) { if (s.flags.schwimmen) await this.swimStart(x, y); else await say('Das Wasser ist tief und die Strömung stark. Ohne Hilfe kommst du hier nicht weiter.'); }

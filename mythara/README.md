@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.76.0 (Lagertruhe im Rasthaus):** In jedem der 15 Rasthäuser steht rechts oben eine blaue Lagertruhe (Ding `truhe` mit `lager: true`, gesetzt von `js/world/dienste.js`); A davor öffnet das Mythen-Lager (`lager(G)` in ui/team.js). Der Weg über Team → SELECT bleibt.
+
 **v1.75.0 (Ordenskasten im Hüterpass):** Der Hüterpass hat eine zweite Seite (`Pass.orden`, ◀ ▶ oder A blättert, B schließt): je Welt acht Fächer mit Orden-Namen, leere Fächer zeigen „???“, unentdeckte Welten nur Umrisse. Nachgeprüft: Lager bei vollem Team, Freilassen, Fingertipp im Lager, Händler-Rabatt, 99er-Grenze.
 
 **v1.74.0 (Mythen-Lager mit Auswahlfenster):** A auf eine Mythe öffnet `Box.menu()` (ui/team.js): Ins Team / Ins Lager (direkt auf den nächsten freien Platz), Bewegen (greifen und tauschen wie bisher), Bericht (die drei Bericht-Seiten, blättert durch Team bzw. Lager), Freilassen (nur im Lager), Zurück.
