@@ -172,7 +172,7 @@ export const HIDEOUTS = [
   { name: 'Lagerhalle', icon: '🏚️', pw: 4, loot: 400 }, { name: 'Schrottplatz', icon: '🚗', pw: 8, loot: 900 },
   { name: 'Hinterhof-Club', icon: '🎰', pw: 14, loot: 1800 }, { name: 'Villa des Bosses', icon: '🏰', pw: 22, loot: 4000 },
 ];
-export const GANG = { strikeT: 45, again: 0.4, calm: 150,  rank: 3, guard: 250, maxGuards: 4, wage: 15, every: 150, raidP: 0.6, warn: 70, here: 3, hereR: 9, lvXp: 2, maxLv: 4, names: ['Bruno', 'Mila', 'Ole', 'Senna', 'Karl', 'Nuri', 'Tessa', 'Vito', 'Hanne', 'Jasper', 'Luzie', 'Emre', 'Greta', 'Dario', 'Pia', 'Toni', 'Selma', 'Bo', 'Marek', 'Ida', 'Rocco', 'Finja', 'Anton', 'Yara', 'Kuno', 'Lotte', 'Sami', 'Wanda'], fightT: 14, maxHits: 6, pay: 1.1, loot: 30, look: { top: 0x23262b, leg: 0x23262b, hair: 0x14181c, skin: 0xd9a57c } };
+export const GANG = { boss: { name: 'Eisen-Ede', pw: 30, warn: 40, hits: 12, loot: 6000, inc: 1.5, slow: 2 }, strikeT: 45, again: 0.4, calm: 150,  rank: 3, guard: 250, maxGuards: 4, wage: 15, every: 150, raidP: 0.6, warn: 70, here: 3, hereR: 9, lvXp: 2, maxLv: 4, names: ['Bruno', 'Mila', 'Ole', 'Senna', 'Karl', 'Nuri', 'Tessa', 'Vito', 'Hanne', 'Jasper', 'Luzie', 'Emre', 'Greta', 'Dario', 'Pia', 'Toni', 'Selma', 'Bo', 'Marek', 'Ida', 'Rocco', 'Finja', 'Anton', 'Yara', 'Kuno', 'Lotte', 'Sami', 'Wanda'], fightT: 14, maxHits: 6, pay: 1.1, loot: 30, look: { top: 0x23262b, leg: 0x23262b, hair: 0x14181c, skin: 0xd9a57c } };
 export const PAL = {
   name: 'Mo', after: 5, tip: 25, look: { top: 0xf2c14e, leg: 0x3a4a6a, hair: 0x2a1d14, skin: 0xb98058 },
   lv: [

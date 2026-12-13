@@ -709,7 +709,7 @@ export class View {
       const r = s.gang.raid, T = r && TURFS.find((t) => t.id === r.id), want = r ? 3 : 0;
       while (this.raiders.length < want) { const f = figure({ top: 0x5a1f2a, leg: 0x1a1a1f, hair: 0x1a1a1f, skin: 0xd9a57c }, true, this.raiders.length); this.sc.add(f); this.raiders.push(f); }
       while (this.raiders.length > want) this.sc.remove(this.raiders.pop());
-      this.raiders.forEach((f, i) => { const d = 1.6 + Math.max(0, r.t - GANG.fightT) * 0.25 + (r.hits || 0) * 0.12; f.position.set(T.at[0] + (i - 1) * 1.1 + (r.fight ? Math.sin(this.rt * 9 + i * 2) * 0.06 : 0), 0, T.at[1] + d); f.rotation.y = Math.PI; f.anim(dt, r.t > GANG.fightT, r.t <= GANG.fightT); });
+      this.raiders.forEach((f, i) => { const d = 1.6 + Math.max(0, r.t - GANG.fightT) * 0.25 + (r.hits || 0) * 0.12; f.position.set(T.at[0] + (i - 1) * 1.1 + (r.fight ? Math.sin(this.rt * 9 + i * 2) * 0.06 : 0), 0, T.at[1] + d); f.rotation.y = Math.PI; f.anim(dt, r.t > GANG.fightT, r.t <= GANG.fightT); const bs = r.boss && i === 1 ? 1.45 : 1; f.scale.setScalar(bs * (f.k ?? 1)); if (bs > 1) f.position.z -= 0.5; });
     }
     if (s.scout) {   // Späherin steht vor der Haustür und schaut zur nächsten Streife
       let f = this.scoutF; if (!f) { f = this.scoutF = figure(SCOUT.look, false, 11); f.hs = 0.92; f.k = 0.01; f.position.set(SCOUT.post[0], 0, SCOUT.post[1]); this.sc.add(f); }

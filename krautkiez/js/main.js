@@ -8,7 +8,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '3.9.0';
+const VERSION = '4.0.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -118,7 +118,8 @@ function events() {
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'pal' && e.txt) toast(e.txt);
     else if (e.t === 'gang') { const T = TURFS.find((t) => t.id === (e.raid || e.win || e.hit || e.lost || e.claim || e.guard || e.arm || e.punch || e.fight || e.go || e.back));
-      if (e.raid) { SFX.alarm ? SFX.alarm() : beep(220, 0.3, 'square'); toast(`⚠️ <b>Angriff auf ${T.icon} ${T.name}!</b> Stärke ${e.pw} – in ${GANG.warn} s sind sie da. Handy → Team`, true); }
+      if (e.raid) { SFX.alarm ? SFX.alarm() : beep(220, 0.3, 'square'); toast(e.boss ? `💀 <b>${GANG.boss.name} kommt nach ${T.name}!</b> Stärke ${e.pw} – lauf hin und schlag zu.` : `⚠️ <b>Angriff auf ${T.icon} ${T.name}!</b> Stärke ${e.pw} – in ${GANG.warn} s sind sie da. Handy → Team`, true); }
+      else if (e.win && e.boss) { SFX.rank(); setTimeout(() => SFX.rank(), 350); toast(`👑 <b>${GANG.boss.name} ist besiegt!</b> Die Stadt gehört dir · +${e.loot} €<br>Reviere bringen ab jetzt 50 % mehr.`, true); }
       else if (e.win) { SFX.rank(); toast(`🛡️ <b>${T.name} verteidigt!</b> ${e.def} gegen ${e.pw} · +${e.loot} € Beute${e.up?.length ? `<br>⭐ ${e.up.join(', ')} steig${e.up.length > 1 ? 'en' : 't'} auf` : ''}`, true); }
       else if (e.hit) toast(`💥 <b>${T.name}:</b> ${e.def} gegen ${e.pw} – ${e.who} fällt aus, ${e.take} € weg.`, true);
       else if (e.lost) toast(`🏳️ <b>${T.name} verloren!</b> Niemand hat es verteidigt.`, true);
@@ -347,9 +348,11 @@ function renderPhone() {
     const wage = Object.keys(s.crew).reduce((n, k) => n + CREW[k].wage, 0);
     if (sim.rank >= GANG.rank || Object.keys(s.gang.own).length) {
       h += '<div class="h">Reviere – dein Gebiet, deine Leute</div>';
+      if (s.gang.beat) h += `<div class="card on"><div class="g">👑 Die Stadt gehört dir<small>${GANG.boss.name} ist besiegt: Reviere bringen 50 % mehr, Angriffe kommen nur noch halb so oft.</small></div></div>`;
+      else if ((s.gang.hq || 0) >= HIDEOUTS.length && !s.gang.raid) h += `<div class="card"><div class="g">💀 Endkampf: ${GANG.boss.name}<small>Alle Verstecke sind leer. Lock den Boss in dein stärkstes Viertel (Stärke <b>${GANG.boss.pw}</b>) – geh selbst hin (+${GANG.here}) und schlag zu (bis +${GANG.boss.hits}).</small></div></div>`;
       const r = s.gang.raid;
       if (r) { const T = TURFS.find((t) => t.id === r.id), def = sim.defense(r.id), ok = def >= r.pw;
-        h += `<div class="card" style="border-color:#d0432f;background:#ffe9e4"><div class="g">⚠️ Angriff auf ${T.icon} ${T.name} in ${Math.ceil(r.t)} s<small>Angreifer <b>${r.pw}</b> · deine Verteidigung <b style="color:${ok ? '#2f9e5b' : '#d0432f'}">${def}</b>${sim.turfHere(r.id) ? ' (du bist dabei)' : ` · +${GANG.here}, wenn du selbst hingehst`} · jeder eigene Treffer +1<br>${ok ? 'Das reicht – deine Leute halten das Viertel.' : 'Zu schwach! Aufpasser anheuern, bewaffnen oder selbst hin.'}</small></div></div>`; }
+        h += `<div class="card" style="border-color:#d0432f;background:#ffe9e4"><div class="g">${r.boss ? '💀 ' + GANG.boss.name + ' kommt nach' : '⚠️ Angriff auf'} ${T.icon} ${T.name} in ${Math.ceil(r.t)} s<small>Angreifer <b>${r.pw}</b> · deine Verteidigung <b style="color:${ok ? '#2f9e5b' : '#d0432f'}">${def}</b>${sim.turfHere(r.id) ? ' (du bist dabei)' : ` · +${GANG.here}, wenn du selbst hingehst`} · jeder eigene Treffer +1<br>${ok ? 'Das reicht – deine Leute halten das Viertel.' : 'Zu schwach! Aufpasser anheuern, bewaffnen oder selbst hin.'}</small></div></div>`; }
       { const H = sim.hideout, k = s.gang.strike, n = Math.min(s.gang.hq || 0, HIDEOUTS.length);
         if (k) h += `<div class="card on"><div class="g">⚔️ Crew unterwegs: ${k.name}<small>${TURFS.find((t) => t.id === k.id).name} ist in ${Math.ceil(k.t)} s zurück · Beute ${k.loot} €</small></div></div>`;
         else if (Object.keys(s.gang.own).length) h += `<div class="card"><div class="g">${H.icon} Gegenangriff: ${H.name}<small>Stärke <b>${H.pw}</b> nötig · Beute <b>${H.loot} €</b>${H.again ? ' (schon geplündert)' : ''} · Versteck ${Math.min(n + 1, HIDEOUTS.length)}/${HIDEOUTS.length}<br>Einmal am Tag, die Crew ist ${GANG.strikeT} s weg. Danach hält die Bande länger still.</small></div></div>`; }
@@ -358,7 +361,8 @@ function renderPhone() {
           h += `<div class="card on" style="flex-wrap:wrap"><div class="g" style="flex-basis:100%">${T.icon} ${T.name} · Stärke ${sim.turfPower(T.id)}<small>${sim.members(T.id).map((m) => `<b>${m.n}</b> ${'★'.repeat(sim.mLv(m))}`).join(' · ') || '0 Aufpasser'}<br>${G.name} · bringt ${T.inc} € am Tag, Kunden hier zahlen 10 % mehr${o.g ? ` · Lohn ${o.g * GANG.wage} €/Tag` : '<br><b style="color:#d0432f">Unbewacht – beim ersten Angriff weg!</b>'}</small></div>` +
             `<button class="btn hag" data-guard="${T.id}" ${o.g >= GANG.maxGuards || s.money < gc ? 'disabled' : ''}>${o.g >= GANG.maxGuards ? 'Voll besetzt' : `Aufpasser +1<small>${gc} €</small>`}</button>` +
             `<button class="btn hag" data-arm="${T.id}" ${!N || s.money < N.cost ? 'disabled' : ''}>${N ? `${N.name}<small>${N.cost} € · Stärke ×${N.pw}</small>` : 'Beste Ausrüstung'}</button>` +
-            (o.g ? `<button class="btn hag" data-strike="${T.id}" ${sim.strikeWhy(T.id) ? 'disabled' : ''}>⚔️ Gegenangriff<small>${sim.strikeWhy(T.id) || sim.hideout.name + ' · +' + sim.hideout.loot + ' €'}</small></button>` : '') + '</div>'; }
+            (o.g ? `<button class="btn hag" data-strike="${T.id}" ${sim.strikeWhy(T.id) ? 'disabled' : ''}>⚔️ Gegenangriff<small>${sim.strikeWhy(T.id) || sim.hideout.name + ' · +' + sim.hideout.loot + ' €'}</small></button>` : '') +
+            (o.g && (s.gang.hq || 0) >= HIDEOUTS.length && !s.gang.beat ? `<button class="btn hag" data-boss="${T.id}" ${sim.bossWhy(T.id) ? 'disabled' : ''}>💀 ${GANG.boss.name} herlocken<small>${sim.bossWhy(T.id) || 'Stärke ' + GANG.boss.pw + ' · Endkampf'}</small></button>` : '') + '</div>'; }
         else { const why = sim.turfWhy(T.id);
           h += `<div class="card"><div class="g">${T.icon} ${T.name}<small>+${T.inc} € am Tag · Kunden dort zahlen 10 % mehr${why && why !== 'Zu teuer' ? `<br>${why}` : ''}</small></div><button class="btn" data-claim="${T.id}" ${why ? 'disabled' : ''}>Übernehmen<small>${T.cost} €</small></button></div>`; } }
     }
@@ -455,6 +459,7 @@ $('phone').addEventListener('click', (e) => {
   else if (d.pal === 'auto' || d.pal === 'samp') { sim.s.pal[d.pal] = sim.s.pal[d.pal] === false; }
   else if (d.claim) { if (!sim.claim(d.claim)) return; events(); }
   else if (d.guard) { if (!sim.hireGuard(d.guard)) return; events(); }
+  else if (d.boss) { if (!sim.callBoss(d.boss)) return; events(); }
   else if (d.strike) { if (!sim.strike(d.strike)) return; events(); }
   else if (d.arm) { if (!sim.armTurf(d.arm)) return; events(); }
   else if (d.scout) { if (!sim.scoutJoin()) return; events(); }

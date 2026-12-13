@@ -361,8 +361,9 @@ export class Sim {
       a.do = 'deal';
     } else if (t.kind === 'raid') {
       const r = s.gang.raid;
-      if ((r.hits || 0) >= GANG.maxHits) return no('Angreifer wanken!', '');
-      a.label = `Zuschlagen (${r.hits || 0}/${GANG.maxHits})`; a.do = 'punch';
+      const mh = r.boss ? GANG.boss.hits : GANG.maxHits;
+      if ((r.hits || 0) >= mh) return no(r.boss ? GANG.boss.name + ' wankt!' : 'Angreifer wanken!', '');
+      a.label = `Zuschlagen (${r.hits || 0}/${mh})`; a.do = 'punch';
     } else if (t.kind === 'walker') {
       const c = s.cust[t.w.id];
       if (c.tried === s.day) return no('Probe anbieten', 'Heute kein Interesse mehr');
@@ -407,7 +408,7 @@ export class Sim {
       s.buds[k].n--; s.baggies--; this.addStock(s.bags, k, 1, s.buds[k].q); s.stat.packed++;
     } else if (b.do === 'deal') this.deal(tg.o);
     else if (b.do === 'sample') this.sample(tg.w);
-    else if (b.do === 'punch') { const r = s.gang.raid; if (r) { r.hits = Math.min(GANG.maxHits, (r.hits || 0) + 1); this.emit('gang', { punch: r.id, x: tg.x, z: tg.z }); } }
+    else if (b.do === 'punch') { const r = s.gang.raid; if (r) { r.hits = Math.min(r.boss ? GANG.boss.hits : GANG.maxHits, (r.hits || 0) + 1); this.emit('gang', { punch: r.id, x: tg.x, z: tg.z }); } }
     else if (b.do === 'sleep') this.sleep();
     this.emit('done', { do: b.do });
   }
@@ -594,7 +595,10 @@ export class Sim {
   strikeWhy(id) { const g = this.s.gang, o = this.owns(id); if (!o || !o.g) return 'Keine Aufpasser'; if (g.strike) return 'Crew ist schon unterwegs'; if (g.raid) return 'Erst den Angriff abwehren'; if (g.strikeDay === this.s.day) return 'Heute schon zugeschlagen'; if (this.turfPower(id) < this.hideout.pw) return `Zu schwach (${this.turfPower(id)}/${this.hideout.pw})`; return ''; }
   strike(id) { const g = this.s.gang; if (this.strikeWhy(id)) return false; const H = this.hideout; g.strike = { id, t: GANG.strikeT, loot: H.loot, name: H.name }; g.strikeDay = this.s.day; this.emit('gang', { go: id, name: H.name }); return true; }
   defense(id) { const o = this.owns(id); return o ? this.turfPower(id) + (this.turfHere(id) ? GANG.here : 0) + (this.s.gang.raid?.id === id ? this.s.gang.raid.hits || 0 : 0) : 0; }
-  get turfIncome() { return TURFS.reduce((n, t) => n + (this.owns(t.id) ? t.inc : 0), 0); }
+  get turfIncome() { return Math.round(TURFS.reduce((n, t) => n + (this.owns(t.id) ? t.inc : 0), 0) * (this.s.gang.beat ? GANG.boss.inc : 1)); }
+  // Endkampf: sind alle Verstecke geplündert, kann man den Boss in ein eigenes Viertel locken
+  bossWhy(id) { const g = this.s.gang, o = this.owns(id); if (g.beat) return 'Schon besiegt'; if ((g.hq || 0) < HIDEOUTS.length) return 'Erst alle Verstecke plündern'; if (!o || !o.g) return 'Keine Aufpasser'; if (g.raid || g.strike) return 'Gerade nicht'; if (g.bossDay === this.s.day) return 'Morgen wieder'; return ''; }
+  callBoss(id) { const g = this.s.gang, B = GANG.boss; if (this.bossWhy(id)) return false; g.bossDay = this.s.day; g.raid = { id, t: B.warn, pw: B.pw, boss: 1 }; this.emit('gang', { raid: id, pw: B.pw, boss: 1 }); return true; }
   get guardWage() { return Object.values(this.s.gang.own).reduce((n, o) => n + o.g * GANG.wage, 0); }
   gangTick(dt) {
     const s = this.s, g = s.gang, ids = Object.keys(g.own);
@@ -609,14 +613,14 @@ export class Sim {
       if (r.t <= 0) {
         const o = this.owns(r.id), def = this.defense(r.id), T = TURFS.find((t) => t.id === r.id); g.raid = null;
         if (!o) return;
-        if (def >= r.pw) { const loot = r.pw * GANG.loot; s.money += loot; s.stat.earned += loot; this.td.earn += loot; g.wins = (g.wins || 0) + 1; this.xp(8); const up = []; for (const m of this.members(r.id)) { const l = this.mLv(m); m.xp++; if (this.mLv(m) > l) up.push(m.n); } this.emit('gang', { win: r.id, loot, def, pw: r.pw, up }); }
+        if (def >= r.pw) { const loot = r.boss ? GANG.boss.loot : r.pw * GANG.loot; if (r.boss) g.beat = 1; s.money += loot; s.stat.earned += loot; this.td.earn += loot; g.wins = (g.wins || 0) + 1; this.xp(8); const up = []; for (const m of this.members(r.id)) { const l = this.mLv(m); m.xp++; if (this.mLv(m) > l) up.push(m.n); } this.emit('gang', { win: r.id, loot, def, pw: r.pw, up, boss: r.boss }); }
         else if (o.g > 0) { const ms = this.members(r.id), who = ms.reduce((b, m) => (m.xp < b.xp ? m : b), ms[0]).n; o.g--; this.members(r.id); const take = Math.min(s.money, T.inc * 2); s.money -= take; this.td.spent += take; this.emit('gang', { hit: r.id, take, def, pw: r.pw, who }); }
         else { delete g.own[r.id]; this.emit('gang', { lost: r.id, def, pw: r.pw }); }
       }
       return;
     }
     if (!ids.length) return;
-    if ((this.raidT = (this.raidT || 0) + dt) < GANG.every) return;
+    if ((this.raidT = (this.raidT || 0) + dt) < GANG.every * (g.beat ? GANG.boss.slow : 1)) return;
     this.raidT = 0;
     if (this.rng() > GANG.raidP) return;
     const id = ids[Math.floor(this.rng() * ids.length)];
