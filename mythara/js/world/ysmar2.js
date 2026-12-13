@@ -1,6 +1,7 @@
 // Welt 2 – Ysmar, Etappe W2.2 (docs/WELTEN.md): Schollenhalle (Eis-Rutschrätsel) in Fjordholm, Schlitten als neue Funktion,
 // Firnpass mit den Wachenden, Lampenstadt Glimmvik, Laternenhalle (dunkler Irrgarten).
 // Orden von Ysmar zählen ab 9 (flags.orden_9 …) und stehen bewusst NICHT in ARENEN (dort wird „alle acht Orden von Vaelis“ gezählt).
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
@@ -136,7 +137,7 @@ export async function talk(G, n, W) {
     else await say(['Ragna: Ein Licht für jeden, der im Dunkeln geht. Auch für die Wächter also.', 'Ragna: Die Wachenden sind keine Feinde, das macht es schwerer. Ich lasse den Stollen von Glimmvik öffnen, sobald der Rat zustimmt. Ruh dich aus.'], N);
     return true; }
   if (n.id === 'gv_laden') { await laden(G, N); return true; }
-  if (n.id === 'gv_wirt') { await say('Brage: Bett ist warm, Lampe bleibt an. Hier schläft keiner im Dunkeln.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'gv_gasthof', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'gv_wirt') { await say('Brage: Bett ist warm, Lampe bleibt an. Hier schläft keiner im Dunkeln.', N); s.respawn = { map: 'gv_gasthof', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'gv_kumpel') { await say(['Ivar: Dreißig Jahre im Stollen. Früher hat der Berg geknackt. Jetzt summt er. Immer derselbe Ton.', 'Ivar: Die Eiszapfe fallen davon von der Decke. Ich trag jetzt zwei Helme.'], N); return true; }
   if (n.id === 'gv_kind') { await say(['Tove: Meine Lampe heißt wie ich. Wenn ich groß bin, krieg ich eine größere.', 'Tove: Mama sagt, die Lampe von Opa brennt auch noch. Opa ist beim Tauwetter geblieben.'], N); return true; }
   if (n.id === 'gv_alt') { await say(['Greta: Tausend Lampen, sagen sie. Es sind elfhundertzwölf. Ich zähle jeden Abend.', 'Greta: Geht eine aus, zünde ich sie wieder an. Egal, wessen Name draufsteht. Ein Licht für jeden – so steht es im Lied.'], N); return true; }

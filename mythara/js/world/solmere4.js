@@ -2,6 +2,7 @@
 // geht nur mit Schattentuch), Salzsiederstadt Tamrit mit der Salzhalle (vier Salztafeln in die Reihenfolge der Stunden bringen: Stand im Speicher, Flag so_h21),
 // Weckglocke als neue Funktion (weckt schlafende Mythen: flags.weckglocke, so_schlaf1–3), Glockensteig mit der Glockenhalle der Glöckner
 // (stille Platten: morgens 7, mittags 2, abends 5 – Flag so_h22).
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait, E } from '../engine.js';
@@ -124,7 +125,7 @@ async function laden(G, N) {
   const s = G.state; await say('Walid: Salz haben wir. Alles andere kostet.', N);
   return handel(G, LADEN);
 }
-const rasten = async (G, id, x, y) => { const s = G.state; await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: id, x, y }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); };
+const rasten = async (G, id, x, y) => { const s = G.state; s.respawn = { map: id, x, y }; await pflege(G); };
 export function onMap(G, id) { const s = G.state, f = s.flags; if (id === 'salzpfanne') { s.durst = 0; s.brunnen = null; } if (id === 'tamrit') { f.so_tamrit = true; (s.visited ||= {}).tamrit = 1; } if (id === 'glockensteig') f.so_steig = true; if (id !== 'so_halle21') tafel = 0; }
 export function goal(s) {
   const f = s.flags; if (f.welt !== 3 || !f.orden_20) return null;

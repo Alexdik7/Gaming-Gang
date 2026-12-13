@@ -1,6 +1,7 @@
 // Welt 2 – Ysmar: Das Lied unter dem Eis (Fahrplan docs/WELTEN.md, Etappe W2.1).
 // Fähre ab Salzwacht (alle acht Orden von Vaelis), Hafenstadt Fjordholm, Firnweg mit den ersten Ysmar-Mythen.
 // Schnee-Aussehen: MAPS[id].snow + MAPS[id].terr (Gelände-Übersteuerung) – siehe art/tiles.js (snowy, PAL.snow/ice/plank).
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait } from '../engine.js';
@@ -79,7 +80,7 @@ export async function talk(G, n, W) {
       await G.give('heiltrank', 3, true); await G.give('glanzsiegel', 3, true); G.autosave(); return true; }
     await say(['Ragna: Der Pass ist noch zu. Geduld ist hier oben keine Tugend, sondern Wetter.', 'Ragna: Geh den Firnweg ab. Wenn nachts das Polarlicht herunterkommt, siehst du Mythen, die kein Mensch aus dem Süden je gebunden hat.'], N); return true; }
   if (n.id === 'ys_laden') { await laden(G, N); return true; }
-  if (n.id === 'ys_wirt') { await say('Bryndis: Stiefel aus, Mythen ans Feuer. Hier erfriert mir keiner.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'ys_gasthof', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'ys_wirt') { await say('Bryndis: Stiefel aus, Mythen ans Feuer. Hier erfriert mir keiner.', N); s.respawn = { map: 'ys_gasthof', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'ys_kind') { await say(['Runa: Bist du aus dem Süden? Stimmt es, dass bei euch das Wasser im Winter NICHT hart wird?', 'Runa: Das glaub ich nicht.'], N); return true; }
   if (n.id === 'ys_fischer') { await say(['Olvar: Früher hab ich im Sommer vom Boot aus gefischt. Jetzt säge ich Löcher. Jedes Jahr dickeres Eis.', 'Olvar: Die Frostflossen stört das nicht. Die schwimmen im Kreis, bis es von selbst aufgeht.'], N); return true; }
   if (n.id === 'ys_alte') { await say(['Sigrun: Hörst du es nachts? Die Jungen sagen, das Eis knackt. Unsinn. Eis knackt nicht in Tönen.', 'Sigrun: Meine Großmutter konnte das Lied mitsingen. Es hatte acht Zeilen. Und nach jeder eine Pause, so lang wie ein Sommer.'], N); return true; }

@@ -2,6 +2,7 @@
 // Schiff ab Fjordholm (nach dem Thing von Ysmar, flags.ys_solmere), Hafenstadt Safrana, Dünenweg mit den ersten Solmere-Mythen.
 // Wüsten-Aussehen: MAPS[id].sand + MAPS[id].terr (WUESTE) – Bäume werden Palmen, Tannen Kakteen (world.js), Gras wird trocken.
 // In ganz Solmere steht die Sonne still (world.update: welt 3 → Zeit 12:30, bis flags.so_nacht).
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, ask, toast, choose } from '../ui/ui.js';
 import { sfx, fadeTo, wait } from '../engine.js';
@@ -82,7 +83,7 @@ export async function talk(G, n, W) {
     await say(['Zafira: Über der Karawanenstraße steht der Sandsturm. Er legt sich, wann er will – Stunden zähle ich, nicht Wetter.', 'Zafira: Geh den Dünenweg ab. Wenn die Luft flirrt, siehst du Mythen, die es nur gibt, weil es hier nie kühl wird.'], N); return true; }
   if (n.id === 'so_lehrling') { await say(['Tarek: Ich drehe die Sanduhren um. Alle. Wenn ich eine vergesse, ist in Safrana eine Stunde lang gestern.', 'Tarek: Das ist zweimal passiert. Beim zweiten Mal hat es keiner gemerkt.'], N); return true; }
   if (n.id === 'so_laden') { await laden(G, N); return true; }
-  if (n.id === 'so_wirt') { await say('Kasim: Vorhänge zu, Krug ans Bett. Wann du aufwachst, ist Mittag – das kann ich dir versprechen.', N); await fadeTo(1, 0.3); s.team.forEach(restore); s.respawn = { map: 'so_karawanserei', x: 4, y: 5 }; sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); return true; }
+  if (n.id === 'so_wirt') { await say('Kasim: Vorhänge zu, Krug ans Bett. Wann du aufwachst, ist Mittag – das kann ich dir versprechen.', N); s.respawn = { map: 'so_karawanserei', x: 4, y: 5 }; await pflege(G); return true; }
   if (n.id === 'so_gast') { await say(['Asma: Ich führe Karawanen nach Qasr. Früher sind wir nachts gezogen, nach den Sternen. Meine Großmutter konnte das noch.', 'Asma: Ich habe nie einen Stern gesehen. Ich weiß nur, wie man sie zeichnet.'], N); return true; }
   if (n.id === 'so_kind') { await say(['Nuri: Bist du aus dem Norden? Stimmt es, dass es bei euch DUNKEL wird? Einfach so, draußen?', 'Nuri: Und dann? Fallt ihr nicht hin?'], N); return true; }
   if (n.id === 'so_wasser') { await say(['Hamid: Ein Krug am Tag für jeden. „Tag“ heißt: einmal alle Sanduhren im Stundenhaus. Frag nicht, wie wir uns darauf geeinigt haben.', 'Hamid: Das Becken hier war einmal ein Teich mit Booten. Mein Vater ist darin geschwommen.'], N); return true; }

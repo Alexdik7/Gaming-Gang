@@ -1,5 +1,6 @@
 // Kapitel 2, Teil 1: Küstenweg, Salzwacht, das erloschene Leuchtfeuer, Wellenritt, Gezeiteninsel.
 // Was in Kapitel 1 entschieden wurde (pumpe, falke, ringAn, Ruf), bestimmt Empfang, Preise, Gegner und Angebote.
+import { pflege } from '../ui/pflege.js';
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo } from '../engine.js';
 import { mkMon, restore } from '../data/mon.js';
@@ -65,12 +66,7 @@ export async function talk(G, n, W) {
     case 'tovin3': return tovin3(G, W);
     case 'wirtin2': await say(['Antje: Moin! Setz dich, du riechst nach Küstenstraße.', 'Antje: Deine Mythen kriegen Fischsuppe. Die hilft gegen alles.'], N);
     s.respawn = { map: 'sw_gasthof', x: 5, y: 5 };
-    await fadeTo(1, 0.3);
-    s.team.forEach(restore);
-    sfx.heal();
-    await wait(0.5);
-    await fadeTo(0, 0.3);
-    return toast('Dein Team ist ausgeruht.');
+    return pflege(G);
     case 'haendler2': return shop2(G, N);
     case 'sw_wache': return say(f.pumpe === 'kaputt' ? ['Posten: Ich seh dich nicht. Ich seh dich einfach nicht. Geh weiter.'] : ['Posten: Ich hab meine Anweisungen. Und einen blauen Fleck.'], N);
     case 'matrose': return say(f.licht === 'aus' ? ['Pit: Seit der Turm dunkel bleibt, zünde ICH nachts die Signalfeuer an. Die Kapitänin sagt, ich bin jetzt Leuchtturm.'] : ['Pit: Die „Sturmschwalbe“ ist das schnellste Schiff an der Küste. Sagt die Kapitänin. Und wer widerspricht, schrubbt das Deck.'], N);

@@ -1,5 +1,6 @@
 // Kapitel 3, Teil 1: Windreise, Felsbrecher, Hohlweg, Glutheim und der Rat.
 // Das Ende von Kapitel 2 (pumpe7) bringt je einen anderen Ratsherrn schon auf deine Seite; Logbuch und Tovin verändern die Bedingungen der übrigen.
+import { pflege } from '../ui/pflege.js';
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo } from '../engine.js';
 import { mkMon, restore } from '../data/mon.js';
@@ -53,20 +54,10 @@ export async function talk(G, n, W) {
     case 'okan2': if (await schmiede(G, N)) return;
       return say(['Okan: Sieh an. Der Dornbusch-Schneider. Du bist weit gekommen für jemanden, der mit einer Rankenklinge angefangen hat.', 'Okan: Hedda ist meine Schwester. Sie schmiedet für Menschen, ich für Mythen. Wir reden seit zwanzig Jahren darüber, wer von uns den nützlicheren Beruf hat.', f.rat ? 'Okan: Der Rat hat gesprochen. Jetzt kommt der Teil, in dem das jemand der Zentrale beibringen muss.' : 'Okan: Im Berg bohren sie. Tag und Nacht. Der Glutwächter schläft darunter – noch.'], N);
     case 'falk': await say(['Falk: Brandmeister Falk, Aschenwacht. Wir sind die Gilde hier oben – sechs Leute und ein Löschwagen.', f.rat ? 'Falk: Ruh dich aus, solange du kannst.' : 'Falk: Ohne Ratsbeschluss darf niemand durchs Zentraltor. Auch wir nicht. Also sammle Stimmen.'], N);
-    await fadeTo(1, 0.3);
-    s.team.forEach(restore);
-    sfx.heal();
-    await wait(0.5);
-    await fadeTo(0, 0.3);
-    return toast('Dein Team ist ausgeruht.');
+    return pflege(G);
     case 'wirt3': await say(['Burga: Willkommen im Kessel! Heißes Quellwasser, heiße Suppe, kalte Betten. Zwei von drei ist nicht schlecht.'], N);
     s.respawn = { map: 'gh_gasthof', x: 5, y: 5 };
-    await fadeTo(1, 0.3);
-    s.team.forEach(restore);
-    sfx.heal();
-    await wait(0.5);
-    await fadeTo(0, 0.3);
-    return toast('Dein Team ist ausgeruht.');
+    return pflege(G);
     case 'haendler3': return shop2(G, N);
     case 'tovin_gh': return say(f.rat ? ['Tovin: Morgen gehen wir rein. Durchs Haupttor oder durch den Keller, mir egal. Hauptsache zusammen.'] : ['Tovin: Voss hört nur auf Zahlen. Hedda nur auf das, was sie mit eigenen Augen sieht. Und Krull respektiert genau eine Sache: dass man stehen bleibt, wenn er schubst.'], N);
     case 'gh_kind': return say(['Mila: Nachts glüht der Berg jetzt auch ohne Ausbruch. Mama sagt, das ist die Bohrung. Ich sag, er hat Fieber.'], N);

@@ -1,4 +1,5 @@
 // Kapitel 1, zweite Hälfte: Pass, Erlenfurt, Außenposten. Frühere Entscheidungen (Falke, Pass, Ruf) verändern Gespräche, Kämpfe und das Ende.
+import { pflege } from '../ui/pflege.js';
 import { handel } from '../ui/laden.js';
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo, tween } from '../engine.js';
@@ -10,7 +11,7 @@ import { beistand } from './hallen.js';
 
 export const REP = { gilde: 'Hüter-Gilde', helix: 'Konsortium Helix', freie: 'Die Freien' };
 export const rep = (G, k, n) => { G.state.rep[k] = (G.state.rep[k] || 0) + n; toast(`Ruf bei ${REP[k]} ${n > 0 ? '+' : ''}${n}`); };
-const heal = async G => { await fadeTo(1, 0.3); G.state.team.forEach(restore); sfx.heal(); await wait(0.5); await fadeTo(0, 0.3); toast('Dein Team ist ausgeruht.'); };
+const heal = async G => { await pflege(G); };
 const reload = W => W.load(W.id, W.p.x, W.p.y, W.p.dir);
 
 export function goal(s) {
