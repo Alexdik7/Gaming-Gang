@@ -1,7 +1,7 @@
 // Krautkiez – Simulation ohne DOM. Alles Spielgeschehen läuft über tick/move/act/Befehle.
 import { FERTS } from './data.js';
 import { TEAM, PLAZA, WOODS, WCIRC, WBLOCKS, WEST_SPOT, BEACH, BCIRC, BBLOCKS, BEACH_SPOT, ISLE, ICIRC, ISLE_SPOT, FAIR, FCIRC, FBLOCKS, FAIR_SPOT } from './data.js';
-import { TRAITS, SCOUT, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
+import { TRAITS, SCOUT, TURFS, GEAR, GANG, BAL, MIX, MIXER, CREW, ROOM2, STRAINS, RANKS, SHOP, PEOPLE, ROOM, STREET, PARK, PARK_SPOT, CIRCLES, POT_POS, SINK, TABLE, BED, SPOTS, BLOCKS, COP_ROUTE, COP_WEST, HARBOR, HBLOCKS, HARBOR_SPOT, THUG_ROUTE, EVENTS, EVENT_NONE_W, QUESTS, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const R = 0.3;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -43,7 +43,7 @@ export class Sim {
     this.walkers = [];
     this.syncWalkers();
     s.turbo ||= 0; s.bio ||= 0; s.wunder ||= 0; s.offer ||= null; s.tipDay ||= {};
-    s.crew ||= {}; s.cxp ||= {}; s.breeds ||= []; s.hype ||= {}; s.plan ||= null; for (const k in STRAINS) if (STRAINS[k].own) delete STRAINS[k]; for (const b of s.breeds) STRAINS[b.k] = b; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false }, pal: { x: 2.6, z: 1.3, o: null, w: null, t: 0, st: '', moving: false } };
+    s.crew ||= {}; s.cxp ||= {}; s.breeds ||= []; s.gang ||= { own: {} }; s.gang.own ||= {}; s.hype ||= {}; s.plan ||= null; for (const k in STRAINS) if (STRAINS[k].own) delete STRAINS[k]; for (const b of s.breeds) STRAINS[b.k] = b; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false }, pal: { x: 2.6, z: 1.3, o: null, w: null, t: 0, st: '', moving: false } };
     s.turf ||= 0; this.thugs = [0, 1].map((i) => ({ i, x: THUG_ROUTE[i * 2][0], z: THUG_ROUTE[i * 2][1], wp: (i * 2 + 1) % 4, dir: 0, cool: 0, lost: 0, on: true })); this.rob = null;
     s.today ||= { earn: 0, spent: 0, deals: 0 }; s.fert ||= 0; s.q ||= 0; s.event ||= null; this.questT = 0;
     s.sold ||= {}; s.beds ||= []; this.initBeds(); s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
@@ -426,7 +426,7 @@ export class Sim {
       if (fav && prod(k).mix === fav) favN += n;
     }
     const b = { q: q / o.n }, favF = favN / o.n;
-    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner === 'pal' ? 1 + PAL.lv[this.palLv].bonus : runner ? 1 - CREW.runner.cut : 1) * (1 + this.perk('tip')) * (s.ups.scale ? 1.06 : 1) * (P[o.who].harbor && s.turf >= 100 ? BAL.turf.pay : 1));
+    const pay = Math.round(o.pay * (0.8 + 0.4 * b.q) * (mul / o.n) * (1 + 0.15 * favF) * (runner === 'pal' ? 1 + PAL.lv[this.palLv].bonus : runner ? 1 - CREW.runner.cut : 1) * (1 + this.perk('tip')) * (s.ups.scale ? 1.06 : 1) * (P[o.who].harbor && s.turf >= 100 ? BAL.turf.pay : 1) * (this.owns(this.turfOf(o.who)) ? GANG.pay : 1));
 
     if (P[o.who].harbor && s.turf < 100) { s.turf = Math.min(100, s.turf + BAL.turf.deal); if (s.turf >= 100) { this.emit('turf', {}); this.msg('hinnerk', 'Die Bande hat sich verzogen. Der Hafen hört jetzt auf dich – und zahlt besser.'); } }
     s.sold[o.strain] = (s.sold[o.strain] || 0) + o.n; if (STRAINS[o.strain].own) s.hype[o.strain] = (s.hype[o.strain] || 0) + o.n * BAL.hypePer;
@@ -552,8 +552,9 @@ export class Sim {
     this.heat = 0; this.endChase(0);
     s.stat.best = Math.max(s.stat.best || 0, this.td.earn);
     const biz = this.bizIncome; s.money += biz; s.stat.earned += biz; this.td.earn += biz;
+    const turfInc = this.turfIncome, gw = Math.min(s.money + turfInc, this.guardWage); s.money += turfInc - gw; s.stat.earned += turfInc; this.td.earn += turfInc; this.td.spent += gw; s.gang.raid = null; this.raidT = 0;
     this.rollEvent(); this.rollHot();
-    this.emit('day', { day: s.day, biz, hot: s.hot, event: s.event, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
+    this.emit('day', { day: s.day, biz, turfInc, guardWage: gw, hot: s.hot, event: s.event, ...this.td, money: s.money, contacts: PEOPLE.filter((p) => s.cust[p.id].known).length });
     s.today = { earn: 0, spent: 0, deals: 0 };
   }
   miss(o, quiet) {
@@ -566,6 +567,39 @@ export class Sim {
   // ---------- Team ----------
   // ---------- Lehrling ----------
   get palLv() { const x = this.s.pal?.xp || 0; let i = 0; PAL.lv.forEach((l, k) => { if (x >= l.xp) i = k; }); return i; }
+  // ---------- Reviere ----------
+  turfOf(who) { const q = PEOPLE.find((p) => p.id === who) || {}; return q.fair ? 'fair' : q.isle ? 'isle' : q.beach ? 'beach' : q.west ? 'west' : q.harbor ? 'harbor' : q.park ? 'park' : 'street'; }
+  owns(id) { return this.s.gang.own[id]; }
+  guardCost(id) { return GANG.guard * ((this.owns(id)?.g || 0) + 1); }
+  turfWhy(id) { const s = this.s, T = TURFS.find((t) => t.id === id); if (this.owns(id)) return 'Gehört dir schon'; if (this.rank < GANG.rank) return `Ab Rang ${GANG.rank}`; if (id === 'harbor' && s.turf < 100) return 'Erst die Hafenbande vertreiben'; if (s.money < T.cost) return 'Zu teuer'; return ''; }
+  claim(id) { const s = this.s, T = TURFS.find((t) => t.id === id); if (!T || this.turfWhy(id)) return false; s.money -= T.cost; this.td.spent += T.cost; s.gang.own[id] = { g: 0, gear: 0 }; this.emit('gang', { claim: id }); return true; }
+  hireGuard(id) { const s = this.s, o = this.owns(id), c = this.guardCost(id); if (!o || o.g >= GANG.maxGuards || s.money < c) return false; s.money -= c; this.td.spent += c; o.g++; this.emit('gang', { guard: id }); return true; }
+  armTurf(id) { const s = this.s, o = this.owns(id), G = o && GEAR[o.gear + 1]; if (!G || s.money < G.cost) return false; s.money -= G.cost; this.td.spent += G.cost; o.gear++; this.emit('gang', { arm: id }); return true; }
+  turfHere(id) { const T = TURFS.find((t) => t.id === id); return Math.hypot(this.p.x - T.at[0], this.p.z - T.at[1]) < GANG.hereR; }
+  defense(id) { const o = this.owns(id); return o ? o.g * GEAR[o.gear].pw + (this.turfHere(id) ? GANG.here : 0) : 0; }
+  get turfIncome() { return TURFS.reduce((n, t) => n + (this.owns(t.id) ? t.inc : 0), 0); }
+  get guardWage() { return Object.values(this.s.gang.own).reduce((n, o) => n + o.g * GANG.wage, 0); }
+  gangTick(dt) {
+    const s = this.s, g = s.gang, ids = Object.keys(g.own);
+    if (g.raid) {
+      const r = g.raid; r.t -= dt;
+      if (r.t <= 0) {
+        const o = this.owns(r.id), def = this.defense(r.id), T = TURFS.find((t) => t.id === r.id); g.raid = null;
+        if (!o) return;
+        if (def >= r.pw) { const loot = r.pw * GANG.loot; s.money += loot; s.stat.earned += loot; this.td.earn += loot; g.wins = (g.wins || 0) + 1; this.xp(8); this.emit('gang', { win: r.id, loot, def, pw: r.pw }); }
+        else if (o.g > 0) { o.g--; const take = Math.min(s.money, T.inc * 2); s.money -= take; this.td.spent += take; this.emit('gang', { hit: r.id, take, def, pw: r.pw }); }
+        else { delete g.own[r.id]; this.emit('gang', { lost: r.id, def, pw: r.pw }); }
+      }
+      return;
+    }
+    if (!ids.length) return;
+    if ((this.raidT = (this.raidT || 0) + dt) < GANG.every) return;
+    this.raidT = 0;
+    if (this.rng() > GANG.raidP) return;
+    const id = ids[Math.floor(this.rng() * ids.length)];
+    g.raid = { id, t: GANG.warn, pw: Math.round(1 + ids.length * 0.8 + (g.wins || 0) * 0.7 + this.rng() * 3) };
+    this.emit('gang', { raid: id, pw: g.raid.pw });
+  }
   // ---------- Späherin ----------
   get scoutLv() { const x = this.s.scout?.xp ?? -1; let i = -1; SCOUT.lv.forEach((l, k) => { if (x >= l.xp) i = k; }); return i; }
   get scoutL() { return SCOUT.lv[this.scoutLv] || {}; }
@@ -910,6 +944,7 @@ export class Sim {
     this.police(dt);
     this.crewTick(dt);
     this.thugTick(dt);
+    this.gangTick(dt);
     if ((this.questT += dt) > 0.5) { this.questT = 0; if (s.stat.deals) this.questCheck(); if (!s.pal && !s.palAsk && s.stat.deals >= PAL.after) { s.palAsk = 1; this.emit('pal', { ask: 1 }); } if (!s.scout && !s.scoutAsk && this.rank >= SCOUT.rank) { s.scoutAsk = 1; this.emit('scout', { ask: 1 }); } }
     this.grow(dt);
     const carry = this.total(s.bags) > 0;

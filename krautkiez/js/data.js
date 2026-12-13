@@ -153,6 +153,21 @@ export const SCOUT = {
     { xp: 16, title: 'Sechster Sinn', slow: 0.45, fine: 0.5, text: '45 % langsamer, Strafen halbiert' },
   ],
 };
+// Reviere (v3.6): Viertel übernehmen, Aufpasser anheuern und bewaffnen, Angriffe der Bande abwehren
+export const TURFS = [
+  { id: 'street', name: 'Kiezstraße', icon: '🏠', cost: 600, inc: 40, at: [10, 8.8] },
+  { id: 'park', name: 'Park', icon: '🌳', cost: 1200, inc: 70, at: [4, 16] },
+  { id: 'harbor', name: 'Hafen', icon: '⚓', cost: 2000, inc: 110, at: [34, 6] },
+  { id: 'west', name: 'Weststadt', icon: '⛲', cost: 2500, inc: 130, at: [-38.5, 13.5] },
+  { id: 'beach', name: 'Strand', icon: '🏖️', cost: 3000, inc: 150, at: [0, 30] },
+  { id: 'isle', name: 'Möweninsel', icon: '🏝️', cost: 3500, inc: 170, at: [9.5, 48] },
+  { id: 'fair', name: 'Rummelpier', icon: '🎡', cost: 4000, inc: 190, at: [35, 27] },
+];
+export const GEAR = [
+  { name: 'Fäuste', pw: 1, cost: 0 }, { name: 'Baseballschläger', pw: 2, cost: 300 },
+  { name: 'Elektroschocker', pw: 3, cost: 900 }, { name: 'Schrotflinte', pw: 5, cost: 2500 },
+];
+export const GANG = { rank: 3, guard: 250, maxGuards: 4, wage: 15, every: 150, raidP: 0.6, warn: 70, here: 3, hereR: 9, pay: 1.1, loot: 30, look: { top: 0x23262b, leg: 0x23262b, hair: 0x14181c, skin: 0xd9a57c } };
 export const PAL = {
   name: 'Mo', after: 5, tip: 25, look: { top: 0xf2c14e, leg: 0x3a4a6a, hair: 0x2a1d14, skin: 0xb98058 },
   lv: [

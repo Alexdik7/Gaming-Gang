@@ -1,7 +1,7 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
 import { Fx, Ambient } from './fx.js';
-import { SCOUT, TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS, ISLE, PALMS, FAIR, FBLOCKS } from './data.js';
+import { SCOUT, TURFS, GANG, TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS, ISLE, PALMS, FAIR, FBLOCKS } from './data.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
 const HOLD = { water: 'can', fill: 'can', harvest: 'scis', pack: 'bag', deal: 'bag', sample: 'bag', mix: 'bag', plant: 'seed', pest: 'spray', fert: 'fert' };
@@ -697,6 +697,18 @@ export class View {
         g.bags = [0, 1, 2, 3, 4].map(() => box(g, 0xdfe8d0, 0.16, 0.1, 0.2, 0, 0.61, 0)); g.ph = 0;
       }
       if (this.belt) { this.belt.visible = on; if (on) { if (m.busy) this.belt.ph += dt * 1.6; this.belt.bags.forEach((b, i) => { const u = (this.belt.ph + i / 5) % 1; b.position.x = -0.85 + u * 1.7; b.visible = m.busy; }); } }
+    }
+    { // Reviere: Aufpasser stehen am Posten, bei einem Angriff kommen die Angreifer
+      this.guards ||= {}; this.raiders ||= [];
+      for (const T of TURFS) { const o = sim.owns(T.id), n = o ? o.g : 0, a = this.guards[T.id] ||= [];
+        while (a.length < n) { const f = figure(GANG.look, true, a.length * 5 + 2); f.k = 0.01; f.position.set(T.at[0] + (a.length - 1.5) * 0.9, 0, T.at[1] + (a.length % 2) * 0.5); this.sc.add(f); a.push(f); }
+        while (a.length > n) this.sc.remove(a.pop());
+        const raid = s.gang.raid?.id === T.id;
+        for (const f of a) { f.k += (1 - f.k) * Math.min(1, dt * 6); turn(f, raid ? 0 : Math.atan2(p.x - f.position.x, p.z - f.position.z), dt); f.anim(dt, false, raid && s.gang.raid.t < 6); f.hold(o.gear ? 'bag' : ''); } }
+      const r = s.gang.raid, T = r && TURFS.find((t) => t.id === r.id), want = r ? 3 : 0;
+      while (this.raiders.length < want) { const f = figure({ top: 0x5a1f2a, leg: 0x1a1a1f, hair: 0x1a1a1f, skin: 0xd9a57c }, true, this.raiders.length); this.sc.add(f); this.raiders.push(f); }
+      while (this.raiders.length > want) this.sc.remove(this.raiders.pop());
+      this.raiders.forEach((f, i) => { const d = 1.6 + Math.max(0, r.t - 6) * 0.25; f.position.set(T.at[0] + (i - 1) * 1.1, 0, T.at[1] + d); f.rotation.y = Math.PI; f.anim(dt, r.t > 6, r.t <= 6); });
     }
     if (s.scout) {   // Späherin steht vor der Haustür und schaut zur nächsten Streife
       let f = this.scoutF; if (!f) { f = this.scoutF = figure(SCOUT.look, false, 11); f.hs = 0.92; f.k = 0.01; f.position.set(SCOUT.post[0], 0, SCOUT.post[1]); this.sc.add(f); }

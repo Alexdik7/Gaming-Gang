@@ -634,3 +634,21 @@ test('v3.5: Rummelpier – erreichbar, Treffpunkte frei, Kunden treffen sich dor
   assert.equal(w.length, 3); for (const q of w) for (let x = q.a; x <= q.b; x += 0.4) assert.ok(sim.free(x, q.z), q.id + ' ' + x + '/' + q.z);
   s.cust.bodo.known = true; s.bags = { purp: { n: 20, q: 0.9 } }; sim.newOrder('bodo'); const o = s.orders.find((x) => x.who === 'bodo'); assert.ok(o); sim.accept(o.id); assert.ok(o.spot >= FAIR_SPOT, 'Treffpunkt auf dem Pier');
 });
+
+test('v3.6: Reviere – übernehmen, Aufpasser, Waffen, Angriff abwehren oder verlieren, Einnahmen', async () => {
+  const { TURFS, GEAR, GANG } = await import('../js/data.js');
+  const sim = new Sim(null, rng(4)); const s = sim.s;
+  run(sim, GANG.every * 3); assert.ok(!s.gang.raid, 'ohne Revier kein Angriff');
+  s.money = 100000; assert.equal(sim.claim('street'), false, 'erst ab Rang'); s.xp = 999999; sim.xp(0);
+  assert.ok(sim.rank >= GANG.rank); assert.equal(sim.claim('harbor'), false, 'Hafen erst ohne Bande');
+  assert.ok(sim.claim('street')); assert.equal(sim.claim('street'), false);
+  for (let i = 0; i < GANG.maxGuards; i++) assert.ok(sim.hireGuard('street')); assert.equal(sim.hireGuard('street'), false);
+  sim.p.x = -60; sim.p.z = 1.8; assert.equal(sim.defense('street'), 4); assert.ok(sim.armTurf('street')); assert.equal(sim.defense('street'), 4 * GEAR[1].pw);
+  const [tx, tz] = TURFS[0].at; sim.p.x = tx; sim.p.z = tz; assert.equal(sim.defense('street'), 8 + GANG.here); sim.p.x = -60; sim.p.z = 1.8;
+  s.gang.raid = { id: 'street', t: 1, pw: 8 }; let m = s.money; sim.gangTick(2); assert.equal(s.gang.raid, null); assert.equal(s.money, m + 8 * GANG.loot); assert.equal(s.gang.wins, 1);
+  s.gang.raid = { id: 'street', t: 1, pw: 9 }; sim.gangTick(2); assert.equal(sim.owns('street').g, 3, 'Niederlage kostet einen Aufpasser');
+  sim.owns('street').g = 0; s.gang.raid = { id: 'street', t: 1, pw: 2 }; sim.gangTick(2); assert.equal(sim.owns('street'), undefined, 'unbewacht verloren');
+  assert.ok(sim.claim('park')); sim.hireGuard('park'); assert.equal(sim.turfIncome, 70); assert.equal(sim.guardWage, GANG.wage);
+  assert.equal(sim.turfOf('bodo'), 'fair'); sim.ev.length = 0; sim.raidT = 0;
+  let seen = 0; for (let i = 0; i < 3000 && !seen; i++) { sim.gangTick(1); if (s.gang.raid) seen = 1; } assert.ok(seen, 'Angriff kommt irgendwann'); assert.ok(sim.ev.some((e) => e.t === 'gang' && e.raid));
+});
