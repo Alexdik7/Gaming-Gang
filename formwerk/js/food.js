@@ -224,3 +224,15 @@ export function fromOFF(p, code) {
   const name = [p.product_name_de || p.product_name || 'Unbenanntes Produkt', (p.brands || '').split(',')[0].trim()].filter(Boolean).join(' · ').slice(0, 60);
   return { id: 'ean' + (code || p.code || ''), n: name, k: Math.round(k), p: num(nu.proteins_100g), c: num(nu.carbohydrates_100g), f: num(nu.fat_100g), por: Math.round(+p.serving_quantity) || 100, code: code || p.code };
 }
+
+/** Schätzen ohne Waage: Handmaße passend zu den Nährwerten (geht so auch für gescannte Produkte). → [[Symbol, Name, Gramm]] */
+export function handMeasures(f) {
+  if (f.rz) return [];
+  if (f.f >= 60) return [['👍', 'Daumenspitze', 5], ['🥄', 'Esslöffel', 12], ['🥄', '2 Esslöffel', 24]];
+  if (f.f >= 40) return [['🤲', 'kleine Handvoll', 25], ['🤲', 'Handvoll', 40], ['🥄', 'Esslöffel', 15]];
+  if (f.f >= 18 && f.p >= 12 && f.c < 10) return [['👍', 'Daumen', 30], ['👍', '2 Daumen', 60], ['✋', 'Handfläche', 100]];
+  if ((f.p >= 15 && f.c < 12 && f.k < 300) || /tofu|tempeh|seitan/i.test(f.n)) return [['✋', 'halbe Handfläche', 60], ['✋', 'Handfläche', 120], ['✋', '2 Handflächen', 240]];
+  if (f.k >= 280 && f.c >= 40) return [['🥄', 'Esslöffel', 12], ['🤲', 'Handvoll', 40], ['🤲', '2 Handvoll', 80]];
+  if (f.k < 60) return [['✊', 'Faust', 150], ['✊', '2 Fäuste', 300], ['🥛', 'Glas', 250]];
+  return [['✊', 'halbe Faust', 75], ['✊', 'Faust', 150], ['✊', '2 Fäuste', 300]];
+}

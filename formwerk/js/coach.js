@@ -126,3 +126,4 @@ export const WEEK1 = [
   [7, 'g_erwartung', 'Lesen: Was ist nach 4, 8, 12 Wochen normal?', 'Damit du dranbleibst'],
 ];
 export const WEEK1_DAYS = ['', 'Startklar machen', 'Erstes Training', 'Ruhetag', 'Zweites Training', 'Ruhetag: Essen im Blick', 'Drittes Training', 'Rückblick'];
+GLOSS.handmass = ['Schätzen mit der Hand', 'Ohne Waage hilft die eigene Hand: Handfläche (ohne Finger) = eine Portion Fleisch, Fisch oder Tofu, etwa 120 g. Faust = Reis, Nudeln, Kartoffeln oder Gemüse, etwa 150 g. Hohle Hand = Nüsse oder Haferflocken, 30–40 g. Daumen = Käse, etwa 30 g; Daumenspitze = Öl oder Butter, etwa 5 g. Das ist grob, aber besser als nichts einzutragen – wiege ruhig ein paar Mal nach, dann wird dein Auge genauer.'];

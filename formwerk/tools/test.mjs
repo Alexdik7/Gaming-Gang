@@ -158,3 +158,12 @@ test('Einsteiger-Hilfe: Varianten, Einstufung, Technik', async () => {
   for (const e of EXERCISES) { assert.ok(C.hasTips(e), 'kein Muster: ' + e.p); const t = C.tips(e); assert.ok(t.ok.length >= 2 && t.err.length >= 2 && t.br); }
   assert.ok(C.tips(by.bankdruecken).w && !C.tips(by.liegestuetz).w);
 });
+
+test('Handmaße passen zur Art des Lebensmittels', async () => {
+  const F = await import('../js/food.js'), g = (id) => F.handMeasures(F.FBY[id]).map((x) => x[1] + ' ' + x[2]).join(', ');
+  for (const f of F.FOODS) { const h = F.handMeasures(f); assert.ok(h.length === 3 && h.every((x) => x[2] > 0), f.id); }
+  const all = Object.fromEntries(F.FOODS.map((f) => [f.id, g(f.id)]));
+  const has = (re, word) => { const ids = F.FOODS.filter((f) => re.test(f.n)); assert.ok(ids.length, 'kein Treffer ' + re); for (const f of ids) assert.ok(all[f.id].includes(word), f.n + ' → ' + all[f.id]); };
+  has(/Hähnchenbrust|Lachs|Tofu/, 'Handfläche'); has(/^Reis \(|Nudeln \(gekocht|Kartoffel/, 'Faust'); has(/Olivenöl|Butter$/, 'Esslöffel'); has(/Mandeln|Walnüsse/, 'Handvoll'); has(/Haferflocken/, 'Handvoll'); has(/Brokkoli|Apfel/, 'Faust');
+  assert.equal(F.handMeasures({ rz: 1, k: 100, p: 5, c: 5, f: 5 }).length, 0);
+});

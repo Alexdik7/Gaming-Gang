@@ -9,7 +9,7 @@ import * as EAT from './eat.js';
 import { FIT, rate, adapt, variant, tips, GLOSS, WEEK1, WEEK1_DAYS } from './coach.js';
 import { dayKey } from './food.js';
 
-const VERSION = '1.8.0';
+const VERSION = '1.9.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -310,7 +310,7 @@ PAGES.session = () => {
     <button class="btn ghost danger" data-a="delsession">Einheit löschen</button>`;
 };
 
-PAGES.gloss = () => head('Begriffe', 'profile') + `<p class="hint">Tippe einen Begriff an.</p>` + [['Training', ['satz', 'wdh', 'pause', 'steigerung', 'aufwaermen', 'rpe', 'belastung', 'muskelkater', 'ruhetag', 'tempo', 'supersatz', 'zirkel', 'deload']], ['Ernährung', ['kcal', 'bedarf', 'defizit', 'ueberschuss', 'makros', 'eiweiss', 'kh', 'fett']]].map(([n, ks]) => `<section class="card glc"><h3>${n}</h3>${ks.map((k) => `<details><summary>${GLOSS[k][0]}</summary><p>${GLOSS[k][1]}</p></details>`).join('')}</section>`).join('');
+PAGES.gloss = () => head('Begriffe', 'profile') + `<p class="hint">Tippe einen Begriff an.</p>` + [['Training', ['satz', 'wdh', 'pause', 'steigerung', 'aufwaermen', 'rpe', 'belastung', 'muskelkater', 'ruhetag', 'tempo', 'supersatz', 'zirkel', 'deload']], ['Ernährung', ['kcal', 'bedarf', 'defizit', 'ueberschuss', 'makros', 'eiweiss', 'kh', 'fett', 'handmass']]].map(([n, ks]) => `<section class="card glc"><h3>${n}</h3>${ks.map((k) => `<details><summary>${GLOSS[k][0]}</summary><p>${GLOSS[k][1]}</p></details>`).join('')}</section>`).join('');
 // ---------- Profil ----------
 PAGES.profile = () => head('Profil') + `
   <section class="card"><label class="fld">Dein Name<input value="${esc(S.profile.name || '')}" placeholder="z. B. Alex" maxlength="16" data-c="myname"></label>
@@ -716,7 +716,7 @@ document.addEventListener('input', (ev) => { if (ev.target.id === 'nx_n' || ev.t
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'wover', 'finish'].includes(U.page)) wake(true); });
 window.addEventListener('pagehide', save);
 
-EAT.install({ glrow, easy, PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, bars, buzz, beep, slide, copy, U: () => U });
+EAT.install({ GLOSS, glrow, easy, PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, bars, buzz, beep, slide, copy, U: () => U });
 load(); reindex();
 if (S.profile.easy == null) { S.profile.easy = S.log.length || S.plans.length ? 0 : 1; if (S.profile.easy) S.profile.guide = { t0: day0(), done: {} }; }
 if (S.cur) U.page = 'workout';

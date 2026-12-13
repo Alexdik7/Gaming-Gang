@@ -1,7 +1,7 @@
 // Oberfläche für Ernährung und Gesundheit: Tagebuch, Ziel, Tagesplan, Scanner, Wasser/Schlaf.
 // Hängt sich über install(ctx) in PAGES/A/C von app.js ein.
 import { S } from './store.js';
-import { suggest, nbadges, shopList, buyAmount, weekReview, recipe, EXCL, FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
+import { suggest, nbadges, shopList, buyAmount, weekReview, recipe, handMeasures, EXCL, FOODS, SLOTS, NGOALS, ACTS, needs, sum, val, dayKey, dayPlan, amount, eanOk } from './food.js';
 import { lookup, search, startScan } from './scan.js';
 
 let X = null;            // Helfer aus app.js
@@ -82,6 +82,7 @@ function foodSheet(food, m, edit = null, g = null) {
     <div class="seg sm">${SLOTS.map((s, i) => `<button data-a="fslot2" data-m="${i}" class="${i === m ? 'on' : ''}">${s}</button>`).join('')}</div>
     <label class="fld big">Wie viel hast du gegessen? (Gramm / ml)<input id="fg" type="number" inputmode="decimal" min="1" value="${g}"></label>
     <div class="chips">${qs.map((q) => `<button class="chip" data-a="fq" data-g="${q}">${q} g</button>`).join('')}${food.u ? (food.rz ? [0.5, 1, 1.5, 2] : [1, 2, 3]).map((n) => `<button class="chip" data-a="fq" data-g="${Math.round(n * food.u)}">${String(n).replace('.', ',')} ${food.rz ? (n === 1 ? 'Portion' : 'Portionen') : 'Stück'}</button>`).join('') : ''}</div>
+    ${handMeasures(food).length ? `<div class="hm"><small>Ohne Waage schätzen <button class="q" data-a="hmq" aria-label="Erklärung">?</button></small><div class="chips">${handMeasures(food).map(([i, n, q]) => `<button class="chip" data-a="fq" data-g="${q}">${i} ${n} <b>≈ ${q} g</b></button>`).join('')}</div></div>` : ''}
     <div id="fsum" class="fsum"></div>
     <button class="btn big" data-a="fsave">${edit === null ? 'Eintragen' : 'Speichern'}</button>${edit === null ? '' : '<button class="btn ghost danger" data-a="fdel">Eintrag löschen</button>'}`);
   fsum();
@@ -136,6 +137,7 @@ async function scanSheet() {
 // ---------- Seiten, Aktionen, Eingaben ----------
 export function install(ctx) {
   X = ctx; const { PAGES, A, C, esc, head, go, render, save, toast } = ctx;
+  A.hmq = () => toast('Grobe Richtwerte mit deiner Hand – mehr unter Profil → Begriffe');
 
   PAGES.food = () => {
     const k = dayOf(), list = diary(k), e = sum(list), set = nutSet(), t = set ? target() : null, left = set ? t.kcal - e.k : 0, b = burned(k);
