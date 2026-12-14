@@ -1,5 +1,6 @@
 // Kapitel 1, zweite Hälfte: Pass, Erlenfurt, Außenposten. Frühere Entscheidungen (Falke, Pass, Ruf) verändern Gespräche, Kämpfe und das Ende.
 import { pflege } from '../ui/pflege.js';
+import { bereit, team as rTeam } from '../world/rueck.js';
 import { handel } from '../ui/laden.js';
 import { say, ask, choose, toast } from '../ui/ui.js';
 import { E, sfx, wait, fadeTo, tween } from '../engine.js';
@@ -30,9 +31,15 @@ export function onMap(G, id) { const f = G.state.flags; if (id === 'erlenpass' &
 // Trainer: Sichtlinie beim Schritt, sonst beim Ansprechen
 async function fight(G, n, W) {
   const s = G.state, t = n.trainer, key = 't:' + n.id;
+  if (bereit(s, n)) {
+    if (!await ask('Du schon wieder! Ich habe geübt. Lust auf einen Rückkampf?', { name: n.name })) return say('Dann ein andermal.', { name: n.name });
+    sfx.enc();
+    if (await G.duel({ ...t, team: rTeam(s, t), name: n.name, look: n.look })) { (s.rueck ||= {})[n.id] = s.steps || 0; s.rueckN = (s.rueckN || 0) + 1; await say('Wieder nichts! Komm später noch mal vorbei.', { name: n.name }); G.autosave(); }
+    return;
+  }
   if (s.flags[key] || t.skip?.(s)) return say(t.after, { name: n.name });
   sfx.enc(); await say(t.pre, { name: n.name });
-  if (await G.duel({ ...t, name: n.name, look: n.look })) { s.flags[key] = true; await say(t.after, { name: n.name }); }
+  if (await G.duel({ ...t, name: n.name, look: n.look })) { s.flags[key] = true; (s.rueck ||= {})[n.id] = s.steps || 0; await say(t.after, { name: n.name }); }
 }
 const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export async function step(G, W) {
