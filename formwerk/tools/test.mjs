@@ -333,6 +333,12 @@ test('Technik-Check: zählt Wiederholungen und erkennt typische Fehler', async (
   { const s = run('dead', 5); assert.equal(s.reps, 5); assert.equal(s.score, 100); assert.equal(run('dead', 5, { top: 150 }).tips[0].key, 'hipup'); assert.equal(run('dead', 5, { arm: 1 }).tips[0].key, 'arms');
     // vom Boden: beginnt unten, das erste Aufrichten zählt mit
     const T = new P.Tracker('dead'); for (let i = 0; i < 4 * 72 + 30; i++) { const t = i / 30, ph = Math.min(4, t / 2.4); T.push(P.fake('dead', ph >= 4 ? 1 : (1 + Math.cos(ph * 2 * Math.PI)) / 2), t); } assert.equal(T.summary().reps, 4); }
+  // v2.7: Dips, Rudern, Schulterdrücken, Hip Thrust
+  assert.equal(P.kindOf({ id: 'dips' }), 'dip'); assert.equal(P.kindOf({ id: 'lh_rudern' }), 'row'); assert.equal(P.kindOf({ id: 'kh_schulterdruecken' }), 'press'); assert.equal(P.kindOf({ id: 'hip_thrust' }), 'thrust');
+  { assert.equal(run('dip', 5).reps, 5); assert.equal(run('dip', 5).score, 100); assert.equal(run('dip', 5, { depth: 45 }).tips[0].key, 'depth'); assert.equal(run('row', 4).reps, 4); assert.equal(run('row', 4, { depth: 50 }).tips[0].key, 'pullin'); }
+  { const up = (kind, n, opt) => { const T = new P.Tracker(kind); for (let i = 0; i < n * 72 + 40; i++) { const t = i / 30, ph = Math.min(n, t / 2.4); T.push(P.fake(kind, ph >= n ? 0 : (1 - Math.cos(ph * 2 * Math.PI)) / 2, opt), t); } return T.summary(); };
+    assert.equal(up('press', 5).reps, 5); assert.equal(up('press', 5).score, 100); assert.equal(up('press', 4, { low: 0.115 }).tips[0].key, 'low'); assert.equal(up('press', 4, { top: 0.1 }).reps, 0, 'Hanteln nur anheben zählt nicht');
+    assert.equal(up('thrust', 5).reps, 5); assert.equal(up('thrust', 5, { top: 150 }).tips[0].key, 'thrust'); }
   { const hold = (opt, stand) => { const T = new P.Tracker('plank'); let st; for (let i = 0; i < 20 * 30; i++) st = T.push(P.fake('plank', 0, stand && i > 300 ? { stand: 1 } : opt), i / 30); return [T.summary(), st]; };
     const [s] = hold({}); assert.ok(s.secs && Math.abs(s.reps - 20) <= 1); assert.equal(s.score, 100);
     const [g] = hold({ sag: 0.07 }); assert.equal(g.tips[0].key, 'sag'); assert.ok(g.score < 20); assert.equal(hold({ sag: -0.09 })[0].tips[0].key, 'pike');

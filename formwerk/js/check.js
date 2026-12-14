@@ -83,13 +83,13 @@ function loop() {
 function done() {
   if (!R) return; const s = R.T.summary(), e = R.e, best = R.best, cur = X.cur(); close();
   if (!s.reps) return X.openSheet(`<h2>Technik-Check</h2><p class="empty">${s.secs ? 'Ich konnte die Halteposition nicht erkennen.' : 'Ich konnte keine Wiederholung erkennen.'} ${X.esc(kindInfo(s.kind).view)} Achte auch auf genug Licht.</p><button class="btn big" data-a="chk" data-id="${e.id}">Nochmal versuchen</button>`);
-  const take = !s.secs && cur && cur.items[cur.i] && cur.items[cur.i].ex === e.id && !cur.items[cur.i].t;
+  const it = cur && cur.items[cur.i], take = it && it.ex === e.id && !!s.secs === !!it.t;
   X.openSheet(`<h2>Technik-Check</h2><p class="lead" style="margin-top:-6px">${X.esc(e.n)} · ${s.secs ? s.reps + ' Sekunden gehalten' : s.reps + ' Wdh erkannt'}</p>
     <div class="chkscore"><b>${s.score}<small>%</small></b><span>${s.score === 100 ? 'Sauber – so weitermachen.' : s.score >= 75 ? 'Gut, ein Punkt zum Verbessern.' : 'Ein paar Punkte zum Verbessern.'}</span></div>
     <ul class="chkl">${s.crit.map((c) => `<li class="${c.ok ? 'ok1' : 'no1'}"><i>${c.ok ? '✓' : '!'}</i>${c.label}${c.bad ? `<small>${c.bad} von ${s.reps} ${s.secs ? 'Sek' : 'Wdh'}</small>` : ''}</li>`).join('')}</ul>
     ${s.tips.length ? `<h3>Darauf achten</h3>${s.tips.map((t) => `<p class="tip bad">${t.text}</p>`).join('')}` : ''}
     ${best && best.f ? `<h3>${s.secs ? 'So sah es aus' : `Wiederholung ${best.n} am ${s.kind === 'pull' ? 'höchsten' : 'tiefsten'} Punkt`}</h3><img class="chkimg" src="${best.url}" alt="Standbild">` : ''}
-    ${take ? `<button class="btn big" data-a="chktake" data-n="${s.reps}">${s.reps} Wdh übernehmen</button>` : ''}
+    ${take ? `<button class="btn big" data-a="chktake" data-n="${s.reps}"${s.secs ? ' data-s="1"' : ''}>${s.secs ? `${s.reps} Sek als Satz eintragen` : `${s.reps} Wdh übernehmen`}</button>` : ''}
     <button class="btn ${take ? 'ghost' : 'big'}" data-a="chk" data-id="${e.id}">Nochmal prüfen</button>
     ${s.rough ? `<p class="hint">${s.rough > 1 ? 'Knie und Füße' : 'Die Füße'} waren nicht durchgehend im Bild – die Tiefe ist deshalb nur geschätzt.</p>` : ''}
     ${s.note ? `<p class="hint">${s.note}</p>` : ''}
@@ -104,7 +104,7 @@ export function install(ctx) {
   Object.assign(ctx.A, {
     chk: (d) => open(ctx.X(d.id)), chkx: () => close(), chkdone: () => done(),
     chkflip: async () => { if (!R || window.__poseFeed) return; stopCam(); R.face = R.face === 'user' ? 'environment' : 'user'; try { R.stream = await camera(R.face); const v = $('#chkv'); v.srcObject = R.stream; await v.play(); } catch (e) { close(); ctx.toast('Kamera nicht verfügbar'); } },
-    chktake: (d) => { const c = ctx.cur(); if (c) { c.in.v = +d.n; ctx.save(); } ctx.closeSheet(); ctx.render(); ctx.toast(d.n + ' Wdh eingetragen – mit „Satz fertig“ bestätigen'); },
+    chktake: (d) => { const c = ctx.cur(); if (d.s) { ctx.closeSheet(); if (c) ctx.logSet(+d.n); return; } if (c) { c.in.v = +d.n; ctx.save(); } ctx.closeSheet(); ctx.render(); ctx.toast(d.n + ' Wdh eingetragen – mit „Satz fertig“ bestätigen'); },
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) close(); });
 }
