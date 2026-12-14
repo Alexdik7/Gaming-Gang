@@ -12,6 +12,10 @@ const IDS = {
   lunge: ['ausfallschritt', 'rueck_ausfall', 'kh_ausfallschritt', 'lh_ausfall', 'bulgarian_kg', 'bulgarian'],
   dead: ['kreuzheben', 'rdl', 'sumo', 'kh_rdl', 'band_rdl'],
   plank: ['plank', 'plank_hoch'],
+  dip: ['dips', 'bank_dips', 'knie_bank_dips', 'erhoehte_bank_dips', 'ring_dips', 'stangen_dips'],
+  row: ['lh_rudern', 'kh_rudern', 'kh_rudern_beid', 'kabelrudern', 'tbar', 'kb_rudern', 'band_rudern', 'australian', 'ring_rudern', 'tisch_rudern'],
+  press: ['schulterdruecken_lh', 'kh_schulterdruecken', 'kb_press', 'band_schulterdruecken'],
+  thrust: ['hip_thrust', 'hip_thrust_kg', 'hip_thrust_kh', 'glute_bridge', 'glute_bridge_hoch', 'glute_bridge_kh'],
 };
 export const kindOf = (e) => (e && Object.keys(IDS).find((k) => IDS[k].includes(e.id))) || '';
 
@@ -46,6 +50,9 @@ const lean = (p, a) => Math.round(ang({ x: p.hip.x, y: p.hip.y - 1 }, p.hip, p.s
 
 export const TEXT = {
   high: ['Höhe', 'Zieh höher – das Kinn soll über die Stange', 'Höher'], hang: ['Unten strecken', 'Unten die Arme fast ganz strecken', 'Ganz aushängen'],
+  pullin: ['Zugweg', 'Zieh weiter – die Ellbogen eng nach hinten', 'Weiter ziehen'], ext: ['Strecken', 'Vorn die Arme fast ganz strecken', 'Arme strecken'],
+  low: ['Ablassen', 'Lass die Hände tiefer ab – etwa bis auf Ohrhöhe', 'Tiefer ablassen'], lockout: ['Ausdrücken', 'Drück oben ganz aus – so hoch wie bei deiner besten Wiederholung', 'Ganz hoch'],
+  thrust: ['Hüfte', 'Drück die Hüfte ganz hoch – Oberkörper und Oberschenkel in einer Linie', 'Hüfte höher'],
   hipup: ['Aufrichten', 'Oben die Hüfte ganz strecken und aufrecht stehen', 'Hüfte strecken'], arms: ['Arme', 'Arme lang lassen – nicht mit den Armen ziehen', 'Arme lang'],
   depth: ['Tiefe', 'Geh tiefer', 'Tiefer'], lock: ['Oben ganz strecken', 'Oben ganz strecken', 'Ganz strecken'],
   lean: ['Oberkörper', 'Brust aufrichten, Oberkörper nicht so weit vorkippen', 'Brust hoch'],
@@ -125,6 +132,49 @@ const KINDS = {
     faults: (r) => [r.top < 156 && 'hipup', r.arm < 135 && 'arms', r.dur < 0.8 && 'fast'].filter(Boolean),
     crit: [['hipup', 'Oben ganz aufgerichtet'], ['arms', 'Arme bleiben lang'], ['fast', 'Ruhiges Tempo']],
   },
+  dip: {
+    name: 'Dips', view: 'Stell das Handy seitlich oder schräg auf. Schultern, Ellbogen und Hände müssen im Bild sein – die Beine nicht.', miss: 'Schultern, Ellbogen und Hände müssen im Bild sein',
+    mode: (p) => ['sh', 'el', 'wr'].every((n) => seen(p[n]) >= VMIN) ? 0 : -1,
+    sig: (p, a, T, q, k3) => joint(p, q, ['sh', 'el', 'wr'], a, k3), down: 115,
+    ok: (p) => p.wr.y > p.sh.y ? '' : 'Geh in den Stütz',
+    at: () => ({}),
+    faults: (r) => [r.min > 115 && 'depth', r.top < 138 && 'lock', r.dur < 0.6 && 'fast'].filter(Boolean),
+    crit: [['depth', 'Tief genug (Ellbogen etwa 90°)'], ['lock', 'Oben gestreckt'], ['fast', 'Ruhiges Tempo']],
+  },
+  row: {
+    name: 'Rudern', view: 'Stell das Handy seitlich oder schräg auf. Schulter, Ellbogen und Hand der Kamera-Seite müssen im Bild sein.', miss: 'Schulter, Ellbogen und Hand müssen im Bild sein',
+    mode: (p) => ['sh', 'el', 'wr'].every((n) => seen(p[n]) >= VMIN) ? 0 : -1,
+    // Leitwinkel: Ellbogen der besser sichtbaren Seite – gestreckt = vorn, gebeugt = herangezogen
+    sig: (p, a, T, q, k3) => joint(p, q, ['sh', 'el', 'wr'], a, k3), down: 115,
+    ok: () => '',
+    at: () => ({}),
+    faults: (r) => [r.min > 110 && 'pullin', r.top < 138 && 'ext', r.dur < 0.6 && 'fast'].filter(Boolean),
+    crit: [['pullin', 'Weit genug herangezogen'], ['ext', 'Vorn fast ganz gestreckt'], ['fast', 'Ruhiges Tempo']],
+  },
+  press: {
+    name: 'Schulterdrücken', view: 'Stell das Handy vor dich, schräg oder seitlich geht auch. Hände, Schultern und Hüfte müssen im Bild sein – auch wenn die Arme oben sind.', miss: 'Hände, Schultern und Hüfte müssen im Bild sein',
+    mode: (p) => ['sh', 'wr', 'hip'].every((n) => seen(p[n]) >= VMIN) ? 0 : -1,
+    // Leitwert: Höhe der Hände über den Schultern, gemessen an der eigenen größten Höhe (180 = ganz oben). Beginnt unten (lift).
+    sig: (p, a, T) => {
+      const b = p.alt, two = seen(b.sh) >= VMIN && seen(b.wr) >= VMIN, d = Math.max(0, two ? (p.sh.y - p.wr.y + b.sh.y - b.wr.y) / 2 : p.sh.y - p.wr.y);
+      const tl = Math.hypot((p.sh.x - p.hip.x) * a, p.sh.y - p.hip.y); T.arm = Math.max(T.arm || 0, 0.6 * tl, Math.min(d, T.dp ?? d)); T.dp = d;
+      return 180 * cl(d / T.arm);
+    }, down: 110, lift: true, travel: 90, // das Hochnehmen der Hanteln auf Schulterhöhe ist noch keine Wiederholung
+    ok: (p, a) => Math.abs(p.sh.y - p.hip.y) > Math.abs(p.sh.x - p.hip.x) * a * 0.7 ? '' : 'Setz oder stell dich aufrecht hin',
+    at: () => ({}),
+    faults: (r) => [r.min > 80 && 'low', r.top < 150 && 'lockout', r.dur < 0.6 && 'fast'].filter(Boolean),
+    crit: [['low', 'Weit genug abgelassen'], ['lockout', 'Oben ganz ausgedrückt'], ['fast', 'Ruhiges Tempo']],
+  },
+  thrust: {
+    name: 'Hip Thrust', view: 'Stell das Handy seitlich auf den Boden. Schultern, Hüfte und Knie müssen im Bild sein.', miss: 'Schultern, Hüfte und Knie müssen im Bild sein',
+    mode: (p) => ['sh', 'hip', 'kn'].every((n) => seen(p[n]) >= VMIN) ? 0 : -1,
+    // Leitwinkel: Hüftwinkel; beginnt unten (lift), der Weg ist kürzer als bei anderen Übungen (travel)
+    sig: (p, a, T, q, k3) => joint(p, q, ['sh', 'hip', 'kn'], a, k3), down: 135, lift: true, travel: 28,
+    ok: () => '',
+    at: () => ({}),
+    faults: (r) => [r.top < 155 && 'thrust', r.dur < 0.6 && 'fast'].filter(Boolean),
+    crit: [['thrust', 'Hüfte oben ganz gestreckt'], ['fast', 'Ruhiges Tempo']],
+  },
   plank: {
     name: 'Plank', view: 'Stell das Handy seitlich oder schräg auf den Boden. Schultern, Hüfte und Beine müssen im Bild sein.', miss: 'Schultern, Hüfte und Beine müssen im Bild sein', hold: true,
     mode: (p) => seen(p.sh) >= VMIN && seen(p.hip) >= VMIN && (seen(p.kn) >= VMIN || seen(p.an) >= VMIN) ? 0 : -1,
@@ -172,14 +222,14 @@ export class Tracker {
       if (this.lo == null || s < this.lo) { this.lo = s; this.tLo = t; this.lTop = s; this.tLT = t; this.loM = K.at(p, asp, q, k3, this); }
       if (s > this.lTop) { this.lTop = s; this.tLT = t; }
       // oben angekommen: 0,4 s kein Anstieg mehr oder es geht schon wieder abwärts
-      if (this.lTop - this.lo >= 40 && (t - this.tLT > 0.4 || s < this.lTop - 12)) {
+      if (this.lTop - this.lo >= (K.travel || 40) && (t - this.tLT > 0.4 || s < this.lTop - 12)) {
         const r = { n: 1, min: Math.round(this.lo), top: Math.round(this.lTop), dur: +((this.tLT - this.tLo) * 2).toFixed(2), tMin: this.tLo, mode: md, ...this.loM };
         r.faults = K.faults(r); this.reps.push(r); rep = r; this.first = true;
       }
     }
     if (this.ph === 'up') {
       this.top = Math.max(this.top, s);
-      if (s < this.top - 25 && s < K.down + 25) { this.ph = 'down'; this.first = true; this.cm = null; this.cur = { t0: t, min: s, top0: this.top, m: K.at(p, asp, q, k3, this), tMin: t, mode: md }; }
+      if (s < this.top - Math.min(25, (K.travel || 40) * 0.6) && s < K.down + 25) { this.ph = 'down'; this.first = true; this.cm = null; this.cur = { t0: t, min: s, top0: this.top, m: K.at(p, asp, q, k3, this), tMin: t, mode: md }; }
     } else if (this.ph === 'down') {
       const c = this.cur;
       if (s < c.min) { c.min = s; c.m = K.at(p, asp, q, k3, this); c.tMin = t; }
@@ -191,7 +241,8 @@ export class Tracker {
       if (t - c.tPeak > 0.4 || s < c.peak - 12) {
         const r = { n: this.reps.length + 1, min: Math.round(c.min), top: Math.round(c.peak), dur: +(c.tPeak - c.t0).toFixed(2), tMin: c.tMin, mode: c.mode || 0, ...c.m };
         // nur echte Wiederholungen zählen: ein kleines Wippen (weniger als 40° Weg) ist keine
-        if (c.top0 - c.min >= 40) { r.faults = K.faults(r); this.reps.push(r); rep = r; }
+        // Übungen, die unten beginnen, werden am Weg nach oben gemessen (ein kleiner Ruck davor soll die erste Wiederholung nicht verschlucken)
+        if ((K.lift ? c.peak : c.top0) - c.min >= (K.travel || 40)) { r.faults = K.faults(r); this.reps.push(r); rep = r; }
         this.ph = 'up'; this.cur = null; this.top = c.peak;
       }
     }
@@ -199,7 +250,7 @@ export class Tracker {
   }
   summary() {
     // eine Wiederholung, die beim Beenden gerade oben ankommt, zählt noch mit
-    if (this.ph === 'rise' && this.cur) { const c = this.cur, r = { n: this.reps.length + 1, min: Math.round(c.min), top: Math.round(c.peak), dur: +(c.tPeak - c.t0).toFixed(2), tMin: c.tMin, mode: c.mode || 0, ...c.m }; r.faults = this.k.faults(r); this.reps.push(r); this.ph = 'up'; this.cur = null; }
+    if (this.ph === 'rise' && this.cur && this.cur.peak - this.cur.min >= Math.max(this.k.travel || 40, 0.7 * (this.cur.top0 - this.cur.min))) { const c = this.cur, r = { n: this.reps.length + 1, min: Math.round(c.min), top: Math.round(c.peak), dur: +(c.tPeak - c.t0).toFixed(2), tMin: c.tMin, mode: c.mode || 0, ...c.m }; r.faults = this.k.faults(r); this.reps.push(r); this.ph = 'up'; this.cur = null; }
     if (this.k.hold) {
       const H = this.H || { t: 0, ok: 0, sag: 0, pike: 0 }, K = this.k, n = Math.round(H.t), sh = (k) => (H.t ? H[k] / H.t : 0);
       const crit = K.crit.map(([key, label]) => ({ key, label, bad: Math.round(H[key]), ok: n > 0 && sh(key) <= 0.2 }));
@@ -207,7 +258,7 @@ export class Tracker {
       return { kind: this.kind, name: K.name, rough: 0, reps: n, secs: true, crit, tips, worst: null, score: n ? Math.round(sh('ok') * 100) : 0, list: [] };
     }
     // eine Wiederholung, die unten begann und beim Beenden gerade oben ankommt
-    if (this.k.lift && !this.first && !this.reps.length && this.lo != null && this.lTop - this.lo >= 40) { const r = { n: 1, min: Math.round(this.lo), top: Math.round(this.lTop), dur: +((this.tLT - this.tLo) * 2).toFixed(2), tMin: this.tLo, mode: 0, ...this.loM }; r.faults = this.k.faults(r); this.reps.push(r); }
+    if (this.k.lift && !this.first && !this.reps.length && this.lo != null && this.lTop - this.lo >= (this.k.travel || 40)) { const r = { n: 1, min: Math.round(this.lo), top: Math.round(this.lTop), dur: +((this.tLT - this.tLo) * 2).toFixed(2), tMin: this.tLo, mode: 0, ...this.loM }; r.faults = this.k.faults(r); this.reps.push(r); }
     const K = this.k, n = this.reps.length, cnt = {};
     for (const r of this.reps) for (const f of r.faults) cnt[f] = (cnt[f] || 0) + 1;
     const crit = K.crit.map(([key, label]) => { const keys = key === 'sag' ? ['sag', 'pike'] : [key], bad = keys.reduce((a, k) => a + (cnt[k] || 0), 0); return { key, label, bad, ok: n > 0 && bad <= Math.floor(n / 4) }; });
@@ -223,6 +274,14 @@ export function fake(kind, d, opt = {}) {
   const rad = (g) => g * Math.PI / 180;
   if (kind === 'pull') {
     const y = 0.12 + 0.3 * (1 - d * (opt.depth ?? 0.75)); lm[9] = { x: 0.45, y: y - 0.07, visibility: 0.9 }; lm[10] = { x: 0.47, y: y - 0.07, visibility: 0.9 }; set('wr', 0.42, 0.12); set('sh', 0.46, y); set('el', 0.38, (0.12 + y) / 2); set('hip', 0.47, y + 0.25); set('kn', 0.47, y + 0.42); set('an', 0.47, y + 0.58);
+  } else if (kind === 'dip' || kind === 'row') {
+    const el = (opt.top ?? 170) - d * (opt.depth ?? 85), ua = 0.14, fa = 0.14, s = { x: 0.5, y: 0.3 }, g = rad(180 - el);
+    set('sh', s.x, s.y); set('el', s.x, s.y + ua); set('wr', s.x + Math.sin(g) * fa, s.y + ua + Math.cos(g) * fa); set('hip', 0.5, 0.56); set('kn', 0.5, 0.74); set('an', 0.5, 0.9);
+  } else if (kind === 'press') {
+    const h = 0.03 + (opt.low ?? 0) + d * ((opt.top ?? 0.3) - 0.03 - (opt.low ?? 0)); set('sh', 0.45, 0.4); set('hip', 0.46, 0.66); set('kn', 0.46, 0.8); set('an', 0.46, 0.94); set('wr', 0.38, 0.4 - h); set('el', 0.36, 0.4 - h / 2 + 0.05);
+  } else if (kind === 'thrust') {
+    const hp = 120 + d * ((opt.top ?? 176) - 120), s = { x: 0.25, y: 0.6 }, tr = 0.22, th = 0.2, hip = { x: s.x + tr * Math.cos(rad((180 - hp) * 0.5)), y: s.y + tr * Math.sin(rad((180 - hp) * 0.5)) };
+    const g = rad((180 - hp) * 0.5); set('sh', s.x, s.y); set('hip', hip.x, hip.y); set('kn', hip.x + th * Math.cos(g), hip.y - th * Math.sin(g)); set('an', hip.x + th * Math.cos(g), 0.85); set('el', 0.2, 0.62); set('wr', 0.18, 0.7);
   } else if (kind === 'dead') {
     const hp = (opt.top ?? 176) - d * (opt.depth ?? 85), hip = { x: 0.5, y: 0.55 }, tr = 0.26, g = rad(180 - hp);
     set('an', 0.5, 0.92); set('kn', 0.5, 0.74); set('hip', hip.x, hip.y); const s = { x: hip.x + Math.sin(g) * tr, y: hip.y - Math.cos(g) * tr }; set('sh', s.x, s.y);
