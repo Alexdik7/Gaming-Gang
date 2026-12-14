@@ -31,7 +31,7 @@ export function onMap(G, id) { const f = G.state.flags; if (id === 'erlenpass' &
 // Trainer: Sichtlinie beim Schritt, sonst beim Ansprechen
 async function fight(G, n, W) {
   const s = G.state, t = n.trainer, key = 't:' + n.id;
-  if (bereit(s, n)) {
+  if (bereit(s, n, W.M)) {
     if (!await ask('Du schon wieder! Ich habe geübt. Lust auf einen Rückkampf?', { name: n.name })) return say('Dann ein andermal.', { name: n.name });
     sfx.enc();
     if (await G.duel({ ...t, team: rTeam(s, t), name: n.name, look: n.look })) { (s.rueck ||= {})[n.id] = s.steps || 0; s.rueckN = (s.rueckN || 0) + 1; await say('Wieder nichts! Komm später noch mal vorbei.', { name: n.name }); G.autosave(); }

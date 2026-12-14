@@ -326,10 +326,21 @@ test('Technik-Check: zählt Wiederholungen und erkennt typische Fehler', async (
   assert.equal(bad(run('push', 5, { depth: 50 })), 'depth'); assert.equal(run('push', 5, { sag: 0.09 }).tips[0].key, 'sag'); assert.equal(run('push', 5, { sag: -0.1 }).tips[0].key, 'pike'); assert.equal(bad(run('push', 5, { top: 132 })), 'lock');
   // Toleranz: Füße nicht im Bild → zählt trotzdem; kurze Aussetzer werden überbrückt; kleines Wippen zählt nicht
   const cut = run('squat', 5, { cut: 1 }); assert.equal(cut.reps, 5); assert.equal(cut.rough, 1);
+  // v2.6: Klimmzug, Ausfallschritt, Kreuzheben, Plank
+  assert.equal(P.kindOf({ id: 'klimmzug' }), 'pull'); assert.equal(P.kindOf({ id: 'rdl' }), 'dead'); assert.equal(P.kindOf({ id: 'plank' }), 'plank'); assert.equal(P.kindOf({ id: 'ausfallschritt' }), 'lunge'); assert.equal(P.kindOf({ id: 'bizeps' }), '');
+  { const s = run('pull', 5); assert.equal(s.reps, 5); assert.equal(s.score, 100); const h = run('pull', 5, { depth: 0.5 }); assert.equal(h.reps, 5); assert.equal(h.tips[0].key, 'high'); }
+  { const s = run('lunge', 4); assert.equal(s.reps, 4); assert.equal(run('lunge', 4, { depth: 55 }).tips[0].key, 'depth'); }
+  { const s = run('dead', 5); assert.equal(s.reps, 5); assert.equal(s.score, 100); assert.equal(run('dead', 5, { top: 150 }).tips[0].key, 'hipup'); assert.equal(run('dead', 5, { arm: 1 }).tips[0].key, 'arms');
+    // vom Boden: beginnt unten, das erste Aufrichten zählt mit
+    const T = new P.Tracker('dead'); for (let i = 0; i < 4 * 72 + 30; i++) { const t = i / 30, ph = Math.min(4, t / 2.4); T.push(P.fake('dead', ph >= 4 ? 1 : (1 + Math.cos(ph * 2 * Math.PI)) / 2), t); } assert.equal(T.summary().reps, 4); }
+  { const hold = (opt, stand) => { const T = new P.Tracker('plank'); let st; for (let i = 0; i < 20 * 30; i++) st = T.push(P.fake('plank', 0, stand && i > 300 ? { stand: 1 } : opt), i / 30); return [T.summary(), st]; };
+    const [s] = hold({}); assert.ok(s.secs && Math.abs(s.reps - 20) <= 1); assert.equal(s.score, 100);
+    const [g] = hold({ sag: 0.07 }); assert.equal(g.tips[0].key, 'sag'); assert.ok(g.score < 20); assert.equal(hold({ sag: -0.09 })[0].tips[0].key, 'pike');
+    const [u, st] = hold({}, 1); assert.ok(Math.abs(u.reps - 10) <= 1, 'Aufstehen hält die Uhr an'); assert.ok(st.hint); }
   { const T = new P.Tracker('squat'); let lost = 0; for (let i = 0; i < 5 * 2.4 * 30 + 20; i++) { const t = i / 30, ph = Math.min(5, t / 2.4), gap = i > 60 && i % 40 < 12; const st = T.push(gap ? null : P.fake('squat', ph >= 5 ? 0 : (1 - Math.cos(ph * 2 * Math.PI)) / 2), t); if (!st.ready) lost++; } assert.equal(lost, 0); assert.ok(T.summary().reps >= 4); }
   assert.equal(run('squat', 5, { depth: 25 }).reps, 0);
   // ohne sichtbaren Körper: nicht bereit, keine Wiederholung
   const T = new P.Tracker('squat'); assert.equal(T.push(null, 0).ready, false); assert.equal(T.push([...Array(33)].map(() => ({ x: 0.5, y: 0.5, visibility: 0.1 })), 0.1).ready, false); assert.equal(T.summary().reps, 0);
-  assert.equal(P.kindOf(by.kniebeuge_kg), 'squat'); assert.equal(P.kindOf(by.liegestuetz), 'push'); assert.equal(P.kindOf(by.klimmzug), '');
+  assert.equal(P.kindOf(by.kniebeuge_kg), 'squat'); assert.equal(P.kindOf(by.liegestuetz), 'push'); assert.equal(P.kindOf(by.klimmzug), 'pull'); assert.equal(P.kindOf(by.bankdruecken), '');
   assert.ok(Math.abs(P.ang({ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }) - 90) < 1e-6);
 });
