@@ -9,7 +9,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '5.0.0';
+const VERSION = '5.1.0';
 $('ver').textContent = 'v' + VERSION;
 let bagOpen = false, bagStill = 0;
 
@@ -117,7 +117,7 @@ function events() {
     else if (e.t === 'crew') { SFX.rank(); toast(`${CREW[e.k].name} ist jetzt <b>${TEAM[e.k][e.lvl].title}</b>: ${TEAM[e.k][e.lvl].text}`, true); }
     else if (e.t === 'breed') { SFX.rank(); toast(`Neue Sorte: <b>${STRAINS[e.k].name}</b> – nur bei dir zu haben!`, true); }
     else if (e.t === 'hire') toast(`<b>${CREW[e.k].name}</b> ist jetzt im Team!`, true);
-    else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
+    else if (e.t === 'cash') { SFX.cash(); if (!e.runner) { const k = sim.streak(e.amt); if (k.bonus) { toast(`🔥 Serie ×${k.n}: <b>+${k.bonus} €</b> Bonus`); setTimeout(() => floater(e.x, 3.5, e.z, `Serie ×${k.n}`, 'g'), 700); } } if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'pal' && e.txt) toast(e.txt);
     else if (e.t === 'gang') { const T = TURFS.find((t) => t.id === (e.raid || e.win || e.hit || e.lost || e.claim || e.guard || e.arm || e.punch || e.fight || e.go || e.back || e.spec));

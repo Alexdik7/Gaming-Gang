@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v5.0.0)
+## Spielablauf (v5.1.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -93,6 +93,7 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v4.5** – Rucksack: die Inventar-Leiste ist zugeklappt (ein Knopf mit Kurzübersicht), antippen klappt sie auf, beim Loslaufen klappt sie wieder zu.
 - ✅ **v4.6** – Shop mit Produktbildern: Samentüten je Sorte, Aromafläschchen, Düngersäcke, Ausbauten und Läden sind gezeichnet (`js/shopart.js`), Eckdaten als kleine Schilder, Bestand als Zahl am Bild.
 - ✅ **v5.0** – Grafik- und Design-Update: gemusterte Böden, Dächer und Wände (Pflaster, Asphalt, Gras, Dielen, Sand, Wasser), neues Tageslicht mit Morgen- und Abendrot und langen Schatten, Nacht mit weichen Lichtkegeln, leuchtenden Fenstern und Ladenschildern – Laternen und die Zimmerlampe beleuchten Figuren wirklich. Neues Startbild, glänzende Anzeigen, Handy im Gehäuse mit Statusleiste und Reitern unten.
+- ✅ **v5.1** – Serie: mehrere eigene Übergaben kurz hintereinander geben einen Bonus (je weitere +5 %, höchstens +25 %).
 - ✅ **v4.4** – Pflanzen je Sorte in 3D: Blütenstände mit Härchen, Pilzkultur (Zauberkappen), Blüten (Mondschein-Chai), Schoten (Drachenatem) – `STRAINS[].form`, `buildPlant` in view.js; Tütchen in der Hand mit Verschluss und Blüte.
 - ✅ **v4.3** – Mischerin Yara (`CREW.mixer`, braucht den Mischtisch, `sim.mixJob()`: erst offene Aufträge, dann Vorrat für bekannte Kunden mit Lieblingsaroma, Schalter „alles veredeln“ `s.mixAll`), neue Sorten- und Aromennamen, Aromen Waldbeere und Vanille, Produktbilder `pic()` in der Inventar-Leiste.
 - ✅ **v4.2** – Wurfbude auf dem Rummelpier: Dosenwerfen als Geschicklichkeitsspiel (20 € Einsatz, 3 Würfe, 3× am Tag, bis 120 €) – `BAL.fairGame`, `sim.boothStart/boothEnd/boothLeft`, Oberfläche `booth()` in main.js.

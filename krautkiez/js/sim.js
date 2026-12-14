@@ -938,6 +938,14 @@ export class Sim {
   price(it) { return Math.max(1, Math.round(this.price0(it) * (1 - Math.min(0.3, this.perk('discount')) - this.evf('discount', 0)))); }
   price0(it) { return it.kind === 'pot' ? 300 + 120 * (this.s.pots.length - 6) : it.kind === 'seed' ? STRAINS[it.strain].seed : it.kind === 'ing' ? MIX[it.mix].pack : it.price; }
   get bizIncome() { return SHOP.reduce((n, it) => n + (it.kind === 'biz' && this.s.ups[it.id] ? it.income : 0), 0); }
+  // v5.1 Serie: mehrere eigene Übergaben kurz hintereinander geben einen Bonus (die Oberfläche meldet jede eigene Übergabe)
+  streak(pay) {
+    const s = this.s, now = s.day * 1440 + (s.t % 1440), k = this.stk ||= { n: 0, t: -1e9 }, B = BAL.streak;
+    k.n = now >= k.t && now - k.t <= B.win ? k.n + 1 : 1; k.t = now;
+    const bonus = Math.round(pay * Math.min(B.max, (k.n - 1) * B.per));
+    if (bonus > 0) { s.money += bonus; s.stat.earned += bonus; this.td.earn += bonus; }
+    return { n: k.n, bonus };
+  }
   canBuy(it) {
     const s = this.s, rk = it.kind === 'seed' ? STRAINS[it.strain].rank : it.kind === 'ing' ? MIX[it.mix].rank : it.rank;
     if (it.kind === 'ing' && !s.ups.mixer) return 'Erst Mischtisch';
