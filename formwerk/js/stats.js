@@ -1,18 +1,32 @@
-// Auswertung: Kalorien (Schätzung über MET), Belastung, Bestwerte, Trends. Kein DOM.
+// Auswertung: Kalorien (Schätzung über MET und Grundumsatz), Belastung, Bestwerte, Trends. Kein DOM.
 const MET = { laufen: 9, gehen: 4.3, radfahren: 7, schwimmen: 7, ergometer: 7, ruder_ergo: 7, crosstrainer: 5.5, stepper: 8.5, seilspringen: 11 };
-const MET_P = { cardio: 7, hiit: 9, plyo: 8, mob: 2.5 };
+const MET_P = { cardio: 7, hiit: 9, plyo: 8, animal: 6, mob: 2.5 };
 export const metOf = (e) => !e ? 4.5 : MET[e.id] || MET_P[e.p] || (e.c === 'c' ? 5 : 4.5);
 
-/** Geschätzter Energieverbrauch einer Einheit in kcal: MET × kg × Stunden, mit der Anstrengung (RPE) gewichtet. */
-export function kcal(s, kg, by) {
+/** Aktivitätslevel 1–5: Faktor für den Tagesbedarf (PAL) und kurze Beschreibung. */
+export const PAL = [1.2, 1.375, 1.55, 1.725, 1.9];
+export const ACT = ['Kaum aktiv – meist Sitzen, kaum Sport', 'Leicht aktiv – 1–2× Sport pro Woche', 'Mittel aktiv – 3–4× Sport pro Woche', 'Sehr aktiv – 5–6× Sport oder Job auf den Beinen', 'Extrem aktiv – täglich hartes Training oder schwere Arbeit'];
+const prof = (p) => typeof p === 'number' ? { kg: p } : (p || {});
+/** Grundumsatz in kcal pro Tag nach Mifflin-St Jeor. Ohne Größe/Alter/Geschlecht: Näherung 24 kcal × kg. */
+export function bmr(p) {
+  p = prof(p); const kg = p.kg || 75;
+  if (!p.cm || !p.age || !p.sex) return Math.round(24 * kg);
+  return Math.round(10 * kg + 6.25 * p.cm - 5 * p.age + (p.sex === 'f' ? -161 : 5));
+}
+/** Tagesbedarf in kcal: Grundumsatz × Aktivitätsfaktor. */
+export const tdee = (p) => Math.round(bmr(p) * PAL[Math.max(0, Math.min(4, (prof(p).act || 2) - 1))]);
+/** Zusätzlich verbrannte kcal einer Einheit (ohne Grundumsatz): (MET − 1) × Grundumsatz pro Stunde × Stunden,
+ *  mit der Anstrengung (RPE) gewichtet. p = Profil {kg, cm, age, sex} oder nur kg. */
+export function kcal(s, p, by) {
+  const ph = bmr(p) / 24, net = (x) => Math.max(0, x - 1);
   let w = 0, m = 0, fix = 0, fixT = 0;
   for (const it of s.items) {
     const e = by[it.ex], n = it.sets.filter((x) => x.done);
-    if (e && e.t && (e.p === 'cardio')) { const sec = n.reduce((a, x) => a + x.v, 0); fix += metOf(e) * kg * sec / 3600; fixT += sec; }
-    else { w += n.length; m += metOf(e) * n.length; }
+    if (e && e.t && (e.p === 'cardio')) { const sec = n.reduce((a, x) => a + x.v, 0); fix += net(metOf(e)) * ph * sec / 3600; fixT += sec; }
+    else { w += n.length; m += net(metOf(e)) * n.length; }
   }
   const rest = Math.max(0, s.dur - fixT), f = 0.8 + ((s.rpe || 6) - 1) / 9 * 0.45;
-  return Math.round(fix * f + (w ? m / w : 0) * kg * rest / 3600 * f * (w ? 1 : 0));
+  return Math.round(fix * f + (w ? m / w : 0) * ph * rest / 3600 * f * (w ? 1 : 0));
 }
 /** Belastung nach der Session-RPE-Methode: Anstrengung × Minuten. */
 export const load = (s) => Math.round((s.rpe || 6) * s.dur / 60);

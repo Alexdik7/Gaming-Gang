@@ -57,7 +57,7 @@ const out = process.argv[2];
   await tap('[data-a=tab][data-p=plans]'); await tap('[data-a=go][data-p=lib]'); await tap('[data-a=go][data-p=skills]'); await tap('[data-a=skill][data-id=klimmzug]'); await shot('17-skills');
   await tap('.step span[data-id=front_lever]'); await shot('18-figur'); await tap('[data-a=close]');
   // eigene Übung
-  await tap('[data-a=go][data-p=lib]'); await tap('[data-a=newex]'); await p.fill('#nx_n', 'Sandsack tragen'); await tap('[data-a=saveex]');
+  await tap('[data-a=go][data-p=lib]'); await tap('[data-a=newex]'); await p.fill('#nx_n', 'Sandsack tragen'); await tap('[data-a=saveex]'); ok(await p.evaluate(() => FW.S().custom.length === 0), 'eigene Übung ohne Muskel gespeichert'); await tap('[data-a=nxmus][data-k=unterarm]'); await tap('[data-a=saveex]');
   ok(await p.evaluate(() => FW.S().custom.length === 1), 'eigene Übung fehlt');
   // Neuladen behält alles
   await p.reload(); ok(await p.evaluate(() => FW.S().log.length === 6 && FW.S().plans.length === 1), 'Speichern klappt nicht');

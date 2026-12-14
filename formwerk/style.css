@@ -37,6 +37,8 @@ small { color: var(--mu); font-size: 13px; display: block; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 4px; }
 .tiles div { background: var(--c1); border-radius: 14px; padding: 12px 4px; text-align: center; font-size: 11px; color: var(--mu); }
 .tiles b { display: block; font-size: 20px; color: var(--tx); letter-spacing: -.02em; }
+.tiles.two { grid-template-columns: 1fr 1fr; }
+.row .fld input { min-width: 0; width: 100%; }
 .opt, .ex { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--c1); border-radius: var(--r); padding: 14px; margin: 8px 0; border: 1.5px solid transparent; transition: transform .1s, border-color .15s; animation: in .25s ease both; }
 .opt > i, .ex > i { font-style: normal; font-size: 26px; flex: none; color: var(--mu); }
 .opt span, .ex span, .prev span, .step span { flex: 1; min-width: 0; }
@@ -139,6 +141,8 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 .setline { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-top: 1px solid var(--ln); padding-top: 10px; }
 .setline b { font-size: 18px; white-space: nowrap; } .setline span { color: var(--mu); font-size: 13px; text-align: right; }
 .stps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 12px 0 4px; }
+.setline em.side { font-style: normal; color: var(--ac); }
+.wait { text-align: center; color: var(--mu); font-size: 13px; margin: 12px 0 -4px; }
 .stp { display: flex; align-items: center; background: var(--c2); border-radius: 16px; padding: 4px; }
 .stp button { width: 44px; height: 60px; font-size: 26px; font-weight: 700; color: var(--ac); flex: none; }
 .stp button:active { transform: scale(.85); }
@@ -186,6 +190,8 @@ textarea { min-height: 84px; margin: 6px 0; font-size: 13px; }
 .olist .ic { flex: none; }
 .olist li { display: flex; align-items: center; gap: 6px; background: var(--c1); border-radius: 14px; padding: 8px 8px 8px 12px; border-left: 3px solid transparent; }
 .olist li > div { flex: 1; min-width: 0; } .olist b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .olist small { color: var(--mu); font-size: 12px; }
+.olist .ic.go { color: var(--ac); }
+.ovl { color: var(--mu); font-size: 12px; margin: 14px 0 0; text-align: center; }
 .olist li.on { border-left-color: var(--ac); } .olist li.dd { border-left-color: var(--ok); } .olist li.sk { opacity: .5; }
 .mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font-weight: 600; } .mrow small { color: var(--mu); font-weight: 400; }
 .stp.sm { width: 170px; flex: none; } .stp.sm button { height: 44px; width: 44px; font-size: 22px; } .stp.sm b { font-size: 19px; font-variant-numeric: tabular-nums; }
@@ -399,3 +405,40 @@ body { background: radial-gradient(120% 60% at 50% -10%, #1b1f2b 0%, var(--bg) 6
 .dimg { width: 100%; border-radius: 12px; } .bno { margin: 8px 0 0; } .cnt2 { display: block; font-weight: 400; color: var(--mu); font-size: 12px; }
 .ngs.sm2 { grid-template-columns: repeat(4, 1fr); gap: 6px; } .ngs.sm2 .ng { padding: 10px 4px; } .ngs.sm2 .ng b { font-size: 12px; }
 .ngs.sm2 .ng { background: var(--c2); text-align: center; } .ngs.sm2 .ng i { display: block; font-style: normal; font-size: 20px; }
+/* Baukasten für eigene Animationen */
+.edwrap { background: radial-gradient(circle at 50% 40%, #2a2f3d, #171a22); border-radius: 16px; border: 1.5px solid var(--ln); }
+.edstage { touch-action: none; aspect-ratio: 130 / 122; height: auto; -webkit-user-select: none; user-select: none; }
+.edstage .ghost { opacity: .22; }
+.edstage .hn .hit { fill: transparent; }
+.edstage .hn .dot { fill: var(--ac); stroke: #0d0f14; stroke-width: 1.2; }
+.edstage .hn.k-h .dot, .edstage .hn.k-s .dot { fill: var(--ac2); }
+.edstage .hn.on .dot { fill: #fff; stroke: var(--ac); stroke-width: 1.6; }
+.edstage .lab { fill: #fff; font-size: 5.5px; font-weight: 700; paint-order: stroke; stroke: #0d0f14; stroke-width: 1.6px; }
+#nx_ed .row .btn, #ed_host .row .btn, .sh .row .btn { margin: 4px 0; font-size: 14px; }
+.fld input[type=range] { width: 100%; accent-color: var(--ac); background: none; border: 0; padding: 0; min-height: 40px; -webkit-appearance: auto; appearance: auto; }
+.edprev { position: sticky; top: -16px; z-index: 3; background: var(--bg); padding: 16px 0 6px; margin-top: -10px; }
+.edprev .media.anim { width: min(100%, 34vh); margin: 0 auto; }
+.edstage .lab.dim { fill: var(--mu); stroke: none; font-weight: 600; font-size: 4.5px; }
+.edstage .hn.jt .dot { fill: #0d0f14; stroke: var(--ac); stroke-width: 1.5; }
+.edstage .hn.jt.on .dot { fill: #fff; stroke: var(--ac); }
+.edstage .hn.mir .dot { opacity: .55; }
+.edstage .pr.band { stroke: #ff8a3d; stroke-width: 1.6; }
+.edstage .pr.gear { stroke-width: 4.5; }
+.edstage .gearf { fill: var(--ac); stroke: #0d0f14; stroke-width: .8; }
+.edstage .near.thin, .edstage .far.thin { stroke-width: 3; }
+/* Pause groß in der Mitte der Übersicht */
+.rc.rp { background: var(--c1); }
+.rc.rp svg { position: absolute; inset: -6%; width: 112%; height: 112%; transform: rotate(-90deg); pointer-events: none; }
+.rc.rp circle { fill: none; stroke: var(--c2); stroke-width: 5; } .rc.rp #restring { stroke: var(--ac); stroke-linecap: round; transition: stroke-dashoffset .2s linear; }
+.rc.rp b { font-size: 36px; font-variant-numeric: tabular-nums; color: var(--ac); } .rc.rp span { text-transform: uppercase; letter-spacing: .08em; }
+.rc.rp div { display: flex; gap: 6px; margin-top: 6px; position: relative; } .rc.rp button { background: var(--c2); border-radius: 9px; padding: 6px 9px; font-weight: 700; font-size: 12px; color: var(--tx); }
+.chip.sub { background: #3a2a1c; color: var(--ac2); box-shadow: inset 0 0 0 1px var(--ac); }
+.mureg { margin: 10px 0 -4px; font-size: 12px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: .06em; }
+.hint .chip { display: inline-block; padding: 2px 8px; font-size: 11px; vertical-align: 1px; }
+/* v2.1: aus Kastel Sports übernommen */
+.chip.c-p { color: #ff9d8a; }
+@keyframes rin { from { transform: translate(-50%, -50%) scale(.9); } }
+#main.still .card, #main.still .hero, #main.still .wcard, #main.still .rn, #main.still .bars i, #main.still .logo, #sheet.still, #sheet.still .sh { animation: none; }
+.media canvas.b3 { margin: 0; }
+.rn { animation: rin .3s ease both; }
+.rn em { left: auto; right: -4px; bottom: -2px; transform: none; }

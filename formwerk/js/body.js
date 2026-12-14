@@ -3,7 +3,8 @@
 // Winkel gelesen, mit den echten Körpermaßen neu aufgebaut, am Kontaktpunkt verankert und per IK auf das Skelett gelegt.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { moveOf, joints, phase, L, _test } from './anim.js';
+import { moveOf, joints, phase, L, _test, ownReset } from './anim.js';
+import { musclesOf, MUSF } from './plans.js';
 
 const V3 = THREE.Vector3, Qn = THREE.Quaternion;
 const X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
@@ -11,11 +12,15 @@ const W = 900, H = 600, TH = 200;
 const COL = { body: 0xdcd6cf, joint: 0x343947, hot: 0xff7a2f, steel: 0x8b94a8, dark: 0x3b4152, wood: 0x5a6074 };
 let B = null, find = null, cache = new Map(), az = 0, failed = false, pace = null;
 
-// Welche Körperteile leuchten bei welchem Muskel? [Knochen-Muster, Seite: 1 vorn, -1 hinten, 0 beide]
+// Welche Körperteile leuchten bei welchem Muskel? [Knochen-Muster, Seite: 1 vorn, -1 hinten, 0 beide, Abstand zum Gelenk]
+// Feine Muskeln aus MUSF (plans.js); primäre leuchten kräftig, sekundäre schwächer.
 const HOT = {
-  brust: [[/^(spine_03|clavicle)/, 1]], lat: [[/^spine_0[23]/, -1]], ruecken: [[/^(spine_03|clavicle|neck)/, -1]], schulter: [[/^clavicle/, 0], [/^upperarm/, 0, 0.14]],
-  bizeps: [[/^upperarm/, 1]], trizeps: [[/^upperarm/, -1]], unterarm: [[/^(lowerarm|hand)/, 0]], bauch: [[/^(spine_0[12]|pelvis)/, 1]], ruecken_u: [[/^spine_0[12]/, -1]],
-  po: [[/^pelvis/, -1], [/^thigh/, -1, 0.16]], quad: [[/^thigh/, 1]], beinb: [[/^thigh/, -1]], waden: [[/^calf/, 0]], ganz: [],
+  brust: [[/^(spine_03|clavicle)/, 1]], brust_o: [[/^clavicle/, 1]], schulter_v: [[/^upperarm/, 1, 0.14]], schulter_s: [[/^clavicle/, 0], [/^upperarm/, 0, 0.12]], schulter_h: [[/^upperarm/, -1, 0.14]],
+  rotatoren: [[/^clavicle/, -1], [/^upperarm/, 0, 0.08]], serratus: [[/^spine_03/, 1, 0.12]], nacken: [[/^(neck|head)/, -1]], trapez: [[/^(neck|clavicle)/, -1]], ruecken_m: [[/^spine_03/, -1]],
+  lat: [[/^spine_0[23]/, -1]], ruecken_u: [[/^spine_0[12]/, -1]], bizeps: [[/^upperarm/, 1]], trizeps: [[/^upperarm/, -1]], unterarm: [[/^(lowerarm|hand)/, 0]],
+  bauch: [[/^(spine_0[12]|pelvis)/, 1]], bauch_s: [[/^spine_0[12]/, 1]], hueftb: [[/^pelvis/, 1], [/^thigh/, 1, 0.16]],
+  po: [[/^pelvis/, -1], [/^thigh/, -1, 0.16]], po_s: [[/^pelvis/, -1], [/^thigh/, 0, 0.1]], adduktoren: [[/^thigh/, 0, 0.3]], quad: [[/^thigh/, 1]], beinb: [[/^thigh/, -1]],
+  waden: [[/^calf/, -1]], schienbein: [[/^calf/, 1]],
 };
 
 function basis(d, n, out) {
@@ -103,7 +108,16 @@ function meta(m) {
   if (m.c2 !== undefined) c2 = m.c2;
   return m._m = { an, c2, floor, grip: grip || has('db') || has('bb') || has('kb') || has('cable') || has('band') || has('wheel') };
 }
+// Baukasten-Animationen (m.ed): Punkte sind echte Positionen (Seitenebene + seitlicher Abstand in m), keine Richtungen.
+// Kein Verschieben an einen Kontaktpunkt, kein Kürzen: die 3D-Figur steht genau dort, wo der Baukasten sie zeigt.
+function edBuild(m, t) {
+  const J = joints(m, t), M = meta(m), u = B.U, ank = B.rest.foot_l.p.y / u, wr = 0.045 / u;
+  const fl = (r, foot) => (M.floor && r[1] >= 88 ? [r[0], 90 - (foot ? ank : wr)] : [r[0], r[1]]);
+  const P = { h: J.h, s: J.s, arm: fl(J.raw.ha), arm2: fl(J.raw.ha2), leg: fl(J.raw.f, 1), leg2: fl(J.raw.f2, 1), armj: J.hint.ha || J.arm[0], arm2j: J.hint.ha2 || J.arm2[0], legj: J.hint.f || J.leg[0], leg2j: J.hint.f2 || J.leg2[0] };
+  return { P, J, stand: true, M, ed: 1 };
+}
 function rebuild(m, t) {
+  if (m.ed) return edBuild(m, t);
   const J = joints(m, t), M = meta(m), u = B.U, k = { t: B.len.torso / u, a1: B.len.a1 / u, a2: B.len.a2 / u, l1: B.len.l1 / u, l2: B.len.l2 / u };
   const dir = (p, q) => { const x = q[0] - p[0], y = q[1] - p[1], d = Math.hypot(x, y) || 1; return [x / d, y / d]; };
   const add = (p, d, l) => [p[0] + d[0] * l, p[1] + d[1] * l];
@@ -147,7 +161,7 @@ function limb(side, upper, lower, end, root, target, pole, l1, l2, defPole) {
 }
 
 function pose(m, t) {
-  const { P, J, stand, M } = rebuild(m, t), b = B.bones, r = B.rest, fz = B.fz;
+  const { P, J, stand, M, ed } = rebuild(m, t), b = B.bones, r = B.rest, fz = B.fz;
   for (const n of ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head', 'clavicle_l', 'clavicle_r']) b[n].quaternion.copy(r[n].l);
   // Rumpf: Drehung um die Querachse
   const ut = to3(P.s).sub(to3(P.h)).normalize(), d0 = B.shC.clone().sub(B.hipC).normalize(), ang = (v) => Math.atan2(v.z, v.y);
@@ -162,15 +176,19 @@ function pose(m, t) {
   if (shr) for (const sd of ['l', 'r']) { const n = 'clavicle_' + sd, loc = r[n].q.clone().invert().multiply(new Qn().setFromAxisAngle(Z, shr * Math.sign(r[n].p.x || (sd === 'l' ? 1 : -1)))).multiply(r[n].q); b[n].quaternion.copy(r[n].l).multiply(loc); }
   const hdA = ((A.hd || 0) + ((Bp.hd ?? A.hd ?? 0) - (A.hd || 0)) * t) * Math.PI / 180;
   if (hdA) { const loc = r.neck_01.q.clone().invert().multiply(new Qn().setFromAxisAngle(X, hdA)).multiply(r.neck_01.q); b.neck_01.quaternion.copy(r.neck_01.l).multiply(loc); }
+  // Physio-Bewegungen: Kopf seitlich neigen (hs) / drehen (hr), Oberkörper gegen das Becken drehen (rt) – Grad
+  const iv = (k) => ((A[k] || 0) + ((Bp[k] ?? A[k] ?? 0) - (A[k] || 0)) * t) * Math.PI / 180, hsA = iv('hs'), hrA = iv('hr'), rtA = iv('rt');
+  if (hsA || hrA) { const w = new Qn().setFromAxisAngle(Z, hsA * fz).multiply(new Qn().setFromAxisAngle(Y, hrA)), loc = r.neck_01.q.clone().invert().multiply(w).multiply(r.neck_01.q); b.neck_01.quaternion.multiply(loc); }
+  if (rtA) for (const n of ['spine_01', 'spine_02', 'spine_03']) { const loc = r[n].q.clone().invert().multiply(new Qn().setFromAxisAngle(Y, rtA / 3)).multiply(r[n].q); b[n].quaternion.multiply(loc); }
   pel.updateMatrixWorld(true);
   const out = {};
   for (const [side, key, raw] of [[B.near, '', 'ha'], [B.far, '2', 'ha2']]) {
     const root = b['upperarm_' + side].getWorldPosition(new V3()), sg = Math.sign(r['upperarm_' + side].p.x), lat = J.lat[raw];
     const x = lat == null ? root.x : sg * lat, tg = to3(P['arm' + key], x), sh = to3(P.s, root.x);
     // seitliche Auslenkung: Reichweite in der Ebene entsprechend kürzen
-    const dx = x - root.x; if (Math.abs(dx) > 0.01) { const v = tg.clone().sub(sh); v.x = 0; const rr = v.length(), nr = Math.sqrt(Math.max(0, rr * rr - dx * dx)); tg.copy(sh).addScaledVector(v.normalize(), nr); tg.x = x; }
-    tg.add(root.clone().sub(sh).setX(0));
-    const pole = to3(P['arm' + key + 'j'], root.x + dx * 0.5 + sg * (m.el || 0)).add(root.clone().sub(sh).setX(0));
+    const dx = x - root.x; if (!ed && Math.abs(dx) > 0.01) { const v = tg.clone().sub(sh); v.x = 0; const rr = v.length(), nr = Math.sqrt(Math.max(0, rr * rr - dx * dx)); tg.copy(sh).addScaledVector(v.normalize(), nr); tg.x = x; }
+    if (!ed) tg.add(root.clone().sub(sh).setX(0));
+    const jl = J.jlat && J.jlat[raw], pole = ed ? to3(P['arm' + key + 'j'], jl != null ? sg * jl : root.x + dx * 0.5) : to3(P['arm' + key + 'j'], jl != null ? sg * jl : root.x + dx * 0.5 + sg * (m.el || 0)).add(root.clone().sub(sh).setX(0));
     const o = limb(side, 'upperarm_', 'lowerarm_', 'hand_', root, tg, pole, B.len.a1, B.len.a2, new V3(sg * 0.3, -0.2, -fz));
     const flat = M.floor && J.raw[raw][1] >= 88 && o.d2.y < -0.35;
     if (flat) { setWorldQuat(b['hand_' + side], basis(new V3(0, 0, fz), new V3(0, -1, 0), new Qn()).multiply(B.base['hand_' + side])); }
@@ -179,9 +197,9 @@ function pose(m, t) {
   for (const [side, key, raw] of [[B.near, '', 'f'], [B.far, '2', 'f2']]) {
     const root = b['thigh_' + side].getWorldPosition(new V3()), sg = Math.sign(r['thigh_' + side].p.x), lat = J.lat[raw];
     const x = lat == null ? root.x : sg * lat, tg = to3(P['leg' + key], x), hc = to3(P.h, root.x), dx = x - root.x;
-    if (Math.abs(dx) > 0.01) { const v = tg.clone().sub(hc); v.x = 0; const rr = v.length(), nr = Math.sqrt(Math.max(0, rr * rr - dx * dx)); tg.copy(hc).addScaledVector(v.normalize(), nr); tg.x = x; }
-    tg.add(root.clone().sub(hc).setX(0));
-    const pole = to3(P['leg' + key + 'j'], root.x + dx * 0.5 + sg * Math.abs(dx) * 0.4).add(root.clone().sub(hc).setX(0));
+    if (!ed && Math.abs(dx) > 0.01) { const v = tg.clone().sub(hc); v.x = 0; const rr = v.length(), nr = Math.sqrt(Math.max(0, rr * rr - dx * dx)); tg.copy(hc).addScaledVector(v.normalize(), nr); tg.x = x; }
+    if (!ed) tg.add(root.clone().sub(hc).setX(0));
+    const jl = J.jlat && J.jlat[raw], pole = ed ? to3(P['leg' + key + 'j'], jl != null ? sg * jl : root.x + dx * 0.5) : to3(P['leg' + key + 'j'], jl != null ? sg * jl : root.x + dx * 0.5 + sg * Math.abs(dx) * 0.4).add(root.clone().sub(hc).setX(0));
     const o = limb(side, 'thigh_', 'calf_', 'foot_', root, tg, pole, B.len.l1, B.len.l2, new V3(0, 0.2, fz));
     if (M.floor && J.raw[raw][1] >= 88 && o.d2.y < -0.62) setWorldQuat(b['foot_' + side], r['foot_' + side].q);
     out['foot' + key] = o.e;
@@ -210,10 +228,13 @@ function buildProps(m) {
     if (p[0] === 'band') for (const k of ['', '2']) { const o = cyl(0.008, 1, COL.hot, 'y'); g.add(o); dyn.push((h) => between(o, h['hand' + k], h['foot' + k])); }
     if (p[0] === 'cable') { const o = cyl(0.006, 1, COL.dark, 'y'), hb = cyl(0.014, 0.5, COL.steel); g.add(o, hb); const fx = new V3(0, y(p[2]), z(p[1])); dyn.push((h) => { const c = h.hand.clone().add(h.hand2).multiplyScalar(0.5); c.addScaledVector(h.fore, 0.08); hb.position.copy(c); hb.scale.x = Math.max(0.3, Math.abs(h.hand.x - h.hand2.x) / 0.5 + 0.3); between(o, c, fx); }); }
     if (p[0] === 'bb') { const o = new THREE.Group(), bar = cyl(0.014, 2.0, COL.steel); o.add(bar); for (const s of [-1, 1]) for (const [i, rr] of [[0, 0.21], [1, 0.21]]) { const pl = cyl(p[1] === 'k' ? 0.09 : rr, 0.035, i ? COL.dark : COL.hot); pl.position.x = s * (0.78 + i * 0.045); o.add(pl); } g.add(o); dyn.push((h) => { o.position.copy(h.hand).add(h.hand2).multiplyScalar(0.5).addScaledVector(h.fore.clone().add(h.fore2).normalize(), 0.085); }); }
-    if (p[0] === 'db') for (const k of ['', '2']) { const o = new THREE.Group(), ax = p[1] === 'z' ? 'z' : 'x'; o.add(cyl(0.013, 0.2, COL.steel, ax)); for (const s of [-1, 1]) { const w = cyl(0.05, 0.06, COL.hot, ax); w.position[ax] = s * 0.1; o.add(w); } g.add(o); dyn.push((h) => o.position.copy(h['hand' + k]).addScaledVector(h['fore' + k], 0.085)); }
+    if (p[0] === 'db') for (const k of p[2] === 1 ? [''] : ['', '2']) { const o = new THREE.Group(), ax = p[1] === 'z' ? 'z' : 'x'; o.add(cyl(0.013, 0.2, COL.steel, ax)); for (const s of [-1, 1]) { const w = cyl(0.05, 0.06, COL.hot, ax); w.position[ax] = s * 0.1; o.add(w); } g.add(o); dyn.push((h) => o.position.copy(h['hand' + k]).addScaledVector(h['fore' + k], 0.085)); }
     if (p[0] === 'kb') for (const k of p[1] === 2 ? ['', '2'] : ['']) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 14), mat(COL.hot)); o.castShadow = true; g.add(o); dyn.push((h) => o.position.copy(h['hand' + k]).addScaledVector(h['fore' + k], 0.19)); }
     if (p[0] === 'ring') for (const k of ['', '2']) { const o = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 10, 28), mat(COL.wood)), st = cyl(0.006, 1, COL.dark, 'y'); o.rotation.y = Math.PI / 2; g.add(o, st); dyn.push((h) => { const c = h['hand' + k].clone().addScaledVector(h['fore' + k], 0.07); o.position.copy(c).add(new V3(0, 0.1, 0)); between(st, o.position.clone().add(new V3(0, 0.1, 0)), new V3(c.x, 3, c.z)); }); }
     if (p[0] === 'wheel') { const o = cyl(0.09, 0.05, COL.hot), ax = cyl(0.012, 0.5, COL.steel); const w = new THREE.Group(); w.add(o, ax); g.add(w); dyn.push((h) => { w.position.copy(h.hand).add(h.hand2).multiplyScalar(0.5); w.position.y = 0.09; w.position.z += 0.02 * B.fz; }); }
+    // Miniband um beide Knöchel; Band von der Hand zu einem festen Punkt (Tür/Sprossenwand): ['bandx', x, y, seitlich in m]
+    if (p[0] === 'loop') { const o = cyl(0.01, 1, COL.hot, 'y'); g.add(o); dyn.push((h) => between(o, h.foot.clone().add(new V3(0, 0.1, 0)), h.foot2.clone().add(new V3(0, 0.1, 0)))); }
+    if (p[0] === 'bandx') { const o = cyl(0.008, 1, COL.hot, 'y'), post = cyl(0.025, 2.1, COL.dark, 'y'), fx = new V3(Math.sign(B.rest['upperarm_' + B.near].p.x) * p[3], y(p[2]), z(p[1])); post.position.set(fx.x, 1.05, fx.z); g.add(o, post); dyn.push((h) => between(o, h.hand.clone().addScaledVector(h.fore, 0.07), fx)); }
     if (p[0] === 'rope') { const o = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.007, 6, 40, Math.PI * 1.55), mat(COL.hot)); o.rotation.y = Math.PI / 2; g.add(o); dyn.push((h, t) => { o.position.set(0, h.hand.y, h.hand.z); o.rotation.set(0, Math.PI / 2, 0); o.rotateZ(t * Math.PI * 2 + 0.7); }); }
   }
   return { g, dyn };
@@ -234,36 +255,63 @@ function setMove(m) {
     m._fit = { c, r: Math.max(s.y * 0.5, Math.hypot(s.z, s.x * 0.6) * 0.5, 0.55) * 1.12 };
   }
 }
-function paint(mus) {
-  const key = typeof mus === 'string' ? mus : JSON.stringify(mus); if (B.hot === key) return; B.hot = key;
-  const rules = typeof mus === 'string' ? HOT[mus] || [] : Object.entries(mus || {}).flatMap(([k, w]) => (HOT[k] || []).map((r) => [r[0], r[1], r[2], w])), base = new THREE.Color(COL.body), hot = new THREE.Color(COL.hot), c = new THREE.Color();
+function paint(e) {
+  const mp = e.map, ms = mp ? null : musclesOf(e), key = mp ? JSON.stringify(mp) : ms.p.join() + '|' + ms.s.join();
+  if (B.hot === key) return; B.hot = key;
+  const rl = (l, w) => l.flatMap((k) => (HOT[k] || []).map(([re, side, near]) => [re, side, near || 0, w]));
+  const rules = mp ? Object.entries(mp).flatMap(([g, w]) => rl(HOT[g] ? [g] : Object.keys(MUSF).filter((k) => MUSF[k][1] === g), w * 0.9)) : [...rl(ms.p, 0.9), ...rl(ms.s, 0.4)];
+  const base = new THREE.Color(COL.body), hot = new THREE.Color(COL.hot), c = new THREE.Color();
   B.meshes.filter((m) => m.userData.body).forEach((m) => {
     const { dom, front, dist } = m.userData.v, col = m.geometry.attributes.color;
     for (let i = 0; i < dom.length; i++) {
       let k = 0;
-      for (const [re, side, near, w = 1] of rules) if (re.test(dom[i]) && (near ? dist[i] < near : true)) k = Math.max(k, w * (side ? Math.max(0, Math.min(1, front[i] * side * 2.2 + 0.35)) : 1));
-      c.copy(base).lerp(hot, k * 0.9); col.setXYZ(i, c.r, c.g, c.b);
+      for (const [re, side, near, w] of rules) if (re.test(dom[i]) && (near ? dist[i] < near : true)) k = Math.max(k, w * (side ? Math.max(0, Math.min(1, front[i] * side * 2.2 + 0.35)) : 1));
+      c.copy(base).lerp(hot, k); col.setXYZ(i, c.r, c.g, c.b);
     }
     col.needsUpdate = true;
   });
 }
 function shoot(e, t, w, h, turn, zoom = 1) {
-  const m = moveOf(e); setMove(m); paint(e.map || e.m);
+  const m = moveOf(e); setMove(m); paint(e);
   const hands = pose(m, t); m._p.dyn.forEach((f) => f(hands, t));
-  const f = m._fit, a = ((m.view === 'front' ? 62 : m.view === 'back' ? -40 : 30) + turn) * Math.PI / 180, el = 0.16, nx = Math.sign(B.rest['upperarm_' + B.near].p.x);
-  const asp = w / h, fov = B.cam.fov * Math.PI / 360, dist = f.r / Math.sin(fov) / Math.min(1, asp * 0.9) * (w === TH ? 0.74 : 1) * zoom;
+  const f = m._fit, a = ((m.cam ?? (m.view === 'front' ? 62 : m.view === 'back' ? -40 : 30)) + turn) * Math.PI / 180, el = 0.16, nx = Math.sign(B.rest['upperarm_' + B.near].p.x);
+  const asp = w / h, fov = B.cam.fov * Math.PI / 360, dist = f.r / Math.sin(fov) / Math.min(1, asp * 0.9) * (zoom === 'full' ? 1.4 : (w === TH ? 0.74 : 1) * zoom);
   B.cam.aspect = asp; B.cam.updateProjectionMatrix();
+  B.cam.clearViewOffset();
   B.cam.position.set(f.c.x + nx * Math.cos(el) * Math.cos(a) * dist, f.c.y + Math.sin(el) * dist, f.c.z + B.fz * Math.cos(el) * Math.sin(a) * dist); B.cam.lookAt(f.c);
   B.sun.position.set(f.c.x + nx * 2.2, f.c.y + 4.5, f.c.z + B.fz * 2.6); B.sun.target.position.copy(f.c);
   B.rim.position.set(f.c.x - nx * 3, f.c.y + 2, f.c.z - B.fz * 3); B.rim.target.position.copy(f.c);
   B.disc.scale.setScalar(Math.max(0.9, f.r * 1.05)); B.disc.position.set(f.c.x, -0.002, f.c.z);
   B.renderer.setViewport(0, H - h, w, h); B.renderer.setScissor(0, H - h, w, h); B.renderer.setScissorTest(true);
+  if (zoom === 'full') centerIn(w, h);
   B.renderer.render(B.scene, B.cam);
+}
+/** Rundes Vorschaubild: erst weit gefasst und ohne Boden malen, die Pixel von Figur und Gerät suchen, dann den Bildausschnitt
+ *  so legen, dass ihre Mitte in der Bildmitte liegt und alles in den Kreis passt (Radius 0.88 des Rahmens). */
+let scratch = null;
+function centerIn(w, h) {
+  const fl = B.floor.visible, dc = B.disc.visible; B.floor.visible = B.disc.visible = false;
+  B.renderer.render(B.scene, B.cam); B.floor.visible = fl; B.disc.visible = dc;
+  if (!scratch) scratch = document.createElement('canvas'); scratch.width = w; scratch.height = h;
+  const x = scratch.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, w, h); x.drawImage(B.renderer.domElement, 0, 0, w, h, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, pts = [];
+  let x0 = w, x1 = -1, y0 = h, y1 = -1;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 40) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; pts.push(i, j); }
+  if (x1 < 0) return;
+  const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2; let r = 4;
+  for (let k = 0; k < pts.length; k += 2) r = Math.max(r, Math.hypot(pts[k] + 0.5 - cx, pts[k + 1] + 0.5 - cy));
+  const s = r / (Math.min(w, h) / 2) / 0.88, sw = w * s, sh = h * s;
+  B.cam.setViewOffset(w, h, cx - sw / 2, cy - sh / 2, sw, sh);
 }
 function blit(cv, w, h) { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(B.renderer.domElement, 0, 0, w, h, 0, 0, cv.width, cv.height); }
 
 function frame(ts) {
   requestAnimationFrame(frame);
+  paintAll(ts);
+}
+/** Sofort malen, direkt nach dem Neuaufbau der Seite: sonst sind neue Leinwände bis zum nächsten Bild leer und die Figur blitzt dunkel. */
+export function paintNow() { paintAll(performance.now()); }
+function paintAll(ts) {
   if (!B || document.hidden) return;
   const sheet = document.querySelector('#sheet.on'), vh = innerHeight;
   for (const cv of document.querySelectorAll('canvas.b3[data-live]')) {
@@ -279,8 +327,10 @@ function frame(ts) {
     const r = cv.getBoundingClientRect(); if (r.bottom < -300 || r.top > vh + 300 || !r.width) continue;
     const id = cv.dataset.ex, e = find(id); if (!e) { cv.classList.add('ok'); continue; }
     if (cv.width !== TH) { cv.width = TH; cv.height = TH; }
-    let c = cache.get(id);
-    if (!c) { if (n++ >= 3) break; const m = moveOf(e); shoot(e, m.th ?? (m.hold ? 0.5 : 0.7), TH, TH, 0); c = document.createElement('canvas'); c.width = c.height = TH; c.getContext('2d').drawImage(B.renderer.domElement, 0, 0, TH, TH, 0, 0, TH, TH); cache.set(id, c); }
+    // data-full: ganze Figur samt Gerät mit Rand (für runde Rahmen), sonst knapp eingepasst.
+    const full = 'full' in cv.dataset, key = full ? id + '#full' : id;
+    let c = cache.get(key);
+    if (!c) { if (n++ >= 3) break; const m = moveOf(e); shoot(e, m.th ?? (m.hold ? 0.5 : 0.7), TH, TH, 0, full ? 'full' : 1); c = document.createElement('canvas'); c.width = c.height = TH; c.getContext('2d').drawImage(B.renderer.domElement, 0, 0, TH, TH, 0, 0, TH, TH); cache.set(key, c); }
     cv.getContext('2d').drawImage(c, 0, 0); done(cv);
   }
 }
@@ -297,7 +347,13 @@ export function initBody(finder, sex) {
   document.addEventListener('pointermove', (ev) => { if (drag) az = drag.a - (ev.clientX - drag.x) * 0.6; });
   const end = () => { drag = null; }; document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 }
-export async function setSex(sex) { if (B && B.sex === sex) return; const old = B; B = null; cache.clear(); if (old) { old.renderer.dispose(); old.renderer.forceContextLoss(); } for (const k of Object.values(_test.MOVES)) { delete k._p; delete k._fit; delete k._m; } document.querySelectorAll('canvas.b3.ok:not([data-live])').forEach((c) => c.classList.remove('ok')); await load(sex); }
+export async function setSex(sex) { if (B && B.sex === sex) return; const old = B; B = null; cache.clear(); if (old) { old.renderer.dispose(); old.renderer.forceContextLoss(); } for (const k of Object.values(_test.MOVES)) { delete k._p; delete k._fit; delete k._m; } ownReset(); document.querySelectorAll('canvas.b3.ok:not([data-live])').forEach((c) => c.classList.remove('ok')); await load(sex); }
+/** Standbild einer Übung neu zeichnen lassen (nach dem Bearbeiten ihrer Animation). */
+export function forget(id) { cache.delete(id); cache.delete(id + '#full'); document.querySelectorAll(`canvas.b3[data-ex="${id}"]:not([data-live])`).forEach((c) => c.classList.remove('ok')); }
+/** Körpermaße der geladenen Figur in Bild-Einheiten (für den Baukasten), sonst null. */
+export function dims() { if (!B) return null; const u = B.U; return { U: u, torso: B.len.torso / u, a1: B.len.a1 / u, a2: B.len.a2 / u, l1: B.len.l1 / u, l2: B.len.l2 / u, sho: Math.abs(B.rest.upperarm_l.p.x), hip: Math.abs(B.rest.thigh_l.p.x), foot: B.rest.foot_l.p.y / u }; }
+/** Haltung einer Bibliotheks-Bewegung so, wie die 3D-Figur sie zeigt (2D, echte Maße) – Vorlage für den Baukasten. */
+export function realPose(m, t) { if (!B) return null; const { P, J, M } = rebuild(m, t); return { P, J, M }; }
 /** fn(e, m) → Bewegungsstand 0…1 oder null (dann läuft die normale Schleife) – für das Tempo im Training. */
 export const setPace = (fn) => { pace = fn; };
 export const bodyState = () => ({ ready: !!B, failed, cached: cache.size });
