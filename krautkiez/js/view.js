@@ -88,7 +88,7 @@ export function figure(look, cap, seed = -1) {
     cash: (t) => { box(t, 0x8fd06a, 0.2, 0.11, 0.02, 0, 0.06, 0.1); box(t, 0xdff3d0, 0.07, 0.07, 0.025, 0, 0.06, 0.1); },
     can: (t) => { mesh('cyl', 0x3f8fd0, 0.11, 0.2, 0.11, 0, 0.02, 0.06, t); const sp = box(t, 0x3f8fd0, 0.045, 0.045, 0.24, 0, 0.08, 0.24); sp.rotation.x = -0.5; box(t, 0x2f6fa8, 0.1, 0.03, 0.06, 0, 0.14, 0.34); box(t, 0x2f6fa8, 0.03, 0.16, 0.03, 0, 0.1, -0.08); t.rotation.x = 0.45; },
     scis: (t) => { for (const s of [-1, 1]) { const b = box(t, 0xd5d9de, 0.025, 0.02, 0.26, 0, 0.02, 0.16); b.rotation.y = s * 0.28; mesh('cyl', 0xf08a3c, 0.035, 0.02, 0.035, s * 0.05, 0.02, 0.0, t); } },
-    bag: (t) => { box(t, 0xeaf6e0, 0.15, 0.17, 0.05, 0, 0.04, 0.1); box(t, 0x5aa84a, 0.11, 0.08, 0.055, 0, 0.01, 0.1); },
+    bag: (t) => { box(t, 0xeef4f0, 0.15, 0.17, 0.045, 0, 0.04, 0.1); box(t, 0x3a8fd0, 0.15, 0.03, 0.05, 0, 0.115, 0.1); mesh('sph', 0x6fae3f, 0.05, 0.055, 0.03, 0, 0.02, 0.1, t); mesh('sph', 0xe8842a, 0.014, 0.02, 0.012, 0.02, 0.04, 0.125, t); },
     seed: (t) => { box(t, 0xb98a55, 0.14, 0.17, 0.1, 0, 0.03, 0.08); box(t, 0x6dbb58, 0.08, 0.06, 0.105, 0, 0.03, 0.08); },
     spray: (t) => { mesh('cyl', 0xf2f0ea, 0.055, 0.2, 0.055, 0, 0.04, 0.08, t); box(t, 0xd8342a, 0.07, 0.06, 0.13, 0, 0.17, 0.11); },
     fert: (t) => { box(t, 0xf08a3c, 0.15, 0.2, 0.1, 0, 0.04, 0.08); box(t, 0xfff3c4, 0.09, 0.07, 0.105, 0, 0.06, 0.08); },
@@ -442,9 +442,13 @@ export class View {
     if (!k) return;
     const st = STRAINS[k];
     g.leafM = new T.MeshLambertMaterial({ color: st.col, side: T.DoubleSide });
-    const stem = mesh('cyl', 0x4f7a34, 0.035, 1.2, 0.035, 0, 0.6, 0, g.plant); stem.geometry = STEM;
+    const form = st.form || 'cola', shroom = form === 'shroom';
     g.leaves = [];
-    for (let l = 0; l < 5; l++) for (let a = 0; a < 4; a++) {
+    if (shroom) {   // Pilzkultur: Substrat und kleine Stifte statt Stängel und Blättern
+      for (const [x, z, r] of [[0, 0, 0.2], [0.14, 0.1, 0.12], [-0.13, -0.1, 0.13]]) mesh('sph', 0x5a4030, r, 0.06, r, x, 0.03, z, g.plant);
+      for (const [x, z] of [[0.1, -0.12], [-0.16, 0.08], [0.02, 0.17], [0.2, 0.02]]) { mesh('cyl', 0xf3ead8, 0.014, 0.12, 0.014, x, 0.08, z, g.plant); mesh('sph', 0xd9c9a0, 0.03, 0.022, 0.03, x, 0.15, z, g.plant); }
+    } else { const stem = mesh('cyl', 0x4f7a34, 0.035, 1.2, 0.035, 0, 0.6, 0, g.plant); stem.geometry = STEM; }
+    for (let l = 0; l < (shroom ? 0 : 5); l++) for (let a = 0; a < 4; a++) {
       const ang = a * 1.571 + l * 0.8, y = 0.2 + l * 0.24, sc = 0.52 - l * 0.065;
       const leaf = new T.Mesh(LEAF, g.leafM); leaf.castShadow = true; leaf.receiveShadow = true;
       leaf.position.set(Math.sin(ang) * 0.03, y, Math.cos(ang) * 0.03); leaf.scale.set(sc, sc, sc);
@@ -453,8 +457,27 @@ export class View {
     }
     g.buds = [];
     const bm = new T.MeshLambertMaterial({ color: st.bud, emissive: st.bud, emissiveIntensity: 0.15 });
-    for (const [x, y, z, s] of [[0, 1.28, 0, 0.13], [0.16, 1.0, 0.1, 0.09], [-0.15, 0.95, -0.08, 0.09], [0.05, 0.75, -0.18, 0.08], [-0.1, 0.7, 0.17, 0.08]])
-      { const b = mesh('sph', bm, s, s * 1.5, s, x, y, z, g.plant); b.bs = s; g.buds.push(b); }
+    // Frucht je Sorte: Blütenstand mit Härchen, Pilz, Blüte oder Schote (Gruppe wird in update skaliert)
+    const hair = new T.MeshLambertMaterial({ color: 0xe8842a }), white = new T.MeshLambertMaterial({ color: 0xfff6e6 });
+    const P = shroom ? [[0, 0.04, 0, 0.13], [0.2, 0.04, 0.1, 0.09], [-0.18, 0.04, -0.08, 0.1], [0.05, 0.04, -0.2, 0.08], [-0.1, 0.04, 0.2, 0.075]]
+      : [[0, 1.28, 0, 0.13], [0.16, 1.0, 0.1, 0.09], [-0.15, 0.95, -0.08, 0.09], [0.05, 0.75, -0.18, 0.08], [-0.1, 0.7, 0.17, 0.08]];
+    P.forEach(([x, y, z, s], n) => {
+      const b = new T.Group(); b.position.set(x, y, z); b.bs = s; b.material = bm; b.scale.set(s, s * 1.5, s); g.plant.add(b); g.buds.push(b);
+      if (shroom) {
+        mesh('cyl', white, 0.3, 1.7, 0.3, 0, 0.85, 0, b); mesh('sph', bm, 1.15, 0.6, 1.15, 0, 1.8, 0, b); mesh('cyl', white, 1.0, 0.08, 1.0, 0, 1.68, 0, b);
+        for (let i = 0; i < 5; i++) { const a = i * 1.257 + n; mesh('sph', white, 0.17, 0.08, 0.17, Math.sin(a) * 0.6, 2.2 - (i % 2) * 0.08, Math.cos(a) * 0.6, b); }
+      } else if (form === 'pod') {
+        b.rotation.z = (n % 2 ? 1 : -1) * 0.35; mesh('sph', 0x3f7a2a, 0.34, 0.2, 0.34, 0, 0.1, 0, b);
+        mesh('cone', bm, 0.42, 2.0, 0.42, 0, -0.95, 0, b).rotation.x = Math.PI; mesh('sph', bm, 0.42, 0.3, 0.42, 0, 0.02, 0, b);
+      } else if (form === 'bloom') {
+        for (let i = 0; i < 6; i++) { const a = i * 1.047; const p = mesh('sph', bm, 0.6, 0.12, 0.34, Math.sin(a) * 0.62, 0.05, Math.cos(a) * 0.62, b); p.rotation.y = a + 1.571; }
+        mesh('sph', 0xf2c544, 0.36, 0.26, 0.36, 0, 0.1, 0, b);
+      } else {
+        mesh('sph', bm, 0.8, 1, 0.8, 0, 0, 0, b);
+        for (let i = 0; i < 6; i++) { const a = i * 1.047 + n, yy = -0.55 + (i % 3) * 0.5; mesh('sph', bm, 0.48, 0.42, 0.48, Math.sin(a) * 0.55, yy, Math.cos(a) * 0.55, b); mesh('sph', hair, 0.13, 0.2, 0.13, Math.sin(a + 0.5) * 0.78, yy + 0.25, Math.cos(a + 0.5) * 0.78, b); }
+        mesh('cone', 0x4f7a34, 0.5, 0.5, 0.5, 0, -1.05, 0, b).rotation.x = Math.PI;
+      }
+    });
   }
 
   npcView(id) {
