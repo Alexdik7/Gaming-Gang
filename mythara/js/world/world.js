@@ -1,4 +1,5 @@
 // Oberwelt: Bewegung (Gehen/Rennen/Reiten), Kamera, tiefensortierte Objekte, Licht & Tageszeit, Partikel, Feldkräfte
+import { bereit } from './rueck.js';
 import { FISH } from '../data/data.js';
 import { mkMon } from '../data/mon.js';
 import { rollWx, drawWx } from './wx.js';
@@ -113,7 +114,7 @@ export class World {
   hint() {
     hud.hint = null; if (this.busy || this.p.moving || top() !== this) return;
     const [x, y] = this.front(), t = this.thingAt(x, y), n = this.npcAt(x, y) || this.overCounter(x, y, t);
-    if (n) hud.hint = n.beast ? 'Ansehen' : 'Sprechen'; else if (this.items.some(i => i.x === x && i.y === y)) hud.hint = 'Aufheben'; else if (t?.lager) hud.hint = 'Lager'; else if (t?.text) hud.hint = 'Lesen';
+    if (n) hud.hint = n.beast ? 'Ansehen' : 'Sprechen'; else if (this.items.some(i => i.x === x && i.y === y)) hud.hint = 'Aufheben'; else if (t?.lager) hud.hint = 'Lager'; else if (t?.beere) hud.hint = (this.s.beeren?.[t.beere] || 0) > (this.s.steps || 0) ? 'Ansehen' : 'Pflücken'; else if (t?.text) hud.hint = 'Lesen';
     else if (this.ch(x, y) === 'b') hud.hint = this.s.flags.schneiden ? 'Schneiden' : 'Ansehen';
     else if (this.ch(x, y) === 'r') hud.hint = this.s.flags.brecher ? 'Zerschlagen' : 'Ansehen';
     else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') hud.hint = this.M.tauch && this.s.flags.tauchen ? 'Eisloch' : this.s.flags.eisbohrer ? 'Eisfischen' : 'Ansehen';
@@ -126,6 +127,7 @@ export class World {
     else { const it = this.items.find(i => i.x === x && i.y === y), t = this.thingAt(x, y);
       if (it) { s.flags[it.id] = true; this.items = this.items.filter(i => i !== it); await this.G.give(it.item, it.n); }
       else if (t?.lager) { const { lager } = await import('../ui/team.js'); await say('Die Lagertruhe der Hüter. Hier ruhen deine Mythen, die gerade nicht im Team sind.'); await lager(this.G); }
+      else if (t?.beere) { const { pfluecken } = await import('./beeren.js'); await pfluecken(this.G, t); }
       else if (t?.text) await say(t.text);
       else if (this.ch(x, y) === '~' && this.M.fisch && this.ch(this.p.x, this.p.y) === 'e') { if (this.M.tauch && s.flags.tauchen && await this.M.tauch(this.G, this)) { /* getaucht */ } else if (s.flags.eisbohrer) { this.busy = false; await this.fish(); } else await say('Ein Loch im Eis, frisch gesägt. Darunter zieht etwas Silbernes vorbei. Ohne Eisangel kommst du nicht heran.'); }
       else if (this.ch(x, y) === '~' && !this.p.swim) { if (s.flags.schwimmen) await this.swimStart(x, y); else await say('Das Wasser ist tief und die Strömung stark. Ohne Hilfe kommst du hier nicht weiter.'); }
@@ -257,7 +259,7 @@ export class World {
       else if (ch === ':') { const near = Math.abs(p.px - x * T) < 10 && Math.abs(p.py - y * T) < 10 && p.moving; D.push([y * T + 15.5, obj('tall', ((Math.floor(t * 2.2 + x * 1.3 + y) % 3) + (near ? 1 : 0)) + 4 * ((x * 5 + y * 3) % 4)), X, Y]); }
     }
     for (const b of this.houses) D.push([(b.y + b.h) * T - 2, b.art.img, b.x * T + b.art.ox - cx, b.y * T + b.art.oy - cy]);
-    for (const o of this.things) { const s = obj(o.t, o.t === 'machine' || o.t === 'stove' ? Math.floor(t * 3) % 4 : o.dry ? 1 : o.v || 0); D.push([(o.y + o.hh) * T - 1, s, o.x * T - cx + ((o.w * T - s.width) >> 1), (o.y + o.hh) * T - s.height - cy]); }
+    for (const o of this.things) { const s = obj(o.t, o.t === 'machine' || o.t === 'stove' ? Math.floor(t * 3) % 4 : o.dry ? 1 : o.beere ? o.art * 2 + ((this.s.beeren?.[o.beere] || 0) > (this.s.steps || 0) ? 1 : 0) : o.v || 0); D.push([(o.y + o.hh) * T - 1, s, o.x * T - cx + ((o.w * T - s.width) >> 1), (o.y + o.hh) * T - s.height - cy]); }
     for (const i of this.items) D.push([i.y * T + 14, null, i.x * T - cx, i.y * T - cy, 'item']);
     for (const n of this.npcs) { if (n.beast) { const sp = this.G.species(n.beast); D.push([n.py + 14, critter(sp.main, sp.accent, Math.floor(t * 2) % 2), n.px - 2 - cx, n.py - 3 - cy]); } else D.push([n.py + 14, actor(n.look, n.dir, n.moving ? 'walk' : 'idle', n.moving ? n.ph : Math.floor(t * 1.2 + n.x) % 2), n.px - 4 - cx, n.py - 17 - cy - (n.big ? 0 : 0)]); }
     D.push([p.py + 14.2, null, 0, 0, 'player']);
@@ -346,6 +348,7 @@ export class World {
     const vor = this.M.vorrat?.(this.s); // Solmere: Wasserschlauch / Sanduhr als kleiner Balken über der Figur
     if (vor != null) { const x = Math.round(this.p.px - this.cam.x - 4), y = Math.round(this.p.py - this.cam.y - 24); c.fillStyle = 'rgba(20,16,30,.8)'; c.beginPath(); c.roundRect(x, y, 24, 5, 2); c.fill(); c.fillStyle = vor.col || (vor.k < 0.25 ? '#ff6a4a' : '#5ac0f0'); c.fillRect(x + 1, y + 1, Math.max(0, Math.round(22 * vor.k)), 3); }
     if (!this.M.indoor && this.s.wx) drawWx(c, this.s.wx, E.LW, E.LH, E.t);
+    for (const n of this.npcs) if (!n.alert && bereit(this.s, n)) { const x = n.px - this.cam.x + 8, y = n.py - this.cam.y - 15; c.fillStyle = '#ffd166'; c.strokeStyle = '#1a1626'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(x - 5, y - 7, 10, 11, 3); c.fill(); c.stroke(); label(c, '!', x, y - 6.5, 9, '#1a1626', 'center', 800); c.lineWidth = 1; }
     for (const n of this.npcs) if (n.alert) { const x = n.px - this.cam.x + 8, y = n.py - this.cam.y - 16 - Math.abs(Math.sin(E.t * 14)) * 3; c.fillStyle = '#ffffff'; c.strokeStyle = '#1a1626'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(x - 6, y - 8, 12, 14, 4); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 2, y + 6); c.lineTo(x, y + 10); c.lineTo(x + 2, y + 6); c.fill(); label(c, '!', x, y - 7, 11, '#d83a2a', 'center', 800); c.lineWidth = 1; }
     if (this.p.hidden) return;
     const t = this.s.time, night = this.night(), hh = String(Math.floor(t)).padStart(2, '0'), mm = String(Math.floor(t % 1 * 6) * 10).padStart(2, '0');

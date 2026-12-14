@@ -27,7 +27,7 @@ const out = process.argv[2];
   await tap('[data-a=tab][data-p=plans]'); await p.fill('#pcode', code); await tap('[data-a=pload]'); ok(await p.evaluate(() => FW.S().plans.length === 2 && FW.S().plans[1].days[0].items.length === 7), 'Plan-Code nicht geladen');
   await p.evaluate(() => { FW.S().plans.pop(); });
   // Supersatz im Plan: Übung 1 + 2
-  await tap('[data-a=tab][data-p=plans]'); await tap('.opt'); await tap('[data-a=ss][data-i="0"]'); ok(await p.evaluate(() => FW.S().plans[0].days[0].items[0].ss === 1), 'Supersatz nicht gesetzt'); await shot('07b-supersatz');
+  await p.evaluate(() => { FW.S().profile.easy = 0; }); await tap('[data-a=tab][data-p=plans]'); await tap('.opt'); await tap('[data-a=ss][data-i="0"]'); ok(await p.evaluate(() => FW.S().plans[0].days[0].items[0].ss === 1), 'Supersatz nicht gesetzt'); await shot('07b-supersatz');
   await tap('[data-a=tab][data-p=home]'); await tap('[data-a=start]');
   // Übersicht im Kreis: Übung öffnen, Sätze ändern, überspringen, umsortieren
   await tap('[data-a=wov]'); ok((await p.$$('.ring .rn')).length === await p.evaluate(() => FW.S().cur.items.length) && await p.evaluate(() => FW.S().cur.items.filter((i) => i.warm).length >= 2), 'Kreis unvollständig'); await shot('10a-uebersicht');
@@ -57,7 +57,7 @@ const out = process.argv[2];
   await tap('[data-a=tab][data-p=plans]'); await tap('[data-a=go][data-p=lib]'); await tap('[data-a=go][data-p=skills]'); await tap('[data-a=skill][data-id=klimmzug]'); await shot('17-skills');
   await tap('.step span[data-id=front_lever]'); await shot('18-figur'); await tap('[data-a=close]');
   // eigene Übung
-  await tap('[data-a=go][data-p=lib]'); await tap('[data-a=newex]'); await p.fill('#nx_n', 'Sandsack tragen'); await tap('[data-a=saveex]');
+  await tap('[data-a=go][data-p=lib]'); await tap('[data-a=newex]'); await p.fill('#nx_n', 'Sandsack tragen'); await tap('[data-a=saveex]'); ok(await p.evaluate(() => FW.S().custom.length === 0), 'eigene Übung ohne Muskel gespeichert'); await tap('[data-a=nxmus][data-k=unterarm]'); await tap('[data-a=saveex]');
   ok(await p.evaluate(() => FW.S().custom.length === 1), 'eigene Übung fehlt');
   // Neuladen behält alles
   await p.reload(); ok(await p.evaluate(() => FW.S().log.length === 6 && FW.S().plans.length === 1), 'Speichern klappt nicht');

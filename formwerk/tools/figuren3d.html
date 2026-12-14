@@ -11,12 +11,12 @@ const q = new URLSearchParams(location.search), by = Object.fromEntries(EXERCISE
 let list = EXERCISES; if (!q.has('alle')) { const seen = new Set(); list = list.filter((e) => { const m = moveOf(e); if (seen.has(m)) return false; seen.add(m); return true; }); }
 if (q.get('ids')) list = q.get('ids').split(',').map((i) => by[i]);
 list = list.slice(+q.get('von') || 0, (+q.get('von') || 0) + (+q.get('n') || 36));
-initBody((id) => by[id], q.get('sex') || 'm');
+initBody((id) => by[id], { sex: q.get('sex') || 'm', hair: q.get('hair') || '', hcol: q.get('hcol') || 'braun', tone: q.get('tone') || 'gebraeunt', beard: +q.get('beard') || 0, fat: +q.get('fat') || 0, cm: +q.get('cm') || 0 }); // ?fat=1&cm=190&tone=hell&hair=buzz&hcol=blond&beard=1
 const wait = () => new Promise((r) => { const t = setInterval(() => { if (bodyState().ready || bodyState().failed) { clearInterval(t); r(); } }, 50); });
 await wait();
 const g = document.getElementById('g'); if (q.get('cols')) g.style.gridTemplateColumns = `repeat(${q.get('cols')},1fr)`;
 for (const e of list) { const d = document.createElement('div');
-  for (const t of [0, 1]) { const c = document.createElement('canvas'); c.width = c.height = 300; const src = _dbg.shoot(e, t, 300, 300, +q.get('az') || 0); c.getContext('2d').drawImage(src, 0, 0, 300, 300, 0, 0, 300, 300); d.appendChild(c); }
+  for (const t of [0, 1]) { const c = document.createElement('canvas'), px = +q.get('px') || 300; c.width = c.height = px; const src = _dbg.shoot(e, t, px, px, +q.get('az') || 0); c.getContext('2d').drawImage(src, 0, 0, px, px, 0, 0, px, px); d.appendChild(c); }
   d.appendChild(document.createTextNode(e.n)); g.appendChild(d); }
 window.fertig = list.length;
 </script>

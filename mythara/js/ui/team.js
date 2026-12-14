@@ -4,6 +4,7 @@ import { Beast } from '../art/beasts.js';
 import { SPECIES, MOVES, TYPES, STATUS, ABIL, ITEMS, STATN, NATURES } from '../data/data.js';
 import { stat, roleOf, maxHp, specOf, monName, restore, natText, abilOf, hearts, ap, apMax, moveNote } from '../data/mon.js';
 import { FELD } from '../world/feld.js';
+import { HEGE } from '../world/hege.js';
 import { panel, label, font, wrap, COL, ask, toast, selFrame, pointer, choose } from './ui.js';
 
 const chip = (c, st, x, y) => { const S = STATUS[st]; c.fillStyle = S.c; c.beginPath(); c.roundRect(x, y, 19, 8, 4); c.fill(); label(c, S.k, x + 9.5, y + 1, 5.5, '#10141f', 'center', 800); };
@@ -178,7 +179,12 @@ class Team {
   drawUI(c) {
     const W = E.LW, H = E.LH; c.fillStyle = `rgba(8,10,24,${0.9 * this.k})`; c.fillRect(0, 0, W, H); c.globalAlpha = this.k;
     label(c, 'Dein Team', 12, 8 + E.top, 13, COL.gold, 'left', 800);
-    label(c, this.cmp >= 0 ? 'Wähle die zweite Mythe zum Vergleich' : this.grab >= 0 ? 'Wähle den Tauschplatz' : 'Antippen: auswählen · nochmal: Menü', W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500);
+    if (!(this.G.state.ei && this.cmp < 0 && this.grab < 0)) label(c, this.cmp >= 0 ? 'Wähle die zweite Mythe zum Vergleich' : this.grab >= 0 ? 'Wähle den Tauschplatz' : 'Antippen: auswählen · nochmal: Menü', W - 12, 12 + E.top, 6.5, COL.dim, 'right', 500);
+    const ei = this.G.state.ei; if (ei && this.cmp < 0 && this.grab < 0) { const rest = Math.max(0, ei.bis - (this.G.state.steps || 0)), q = Math.min(1, 1 - rest / HEGE.brut), wob = rest < 100 ? Math.sin(E.t * 9) * 0.14 : 0, x0 = W - 118, y = 5 + E.top;
+      panel(c, x0, y, 108, 20, { r: 7, line: 'rgba(242,193,78,.45)' }); c.save(); c.translate(x0 + 11, y + 10); c.rotate(wob); c.fillStyle = '#10142a'; c.beginPath(); c.ellipse(0, 0, 6, 7.5, 0, 0, 7); c.fill(); c.fillStyle = '#f4ecd0'; c.beginPath(); c.ellipse(0, 0, 4.8, 6.3, 0, 0, 7); c.fill();
+      c.fillStyle = TYPES[SPECIES[ei.sp].types[0]].c; for (const [x, yy, r] of [[-1.5, -2.2, 1.5], [1.8, 0.8, 1.2], [-1, 3, 1]]) { c.beginPath(); c.arc(x, yy, r, 0, 7); c.fill(); } c.restore();
+      label(c, rest > 100 ? `Ei: noch ~${Math.ceil(rest / 50) * 50} Schritte` : rest > 20 ? 'Das Ei wackelt.' : 'Gleich schlüpft es!', x0 + 21, y + 3, 6.5, COL.gold, 'left', 600);
+      c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.roundRect(x0 + 21, y + 13, 80, 3, 1.5); c.fill(); c.fillStyle = '#f2c14e'; c.beginPath(); c.roundRect(x0 + 21, y + 13, Math.max(2, 80 * q), 3, 1.5); c.fill(); }
     this.rows().forEach((r, i) => { const m = this.L[i], S = SPECIES[m.sp], on = i === this.i, mx = maxHp(m), k = Math.max(0, m.hp / mx);
       panel(c, r.x, r.y, r.w, r.h, { r: 7, line: i === this.grab ? COL.teal : i === this.cmp ? COL.gold : 'rgba(255,255,255,.18)', top: on ? 'rgba(74,86,150,.98)' : 'rgba(30,36,64,.95)', bot: on ? 'rgba(40,48,96,.98)' : undefined });
       if (on) { selFrame(c, r.x, r.y, r.w, r.h, 7); pointer(c, 1, r.y + r.h / 2, '#ffd65a'); } if (i === this.grab) { c.strokeStyle = COL.teal; c.lineWidth = 2; c.setLineDash([4, 3]); c.beginPath(); c.roundRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 6); c.stroke(); c.setLineDash([]); c.lineWidth = 1; }

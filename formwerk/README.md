@@ -4,7 +4,19 @@ Web-App fürs iPhone (über „Zum Home-Bildschirm“): Ziel wählen, Trainingsp
 
 Live: https://alexdik7.github.io/Gaming-Gang/formwerk/
 
-## Was die App kann (v1.0.0)
+## Was die App kann (v2.2.0)
+- **Neu in v2.2:** Technik-Check mit der Kamera (im Training und im Übungsblatt, vorerst Kniebeugen und Liegestütze): Körperpunkt-Erkennung MediaPipe Pose läuft nur auf dem Gerät, zählt Wiederholungen, sagt Hinweise an („Tiefer“, „Hüfte hoch“) und zeigt nach dem Satz eine Auswertung mit Standbild. Es wird kein Video gespeichert oder gesendet.
+- **Neu in v2.1:** mit „Kastel Sports“ (Abzweig von Formwerk v0.3, github.com/moriasnag/Kastel-Sports-, Stand v0.17) zusammengeführt: 291 Übungen (25 Physio nach Körperpartie, Mobility, Animal Walks, Sprünge), Haupt- und Hilfsmuskeln je Übung (25 feine Muskeln), Varianten per ⇄ im Plan und im Training, einseitige Übungen links/rechts getrennt, Pausen-Vorgaben nach Kategorie und Stufe, Baukasten für eigene Animationen, Bibliotheks-Übungen anpassen und zurücksetzen, Ziel Recovery. Schalter im Profil: Übungsnamen auf Englisch (Standard deutsch, Suche findet beide), strenge Pause (Standard aus).
+- **Neu in v2.0:** „Mein Profil“ (Profil → Du): Geschlecht, Alter, Größe, Gewicht, Alltag, Trainingsziel, Trainingstage pro Woche, Stand und Ernährungsziel an einer Stelle – daraus Kalorien, Eiweiß, Wasser, BMI und ein Plan-Vorschlag. „Blutwerte & Dokumente“: Befunde als PDF oder Foto ablegen (bleiben auf dem Gerät), 17 Werte (Vitamin D, Ferritin, Hämoglobin, B12, Folsäure, Magnesium, Zink, Calcium, TSH, Blutzucker, HbA1c, Cholesterin, LDL, HDL, Triglyceride, CRP, CK) eintragen oder aus einem Text-PDF automatisch erkennen lassen, Einordnung gegen Richtbereiche, Hinweise für Essen und Training; der Tagesplan bevorzugt passende Lebensmittel. Keine Diagnose, keine Dosierungen.
+- **Neu in v1.9:** Schätzen ohne Waage – beim Eintragen stehen passende Handmaße (Handfläche, Faust, Handvoll, Daumen, Esslöffel) mit Gramm-Angabe; die App wählt sie nach den Nährwerten, also auch für gescannte Produkte.
+- **Neu in v1.8 (Einsteiger-Hilfe 3):** Geführte erste Woche auf der Startseite – 16 kleine Aufgaben über 7 Tage (Plan, Ernährungsziel, drei Trainings, Essen eintragen, Wasser, Schlaf, Gewicht, kurze Lesestücke), die sich selbst abhaken; Verpasstes bleibt unter „Noch offen“. Einfache Ernährungs-Ansicht: im Tagebuch nur Kalorien und Eiweiß (im Einsteiger-Modus an, beim Ernährungsziel umschaltbar). Neuer Begriff „Was ist normal?“ (4/8/12 Wochen).
+- **Neu in v1.7 (Einsteiger-Hilfe 2):** 21 Begriffe in einem Satz erklärt – über „?“-Knöpfe und „Was heißt …?“-Zeilen im Plan, beim Ernährungsziel, im Tagebuch und als Seite im Profil. Einsteiger-Modus (bei neuen Nutzern an, im Profil umschaltbar): blendet Tempo, Supersätze, Zirkel, Erholungswoche, Trainingspartner und Herausforderungen aus; nach 12 Trainings fragt die Startseite, ob alles freigeschaltet werden soll.
+- **Neu in v1.6 (Einsteiger-Hilfe):** Kurze Einstufung beim Plan-Vorschlag (vier Schätzfragen → Stand, Plan nutzt bei Bedarf Vorstufen wie Knie-Liegestütze). Im Training „Zu schwer“ / „Zu leicht“: tauscht auf die nächste Variante (auch im Plan) oder passt Gewicht bzw. Ziel an, mit Rückgängig. „Technik“ zeigt je Übung: darauf achten, häufige Fehler, Atmung, Faustregel fürs Gewicht.
+- **Neu in v1.5:** Die App schlägt vor, das Kalorienziel um 150 kcal anzupassen, wenn dein Gewicht über mindestens 10 Tage nicht zum Ziel passt (du entscheidest), und es gibt 10 Abzeichen für Ernährung, Wasser und Schlaf.
+- **Neu in v1.4:** Einkaufsliste für den Wochenplan (nach Regalen sortiert, zum Abhaken und Teilen) und Wochenrückblick (Training, Kalorien, Eiweiß, Wasser, Schlaf, Gewicht – mit Einschätzung, ob du auf Kurs bist).
+- **Neu in v1.3:** eigene Rezepte (Zutaten als Mahlzeit eintragen, ☆ antippen, Portionen angeben – danach portionsweise eintragen) und Mehrfach-Scan (mehrere Produkte hintereinander scannen).
+- **Neu in v1.2 – schneller eintragen, besserer Plan:** „Wie gestern“ übernimmt eine Mahlzeit vom Vortag, Lieblingsmahlzeiten (☆) trägst du mit einem Tipp ein, Löschen lässt sich rückgängig machen. Der Tagesplan trifft jetzt auch das Eiweißziel, einzelne Gerichte lassen sich tauschen (⇄), und du kannst Fleisch, Fisch, Milchprodukte, Eier oder Nüsse weglassen.
+- **Neu in v1.1 – flüssiger:** Seiten gleiten beim Reiterwechsel, Blätter lassen sich nach unten wegziehen, Ringe und Zahlen laufen mit, Ziele werden gefeiert, im Tagebuch wischen (links = löschen, seitlich = anderer Tag), Scanner bestätigt mit grünem Rahmen und Ton.
 - **Neu in v1.0 – Ernährung und Gesundheit:** fünf Reiter (Heute, Training, Essen, Fortschritt, Profil), Tagesübersicht mit Ringen für Kalorien, Eiweiß und Training. Ernährungsziel Abnehmen / Halten / Lean Bulk / Bulk → Kalorien und Makros (Mifflin-St Jeor, Schätzwerte). Ernährungstagebuch mit Grammangabe, Suche in rund 70 Grundlebensmitteln, eigene Lebensmittel, Barcode-Scanner per Kamera (Produktdaten: Open Food Facts, braucht Internet), Tagesplan mit Portionen passend zum Ziel, Wasser und Schlaf.
 - **Ziel-Hierarchie:** Ziel → Schwerpunkt → Rahmen (Stand, Tage pro Woche, Ausstattung) → Planvorschlag.
   Ziele: Calisthenics (mit Skill-Schwerpunkten Muscle-up, Handstand, Front Lever, Planche, L-Sit, Pistol Squat), Muskelaufbau, Maximalkraft, Fettabbau, Ausdauer, Beweglichkeit, Allgemeine Fitness.
@@ -40,7 +52,7 @@ cd formwerk && python3 -m http.server 8057   # dann:
 node formwerk/tools/e2e.cjs [Bildordner]     # Durchlauf im Browser, optional mit Bildschirmfotos
 ```
 Figuren ansehen: `http://localhost:8057/tools/figuren3d.html` (`?von=0&n=72&cols=8`, `?ids=a,b`, `?sex=f`), 2D-Rückfall `tools/figuren.html`.
-3D-Figur: `js/body.js` (three.js r160 in `lib/`, Modelle `models/mann.glb`/`frau.glb`). Eine Bewegung in `js/anim.js` → `MOVES` besteht aus zwei Haltungen (Hüfte `h`, Schulter `s`, Hand `ha`, Fuß `f`, optional zweite Seite `ha2`/`f2`; dritte Zahl = seitlicher Abstand in Metern), dazu Geräte `p`, Anker `an` (`f`/`ha`/`h`), Blick `view`. Zuordnung über `BY_ID`, Schlüsselwörter für eigene Übungen in `WORDS` (`guess(text)`).
+3D-Figur: `js/body.js` (three.js r160 in `lib/`, Modelle `models/mann.gltf`/`frau.gltf` + Frisuren `haar_<art>`, gebaut mit `tools/figur.py` aus dem CC0-Paket „Universal Base Characters“ von Quaternius; Sportkleidung und Muskel-Markierung malt der Shader in `dress()`). Eine Bewegung in `js/anim.js` → `MOVES` besteht aus zwei Haltungen (Hüfte `h`, Schulter `s`, Hand `ha`, Fuß `f`, optional zweite Seite `ha2`/`f2`; dritte Zahl = seitlicher Abstand in Metern), dazu Geräte `p`, Anker `an` (`f`/`ha`/`h`), Blick `view`. Zuordnung über `BY_ID`, Schlüsselwörter für eigene Übungen in `WORDS` (`guess(text)`).
 Übungen neu bauen: `python3 tools/build.py <exercises.json der free-exercise-db> [--bilder]`, Symbole: `node tools/icon.cjs`.
 Bei Änderungen `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES`.
 
@@ -60,8 +72,22 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v0.11: Übungs-Herausforderung (z. B. 200 Klimmzüge oder 600 s Plank in 7 Tagen)
 - [x] v0.12: Abzeichen für geschaffte und gewonnene Herausforderungen (jetzt 20 Abzeichen)
 - [x] v1.0: neues Design, Kalorienzähler mit Barcode-Scanner, Ernährungsziele und Tagespläne, Wasser/Schlaf
-- [ ] Scanner und Online-Suche auf dem iPhone prüfen, Tagesplan beim Eiweiß genauer treffen, Wochen-Einkaufsliste
+- [x] v1.1: Übergänge, Wisch-Gesten, mitlaufende Ringe, Scanner-Rückmeldung
+- [x] v1.2: Wie gestern, Lieblingsmahlzeiten, Rückgängig, Tagesplan mit Eiweißziel, Tauschen und Ausschlüssen
+- [x] v1.3: Rezepte, Mehrfach-Scan
+- [x] v1.4: Einkaufsliste, Wochenrückblick
+- [x] v1.5: Vorschlag zur Ziel-Anpassung, Ernährungs-Abzeichen
+- [x] v1.6: Einsteiger-Hilfe 1 – Einstufung, Zu schwer/Zu leicht, Technik-Hinweise
+- [x] v1.7: Einsteiger-Hilfe 2 – Begriffe erklären, Einsteiger-Modus
+- [x] v1.8: Einsteiger-Hilfe 3 – geführte erste Woche, einfache Ernährungs-Ansicht, Erwartungen
+- [x] v1.9: Handmaße zum Schätzen ohne Waage (Einsteiger-Liste damit abgearbeitet)
+- [x] v2.0: Mein Profil, Blutwerte & Dokumente
+- [x] v2.1: Zusammenführung mit Kastel Sports
+- [x] v2.2: Technik-Check mit der Kamera (Kniebeuge, Liegestütz)
+- [x] v2.3: menschliche Figur (Mann/Frau mit Gesicht, Frisur, Sportkleidung) statt Gliederpuppe, Atmen, weicher Lichtkreis
+- [x] v2.5: Technik-Check toleranter (Füße/Knie dürfen fehlen, schräge Kamera, kurze Aussetzer), an echten Videos geprüft
+- [x] v2.4: eigene Figur – Statur aus Größe und Gewicht (oder fest gewählt), Hautton, Frisur, Haarfarbe, Bart; Vorschau im Profil
+- [ ] Ideen: Verlauf mehrerer Blutabnahmen, Mikronährstoffe im Tagebuch (bräuchte Nährstoff-Daten je Lebensmittel), Einschränkungen/Verletzungen im Plan, Fotos per Texterkennung lesen
 - [ ] Ideen: Erinnerungen
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten
-- [ ] Ernährungs-/Kalorien-Tracker als **eigene** App (später)
 - [ ] Feinschliff nach iPhone-Test (Kalorien-Schätzung, Vorschläge, Töne)
