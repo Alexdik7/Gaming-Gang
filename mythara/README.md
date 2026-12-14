@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.82.2:** Einmaliger Ausgleich auf Wunsch: alle Team-Mitglieder unter Level 27 kommen beim nächsten Laden auf Level 27 (`flags.lv27`, nur wenn schon ein Begleiter Level 18+ ist; höhere bleiben unverändert).
+
 **v1.82.1:** Rückkämpfe nur noch im Freien (Wachen und Hallenschüler in Gebäuden fragen nicht mehr). Nachgeprüft: echter Rückkampf bis zum Sieg mit Preisgeld, Lockbeeren-Strauch, Strauch in der Wüste.
 
 **v1.82.0 (Rückkämpfe):** Besiegte Trainer an den Wegen (alle mit Sichtlinie, 51 im Freien) fordern 1500 Schritte nach dem letzten Kampf erneut heraus – freiwillig, per Ansprechen (Ja/Nein). Eine gelbe „!“-Marke über dem Kopf zeigt, wer bereit ist. Ihr Team steigt mit: knapp unter dem eigenen Team, auch im leichten Modus (`js/world/rueck.js`: `RUECK.nach`, `bereit(s, n)`, `team(s, t)`; Stand `state.rueck[id]` = Schritt des letzten Kampfs, Zähler `state.rueckN`).
