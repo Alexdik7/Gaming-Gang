@@ -1,4 +1,5 @@
 // Oberwelt: Bewegung (Gehen/Rennen/Reiten), Kamera, tiefensortierte Objekte, Licht & Tageszeit, Partikel, Feldkräfte
+import { bereit } from './rueck.js';
 import { FISH } from '../data/data.js';
 import { mkMon } from '../data/mon.js';
 import { rollWx, drawWx } from './wx.js';
@@ -347,6 +348,7 @@ export class World {
     const vor = this.M.vorrat?.(this.s); // Solmere: Wasserschlauch / Sanduhr als kleiner Balken über der Figur
     if (vor != null) { const x = Math.round(this.p.px - this.cam.x - 4), y = Math.round(this.p.py - this.cam.y - 24); c.fillStyle = 'rgba(20,16,30,.8)'; c.beginPath(); c.roundRect(x, y, 24, 5, 2); c.fill(); c.fillStyle = vor.col || (vor.k < 0.25 ? '#ff6a4a' : '#5ac0f0'); c.fillRect(x + 1, y + 1, Math.max(0, Math.round(22 * vor.k)), 3); }
     if (!this.M.indoor && this.s.wx) drawWx(c, this.s.wx, E.LW, E.LH, E.t);
+    for (const n of this.npcs) if (!n.alert && bereit(this.s, n)) { const x = n.px - this.cam.x + 8, y = n.py - this.cam.y - 15; c.fillStyle = '#ffd166'; c.strokeStyle = '#1a1626'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(x - 5, y - 7, 10, 11, 3); c.fill(); c.stroke(); label(c, '!', x, y - 6.5, 9, '#1a1626', 'center', 800); c.lineWidth = 1; }
     for (const n of this.npcs) if (n.alert) { const x = n.px - this.cam.x + 8, y = n.py - this.cam.y - 16 - Math.abs(Math.sin(E.t * 14)) * 3; c.fillStyle = '#ffffff'; c.strokeStyle = '#1a1626'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(x - 6, y - 8, 12, 14, 4); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 2, y + 6); c.lineTo(x, y + 10); c.lineTo(x + 2, y + 6); c.fill(); label(c, '!', x, y - 7, 11, '#d83a2a', 'center', 800); c.lineWidth = 1; }
     if (this.p.hidden) return;
     const t = this.s.time, night = this.night(), hh = String(Math.floor(t)).padStart(2, '0'), mm = String(Math.floor(t % 1 * 6) * 10).padStart(2, '0');

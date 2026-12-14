@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v4.1.0)
+## Spielablauf (v4.3.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -90,6 +90,8 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v3.8** – Aufpasser mit Namen und Stufen: `sim.members(id)` (`o.m` = `{ n, xp }`), Stufe `sim.mLv(m)` (je `GANG.lvXp` Siege +1 Stärke, bis `GANG.maxLv`), `sim.turfPower(id)`; bei einer Niederlage geht der Unerfahrenste
 - ✅ **v3.9** – Gegenangriffe: Verstecke der Bande `HIDEOUTS` der Reihe nach plündern (`sim.strike(id)`, `strikeWhy`, `sim.hideout`, `s.gang.strike/hq/strikeDay`), Crew ist `GANG.strikeT` s weg, danach Ruhe vor Angriffen (`GANG.calm`)
 - ✅ **v4.0** – Endkampf: Boss `GANG.boss` (Eisen-Ede) nach allen Verstecken ins eigene Viertel locken (`sim.callBoss(id)`/`bossWhy`, Angriff mit `raid.boss`, bis `GANG.boss.hits` eigene Treffer), Sieg → `s.gang.beat`: Reviere +50 %, Angriffe halb so oft
+- ✅ **v4.3** – Mischerin Yara (`CREW.mixer`, braucht den Mischtisch, `sim.mixJob()`: erst offene Aufträge, dann Vorrat für bekannte Kunden mit Lieblingsaroma, Schalter „alles veredeln“ `s.mixAll`), neue Sorten- und Aromennamen, Aromen Waldbeere und Vanille, Produktbilder `pic()` in der Inventar-Leiste.
+- ✅ **v4.2** – Wurfbude auf dem Rummelpier: Dosenwerfen als Geschicklichkeitsspiel (20 € Einsatz, 3 Würfe, 3× am Tag, bis 120 €) – `BAL.fairGame`, `sim.boothStart/boothEnd/boothLeft`, Oberfläche `booth()` in main.js.
 - ✅ **v4.1** – Spezialisten je Viertel: `SPECS` (Schläger +4 Stärke, Kassierer +50 % Einnahmen, Sani – Niederlage kostet niemanden), `sim.setSpec(id, k)` für `GANG.specCost`, gespeichert als `o.spec`
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest

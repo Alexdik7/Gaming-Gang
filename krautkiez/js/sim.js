@@ -10,7 +10,7 @@ export const person = (id) => P[id];
 // Produkt-Schlüssel: 'hof' oder 'hof+zit' (Sorte + Mischung)
 export const prod = (key) => {
   const [k, m] = key.split('+'), st = STRAINS[k], mx = MIX[m];
-  return { strain: k, mix: m || null, name: mx ? mx.name + '-' + st.name : st.name, col: mx ? mx.col : st.bud, mul: mx ? mx.mul : 1 };
+  return { strain: k, mix: m || null, name: mx ? st.name + ' ' + mx.name : st.name, col: mx ? mx.col : st.bud, mul: mx ? mx.mul : 1 };
 };
 export const fmtTime = (t) => {
   const m = Math.floor(t) % 1440;
@@ -43,7 +43,7 @@ export class Sim {
     this.walkers = [];
     this.syncWalkers();
     s.turbo ||= 0; s.bio ||= 0; s.wunder ||= 0; s.offer ||= null; s.tipDay ||= {};
-    s.crew ||= {}; s.cxp ||= {}; s.breeds ||= []; s.gang ||= { own: {} }; s.gang.own ||= {}; s.hype ||= {}; s.plan ||= null; for (const k in STRAINS) if (STRAINS[k].own) delete STRAINS[k]; for (const b of s.breeds) STRAINS[b.k] = b; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false }, pal: { x: 2.6, z: 1.3, o: null, w: null, t: 0, st: '', moving: false } };
+    s.crew ||= {}; s.cxp ||= {}; s.breeds ||= []; s.gang ||= { own: {} }; s.gang.own ||= {}; s.hype ||= {}; s.plan ||= null; for (const k in STRAINS) if (STRAINS[k].own) delete STRAINS[k]; for (const b of s.breeds) STRAINS[b.k] = b; this.cw = { gardener: { x: 0.5, z: -3.2, t: 0, tg: -1 }, packer: { x: TABLE[0] - 1.0, z: TABLE[1] - 0.55, t: 0 }, mixer: { x: MIXER[0], z: MIXER[1] - 0.95, t: 0, dir: 0 }, runner: { x: 1.6, z: 1.0, o: null, moving: false }, pal: { x: 2.6, z: 1.3, o: null, w: null, t: 0, st: '', moving: false } };
     s.turf ||= 0; this.thugs = [0, 1].map((i) => ({ i, x: THUG_ROUTE[i * 2][0], z: THUG_ROUTE[i * 2][1], wp: (i * 2 + 1) % 4, dir: 0, cool: 0, lost: 0, on: true })); this.rob = null;
     s.today ||= { earn: 0, spent: 0, deals: 0 }; s.fert ||= 0; s.q ||= 0; s.event ||= null; this.questT = 0;
     s.sold ||= {}; s.beds ||= []; this.initBeds(); s.stat.busts ||= 0; s.stat.mixed ||= 0; s.ing ||= {}; s.seen ||= {};
@@ -310,6 +310,7 @@ export class Sim {
     tryT(TABLE[0] - 0.9, TABLE[1], { kind: 'table' });
     tryT(BED[0] + 1.2, BED[1], { kind: 'bed' });
     if (s.ups.mixer) tryT(MIXER[0] - 1.25, MIXER[1], { kind: 'mixer' });
+    tryT(FAIR.booth[0], FAIR.booth[1], { kind: 'booth' });
     for (const o of s.orders) if (o.st === 'on') tryT(SPOTS[o.spot][0], SPOTS[o.spot][1], { kind: 'deal', o }, 1.7);
     for (const w of this.walkers) if (!s.cust[w.id].known) tryT(w.x, w.z, { kind: 'walker', w }, 2.3);
     { const r = s.gang.raid; if (r && r.t <= GANG.fightT && this.owns(r.id)) { const T = TURFS.find((t) => t.id === r.id); bd = Infinity; best = null; tryT(T.at[0], T.at[1] + 1.6, { kind: 'raid' }, 3.2); if (best) return best; } }
@@ -351,6 +352,11 @@ export class Sim {
       const m = this.mixSel();
       if (!m) return no('Mischen', 'Keine Zutaten – kauf welche im Handy');
       a.label = MIX[m].name + ' mischen'; a.do = 'mix';
+    } else if (t.kind === 'booth') {
+      const G = BAL.fairGame;
+      if (this.boothLeft <= 0) return no('Dosenwerfen', 'Für heute ist Schluss – morgen wieder');
+      if (s.money < G.fee) return no('Dosenwerfen', `Kostet ${G.fee} €`);
+      a.label = `Dosenwerfen · ${G.fee}\u00a0€`; a.do = 'booth';
     } else if (t.kind === 'bed') {
       if (s.t < BAL.sleepFrom) return no('Schlafen', 'Erst ab 20 Uhr');
       a.label = 'Schlafen'; a.do = 'sleep';
@@ -409,8 +415,26 @@ export class Sim {
     } else if (b.do === 'deal') this.deal(tg.o);
     else if (b.do === 'sample') this.sample(tg.w);
     else if (b.do === 'punch') { const r = s.gang.raid; if (r) { r.hits = Math.min(r.boss ? GANG.boss.hits : GANG.maxHits, (r.hits || 0) + 1); this.emit('gang', { punch: r.id, x: tg.x, z: tg.z }); } }
+    else if (b.do === 'booth') this.boothStart();
     else if (b.do === 'sleep') this.sleep();
     this.emit('done', { do: b.do });
+  }
+  // Wurfbude auf dem Rummelpier: Einsatz zahlen, das Werfen selbst läuft in main.js, boothEnd zahlt aus
+  get boothLeft() { const f = this.s.fair; return BAL.fairGame.plays - (f && f.day === this.s.day ? f.n : 0); }
+  boothStart() {
+    const s = this.s, G = BAL.fairGame;
+    if (this.booth || this.boothLeft <= 0 || s.money < G.fee) return false;
+    s.money -= G.fee; this.td.spent += G.fee;
+    const f = s.fair && s.fair.day === s.day ? s.fair : { day: s.day, n: 0, best: (s.fair && s.fair.best) || 0 };
+    f.n++; s.fair = f; this.booth = 1; this.emit('booth', { start: 1 }); return true;
+  }
+  boothEnd(hits) {
+    if (!this.booth) return 0;
+    const s = this.s, G = BAL.fairGame; this.booth = 0;
+    hits = Math.max(0, Math.min(G.throws, hits | 0)); const win = G.win[hits];
+    if (win) { s.money += win; this.td.earn += win; }
+    if (hits >= G.throws) { s.fair.best = (s.fair.best || 0) + 1; this.xp(G.xp); }
+    this.emit('booth', { hits, win }); return win;
   }
   xp(n) {
     const r0 = this.rank;
@@ -670,8 +694,18 @@ export class Sim {
     const c = CREW[k], s = this.s;
     if (s.crew[k]) return 'Im Team';
     if (this.rank < c.rank) return 'Ab Rang ' + c.rank;
+    if (c.need && !s.ups[c.need]) return 'Erst Mischtisch kaufen';
     if (s.money < c.hire) return 'Zu teuer';
     return '';
+  }
+  // Mischerin: was als Nächstes gemischt wird → [Sorte, Aroma] oder null
+  mixJob() {
+    const s = this.s, can = (m) => MIX[m] && MIX[m].rank <= this.rank && (s.ing[m] > 0 || s.money >= MIX[m].pack + BAL.mixerKeep);
+    const loose = (k) => s.buds[k] && s.buds[k].n > 0, stock = (k) => ((s.buds[k] && s.buds[k].n) || 0) + ((s.bags[k] && s.bags[k].n) || 0);
+    for (const o of s.orders) { const m = P[o.who] && P[o.who].mix; if (m && can(m) && loose(o.strain) && stock(o.strain + '+' + m) < o.n) return [o.strain, m]; }
+    for (const p of PEOPLE) if (p.mix && s.cust[p.id].known && can(p.mix) && loose(p.like) && stock(p.like + '+' + p.mix) < BAL.mixerStock) return [p.like, p.mix];
+    if (s.mixAll) { const k = Object.keys(s.buds).find((x) => !x.includes('+') && loose(x)), m = Object.keys(MIX).filter(can).sort((a, b) => MIX[b].mul - MIX[a].mul)[0]; if (k && m) return [k, m]; }
+    return null;
   }
   hire(k) {
     if (!CREW[k] || this.canHire(k)) return false;
@@ -793,8 +827,17 @@ export class Sim {
         }
       }
     }
+    const mj = s.crew.mixer && s.ups.mixer ? this.mixJob() : null;
+    if (s.crew.mixer) {
+      const k = cw.mixer; k.busy = !!mj;
+      if (mj && (k.t += dt) > BAL.mixerEvery) {
+        const [key, m] = mj; k.t = 0;
+        if (!(s.ing[m] > 0)) { s.money -= MIX[m].pack; this.td.spent += MIX[m].pack; this.tm('buy', MIX[m].pack); s.ing[m] = 5; }
+        s.buds[key].n--; s.ing[m]--; this.addStock(s.buds, key + '+' + m, 1, s.buds[key].q); s.stat.mixed++; this.tm('mix');
+      }
+    }
     if (s.crew.packer) {
-      const k = cw.packer, keys = Object.keys(s.buds).sort((a, b) => b.length - a.length).filter((x) => s.buds[x].n > 0);
+      const k = cw.packer, keys = Object.keys(s.buds).sort((a, b) => b.length - a.length).filter((x) => s.buds[x].n > 0 && !(mj && x === mj[0]));
       // packt zuerst, was für offene Bestellungen fehlt
       const want = s.orders.find((o) => this.have(o.strain) < s.orders.filter((x) => x.strain === o.strain).reduce((n, x) => n + x.n, 0) && keys.some((x) => x.split('+')[0] === o.strain));
       const key = want ? keys.find((x) => x.split('+')[0] === want.strain) : keys[0];

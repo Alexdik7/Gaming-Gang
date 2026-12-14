@@ -171,7 +171,7 @@ test('Mischtisch: Zutat veredelt Ware, Lieblingsmischung zahlt mehr', () => {
   assert.ok(sim.free(sim.p.x, sim.p.z)); assert.ok(!sim.free(MIXER[0], MIXER[1]));
   doAct(sim); doAct(sim);
   assert.equal(sim.s.buds['hof+zit'].n, 2); assert.equal(sim.s.buds.hof.n, 2); assert.equal(sim.s.ing.zit, 3);
-  assert.equal(prod('hof+zit').name, 'Zitrus-Hofgrün');
+  assert.equal(prod('hof+zit').name, 'Kiez Kush Zitrone');
   go(sim, TABLE[0] - 0.9, TABLE[1]); while (sim.action()?.ok) doAct(sim);
   assert.equal(sim.have('hof'), 4);
   // Mira liebt Zitrus
@@ -196,7 +196,7 @@ test('Nebenzimmer: Durchgang, bis zu 12 Töpfe', () => {
 
 test('Team: Gärtnerin gießt, Packer packt, Läufer liefert, Lohn', () => {
   const sim = new Sim(null, rng());
-  sim.s.money = 2000; sim.s.xp = 5000;
+  sim.s.money = 2000; sim.s.xp = 5000; sim.s.ups.mixer = 1;
   for (const k in CREW) assert.ok(sim.hire(k), k);
   assert.ok(!sim.hire('packer'));
   go(sim, POT_POS[0][0], POT_POS[0][1] + 0.9); doAct(sim);
@@ -211,7 +211,7 @@ test('Team: Gärtnerin gießt, Packer packt, Läufer liefert, Lohn', () => {
   sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); const m2 = sim.s.money; doAct(sim);
   assert.equal(sim.s.money, m2 - 90, 'nur der Läufer kostet Lohn');
   sim.s.money = 10; sim.s.t = 21 * 60; go(sim, BED[0] + 1.2, BED[1]); doAct(sim);
-  assert.deepEqual(Object.keys(sim.s.crew).sort(), ['gardener', 'packer'], 'ohne Lohn geht nur der Läufer');
+  assert.deepEqual(Object.keys(sim.s.crew).sort(), ['gardener', 'mixer', 'packer'], 'ohne Lohn geht nur der Läufer');
 });
 
 test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', () => {
@@ -437,10 +437,10 @@ test('Team steigt auf: Botanikerin erntet, pflanzt nach Plan und kreuzt; Abpacke
   assert.ok(sim.canBreed('hof', 'purp'));
   sim.s.cxp.gardener = TEAM.gardener[3].xp; sim.s.seen.hof = sim.s.seen.purp = 1;
   const m = sim.s.money; assert.ok(sim.breed('hof', 'purp'));
-  const b = sim.s.breeds[0]; assert.equal(b.name, 'Hofdunst'); assert.ok(sim.s.money < m); assert.ok(sim.s.seeds[b.k] > 0);
+  const b = sim.s.breeds[0]; assert.equal(b.name, 'Kiezwolke'); assert.ok(sim.s.money < m); assert.ok(sim.s.seeds[b.k] > 0);
   assert.ok(sim.shop.some((i) => i.strain === b.k)); assert.equal(sim.canBreed('purp', 'hof'), 'Alle Kreuzungen vergeben');
   sim.s.hype[b.k] = 0.3; assert.ok(sim.demand(b.k) > 1.29);
-  const again = new Sim(JSON.parse(JSON.stringify(sim.s)), rng()); assert.equal(again.s.breeds[0].name, 'Hofdunst');
+  const again = new Sim(JSON.parse(JSON.stringify(sim.s)), rng()); assert.equal(again.s.breeds[0].name, 'Kiezwolke');
   assert.ok(sim.renameBreed(b.k, 'Kiezgold')); assert.equal(sim.s.breeds[0].name, 'Kiezgold');
   // Abpacker
   sim.s.plan = null; sim.s.buds = { hof: { n: 400, q: 0.8 } }; sim.s.baggies = 400; sim.s.bags = {};
@@ -708,4 +708,28 @@ test('v4.1: Spezialisten – Schläger, Kassierer, Sanitäterin je Viertel', asy
   const m = s.money; assert.ok(sim.setSpec('street', 'cash')); assert.equal(s.money, m - GANG.specCost); assert.equal(sim.turfPower('street'), 2); assert.equal(sim.turfIncome, Math.round(TURFS[0].inc * 1.5));
   sim.setSpec('street', 'medic'); s.gang.raid = { id: 'street', t: 0.5, pw: 99 }; sim.gangTick(1); assert.equal(sim.owns('street').g, 2, 'niemand fällt aus');
   assert.ok(sim.ev.some((e) => e.t === 'gang' && e.hit && !e.who)); assert.equal(sim.setSpec('park', 'cash'), false);
+});
+
+test('v4.2: Wurfbude – Einsatz, Gewinn nach Treffern, Tagesgrenze', async () => {
+  const { BAL, FAIR } = await import('../js/data.js'); const G = BAL.fairGame;
+  const sim = new Sim(null, rng(4)); const s = sim.s; s.money = 500; sim.p.x = FAIR.booth[0]; sim.p.z = FAIR.booth[1] + 0.3;
+  assert.equal(sim.target().kind, 'booth'); assert.equal(sim.boothEnd(3), 0, 'ohne Einsatz kein Gewinn');
+  assert.ok(sim.boothStart()); assert.equal(s.money, 500 - G.fee); assert.equal(sim.boothStart(), false, 'läuft schon');
+  assert.equal(sim.boothEnd(3), G.win[3]); assert.equal(s.money, 500 - G.fee + G.win[3]); assert.equal(s.fair.best, 1);
+  sim.boothStart(); assert.equal(sim.boothEnd(0), 0); sim.boothStart(); sim.boothEnd(99);
+  assert.equal(sim.boothLeft, 0); assert.equal(sim.boothStart(), false); assert.equal(sim.action().ok, false);
+  s.day++; assert.equal(sim.boothLeft, G.plays); s.money = 5; assert.equal(sim.action().ok, false);
+});
+
+test('v4.3: Mischerin mischt nach Kundenwunsch und kauft Zutaten nach', async () => {
+  const { BAL, MIX, PEOPLE } = await import('../js/data.js');
+  const sim = new Sim(null, rng(6)); const s = sim.s; s.money = 500; s.xp = 999999; sim.xp(0);
+  assert.equal(sim.canHire('mixer'), 'Erst Mischtisch kaufen'); s.ups.mixer = 1; assert.ok(sim.hire('mixer'));
+  s.buds = { hof: { n: 10, q: 1 } }; assert.equal(sim.mixJob(), null, 'ohne Wunsch bleibt die Ware pur');
+  const mira = PEOPLE.find((p) => p.id === 'mira'); s.orders = [{ id: 1, who: 'mira', strain: 'hof', n: 3, pay: 50, st: 'on', until: sim.abs + 999, spot: 0 }];
+  assert.deepEqual(sim.mixJob(), ['hof', mira.mix]); const m = s.money;
+  for (let i = 0; i < 600; i++) sim.crewTick(1 / 10);
+  assert.equal(sim.s.buds['hof+' + mira.mix].n + ((s.bags['hof+' + mira.mix] || {}).n || 0), 3, 'genau die bestellte Menge'); assert.equal(s.money, m - MIX[mira.mix].pack);
+  s.orders = []; s.mixAll = 1; assert.ok(sim.mixJob()); s.mixAll = 0;
+  s.cust.mira.known = true; assert.deepEqual(sim.mixJob(), ['hof', mira.mix], 'Vorrat für bekannte Kunden');
 });
