@@ -9,7 +9,7 @@ const BONES = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12], [11, 23], [12, 
 async function model() {
   if (PL) return PL;
   const V = await import('../lib/mp/vision_bundle.mjs'), fs = { wasmLoaderPath: 'lib/mp/vision_wasm_internal.js', wasmBinaryPath: 'lib/mp/vision_wasm_internal.wasm' };
-  const mk = (delegate) => V.PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'lib/mp/pose_lite.task', delegate }, runningMode: 'VIDEO', numPoses: 1 });
+  const mk = (delegate) => V.PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'lib/mp/pose_lite.task', delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.35, minPosePresenceConfidence: 0.35, minTrackingConfidence: 0.35 });
   try { PL = await mk('GPU'); } catch (e) { PL = await mk('CPU'); }
   return PL;
 }
@@ -52,8 +52,8 @@ function loop() {
   if (feed) { g.fillStyle = '#1a1d26'; g.fillRect(0, 0, vw, vh); } else g.drawImage(v, 0, 0, vw, vh);
   let lm = null;
   if (feed) lm = feed((now - R.t0) / 1000);
-  else if (PL && v.currentTime !== R.last) { R.last = v.currentTime; try { const r = PL.detectForVideo(v, now); lm = r.landmarks && r.landmarks[0]; R.lm = lm; } catch (err) { /* Bild auslassen */ } } else lm = R.lm;
-  const st = R.T.push(lm, (now - R.t0) / 1000, vw / vh);
+  else if (PL && v.currentTime !== R.last) { R.last = v.currentTime; try { const r = PL.detectForVideo(v, now); lm = r.landmarks && r.landmarks[0]; R.lm = lm; R.wl = (r.worldLandmarks && r.worldLandmarks[0]) || null; } catch (err) { /* Bild auslassen */ } } else lm = R.lm;
+  const st = R.T.push(lm, (now - R.t0) / 1000, vw / vh, feed ? null : R.wl);
   if (lm) {
     const ok = (i) => (lm[i].visibility == null ? 1 : lm[i].visibility) > 0.45;
     g.lineWidth = Math.max(4, vw / 110); g.lineCap = 'round'; g.strokeStyle = st.ready ? (st.bottom ? '#ffb347' : '#3ddc97') : 'rgba(255,255,255,.55)';
@@ -76,7 +76,7 @@ function loop() {
 
 function done() {
   if (!R) return; const s = R.T.summary(), e = R.e, best = R.best, cur = X.cur(); close();
-  if (!s.reps) return X.openSheet(`<h2>Technik-Check</h2><p class="empty">Ich konnte keine Wiederholung erkennen. Stell das Handy so auf, dass dein ganzer Körper von der Seite zu sehen ist, und achte auf genug Licht.</p><button class="btn big" data-a="chk" data-id="${e.id}">Nochmal versuchen</button>`);
+  if (!s.reps) return X.openSheet(`<h2>Technik-Check</h2><p class="empty">Ich konnte keine Wiederholung erkennen. Stell das Handy seitlich oder schräg auf, sodass mindestens Schultern, Hüfte und möglichst die Knie zu sehen sind, und achte auf genug Licht.</p><button class="btn big" data-a="chk" data-id="${e.id}">Nochmal versuchen</button>`);
   const take = cur && cur.items[cur.i] && cur.items[cur.i].ex === e.id && !cur.items[cur.i].t;
   X.openSheet(`<h2>Technik-Check</h2><p class="lead" style="margin-top:-6px">${X.esc(e.n)} · ${s.reps} Wdh erkannt</p>
     <div class="chkscore"><b>${s.score}<small>%</small></b><span>${s.score === 100 ? 'Sauber – so weitermachen.' : s.score >= 75 ? 'Gut, ein Punkt zum Verbessern.' : 'Ein paar Punkte zum Verbessern.'}</span></div>
@@ -85,6 +85,7 @@ function done() {
     ${best && best.f ? `<h3>Wiederholung ${best.n} am tiefsten Punkt</h3><img class="chkimg" src="${best.url}" alt="Standbild">` : ''}
     ${take ? `<button class="btn big" data-a="chktake" data-n="${s.reps}">${s.reps} Wdh übernehmen</button>` : ''}
     <button class="btn ${take ? 'ghost' : 'big'}" data-a="chk" data-id="${e.id}">Nochmal prüfen</button>
+    ${s.rough ? `<p class="hint">${s.rough > 1 ? 'Knie und Füße' : 'Die Füße'} waren nicht durchgehend im Bild – die Tiefe ist deshalb nur geschätzt.</p>` : ''}
     <p class="hint">Die Auswertung misst nur Winkel aus dem Kamerabild und ersetzt keinen Trainer. Das Video wurde nicht gespeichert.</p>`);
   R = null; last = s;
 }

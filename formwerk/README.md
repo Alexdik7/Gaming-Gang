@@ -85,6 +85,7 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v2.1: Zusammenführung mit Kastel Sports
 - [x] v2.2: Technik-Check mit der Kamera (Kniebeuge, Liegestütz)
 - [x] v2.3: menschliche Figur (Mann/Frau mit Gesicht, Frisur, Sportkleidung) statt Gliederpuppe, Atmen, weicher Lichtkreis
+- [x] v2.5: Technik-Check toleranter (Füße/Knie dürfen fehlen, schräge Kamera, kurze Aussetzer), an echten Videos geprüft
 - [x] v2.4: eigene Figur – Statur aus Größe und Gewicht (oder fest gewählt), Hautton, Frisur, Haarfarbe, Bart; Vorschau im Profil
 - [ ] Ideen: Verlauf mehrerer Blutabnahmen, Mikronährstoffe im Tagebuch (bräuchte Nährstoff-Daten je Lebensmittel), Einschränkungen/Verletzungen im Plan, Fotos per Texterkennung lesen
 - [ ] Ideen: Erinnerungen

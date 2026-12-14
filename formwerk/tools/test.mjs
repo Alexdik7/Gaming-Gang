@@ -323,7 +323,11 @@ test('Technik-Check: zählt Wiederholungen und erkennt typische Fehler', async (
   const bad = (s) => s.crit.filter((c) => !c.ok).map((c) => c.key).join();
   for (const k of ['squat', 'push']) { const s = run(k, 5, {}); assert.equal(s.reps, 5, k); assert.equal(s.score, 100, k + ': ' + bad(s)); assert.equal(s.tips.length, 0); }
   assert.equal(bad(run('squat', 5, { depth: 55 })), 'depth'); assert.equal(bad(run('squat', 4, { lean: 75 })), 'lean'); assert.equal(bad(run('squat', 6, {}, 0.8)), 'fast');
-  assert.equal(bad(run('push', 5, { depth: 50 })), 'depth'); assert.equal(run('push', 5, { sag: 0.09 }).tips[0].key, 'sag'); assert.equal(run('push', 5, { sag: -0.1 }).tips[0].key, 'pike'); assert.equal(bad(run('push', 5, { top: 145 })), 'lock');
+  assert.equal(bad(run('push', 5, { depth: 50 })), 'depth'); assert.equal(run('push', 5, { sag: 0.09 }).tips[0].key, 'sag'); assert.equal(run('push', 5, { sag: -0.1 }).tips[0].key, 'pike'); assert.equal(bad(run('push', 5, { top: 132 })), 'lock');
+  // Toleranz: Füße nicht im Bild → zählt trotzdem; kurze Aussetzer werden überbrückt; kleines Wippen zählt nicht
+  const cut = run('squat', 5, { cut: 1 }); assert.equal(cut.reps, 5); assert.equal(cut.rough, 1);
+  { const T = new P.Tracker('squat'); let lost = 0; for (let i = 0; i < 5 * 2.4 * 30 + 20; i++) { const t = i / 30, ph = Math.min(5, t / 2.4), gap = i > 60 && i % 40 < 12; const st = T.push(gap ? null : P.fake('squat', ph >= 5 ? 0 : (1 - Math.cos(ph * 2 * Math.PI)) / 2), t); if (!st.ready) lost++; } assert.equal(lost, 0); assert.ok(T.summary().reps >= 4); }
+  assert.equal(run('squat', 5, { depth: 25 }).reps, 0);
   // ohne sichtbaren Körper: nicht bereit, keine Wiederholung
   const T = new P.Tracker('squat'); assert.equal(T.push(null, 0).ready, false); assert.equal(T.push([...Array(33)].map(() => ({ x: 0.5, y: 0.5, visibility: 0.1 })), 0.1).ready, false); assert.equal(T.summary().reps, 0);
   assert.equal(P.kindOf(by.kniebeuge_kg), 'squat'); assert.equal(P.kindOf(by.liegestuetz), 'push'); assert.equal(P.kindOf(by.klimmzug), '');
