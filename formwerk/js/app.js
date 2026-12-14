@@ -13,7 +13,7 @@ import { FIT, rate, adapt, variant, tips, GLOSS, WEEK1, WEEK1_DAYS } from './coa
 import { dayKey } from './food.js';
 setBody({ dims, realPose });
 
-const VERSION = '2.7.0';
+const VERSION = '2.7.1';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -108,7 +108,7 @@ function slide(c) { main.classList.remove('sw', 'sl', 'sr'); void main.offsetWid
 function go(page, arg = {}) { if (page === 'week') gmark('week'); const ix = (p) => TABS.findIndex((t) => t[0] === ROOT[p]), a = ix(U.page), b = ix(page); U.page = page; U.arg = arg; closeSheet(); render(); main.scrollTop = 0; slide(a < 0 || b < 0 || a === b ? 'sw' : b > a ? 'sl' : 'sr'); }
 function render() {
   setLook(look());
-  const full = ['workout', 'finish'].includes(U.page);
+  const full = ['workout', 'wover', 'finish'].includes(U.page);
   tabs.style.display = full ? 'none' : '';
   const root = ROOT[U.page];
   tabs.innerHTML = TABS.map(([p, n, i]) => `<button data-a="tab" data-p="${p}" class="${root === p ? 'on' : ''}"><i>${i}</i>${n}</button>`).join('');
@@ -149,7 +149,7 @@ PAGES.home = () => {
       ${easy() && !deload() ? '' : `<label class="fld chk"><input type="checkbox" ${deload() ? 'checked' : ''} data-c="del"> Erholungswoche ${q('deload')}<small class="dl">${deload() ? 'aktiv bis Sonntag: weniger Sätze, 10 % leichter' : st >= 5 ? `Tipp: nach ${st} Wochen am Stück tut eine leichtere Woche gut` : 'weniger Sätze, 10 % leichter'}</small></label>`}
       <label class="fld chk warm"><input type="checkbox" ${S.profile.warm === 0 ? '' : 'checked'} data-c="pset" data-k="warm"> Mit Aufwärmen starten <small>${warmup(d).map((w) => X(w.ex).n).join(' · ')}</small></label>
       <button class="btn big" data-a="start" ${d.items.length ? '' : 'disabled'}>Training starten</button>
-      <button class="btn ghost" data-a="go" data-p="plan" data-id="${p.id}">Plan anpassen</button>
+      <button class="btn ghost" data-a="go" data-p="plan" data-id="${p.id}" data-day="${p.next % p.days.length}">Plan anpassen</button>
     </section>${EAT.healthCard()}
     <section class="tiles"><div><b>${wk.length}</b>Einheiten</div><div><b>${Math.round(sum((s) => s.dur) / 60)}</b>Minuten</div><div><b>${sum((s) => s.kcal)}</b>kcal</div><div><b>${sum(ST.load)}</b>Belastung</div></section>
     <p class="hint">Diese Woche · Belastung = Anstrengung × Minuten ${q('belastung')}</p>
@@ -311,7 +311,7 @@ function partners() {
       return `<div class="vp"><div class="vh"><b>Du</b><span>${won} : ${lost}</span><b>${esc(p.n)}</b><button class="ic danger" data-a="vdel" data-i="${i}">✕</button></div><p class="hint">Stand ${day(p.d)} · ${won > lost ? 'Du liegst vorn 💪' : lost > won ? esc(p.n) + ' liegt vorn – dranbleiben!' : 'Gleichstand'}</p>
       ${R.map((r) => row(...r)).join('')}${E.length ? '<small class="vt">Bestwerte in gemeinsamen Übungen</small>' + E.map((r) => row(...r)).join('') : '<p class="hint">Noch keine gemeinsame Übung im Verlauf.</p>'}</div>`; }).join('')}
     <div class="vp"><small class="vt">Wochen-Herausforderung</small>${chals().map((c, i) => chalCard(c, i)).join('')}
-    <div class="cn"><select id="chk">${Object.entries(CHK).map(([k, v]) => `<option value="${k}" data-g="${v[1]}">${v[0]}</option>`).join('')}</select><input id="chg" type="number" inputmode="numeric" value="${CHK.w[1]}" min="1"><button class="btn ghost" data-a="cnew">Starten</button><select id="chx" hidden>${chExs().map((e) => `<option value="${e.id}">${esc(e.n)}${e.t ? ' (Sekunden)' : ''}</option>`).join('')}</select></div>
+    <div class="cn"><select id="chkind">${Object.entries(CHK).map(([k, v]) => `<option value="${k}" data-g="${v[1]}">${v[0]}</option>`).join('')}</select><input id="chg" type="number" inputmode="numeric" value="${CHK.w[1]}" min="1"><button class="btn ghost" data-a="cnew">Starten</button><select id="chx" hidden>${chExs().map((e) => `<option value="${e.id}">${esc(e.n)}${e.t ? ' (Sekunden)' : ''}</option>`).join('')}</select></div>
     <p class="hint">Läuft 7 Tage ab heute. Beim Starten wird der Code kopiert – wer ihn lädt, macht mit.</p></div>
     <textarea id="vcode" placeholder="FWV. … oder FWC. … Code vom Partner"></textarea><button class="btn ghost" data-a="vload">Code laden</button></section>`;
 }
@@ -320,7 +320,7 @@ PAGES.stats = () => {
   const now = ST.weekStart(Date.now()), W = 7 * 864e5, wk = [...Array(8)].map((_, i) => now - (7 - i) * W);
   const F = { load: ['Belastung', ST.load], kcal: ['kcal', (s) => s.kcal], min: ['Minuten', (s) => Math.round(s.dur / 60)], vol: ['Gewicht (kg)', ST.volume] };
   const vals = wk.map((w) => S.log.filter((s) => s.date >= w - 36e5 && s.date < w + W - 36e5).reduce((a, s) => a + F[U.stat][1](s), 0));
-  const tr = ST.trend(vals.slice(-4)), ids = [...new Set(S.log.flatMap((s) => s.items.filter((i) => !i.warm).map((i) => i.ex)))];
+  const tr = ST.trend(vals.slice(-5, -1)), ids = [...new Set(S.log.flatMap((s) => s.items.filter((i) => !i.warm).map((i) => i.ex)))];
   const rows = ids.map((id) => ({ id, se: ST.series(S.log, id, BY) })).filter((r) => r.se.length).sort((a, b) => b.se[b.se.length - 1].d - a.se[a.se.length - 1].d);
   const tot = (f) => S.log.reduce((a, s) => a + f(s), 0);
   return head('Fortschritt') + `
@@ -691,7 +691,7 @@ function saveEdit(name) {
 // ---------- Aktionen ----------
 const curDay = () => { const p = plan(U.arg.id); return p.days[Math.min(U.arg.day || 0, p.days.length - 1)]; };
 const A = {
-  tab: (d) => go(d.p), go: (d) => go(d.p, d.id ? { id: d.id } : U.page === 'lib' && d.p === 'plan' ? U.arg.pick : {}),
+  tab: (d) => go(d.p), go: (d) => go(d.p, d.id ? { id: d.id, day: +d.day || 0 } : U.page === 'lib' && d.p === 'plan' ? U.arg.pick : {}),
   close: closeSheet, ex: (d) => exSheet(d.id),
   gdo: (d) => { const k = d.k, g = guide(); if (k.startsWith('g_')) return A.gl({ k: k.slice(2) });
     if (k === 'plan') return S.plans.length ? go('plans') : A.wiz(); if (k === 'nut') return go('nutset'); if (k === 'food1' || k === 'food3') return go('food'); if (k === 'weight') return go('profile'); if (k === 'week') return go('week');
@@ -740,7 +740,7 @@ const A = {
   addday: () => { const p = plan(U.arg.id); p.days.push({ name: 'Tag ' + (p.days.length + 1), items: [] }); U.arg.day = p.days.length - 1; save(); render(); },
   delday: () => { const p = plan(U.arg.id); if (p.days.length < 2) return toast('Ein Plan braucht mindestens einen Tag'); if (!confirm('Diesen Tag löschen?')) return; p.days.splice(U.arg.day || 0, 1); p.next = 0; U.arg.day = 0; save(); render(); },
   mv: (d) => { const it = curDay().items, i = +d.i, j = i + +d.d; [it[i], it[j]] = [it[j], it[i]]; save(); render(); },
-  rm: (d) => { curDay().items.splice(+d.i, 1); save(); render(); },
+  rm: (d) => { const L = curDay().items, i = +d.i, x = L.splice(i, 1)[0]; save(); render(); if (x) toast(X(x.ex).n + ' entfernt · Rückgängig', () => { L.splice(Math.min(i, L.length), 0, x); save(); render(); }); },
   ss: (d) => { const it = curDay().items[+d.i]; it.ss = it.ss ? 0 : 1; save(); render(); },
   mode: (d) => { const it = curDay().items[+d.i]; it.t = it.t ? 0 : 1; it.tgt = it.t ? (isMin(it) ? 600 : 30) : 10; save(); render(); },
   addex: () => go('lib', { pick: { id: U.arg.id, day: U.arg.day || 0 } }),
@@ -767,14 +767,14 @@ const A = {
     } catch (e) { toast('Das ist kein gültiger Code'); }
   },
   cnew: () => {
-    const k = $('#chk').value, g = Math.round(+$('#chg').value); if (!CHK[k] || !(g > 0)) return toast('Bitte ein Ziel eintragen');
+    const k = $('#chkind').value, g = Math.round(+$('#chg').value); if (!CHK[k] || !(g > 0)) return toast('Bitte ein Ziel eintragen');
     const a = new Date().setHours(0, 0, 0, 0), c = { id: Date.now().toString(36), k, g, a, e: a + 7 * 864e5, by: (S.profile.name || '').slice(0, 16) };
     if (k === 'x') { c.x = $('#chx').value; if (!BY[c.x]) return toast('Bitte eine Übung wählen'); }
     S.chals = chals().concat(c).slice(-4); save(); render(); copy(chCode(c), 'Gestartet – Code kopiert, jetzt verschicken', 'Herausforderungs-Code:');
   },
   cshare: (d) => copy(chCode(chals()[+d.i]), 'Herausforderungs-Code kopiert', 'Herausforderungs-Code:'),
-  cdel: (d) => { chals().splice(+d.i, 1); save(); render(); },
-  vdel: (d) => { S.partners.splice(+d.i, 1); save(); render(); },
+  cdel: (d) => { const L = chals(), i = +d.i, x = L.splice(i, 1)[0]; save(); render(); if (x) toast('Herausforderung entfernt · Rückgängig', () => { L.splice(Math.min(i, L.length), 0, x); save(); render(); }); },
+  vdel: (d) => { const L = S.partners, i = +d.i, x = L.splice(i, 1)[0]; save(); render(); if (x) toast('Partner entfernt · Rückgängig', () => { L.splice(Math.min(i, L.length), 0, x); save(); render(); }); },
   pshare: async () => {
     const p = plan(U.arg.id), ids = new Set(p.days.flatMap((d) => d.items.map((i) => i.ex))), code = 'FWP.' + btoa(unescape(encodeURIComponent(JSON.stringify({ p, x: S.custom.filter((e) => ids.has(e.id)) }))));
     try { await navigator.clipboard.writeText(code); toast('Plan-Code kopiert – einfach verschicken'); } catch (e) { prompt('Plan-Code zum Kopieren:', code); }
@@ -820,7 +820,7 @@ const A = {
   stat: (d) => { U.stat = d.k; render(); }, calm: (d) => { const t = main.scrollTop; U.calM = Math.min(0, (U.calM || 0) + +d.d); render(); main.scrollTop = t; }, badge: (d) => toast(d.n + ': ' + d.d), mapr: (d) => { U.mapR = +d.v; render(); },
   delsession: () => { if (!confirm('Diese Einheit löschen?')) return; S.log = S.log.filter((s) => s.id !== U.arg.id); save(); go('stats'); },
   export: async () => { const t = exportCode(); $('#code').value = t; try { await navigator.clipboard.writeText(t); toast('Code kopiert'); } catch (e) { $('#code').select(); toast('Code markiert – jetzt kopieren'); } },
-  import: () => { try { importCode($('#code').value.trim()); reindex(); go('home'); toast('Daten geladen'); } catch (e) { toast('Das ist kein gültiger Code'); } },
+  import: () => { if (!$('#code').value.trim()) return toast('Erst einen Code einfügen'); if (!confirm('Alle Daten auf diesem Gerät durch den Code ersetzen?')) return; try { importCode($('#code').value.trim()); reindex(); go('home'); toast('Daten geladen'); } catch (e) { toast('Das ist kein gültiger Code'); } },
   reset: () => { if (confirm('Wirklich alle Pläne und den ganzen Verlauf löschen?')) { reset(); reindex(); go('home'); } },
   // Training
   start: startWorkout, resume: () => { S.cur.end = 0; go('workout'); },
@@ -864,7 +864,7 @@ const C = {
   tempo: (el, d) => { const it = curDay().items[+d.i]; if (el.value) it.tempo = el.value; else delete it.tempo; return 1; },
   item: (el, d) => { const it = curDay().items[+d.i]; let v = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); if (d.k === 'tgt' && isMin(it)) v *= 60; if (d.k === 'sets') v = Math.max(1, Math.min(20, Math.round(v))); it[d.k] = v; },
   filter: (el, d) => { U.f[d.k] = el.value; $('#liblist').innerHTML = libList(); return 1; },
-  kg: (el) => { S.profile.kg = Math.max(30, Math.min(250, parseFloat(el.value.replace(',', '.')) || 75)); const w = S.weights = S.weights || [], t = new Date().toDateString(); if (w.length && new Date(w[w.length - 1].d).toDateString() === t) w.pop(); w.push({ d: Date.now(), kg: S.profile.kg }); },
+  kg: (el) => { const v = parseFloat(el.value.replace(',', '.')); if (!(v > 0)) { el.value = S.profile.kg; return 1; } S.profile.kg = Math.max(30, Math.min(250, v)); const w = S.weights = S.weights || [], t = new Date().toDateString(); if (w.length && new Date(w[w.length - 1].d).toDateString() === t) w.pop(); w.push({ d: Date.now(), kg: S.profile.kg }); },
   dcirc: (el) => { curDay().circ = el.checked ? 1 : 0; }, del: (el) => { S.profile.del = el.checked ? ST.weekStart(Date.now()) + 7 * 864e5 : 0; },
   note: (el) => { if (cur()) cur().note = el.value; return 1; }, sound: (el) => { S.profile.sound = el.checked ? 1 : 0; }, fig: (el) => { S.profile.fig = el.value; S.profile.figSet = 1; delete S.profile.fhair; setLook(look()); save(); render(); return 1; }, figp: (el, d) => { S.profile[d.k] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; setLook(look()); save(); render(); return 1; }, pset: (el, d) => { S.profile[d.k] = el.checked ? 1 : 0; if (d.k === 'voice' && el.checked) say('Sprachansagen sind an'); if (d.k === 'en') { reindex(); save(); render(); return 1; } if (d.k === 'easy') { save(); render(); toast(el.checked ? 'Einsteiger-Modus an' : 'Alle Funktionen sichtbar'); } return 1; },
   win: (el, d) => { cur().in[d.k] = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); return 1; },
@@ -874,7 +874,7 @@ document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
   A[el.dataset.a](el.dataset, el);
 });
-document.addEventListener('change', (ev) => { const el = ev.target, k = el.dataset.c; if (el.id === 'chk') { $('#chg').value = el.selectedOptions[0].dataset.g; $('#chx').hidden = el.value !== 'x'; return; } if (el.id === 'chx') return; if (el.id === 'nx_m') return nxUpdate(); if (!k || k === 'q' || k === 'nxd') return; const keep = C[k](el, el.dataset); save(); if (!keep && k !== 'pname' && k !== 'dname') render(); });
+document.addEventListener('change', (ev) => { const el = ev.target, k = el.dataset.c; if (el.id === 'chkind') { $('#chg').value = el.selectedOptions[0].dataset.g; $('#chx').hidden = el.value !== 'x'; return; } if (el.id === 'chx') return; if (el.id === 'nx_m') return nxUpdate(); if (!k || k === 'q' || k === 'nxd') return; const keep = C[k](el, el.dataset); save(); if (!keep && k !== 'pname' && k !== 'dname') render(); });
 document.addEventListener('input', (ev) => { if (ev.target.id === 'nx_n' || ev.target.id === 'nx_h') nxUpdate(); if (ev.target.dataset.c === 'q') { U.f.q = ev.target.value; $('#liblist').innerHTML = libList(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'wover', 'finish'].includes(U.page)) wake(true); });
 window.addEventListener('pagehide', save);
@@ -895,5 +895,5 @@ main.addEventListener('touchend', (ev) => {
   seek(j); save(); render(); const w = $('.wcard'); if (w) w.style.animation = `${dx < 0 ? 'fromR' : 'fromL'} .22s ease both`;
 }, { passive: true });
 figInit(finder); initBody(finder, look());
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then((r) => { r.update(); let re = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!re && !S.cur) { re = true; location.reload(); } }); }).catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then((r) => { r.update(); const had = !!navigator.serviceWorker.controller; let re = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (re || !had || S.cur) return; if (sheet.className === 'on' || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return toast('Neue Version – tippen zum Laden', () => location.reload()); re = true; location.reload(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {});
 window.FW = { S: () => S, go, A, X, all, generate, tick, U: () => U };

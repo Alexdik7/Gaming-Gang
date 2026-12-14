@@ -196,7 +196,7 @@ export function suggest(d, now = Date.now()) {
   const rate = Math.round((last.kg - ref.kg) / ((last.d - ref.d) / (7 * D)) * 100) / 100, g = d.goal, f = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString('de-DE') + ' kg pro Woche';
   const delta = g === 'cut' ? (rate > -0.1 ? -150 : rate < -1 ? 150 : 0) : g === 'hold' ? (rate > 0.3 ? -150 : rate < -0.3 ? 150 : 0) : rate < 0.05 ? 150 : rate > (g === 'bulk' ? 1 : 0.5) ? -150 : 0;
   if (!delta) return null;
-  const why = g === 'cut' ? (delta < 0 ? 'Dein Gewicht geht kaum runter' : 'Du nimmst sehr schnell ab') : g === 'hold' ? (delta < 0 ? 'Dein Gewicht steigt' : 'Dein Gewicht sinkt') : delta > 0 ? 'Dein Gewicht steigt kaum' : 'Du nimmst schneller zu als nötig';
+  const why = g === 'cut' ? (delta < 0 ? (rate > 0 ? 'Dein Gewicht steigt' : 'Dein Gewicht geht kaum runter') : 'Du nimmst sehr schnell ab') : g === 'hold' ? (delta < 0 ? 'Dein Gewicht steigt' : 'Dein Gewicht sinkt') : delta > 0 ? (rate < 0 ? 'Dein Gewicht sinkt' : 'Dein Gewicht steigt kaum') : 'Du nimmst schneller zu als nötig';
   return { delta, rate, t: `${why} (${f(rate)}). Vorschlag: täglich ${Math.abs(delta)} kcal ${delta > 0 ? 'mehr' : 'weniger'}.` };
 }
 /** Abzeichen für Ernährung und Gesundheit. d = { food, health, need, wgoal, scans, recipes }. */

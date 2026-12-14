@@ -88,6 +88,7 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v2.5: Technik-Check toleranter (Füße/Knie dürfen fehlen, schräge Kamera, kurze Aussetzer), an echten Videos geprüft
 - [x] v2.6: Technik-Check auch für Klimmzug, Ausfallschritt, Kreuzheben und Plank (Haltezeit), an 16 echten Videos geprüft
 - [x] v2.7: Technik-Check für Dips, Rudern, Schulterdrücken und Hip Thrust/Beckenheben; Plank-Zeit wird als Satz eingetragen
+- [x] v2.7.1: Fehler aus der Design-Prüfung behoben – schwarzer Kasten auf „Fortschritt“ (Partner/Herausforderung), „Plan anpassen“ öffnet den richtigen Tag, Wochenrückblick-Karte, Gewichts-Hinweis bei Lean Bulk/Bulk, leeres Gewichtsfeld, Tendenz ohne laufende Woche, Löschen mit Rückgängig, Rückfrage vor „Code laden“, dunkle iOS-Bedienelemente, kein Neuladen beim ersten Öffnen
 - [x] v2.4: eigene Figur – Statur aus Größe und Gewicht (oder fest gewählt), Hautton, Frisur, Haarfarbe, Bart; Vorschau im Profil
 - [ ] Ideen: Verlauf mehrerer Blutabnahmen, Mikronährstoffe im Tagebuch (bräuchte Nährstoff-Daten je Lebensmittel), Einschränkungen/Verletzungen im Plan, Fotos per Texterkennung lesen
 - [ ] Ideen: Erinnerungen
