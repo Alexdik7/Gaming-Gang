@@ -16,7 +16,7 @@ const wait = () => new Promise((r) => { const t = setInterval(() => { if (bodySt
 await wait();
 const g = document.getElementById('g'); if (q.get('cols')) g.style.gridTemplateColumns = `repeat(${q.get('cols')},1fr)`;
 for (const e of list) { const d = document.createElement('div');
-  for (const t of [0, 1]) { const c = document.createElement('canvas'); c.width = c.height = 300; const src = _dbg.shoot(e, t, 300, 300, +q.get('az') || 0); c.getContext('2d').drawImage(src, 0, 0, 300, 300, 0, 0, 300, 300); d.appendChild(c); }
+  for (const t of [0, 1]) { const c = document.createElement('canvas'), px = +q.get('px') || 300; c.width = c.height = px; const src = _dbg.shoot(e, t, px, px, +q.get('az') || 0); c.getContext('2d').drawImage(src, 0, 0, px, px, 0, 0, px, px); d.appendChild(c); }
   d.appendChild(document.createTextNode(e.n)); g.appendChild(d); }
 window.fertig = list.length;
 </script>

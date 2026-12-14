@@ -1,4 +1,4 @@
-// 3D-Figur: stellt das Mannequin (CC0, Quaternius) für jede Bewegung aus anim.js in Pose und zeichnet es.
+// 3D-Figur: stellt die menschliche Figur (CC0, Quaternius „Universal Base Characters“) für jede Bewegung aus anim.js in Pose und zeichnet es.
 // Die Bewegungen bleiben als zwei Haltungen in der Seitenansicht beschrieben (MOVES); hier werden daraus
 // Winkel gelesen, mit den echten Körpermaßen neu aufgebaut, am Kontaktpunkt verankert und per IK auf das Skelett gelegt.
 import * as THREE from 'three';
@@ -9,8 +9,8 @@ import { musclesOf, MUSF } from './plans.js';
 const V3 = THREE.Vector3, Qn = THREE.Quaternion;
 const X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
 const W = 900, H = 600, TH = 200;
-const COL = { body: 0xdcd6cf, joint: 0x343947, hot: 0xff7a2f, steel: 0x8b94a8, dark: 0x3b4152, wood: 0x5a6074 };
-let B = null, find = null, cache = new Map(), az = 0, failed = false, pace = null;
+const COL = { hair: 0x6b4a36, cloth: 0x232733, hot: 0xff7a2f, steel: 0x8b94a8, dark: 0x3b4152, wood: 0x5a6074 };
+let B = null, find = null, cache = new Map(), az = 0, failed = false, pace = null, breath = 0;
 
 // Welche Körperteile leuchten bei welchem Muskel? [Knochen-Muster, Seite: 1 vorn, -1 hinten, 0 beide, Abstand zum Gelenk]
 // Feine Muskeln aus MUSF (plans.js); primäre leuchten kräftig, sekundäre schwächer.
@@ -34,25 +34,34 @@ async function load(sex) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setSize(W, H, false); renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 40);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x4a4f63, 1.5));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x565b70, 1.75));
   const sun = new THREE.DirectionalLight(0xffffff, 2.3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -2.2, right: 2.2, top: 2.6, bottom: -1.2, near: 0.5, far: 12 }); sun.shadow.bias = -0.002; sun.shadow.radius = 5;
   scene.add(sun, sun.target);
   const rim = new THREE.DirectionalLight(0xffb070, 1.1); scene.add(rim, rim.target);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.ShadowMaterial({ opacity: 0.38 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.045 })); disc.rotation.x = -Math.PI / 2; disc.position.y = -0.002; scene.add(disc);
+  // Bühne: weicher Lichtkreis statt harter Scheibe
+  const gc = document.createElement('canvas'); gc.width = gc.height = 256; { const x = gc.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(0.55, 'rgba(255,255,255,.07)'); g.addColorStop(0.8, 'rgba(255,170,110,.05)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.y = -0.002; scene.add(disc);
 
-  const gltf = await new GLTFLoader().loadAsync(new URL(`../models/${sex === 'f' ? 'frau' : 'mann'}.glb`, import.meta.url).href);
+  const GL = new GLTFLoader(), url = (n) => new URL(`../models/${n}.gltf`, import.meta.url).href, fem = sex === 'f';
+  const [gltf, hg] = await Promise.all([GL.loadAsync(url(fem ? 'frau' : 'mann')), GL.loadAsync(url(fem ? 'haar_f' : 'haar_m')).catch(() => null)]);
   const model = gltf.scene; scene.add(model); model.updateMatrixWorld(true);
   const bones = {}, rest = {}, meshes = [];
   model.traverse((o) => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) { meshes.push(o); o.frustumCulled = false; o.castShadow = true; } });
   for (const k in bones) rest[k] = { p: bones[k].getWorldPosition(new V3()), q: bones[k].getWorldQuaternion(new Qn()), l: bones[k].quaternion.clone(), lp: bones[k].position.clone() };
-  // Materialien: Körper mit Vertex-Farben (Muskel-Markierung), Gelenke dunkel
+  // Materialien: Haut mit Textur; Sportkleidung und Muskel-Markierung malt der Shader (dress), Haare/Brauen werden eingefärbt
   meshes.forEach((m) => {
-    const joint = /joint/i.test(m.material.name || '');
-    m.material = new THREE.MeshStandardMaterial({ color: joint ? COL.joint : 0xffffff, roughness: joint ? 0.5 : 0.62, metalness: joint ? 0.3 : 0.02, vertexColors: !joint });
-    if (!joint) { const n = m.geometry.attributes.position.count; m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); m.userData.body = 1; }
+    const nm = m.material.name || '';
+    if (/Hair/i.test(nm)) m.material.color.set(COL.hair);
+    if (!/Superhero/i.test(nm)) return;
+    m.geometry.setAttribute('hot', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count), 1)); m.userData.body = 1; dress(m, rest, fem);
   });
+  // Frisur: hängt starr am Kopf
+  if (hg) {
+    hg.scene.updateMatrixWorld(true); let hm = null, hb = null; hg.scene.traverse((o) => { if (o.isSkinnedMesh) hm = o; if (o.isBone && o.name === 'Head') hb = o; });
+    if (hm && hb) { const h = new THREE.Mesh(hm.geometry, hm.material); h.material.color.set(COL.hair); h.castShadow = true; h.matrix.copy(hb.matrixWorld).invert().multiply(hm.matrixWorld); h.matrix.decompose(h.position, h.quaternion, h.scale); bones.Head.add(h); }
+  }
   const near = rest.upperarm_l.p.x > 0 ? 'l' : 'r', far = near === 'l' ? 'r' : 'l';
   const fz = Math.sign(rest.ball_l.p.z - rest.foot_l.p.z) || 1;
   const mid = (a, b) => rest[a].p.clone().add(rest[b].p).multiplyScalar(0.5);
@@ -163,6 +172,7 @@ function limb(side, upper, lower, end, root, target, pole, l1, l2, defPole) {
 function pose(m, t) {
   const { P, J, stand, M, ed } = rebuild(m, t), b = B.bones, r = B.rest, fz = B.fz;
   for (const n of ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head', 'clavicle_l', 'clavicle_r']) b[n].quaternion.copy(r[n].l);
+  b.spine_02.scale.setScalar(1 + 0.014 * breath); // Atmen (nur bewegte Figuren)
   // Rumpf: Drehung um die Querachse
   const ut = to3(P.s).sub(to3(P.h)).normalize(), d0 = B.shC.clone().sub(B.hipC).normalize(), ang = (v) => Math.atan2(v.z, v.y);
   const Q = new Qn().setFromAxisAngle(X, ang(ut) - ang(d0));
@@ -255,18 +265,40 @@ function setMove(m) {
     m._fit = { c, r: Math.max(s.y * 0.5, Math.hypot(s.z, s.x * 0.6) * 0.5, 0.55) * 1.12 };
   }
 }
+/** Sportkleidung und Muskel-Markierung im Shader: gerechnet wird in der Ruhehaltung (vRest), dadurch sind die Kanten glatt und wandern mit. */
+function dress(m, rest, fem) {
+  const y = (n) => rest[n].p.y, hip = y('thigh_l'), l1 = hip - y('calf_l'), shx = Math.abs(rest.upperarm_l.p.x), nk = rest.neck_01.p;
+  const U = { uRest: { value: m.matrixWorld.clone() }, uHot: { value: new THREE.Color(COL.hot) }, uCloth: { value: new THREE.Color(COL.cloth) },
+    uShort: { value: new THREE.Vector2(hip - l1 * (fem ? 0.34 : 0.5), hip + l1 * 0.36) }, uTop: { value: new THREE.Vector4(y('spine_03') - 0.035, fem ? y('clavicle_l') + 0.045 : -1, shx * 0.86, 0.118) }, uNeck: { value: new V3(0, nk.y + 0.03, nk.z + 0.05 * Math.sign(rest.ball_l.p.z - rest.foot_l.p.z)) } };
+  m.material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hot; varying float vHot; varying vec3 vRest; uniform mat4 uRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHot = hot; vRest = (uRest * vec4(position, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHot; varying vec3 vRest; uniform vec3 uHot; uniform vec3 uCloth; uniform vec2 uShort; uniform vec4 uTop; uniform vec3 uNeck;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      float ce = 0.005;
+      float cs = smoothstep(uShort.x - ce, uShort.x + ce, vRest.y) * (1.0 - smoothstep(uShort.y - ce, uShort.y + ce, vRest.y));
+      float cb = cs * (1.0 - smoothstep(uShort.x + 0.016, uShort.x + 0.022, vRest.y)) + cs * smoothstep(uShort.y - 0.03, uShort.y - 0.024, vRest.y);
+      float ct = uTop.y < 0.0 ? 0.0 : smoothstep(uTop.x - ce, uTop.x + ce, vRest.y) * (1.0 - smoothstep(uTop.y - ce, uTop.y + ce, vRest.y)) * (1.0 - smoothstep(uTop.z - ce, uTop.z + ce, abs(vRest.x))) * smoothstep(uTop.w - ce, uTop.w + ce, distance(vRest, uNeck));
+      cb += ct * (1.0 - smoothstep(uTop.x + 0.016, uTop.x + 0.022, vRest.y));
+      float cl = max(cs, ct);
+      diffuseColor.rgb = mix(diffuseColor.rgb, uCloth, cl);
+      diffuseColor.rgb = mix(diffuseColor.rgb, uHot * 0.9, min(1.0, cb) * 0.9);
+      diffuseColor.rgb = mix(diffuseColor.rgb, uHot, vHot * mix(0.74, 0.4, cl));`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.9, cl);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHot * vHot * 0.16;');
+  };
+}
 function paint(e) {
   const mp = e.map, ms = mp ? null : musclesOf(e), key = mp ? JSON.stringify(mp) : ms.p.join() + '|' + ms.s.join();
   if (B.hot === key) return; B.hot = key;
   const rl = (l, w) => l.flatMap((k) => (HOT[k] || []).map(([re, side, near]) => [re, side, near || 0, w]));
   const rules = mp ? Object.entries(mp).flatMap(([g, w]) => rl(HOT[g] ? [g] : Object.keys(MUSF).filter((k) => MUSF[k][1] === g), w * 0.9)) : [...rl(ms.p, 0.9), ...rl(ms.s, 0.4)];
-  const base = new THREE.Color(COL.body), hot = new THREE.Color(COL.hot), c = new THREE.Color();
   B.meshes.filter((m) => m.userData.body).forEach((m) => {
-    const { dom, front, dist } = m.userData.v, col = m.geometry.attributes.color;
+    const { dom, front, dist } = m.userData.v, col = m.geometry.attributes.hot;
     for (let i = 0; i < dom.length; i++) {
       let k = 0;
       for (const [re, side, near, w] of rules) if (re.test(dom[i]) && (near ? dist[i] < near : true)) k = Math.max(k, w * (side ? Math.max(0, Math.min(1, front[i] * side * 2.2 + 0.35)) : 1));
-      c.copy(base).lerp(hot, k); col.setXYZ(i, c.r, c.g, c.b);
+      col.setX(i, k);
     }
     col.needsUpdate = true;
   });
@@ -320,7 +352,7 @@ function paintAll(ts) {
     const e = find(cv.dataset.ex); if (!e) continue;
     const ds = cv.dataset, w = ds.tall ? 400 : W;
     if (cv.width !== w) { cv.width = w; cv.height = H; }
-    const m = moveOf(e), pt = pace ? pace(e, m) : null; shoot(e, ds.still ? 0.5 : pt != null ? pt : phase(m, ts / 1000), w, H, az + (+ds.turn || 0), +ds.zoom || 1); blit(cv, w, H); done(cv);
+    const m = moveOf(e), pt = pace ? pace(e, m) : null; breath = ds.still ? 0 : Math.sin(ts / 1000 * 1.9); shoot(e, ds.still ? 0.5 : pt != null ? pt : phase(m, ts / 1000), w, H, az + (+ds.turn || 0), +ds.zoom || 1); blit(cv, w, H); done(cv);
   }
   let n = 0;
   for (const cv of document.querySelectorAll('canvas.b3:not([data-live]):not(.ok)')) {
@@ -330,7 +362,7 @@ function paintAll(ts) {
     // data-full: ganze Figur samt Gerät mit Rand (für runde Rahmen), sonst knapp eingepasst.
     const full = 'full' in cv.dataset, key = full ? id + '#full' : id;
     let c = cache.get(key);
-    if (!c) { if (n++ >= 3) break; const m = moveOf(e); shoot(e, m.th ?? (m.hold ? 0.5 : 0.7), TH, TH, 0, full ? 'full' : 1); c = document.createElement('canvas'); c.width = c.height = TH; c.getContext('2d').drawImage(B.renderer.domElement, 0, 0, TH, TH, 0, 0, TH, TH); cache.set(key, c); }
+    if (!c) { if (n++ >= 3) break; const m = moveOf(e); breath = 0; shoot(e, m.th ?? (m.hold ? 0.5 : 0.7), TH, TH, 0, full ? 'full' : 1); c = document.createElement('canvas'); c.width = c.height = TH; c.getContext('2d').drawImage(B.renderer.domElement, 0, 0, TH, TH, 0, 0, TH, TH); cache.set(key, c); }
     cv.getContext('2d').drawImage(c, 0, 0); done(cv);
   }
 }
