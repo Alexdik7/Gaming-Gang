@@ -17,7 +17,7 @@ const out = process.argv[2];
   await tap('[data-a=wtake]'); await shot('06-heute');
   ok((await txt('h2')).includes('Ganzkörper A'), 'Plan nicht aktiv');
   // Plan anpassen: Satz-Zahl ändern, Übung hinzufügen
-  await tap('[data-a=go][data-p=plan]'); await p.fill('[data-c=item][data-k=sets][data-i="0"]', '2'); await p.dispatchEvent('[data-c=item][data-k=sets][data-i="0"]', 'change');
+  await tap('[data-a=dlt]'); await tap('[data-a=go][data-p=plan]'); await p.fill('[data-c=item][data-k=sets][data-i="0"]', '2'); await p.dispatchEvent('[data-c=item][data-k=sets][data-i="0"]', 'change');
   await shot('07-plan');
   await tap('[data-a=addex]'); await p.fill('[data-c=q]', 'plank'); await shot('08-bibliothek'); await tap('.ex'); await shot('09-uebung'); await tap('[data-a=pickex]');
   const n = await p.evaluate(() => FW.S().plans[0].days[0].items.length); ok(n === 7, 'Übung nicht hinzugefügt: ' + n);

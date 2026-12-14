@@ -463,3 +463,98 @@ body { background: radial-gradient(120% 60% at 50% -10%, #1b1f2b 0%, var(--bg) 6
 .figrow .mapc { flex: 0 0 42%; width: 42%; }
 .figopt { flex: 1; min-width: 0; }
 .figopt .fld { margin-top: 8px; }
+
+/* ===== v2.8 – Design Richtung B „Kraftvoll & sportlich“ (Teil 1: Grundlage, Heute, Training) ===== */
+:root { --bg: #060709; --c1: #121419; --c2: #1b1e25; --c3: #262a33; --ln: #23262e; --tx: #f5f6f8; --mu: #9ca2ae; --or1: #ff8a3d; --or2: #ff5a1f; --soft: rgba(255, 122, 47, .15); --pr: #3fd0ff; --wa: #5b8dff; }
+.card { border-color: rgba(255, 255, 255, .06); box-shadow: none; }
+#tabs { background: rgba(10, 11, 14, .9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top-color: rgba(255, 255, 255, .06); }
+.btn.big { color: #1c0b02; background: linear-gradient(135deg, var(--or1), var(--or2)); box-shadow: 0 10px 28px -6px rgba(255, 90, 31, .55); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; letter-spacing: -.01em; }
+.btn.big.stop { background: var(--c3); color: var(--tx); box-shadow: none; }
+.i { width: 20px; height: 20px; flex: none; vertical-align: -4px; }
+.ic .i { width: 22px; height: 22px; }
+/* Ausgewählt = weich statt Vollfläche – Orange bleibt der Hauptaktion */
+.chip.on, .daysel .on { background: var(--soft); color: var(--ac2); box-shadow: inset 0 0 0 1.5px rgba(255, 122, 47, .55); }
+.seg .on { background: var(--c3); box-shadow: none; color: var(--tx); }
+/* Schalter im iOS-Stil statt Kästchen */
+.fld.chk input { -webkit-appearance: none; appearance: none; width: 46px; height: 28px; border-radius: 14px; flex: none; cursor: pointer; background: radial-gradient(circle, #fff 0 11px, transparent 11.5px) no-repeat 0 50% / 28px 28px, var(--c3); transition: background-position .2s, background-color .2s; }
+.fld.chk input:checked { background-color: var(--ac); background-position: 18px 50%; }
+.fld.chk .dl { margin-left: 56px; }
+/* Meldungen oben, dunkel */
+#toast { top: calc(env(safe-area-inset-top) + 10px); bottom: auto; transform: translate(-50%, -16px); background: rgba(32, 35, 43, .94); color: var(--tx); border: 1px solid rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+#toast.on { transform: translate(-50%, 0); }
+#toast.act::after { content: ' ›'; color: var(--ac2); }
+/* Kopf der Startseite */
+.hd.hi h1 { font-weight: 800; letter-spacing: -.03em; }
+.streak { display: inline-flex; align-items: center; gap: 4px; padding: 7px 11px; border-radius: 20px; background: var(--soft); color: var(--ac2); font-weight: 800; font-size: 13px; white-space: nowrap; }
+.streak .i { width: 16px; height: 16px; }
+.banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: linear-gradient(135deg, var(--or1), var(--or2)); }
+.banner small { flex-basis: 100%; margin-left: 30px; color: rgba(28, 11, 2, .7); }
+/* Heute-Karte */
+.today { position: relative; overflow: hidden; border-radius: 26px; padding: 20px 18px 14px; margin: 10px 0 14px; background: radial-gradient(110% 70% at 100% 0%, rgba(255, 106, 40, .2), transparent 62%), var(--c1); border: 1px solid rgba(255, 255, 255, .06); animation: in .25s ease both; }
+.today .tfig { position: absolute; right: -24px; top: -6px; width: 62%; height: 270px; pointer-events: none; -webkit-mask-image: linear-gradient(to left, #000 55%, transparent 98%); mask-image: linear-gradient(to left, #000 55%, transparent 98%); }
+.today .tfig .media { width: 100%; height: 100%; border-radius: 0; background: none; }
+.today > :not(.tfig) { position: relative; }
+.today .lbl { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 800; color: var(--ac2); }
+.today h2 { font-size: 34px; line-height: 1.02; font-weight: 800; letter-spacing: -.035em; margin: 6px 0 4px; max-width: 62%; overflow-wrap: anywhere; }
+.today .sub { color: var(--mu); font-size: 14px; margin: 0; max-width: 58%; }
+.kpi { display: flex; flex-direction: column; gap: 4px; margin: 16px 0 14px; max-width: 55%; }
+.kpi div { display: flex; align-items: baseline; gap: 8px; color: var(--mu); font-size: 13px; font-weight: 600; }
+.kpi b { font-size: 30px; font-weight: 800; color: var(--tx); min-width: 46px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.wstrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 4px 0 6px; }
+.wstrip i { font-style: normal; text-align: center; padding: 6px 0 7px; border-radius: 12px; background: var(--c2); font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+.wstrip small { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+.wstrip .on { background: linear-gradient(135deg, var(--or1), var(--or2)); color: #1c0b02; }
+.wstrip .on small { color: rgba(28, 11, 2, .7); }
+.wstrip .td:not(.on) { box-shadow: inset 0 0 0 1.5px var(--ac); }
+.wkn { text-align: center; color: var(--mu); font-size: 13px; margin: 6px 0 2px; }
+.today .btn.big { margin: 12px 0 8px; }
+.today .daysel { margin: 4px -18px 2px; padding: 2px 18px; }
+.dlist summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 10px 2px 4px; color: var(--mu); font-weight: 700; font-size: 14px; cursor: pointer; }
+.dlist summary::-webkit-details-marker { display: none; }
+.dlist summary i { font-style: normal; font-size: 20px; transition: transform .2s; }
+.dlist[open] summary i { transform: rotate(90deg); }
+.dlist .fld.chk { margin: 10px 0; }
+/* Tageskarte: Ringe + Schnelleingaben */
+.day .dh { display: flex; align-items: baseline; justify-content: space-between; width: 100%; padding: 0 6px 12px; text-align: left; }
+.day .dh b { font-size: 17px; font-weight: 800; } .day .dh small { color: var(--ac2); font-weight: 700; }
+.rg b small { display: inline; font-size: .6em; color: var(--mu); margin: 0; }
+.quick { display: flex; gap: 8px; margin: 14px 4px 4px; }
+.quick button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 14px; background: var(--c2); font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform .1s; }
+.quick button:active { transform: scale(.95); }
+.quick .i { width: 17px; height: 17px; color: var(--mu); }
+.slp { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; } .slp .chip { font-size: 15px; padding: 10px 14px; }
+/* Training: Daumen-Leiste unten, Satz-Chips, große Pause */
+#main.pg-workout { padding-bottom: calc(env(safe-area-inset-bottom) + 104px); }
+.wbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 10px; align-items: center; max-width: 620px; margin: 0 auto; padding: 18px 16px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(to top, var(--bg) 60%, rgba(6, 7, 9, 0)); }
+.wbar .btn { flex: 1; margin: 0; min-height: 58px; font-size: 17px; }
+.wbar .ic { width: 54px; height: 54px; background: var(--c2); }
+.wcard { border: 1px solid rgba(255, 255, 255, .05); }
+.sets { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 2px; }
+.sc { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 12px; background: var(--c2); color: var(--mu); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sc small { font-size: 10px; color: inherit; opacity: .65; }
+.sc.ok { background: rgba(61, 220, 132, .14); color: #5fe39b; }
+.sc.cur { box-shadow: inset 0 0 0 1.5px var(--ac); color: var(--tx); }
+.sc em { font-style: normal; font-weight: 600; font-size: 12px; opacity: .8; }
+.stps.one { grid-template-columns: 1fr; }
+.stps.one .stp input { font-size: 40px; }
+.lnk { color: var(--ac2); font-weight: 700; font-size: 14px; padding: 8px 2px; }
+.rest { padding: 14px; border: 1px solid rgba(255, 122, 47, .28); background: linear-gradient(135deg, rgba(255, 138, 61, .16), rgba(255, 90, 31, .07)), var(--c1); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.rest b { font-size: 36px; font-weight: 800; letter-spacing: -.03em; }
+.rest small { text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--ac2); }
+.rest button { background: var(--c3); }
+.rest .rbar { background: rgba(255, 255, 255, .08); }
+.rest { flex-wrap: wrap; row-gap: 12px; } .rest > div:first-child { flex: 1; } .rest .rbar { order: 5; flex: 1 1 100%; height: 6px; }
+.sc { line-height: 20px; min-height: 34px; }
+/* v2.8.1 – Schritt 2: gleicher Stil für Essen, Plan, Profil, Fortschritt */
+h1 { font-weight: 800; letter-spacing: -.03em; }
+h3 { color: var(--mu); font-weight: 800; }
+.opt, .ex { background: var(--c1); border-color: rgba(255, 255, 255, .05); border-radius: 18px; }
+.opt.on, .opt:has(input:checked) { border-color: rgba(255, 122, 47, .6); background: linear-gradient(135deg, rgba(255, 138, 61, .1), rgba(255, 90, 31, .04)), var(--c1); }
+.card { border-radius: 22px; }
+.card h2 { font-weight: 800; letter-spacing: -.02em; }
+.btn { border-radius: 16px; }
+.btn.ghost { background: var(--c2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.seg { background: var(--c1); border: 1px solid rgba(255, 255, 255, .05); }
+.chip { background: var(--c2); }
+.mb.p i, .mb.pr i { background: var(--pr); } .mb.c i, .mb.kh i { background: #c8f541; } .mb.f i, .mb.ft i { background: #b592ff; }
+input, select, textarea { border-color: rgba(255, 255, 255, .08); }
