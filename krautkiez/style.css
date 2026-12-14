@@ -183,3 +183,6 @@ body.run #mini { opacity: .94; pointer-events: auto; } #mini.big { width: min(30
 #mgDot { position: absolute; top: 5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #e8452f; border: 3px solid var(--ink); box-sizing: border-box; }
 #mgCans { display: flex; justify-content: center; gap: 12px; font-size: 36px; line-height: 1.2; }
 #mgCans .miss { opacity: .3; } #mgCans .hit { animation: tin .25s; }
+
+/* v4.3 Produktbilder */
+.chip .pic { flex: none; margin: -2px -2px -2px -3px; }

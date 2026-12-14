@@ -687,7 +687,7 @@ export class View {
       const m = sim.cw[k];
       f.position.set(m.x, 0, m.z);
       if (k === 'packer') f.rotation.y = Math.PI / 2; else turn(f, m.dir ?? 0, dt);
-      f.anim(dt, !!m.moving, k === 'packer' ? !!m.busy : k === 'gardener' && !m.moving && m.tg >= 0);
+      f.anim(dt, !!m.moving, k === 'packer' || k === 'mixer' ? !!m.busy : k === 'gardener' && !m.moving && m.tg >= 0);
       f.hold(k === 'gardener' ? (m.job === 'harvest' ? 'scis' : m.job === 'fert' ? 'fert' : m.job === 'plant' ? 'seed' : m.job === 'pest' ? 'spray' : 'can') : k === 'packer' && m.busy ? 'bag' : '');
     }
     // Fließband des Abpackers
