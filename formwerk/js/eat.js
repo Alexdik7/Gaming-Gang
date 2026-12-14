@@ -26,18 +26,19 @@ const waterGoal = () => Math.round(S.profile.kg * 35 / 250) * 250;
 const burned = (k) => S.log.filter((s) => dayKey(s.date) === k).reduce((a, s) => a + (s.kcal || 0), 0);
 const dayName = (k) => { const d = new Date(k + 'T12:00'), t = dayKey(); return k === t ? 'Heute' : k === dayKey(Date.now() - DAY) ? 'Gestern' : k === dayKey(Date.now() + DAY) ? 'Morgen' : d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }); };
 const shift = (k, n) => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() + n); return dayKey(d.getTime()); };
-const ring = (pc, mid, sub, cls = '') => `<div class="rg ${cls}" data-k="${sub.startsWith('kcal') ? 'kcal' : sub}" data-pc="${Math.max(0, Math.min(1, pc)) || 0}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="p" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - Math.max(0, Math.min(1, pc)) * 100}"/></svg><b>${mid}</b><small>${sub}</small></div>`;
+const ring = (pc, mid, sub, cls = '') => `<div class="rg ${cls}" data-k="${sub.startsWith('kcal') ? 'kcal' : sub.split(' ')[0]}" data-pc="${Math.max(0, Math.min(1, pc)) || 0}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="p" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - Math.max(0, Math.min(1, pc)) * 100}"/></svg><b>${mid}</b><small>${sub}</small></div>`;
 const mbar = (n, v, g, cls) => `<div class="mb ${cls}"><span>${n}</span><div><i data-k="${cls}" data-w="${Math.min(100, g ? v / g * 100 : 0)}" style="width:${Math.min(100, g ? v / g * 100 : 0)}%"></i></div><b>${nf(v)}<small> / ${nf(g)} g</small></b></div>`;
 const remember = (f) => { const r = S.recent = (S.recent || []).filter((x) => x.id !== f.id); r.unshift({ id: f.id, n: f.n, k: f.k, p: f.p, c: f.c, f: f.f, por: f.por, u: f.u, rz: f.rz }); r.length = Math.min(r.length, 30); };
 
 // ---------- Startseite: Tagesübersicht + Gesundheit ----------
 export function homeCard(weekDone, weekGoal) {
-  const k = dayKey(), e = sum(diary(k)), h = health(k), wg = waterGoal();
-  if (!nutSet()) return `<section class="card day"><div class="rgs">${ring(weekGoal ? weekDone / weekGoal : 0, `${weekDone}/${weekGoal || '–'}`, 'Training', 'tr')}${ring(h.w / wg, n1(h.w / 1000), 'Liter', 'wa')}</div>
-    <button class="btn ghost" data-a="go" data-p="nutset">🍽 Ernährungsziel festlegen</button></section>`;
+  const k = dayKey(), e = sum(diary(k)), h = health(k), wg = waterGoal(), I = X.IC || {};
+  const quick = `<div class="quick"><button data-a="water" data-v="250">＋ 250 ml</button><button data-a="qkg">${I.scale || ''}${String(S.profile.kg).replace('.', ',')} kg</button><button data-a="qsl">${I.moon || ''}${h.sl ? String(h.sl).replace('.', ',') + ' h' : 'Schlaf'}</button></div>`;
+  const wr = ring(h.w / wg, n1(h.w / 1000) + ' l', 'Wasser · ' + n1(wg / 1000) + ' l', 'wa');
+  if (!nutSet()) return `<section class="card day"><div class="dh"><b>Heute</b></div><div class="rgs">${ring(weekGoal ? weekDone / weekGoal : 0, `${weekDone}/${weekGoal || '–'}`, 'Training', 'tr')}${wr}</div>${quick}
+    <button class="btn ghost" data-a="go" data-p="nutset">Ernährungsziel festlegen</button></section>`;
   const t = target(), left = t.kcal - e.k;
-  return `<section class="card day" data-a="go" data-p="food"><div class="rgs">${ring(e.k / t.kcal, nf(Math.abs(left)), left >= 0 ? 'kcal übrig' : 'kcal drüber', left < 0 ? 'ov' : '')}${ring(e.p / t.p, nf(e.p) + ' g', 'Eiweiß', 'pr')}${ring(weekGoal ? weekDone / weekGoal : 0, `${weekDone}/${weekGoal || '–'}`, 'Training', 'tr')}</div>
-    <p class="hint">${NGOALS[S.nut.goal].i} ${NGOALS[S.nut.goal].n} · Ziel ${nf(t.kcal)} kcal · gegessen ${nf(e.k)}${burned(k) ? ` · Training −${nf(burned(k))}` : ''}</p></section>`;
+  return `<section class="card day"><button class="dh" data-a="go" data-p="food"><b>Heute</b><small>${NGOALS[S.nut.goal].n} · Essen ›</small></button><div class="rgs" data-a="go" data-p="food">${ring(e.k / t.kcal, nf(Math.abs(left)), left >= 0 ? 'kcal übrig' : 'kcal drüber', left < 0 ? 'ov' : '')}${ring(e.p / t.p, nf(e.p) + ' g', 'Eiweiß · ' + nf(t.p) + ' g', 'pr')}${wr}</div>${quick}</section>`;
 }
 export function healthCard() {
   const h = health(), wg = waterGoal(), n = Math.round(wg / 250), got = Math.round(h.w / 250);
@@ -271,6 +272,10 @@ export function install(ctx) {
     nex: (d) => { const n = nut(), ex = n.ex = n.ex || [], i = ex.indexOf(d.k); if (i < 0) ex.push(d.k); else ex.splice(i, 1); n.sw = {}; save(); render(); },
     mpadd: (d) => { putMeal(plan().meals[+d.s]); save(); toast(SLOTS[+d.s] + ' eingetragen'); },
     mpall: () => { plan().meals.forEach(putMeal); save(); ctx.U().fd = dayKey(); toast('Tag übernommen'); go('food'); },
+    qkg: () => { ctx.openSheet(`<h2>Gewicht heute</h2><p class="hint l">Am besten morgens vor dem Frühstück. Der Verlauf steht unter Fortschritt.</p><label class="fld">Gewicht in kg<input id="qkgv" type="number" inputmode="decimal" step="0.1" value="${S.profile.kg}"></label><button class="btn big" data-a="qkgok">Speichern</button>`); },
+    qkgok: () => { const v = parseFloat(String($('#qkgv').value).replace(',', '.')); if (!(v >= 30 && v <= 250)) return toast('Bitte ein Gewicht zwischen 30 und 250 kg'); const w = S.weights = S.weights || [], prev = w.length ? w[w.length - 1].kg : null, t = new Date().toDateString(); if (w.length && new Date(w[w.length - 1].d).toDateString() === t) w.pop(); const ref = w.length ? w[w.length - 1].kg : prev; S.profile.kg = Math.round(v * 10) / 10; w.push({ d: Date.now(), kg: S.profile.kg }); save(); ctx.closeSheet(); render(); toast('Gespeichert' + (ref != null && ref !== S.profile.kg ? ` · ${S.profile.kg > ref ? '+' : '−'}${n1(Math.abs(S.profile.kg - ref))} kg` : '')); },
+    qsl: () => { const h = health(); ctx.openSheet(`<h2>Schlaf letzte Nacht</h2><div class="slp">${[5, 6, 6.5, 7, 7.5, 8, 8.5, 9].map((v) => `<button class="chip${h.sl === v ? ' on' : ''}" data-a="qslv" data-v="${v}">${String(v).replace('.', ',')} h</button>`).join('')}</div><label class="fld">Oder genau, in Stunden<input id="qslv" type="number" inputmode="decimal" step="0.25" value="${h.sl || ''}"></label><button class="btn big" data-a="qslv">Speichern</button>`); },
+    qslv: (d) => { const v = d.v != null ? +d.v : parseFloat(String($('#qslv').value).replace(',', '.')); if (!(v >= 0 && v <= 16)) return toast('Bitte zwischen 0 und 16 Stunden'); health().sl = v; save(); ctx.closeSheet(); render(); toast('Schlaf gespeichert · ' + String(v).replace('.', ',') + ' h'); },
     water: (d) => { const h = health(), was = h.w, wg = waterGoal(); h.w = Math.max(0, Math.min(8000, h.w + +d.v)); save(); render(); ctx.buzz && ctx.buzz(12); const dr = document.querySelectorAll('.drops i.on'); if (+d.v > 0 && dr.length) dr[dr.length - 1].classList.add('new'); if (was < wg && h.w >= wg) { toast('Wasserziel geschafft 💧'); ctx.beep && ctx.beep([660, 880, 1320], 0.08); ctx.buzz && ctx.buzz([30, 50, 30]); } },
   });
   Object.assign(C, {
