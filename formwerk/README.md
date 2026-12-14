@@ -4,7 +4,8 @@ Web-App fürs iPhone (über „Zum Home-Bildschirm“): Ziel wählen, Trainingsp
 
 Live: https://alexdik7.github.io/Gaming-Gang/formwerk/
 
-## Was die App kann (v2.1.0)
+## Was die App kann (v2.2.0)
+- **Neu in v2.2:** Technik-Check mit der Kamera (im Training und im Übungsblatt, vorerst Kniebeugen und Liegestütze): Körperpunkt-Erkennung MediaPipe Pose läuft nur auf dem Gerät, zählt Wiederholungen, sagt Hinweise an („Tiefer“, „Hüfte hoch“) und zeigt nach dem Satz eine Auswertung mit Standbild. Es wird kein Video gespeichert oder gesendet.
 - **Neu in v2.1:** mit „Kastel Sports“ (Abzweig von Formwerk v0.3, github.com/moriasnag/Kastel-Sports-, Stand v0.17) zusammengeführt: 291 Übungen (25 Physio nach Körperpartie, Mobility, Animal Walks, Sprünge), Haupt- und Hilfsmuskeln je Übung (25 feine Muskeln), Varianten per ⇄ im Plan und im Training, einseitige Übungen links/rechts getrennt, Pausen-Vorgaben nach Kategorie und Stufe, Baukasten für eigene Animationen, Bibliotheks-Übungen anpassen und zurücksetzen, Ziel Recovery. Schalter im Profil: Übungsnamen auf Englisch (Standard deutsch, Suche findet beide), strenge Pause (Standard aus).
 - **Neu in v2.0:** „Mein Profil“ (Profil → Du): Geschlecht, Alter, Größe, Gewicht, Alltag, Trainingsziel, Trainingstage pro Woche, Stand und Ernährungsziel an einer Stelle – daraus Kalorien, Eiweiß, Wasser, BMI und ein Plan-Vorschlag. „Blutwerte & Dokumente“: Befunde als PDF oder Foto ablegen (bleiben auf dem Gerät), 17 Werte (Vitamin D, Ferritin, Hämoglobin, B12, Folsäure, Magnesium, Zink, Calcium, TSH, Blutzucker, HbA1c, Cholesterin, LDL, HDL, Triglyceride, CRP, CK) eintragen oder aus einem Text-PDF automatisch erkennen lassen, Einordnung gegen Richtbereiche, Hinweise für Essen und Training; der Tagesplan bevorzugt passende Lebensmittel. Keine Diagnose, keine Dosierungen.
 - **Neu in v1.9:** Schätzen ohne Waage – beim Eintragen stehen passende Handmaße (Handfläche, Faust, Handvoll, Daumen, Esslöffel) mit Gramm-Angabe; die App wählt sie nach den Nährwerten, also auch für gescannte Produkte.
@@ -82,6 +83,7 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v1.9: Handmaße zum Schätzen ohne Waage (Einsteiger-Liste damit abgearbeitet)
 - [x] v2.0: Mein Profil, Blutwerte & Dokumente
 - [x] v2.1: Zusammenführung mit Kastel Sports
+- [x] v2.2: Technik-Check mit der Kamera (Kniebeuge, Liegestütz)
 - [ ] Ideen: Verlauf mehrerer Blutabnahmen, Mikronährstoffe im Tagebuch (bräuchte Nährstoff-Daten je Lebensmittel), Einschränkungen/Verletzungen im Plan, Fotos per Texterkennung lesen
 - [ ] Ideen: Erinnerungen
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten

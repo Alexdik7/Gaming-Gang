@@ -8,11 +8,12 @@ import { initBody, setSex, bodyState, setPace, forget, dims, realPose, paintNow 
 import { mountEditor, fromMove, setBody } from './editor.js';
 import * as EAT from './eat.js';
 import * as ME from './me.js';
+import * as CHECK from './check.js';
 import { FIT, rate, adapt, variant, tips, GLOSS, WEEK1, WEEK1_DAYS } from './coach.js';
 import { dayKey } from './food.js';
 setBody({ dims, realPose });
 
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -379,6 +380,7 @@ function exSheet(id) {
     ${se.length ? `<h3>Deine Entwicklung</h3>${chart(se)}` : ''}
     ${pk ? `<button class="btn big" data-a="pickex" data-id="${id}">Zum Plan hinzufügen</button>` : ''}
     ${varList(id, (v) => `data-a="ex" data-id="${v}"`)}
+    ${CHECK.supported(e) ? `<button class="btn ghost" data-a="chk" data-id="${id}">📹 Technik-Check mit der Kamera</button>` : ''}
     ${BY[id] ? `<button class="btn ghost" data-a="editex" data-id="${id}">✎ Übung anpassen</button>
     <button class="btn ghost" data-a="edanim" data-id="${id}">✎ Animation im Baukasten einstellen</button>` : ''}
     ${e.mod ? `<button class="btn ghost" data-a="resetex" data-id="${id}">↺ Original wiederherstellen</button><p class="hint">Du hast diese Übung angepasst. Das Original geht dabei nicht verloren.</p>` : ''}
@@ -533,7 +535,7 @@ PAGES.workout = () => {
     <div id="rest" class="rest" style="display:none"><div><small>Pause</small><b id="restt">0:00</b></div><div class="rbar"><i id="restbar"></i></div><button data-a="rsub">−15 s</button><button data-a="radd">+15 s</button>${S.profile.strict ? '' : '<button data-a="rskip">Weiter</button>'}</div>
     <section class="wcard">${media(e, 'anim')}
       <small class="cnt">${it.warm ? 'Aufwärmen · ' : c.del ? 'Erholungswoche · ' : c.circ ? 'Zirkel · ' : ''}Übung ${c.i + 1} von ${n}${it.up ? ` <em class="upc">↑ Steigerung ${it.up}</em>` : ''}${it.ss && c.items[c.i + 1] ? ` <em class="upc ssc">⛓ Supersatz mit ${esc(X(c.items[c.i + 1].ex).n)}</em>` : c.i && c.items[c.i - 1].ss ? ` <em class="upc ssc">⛓ Supersatz</em>` : ''}</small><h2 data-a="ex" data-id="${e.id}">${esc(e.n)}</h2><p class="cue">${esc(e.h || '')}</p>
-      ${k >= 0 && !it.skip && !c.hold && !c.pace ? `<div class="ease"><button class="chip" data-a="wease" data-d="-1">Zu schwer</button><button class="chip" data-a="wease" data-d="1">Zu leicht</button><button class="chip" data-a="wtip">ⓘ Technik</button></div>` : ''}
+      ${k >= 0 && !it.skip && !c.hold && !c.pace ? `<div class="ease"><button class="chip" data-a="wease" data-d="-1">Zu schwer</button><button class="chip" data-a="wease" data-d="1">Zu leicht</button><button class="chip" data-a="wtip">ⓘ Technik</button>${CHECK.supported(e) ? `<button class="chip chkc" data-a="chk" data-id="${e.id}">📹 Technik-Check</button>` : ''}</div>` : ''}
       <div class="setline"><b>${k < 0 ? '' : sd ? `${c.circ && !it.warm ? 'Runde' : 'Satz'} ${Math.floor(k / 2) + 1} von ${nSets(it)} · <em class="side">${SIDE[sd]}</em>` : `${c.circ && !it.warm ? 'Runde' : 'Satz'} ${k + 1} von ${it.sets.length}`}</b><span>Ziel ${tgt(it)}${l ? ' · zuletzt ' + (it.t ? fmt(Math.max(...l.map((x) => x.v))) : l.map((x) => sdl(x) + x.v).join('/') + (l[0].w ? ' @ ' + kg(l[0].w) + ' kg' : '')) : ''}</span></div>
       ${body}
       <div class="done">${done.map((x, i) => `<button class="chip on" data-a="undo" data-i="${i}">${sdl(x)}${it.t ? fmt(x.v) : x.v + (x.w ? ' × ' + kg(x.w) : '')} ✓</button>`).join('')}${k >= 0 ? `<button class="chip" data-a="addset">＋ Satz</button>` : ''}<button class="chip" data-a="wedit" data-i="${c.i}">✎ Anpassen</button></div>
@@ -858,6 +860,7 @@ document.addEventListener('input', (ev) => { if (ev.target.id === 'nx_n' || ev.t
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (['workout', 'wover', 'finish'].includes(U.page)) wake(true); });
 window.addEventListener('pagehide', save);
 
+CHECK.install({ A, X, esc, toast, openSheet, closeSheet, render, save, beep, cur });
 ME.install({ PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, GOALS, LVL });
 EAT.install({ boost: ME.boost, boostNote: ME.boostNote, GLOSS, glrow, easy, PAGES, A, C, esc, head, go, render, save, toast, openSheet, closeSheet, bars, buzz, beep, slide, copy, U: () => U });
 load(); reindex();
