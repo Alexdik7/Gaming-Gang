@@ -8,7 +8,8 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '4.4.0';
+const VERSION = '4.5.0';
+let bagOpen = false, bagStill = 0;
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -220,7 +221,11 @@ function hud() {
   for (const k in s.bags) if (s.bags[k].n > 0) chips.push(`<button class="chip${offer === k ? ' sel' : ''}" data-offer="${k}">${pic('bag', STRAINS[prod(k).strain].bud, prod(k).mix && MIX[prod(k).mix].col)}${offer === k ? '🎁 ' : ''}${s.bags[k].n}× ${prod(k).name}</button>`);
   chips.push(`<div class="chip${s.baggies ? '' : ' zero'}">Tütchen ${s.baggies}</div>`);
   for (const k in FERTS) if (s[k] > 0) chips.push(`<button class="chip${sim.fertSel() === k ? ' sel' : ''}" data-fert="${k}">🧴 ${FERTS[k].name.replace('dünger', '').replace('Bio-', '')} ${s[k]}</button>`);
-  const html = chips.join('');
+  // Rucksack: zugeklappt nur eine kurze Übersicht; klappt nach 2 s Laufen von selbst wieder zu
+  if (!sim.p.moving) bagStill = performance.now(); else if (bagOpen && performance.now() - bagStill > 2000) bagOpen = false;
+  const nB = sim.total(s.bags), nL = sim.total(s.buds);
+  const head = `<button class="chip bagBtn${bagOpen ? ' sel' : ''}" data-bag="1">🎒 ${bagOpen ? 'Rucksack ▴' : `${nB ? nB + ' Tüten · ' : ''}${nL ? nL + ' g · ' : ''}💧${s.can} ▾`}</button>`;
+  const html = head + (bagOpen ? chips.join('') : '');
   if (html !== invKey) { invKey = html; $('inv').innerHTML = html; }
   // Aktionsknopf
   const A = sim.action();
@@ -262,7 +267,7 @@ function hud() {
     d.lastElementChild.textContent = `${person(o.who).name} · ${left} min`;
   });
 }
-$('inv').addEventListener('pointerdown', (e) => { const o = e.target.closest('[data-offer]'); if (o) { sim.s.offer = o.dataset.offer; beep(700, 0.05); toast(`Probe und Angebot: <b>${prod(o.dataset.offer).name}</b>`); } const f = e.target.closest('[data-fert]'); if (f) { sim.s.fsel = f.dataset.fert; beep(560, 0.05); } const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } const m = e.target.closest('[data-mix]'); if (m) { sim.s.selMix = m.dataset.mix; beep(640, 0.05); } });
+$('inv').addEventListener('pointerdown', (e) => { if (e.target.closest('[data-bag]')) { bagOpen = !bagOpen; bagStill = performance.now(); beep(bagOpen ? 620 : 480, 0.04); return; } const o = e.target.closest('[data-offer]'); if (o) { sim.s.offer = o.dataset.offer; beep(700, 0.05); toast(`Probe und Angebot: <b>${prod(o.dataset.offer).name}</b>`); } const f = e.target.closest('[data-fert]'); if (f) { sim.s.fsel = f.dataset.fert; beep(560, 0.05); } const b = e.target.closest('[data-seed]'); if (b) { sim.s.sel = b.dataset.seed; beep(600, 0.05); } const m = e.target.closest('[data-mix]'); if (m) { sim.s.selMix = m.dataset.mix; beep(640, 0.05); } });
 
 const rwText = (r) => [r.money && r.money + ' €', r.seeds && r.seeds + ' Samen', r.baggies && r.baggies + ' Tütchen', r.fert && r.fert + '× Dünger', r.ing && r.ing + '× Zitrone'].filter(Boolean).join(', ');
 const statRows = () => { const s = sim.s, st = s.stat, row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;

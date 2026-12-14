@@ -186,3 +186,7 @@ body.run #mini { opacity: .94; pointer-events: auto; } #mini.big { width: min(30
 
 /* v4.3 Produktbilder */
 .chip .pic { flex: none; margin: -2px -2px -2px -3px; }
+
+/* v4.5 Rucksack */
+.chip.bagBtn { font-size: 14px; padding: 5px 10px; }
+#inv { max-height: 46vh; overflow-y: auto; }
