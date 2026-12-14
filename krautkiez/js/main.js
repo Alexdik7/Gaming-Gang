@@ -1,6 +1,7 @@
 // Krautkiez – Start, Eingabe, HUD, Handy. Die Regeln stehen in sim.js.
 import { Sim, person, prod, fmtTime } from './sim.js';
 import { View } from './view.js';
+import { shopPic } from './shopart.js';
 import { Music } from './music.js';
 import { TRAITS, SCOUT, TURFS, GEAR, GANG, HIDEOUTS, SPECS, TEAM, PLAZA, WOODS, BEACH, FERTS, ISLE, FAIR } from './data.js';
 import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, ROOM, ROOM2, STREET, PARK, POND, HARBOR, PAL, GARDEN } from './data.js';
@@ -8,7 +9,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '4.5.0';
+const VERSION = '4.6.0';
 let bagOpen = false, bagStill = 0;
 
 let save = null;
@@ -381,15 +382,16 @@ function renderPhone() {
     for (const m of s.msgs.slice(0, 6)) h += `<div class="msg"><b>${person(m.who).name} · Tag ${m.day}, ${fmtTime(m.t)}</b>${m.text}</div>`;
   } else if (tab === 'shop') {
     h += `<div class="h">Guthaben: ${s.money} €</div>`;
-    const CATS = ['Samen', 'Dünger und Verbrauch', 'Zutaten zum Mischen', 'Ausbauten', 'Läden'], catOf = (it) => it.kind === 'seed' ? 0 : it.kind === 'item' ? 1 : it.kind === 'ing' ? 2 : it.kind === 'biz' ? 4 : 3; let lastCat = -1;
+    const CATS = ['Samen', 'Dünger und Verbrauch', 'Zutaten zum Mischen', 'Ausbauten', 'Läden – Geld, das für dich arbeitet'], catOf = (it) => it.kind === 'seed' ? 0 : it.kind === 'item' ? 1 : it.kind === 'ing' ? 2 : it.kind === 'biz' ? 4 : 3; let lastCat = -1;
     for (const it of sim.shop.map((it, i) => [catOf(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2])) {
       if (!(it.kind === 'ing' && !s.ups.mixer) && catOf(it) !== lastCat) { lastCat = catOf(it); h += `<div class="h">${CATS[lastCat]}</div>`; }
       const st = it.kind === 'seed' ? STRAINS[it.strain] : null, mx = it.kind === 'ing' ? MIX[it.mix] : null, why = sim.canBuy(it);
       if (mx && !s.ups.mixer) continue;
-      if (it.id === 'spaeti') h += '<div class="h">Läden – Geld, das für dich arbeitet</div>';
-      const name = st ? st.name + '-Samen' : mx ? mx.name + '-Zutat ×' + it.n : it.name;
-      const desc = st ? `Wächst ~${Math.round(st.grow / 60 * 10) / 10} Std. · ~${st.yield} g · ${st.price} €/Tütchen · hast ${s.seeds[it.strain] || 0}` : mx ? `+${Math.round((mx.mul - 1) * 100)} % Preis je Tütchen · hast ${s.ing[it.mix] || 0}` : it.desc;
-      h += `<div class="card"><div class="av" style="background:${st ? hex(st.bud) : mx ? hex(mx.col) : it.col ? hex(it.col) : '#e6dfcd'};font-size:22px;line-height:40px;text-align:center">${it.icon || ''}</div><div class="g">${name}<small>${desc}</small></div><button class="btn" data-buy="${it.id}" ${why ? 'disabled' : ''}>${why && why !== 'Zu teuer' ? why : sim.price(it) + ' €'}</button></div>`;
+      const name = st ? st.name + '-Samen' : mx ? mx.name + '-Aroma' : it.name;
+      const have = st ? s.seeds[it.strain] || 0 : mx ? s.ing[it.mix] || 0 : it.give ? s[Object.keys(it.give)[0]] || 0 : 0;
+      const facts = st ? [`⏱ ${Math.round(st.grow / 60 * 10) / 10} Std.`, `⚖ ~${st.yield} g`, `💶 ${st.price} €/Tüte`] : mx ? [`+${Math.round((mx.mul - 1) * 100)} % Preis`, `${it.n} Portionen`] : it.income ? [`+${it.income} € jeden Morgen`] : null;
+      const owned = why === 'Gekauft';
+      h += `<div class="card sp${owned ? ' own' : ''}"><div class="pimg">${shopPic(it)}${have ? `<b>${have}</b>` : ''}${owned ? '<b class="okb">✓</b>' : ''}</div><div class="g">${name}${facts ? `<div class="facts">${facts.map((f) => `<i>${f}</i>`).join('')}</div>` : `<small>${it.desc}</small>`}</div><button class="btn tag${why && why !== 'Zu teuer' ? ' lock' : ''}" data-buy="${it.id}" ${why ? 'disabled' : ''}>${owned ? 'Gekauft' : why && why !== 'Zu teuer' ? '🔒 ' + why : sim.price(it) + ' €'}</button></div>`;
     }
   } else if (tab === 'crew') {
     const wage = Object.keys(s.crew).reduce((n, k) => n + CREW[k].wage, 0);
