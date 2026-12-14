@@ -6,7 +6,14 @@ const L = { sh: 11, el: 13, wr: 15, hip: 23, kn: 25, an: 27 }; // linke Seite, r
 const SQUAT = ['kniebeuge_kg', 'sumo_kniebeuge', 'band_kniebeuge', 'goblet', 'kniebeuge_kh', 'kb_sumo', 'kniebeuge', 'frontkniebeuge'];
 const PUSH = ['liegestuetz', 'knie_liegestuetz', 'erhoehte_liegestuetz', 'weite_liegestuetz', 'decline_liegestuetz'];
 /** Bewegungsart für den Technik-Check oder '' (Übung wird noch nicht unterstützt). */
-export const kindOf = (e) => !e ? '' : SQUAT.includes(e.id) ? 'squat' : PUSH.includes(e.id) ? 'push' : '';
+const IDS = {
+  squat: SQUAT, push: PUSH,
+  pull: ['klimmzug', 'chinup', 'weite_klimmzug', 'band_klimmzug', 'gewichts_klimmzug', 'explosiv_klimmzug'],
+  lunge: ['ausfallschritt', 'rueck_ausfall', 'kh_ausfallschritt', 'lh_ausfall', 'bulgarian_kg', 'bulgarian'],
+  dead: ['kreuzheben', 'rdl', 'sumo', 'kh_rdl', 'band_rdl'],
+  plank: ['plank', 'plank_hoch'],
+};
+export const kindOf = (e) => (e && Object.keys(IDS).find((k) => IDS[k].includes(e.id))) || '';
 
 /** Winkel am Punkt b (Grad), asp = Breite/Höhe des Bildes. */
 export function ang(a, b, c, asp = 1) {
@@ -21,7 +28,7 @@ export function sidePts(lm, keep) {
   const a = get(0), b = get(1), sum = (s) => Object.values(s).reduce((n, p) => n + vis(p), 0), sa = sum(a), sb = sum(b);
   // bei der einmal gewählten Seite bleiben, solange die andere nicht klar besser ist (sonst springt das Signal)
   const o = keep === 0 ? (sb > sa * 1.25 ? 1 : 0) : keep === 1 ? (sa > sb * 1.25 ? 0 : 1) : sa >= sb ? 0 : 1;
-  const r = o ? b : a; r._o = o; return r;
+  const r = o ? b : a; r._o = o; r.alt = o ? a : b; r.mouth = lm[9] && lm[10] ? { x: (lm[9].x + lm[10].x) / 2, y: (lm[9].y + lm[10].y) / 2 } : null; return r;
 }
 const cl = (v) => Math.max(0, Math.min(1, v)), VMIN = 0.3;
 /** Wirklich im Bild? MediaPipe schätzt auch Punkte außerhalb des Bildes und gibt ihnen teils hohe Sichtbarkeit – deshalb zählt die Lage mit. */
@@ -30,7 +37,16 @@ const ang3 = (a, b, c) => { const u = [a.x - b.x, a.y - b.y, a.z - b.z], v = [c.
 /** Gelenkwinkel aus Bild (2D) und Raum (3D, MediaPipe-Weltpunkte q): je schräger die Kamera steht (k3 → 1), desto mehr zählt der Raumwinkel. */
 const joint = (p, q, n, a, k3) => { const d2 = ang(p[n[0]], p[n[1]], p[n[2]], a); return q ? d2 + (ang3(q[n[0]], q[n[1]], q[n[2]]) - d2) * k3 : d2; };
 
+/** Kniewinkel einer Seite; ohne Füße im Bild aus dem Raumwinkel, sonst aus der Neigung des Oberschenkels. */
+const kneeOf = (p, q, a, k3) => {
+  const wA = cl((seen(p.an) - VMIN) / 0.3), pT = q ? ang3(q.hip, q.kn, q.an) : 180 - ang({ x: p.kn.x, y: p.kn.y - 1 }, p.kn, p.hip, a) * 1.15;
+  return wA * joint(p, q, ['hip', 'kn', 'an'], a, k3) + (1 - wA) * pT;
+};
+const lean = (p, a) => Math.round(ang({ x: p.hip.x, y: p.hip.y - 1 }, p.hip, p.sh, a));
+
 export const TEXT = {
+  high: ['Höhe', 'Zieh höher – das Kinn soll über die Stange', 'Höher'], hang: ['Unten strecken', 'Unten die Arme fast ganz strecken', 'Ganz aushängen'],
+  hipup: ['Aufrichten', 'Oben die Hüfte ganz strecken und aufrecht stehen', 'Hüfte strecken'], arms: ['Arme', 'Arme lang lassen – nicht mit den Armen ziehen', 'Arme lang'],
   depth: ['Tiefe', 'Geh tiefer', 'Tiefer'], lock: ['Oben ganz strecken', 'Oben ganz strecken', 'Ganz strecken'],
   lean: ['Oberkörper', 'Brust aufrichten, Oberkörper nicht so weit vorkippen', 'Brust hoch'],
   sag: ['Körperlinie', 'Hüfte hängt durch – Bauch und Po anspannen', 'Hüfte hoch'], pike: ['Körperlinie', 'Hüfte zu hoch – Körper in eine Linie bringen', 'Hüfte runter'],
@@ -70,6 +86,58 @@ const KINDS = {
     faults: (r) => [r.min > 105 && 'depth', r.mode < 1 && r.line < 158 && (r.sagging ? 'sag' : 'pike'), r.top < 142 && 'lock', r.dur < 0.6 && 'fast'].filter(Boolean),
     crit: [['depth', 'Tief genug (Ellbogen etwa 90°)'], ['sag', 'Körper bleibt eine Linie'], ['lock', 'Oben ganz gestreckt'], ['fast', 'Ruhiges Tempo']],
   },
+  pull: {
+    name: 'Klimmzug', view: 'Stell das Handy vor oder hinter dich, schräg geht auch. Hände, Arme und Schultern müssen im Bild sein – die Beine nicht.', miss: 'Hände und Schultern müssen im Bild sein',
+    mode: (p) => ['sh', 'el', 'wr'].every((n) => seen(p[n]) >= VMIN) ? 0 : -1,
+    // Leitwert: Abstand Schulter–Hand in der Höhe, gemessen am eigenen Aushängen (180 = ganz unten). Gilt aus jeder Blickrichtung.
+    sig: (p, a, T) => {
+      const b = p.alt, two = seen(b.sh) >= VMIN && seen(b.wr) >= VMIN, d = two ? (p.sh.y - p.wr.y + b.sh.y - b.wr.y) / 2 : p.sh.y - p.wr.y;
+      // größter Abstand bisher; ein einzelner Ausreißer zählt nicht (der kleinere von zwei Bildern in Folge)
+      T.arm = Math.max(T.arm || 0.02, Math.min(d, T.dp ?? d)); T.dp = d; const wy = two ? (p.wr.y + b.wr.y) / 2 : p.wr.y; if (p.mouth) T.cm = Math.min(T.cm ?? 9, (p.mouth.y - wy) / T.arm);
+      return 180 * cl(d / T.arm);
+    }, down: 110,
+    // erst zählen, wenn die Arme lang nach oben gehen (sonst zählt schon das Hochgreifen)
+    ok: (p, a) => p.sh.y - p.wr.y > 0.55 * Math.hypot((p.sh.x - p.hip.x) * a, p.sh.y - p.hip.y) ? '' : 'Häng dich an die Stange',
+    // Kinn über der Stange? Mund im Vergleich zur Höhe der Hände, in Armlängen (kleiner = höher)
+    at: (p, a, q, k3, T) => ({ chin: T.cm == null ? 0 : +T.cm.toFixed(2) }),
+    faults: (r) => [r.chin > 0.12 && 'high', r.top < 150 && 'hang', r.dur < 0.6 && 'fast'].filter(Boolean),
+    crit: [['high', 'Hoch genug (Kinn über die Stange)'], ['hang', 'Unten fast ganz gestreckt'], ['fast', 'Ruhiges Tempo']],
+  },
+  lunge: {
+    name: 'Ausfallschritt', view: 'Stell das Handy seitlich oder schräg auf. Am besten ist der ganze Körper im Bild – es geht auch ohne Füße.', miss: 'Schultern, Hüfte und Knie müssen im Bild sein',
+    mode: (p) => ['sh', 'hip', 'kn'].every((n) => seen(p[n]) >= VMIN) ? (seen(p.an) >= 0.45 ? 0 : 1) : -1,
+    // Leitwinkel: das stärker gebeugte Knie (beim Ausfallschritt beugen beide Beine)
+    sig: (p, a, T, q, k3) => { const b = p.alt, k = kneeOf(p, q, a, k3); return seen(b.hip) >= VMIN && seen(b.kn) >= VMIN ? Math.min(k, kneeOf(b, q && q.alt, a, k3)) : k; }, down: 125,
+    ok: (p, a) => Math.abs(p.sh.y - p.hip.y) > Math.abs(p.sh.x - p.hip.x) * a * 0.7 ? '' : 'Stell dich aufrecht hin',
+    at: (p, a) => ({ lean: lean(p, a) }),
+    faults: (r) => [r.min > 112 + 6 * r.mode && 'depth', r.lean > 42 && 'lean', r.top < 138 && 'lock', r.dur < 0.7 && 'fast'].filter(Boolean),
+    crit: [['depth', 'Tief genug (Knie etwa 90°)'], ['lean', 'Oberkörper bleibt aufrecht'], ['lock', 'Oben ganz aufgerichtet'], ['fast', 'Ruhiges Tempo']],
+  },
+  dead: {
+    name: 'Kreuzheben', view: 'Stell das Handy seitlich oder schräg auf, von vorn geht auch. Schultern und Hüfte müssen im Bild sein, am besten auch die Knie.', miss: 'Schultern und Hüfte müssen im Bild sein',
+    note: 'Ob der Rücken gerade bleibt, kann die Kamera nicht sicher beurteilen – achte selbst darauf oder lass jemanden zuschauen.',
+    mode: (p) => seen(p.sh) >= VMIN && seen(p.hip) >= VMIN ? (seen(p.kn) >= VMIN ? (seen(p.an) >= 0.45 ? 0 : 1) : 2) : -1,
+    // Leitwinkel: Hüftwinkel (Schulter–Hüfte–Knie); ohne Knie im Bild der Raumwinkel, sonst die Neigung des Oberkörpers.
+    // lift: die erste Wiederholung darf unten beginnen (Stange liegt am Boden).
+    sig: (p, a, T, q, k3) => { const wK = cl((seen(p.kn) - VMIN) / 0.3); return wK * joint(p, q, ['sh', 'hip', 'kn'], a, k3) + (1 - wK) * (q ? ang3(q.sh, q.hip, q.kn) : 180 - lean(p, a)); }, down: 120, lift: true,
+    ok: () => '',
+    at: (p, a, q, k3) => ({ arm: Math.round(joint(p, q, ['sh', 'el', 'wr'], a, k3)) }),
+    faults: (r) => [r.top < 156 && 'hipup', r.arm < 135 && 'arms', r.dur < 0.8 && 'fast'].filter(Boolean),
+    crit: [['hipup', 'Oben ganz aufgerichtet'], ['arms', 'Arme bleiben lang'], ['fast', 'Ruhiges Tempo']],
+  },
+  plank: {
+    name: 'Plank', view: 'Stell das Handy seitlich oder schräg auf den Boden. Schultern, Hüfte und Beine müssen im Bild sein.', miss: 'Schultern, Hüfte und Beine müssen im Bild sein', hold: true,
+    mode: (p) => seen(p.sh) >= VMIN && seen(p.hip) >= VMIN && (seen(p.kn) >= VMIN || seen(p.an) >= VMIN) ? 0 : -1,
+    ok: (p, a, q) => (q ? Math.abs(q.sh.y - q.hip.y) < 0.62 * Math.hypot(q.sh.x - q.hip.x, q.sh.y - q.hip.y, q.sh.z - q.hip.z) : Math.abs(p.sh.x - p.hip.x) * a > Math.abs(p.sh.y - p.hip.y) * 0.8) ? '' : 'Geh in den Stütz',
+    // Körperlinie Schulter–Hüfte–Fuß; darunter = Hüfte hängt, darüber = Hüfte zu hoch
+    sig: (p, a, T, q, k3) => {
+      const n = seen(p.an) >= 0.45 ? 'an' : 'kn', e = p[n], t = (p.hip.x - p.sh.x) / ((e.x - p.sh.x) || 1e-6);
+      let sag = p.hip.y > p.sh.y + (e.y - p.sh.y) * t;
+      if (q && k3 > 0.5) { const u = q[n], l = Math.hypot(u.x - q.sh.x, u.z - q.sh.z) || 1e-6, tt = Math.hypot(q.hip.x - q.sh.x, q.hip.z - q.sh.z) / l; sag = q.hip.y > q.sh.y + (u.y - q.sh.y) * tt; }
+      T.sag = sag; return joint(p, q, ['sh', 'hip', n], a, k3);
+    }, line: 155,
+    crit: [['sag', 'Hüfte hängt nicht durch'], ['pike', 'Hüfte nicht zu hoch']],
+  },
 };
 export const kindInfo = (k) => KINDS[k];
 
@@ -82,22 +150,39 @@ export class Tracker {
     // Kurze Aussetzer (verdeckt, unscharf, kurz aus dem Bild) überbrücken: bis 1,2 s gilt der letzte Stand weiter
     if (md < 0) { if (t - this.tOk < 1.2) return { ready: true, hold: true, hint: '', reps: this.reps.length, sig: this.s, bottom: this.ph === 'down' }; this.lost++; return { ready: false, hint: K.miss, reps: this.reps.length }; }
     // Ausgangshaltung nur einmal prüfen – danach nie wieder blockieren (wer sich beim Absenken vorbeugt, soll trotzdem gezählt werden)
-    if (!this.was) { const bad = K.ok(p, asp); if (bad) return { ready: false, hint: bad, reps: 0 }; this.was = true; }
+    const q0 = w ? Object.fromEntries(Object.entries(L).map(([k, i]) => [k, w[i + p._o]])) : null;
+    if (!this.was) { const bad = K.ok(p, asp, q0); if (bad) return { ready: false, hint: bad, reps: 0 }; this.was = true; }
     this.lost = 0; this.sd = p._o; this.tOk = t; this.rough = Math.max(this.rough, md); if (this.cur) this.cur.mode = Math.max(this.cur.mode || 0, md);
     // Wie schräg steht die Kamera? Schulterbreite im Bild gegen die Rumpflänge: 0 = genau seitlich, 1 = deutlich schräg oder von vorn
-    const q = w ? Object.fromEntries(Object.entries(L).map(([k, i]) => [k, w[i + p._o]])) : null, ls = lm[L.sh], rs = lm[L.sh + 1];
+    const q = q0, ls = lm[L.sh], rs = lm[L.sh + 1]; if (q) q.alt = Object.fromEntries(Object.entries(L).map(([k, i]) => [k, w[i + 1 - p._o]]));
     const k3 = q && ls && rs ? cl((Math.abs(ls.x - rs.x) * asp / (Math.hypot((p.sh.x - p.hip.x) * asp, p.sh.y - p.hip.y) || 1) - 0.2) / 0.3) : 0;
     // Ausreißer einzelner Bilder dämpfen: Mittelwert der letzten drei ohne den extremsten
     // (nur bei flüssiger Bildfolge – auf langsamen Geräten würde das die Bewegung verschlucken)
     const r0 = K.sig(p, asp, this, q, k3), h = this.hist = [...(this.hist || []), [r0, t]].slice(-3), raw = h.length < 3 || t - h[0][1] > 0.25 ? r0 : h.map((x) => x[0]).sort((x, y) => x - y)[1];
     const dt = this.tp == null ? 0 : t - this.tp, al = dt > 0 ? 1 - Math.exp(-dt / 0.09) : 0.5; this.tp = t; this.s = this.s == null ? raw : this.s + (raw - this.s) * al; const s = this.s;
     let rep = null;
+    if (K.hold) {
+      // Halteübung: Zeit in der Position zählen, getrennt nach guter Linie / Hüfte hängt / Hüfte zu hoch
+      const H = this.H || (this.H = { t: 0, ok: 0, sag: 0, pike: 0 }), inPos = !K.ok(p, asp, q), state = s >= K.line ? 'ok' : this.sag ? 'sag' : 'pike';
+      if (inPos && dt > 0) { const d = Math.min(dt, 0.5); H.t += d; H[state] += d; }
+      return { ready: true, hint: inPos ? '' : 'Pause – geh wieder in den Stütz', reps: Math.floor(H.t), sig: s, bottom: inPos && state !== 'ok', state: inPos ? state : '', secs: true };
+    }
+    // Übungen, die unten beginnen (Kreuzheben vom Boden): das erste Aufrichten zählt als Wiederholung
+    if (K.lift && !this.first && this.ph === 'up' && !this.reps.length) {
+      if (this.lo == null || s < this.lo) { this.lo = s; this.tLo = t; this.lTop = s; this.tLT = t; this.loM = K.at(p, asp, q, k3, this); }
+      if (s > this.lTop) { this.lTop = s; this.tLT = t; }
+      // oben angekommen: 0,4 s kein Anstieg mehr oder es geht schon wieder abwärts
+      if (this.lTop - this.lo >= 40 && (t - this.tLT > 0.4 || s < this.lTop - 12)) {
+        const r = { n: 1, min: Math.round(this.lo), top: Math.round(this.lTop), dur: +((this.tLT - this.tLo) * 2).toFixed(2), tMin: this.tLo, mode: md, ...this.loM };
+        r.faults = K.faults(r); this.reps.push(r); rep = r; this.first = true;
+      }
+    }
     if (this.ph === 'up') {
       this.top = Math.max(this.top, s);
-      if (s < this.top - 25 && s < K.down + 25) { this.ph = 'down'; this.cur = { t0: t, min: s, top0: this.top, m: K.at(p, asp), tMin: t, mode: md }; }
+      if (s < this.top - 25 && s < K.down + 25) { this.ph = 'down'; this.first = true; this.cm = null; this.cur = { t0: t, min: s, top0: this.top, m: K.at(p, asp, q, k3, this), tMin: t, mode: md }; }
     } else if (this.ph === 'down') {
       const c = this.cur;
-      if (s < c.min) { c.min = s; c.m = K.at(p, asp); c.tMin = t; }
+      if (s < c.min) { c.min = s; c.m = K.at(p, asp, q, k3, this); c.tMin = t; }
       if (s > c.min + Math.max(18, (c.top0 - c.min) * 0.6)) { this.ph = 'rise'; c.peak = s; c.tPeak = t; }
     } else {
       // Hochkommen verfolgen, bis der Winkel 0,4 s nicht mehr steigt oder es wieder abwärts geht
@@ -115,12 +200,20 @@ export class Tracker {
   summary() {
     // eine Wiederholung, die beim Beenden gerade oben ankommt, zählt noch mit
     if (this.ph === 'rise' && this.cur) { const c = this.cur, r = { n: this.reps.length + 1, min: Math.round(c.min), top: Math.round(c.peak), dur: +(c.tPeak - c.t0).toFixed(2), tMin: c.tMin, mode: c.mode || 0, ...c.m }; r.faults = this.k.faults(r); this.reps.push(r); this.ph = 'up'; this.cur = null; }
+    if (this.k.hold) {
+      const H = this.H || { t: 0, ok: 0, sag: 0, pike: 0 }, K = this.k, n = Math.round(H.t), sh = (k) => (H.t ? H[k] / H.t : 0);
+      const crit = K.crit.map(([key, label]) => ({ key, label, bad: Math.round(H[key]), ok: n > 0 && sh(key) <= 0.2 }));
+      const tips = ['sag', 'pike'].filter((k) => sh(k) > 0.2).sort((a, b) => H[b] - H[a]).map((k) => ({ key: k, text: TEXT[k][1], n: Math.round(H[k]) }));
+      return { kind: this.kind, name: K.name, rough: 0, reps: n, secs: true, crit, tips, worst: null, score: n ? Math.round(sh('ok') * 100) : 0, list: [] };
+    }
+    // eine Wiederholung, die unten begann und beim Beenden gerade oben ankommt
+    if (this.k.lift && !this.first && !this.reps.length && this.lo != null && this.lTop - this.lo >= 40) { const r = { n: 1, min: Math.round(this.lo), top: Math.round(this.lTop), dur: +((this.tLT - this.tLo) * 2).toFixed(2), tMin: this.tLo, mode: 0, ...this.loM }; r.faults = this.k.faults(r); this.reps.push(r); }
     const K = this.k, n = this.reps.length, cnt = {};
     for (const r of this.reps) for (const f of r.faults) cnt[f] = (cnt[f] || 0) + 1;
     const crit = K.crit.map(([key, label]) => { const keys = key === 'sag' ? ['sag', 'pike'] : [key], bad = keys.reduce((a, k) => a + (cnt[k] || 0), 0); return { key, label, bad, ok: n > 0 && bad <= Math.floor(n / 4) }; });
     const tips = Object.entries(cnt).filter(([, c]) => c > Math.floor(n / 4)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, c]) => ({ key: k, text: TEXT[k][1], n: c }));
     const worst = this.reps.slice().sort((a, b) => b.faults.length - a.faults.length || b.min - a.min)[0] || null;
-    return { kind: this.kind, name: K.name, rough: this.rough, reps: n, crit, tips, worst, score: n ? Math.round(crit.filter((c) => c.ok).length / crit.length * 100) : 0, list: this.reps };
+    return { kind: this.kind, name: K.name, note: K.note || '', rough: this.kind === 'squat' ? this.rough : 0, reps: n, crit, tips, worst, score: n ? Math.round(crit.filter((c) => c.ok).length / crit.length * 100) : 0, list: this.reps };
   }
 }
 
@@ -128,7 +221,17 @@ export class Tracker {
 export function fake(kind, d, opt = {}) {
   const lm = [...Array(33)].map(() => ({ x: 0.5, y: 0.5, visibility: 0.1 })), set = (k, x, y) => { lm[L[k]] = { x, y, visibility: 0.95 }; };
   const rad = (g) => g * Math.PI / 180;
-  if (kind === 'squat') {
+  if (kind === 'pull') {
+    const y = 0.12 + 0.3 * (1 - d * (opt.depth ?? 0.75)); lm[9] = { x: 0.45, y: y - 0.07, visibility: 0.9 }; lm[10] = { x: 0.47, y: y - 0.07, visibility: 0.9 }; set('wr', 0.42, 0.12); set('sh', 0.46, y); set('el', 0.38, (0.12 + y) / 2); set('hip', 0.47, y + 0.25); set('kn', 0.47, y + 0.42); set('an', 0.47, y + 0.58);
+  } else if (kind === 'dead') {
+    const hp = (opt.top ?? 176) - d * (opt.depth ?? 85), hip = { x: 0.5, y: 0.55 }, tr = 0.26, g = rad(180 - hp);
+    set('an', 0.5, 0.92); set('kn', 0.5, 0.74); set('hip', hip.x, hip.y); const s = { x: hip.x + Math.sin(g) * tr, y: hip.y - Math.cos(g) * tr }; set('sh', s.x, s.y);
+    const bend = opt.arm ?? 0; set('el', s.x + bend * 0.08, s.y + 0.11); set('wr', s.x, s.y + 0.22 - bend * 0.1);
+  } else if (kind === 'plank') {
+    const s = { x: 0.25, y: 0.7 }, an = { x: 0.85, y: 0.82 }; set('sh', s.x, s.y); set('an', an.x, an.y); set('el', 0.25, 0.82); set('wr', 0.17, 0.82);
+    set('hip', 0.55, 0.76 + (opt.sag ?? 0)); set('kn', 0.7, 0.79 + (opt.sag ?? 0) / 2);
+    if (opt.stand) { set('sh', 0.5, 0.2); set('hip', 0.5, 0.5); set('kn', 0.5, 0.7); set('an', 0.5, 0.9); }
+  } else if (kind === 'squat' || kind === 'lunge') {
     const kn = 178 - d * (opt.depth ?? 95), an = { x: 0.5, y: 0.9 }, sh = 0.22, th = 0.22, tr = 0.26;
     const a1 = rad((180 - kn) * 0.45), knee = { x: an.x + Math.sin(a1) * sh, y: an.y - Math.cos(a1) * sh };
     const a2 = a1 - rad(180 - kn), hip = { x: knee.x + Math.sin(a2) * th, y: knee.y - Math.cos(a2) * th };

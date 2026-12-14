@@ -29,7 +29,7 @@ async function open(e) {
   const K = kindInfo(kind), el = document.createElement('div'); el.id = 'chk';
   el.innerHTML = `<canvas id="chkc"></canvas><video id="chkv" playsinline muted></video>
     <div class="chkt"><button class="ic" data-a="chkx" aria-label="Abbrechen">✕</button><b>${X.esc(e.n)}</b><button class="ic" data-a="chkflip" aria-label="Kamera wechseln">⟲</button></div>
-    <div class="chkn"><b id="chkn">0</b><small>Wdh</small></div><p id="chkh" class="chkh">Lade Erkennung …</p>
+    <div class="chkn"><b id="chkn">0</b><small>${K.hold ? 'Sek' : 'Wdh'}</small></div><p id="chkh" class="chkh">Lade Erkennung …</p>
     <div class="chkb"><p class="chks">${K.view}</p><button class="btn big" data-a="chkdone">Fertig – auswerten</button></div>`;
   document.body.appendChild(el);
   R = { e, kind, el, T: new Tracker(kind), face: 'user', t0: performance.now(), shot: null, best: null, said: 0, was: false, last: -1 };
@@ -64,6 +64,12 @@ function loop() {
   // Standbild am bisher tiefsten Punkt der laufenden Wiederholung merken
   if (st.bottom && (R.low == null || st.sig < R.low)) { R.low = st.sig; const s = R.shot || (R.shot = document.createElement('canvas')); s.width = 420; s.height = Math.round(420 * vh / vw); s.getContext('2d').drawImage(cv, 0, 0, s.width, s.height); }
   if (st.ready && !R.was) { R.was = true; if (!R.said) { R.said = 1; speak('Erkannt. Los geht’s.'); } }
+  if (st.secs) {
+    // Halteübung: Sekunden laufen mit, Hinweis sofort (höchstens alle 4 s angesagt)
+    const f = st.state === 'sag' || st.state === 'pike' ? st.state : ''; $('#chkn').textContent = st.reps;
+    R.cue = st.hint || (f ? TEXT[f][2] : st.state ? 'Gute Linie' : '');
+    if (f && now - (R.tSay || 0) > 4000) { R.tSay = now; X.beep([520]); speak(TEXT[f][2]); if (R.shot && !R.best) R.best = { f: 1, n: 0, url: R.shot.toDataURL('image/jpeg', 0.8) }; }
+  }
   $('#chkh').textContent = st.ready ? (st.reps ? R.cue || '' : 'Erkannt – leg los') : st.hint;
   $('#chkh').className = 'chkh' + (st.ready ? ' ok' : '');
   if (st.rep) {
@@ -76,16 +82,17 @@ function loop() {
 
 function done() {
   if (!R) return; const s = R.T.summary(), e = R.e, best = R.best, cur = X.cur(); close();
-  if (!s.reps) return X.openSheet(`<h2>Technik-Check</h2><p class="empty">Ich konnte keine Wiederholung erkennen. Stell das Handy seitlich oder schräg auf, sodass mindestens Schultern, Hüfte und möglichst die Knie zu sehen sind, und achte auf genug Licht.</p><button class="btn big" data-a="chk" data-id="${e.id}">Nochmal versuchen</button>`);
-  const take = cur && cur.items[cur.i] && cur.items[cur.i].ex === e.id && !cur.items[cur.i].t;
-  X.openSheet(`<h2>Technik-Check</h2><p class="lead" style="margin-top:-6px">${X.esc(e.n)} · ${s.reps} Wdh erkannt</p>
+  if (!s.reps) return X.openSheet(`<h2>Technik-Check</h2><p class="empty">${s.secs ? 'Ich konnte die Halteposition nicht erkennen.' : 'Ich konnte keine Wiederholung erkennen.'} ${X.esc(kindInfo(s.kind).view)} Achte auch auf genug Licht.</p><button class="btn big" data-a="chk" data-id="${e.id}">Nochmal versuchen</button>`);
+  const take = !s.secs && cur && cur.items[cur.i] && cur.items[cur.i].ex === e.id && !cur.items[cur.i].t;
+  X.openSheet(`<h2>Technik-Check</h2><p class="lead" style="margin-top:-6px">${X.esc(e.n)} · ${s.secs ? s.reps + ' Sekunden gehalten' : s.reps + ' Wdh erkannt'}</p>
     <div class="chkscore"><b>${s.score}<small>%</small></b><span>${s.score === 100 ? 'Sauber – so weitermachen.' : s.score >= 75 ? 'Gut, ein Punkt zum Verbessern.' : 'Ein paar Punkte zum Verbessern.'}</span></div>
-    <ul class="chkl">${s.crit.map((c) => `<li class="${c.ok ? 'ok1' : 'no1'}"><i>${c.ok ? '✓' : '!'}</i>${c.label}${c.bad ? `<small>${c.bad} von ${s.reps} Wdh</small>` : ''}</li>`).join('')}</ul>
+    <ul class="chkl">${s.crit.map((c) => `<li class="${c.ok ? 'ok1' : 'no1'}"><i>${c.ok ? '✓' : '!'}</i>${c.label}${c.bad ? `<small>${c.bad} von ${s.reps} ${s.secs ? 'Sek' : 'Wdh'}</small>` : ''}</li>`).join('')}</ul>
     ${s.tips.length ? `<h3>Darauf achten</h3>${s.tips.map((t) => `<p class="tip bad">${t.text}</p>`).join('')}` : ''}
-    ${best && best.f ? `<h3>Wiederholung ${best.n} am tiefsten Punkt</h3><img class="chkimg" src="${best.url}" alt="Standbild">` : ''}
+    ${best && best.f ? `<h3>${s.secs ? 'So sah es aus' : `Wiederholung ${best.n} am ${s.kind === 'pull' ? 'höchsten' : 'tiefsten'} Punkt`}</h3><img class="chkimg" src="${best.url}" alt="Standbild">` : ''}
     ${take ? `<button class="btn big" data-a="chktake" data-n="${s.reps}">${s.reps} Wdh übernehmen</button>` : ''}
     <button class="btn ${take ? 'ghost' : 'big'}" data-a="chk" data-id="${e.id}">Nochmal prüfen</button>
     ${s.rough ? `<p class="hint">${s.rough > 1 ? 'Knie und Füße' : 'Die Füße'} waren nicht durchgehend im Bild – die Tiefe ist deshalb nur geschätzt.</p>` : ''}
+    ${s.note ? `<p class="hint">${s.note}</p>` : ''}
     <p class="hint">Die Auswertung misst nur Winkel aus dem Kamerabild und ersetzt keinen Trainer. Das Video wurde nicht gespeichert.</p>`);
   R = null; last = s;
 }
