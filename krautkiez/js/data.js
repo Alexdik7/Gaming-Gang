@@ -50,9 +50,9 @@ export const TRAITS = {
 export const STRAINS = {
   hof:  { w: ['Kiez', 'kush'], name: 'Kiez Kush', seed: 10, grow: 110, yield: 6, price: 13, rank: 1, col: 0x6fcf4a, bud: 0xb7e36a },
   purp: { w: ['Lila', 'wolke'], name: 'Lila Wolke', seed: 26, grow: 150, yield: 7, price: 24, rank: 3, col: 0x4fae6a, bud: 0xb06ae0 },
-  pilz: { w: ['Zauber', 'kappe'], name: 'Zauberkappen', seed: 16, grow: 85, yield: 5, price: 17, rank: 2, col: 0xd9c9a0, bud: 0xd0432f },
-  tee:  { w: ['Mond', 'chai'], name: 'Mondschein-Chai', seed: 34, grow: 130, yield: 7, price: 27, rank: 3, col: 0x7fb89a, bud: 0xe8e2c6 },
-  chili: { w: ['Drachen', 'atem'], name: 'Drachenatem', seed: 44, grow: 165, yield: 9, price: 31, rank: 4, col: 0x3f9a4a, bud: 0xe0331f },
+  pilz: { w: ['Zauber', 'kappe'], name: 'Zauberkappen', form: 'shroom', seed: 16, grow: 85, yield: 5, price: 17, rank: 2, col: 0xd9c9a0, bud: 0xd0432f },
+  tee:  { w: ['Mond', 'chai'], name: 'Mondschein-Chai', form: 'bloom', seed: 34, grow: 130, yield: 7, price: 27, rank: 3, col: 0x7fb89a, bud: 0xe8e2c6 },
+  chili: { w: ['Drachen', 'atem'], name: 'Drachenatem', form: 'pod', seed: 44, grow: 165, yield: 9, price: 31, rank: 4, col: 0x3f9a4a, bud: 0xe0331f },
   gold: { w: ['Gold', 'rausch'], name: 'Goldrausch OG', seed: 70, grow: 190, yield: 8, price: 42, rank: 5, col: 0x8fc94a, bud: 0xf2c544 },
 };
 
