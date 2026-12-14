@@ -310,6 +310,7 @@ export class Sim {
     tryT(TABLE[0] - 0.9, TABLE[1], { kind: 'table' });
     tryT(BED[0] + 1.2, BED[1], { kind: 'bed' });
     if (s.ups.mixer) tryT(MIXER[0] - 1.25, MIXER[1], { kind: 'mixer' });
+    tryT(FAIR.booth[0], FAIR.booth[1], { kind: 'booth' });
     for (const o of s.orders) if (o.st === 'on') tryT(SPOTS[o.spot][0], SPOTS[o.spot][1], { kind: 'deal', o }, 1.7);
     for (const w of this.walkers) if (!s.cust[w.id].known) tryT(w.x, w.z, { kind: 'walker', w }, 2.3);
     { const r = s.gang.raid; if (r && r.t <= GANG.fightT && this.owns(r.id)) { const T = TURFS.find((t) => t.id === r.id); bd = Infinity; best = null; tryT(T.at[0], T.at[1] + 1.6, { kind: 'raid' }, 3.2); if (best) return best; } }
@@ -351,6 +352,11 @@ export class Sim {
       const m = this.mixSel();
       if (!m) return no('Mischen', 'Keine Zutaten – kauf welche im Handy');
       a.label = MIX[m].name + ' mischen'; a.do = 'mix';
+    } else if (t.kind === 'booth') {
+      const G = BAL.fairGame;
+      if (this.boothLeft <= 0) return no('Dosenwerfen', 'Für heute ist Schluss – morgen wieder');
+      if (s.money < G.fee) return no('Dosenwerfen', `Kostet ${G.fee} €`);
+      a.label = `Dosenwerfen · ${G.fee}\u00a0€`; a.do = 'booth';
     } else if (t.kind === 'bed') {
       if (s.t < BAL.sleepFrom) return no('Schlafen', 'Erst ab 20 Uhr');
       a.label = 'Schlafen'; a.do = 'sleep';
@@ -409,8 +415,26 @@ export class Sim {
     } else if (b.do === 'deal') this.deal(tg.o);
     else if (b.do === 'sample') this.sample(tg.w);
     else if (b.do === 'punch') { const r = s.gang.raid; if (r) { r.hits = Math.min(r.boss ? GANG.boss.hits : GANG.maxHits, (r.hits || 0) + 1); this.emit('gang', { punch: r.id, x: tg.x, z: tg.z }); } }
+    else if (b.do === 'booth') this.boothStart();
     else if (b.do === 'sleep') this.sleep();
     this.emit('done', { do: b.do });
+  }
+  // Wurfbude auf dem Rummelpier: Einsatz zahlen, das Werfen selbst läuft in main.js, boothEnd zahlt aus
+  get boothLeft() { const f = this.s.fair; return BAL.fairGame.plays - (f && f.day === this.s.day ? f.n : 0); }
+  boothStart() {
+    const s = this.s, G = BAL.fairGame;
+    if (this.booth || this.boothLeft <= 0 || s.money < G.fee) return false;
+    s.money -= G.fee; this.td.spent += G.fee;
+    const f = s.fair && s.fair.day === s.day ? s.fair : { day: s.day, n: 0, best: (s.fair && s.fair.best) || 0 };
+    f.n++; s.fair = f; this.booth = 1; this.emit('booth', { start: 1 }); return true;
+  }
+  boothEnd(hits) {
+    if (!this.booth) return 0;
+    const s = this.s, G = BAL.fairGame; this.booth = 0;
+    hits = Math.max(0, Math.min(G.throws, hits | 0)); const win = G.win[hits];
+    if (win) { s.money += win; this.td.earn += win; }
+    if (hits >= G.throws) { s.fair.best = (s.fair.best || 0) + 1; this.xp(G.xp); }
+    this.emit('booth', { hits, win }); return win;
   }
   xp(n) {
     const r0 = this.rank;

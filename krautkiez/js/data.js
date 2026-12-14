@@ -35,7 +35,8 @@ export const BAL = {
   friend: 60,            // ab dieser Beziehung gilt der Vorteil des Kunden
   gift: 6,               // Beziehung pro Geschenk (1× pro Tag und Kunde)
   fertYield: 1.25, pestEvery: 260, pestDmg: 0.006,
-  dur: { pest: 1.1, fert: 0.6, mix: 0.45, plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6, punch: 0.45 },
+  dur: { pest: 1.1, fert: 0.6, mix: 0.45, plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6, punch: 0.45, booth: 0.5 },
+  fairGame: { fee: 20, plays: 3, throws: 3, zone: 0.2, speed: 1.1, faster: 0.35, win: [0, 10, 40, 120], xp: 15 },
 };
 
 // Zuchtziel einer eigenen Kreuzung: g = Wachstumszeit, y = Ertrag dazu, p = Preis
@@ -244,7 +245,7 @@ export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5,
   [35, 23.6], [35.2, 30.8], [40.4, 26.2], [29.6, 25]]; // ab Index 29: Strand + Promenade, ab 38: Möweninsel, ab 42: Rummelpier
 export const HARBOR_SPOT = 12, WEST_SPOT = 18, BEACH_SPOT = 29, ISLE_SPOT = 38, FAIR_SPOT = 42;
 // Rummelpier (v3.5): Holzpier südlich vom Hafen mit Riesenrad, Karussell und Buden
-export const FAIR = { x0: 28, x1: 42, z0: 20.6, z1: 33, gx: 35, gate: 1.6, wheel: [38.6, 30.6, 1.5], caro: [31.6, 29, 1.9] };
+export const FAIR = { x0: 28, x1: 42, z0: 20.6, z1: 33, gx: 35, gate: 1.6, wheel: [38.6, 30.6, 1.5], caro: [31.6, 29, 1.9], booth: [30.5, 23.3] };
 export const FCIRC = [FAIR.wheel, FAIR.caro];
 export const FBLOCKS = [[29, 21.2, 32, 22.5], [38, 21.2, 41, 22.5]];
 // Südufer (v2.5): Park-Südtor → Strand mit Steg, Promenade nach Westen bis in den Stadtwald

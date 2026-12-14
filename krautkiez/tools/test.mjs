@@ -709,3 +709,14 @@ test('v4.1: Spezialisten – Schläger, Kassierer, Sanitäterin je Viertel', asy
   sim.setSpec('street', 'medic'); s.gang.raid = { id: 'street', t: 0.5, pw: 99 }; sim.gangTick(1); assert.equal(sim.owns('street').g, 2, 'niemand fällt aus');
   assert.ok(sim.ev.some((e) => e.t === 'gang' && e.hit && !e.who)); assert.equal(sim.setSpec('park', 'cash'), false);
 });
+
+test('v4.2: Wurfbude – Einsatz, Gewinn nach Treffern, Tagesgrenze', async () => {
+  const { BAL, FAIR } = await import('../js/data.js'); const G = BAL.fairGame;
+  const sim = new Sim(null, rng(4)); const s = sim.s; s.money = 500; sim.p.x = FAIR.booth[0]; sim.p.z = FAIR.booth[1] + 0.3;
+  assert.equal(sim.target().kind, 'booth'); assert.equal(sim.boothEnd(3), 0, 'ohne Einsatz kein Gewinn');
+  assert.ok(sim.boothStart()); assert.equal(s.money, 500 - G.fee); assert.equal(sim.boothStart(), false, 'läuft schon');
+  assert.equal(sim.boothEnd(3), G.win[3]); assert.equal(s.money, 500 - G.fee + G.win[3]); assert.equal(s.fair.best, 1);
+  sim.boothStart(); assert.equal(sim.boothEnd(0), 0); sim.boothStart(); sim.boothEnd(99);
+  assert.equal(sim.boothLeft, 0); assert.equal(sim.boothStart(), false); assert.equal(sim.action().ok, false);
+  s.day++; assert.equal(sim.boothLeft, G.plays); s.money = 5; assert.equal(sim.action().ok, false);
+});

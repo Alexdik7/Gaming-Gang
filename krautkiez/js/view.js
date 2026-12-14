@@ -251,7 +251,8 @@ export class View {
         FBLOCKS.forEach((b, i) => { const bx = (b[0] + b[2]) / 2, bz = (b[1] + b[3]) / 2, sw = b[2] - b[0], sd = b[3] - b[1];
           box(w, 0xfff8e0, sw, 1.1, sd, bx, 0.7, bz); for (const dx of [-1, 1]) box(w, dark, 0.1, 2.3, 0.1, bx + dx * (sw / 2 - 0.05), 1.3, b[3]);
           for (let k = 0; k < 6; k++) box(w, k % 2 ? 0xfff8e0 : (i ? 0x3a6fd0 : 0xd0432f), sw / 6, 0.1, sd + 0.6, b[0] + sw / 12 + k * sw / 6, 2.45, bz + 0.2).rotation.x = 0.14;
-          const m = marker(i ? '🍭' : '🎟️', '#fff8e0', '#14181c'); m.position.set(bx, 3.3, bz); w.add(m); });
+          const m = marker(i ? '🍭' : '🎟️', '#fff8e0', '#14181c'); m.position.set(bx, 3.3, bz); w.add(m);
+          if (!i) for (const [dx, dy] of [[-0.22, 0], [0, 0], [0.22, 0], [-0.11, 0.24], [0.11, 0.24], [0, 0.48]]) box(w, dy === 0.24 ? 0xd0432f : 0xc9ced4, 0.18, 0.22, 0.18, bx + dx, 1.36 + dy, b[3] - 0.3); });
         // Riesenrad
         for (const sx of [-1, 1]) { const l = box(w, 0xe8e4da, 0.16, 4.4, 0.16, wx + sx * 0.9, 2.2, wz); l.rotation.z = sx * 0.4; }
         const wh = this.wheel = new T.Group(); wh.position.set(wx, 4.1, wz); w.add(wh);

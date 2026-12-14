@@ -8,7 +8,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '4.1.0';
+const VERSION = '4.2.0';
 
 let save = null;
 try { save = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -132,6 +132,7 @@ function events() {
       else { SFX.cash(); if (e.guard) toast(`🧍 <b>${e.who}</b> passt jetzt auf ${T.icon} ${T.name} auf.`); } }
     else if (e.t === 'scout') { if (e.warn) { beep(660, 0.07, 'sine'); setTimeout(() => beep(660, 0.07, 'sine'), 130); } else SFX.rank(); toast(e.warn ? `👀 <b>${SCOUT.name}</b>: „Streife in der Nähe!“` : e.ask ? `<b>${SCOUT.name}</b> will für dich Schmiere stehen – schau im Handy unter Team` : e.join ? `<b>${SCOUT.name}</b> passt jetzt auf. Der Verdacht steigt langsamer.` : `${SCOUT.name} ist jetzt <b>${SCOUT.lv[e.lvl].title}</b>: ${SCOUT.lv[e.lvl].text}`, true); }
     else if (e.t === 'pal') { SFX.rank(); toast(e.ask ? `<b>${PAL.name}</b> will für dich laufen – schau im Handy unter Team` : e.join ? `<b>${PAL.name}</b> läuft jetzt für dich. Kein Lohn – nur Vertrauen.` : `${PAL.name} ist jetzt <b>${PAL.lv[e.lvl].title}</b>: ${PAL.lv[e.lvl].text}`, true); }
+    else if (e.t === 'booth') { if (e.start) booth(); }
     else if (e.t === 'contact') toast(`Neuer Kontakt: <b>${person(e.who).name}</b>`, true);
     else if (e.t === 'rank') { SFX.rank(); toast(`Rang ${e.rank}: <b>${e.name}</b>` + (e.news.length ? `<br>Neu im Shop: ${e.news.join(', ')}` : ''), true); }
     else if (e.t === 'day') { modal = true; persist(); document.body.classList.add('sleep'); beep(330, 0.5, 'sine', 0.06, 0.5); setTimeout(() => { report(e); document.body.classList.remove('sleep'); }, 700); }
@@ -154,7 +155,7 @@ function events() {
 }
 
 let invKey = '';
-const ICON = { plant: '🌱', water: '💧', harvest: '✂️', pack: '📦', mix: '🧪', fill: '🚰', deal: '🤝', sample: '🎁', sleep: '😴', pest: '🐛', fert: '🧴', punch: '👊' };
+const ICON = { booth: '🎯', plant: '🌱', water: '💧', harvest: '✂️', pack: '📦', mix: '🧪', fill: '🚰', deal: '🤝', sample: '🎁', sleep: '😴', pest: '🐛', fert: '🧴', punch: '👊' };
 let shownM = null, lastM = null, actLabel = '';
 // Minikarte: Kiez von oben, eigener Punkt, wartende Kunden, Streife und Bande
 let guideNow = null;
@@ -286,6 +287,34 @@ function teamRows(t, n) {
   if (n) row('🌙 Nachtschicht', [n.reap && `${n.reap}× geerntet`, n.plant && `${n.plant}× gepflanzt`, n.care && `${n.care}× gepflegt`, n.pack && `${n.pack} Tütchen`].filter(Boolean).join(' · '));
   if (t.buy) row('🛒 Einkäufe des Teams', `−${t.buy} €`);
   return r.length ? `<div class="evt" style="text-align:left"><b>Dein Team heute</b></div>${r.join('')}` : '';
+}
+// ---------- Wurfbude (Rummelpier) ----------
+let mg = null;
+function booth() {
+  const G = BAL.fairGame; modal = true; mg = { pos: 0, dir: 1, n: 0, hits: 0, t: 0 };
+  $('repBody').innerHTML = `<h2>🎟️ Dosenwerfen</h2><div class="evt">Tippe, wenn der Ball über dem <b>grünen Feld</b> ist. ${G.throws} Würfe – jeder wird schneller.</div>
+    <div id="mgBar"><i style="width:${G.zone * 100}%"></i><b id="mgDot"></b></div>
+    <div id="mgCans">${'<span>🥫</span>'.repeat(G.throws)}</div><div class="evt" id="mgMsg">${G.throws} Treffer = ${G.win[G.throws]} €</div>
+    <button class="btn" id="mgGo">🎯 Werfen!</button>`;
+  $('report').hidden = false;
+  $('mgGo').addEventListener('pointerdown', (e) => { e.preventDefault(); boothThrow(); });
+}
+function boothTick(dt) {
+  if (!mg) return; mg.t += dt; if (mg.done) return;
+  const G = BAL.fairGame; mg.pos += mg.dir * dt * (G.speed + mg.n * G.faster);
+  if (mg.pos > 1) { mg.pos = 2 - mg.pos; mg.dir = -1; } else if (mg.pos < 0) { mg.pos = -mg.pos; mg.dir = 1; }
+  $('mgDot').style.left = mg.pos * 100 + '%';
+}
+function boothThrow() {
+  if (!mg) return;
+  if (mg.done) { if (mg.t < 0.5) return; $('report').hidden = true; modal = false; mg = null; last = performance.now(); return; }
+  const G = BAL.fairGame, hit = Math.abs(mg.pos - 0.5) <= G.zone / 2, c = $('mgCans').children[mg.n];
+  mg.n++; c.textContent = hit ? '💥' : '🥫'; c.className = hit ? 'hit' : 'miss';
+  if (hit) { mg.hits++; beep(520 + mg.hits * 120, 0.12, 'square', 0.05); } else beep(150, 0.15, 'sawtooth', 0.04);
+  if (mg.n < G.throws) return;
+  mg.done = true; mg.t = 0; const win = sim.boothEnd(mg.hits); events(); persist(); if (win) SFX.cash();
+  $('mgMsg').innerHTML = mg.hits >= G.throws ? `🏆 <b>Alle abgeräumt! +${win} €</b>` : win ? `${mg.hits} Treffer – <b>+${win} €</b>` : 'Nichts getroffen. Der Budenmann grinst.';
+  const left = sim.boothLeft; $('mgGo').textContent = left > 0 ? `Weiter (heute noch ${left}×)` : 'Weiter (für heute Schluss)';
 }
 function report(e) {
   modal = true;
@@ -485,6 +514,7 @@ function frame(now) {
   // Auto-Qualität: 3 s lang unter ~40 Bilder/s → eine Stufe runter
   if (running && !document.hidden) { slow = dt > 0.025 ? slow + dt : Math.max(0, slow - dt * 2); if (slow > 3) { slow = 0; view.lower(); } }
   if (music) music.tick(sim.chase ? 'chase' : sim.s.t >= 20.5 * 60 || sim.s.t < 6 * 60 ? 'night' : 'day');
+  boothTick(dt);
   if (running && !phoneOpen && !modal) {
     let ix = inp.x, iz = inp.z;
     if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
@@ -531,7 +561,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 // Testzugang
 window.KK = {
-  get sim() { return sim; }, view, start, openPhone, persist,
+  get sim() { return sim; }, view, start, openPhone, persist, get mg() { return mg; }, boothThrow,
   step(sec, ix = 0, iz = 0) { for (let i = 0; i < sec * 60; i++) { sim.move(ix, iz, STEP); sim.tick(STEP); } events(); },
   reset() { sim = new Sim(null); view.sim = sim; },
 };
