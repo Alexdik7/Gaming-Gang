@@ -9,7 +9,8 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '4.6.0';
+const VERSION = '5.1.1';
+$('ver').textContent = 'v' + VERSION;
 let bagOpen = false, bagStill = 0;
 
 let save = null;
@@ -116,7 +117,7 @@ function events() {
     else if (e.t === 'crew') { SFX.rank(); toast(`${CREW[e.k].name} ist jetzt <b>${TEAM[e.k][e.lvl].title}</b>: ${TEAM[e.k][e.lvl].text}`, true); }
     else if (e.t === 'breed') { SFX.rank(); toast(`Neue Sorte: <b>${STRAINS[e.k].name}</b> – nur bei dir zu haben!`, true); }
     else if (e.t === 'hire') toast(`<b>${CREW[e.k].name}</b> ist jetzt im Team!`, true);
-    else if (e.t === 'cash') { SFX.cash(); if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
+    else if (e.t === 'cash') { SFX.cash(); if (!e.runner) { const k = sim.streak(e.amt); if (k.bonus) { toast(`🔥 Serie ×${k.n}: <b>+${k.bonus} €</b> Bonus`); setTimeout(() => floater(e.x, 3.5, e.z, `Serie ×${k.n}`, 'g'), 700); } } if (!e.runner) setTimeout(() => floater(e.x, 2.9, e.z, e.fav ? '„Genau meine Mischung!“' : e.q > 0.85 ? '„Top Qualität!“' : e.q > 0.55 ? '„Passt, danke.“' : '„Naja … geht so.“', 's'), 350); if (e.runner) toast(`Nico hat an ${person(e.who).name} geliefert: <b>+${e.amt} €</b>`); floater(e.x, 2.2, e.z, '+' + e.amt + ' €' + (e.fav ? ' ♥' : ''), 'g'); $('hMoney').classList.remove('pop'); void $('hMoney').offsetWidth; $('hMoney').classList.add('pop'); }
     else if (e.t === 'harvest') floater(p.x, 2.2, p.z, `+${e.n} g ${stars(e.q)}`);
     else if (e.t === 'pal' && e.txt) toast(e.txt);
     else if (e.t === 'gang') { const T = TURFS.find((t) => t.id === (e.raid || e.win || e.hit || e.lost || e.claim || e.guard || e.arm || e.punch || e.fight || e.go || e.back || e.spec));
@@ -185,6 +186,7 @@ function drawMini() {
   if (guideNow) { mc.beginPath(); mc.arc(X(guideNow.x), Z(guideNow.z), 8 * pulse, 0, 7); mc.lineWidth = 3; mc.strokeStyle = '#ffd23f'; mc.stroke(); }
   dot(sim.p.x, sim.p.z, '#fff', 5.5);
 }
+let isNight = null;
 function hud() {
   const s = sim.s;
   if (miniN++ % 5 === 0) drawMini();
@@ -194,6 +196,7 @@ function hud() {
   if (shownM !== s.money) { const d = s.money - shownM; shownM = Math.abs(d) <= 1 ? s.money : Math.round(shownM + Math.sign(d) * Math.max(1, Math.abs(d) * 0.16)); }
   hm.textContent = shownM.toLocaleString('de-DE') + ' €';
   $('hTime').textContent = `Tag ${s.day} · ${fmtTime(s.t)}`;
+  { const hh = (s.t / 60) % 24, n = hh < 6 || hh >= 21; if (n !== isNight) { if (isNight !== null) toast(n ? '🌙 Es wird Nacht – die Laternen gehen an' : '☀️ Guten Morgen, Kiez!'); document.body.classList.toggle('night', isNight = n); } }
   const r = sim.rank, a = RANKS[r - 1].xp, b = RANKS[r]?.xp;
   $('hRank').textContent = 'Rang ' + r;
   $('hXp').style.width = (b ? (s.xp - a) / (b - a) * 100 : 100) + '%';
@@ -360,6 +363,7 @@ function renderPhone() {
   const s = sim.s, body = $('phBody');
   const bdg = { msg: s.orders.filter((o) => o.st === 'offer').length, crew: !s.pal && s.stat.deals >= PAL.after ? 1 : 0 };
   $('tabs').innerHTML = TABS.map(([k, ic, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}"><i>${ic}</i>${n}${bdg[k] ? `<em class="bdg">${bdg[k]}</em>` : ''}</button>`).join('');
+  $('phClock').textContent = fmtTime(s.t);
   $('phOv').innerHTML = `<span>💶 <b>${s.money} €</b></span><span>📦 <b>${sim.total(s.bags)}</b> abgepackt</span><span>🌿 <b>${sim.total(s.buds)}</b> lose</span><span>🛍 <b>${s.baggies}</b> Tütchen</span><span>🌱 <b>${Object.values(s.seeds).reduce((a, b) => a + b, 0)}</b> Samen</span>`;
   const av = (id) => `<div class="av" style="background:${hex(person(id).look.top)}"></div>`;
   let h = '';

@@ -1,6 +1,7 @@
 // Krautkiez – alle Inhalte und Regler als Daten. Alles frei erfunden.
 
 export const BAL = {
+  streak: { win: 150, per: 0.05, max: 0.25 },   // Serie: eigene Übergaben innerhalb von 150 Spielminuten, je weitere +5 % (höchstens +25 %)
   market: { hot: 1.25, free: 10, per: 0.02, min: 0.5 }, // Nachfrage: Sorte des Tages, Preisverfall je verkauftem Tütchen
   startMoney: 60,
   minPerSec: 1,          // 1 echte Sekunde = 1 Spielminute

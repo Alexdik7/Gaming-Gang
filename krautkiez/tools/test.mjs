@@ -733,3 +733,11 @@ test('v4.3: Mischerin mischt nach Kundenwunsch und kauft Zutaten nach', async ()
   s.orders = []; s.mixAll = 1; assert.ok(sim.mixJob()); s.mixAll = 0;
   s.cust.mira.known = true; assert.deepEqual(sim.mixJob(), ['hof', mira.mix], 'Vorrat für bekannte Kunden');
 });
+
+test('v5.1: Serie gibt Bonus auf schnelle eigene Übergaben', () => {
+  const sim = new Sim(null, rng()), m = sim.s.money;
+  assert.equal(sim.streak(100).bonus, 0);
+  const k = sim.streak(100); assert.equal(k.n, 2); assert.equal(k.bonus, 5); assert.equal(sim.s.money, m + 5);
+  sim.s.t += 400; assert.equal(sim.streak(100).n, 1, 'nach langer Pause beginnt die Serie neu');
+  for (let i = 0; i < 9; i++) sim.streak(100); assert.equal(sim.streak(100).bonus, 25, 'Deckel bei 25 %');
+});

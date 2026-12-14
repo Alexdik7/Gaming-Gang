@@ -2,6 +2,14 @@
 import * as T from 'three';
 import { PARK, POND, HARBOR } from './data.js';
 
+// weiches Leuchten: ein runder Verlauf, additiv über den Boden gelegt (Laternen, Fenster, Schilder, Scheinwerfer)
+let GLOW = null;
+export function glowTex() {
+  if (!GLOW) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    [[0, 1], [0.16, 0.6], [0.42, 0.22], [0.72, 0.06], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(255,255,255,${a})`)); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    GLOW = new T.CanvasTexture(c); GLOW.colorSpace = T.SRGBColorSpace; }
+  return GLOW;
+}
 export class Fx {
   constructor(sc, n = 120) {
     const m = this.m = new T.InstancedMesh(new T.SphereGeometry(1, 6, 5), new T.MeshBasicMaterial(), n);
@@ -97,7 +105,7 @@ export class Ambient {
     });
     // Autos auf der Straße: zwei Spuren, bremsen vor Leuten, Licht bei Nacht
     this.obst = []; this.honk = false;
-    this.lightM = new T.MeshBasicMaterial({ color: 0xfff0b0 }); this.beamM = new T.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: 0, depthWrite: false });
+    this.lightM = new T.MeshBasicMaterial({ color: 0xfff0b0 }); this.beamM = new T.MeshBasicMaterial({ color: 0xffe9a0, map: glowTex(), transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
     const tail = new T.MeshBasicMaterial({ color: 0xd8342a }), glass = new T.MeshLambertMaterial({ color: 0x24303c }), tyre = new T.MeshLambertMaterial({ color: 0x1c1d21 });
     const wheelG = new T.CylinderGeometry(0.2, 0.2, 0.16, 10), beamG = new T.CircleGeometry(1, 16);
     const B = (g, m, sx, sy, sz, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; };
@@ -108,7 +116,7 @@ export class Ambient {
       if (kind === 1) B(g, new T.MeshLambertMaterial({ color: 0x23262b }), 0.3, 0.12, 0.4, -0.12, 1.18, 0);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const w = new T.Mesh(wheelG, tyre); w.rotation.x = Math.PI / 2; w.position.set(sx * L * 0.31, 0.2, sz * 0.46); g.add(w); }
       for (const sz of [-0.32, 0.32]) { B(g, this.lightM, 0.05, 0.12, 0.2, L / 2, 0.5, sz).castShadow = false; B(g, tail, 0.05, 0.1, 0.2, -L / 2, 0.52, sz).castShadow = false; }
-      const beam = new T.Mesh(beamG, this.beamM); beam.rotation.x = -Math.PI / 2; beam.scale.set(1.9, 0.9, 1); beam.position.set(L / 2 + 1.7, 0.03, 0); beam.renderOrder = 1; g.add(beam);
+      const beam = new T.Mesh(beamG, this.beamM); beam.rotation.x = -Math.PI / 2; beam.scale.set(3.2, 1.5, 1); beam.position.set(L / 2 + 2.2, 0.03, 0); beam.renderOrder = 1; g.add(beam);
       g.rotation.y = dir > 0 ? 0 : Math.PI; g.dir = dir; g.vmax = 3.4 + (x * 7 % 5 + 5) % 5 * 0.25; g.v = g.vmax; g.wait = 0; g.L = L;
       g.position.set(x, -0.01, dir > 0 ? 6.5 : 4.3); sc.add(g); return g;
     });
@@ -149,7 +157,7 @@ export class Ambient {
       g.rotation.y = Math.atan2(x - g.position.x, z - g.position.z); g.position.set(x, 6.5 + Math.sin(t * 0.5 + g.ph) * 0.6, z);
       const f = Math.sin(t * 5 + g.ph) * 0.45; g.w[0].rotation.z = f; g.w[1].rotation.z = -f; g.visible = day > 0.3;
     }
-    this.beamM.opacity = (1 - day) * 0.3; this.lightM.color.setHex(day < 0.5 ? 0xfff0b0 : 0xd9d6c8);
+    this.beamM.opacity = (1 - day) * 0.75; this.lightM.color.setHex(day < 0.5 ? 0xfff0b0 : 0xd9d6c8);
     for (const g of this.cars) {
       const x = g.position.x, z = g.position.z; let stop = false;
       for (const o of this.obst) { const d = (o[0] - x) * g.dir; if (d > -1.3 && d < 3.6 && Math.abs(o[1] - z) < 1.15) stop = true; }
