@@ -1,6 +1,6 @@
 // Krautkiez – Darstellung mit three.js: schräge Draufsicht, alles aus Grundkörpern gebaut.
 import * as T from 'three';
-import { Fx, Ambient } from './fx.js';
+import { Fx, Ambient, glowTex } from './fx.js';
 import { SCOUT, TURFS, GANG, TEAM, PLAZA, STALLS, WOODS, WOOD_TREES, BEACH, UMBRELLAS, BBLOCKS, ISLE, PALMS, FAIR, FBLOCKS } from './data.js';
 import { BAL, STRAINS, PEOPLE, ROOM, STREET, POT_POS, SINK, TABLE, BED, SPOTS, MIXER, ROOM2, CREW, PARK, POND, PARK_TREES, HARBOR, HBLOCKS, SHOP, PAL, GARDEN, PLOTS, potPos } from './data.js';
 
@@ -12,6 +12,72 @@ const M = (c, o) => {
   if (!mats.has(k)) mats.set(k, new T.MeshLambertMaterial({ color: c, ...o }));
   return mats.get(k);
 };
+// v5.0: Oberflächen – Muster einmal auf eine Leinwand gemalt und über Weltkoordinaten gekachelt (unabhängig von der Größe des Körpers)
+const TEX = {}, PLANE = new T.PlaneGeometry(1, 1);
+function tex(kind) {
+  if (TEX[kind]) return TEX[kind];
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const x = cv.getContext('2d'); let sd = 7 + kind.length * 977 + kind.charCodeAt(0) * 131, rep = 0.25;
+  const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, R = (a, b) => a + r() * (b - a);
+  const wrap = (px, py, rad, fn) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) if (px + ox > -rad && px + ox < S + rad && py + oy > -rad && py + oy < S + rad) fn(px + ox, py + oy); };
+  const blob = (n, r0, r1, col, a) => { for (let i = 0; i < n; i++) { const px = r() * S, py = r() * S, rad = R(r0, r1); wrap(px, py, rad, (u, v) => { const g = x.createRadialGradient(u, v, 0, u, v, rad); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(u - rad, v - rad, rad * 2, rad * 2); }); } };
+  const speck = (n, col, a, s = 1) => { x.fillStyle = `rgba(${col},${a})`; for (let i = 0; i < n; i++) x.fillRect(r() * S | 0, r() * S | 0, s, s); };
+  const base = (v) => { x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(0, 0, S, S); };
+  const rect = (col, a, u, v, w, h) => { x.fillStyle = `rgba(${col},${a})`; x.fillRect(u, v, w, h); };
+  if (kind === 'grass') {
+    base(234); blob(40, 18, 46, '30,70,20', 0.11); blob(28, 14, 38, '255,255,170', 0.2); rep = 1 / 5;
+    for (let i = 0; i < 300; i++) { const px = r() * S, py = 6 + r() * (S - 6), l = R(3, 6); x.strokeStyle = i % 3 ? 'rgba(30,80,20,.2)' : 'rgba(255,255,190,.34)'; x.lineWidth = 1.3; x.beginPath(); x.moveTo(px, py); x.lineTo(px + R(-2, 2), py - l); x.stroke(); }
+  } else if (kind === 'asphalt') {
+    base(228); blob(10, 24, 60, '0,0,0', 0.08); blob(7, 20, 50, '255,255,255', 0.1); speck(650, '0,0,0', 0.17); speck(420, '255,255,255', 0.25); rep = 1 / 4;
+  } else if (kind === 'pave') {
+    base(238); rep = 1 / 3.2;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const u = i * 64 + (j % 2) * 32, v = j * 64, a = R(0, 0.1);
+      for (const o of [0, -S]) { rect('0,0,0', a, u + o, v, 64, 64); rect('0,0,0', 0.26, u + o, v, 2, 64); rect('255,255,255', 0.4, u + o + 2, v + 2, 1, 62); } rect('0,0,0', 0.26, 0, v, S, 2); rect('255,255,255', 0.4, 0, v + 2, S, 1); }
+    speck(240, '0,0,0', 0.1);
+  } else if (kind === 'dirt') {
+    base(232); blob(28, 14, 40, '70,40,10', 0.1); blob(16, 12, 30, '255,240,200', 0.16); rep = 1 / 3;
+    for (let i = 0; i < 70; i++) { x.fillStyle = i % 2 ? 'rgba(60,40,20,.24)' : 'rgba(255,250,230,.5)'; x.beginPath(); x.ellipse(r() * S, r() * S, R(1.2, 3), R(1, 2.2), r() * 3, 0, 7); x.fill(); }
+  } else if (kind === 'sand') {
+    base(240); rep = 1 / 4; x.lineWidth = 2;
+    for (let k = 0; k < 10; k++) { const ph = r() * 7; for (const [dy, st] of [[0, 'rgba(120,90,40,.12)'], [2.5, 'rgba(255,255,255,.45)']]) { x.strokeStyle = st; x.beginPath(); for (let u = 0; u <= S; u += 8) x.lineTo(u, k * 25.6 + 8 + dy + Math.sin(u / S * Math.PI * 4 + ph) * 4); x.stroke(); } }
+    speck(220, '120,90,40', 0.14);
+  } else if (kind === 'soil') {
+    base(228); rep = 1 / 1.6; for (let i = 0; i < 8; i++) { rect('40,20,0', 0.17, i * 32, 0, 11, S); rect('255,230,190', 0.14, i * 32 + 16, 0, 4, S); } blob(20, 6, 16, '40,20,0', 0.12); speck(200, '255,240,210', 0.2, 2);
+  } else if (kind === 'planks') {
+    base(238); rep = 1 / 3.2;
+    for (let i = 0; i < 8; i++) { const u = i * 32; rect('70,35,0', R(0, 0.13), u, 0, 32, S);
+      for (let k = 0; k < 4; k++) rect('60,30,0', 0.07, u + R(4, 28), 0, 1, S);
+      const jy = r() * S | 0; rect('40,20,0', 0.32, u, jy, 32, 2); rect('40,20,0', 0.34, u, 0, 1.5, S); rect('255,255,255', 0.3, u + 2, 0, 1, S); rect('30,15,0', 0.4, u + 5, jy + 5, 2, 2); rect('30,15,0', 0.4, u + 25, jy + 5, 2, 2); }
+  } else if (kind === 'concrete') {
+    base(234); rep = 1 / 4; blob(9, 20, 60, '0,0,0', 0.07); speck(380, '0,0,0', 0.09);
+    for (const p of [0, 128]) { rect('0,0,0', 0.22, p, 0, 2, S); rect('0,0,0', 0.22, 0, p, S, 2); rect('255,255,255', 0.35, p + 2, 0, 1, S); rect('255,255,255', 0.35, 0, p + 2, S, 1); }
+  } else if (kind === 'roof') {
+    base(240); rep = 1 / 3.2;
+    for (let j = 0; j < 16; j++) { for (let i = -1; i < 8; i++) { const u = i * 32 + (j % 2) * 16; rect('0,0,0', R(0, 0.15), u, j * 16, 32, 16); rect('0,0,0', 0.22, u, j * 16, 1, 16); } rect('0,0,0', 0.3, 0, j * 16 + 13, S, 3); rect('255,255,255', 0.3, 0, j * 16, S, 1.5); }
+  } else if (kind === 'wall') {
+    base(242); rep = 1 / 1.6; blob(8, 20, 50, '0,0,0', 0.06); speck(260, '0,0,0', 0.05);
+    for (let j = 0; j < 8; j++) { rect('0,0,0', 0.11, 0, j * 32, S, 1.5); rect('255,255,255', 0.25, 0, j * 32 + 2, S, 1); }
+  } else {   // water
+    base(200); rep = 1 / 6; blob(12, 20, 50, '255,255,255', 0.16); x.lineWidth = 2.2; x.lineCap = 'round';
+    for (let i = 0; i < 30; i++) { const px = r() * S, py = r() * S, l = R(12, 30), b = R(-5, 5); x.strokeStyle = `rgba(255,255,255,${R(0.35, 0.7)})`; wrap(px, py, 34, (u, v) => { x.beginPath(); x.moveTo(u - l, v); x.quadraticCurveTo(u, v + b, u + l, v); x.stroke(); }); }
+  }
+  const t = TEX[kind] = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4;
+  return t;
+}
+function worldUV(mat, wall) {
+  mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>\n  vec4 wuv = modelMatrix * vec4( position, 1.0 ); vMapUv = ( mapTransform * vec3( ${wall ? 'wuv.x + wuv.z, wuv.y' : 'wuv.xz'}, 1.0 ) ).xy;`); };
+  mat.customProgramCacheKey = () => (wall ? 'wuvW' : 'wuvG');
+  return mat;
+}
+const GKIND = { 0x6fa85c: 'grass', 0x7dba62: 'grass', 0x5c9650: 'grass', 0xb9b4a8: 'pave', 0xd8cfbb: 'pave', 0x4a4d55: 'asphalt', 0xc7b08a: 'dirt', 0xd9c9a0: 'dirt', 0x9a7f55: 'soil', 0xe8d6a0: 'sand', 0xf3e6b8: 'sand', 0xb08a5a: 'planks', 0x9a7648: 'planks', 0xc79a62: 'planks', 0x8d9299: 'concrete' };
+const G = (c, kind, wall) => {
+  const k = 'G' + c + kind;
+  if (!mats.has(k)) mats.set(k, worldUV(new T.MeshLambertMaterial({ color: new T.Color(c).multiplyScalar(1.07), map: tex(kind) }), wall));
+  return mats.get(k);
+};
+// weiches Leuchten: ein runder Verlauf, additiv über den Boden gelegt (Laternen, Fenster, Schilder)
+const glowMat = (col) => new T.MeshBasicMaterial({ color: col, map: glowTex(), transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+function glowDisc(par, mat, r, x, y, z, up) { const m = new T.Mesh(PLANE, mat); if (!up) m.rotation.x = -Math.PI / 2; m.scale.set(r * 2, r * 2, 1); m.position.set(x, y, z); m.renderOrder = 5; par.add(m); return m; }
 const GEO = { box: new T.BoxGeometry(1, 1, 1), sph: new T.SphereGeometry(1, 14, 10), cyl: new T.CylinderGeometry(1, 1, 1, 14), cone: new T.ConeGeometry(1, 1, 8) };
 function mesh(g, mat, sx, sy, sz, x = 0, y = 0, z = 0, par) {
   const m = new T.Mesh(GEO[g], typeof mat === 'number' ? M(mat) : mat);
@@ -131,11 +197,11 @@ function tree(par, x, z, s = 1) {
 }
 function house(par, x0, x1, col, roof, h) {
   const w = x1 - x0, g = new T.Group(); g.position.set((x0 + x1) / 2, 0, -3); par.add(g); par.houses.push(g);
-  box(g, col, w - 0.2, h, 6, 0, h / 2, 0);
-  box(g, roof, w, 0.3, 6.3, 0, h + 0.15, 0); box(g, roof, w * 0.94, 0.16, 2.6, 0, h + 0.38, 0);
+  box(g, G(col, 'wall', 1), w - 0.2, h, 6, 0, h / 2, 0);
+  box(g, G(roof, 'roof'), w, 0.3, 6.3, 0, h + 0.15, 0); box(g, G(roof, 'roof'), w * 0.94, 0.16, 2.6, 0, h + 0.38, 0);
   box(g, 0x6a5a50, 0.6, 0.9, 0.6, w * 0.26, h + 0.7, -1.2); box(g, 0x3a3430, 0.72, 0.1, 0.72, w * 0.26, h + 1.18, -1.2);
   box(g, 0x00000, w - 0.18, 0.5, 0.04, 0, 0.25, 3.0).material = M(new T.Color(col).multiplyScalar(0.72).getHex());
-  par.glowM ||= new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false });
+  par.glowM ||= glowMat(0xffc670); par.haloM ||= glowMat(0xffb45a);
   const n = Math.max(1, Math.floor(w / 2.4));
   for (let i = 0; i < n; i++) {
     const x = -w / 2 + (i + 0.5) * (w / n);
@@ -146,7 +212,7 @@ function house(par, x0, x1, col, roof, h) {
     }
     box(g, 0xe9e2d2, 0.05, 0.9, 0.1, x, 1.6, 3.03).castShadow = false; box(g, 0xe9e2d2, 0.9, 0.05, 0.1, x, 1.6, 3.03).castShadow = false;
     if ((i + Math.round(x0)) % 2 === 0) { box(g, 0x7a5a3c, 0.98, 0.14, 0.22, x, 0.98, 3.14); for (let k = 0; k < 4; k++) mesh('sph', [0xff6f91, 0xffd23f, 0xf2f2f2, 0xb48cff][(k + i) % 4], 0.09, 0.09, 0.09, x - 0.33 + k * 0.22, 1.1, 3.14, g).castShadow = false; }
-    const gl = mesh('box', par.glowM, 1.3, 0.01, 1.7, x, 0.04, 4.1, g); gl.castShadow = gl.receiveShadow = false;
+    glowDisc(g, par.glowM, 1.5, x, 0.05, 4.5).scale.y = 4.4; glowDisc(g, par.haloM, 0.95, x, 1.6, 3.14, 1);
     const win = box(g, new T.MeshLambertMaterial({ color: 0x9fc6d8, emissive: 0xffc860, emissiveIntensity: 0 }), 0.9, 0.9, 0.08, x, 1.6, 3.02);
     win.castShadow = false; (par.wins ||= []).push(win);
     box(g, 0xe9e2d2, 1.05, 0.1, 0.16, x, 1.1, 3.04);
@@ -168,6 +234,7 @@ export class View {
     Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 70 });
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
     sc.add(sun, sun.target);
+    this.pls = [0, 1, 2].map(() => { const l = new T.PointLight(0xffb866, 0, 12, 2); sc.add(l); return l; });   // Laternenlicht: wandert zu den drei nächsten Lichtquellen
     this.buildWorld();
     this.pots = []; this.npcs = new Map(); this.cops = [];
     const pl = this.player = figure({ top: 0x2f9e5b, leg: 0x2c3447, hair: 0x23262b, skin: 0xe6b58f }, true);
@@ -188,7 +255,8 @@ export class View {
 
   buildWorld() {
     const sc = this.sc, w = new T.Group(); sc.add(w); this.world = w; w.houses = [];
-    const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
+    this.glows = [];
+    const flat = (c, x0, z0, x1, z1, y = 0) => { const m = box(w, typeof c === 'number' && GKIND[c] ? G(c, GKIND[c]) : c, x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, y - 0.05, (z0 + z1) / 2); m.castShadow = false; return m; };
     flat(0x6fa85c, -96, -16, 60, 62, -0.02);                               // Wiese
     flat(0xb9b4a8, -76, 0, 26, STREET.roadZ0);                              // Gehweg vorn
     flat(0x4a4d55, -76, STREET.roadZ0, 26, STREET.roadZ1, -0.008);           // Straße
@@ -215,14 +283,14 @@ export class View {
     flat(0x7dba62, PARK.x0 - 0.6, PARK.z0 - 0.4, PARK.x1 + 0.6, PARK.z1 + 0.6, 0.0);
     flat(0xd9c9a0, -1.3, STREET.z1, 1.3, BEACH.z0, 0.012); flat(0xd9c9a0, -14, 12.2, 14, 13.4, 0.012); flat(0xd9c9a0, -14, 19.6, 14, 20.9, 0.012); flat(0xd9c9a0, -14.6, 12.2, -13.4, 20.9, 0.012); flat(0xd9c9a0, 13, 12.2, 14.2, 20.9, 0.012);
     const rim = mesh('cyl', 0xcfc7b0, POND[2] + 0.3, 0.12, POND[2] + 0.3, POND[0], 0.05, POND[1], w); rim.castShadow = false;
-    this.pond = mesh('cyl', new T.MeshLambertMaterial({ color: 0x4f9fd8, emissive: 0x1f4f7a, emissiveIntensity: 0.3 }), POND[2], 0.14, POND[2], POND[0], 0.05, POND[1], w); this.pond.castShadow = false;
+    this.pond = mesh('cyl', worldUV(new T.MeshLambertMaterial({ color: 0x66b6ea, emissive: 0x1f4f7a, emissiveIntensity: 0.22, map: tex('water') })), POND[2], 0.14, POND[2], POND[0], 0.05, POND[1], w); this.pond.castShadow = false;
     for (const [x, z] of [[5.2, 16], [7.6, 18.1], [8.2, 15.6]]) { const l = mesh('cyl', 0x4f9a4a, 0.36, 0.16, 0.36, x, 0.06, z, w); l.castShadow = false; }
     for (const [i, [x, z]] of PARK_TREES.entries()) tree(w, x, z, 0.85 + (i % 3) * 0.12);
     for (const [x, z] of [[-9, 12.3], [1.5, 19.2]]) { mesh('cyl', 0xcfc7b0, 0.7, 0.3, 0.7, x, 0.15, z, w); for (let k = 0; k < 6; k++) mesh('sph', [0xff6f91, 0xffd23f, 0xf2f2f2][k % 3], 0.16, 0.16, 0.16, x + Math.sin(k) * 0.4, 0.42, z + Math.cos(k) * 0.4, w); }
     for (const [x, z] of [[-5, 13.9], [4, 13.9], [-10, 19.2], [9.5, 21.4]]) { box(w, 0x7a5a3c, 1.6, 0.1, 0.45, x, 0.45, z); box(w, 0x7a5a3c, 1.6, 0.4, 0.08, x, 0.7, z + 0.22); }
     for (const s of [-1, 1]) { box(w, 0x3f7a40, 17 - BEACH.gate, 0.7, 0.6, s * (BEACH.gate + (17 - BEACH.gate) / 2), 0.35, PARK.z1 + 0.9); box(w, 0x8e8a80, 0.4, 1.3, 0.4, s * (BEACH.gate + 0.2), 0.65, PARK.z1 + 0.9); mesh('sph', 0xc9c4b8, 0.26, 0.26, 0.26, s * (BEACH.gate + 0.2), 1.45, PARK.z1 + 0.9, w); } box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x0 - 0.9, 0.35, 17); box(w, 0x3f7a40, 0.6, 0.7, 11.6, PARK.x1 + 0.9, 0.35, 17);
     // Südufer: Strand, Steg, Promenade
-    { const B = BEACH, pr = B.prom, pi = B.pier, sea = this.sea0 = new T.MeshLambertMaterial({ color: 0x2f7fb8, emissive: 0x123a5a, emissiveIntensity: 0.4 });
+    { const B = BEACH, pr = B.prom, pi = B.pier, sea = this.sea0 = worldUV(new T.MeshLambertMaterial({ color: 0x3f97d2, emissive: 0x123a5a, emissiveIntensity: 0.3, map: tex('water') }));
       flat(0xe8d6a0, B.x0 - 0.6, B.z0 - 0.3, B.x1 + 0.9, B.z1 + 1.2, 0.002); flat(0xe8d6a0, pr[0] - 0.6, pr[3], B.x0, B.z1 + 1.2, 0.002);
       flat(0xf3e6b8, pr[0] - 0.6, B.z1 + 0.2, B.x1 + 0.9, B.z1 + 1.2, 0.006);
       flat(sea, -100, B.z1 + 1.0, 64, 62, -0.004).receiveShadow = true;
@@ -257,7 +325,7 @@ export class View {
         for (const sx of [-1, 1]) { const l = box(w, 0xe8e4da, 0.16, 4.4, 0.16, wx + sx * 0.9, 2.2, wz); l.rotation.z = sx * 0.4; }
         const wh = this.wheel = new T.Group(); wh.position.set(wx, 4.1, wz); w.add(wh);
         const ring = new T.Mesh(new T.TorusGeometry(3, 0.07, 6, 28), M(0xd0432f)); ring.castShadow = true; wh.add(ring); mesh('sph', 0xf2c14e, 0.28, 0.28, 0.28, 0, 0, 0, wh);
-        this.gond = [];
+        this.gond = []; this.glows.push({ m: glowDisc(w, glowMat(0xff6ac8), 6.5, wx, 0.2, wz), k: 0.5 }, { m: glowDisc(w, glowMat(0xffc060), 4.6, kx, 0.2, kz), k: 0.6 });
         for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, sp = box(wh, 0xe8e4da, 0.06, 3, 0.06, Math.sin(a) * 1.5, Math.cos(a) * 1.5, 0); sp.rotation.z = -a;
           const g = box(wh, [0xf2c14e, 0x3a6fd0, 0x4fae6a, 0xf29ac0][k % 4], 0.5, 0.42, 0.5, Math.sin(a) * 3, Math.cos(a) * 3 - 0.3, 0); this.gond.push(g); }
         // Karussell
@@ -283,11 +351,11 @@ export class View {
         const bm = marker('🍹', '#fff8e0', '#14181c'); bm.position.set(bx, 3.6, bz); w.add(bm);
         // Leuchtturm
         mesh('cyl', 0x8e8a80, 1.05, 0.3, 1.05, lx, 0.15, lz, w); for (let k = 0; k < 5; k++) mesh('cyl', k % 2 ? 0xd0432f : 0xf6f1e4, 0.82 - k * 0.07, 1.0, 0.82 - k * 0.07, lx, 0.8 + k, lz, w);
-        mesh('cyl', 0x23262b, 0.7, 0.1, 0.7, lx, 5.35, lz, w); this.beacon = mesh('cyl', new T.MeshBasicMaterial({ color: 0xfff3a0 }), 0.36, 0.6, 0.36, lx, 5.7, lz, w); this.beacon.castShadow = false; mesh('cyl', 0xd0432f, 0.55, 0.3, 0.02, lx, 6.15, lz, w); box(w, 0x4a3a2a, 0.4, 0.8, 0.08, lx, 0.7, lz - 0.83);
+        mesh('cyl', 0x23262b, 0.7, 0.1, 0.7, lx, 5.35, lz, w); this.beacon = mesh('cyl', new T.MeshBasicMaterial({ color: 0xfff3a0 }), 0.36, 0.6, 0.36, lx, 5.7, lz, w); this.beacon.castShadow = false; { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: 0xfff0a0, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); sp.position.set(lx, 5.7, lz); sp.scale.setScalar(5); w.add(sp); this.glows.push({ m: sp, k: 0.9, fl: 1.4 }); } mesh('cyl', 0xd0432f, 0.55, 0.3, 0.02, lx, 6.15, lz, w); box(w, 0x4a3a2a, 0.4, 0.8, 0.08, lx, 0.7, lz - 0.83);
         // Liegen, Feuerstelle, Ruderboot
         for (const [x, z, c] of [[5.2, 49.6, 0x39c1c1], [6.6, 49.9, 0xff8a3c]]) { box(w, c, 0.7, 0.1, 1.6, x, 0.22, z); box(w, 0xfff8e0, 0.7, 0.1, 0.5, x, 0.36, z - 0.7).rotation.x = -0.5; }
         for (let k = 0; k < 6; k++) mesh('sph', 0x8e8a80, 0.16, 0.12, 0.16, 10.4 + Math.sin(k) * 0.42, 0.08, 48.9 + Math.cos(k) * 0.42, w); box(w, 0x5a3a22, 0.5, 0.1, 0.12, 10.4, 0.12, 48.9).rotation.y = 0.7; box(w, 0x5a3a22, 0.5, 0.1, 0.12, 10.4, 0.14, 48.9).rotation.y = -0.7;
-        this.fire = mesh('sph', new T.MeshBasicMaterial({ color: 0xff9a3c }), 0.16, 0.26, 0.16, 10.4, 0.3, 48.9, w); this.fire.castShadow = false;
+        this.fire = mesh('sph', new T.MeshBasicMaterial({ color: 0xff9a3c }), 0.16, 0.26, 0.16, 10.4, 0.3, 48.9, w); this.fire.castShadow = false; this.glows.push({ m: glowDisc(w, glowMat(0xff8a30), 2.8, 10.4, 0.05, 48.9), k: 0.85, fl: 9 });
       }
       UMBRELLAS.forEach(([x, z], i) => { const c = [0xd0432f, 0x2f80c4, 0xf2c14e, 0x39c16c, 0xff6f91, 0xf08a3c][i];
         box(w, 0xf6f1e4, 0.08, 2.1, 0.08, x, 1.05, z); const u = mesh('cyl', c, 1.25, 0.16, 1.25, x, 2.1, z, w); u.rotation.z = 0.08; mesh('sph', 0xf6f1e4, 0.1, 0.1, 0.1, x, 2.25, z, w);
@@ -325,7 +393,7 @@ export class View {
     box(w, 0x6f8f5a, 1.3, 0.02, 0.6, 0, 0.012, 0.75).castShadow = false; box(w, 0x86a86e, 1.1, 0.02, 0.4, 0, 0.016, 0.75).castShadow = false; // Fußmatte
     mesh('cyl', 0x30343a, 0.05, 0.2, 0.05, BED[0] - 0.8, 0.9, BED[1] - 0.85, w);
     this.bedLamp = mesh('sph', new T.MeshLambertMaterial({ color: 0xfff2c0, emissive: 0xffc860, emissiveIntensity: 0 }), 0.14, 0.14, 0.14, BED[0] - 0.8, 1.08, BED[1] - 0.85, w); this.bedLamp.castShadow = false;
-    this.bedGlow = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false }), 1.9, 0.01, 1.9, BED[0] - 0.4, 0.05, BED[1], w); this.bedGlow.castShadow = this.bedGlow.receiveShadow = false;
+    this.bedGlow = mesh('cyl', glowMat(0xffc670), 2.6, 0.01, 2.6, BED[0] - 0.4, 0.05, BED[1], w); this.bedGlow.castShadow = this.bedGlow.receiveShadow = false;
     // Straße: Zebrastreifen, Gullys, Hydrant, Briefkasten
     for (let x = -1.2; x <= 1.21; x += 0.6) box(w, 0xf2f0ea, 0.34, 0.02, STREET.roadZ1 - STREET.roadZ0 - 0.5, x, -0.012, (STREET.roadZ0 + STREET.roadZ1) / 2).castShadow = false;
     for (const [x, z] of [[-9, 4.3], [12.5, 6.6], [-17, 6.2]]) { mesh('cyl', 0x34373e, 0.42, 0.02, 0.42, x, -0.048, z, w).castShadow = false; mesh('cyl', 0x4a4d55, 0.3, 0.022, 0.3, x, -0.047, z, w).castShadow = false; }
@@ -379,7 +447,7 @@ export class View {
       box(w, 0x7a5a3c, hx1 - hx0, 1.7, hz1 - hz0, hx, 0.85, hz); const r1 = box(w, 0x4a3426, hx1 - hx0 + 0.5, 0.14, (hz1 - hz0) / 2 + 0.5, hx, 2.05, hz - 0.62); r1.rotation.x = -0.5; const r2 = box(w, 0x4a3426, hx1 - hx0 + 0.5, 0.14, (hz1 - hz0) / 2 + 0.5, hx, 2.05, hz + 0.62); r2.rotation.x = 0.5;
       box(w, 0x3a2a22, 0.7, 1.2, 0.06, hx + 0.4, 0.6, hz1 + 0.02); box(w, 0xffe9a0, 0.5, 0.4, 0.06, hx - 0.8, 1.05, hz1 + 0.02);
       const [cx, cz] = W.fire; for (let k = 0; k < 7; k++) mesh('sph', 0x8e8a80, 0.16, 0.12, 0.16, cx + Math.cos(k * 0.9) * 0.45, 0.06, cz + Math.sin(k * 0.9) * 0.45, w);
-      this.fire = mesh('sph', new T.MeshBasicMaterial({ color: 0xff8a3c }), 0.22, 0.34, 0.22, cx, 0.24, cz, w); this.fire.castShadow = false;
+      this.fire = mesh('sph', new T.MeshBasicMaterial({ color: 0xff8a3c }), 0.22, 0.34, 0.22, cx, 0.24, cz, w); this.fire.castShadow = false; this.glows.push({ m: glowDisc(w, glowMat(0xff8a30), 3.2, cx, 0.05, cz), k: 0.85, fl: 8 });
       for (const [x, z, r] of [[cx - 1.5, cz + 0.4, 0.4], [cx + 1.3, cz + 1.0, -0.5]]) { const l = mesh('cyl', 0x6a5038, 0.2, 1.3, 0.2, x, 0.2, z, w); l.rotation.z = Math.PI / 2; l.rotation.y = r; }
     }
     // Hafen
@@ -387,7 +455,7 @@ export class View {
     flat(0x8d9299, HB.x0, -0.2, HB.x1 + 0.8, HB.z1 + 0.8, 0.016);
     for (let x = HB.x0 + 3; x < HB.x1; x += 3) box(w, 0x7b8087, 0.05, 0.02, HB.z1, x, 0.022, HB.z1 / 2).castShadow = false;
     box(w, 0xf2c544, HB.x1 - HB.x0, 0.02, 0.25, (HB.x0 + HB.x1) / 2, 0.024, HB.z1 + 0.5).castShadow = false;
-    this.sea = flat(new T.MeshLambertMaterial({ color: 0x2f7fb8, emissive: 0x123a5a, emissiveIntensity: 0.4 }), HB.x0 - 4, HB.z1 + 0.8, 64, 40, -0.25);
+    this.sea = flat(worldUV(new T.MeshLambertMaterial({ color: 0x3f97d2, emissive: 0x123a5a, emissiveIntensity: 0.3, map: tex('water') })), HB.x0 - 4, HB.z1 + 0.8, 64, 40, -0.25);
     flat(this.sea.material, HB.x1 + 0.8, -16, 64, HB.z1 + 0.8, -0.25);
     const CC = [0xd9603b, 0x3fa7a0, 0xe2b33a, 0x4f78b8, 0x8a4fd0, 0x5c9a4a];
     HBLOCKS.slice(0, 4).forEach((b, i) => {
@@ -406,13 +474,13 @@ export class View {
     house(w, 26.4, 36, 0x9aa3a8, 0x5a6a7a, 4.4); house(w, 36, 47, 0xb9856a, 0x6a4a3a, 5);
     // Laternen
     this.lamps = [];
-    for (const [x, lz] of [[-18, 2.9], [-6, 2.9], [6, 2.9], [18, 2.9], [-7, 16.6], [0.2, 20.2], [11.5, 13.6]]) {
+    for (const [x, lz] of [[-66, 2.9], [-54, 2.9], [-42, 2.9], [-30, 2.9], [-18, 2.9], [-6, 2.9], [6, 2.9], [18, 2.9], [-7, 16.6], [0.2, 20.2], [11.5, 13.6]]) {
       mesh('cyl', 0x30343a, 0.06, 3, 0.06, x, 1.5, lz, w);
       const b = mesh('sph', new T.MeshLambertMaterial({ color: 0xfff2c0, emissive: 0xffd070, emissiveIntensity: 0 }), 0.2, 0.2, 0.2, x, 3.05, lz, w);
       b.castShadow = false;
-      const glow = mesh('cyl', new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false }), 2.6, 0.01, 2.6, x, 0.03, lz, w);
-      glow.castShadow = glow.receiveShadow = false;
-      this.lamps.push({ b, glow });
+      const glow = glowDisc(w, this.lampM ||= glowMat(0xffc878), 4.6, x, 0.04, lz);
+      const halo = new T.Sprite(this.haloM ||= new T.SpriteMaterial({ map: glowTex(), color: 0xffd28a, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); halo.position.set(x, 3.05, lz); halo.scale.setScalar(2.4); w.add(halo);
+      this.lamps.push({ b, glow, x, z: lz });
     }
     // Bank + Mülltonne
     box(w, 0x7a5a3c, 1.6, 0.1, 0.45, -11, 0.45, STREET.z1 + 0.05); box(w, 0x7a5a3c, 1.6, 0.4, 0.08, -11, 0.7, STREET.z1 + 0.28);
@@ -775,6 +843,7 @@ export class View {
       box(g, 0x30343a, 3.4, 0.5, 0.1, 0, 2.82, 0.06); box(g, new T.MeshBasicMaterial({ color: it.col }), 3.1, 0.3, 0.06, 0, 2.82, 0.12).castShadow = false;
       box(g, 0x7a5a3c, 1.5, 0.7, 0.5, -1.7, 0.35, 0.5); box(g, it.col, 1.3, 0.2, 0.4, -1.7, 0.8, 0.5);
       const m = marker(it.icon, '#fff8e0', '#14181c'); m.position.set(0, 3.7, 0.3); g.add(m);
+      const nm = glowMat(it.col); glowDisc(g, nm, 2.3, 0, 2.82, 0.2, 1).scale.y = 2.4; glowDisc(g, nm, 2.6, 0, 0.05, 2.2); this.glows.push({ m: { material: nm }, k: 0.7, base: 0.12 });
     }
     if (s.ups.lamp && !this.lampG) {
       const g = this.lampG = new T.Group(); this.sc.add(g);
@@ -782,9 +851,9 @@ export class View {
       box(g, new T.MeshBasicMaterial({ color: 0xff9ae8 }), 4.2, 0.03, 0.4, -1.0, 2.05, -5.1).castShadow = false;
     }
     // Tageslicht
-    const h = (s.t / 60) % 24, day = Math.max(0, Math.min(1, Math.min(h - 5.5, 21.5 - h) / 2));
-    const dusk = Math.max(0, 1 - Math.abs(h - 20) / 2.2) * 0.8;
-    const sunC = new T.Color(0xfff0d8).lerp(new T.Color(0xff9a55), dusk);
+    const h = this.demo ? 19.5 : (s.t / 60) % 24, day = Math.max(0, Math.min(1, Math.min(h - 5.5, 21.5 - h) / 2));
+    const dusk = Math.max(0, 1 - Math.abs(h - 19.6) / 2.4), dawn = Math.max(0, 1 - Math.abs(h - 6.6) / 1.7);
+    const sunC = new T.Color(0xffedcc).lerp(TMP.set(0xff8440), dusk * 0.85).lerp(TMP.set(0xffb48a), dawn * 0.7).lerp(TMP.set(0x8fa8ff), 1 - day);
     const rain = s.event === 'regen';
     if (rain && !this.rain) {
       const n = 260, pos = new Float32Array(n * 6);
@@ -801,18 +870,27 @@ export class View {
       }
     }
     const dim = rain ? 0.6 : s.event === 'hitze' ? 1.12 : 1;
-    this.sun.color.copy(sunC); this.sun.intensity = (0.25 + 1.9 * day) * dim;
-    this.hemi.intensity = 0.5 + 0.8 * day;
-    this.hemi.color.set(0x8fa6ff).lerp(new T.Color(0xdfefff), day);
-    this.sc.background.set(0x1c2a3a).lerp(new T.Color(0x6fa85c), day);
+    this.sun.color.copy(sunC); this.sun.intensity = (0.55 + 2.05 * day) * dim;
+    this.hemi.intensity = 0.62 + 0.36 * day;
+    this.hemi.color.set(0x5f78d8).lerp(TMP.set(0xc6dcff), day).lerp(TMP.set(0xffb0a0), Math.max(dusk, dawn * 0.7) * 0.45 * day);
+    this.hemi.groundColor.set(0x1e2638).lerp(TMP.set(0x7f8f62), day);
+    this.sc.background.set(0x121c2e).lerp(TMP.set(0x6fa85c), day);
     const sx = -8 + (h - 13) * 1.2;
-    this.sun.position.set(this.ct.x + sx, 26, this.ct.z + 14); this.sun.target.position.set(this.ct.x, 0, this.ct.z); this.sun.target.updateMatrixWorld();
+    const el = Math.max(0.22, Math.sin(Math.PI * Math.max(0, Math.min(1, (h - 5.5) / 16)))), sy = 20 + (9 + 19 * el - 20) * day;
+    this.sun.position.set(this.ct.x + sx, sy, this.ct.z + 14); this.sun.target.position.set(this.ct.x, 0, this.ct.z); this.sun.target.updateMatrixWorld();
     const night = 1 - day;
-    for (const l of this.lamps) { l.b.material.emissiveIntensity = night * 2; l.glow.material.opacity = night * 0.28; }
+    for (const l of this.lamps) l.b.material.emissiveIntensity = night * 2;
+    this.lampM.opacity = night * 0.5; this.haloM.opacity = night * 0.9;
+    { const L = this.lampPos ||= [...this.lamps.map((l) => [l.x, 2.8, l.z, 1, 0, 12]), [0.4, 2.5, -2.7, 1.15, 0, 8.5]], srt = this.lampSort ||= L.slice();
+      for (const q of L) q[4] = Math.hypot(q[0] - this.ct.x, q[2] - this.ct.z);
+      srt.sort((a, b) => a[4] - b[4]);
+      this.pls.forEach((pl, i) => { const q = srt[i]; pl.position.set(q[0], q[1], q[2]); pl.distance = q[5]; pl.intensity = night * 17 * q[3] * Math.max(0, Math.min(1, 1 - (q[4] - 12) / 6)); }); }
+    for (const g of this.glows) g.m.material.opacity = ((g.base || 0) + night * g.k) * (g.fl ? 0.82 + 0.18 * Math.sin(this.rt * g.fl) : 1);
+    { const wt = TEX.water; if (wt) wt.offset.set(this.rt * 0.012, Math.sin(this.rt * 0.25) * 0.04); }
     for (const wn of this.world.wins || []) wn.material.emissiveIntensity = night * 0.9;
     { const ob = this.amb.obst; ob.length = 0; ob.push([sim.p.x, sim.p.z]); for (const w of sim.walkers) ob.push([w.x, w.z]); for (const c of sim.cops) ob.push([c.x, c.z]); }
     this.fx.update(dt); this.amb.update(rdt, day, rain);
-    this.world.glowM.opacity = night * 0.2; this.bedLamp.material.emissiveIntensity = night * 2.2; this.bedGlow.material.opacity = night * 0.22;
+    this.world.glowM.opacity = night * 0.5; this.world.haloM.opacity = night * 0.55; this.bedLamp.material.emissiveIntensity = night * 2.2; this.bedGlow.material.opacity = night * 0.5;
     this.ship.position.y = -0.2 + Math.sin(this.rt * 0.8) * 0.07; this.ship.rotation.z = Math.sin(this.rt * 0.6) * 0.01;
     this.r.render(this.sc, this.cam);
   }

@@ -9,7 +9,8 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '4.6.0';
+const VERSION = '5.0.0';
+$('ver').textContent = 'v' + VERSION;
 let bagOpen = false, bagStill = 0;
 
 let save = null;
@@ -185,6 +186,7 @@ function drawMini() {
   if (guideNow) { mc.beginPath(); mc.arc(X(guideNow.x), Z(guideNow.z), 8 * pulse, 0, 7); mc.lineWidth = 3; mc.strokeStyle = '#ffd23f'; mc.stroke(); }
   dot(sim.p.x, sim.p.z, '#fff', 5.5);
 }
+let isNight = null;
 function hud() {
   const s = sim.s;
   if (miniN++ % 5 === 0) drawMini();
@@ -194,6 +196,7 @@ function hud() {
   if (shownM !== s.money) { const d = s.money - shownM; shownM = Math.abs(d) <= 1 ? s.money : Math.round(shownM + Math.sign(d) * Math.max(1, Math.abs(d) * 0.16)); }
   hm.textContent = shownM.toLocaleString('de-DE') + ' €';
   $('hTime').textContent = `Tag ${s.day} · ${fmtTime(s.t)}`;
+  { const hh = (s.t / 60) % 24, n = hh < 6 || hh >= 21; if (n !== isNight) document.body.classList.toggle('night', isNight = n); }
   const r = sim.rank, a = RANKS[r - 1].xp, b = RANKS[r]?.xp;
   $('hRank').textContent = 'Rang ' + r;
   $('hXp').style.width = (b ? (s.xp - a) / (b - a) * 100 : 100) + '%';
@@ -360,6 +363,7 @@ function renderPhone() {
   const s = sim.s, body = $('phBody');
   const bdg = { msg: s.orders.filter((o) => o.st === 'offer').length, crew: !s.pal && s.stat.deals >= PAL.after ? 1 : 0 };
   $('tabs').innerHTML = TABS.map(([k, ic, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}"><i>${ic}</i>${n}${bdg[k] ? `<em class="bdg">${bdg[k]}</em>` : ''}</button>`).join('');
+  $('phClock').textContent = fmtTime(s.t);
   $('phOv').innerHTML = `<span>💶 <b>${s.money} €</b></span><span>📦 <b>${sim.total(s.bags)}</b> abgepackt</span><span>🌿 <b>${sim.total(s.buds)}</b> lose</span><span>🛍 <b>${s.baggies}</b> Tütchen</span><span>🌱 <b>${Object.values(s.seeds).reduce((a, b) => a + b, 0)}</b> Samen</span>`;
   const av = (id) => `<div class="av" style="background:${hex(person(id).look.top)}"></div>`;
   let h = '';

@@ -203,3 +203,50 @@ body.run #mini { opacity: .94; pointer-events: auto; } #mini.big { width: min(30
 .card.sp.own { background: #eef8f0; }
 .card.sp.own .btn.tag { background: none; border-color: transparent; color: #2f9e55; opacity: 1; }
 .card.sp .btn.tag.lock { line-height: 1.2; white-space: normal; padding: 6px 4px; width: 96px; font-size: 10.5px; overflow-wrap: anywhere; }
+
+/* v5.0 Design: Tiefe und Glanz, Startbild, echtes Handy */
+.pill { background: linear-gradient(#fffdf6, #eee6d0); box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 #ffffffd9; }
+.pill.money { background: linear-gradient(#58df8b, #25a257); box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 #ffffff66; padding-left: 7px; display: flex; align-items: center; gap: 6px; }
+.pill.money::before { content: ""; width: 19px; height: 19px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6b8, #ffcf33 55%, #d98f0c); border: 2px solid var(--ink); box-shadow: inset 0 0 0 2px #ffe98a; flex: none; }
+#hTime::before { content: "☀️ "; } body.night #hTime::before { content: "🌙 "; }
+.pill.rank b { background: linear-gradient(90deg, #7a4cf0, #c39bff); }
+#goal { background: linear-gradient(#1c232bea, #10151ae3); border: 2px solid #ffffff26; box-shadow: 0 4px 12px #0006; border-radius: 13px; }
+.chip { background: linear-gradient(#fffdf6f5, #eee6d0f5); box-shadow: 0 2px 0 var(--ink); }
+#phoneBtn { background: linear-gradient(#fffdf6, #e9e0c8); box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 #fff; }
+#act { background: linear-gradient(#ffe873, #ffbf1a); box-shadow: 0 6px 0 var(--ink), inset 0 3px 0 #fffbd0; }
+#act:not(:disabled):not(.none) { animation: actGlow 1.8s ease-in-out infinite; }
+#act.swap:not(:disabled):not(.none) { animation: swap .28s var(--back), actGlow 1.8s ease-in-out .28s infinite; }
+#act:active:not(:disabled) { animation: none; }
+#act:disabled { background: linear-gradient(#ddd8ca, #c4bfb0); }
+@keyframes actGlow { 50% { box-shadow: 0 6px 0 var(--ink), inset 0 3px 0 #fffbd0, 0 0 24px 7px #ffd23fa6; } }
+.toast { background: linear-gradient(#fffdf6, #efe7d2); box-shadow: 0 3px 0 var(--ink), 0 8px 18px #0004; }
+.card { box-shadow: 0 2px 0 #14181c2b; }
+.btn { background: linear-gradient(#4fd985, #27a257); box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 #ffffff59; }
+body.night #vig { background: radial-gradient(ellipse at 50% 45%, #0000 52%, #040a1670 100%); }
+#hud { flex-wrap: nowrap; } #hud .pill { flex: none; } #hud .pill.rank { flex: 0 1 auto; min-width: 0; overflow: hidden; } .pill.rank i { flex: 1 1 46px; min-width: 10px; width: auto; }
+#hTime::before { display: inline-block; width: 21px; }
+@media (max-width: 400px) { #hud { gap: 5px; } #hud .pill { padding: 5px 7px; font-size: 14px; } #hud .pill.money { font-size: 15.5px; padding-left: 6px; } #hTime::before { width: 19px; } }
+
+#splash { background: linear-gradient(#0b1016f5 0%, #0b1016b0 32%, #0b101630 54%, #0b101600 68%, #0b1016d9 100%); -webkit-backdrop-filter: none; backdrop-filter: none; justify-content: flex-start; padding-top: calc(var(--st) + 9vh); gap: 10px; }
+.emb { width: 78px; height: 78px; border-radius: 26px; background: linear-gradient(#58df8b, #1f8f4b); border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 #ffffff66; display: grid; place-items: center; transform: rotate(-7deg); animation: bob 3.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: rotate(-3deg) translateY(-6px); } }
+.logo { font-size: clamp(54px, 17vw, 100px); transform: rotate(-3deg); margin-top: 6px; -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 #0e3a20, 0 7px 0 var(--ink), 0 16px 28px #000c; }
+#splash p { font-size: 16px; opacity: 1; background: #0b1016b8; border: 2px solid #ffffff2e; border-radius: 14px; padding: 8px 16px; margin-top: 8px; }
+#start { margin-top: auto; margin-bottom: 1vh; padding: 18px 60px; font-size: 24px; background: linear-gradient(#ffe873, #ffbf1a); box-shadow: 0 7px 0 var(--ink), inset 0 3px 0 #fffbd0, 0 0 36px 8px #ffd23f66; position: relative; overflow: hidden; }
+#start::after { content: ""; position: absolute; top: 0; bottom: 0; width: 46px; left: -70px; background: linear-gradient(100deg, #fff0, #fffc, #fff0); transform: skewX(-18deg); animation: shine 2.8s ease-in-out infinite; }
+@keyframes shine { 0%, 55% { left: -70px; } 100% { left: 125%; } }
+#splash small { margin: 6px 0 calc(var(--sb) + 6px); opacity: .72; }
+@media (max-height: 480px) { .emb, #splash p { display: none; } #splash { padding-top: 10px; } .logo { font-size: 56px; } #start { padding: 12px 50px; } }
+
+.ph { position: relative; border: 0; padding: 9px; border-radius: 44px; background: linear-gradient(150deg, #5a6470, #1a1f25 30%, #0a0c0f); box-shadow: inset 0 0 0 2px #7d8894, 0 12px 0 #0007, 0 30px 60px #000b; overflow: visible; }
+.ph::before { content: ""; position: absolute; right: -4px; top: 132px; width: 4px; height: 62px; border-radius: 0 3px 3px 0; background: #39414b; }
+.phBar { display: flex; justify-content: space-between; align-items: center; padding: 9px 24px 3px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; border-radius: 35px 35px 0 0; position: relative; }
+.phBar i { position: absolute; left: 50%; top: 8px; width: 78px; height: 20px; margin-left: -39px; border-radius: 11px; background: #000; box-shadow: inset 0 0 0 1px #2b323a; }
+.phBar i::after { content: ""; position: absolute; right: 9px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3b5a8a, #101820); }
+.phSig { display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
+.phSig u { display: inline-block; width: 23px; height: 11px; border: 1.5px solid #fff; border-radius: 3.5px; position: relative; }
+.phSig u::before { content: ""; position: absolute; inset: 1.5px 6px 1.5px 1.5px; background: var(--grn); border-radius: 1.5px; }
+.phTop { padding: 4px 14px 9px; }
+.ph .tabs { order: 9; border-bottom: 0; border-top: 3px solid var(--ink); border-radius: 0 0 35px 35px; padding-bottom: 5px; overflow: hidden; }
+.ph .tabs button.on { box-shadow: inset 0 4px 0 var(--grn); }
+.phBody { background: linear-gradient(#f8f3e7, #efe8d6); }
