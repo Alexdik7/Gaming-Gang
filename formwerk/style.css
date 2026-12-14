@@ -457,3 +457,9 @@ body { background: radial-gradient(120% 60% at 50% -10%, #1b1f2b 0%, var(--bg) 6
 .chkl { list-style: none; margin: 0 0 6px; padding: 0; } .chkl li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--ln); font-size: 15px; } .chkl li:first-child { border: 0; }
 .chkl i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; } .chkl .ok1 i { background: var(--ok); color: #06281a; } .chkl .no1 i { background: var(--bad); color: #fff; } .chkl small { margin-left: auto; color: var(--mu); font-size: 12px; white-space: nowrap; }
 .chkimg { width: 100%; border-radius: 14px; display: block; margin: 6px 0 12px; }
+
+/* v2.4: eigene Figur */
+.figrow { display: flex; gap: 12px; align-items: flex-start; }
+.figrow .mapc { flex: 0 0 42%; width: 42%; }
+.figopt { flex: 1; min-width: 0; }
+.figopt .fld { margin-top: 8px; }

@@ -4,7 +4,7 @@ import { MUS, MUSF, EQ, CAT, ZONE, LVL, EQ_SETS, GOALS, SKILLS, generate, defIte
 import * as ST from './stats.js';
 import { S, load, save, exportCode, importCode, reset } from './store.js';
 import { figure, figInit, guess, moveName, moveOf, lowers, moveByKey, moveKeyOf } from './anim.js';
-import { initBody, setSex, bodyState, setPace, forget, dims, realPose, paintNow } from './body.js';
+import { initBody, setLook, TONES, HCOLS, HAIRS, fatOf, bodyState, setPace, forget, dims, realPose, paintNow } from './body.js';
 import { mountEditor, fromMove, setBody } from './editor.js';
 import * as EAT from './eat.js';
 import * as ME from './me.js';
@@ -13,7 +13,7 @@ import { FIT, rate, adapt, variant, tips, GLOSS, WEEK1, WEEK1_DAYS } from './coa
 import { dayKey } from './food.js';
 setBody({ dims, realPose });
 
-const VERSION = '2.3.0';
+const VERSION = '2.4.0';
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const main = $('#main'), sheet = $('#sheet'), tabs = $('#tabs');
@@ -22,6 +22,9 @@ let BY = {};
 /** Bibliothek + eigene Übungen. Angepasste Vorlagen (S.mods[id]) überdecken nur die geänderten Felder, das Original bleibt unverändert. */
 // Übungsnamen: deutsch (Standard) oder englisch – der jeweils andere Name bleibt als Suchbegriff in `d`.
 const named = (e) => S.profile.en || !e.d ? e : { ...e, n: e.d, d: e.n };
+/** Aussehen der 3D-Figur aus dem Profil: Statur automatisch aus Größe und Gewicht oder fest gewählt. */
+const BUILDS = { auto: ['Automatisch'], s: ['Schlank', -0.6], n: ['Sportlich', 0], k: ['Kräftig', 0.7], xl: ['Sehr kräftig', 1.5] };
+const look = () => { const P = S.profile, sex = P.fig === 'f' ? 'f' : 'm', cm = S.nut ? +S.nut.cm : 0, b = BUILDS[P.fbuild]; return { sex, hair: P.fhair || '', hcol: P.fhcol || 'braun', tone: P.ftone || 'gebraeunt', beard: sex === 'm' && P.fbeard ? 1 : 0, fat: b && b.length > 1 ? b[1] : Math.round(fatOf(+P.kg, cm, sex) * 20) / 20, cm: cm > 0 ? Math.round(cm) : 0 }; };
 const bodyOf = () => ({ kg: S.profile.kg, ...(S.nut ? { cm: S.nut.cm, age: S.nut.age, sex: S.nut.sex } : {}) });
 const all = () => EXERCISES.map((e) => { const b = named(e); return S.mods && S.mods[e.id] ? { ...b, ...S.mods[e.id], mod: 1 } : b; }).concat(S.custom);
 const ORIG = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
@@ -104,6 +107,7 @@ const ROOT = { gloss: 'profile', me: 'profile', blood: 'profile',  home: 'home',
 function slide(c) { main.classList.remove('sw', 'sl', 'sr'); void main.offsetWidth; main.classList.add(c); }
 function go(page, arg = {}) { if (page === 'week') gmark('week'); const ix = (p) => TABS.findIndex((t) => t[0] === ROOT[p]), a = ix(U.page), b = ix(page); U.page = page; U.arg = arg; closeSheet(); render(); main.scrollTop = 0; slide(a < 0 || b < 0 || a === b ? 'sw' : b > a ? 'sl' : 'sr'); }
 function render() {
+  setLook(look());
   const full = ['workout', 'finish'].includes(U.page);
   tabs.style.display = full ? 'none' : '';
   const root = ROOT[U.page];
@@ -152,6 +156,20 @@ PAGES.home = () => {
     ${muscleMap(w0, 'Diese Woche trainiert')}`;
 };
 /** Muskel-Karte: der 3D-Körper von vorn und hinten, eingefärbt nach den Sätzen je Muskel. */
+/** Profil: Aussehen der Figur mit Vorschau. */
+function figCard() {
+  const P = S.profile, sx = P.fig === 'f' ? 'f' : 'm', hs = HAIRS[sx], L = look();
+  const sel = (k, cur, o) => `<select data-c="figp" data-k="${k}">${Object.entries(o).map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  U.fig = { id: '_fig', mv: 'stand', m: 'ganz', map: {} };
+  return `<section class="card"><h3>Deine Figur</h3><p class="hint">So siehst du dich in allen Übungen. Statur „Automatisch“ richtet sich grob nach Größe und Gewicht aus „Über mich“ – eine Annäherung, kein Abbild.</p>
+  <div class="figrow"><div class="media fig mapc"><canvas class="b3" data-ex="_fig" data-live data-tall="1" data-zoom="0.57" width="8" height="8"></canvas></div><div class="figopt">
+  <label class="fld">Figur<select data-c="fig"><option value="m" ${sx === 'f' ? '' : 'selected'}>Mann</option><option value="f" ${sx === 'f' ? 'selected' : ''}>Frau</option></select></label>
+  <label class="fld">Statur${sel('fbuild', P.fbuild || 'auto', Object.fromEntries(Object.entries(BUILDS).map(([k, v]) => [k, v[0]])))}</label>
+  <label class="fld">Hautton${sel('ftone', L.tone, Object.fromEntries(Object.entries(TONES).map(([k, v]) => [k, v[3]])))}</label>
+  <label class="fld">Frisur${sel('fhair', L.hair in hs ? L.hair : Object.keys(hs)[0], hs)}</label>
+  <label class="fld">Haarfarbe${sel('fhcol', L.hcol, Object.fromEntries(Object.entries(HCOLS).map(([k, v]) => [k, v[1]])))}</label>
+  ${sx === 'm' ? `<label class="fld chk"><input type="checkbox" ${P.fbeard ? 'checked' : ''} data-c="figp" data-k="fbeard"> Bart</label>` : ''}</div></div></section>`;
+}
 function muscleMap(since, title, seg = '') {
   const r = ST.muscles(S.log, since, BY), mx = Math.max(0, ...Object.values(r)); if (!mx && !seg) return '';
   U.map = { id: '_map', mv: 'stand', m: 'ganz', map: Object.fromEntries(Object.entries(r).map(([k, v]) => [k, 0.3 + 0.7 * v / mx])) };
@@ -341,7 +359,8 @@ PAGES.profile = () => head('Profil') + ME.profileCard() + `
   <label class="fld chk"><input type="checkbox" ${S.profile.voice ? 'checked' : ''} data-c="pset" data-k="voice"> Sprachansagen („Weiter mit …“, „Ziel erreicht“)</label>
   <label class="fld chk"><input type="checkbox" ${S.profile.cd === 0 ? '' : 'checked'} data-c="pset" data-k="cd"> 3-Sekunden-Countdown vor Halteübungen</label>
   <label class="fld chk"><input type="checkbox" ${S.profile.prog === 0 ? '' : 'checked'} data-c="pset" data-k="prog"> Automatische Steigerung, wenn alle Sätze geschafft wurden</label>
-  <label class="fld">Figur in den Animationen<select data-c="fig"><option value="m" ${S.profile.fig === 'f' ? '' : 'selected'}>Mann</option><option value="f" ${S.profile.fig === 'f' ? 'selected' : ''}>Frau</option></select></label></section>
+</section>
+  ${figCard()}
   <section class="card"><h3>Sicherung</h3><p class="hint">Alles liegt nur auf diesem Gerät. Mit dem Code kannst du deine Daten sichern oder auf ein anderes Gerät bringen.</p>
   <button class="btn" data-a="export">Sicherungs-Code kopieren</button><textarea id="code" placeholder="Code hier einfügen …"></textarea><button class="btn ghost" data-a="import">Code laden</button></section>
   <button class="btn ghost danger" data-a="reset">Alles zurücksetzen</button><p class="hint">Formwerk ${VERSION} · 3D-Figur: Quaternius (CC0) · three.js (MIT) · Barcode: ZXing (Apache 2.0) · Produktdaten: Open Food Facts (ODbL)</p>`;
@@ -835,7 +854,7 @@ const A = {
   wend: () => go('finish'), wquit: () => go('home'),
   rpe: (d) => { cur().rpe = +d.v; save(); render(); },
   wsave: saveWorkout,
-  psex: (d) => { S.profile.sex = d.v; if (!S.profile.figSet) { S.profile.fig = d.v; setSex(d.v); } save(); render(); },
+  psex: (d) => { S.profile.sex = d.v; if (!S.profile.figSet) { S.profile.fig = d.v; setLook(look()); } save(); render(); },
   pact: (d) => { S.profile.act = +d.v; save(); render(); },
   wdrop: () => { if (confirm('Dieses Training verwerfen?')) { S.cur = null; save(); go('home'); } },
 };
@@ -847,7 +866,7 @@ const C = {
   filter: (el, d) => { U.f[d.k] = el.value; $('#liblist').innerHTML = libList(); return 1; },
   kg: (el) => { S.profile.kg = Math.max(30, Math.min(250, parseFloat(el.value.replace(',', '.')) || 75)); const w = S.weights = S.weights || [], t = new Date().toDateString(); if (w.length && new Date(w[w.length - 1].d).toDateString() === t) w.pop(); w.push({ d: Date.now(), kg: S.profile.kg }); },
   dcirc: (el) => { curDay().circ = el.checked ? 1 : 0; }, del: (el) => { S.profile.del = el.checked ? ST.weekStart(Date.now()) + 7 * 864e5 : 0; },
-  note: (el) => { if (cur()) cur().note = el.value; return 1; }, sound: (el) => { S.profile.sound = el.checked ? 1 : 0; }, fig: (el) => { S.profile.fig = el.value; S.profile.figSet = 1; setSex(el.value); }, pset: (el, d) => { S.profile[d.k] = el.checked ? 1 : 0; if (d.k === 'voice' && el.checked) say('Sprachansagen sind an'); if (d.k === 'en') { reindex(); save(); render(); return 1; } if (d.k === 'easy') { save(); render(); toast(el.checked ? 'Einsteiger-Modus an' : 'Alle Funktionen sichtbar'); } return 1; },
+  note: (el) => { if (cur()) cur().note = el.value; return 1; }, sound: (el) => { S.profile.sound = el.checked ? 1 : 0; }, fig: (el) => { S.profile.fig = el.value; S.profile.figSet = 1; delete S.profile.fhair; setLook(look()); save(); render(); return 1; }, figp: (el, d) => { S.profile[d.k] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; setLook(look()); save(); render(); return 1; }, pset: (el, d) => { S.profile[d.k] = el.checked ? 1 : 0; if (d.k === 'voice' && el.checked) say('Sprachansagen sind an'); if (d.k === 'en') { reindex(); save(); render(); return 1; } if (d.k === 'easy') { save(); render(); toast(el.checked ? 'Einsteiger-Modus an' : 'Alle Funktionen sichtbar'); } return 1; },
   win: (el, d) => { cur().in[d.k] = Math.max(0, parseFloat(el.value.replace(',', '.')) || 0); return 1; },
 };
 document.addEventListener('click', (ev) => {
@@ -866,7 +885,7 @@ EAT.install({ boost: ME.boost, boostNote: ME.boostNote, GLOSS, glrow, easy, PAGE
 load(); reindex();
 if (S.profile.easy == null) { S.profile.easy = S.log.length || S.plans.length ? 0 : 1; if (S.profile.easy) S.profile.guide = { t0: day0(), done: {} }; }
 if (S.cur) U.page = 'workout';
-render(); setInterval(tick, 200); const finder = (id) => id === '_neu' ? U.neu : id === '_map' ? U.map : id === '_ed' ? U.ed : BY[id];
+render(); setInterval(tick, 200); const finder = (id) => id === '_neu' ? U.neu : id === '_map' ? U.map : id === '_fig' ? U.fig : id === '_ed' ? U.ed : BY[id];
 // Wischen im Training: links = nächste Übung, rechts = vorherige
 let sw = null;
 main.addEventListener('touchstart', (ev) => { sw = U.page === 'workout' && ev.touches.length === 1 && !ev.target.closest('canvas, input, .stp, .rest') ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null; }, { passive: true });
@@ -875,6 +894,6 @@ main.addEventListener('touchend', (ev) => {
   if (Math.abs(dx) < 70 || Math.abs(dy) > 45) return; const c = cur(), j = c.i + (dx < 0 ? 1 : -1); if (j < 0 || j >= c.items.length) return;
   seek(j); save(); render(); const w = $('.wcard'); if (w) w.style.animation = `${dx < 0 ? 'fromR' : 'fromL'} .22s ease both`;
 }, { passive: true });
-figInit(finder); initBody(finder, S.profile.fig || 'm');
+figInit(finder); initBody(finder, look());
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then((r) => { r.update(); let re = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!re && !S.cur) { re = true; location.reload(); } }); }).catch(() => {});
 window.FW = { S: () => S, go, A, X, all, generate, tick, U: () => U };

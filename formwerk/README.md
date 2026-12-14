@@ -52,7 +52,7 @@ cd formwerk && python3 -m http.server 8057   # dann:
 node formwerk/tools/e2e.cjs [Bildordner]     # Durchlauf im Browser, optional mit Bildschirmfotos
 ```
 Figuren ansehen: `http://localhost:8057/tools/figuren3d.html` (`?von=0&n=72&cols=8`, `?ids=a,b`, `?sex=f`), 2D-Rückfall `tools/figuren.html`.
-3D-Figur: `js/body.js` (three.js r160 in `lib/`, Modelle `models/mann.gltf`/`frau.gltf` + Frisuren `haar_m`/`haar_f`, gebaut mit `tools/figur.py` aus dem CC0-Paket „Universal Base Characters“ von Quaternius; Sportkleidung und Muskel-Markierung malt der Shader in `dress()`). Eine Bewegung in `js/anim.js` → `MOVES` besteht aus zwei Haltungen (Hüfte `h`, Schulter `s`, Hand `ha`, Fuß `f`, optional zweite Seite `ha2`/`f2`; dritte Zahl = seitlicher Abstand in Metern), dazu Geräte `p`, Anker `an` (`f`/`ha`/`h`), Blick `view`. Zuordnung über `BY_ID`, Schlüsselwörter für eigene Übungen in `WORDS` (`guess(text)`).
+3D-Figur: `js/body.js` (three.js r160 in `lib/`, Modelle `models/mann.gltf`/`frau.gltf` + Frisuren `haar_<art>`, gebaut mit `tools/figur.py` aus dem CC0-Paket „Universal Base Characters“ von Quaternius; Sportkleidung und Muskel-Markierung malt der Shader in `dress()`). Eine Bewegung in `js/anim.js` → `MOVES` besteht aus zwei Haltungen (Hüfte `h`, Schulter `s`, Hand `ha`, Fuß `f`, optional zweite Seite `ha2`/`f2`; dritte Zahl = seitlicher Abstand in Metern), dazu Geräte `p`, Anker `an` (`f`/`ha`/`h`), Blick `view`. Zuordnung über `BY_ID`, Schlüsselwörter für eigene Übungen in `WORDS` (`guess(text)`).
 Übungen neu bauen: `python3 tools/build.py <exercises.json der free-exercise-db> [--bilder]`, Symbole: `node tools/icon.cjs`.
 Bei Änderungen `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES`.
 
@@ -85,6 +85,7 @@ Die 3D-Figur stammt von Quaternius (Universal Animation Library, CC0), three.js 
 - [x] v2.1: Zusammenführung mit Kastel Sports
 - [x] v2.2: Technik-Check mit der Kamera (Kniebeuge, Liegestütz)
 - [x] v2.3: menschliche Figur (Mann/Frau mit Gesicht, Frisur, Sportkleidung) statt Gliederpuppe, Atmen, weicher Lichtkreis
+- [x] v2.4: eigene Figur – Statur aus Größe und Gewicht (oder fest gewählt), Hautton, Frisur, Haarfarbe, Bart; Vorschau im Profil
 - [ ] Ideen: Verlauf mehrerer Blutabnahmen, Mikronährstoffe im Tagebuch (bräuchte Nährstoff-Daten je Lebensmittel), Einschränkungen/Verletzungen im Plan, Fotos per Texterkennung lesen
 - [ ] Ideen: Erinnerungen
 - [ ] Animationen verfeinern (Griffhaltung, Zwischenhaltungen für Burpee/Muscle-up), freier Bewegungs-Baukasten

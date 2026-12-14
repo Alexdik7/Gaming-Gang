@@ -9,6 +9,14 @@ import { musclesOf, MUSF } from './plans.js';
 const V3 = THREE.Vector3, Qn = THREE.Quaternion;
 const X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
 const W = 900, H = 600, TH = 200;
+/** Aussehen: Hauttöne (Faktor auf die Hauttextur), Haarfarben, Frisuren je Geschlecht (Datei models/haar_<x>.gltf). */
+export const TONES = { hell: [1.5, 1.38, 1.3, 'Hell'], mittel: [1.2, 1.12, 1.07, 'Mittel'], gebraeunt: [1, 1, 1, 'Gebräunt'], dunkel: [0.62, 0.54, 0.5, 'Dunkel'], tief: [0.4, 0.33, 0.3, 'Sehr dunkel'] };
+export const HCOLS = { braun: [0x6b4a36, 'Braun'], schwarz: [0x26211f, 'Schwarz'], blond: [0xd9b26a, 'Blond'], rot: [0xa5502a, 'Rot'], grau: [0xa9a9ad, 'Grau'] };
+export const HAIRS = { m: { kurz: 'Kurz', buzz: 'Sehr kurz', ohne: 'Glatze' }, f: { dutt: 'Dutt', lang: 'Lang', buzz_f: 'Sehr kurz', ohne: 'Ohne' } };
+/** Statur aus Größe und Gewicht: 0 = Ausgangsfigur, negativ schlanker, positiv fülliger (je 10 BMI-Punkte = 1). */
+export function fatOf(kg, cm, sex) { if (!(kg > 0) || !(cm > 0)) return 0; const b = kg / (cm / 100) ** 2; return Math.max(-0.7, Math.min(2.2, (b - (sex === 'f' ? 22 : 24)) / 10)); }
+// Wo die Figur zu- oder abnimmt: Knochen-Muster → Meter je Statur-Einheit, Zuschlag für die Vorderseite (Bauch)
+const FAT = [[/^spine_01/, 0.04, 0.9], [/^pelvis/, 0.034, 0.35], [/^spine_02/, 0.034, 0.5], [/^spine_03/, 0.02, 0.2], [/^thigh/, 0.022, 0], [/^calf/, 0.008, 0], [/^clavicle/, 0.012, 0], [/^upperarm/, 0.012, 0], [/^lowerarm/, 0.006, 0], [/^neck/, 0.01, 0]];
 const COL = { hair: 0x6b4a36, cloth: 0x232733, hot: 0xff7a2f, steel: 0x8b94a8, dark: 0x3b4152, wood: 0x5a6074 };
 let B = null, find = null, cache = new Map(), az = 0, failed = false, pace = null, breath = 0;
 
@@ -30,7 +38,8 @@ function basis(d, n, out) {
   return out.setFromRotationMatrix(new THREE.Matrix4().makeBasis(d, nn, new V3().crossVectors(d, nn)));
 }
 
-async function load(sex) {
+async function load(look) {
+  const sex = look.sex;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setSize(W, H, false); renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 40);
@@ -45,22 +54,26 @@ async function load(sex) {
   const disc = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.y = -0.002; scene.add(disc);
 
   const GL = new GLTFLoader(), url = (n) => new URL(`../models/${n}.gltf`, import.meta.url).href, fem = sex === 'f';
-  const [gltf, hg] = await Promise.all([GL.loadAsync(url(fem ? 'frau' : 'mann')), GL.loadAsync(url(fem ? 'haar_f' : 'haar_m')).catch(() => null)]);
+  const hs = HAIRS[fem ? 'f' : 'm'], hair = look.hair in hs ? look.hair : Object.keys(hs)[0], hcol = (HCOLS[look.hcol] || HCOLS.braun)[0], tone = TONES[look.tone] || TONES.gebraeunt;
+  const opt = (n) => GL.loadAsync(url(n)).catch(() => null);
+  const [gltf, hg0, bg] = await Promise.all([GL.loadAsync(url(fem ? 'frau' : 'mann')), hair === 'ohne' ? null : opt('haar_' + hair), look.beard && !fem ? opt('haar_bart') : null]);
   const model = gltf.scene; scene.add(model); model.updateMatrixWorld(true);
+  // Körpergröße: Figur als Ganzes skalieren, bevor irgendetwas vermessen wird
+  if (look.cm > 0) { const bb = new THREE.Box3().setFromObject(model), h0 = bb.max.y - bb.min.y; if (h0 > 0.5) model.scale.multiplyScalar(Math.max(0.86, Math.min(1.16, look.cm / 100 / h0))); model.updateMatrixWorld(true); }
   const bones = {}, rest = {}, meshes = [];
   model.traverse((o) => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) { meshes.push(o); o.frustumCulled = false; o.castShadow = true; } });
   for (const k in bones) rest[k] = { p: bones[k].getWorldPosition(new V3()), q: bones[k].getWorldQuaternion(new Qn()), l: bones[k].quaternion.clone(), lp: bones[k].position.clone() };
   // Materialien: Haut mit Textur; Sportkleidung und Muskel-Markierung malt der Shader (dress), Haare/Brauen werden eingefärbt
   meshes.forEach((m) => {
     const nm = m.material.name || '';
-    if (/Hair/i.test(nm)) m.material.color.set(COL.hair);
+    if (/Hair/i.test(nm)) m.material.color.set(hcol);
     if (!/Superhero/i.test(nm)) return;
-    m.geometry.setAttribute('hot', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count), 1)); m.userData.body = 1; dress(m, rest, fem);
+    m.geometry.setAttribute('hot', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count), 1)); m.userData.body = 1; m.material.color.setRGB(tone[0], tone[1], tone[2]); dress(m, rest, fem, look.fat || 0);
   });
   // Frisur: hängt starr am Kopf
-  if (hg) {
+  for (const hg of [hg0, bg]) if (hg) {
     hg.scene.updateMatrixWorld(true); let hm = null, hb = null; hg.scene.traverse((o) => { if (o.isSkinnedMesh) hm = o; if (o.isBone && o.name === 'Head') hb = o; });
-    if (hm && hb) { const h = new THREE.Mesh(hm.geometry, hm.material); h.material.color.set(COL.hair); h.castShadow = true; h.matrix.copy(hb.matrixWorld).invert().multiply(hm.matrixWorld); h.matrix.decompose(h.position, h.quaternion, h.scale); bones.Head.add(h); }
+    if (hm && hb) { const h = new THREE.Mesh(hm.geometry, hm.material); h.material.color.set(hcol); h.castShadow = true; h.matrix.copy(hb.matrixWorld).invert().multiply(hm.matrixWorld); h.matrix.decompose(h.position, h.quaternion, h.scale); bones.Head.add(h); }
   }
   const near = rest.upperarm_l.p.x > 0 ? 'l' : 'r', far = near === 'l' ? 'r' : 'l';
   const fz = Math.sign(rest.ball_l.p.z - rest.foot_l.p.z) || 1;
@@ -86,10 +99,14 @@ async function load(sex) {
       v.fromBufferAttribute(ps, i).applyMatrix4(m.matrixWorld); dist[i] = v.distanceTo(rest[bone.name].p);
       front[i] = new V3().fromBufferAttribute(nr, i).transformDirection(m.matrixWorld).z * fz;
     }
+    // Statur: je Vertex, wie weit er entlang der Normalen wandert (x beim Zunehmen, y beim Abnehmen)
+    const fat = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (!w) continue; const nm = m.skeleton.bones[si.getComponent(i, k)].name, f = FAT.find((x) => x[0].test(nm)); if (f) { a += w * f[1] * (1 + f[2] * Math.max(0, front[i])); c += w * f[1]; } } fat[i * 2] = a; fat[i * 2 + 1] = c * 0.6; }
+    g.setAttribute('fat', new THREE.BufferAttribute(fat, 2));
     m.userData.v = { dom, front, dist };
   });
   const props = new THREE.Group(); scene.add(props);
-  B = { renderer, scene, cam, sun, rim, floor, disc, model, bones, rest, meshes, near, far, fz, len, U, base, hipC, shC, props, cur: null, hot: null, grip: -1, sex };
+  B = { renderer, scene, cam, sun, rim, floor, disc, model, bones, rest, meshes, near, far, fz, len, U, base, hipC, shC, props, cur: null, hot: null, grip: -1, sex, key: JSON.stringify(look) };
   curl(0.45);
 }
 
@@ -266,13 +283,13 @@ function setMove(m) {
   }
 }
 /** Sportkleidung und Muskel-Markierung im Shader: gerechnet wird in der Ruhehaltung (vRest), dadurch sind die Kanten glatt und wandern mit. */
-function dress(m, rest, fem) {
+function dress(m, rest, fem, fat) {
   const y = (n) => rest[n].p.y, hip = y('thigh_l'), l1 = hip - y('calf_l'), shx = Math.abs(rest.upperarm_l.p.x), nk = rest.neck_01.p;
-  const U = { uRest: { value: m.matrixWorld.clone() }, uHot: { value: new THREE.Color(COL.hot) }, uCloth: { value: new THREE.Color(COL.cloth) },
+  const U = { uFat: { value: fat }, uRest: { value: m.matrixWorld.clone() }, uHot: { value: new THREE.Color(COL.hot) }, uCloth: { value: new THREE.Color(COL.cloth) },
     uShort: { value: new THREE.Vector2(hip - l1 * (fem ? 0.34 : 0.5), hip + l1 * 0.36) }, uTop: { value: new THREE.Vector4(y('spine_03') - 0.035, fem ? y('clavicle_l') + 0.045 : -1, shx * 0.86, 0.118) }, uNeck: { value: new V3(0, nk.y + 0.03, nk.z + 0.05 * Math.sign(rest.ball_l.p.z - rest.foot_l.p.z)) } };
   m.material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hot; varying float vHot; varying vec3 vRest; uniform mat4 uRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHot = hot; vRest = (uRest * vec4(position, 1.0)).xyz;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hot; attribute vec2 fat; uniform float uFat; varying float vHot; varying vec3 vRest; uniform mat4 uRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHot = hot; vRest = (uRest * vec4(position, 1.0)).xyz; transformed += normalize(normal) * (uFat > 0.0 ? fat.x : fat.y) * uFat;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHot; varying vec3 vRest; uniform vec3 uHot; uniform vec3 uCloth; uniform vec2 uShort; uniform vec4 uTop; uniform vec3 uNeck;')
       .replace('#include <map_fragment>', `#include <map_fragment>
       float ce = 0.005;
@@ -369,9 +386,9 @@ function paintAll(ts) {
 function done(cv) { if (!cv.classList.contains('ok')) { cv.classList.add('ok'); const s = cv.parentNode.querySelector('svg'); if (s) s.remove(); } }
 
 /** Startet die 3D-Figur. finder(id) liefert die Übung, sex 'm' oder 'f'. */
-export function initBody(finder, sex) {
-  find = finder;
-  load(sex).catch((e) => { failed = true; console.warn('3D-Figur nicht verfügbar:', e.message); });
+export function initBody(finder, look) {
+  find = finder; if (typeof look === 'string') look = { sex: look }; want = JSON.stringify(look);
+  load(look).catch((e) => { failed = true; console.warn('3D-Figur nicht verfügbar:', e.message); });
   requestAnimationFrame(frame);
   // Ziehen dreht die Figur
   let drag = null;
@@ -379,7 +396,12 @@ export function initBody(finder, sex) {
   document.addEventListener('pointermove', (ev) => { if (drag) az = drag.a - (ev.clientX - drag.x) * 0.6; });
   const end = () => { drag = null; }; document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 }
-export async function setSex(sex) { if (B && B.sex === sex) return; const old = B; B = null; cache.clear(); if (old) { old.renderer.dispose(); old.renderer.forceContextLoss(); } for (const k of Object.values(_test.MOVES)) { delete k._p; delete k._fit; delete k._m; } ownReset(); document.querySelectorAll('canvas.b3.ok:not([data-live])').forEach((c) => c.classList.remove('ok')); await load(sex); }
+let want = null;
+/** Aussehen der Figur ändern: { sex, hair, hcol, tone, beard, fat, cm } – lädt nur neu, wenn sich etwas geändert hat. */
+export async function setLook(look) { if (typeof look === 'string') look = { sex: look }; const key = JSON.stringify(look); if (key === want) return; want = key;
+  if (!B) { if (!failed) setTimeout(() => { if (want === key) { want = null; setLook(look); } }, 300); return; }
+  if (B.key === key) return; const old = B; B = null; cache.clear(); if (old) { old.renderer.dispose(); old.renderer.forceContextLoss(); } for (const k of Object.values(_test.MOVES)) { delete k._p; delete k._fit; delete k._m; } ownReset(); document.querySelectorAll('canvas.b3.ok:not([data-live])').forEach((c) => c.classList.remove('ok')); await load(look); }
+export const setSex = setLook;
 /** Standbild einer Übung neu zeichnen lassen (nach dem Bearbeiten ihrer Animation). */
 export function forget(id) { cache.delete(id); cache.delete(id + '#full'); document.querySelectorAll(`canvas.b3[data-ex="${id}"]:not([data-live])`).forEach((c) => c.classList.remove('ok')); }
 /** Körpermaße der geladenen Figur in Bild-Einheiten (für den Baukasten), sonst null. */

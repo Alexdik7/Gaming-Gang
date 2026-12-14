@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Baut die 3D-Figuren aus dem CC0-Paket „Universal Base Characters“ von Quaternius (Standard-Version).
 Aufruf: python3 tools/figur.py <Ordner mit „Base Characters“ und „Hairstyles/Rigged“>
-Schreibt models/mann.gltf, frau.gltf, haar_m.gltf, haar_f.gltf samt .bin und Texturen (Rauheits- und Haar-Normalkarten entfallen)."""
+Schreibt models/mann.gltf, frau.gltf, haar_*.gltf samt .bin und Texturen (Rauheits- und Haar-Normalkarten entfallen)."""
 import json, shutil, sys
 from pathlib import Path
 
@@ -27,6 +27,5 @@ def build(path, name):
 
 build(src / 'Base Characters/Superhero_Male_FullBody.gltf', 'mann')
 build(src / 'Base Characters/Superhero_Female_FullBody.gltf', 'frau')
-build(src / 'Hairstyles/Rigged/Hair_SimpleParted.gltf', 'haar_m')
-build(src / 'Hairstyles/Rigged/Hair_Buns.gltf', 'haar_f')
+for a, b in [('SimpleParted', 'kurz'), ('Buzzed', 'buzz'), ('BuzzedFemale', 'buzz_f'), ('Buns', 'dutt'), ('Long', 'lang'), ('Beard', 'bart')]: build(src / f'Hairstyles/Rigged/Hair_{a}.gltf', 'haar_' + b)
 print('ok', sorted(p.name for p in out.iterdir()))
