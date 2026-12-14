@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.82.1:** Rückkämpfe nur noch im Freien (Wachen und Hallenschüler in Gebäuden fragen nicht mehr). Nachgeprüft: echter Rückkampf bis zum Sieg mit Preisgeld, Lockbeeren-Strauch, Strauch in der Wüste.
+
 **v1.82.0 (Rückkämpfe):** Besiegte Trainer an den Wegen (alle mit Sichtlinie, 51 im Freien) fordern 1500 Schritte nach dem letzten Kampf erneut heraus – freiwillig, per Ansprechen (Ja/Nein). Eine gelbe „!“-Marke über dem Kopf zeigt, wer bereit ist. Ihr Team steigt mit: knapp unter dem eigenen Team, auch im leichten Modus (`js/world/rueck.js`: `RUECK.nach`, `bereit(s, n)`, `team(s, t)`; Stand `state.rueck[id]` = Schritt des letzten Kampfs, Zähler `state.rueckN`).
 
 **v1.81.0 (Beerensträucher):** An 13 der 18 Routen stehen jetzt 16 Beerensträucher am Waldrand (`js/world/beeren.js`). Ansprechen mit A pflückt 2 Beeren (Heil-, Klar- oder Lockbeeren je nach Strauch); nach 500 Schritten trägt der Strauch wieder. Ding `strauch` mit `beere` (Schlüssel `<karte>:<n>`) und `art`, Stand in `state.beeren`, Regler `BEERE.nach`. Plätze werden beim Import berechnet (freies Feld unter einem Baum, nicht an Wegen/Kanten/Ausgängen).
