@@ -9,7 +9,7 @@ import { BAL, MIX, CREW, EVENTS, QUESTS, STRAINS, RANKS, SHOP, PEOPLE, SPOTS, RO
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const KEY = 'kk.save';
-const VERSION = '5.1.0';
+const VERSION = '5.1.1';
 $('ver').textContent = 'v' + VERSION;
 let bagOpen = false, bagStill = 0;
 
@@ -196,7 +196,7 @@ function hud() {
   if (shownM !== s.money) { const d = s.money - shownM; shownM = Math.abs(d) <= 1 ? s.money : Math.round(shownM + Math.sign(d) * Math.max(1, Math.abs(d) * 0.16)); }
   hm.textContent = shownM.toLocaleString('de-DE') + ' €';
   $('hTime').textContent = `Tag ${s.day} · ${fmtTime(s.t)}`;
-  { const hh = (s.t / 60) % 24, n = hh < 6 || hh >= 21; if (n !== isNight) document.body.classList.toggle('night', isNight = n); }
+  { const hh = (s.t / 60) % 24, n = hh < 6 || hh >= 21; if (n !== isNight) { if (isNight !== null) toast(n ? '🌙 Es wird Nacht – die Laternen gehen an' : '☀️ Guten Morgen, Kiez!'); document.body.classList.toggle('night', isNight = n); } }
   const r = sim.rank, a = RANKS[r - 1].xp, b = RANKS[r]?.xp;
   $('hRank').textContent = 'Rang ' + r;
   $('hXp').style.width = (b ? (s.xp - a) / (b - a) * 100 : 100) + '%';
