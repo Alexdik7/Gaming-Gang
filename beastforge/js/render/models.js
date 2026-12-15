@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { toon, glow, flat, mk, geo, merge, optimize, anim, bakeStatic } from './toon.js';
 import { buildGlb, gearOn } from './assets.js';
+import { formLayer } from './forms.js';
 import { CREATURES } from '../data/creatures.js';
 import '../data/fusions.js';
 import { apexLayer, megaLayer } from './megaforms.js';
@@ -643,6 +644,7 @@ const MAX_ST = { kitsune: 4 };
 export function buildModel(id, o = {}) {
   const fd = CREATURES[id], top = MAX_ST[id] ?? 2, apex = fd && !fd.fusion && (o.stage || 0) > top;
   let m = baseModel(id, apex ? { ...o, stage: top } : o);
+  if (fd && !fd.fusion) m = formLayer(m, id, o.stage || 0);   // eigenes Werkzeug je Entwicklungsstufe (forms.js)
   if (o.mega != null && fd) m = megaLayer(m, o.mega, fd);   // Mega ersetzt die Urform-Schicht (sonst überladen)
   else if (apex) m = apexLayer(m, fd);
   return bakeStatic(m);   // starre Teile je Material verschmelzen: deutlich weniger Zeichenaufrufe

@@ -142,6 +142,7 @@ const PROJ_STYLE = {
   coin: { c: 0xffd257, trail: 0xffe9a0, s: 1.3, glow: true, orb: true },
   bomb: { c: 0xff7a3a, trail: 0xffd257, s: 1.9, glow: true, orb: true }, crane: { c: 0xffffff, trail: 0xfff2c8, s: 1.5, leaf: true, glow: true },
   icicle: { c: 0xeffaff, trail: 0x9fe8ff, s: 1.5, glow: true }, firefly: { c: 0xf4ff8a, trail: 0xd8ff5a, s: 0.85, glow: true, orb: true }, silk: { c: 0xf0e8ff, trail: 0xb07bff, s: 1.3, glow: true, star: true },
+  petal: { c: 0xffb0d0, trail: 0xff9ac8, s: 1.5, leaf: true, glow: true }, lightarrow: { c: 0xfff6c8, trail: 0xfff2a8, s: 1.6, glow: true }, voidfeather: { c: 0x8a5aff, trail: 0xff5a8a, s: 1.8, leaf: true, glow: true },
   leaf: { c: 0x9af070, trail: 0x7be0a8, s: 1.1, leaf: true }, light: { c: 0xfff6c8, trail: 0xfff0a0, s: 1.2, glow: true, orb: true }, nova: { c: 0xfffbe0, trail: 0xfff2a8, s: 2.2, glow: true, orb: true },
   feather: { c: 0x3a2a5a, trail: 0xb07bff, s: 1.1, leaf: true }, voidorb: { c: 0xb070ff, trail: 0x6a20ff, s: 2.4, glow: true, orb: true },
   shuriken: { c: 0xd8dde8, trail: 0xffffff, s: 1.2, star: true }, fireshuriken: { c: 0xffb050, trail: 0xff7a2a, s: 1.3, star: true, glow: true }, shell: { c: 0x4a4a54, trail: 0xc8a060, s: 1.7, orb: true },
@@ -165,7 +166,8 @@ export class Projectiles {
   sync(projs, toW, t, parts, quality, fxOf = null) {
     for (const k in this.meshes) this.meshes[k].count = 0;
     for (const p of projs) {
-      const k = PROJ_STYLE[p.kind] ? p.kind : 'kunai', st = PROJ_STYLE[k], m = this.meshes[k];
+      const F = fxOf?.(p), pj = F?.form?.pj, kind = pj && pj[0] === p.kind ? pj[1] : p.kind;   // Geschoss der Entwicklungsstufe (forms.js)
+      const k = PROJ_STYLE[kind] ? kind : 'kunai', st = PROJ_STYLE[k], m = this.meshes[k];
       if (m.count >= 256) continue;
       const [x, z] = toW(p.x, p.y), y = p.lob ? 0.45 + p.z : 0.55;
       const ang = p.lob ? 0 : Math.atan2(p.vx, p.vy);
@@ -176,7 +178,7 @@ export class Projectiles {
       if (h) { const hs = (st.orb ? 0.13 : 0.07) * st.s * (1 + Math.sin(t * 30 + p.id) * 0.1); this.M.compose(this.V.set(x, y, z), this.Q, this.SC.set(hs, hs, hs)); h.setMatrixAt(h.count++, this.M); }
       if (quality <= 0) continue;
       // Spur mit Pfad-Identität der Kreatur (attackfx.js): 1 Glut fällt · 2 Geist steigt auf · 3 Schattenrauch quillt; Kreuzpfad = Akzent
-      const F = fxOf?.(p), top = F?.top || 0, R = Math.random;
+      const top = F?.top || 0, R = Math.random;
       if (R() < (st.orb ? 0.7 : 0.3) * (1 + top * 0.18)) {
         const col = top ? F.col : st.trail, sz = (st.orb ? 0.1 * st.s : 0.05) * (1 + top * 0.08);
         if (!top || F.dom === 0) parts.spawn(x, y, z, (R() - 0.5) * 0.12, top ? -0.2 : 0.08, (R() - 0.5) * 0.12, col, sz, 0.2 + top * 0.03, { drag: 4 });
