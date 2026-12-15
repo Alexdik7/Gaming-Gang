@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><body style="background:#223;margin:0"><canvas id="game" style="display:none"></canvas><canvas id="g" width="900" height="760" style="image-rendering:pixelated"></canvas>
+<script type="module">
+import { paintGround, obj, house, waterFrame } from '../js/art/tiles.js';
+import { actor, mount, critter } from '../js/art/actors.js';
+const c = document.getElementById('g').getContext('2d'); c.imageSmoothingEnabled = false; const S = 3;
+const rows = ['....====....~~~~','..,.====..ss~~~~','....==....ss~~~~','.:::==......ss~~','.:::==XXXX...s~~','....==XXXX......','================','....oooo........'];
+const g = paintGround(rows, 5); c.drawImage(g.base, 0, 0, g.base.width * S, g.base.height * S / 1);
+g.water.forEach(([x, y]) => c.drawImage(waterFrame(1), x * 16 * S, y * 16 * S, 16 * S, 16 * S));
+let x = 10; for (const [n, v] of [['tree', 0], ['tree', 1], ['tree', 2], ['pine', 0], ['bush', 0], ['rock', 0], ['fence', 0], ['sign', 0], ['lamp', 0], ['flower', 0], ['tall', 0], ['shrine', 0], ['bed', 0], ['table', 0], ['shelf', 0], ['plant', 0], ['machine', 0], ['stove', 0], ['crate', 0]]) { const s = obj(n, v); c.drawImage(s, x, 400, s.width * S, s.height * S); x += s.width * S + 6; if (x > 820) x = 10; }
+let hx = 10; for (const b of [{ w: 5, h: 4, roof: '#b84a3a' }, { w: 4, h: 4, roof: '#3a78b8', kind: 'shop', sign: 1 }, { w: 6, h: 5, roof: '#5a8a4a', wall: '#e8e0d0', kind: 'heal', sign: 1 }]) { const h = house(b); c.drawImage(h.img, hx, 540, h.w * 2, h.h * 2); hx += h.w * 2 + 10; }
+let ax = 520; for (const L of ['hero', 'heroine', 'maelis', 'tovin', 'brakk', 'kid', 'soot']) { ['down', 'left', 'up', 'right'].forEach((d, i) => c.drawImage(actor(L, d, 'walk', 1), ax, 540 + i * 50, 48, 64)); ax += 52; }
+['left', 'down', 'up', 'right'].forEach((d, i) => { c.drawImage(mount(d, 1), 520 + i * 90, 300, 72, 60); c.drawImage(actor('hero', d, 'ride', 0), 520 + i * 90 + 12, 300 - 22, 48, 64); });
+[0,1,2,3].forEach(i => c.drawImage(actor('hero', 'left', 'run', i), 520 + i * 52, 380, 48, 64));
+c.drawImage(critter('#e8904a', '#fff0c8', 0), 760, 400, 60, 54);
+document.title = 'ok';
+</script>
