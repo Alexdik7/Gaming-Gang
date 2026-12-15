@@ -33,6 +33,6 @@ if (mode === 'enemies') {
   cam.position.set(0, 3.2, 7); cam.lookAt(0, 0.8, 0);
 }
 let last = performance.now(), t = 0; const at = +(q.get('atk') || 0);
-function loop(n) { const dt = Math.min(0.05, (n - last) / 1000); last = n; t += dt; items.forEach(m => m.tick?.(t, dt, { atk: at, fly: q.get('fly') === '1' })); R.render(sc, cam); requestAnimationFrame(loop); }
+function loop(n) { const dt = Math.min(0.05, (n - last) / 1000); last = n; t += dt; items.forEach(m => m.tick?.(t, dt, { atk: at, chg: +(q.get('chg') || 0), fly: q.get('fly') === '1' })); R.render(sc, cam); requestAnimationFrame(loop); }
 requestAnimationFrame(loop); window.galleryReady = true;
 </script></body></html>

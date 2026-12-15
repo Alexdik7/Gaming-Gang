@@ -2,6 +2,7 @@
 // base = Grundfarbe, p = Farbe je Pfad (dominanter Pfad färbt die Ladung, zweiter Pfad setzt Akzente = Kreuzpfad sichtbar),
 // gather = wie sich Energie vor dem Schuss sammelt, sig = Signatur-Effekt beim Auslösen.
 import { CREATURES } from '../data/creatures.js';
+import { formOf } from './forms.js';
 
 export const AFX = {
   kitsune:    { base: 0xff8a3a, p: [0xff4a10, 0x7df3ff, 0xa070ff], gather: 'flame', sig: 'foxfire' },
@@ -50,6 +51,7 @@ export function afxFor(t) {
     accent: tiers[sec] > 0 ? base.p[sec] : null,                       // Kreuzpfad-Akzent
     key: AFX[t.cid] || !def?.fusion ? t.cid : def.parents[0],   // Signatur-Schlüssel (Fusion → Körper A)
     gather: base.gather, sig: base.sig, power: 1 + top * 0.18 + (t.ascended ? 0.6 : 0) + (t.stage || 0) * 0.08, top, dom,
+    form: def && !def.fusion && !t.hero ? formOf(t.cid, t.stage) : null,   // eigene Pose/Auslösung/Geschoss je Stufe
   };
 }
 export const ELEM_HEX = ELEM;

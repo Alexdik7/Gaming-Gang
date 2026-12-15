@@ -210,7 +210,7 @@ export function bakeStatic(m) {
   // drei Schnappschüsse der Welt-Matrizen aller Knoten
   const snaps = [new Map(), new Map(), new Map()], hidden = new Set();
   const snap = k => { root.updateMatrixWorld(true); root.traverse(o => { snaps[k].set(o, o.matrixWorld.clone()); if (!o.visible) hidden.add(o); }); };
-  try { m.tick?.(0.37, 0.016, { atk: 0, cannon: 0 }); snap(0); m.tick?.(1.93, 0.4, { atk: 0.6, dis: true, cannon: 1.1, hlvl: 20 }); snap(1); m.tick?.(3.31, 0.9, { atk: 1, fly: true, cannon: 2.3 }); snap(2); m.tick?.(0.3, 0.016, { atk: 0, cannon: 0 }); root.updateMatrixWorld(true); } catch (e) { return m; }
+  try { m.tick?.(0.37, 0.016, { atk: 0, cannon: 0 }); snap(0); m.tick?.(1.93, 0.4, { atk: 0.6, chg: 0.7, dis: true, cannon: 1.1, hlvl: 20 }); snap(1); m.tick?.(3.31, 0.9, { atk: 1, chg: 0.25, fly: true, cannon: 2.3 }); snap(2); m.tick?.(0.3, 0.016, { atk: 0, cannon: 0 }); root.updateMatrixWorld(true); } catch (e) { return m; }
   const inv = new THREE.Matrix4(), rel = (A, o, k) => new THREE.Matrix4().multiplyMatrices(inv.copy(snaps[k].get(A)).invert(), snaps[k].get(o));
   // je Netz den obersten Vorfahren suchen, zu dem es starr steht
   const home = new Map();
