@@ -3,6 +3,8 @@
 Kreaturen-Abenteuer mit eigener Technik (kein Fork). Vanilla-JS-Module + Canvas 2D, kein Build. Vision und Fahrplan: `docs/VISION.md`.
 
 
+**v1.82.3:** Einmaliger Ausgleich auf Wunsch: alle Team-Mitglieder unter Level 31 kommen beim nächsten Laden auf Level 31 (`flags.lv31`, ersetzt den Ausgleich auf 27).
+
 **v1.82.2:** Einmaliger Ausgleich auf Wunsch: alle Team-Mitglieder unter Level 27 kommen beim nächsten Laden auf Level 27 (`flags.lv27`, nur wenn schon ein Begleiter Level 18+ ist; höhere bleiben unverändert).
 
 **v1.82.1:** Rückkämpfe nur noch im Freien (Wachen und Hallenschüler in Gebäuden fragen nicht mehr). Nachgeprüft: echter Rückkampf bis zum Sieg mit Preisgeld, Lockbeeren-Strauch, Strauch in der Wüste.
