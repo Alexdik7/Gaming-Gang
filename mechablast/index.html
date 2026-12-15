@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mecha Blast">
+<title>MECHA BLAST Tower Defense</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="menu"></div>
+<div id="hud" class="hidden">
+  <div id="top">
+    <div class="stat lives" title="Kernenergie"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8 3.2C20 15.800 12 21 12 21z"/></svg><b id="hLives">100</b></div>
+    <div class="stat coins" title="Schrott"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm9 4.600v-2.200l-2.300-.5a7 7 0 0 0-.7-1.700l1.300-2-1.600-1.600-2 1.300a7 7 0 0 0-1.700-.7L13.100 3h-2.200l-.5 2.300a7 7 0 0 0-1.700.7l-2-1.300-1.600 1.600 1.300 2a7 7 0 0 0-.7 1.700L3 10.900v2.200l2.300.5c.2.600.4 1.200.7 1.700l-1.300 2 1.600 1.600 2-1.300c.5.300 1.100.5 1.700.7l.5 2.300h2.200l.5-2.300a7 7 0 0 0 1.700-.7l2 1.300 1.600-1.600-1.300-2c.3-.5.5-1.100.7-1.700z"/></svg><b id="hCoins">650</b></div>
+    <button id="hWave" class="wave" title="Nächste Welle ansehen"><span>WELLE <b id="hWaveN">0</b><em id="hWaveMax">/40</em></span><span class="bar"><i id="hProg"></i></span></button>
+    <div class="ctl">
+      <button id="bAuto" class="tbtn" title="Wellen automatisch starten">AUTO</button>
+      <button id="bPause" class="tbtn ico" title="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    </div>
+  </div>
+  <div id="bossbar" class="hidden"><span id="bossName"></span><div class="bar"><i id="bossHp"></i><u id="bossSh"></u></div></div>
+  <div id="side">
+    <div id="shop"></div>
+    <button id="bGo" class="go"><span id="bGoIcon">▶</span><small id="bGoTxt">START</small></button>
+  </div>
+  <div id="abil"></div>
+  <div id="panel" class="hidden"></div>
+  <div id="waveinfo" class="hidden"></div>
+  <div id="banner"></div>
+  <div id="hint" class="hidden"></div>
+  <div id="floaters"></div>
+</div>
+<div id="modal" class="hidden"></div>
+<div id="turn" class="hidden"></div>
+<div id="boot"><div class="logo"><span>MECHA</span><b>BLAST</b><small>TOWER DEFENSE</small></div><div class="bootbar"><i id="bootFill"></i></div><p id="bootTxt">Hangar wird hochgefahren …</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
