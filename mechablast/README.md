@@ -3,7 +3,7 @@
 3D-Tower-Defense im Cartoon-Sci-Fi-Stil: Die **Blast-Brigade** (modulare Kampfroboter) verteidigt Novakron gegen die **Schrott-Legion**.
 Eigene Welt, eigene Figuren, kein Fremdmaterial – alle Modelle, Animationen, Effekte und Töne entstehen im Code.
 
-**Stand: v0.1.0 – erster vollständig spielbarer Meilenstein** (Branch `mecha-blast`).
+**Stand: v0.1.0 – erster vollständig spielbarer Meilenstein** (live über GitHub Pages).
 
 ## Starten
 
@@ -11,7 +11,7 @@ Eigene Welt, eigene Figuren, kein Fremdmaterial – alle Modelle, Animationen, E
 cd mechablast && python3 -m http.server 8060   # dann http://localhost:8060
 ```
 
-Kein Build, keine Installation. Nach dem Zusammenführen nach `main` läuft das Spiel über GitHub Pages unter `…/Gaming-Gang/mechablast/` und lässt sich auf dem iPhone „Zum Home-Bildschirm“ hinzufügen.
+Kein Build, keine Installation. Live: https://alexdik7.github.io/Gaming-Gang/mechablast/ – lässt sich auf dem iPhone „Zum Home-Bildschirm“ hinzufügen.
 
 ## Was drin ist
 
