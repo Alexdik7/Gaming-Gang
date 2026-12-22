@@ -243,6 +243,7 @@ export class Hud {
       case 'waveEnd': this.banner(`WELLE ${e.n} GESCHAFFT`, 'good'); this.float(0, 0, 0, '+' + num(e.bonus + e.eco) + ' Schrott', 'coin', $('hCoins')); this.app.audio.play('coin'); if (!$('waveinfo').classList.contains('hidden')) this.waveInfo(); this.advise(e.n + 1); break;
       case 'wave': $('waveinfo').classList.add('hidden'); if (!e.boss) this.banner('WELLE ' + e.n, ''); this.introduce(e.n); break;
       case 'move': case 'arrive': this.sig = ''; break;
+      case 'rescue': this.banner('NOTSTROM! KERN LÄUFT WIEDER', 'warn'); this.app.audio.play('repair'); break;
       case 'win': case 'lose': if (!this.ended) { this.ended = true; this.cancel(); this.select(0); setTimeout(() => { if (this.g === g) this.result(e.t === 'win'); }, e.t === 'win' ? 1400 : 1700); } break;
     }
   }
@@ -293,12 +294,12 @@ export class Hud {
   }
   result(win) {
     const g = this.g, w = g.world; this.app.audio.play(win ? 'win' : 'lose'); this.app.audio.music(null); g.paused = true;
-    const res = `<div class="res"><div><b>${w.wave}</b><span>Welle</span></div><div><b>${num(w.stats.kills)}</b><span>Zerlegt</span></div><div><b>${w.stats.built}</b><span>Roboter</span></div></div>`;
+    const res = `<div class="res"><div><b>${w.wave}</b><span>Welle</span></div><div><b>${num(w.stats.kills)}</b><span>Zerlegt</span></div><div><b>${w.stats.built}</b><span>Roboter</span></div><div class="shd"><b>◆ ${g.shards || 0}</b><span>Splitter</span></div></div>`;
     if (win) this.modal(`<h2 class="win">SIEG</h2><p>${MAPS[w.mapId].name} auf ${w.D.name} gehalten. Die Schrott-Legion zieht ab.</p>${res}<button class="btn pri" data-a="free">Endlos weiterspielen</button><button class="btn" data-a="restart">Nochmal</button><button class="btn" data-a="quit">Hauptmenü</button>`);
-    else this.modal(`<h2 class="lose">KERN GEFALLEN</h2><p>Die Legion ist in Welle ${w.wave} durchgebrochen.</p>${res}<button class="btn pri" data-a="restart">Nochmal versuchen</button><button class="btn" data-a="quit">Hauptmenü</button>`);
+    else this.modal(`<h2 class="lose">KERN GEFALLEN</h2><p>Die Legion ist in Welle ${w.wave} durchgebrochen.</p>${res}<button class="btn pri" data-a="restart">Nochmal versuchen</button><button class="btn" data-a="shop">Werkstatt</button><button class="btn" data-a="quit">Hauptmenü</button>`);
   }
   modalAct(a) {
     const app = this.app;
-    if (a === 'resume') app.resume(); else if (a === 'restart') app.restart(); else if (a === 'quit') app.quit(); else if (a === 'free') app.freeplay(); else if (app.menu) app.menu.modalAct(a);
+    if (a === 'shop') { app.quit(); app.menu.go('workshop', true); } else if (a === 'resume') app.resume(); else if (a === 'restart') app.restart(); else if (a === 'quit') app.quit(); else if (a === 'free') app.freeplay(); else if (app.menu) app.menu.modalAct(a);
   }
 }

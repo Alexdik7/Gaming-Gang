@@ -1,4 +1,7 @@
 // Start und Spiel-Controller: verbindet Simulation, 3D-Ansicht, Ton, Menü und HUD.
+import { waveShards } from './data/workshop.js';
+import { waveDef } from './data/waves.js';
+import { ENEMIES } from './data/enemies.js';
 import { Stage } from './render/stage.js';
 import { MenuScene, Preview } from './render/showcase.js';
 import { GameView } from './render/view.js';
@@ -48,7 +51,7 @@ app.applySettings = () => {
 };
 app.startGame = (map, diff, run) => {
   if (app.game) endGame();
-  const world = run ? World.fromJSON(run) : new World({ map, diff, seed: Date.now() % 2147483000 + 1 });
+  const world = run ? World.fromJSON(run) : new World({ map, diff, seed: Date.now() % 2147483000 + 1, perks: app.save.d.perks });
   app.menu.hide(); app.stage.setMode('game');
   const view = new GameView(app.stage, world, app.audio, { fxLevel: app.save.set.fx });
   const g = app.game = { world, view, stage: app.stage, speed: 1, paused: false, auto: !!app.save.set.auto, acc: 0, autoT: 0 };
@@ -71,9 +74,9 @@ app.freeplay = () => { const g = app.game; g.world.continueFree(); g.paused = fa
 function flush(g) {
   const w = g.world; if (!w.ev.length) return; const evs = w.ev; w.ev = [];
   for (const e of evs) {
-    if (e.t === 'waveEnd') { app.save.see(w.seen); app.save.record(w.mapId, w.diffId, e.n, false); app.save.setRun(w.toJSON()); g.autoT = 1.6; app.audio.music('battle'); }
+    if (e.t === 'waveEnd') { app.save.earn(waveShards(w.diffId, waveDef(e.n).some(q => ENEMIES[q.type].boss)), g); app.save.see(w.seen); app.save.record(w.mapId, w.diffId, e.n, false); app.save.setRun(w.toJSON()); g.autoT = 1.6; app.audio.music('battle'); }
     else if (e.t === 'wave') { if (e.boss) app.audio.music('boss'); }
-    else if (e.t === 'win') { app.save.record(w.mapId, w.diffId, w.wave, true); app.save.setRun(null); }
+    else if (e.t === 'win') { app.save.record(w.mapId, w.diffId, w.wave, true, g); app.save.setRun(null); }
     else if (e.t === 'lose') { app.save.see(w.seen); app.save.record(w.mapId, w.diffId, Math.max(0, w.wave - 1), false); app.save.setRun(null); }
   }
   g.view.events(evs); app.hud.events(evs);

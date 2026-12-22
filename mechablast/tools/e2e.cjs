@@ -23,7 +23,7 @@ const layout = p => p.evaluate(() => {
   for (const [n, b] of [['top', top], ['side', side], ['panel', panel], ['abil', r('abil')]]) if (b && (b.left < -1 || b.top < -1 || b.right > vw + 1 || b.bottom > vh + 1)) out.push(n + ' ragt aus dem Bild');
   const hit = (a, b) => a && b && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   if (hit(top, side)) out.push('Kopfleiste überlappt Roboterleiste'); if (hit(panel, side)) out.push('Upgrade-Fenster überlappt Roboterleiste'); if (hit(panel, top)) out.push('Upgrade-Fenster überlappt Kopfleiste');
-  for (const e of document.querySelectorAll('#hud button, #hud .stat, #modal button, #menu button')) { if (!e.offsetParent) continue; if (e.scrollWidth > e.clientWidth + 2 && !e.classList.contains('rc')) out.push('Text abgeschnitten: ' + (e.id || e.textContent.trim().slice(0, 20))); const b = e.getBoundingClientRect(); if (b.right > vw + 1 || b.bottom > vh + 1 || b.left < -1) out.push('Knopf außerhalb: ' + (e.id || e.textContent.trim().slice(0, 20))); }
+  for (const e of document.querySelectorAll('#hud button, #hud .stat, #modal button, #menu button')) { if (!e.offsetParent) continue; const sc = e.closest('.scroll'); if (sc) { const v = sc.getBoundingClientRect(), q = e.getBoundingClientRect(); if (q.bottom > v.bottom || q.top < v.top) continue; } /* erst nach dem Scrollen sichtbar */ if (e.scrollWidth > e.clientWidth + 2 && !e.classList.contains('rc')) out.push('Text abgeschnitten: ' + (e.id || e.textContent.trim().slice(0, 20))); const b = e.getBoundingClientRect(); if (b.right > vw + 1 || b.bottom > vh + 1 || b.left < -1) out.push('Knopf außerhalb: ' + (e.id || e.textContent.trim().slice(0, 20))); }
   if (MB.game) { const I = MB.app.stage.insets, o = {}; for (const [x, y] of [[-20, -12], [20, -12], [-20, 12], [20, 12]]) { MB.app.stage.project(x, 0, y, o); if (o.x < I.l - 2 || o.x > vw - I.r + 2 || o.y < I.t - 2 || o.y > vh - I.b + 2) out.push(`Kartenecke ${x},${y} verdeckt (${Math.round(o.x)},${Math.round(o.y)})`); } }
   return out;
 });
@@ -36,7 +36,7 @@ const layout = p => p.evaluate(() => {
   p = await open(b, { width: 1366, height: 768 });
 
   console.log('Hauptmenü');
-  ok('Startseite mit Logo und vier Knöpfen', await p.locator('.home nav .btn').count() === 4 && await p.locator('.home .logo').isVisible());
+  ok('Startseite mit Logo und fünf Knöpfen', await p.locator('.home nav .btn').count() === 5 && await p.locator('.home .logo').isVisible());
   await shot(p, '01-menu');
   await p.click('[data-v="hangar"]'); await p.waitForSelector('.hangar');
   await p.click('.hpath:nth-child(2) .pips button:nth-child(3)'); await p.waitForTimeout(100);
@@ -121,6 +121,13 @@ const layout = p => p.evaluate(() => {
 
   if (PART !== '1') {
   if (PART === '3') { p = await open(b, { width: 1366, height: 768 }); await W(p, () => MB.start('neon', 'normal')); }
+  console.log('Werkstatt');
+  { const q = await open(b, { width: 844, height: 390 }, 1); await W(q, () => { MB.app.save.d.shards = 100; MB.app.menu.go('home', true); });
+    await q.click('[data-v="workshop"]'); await q.waitForSelector('.wsg'); await q.waitForTimeout(400); ok('Werkstatt zeigt alle Verbesserungen', await q.locator('.perk').count() === 9); ok('Werkstatt-Layout', (await layout(q)).length === 0, JSON.stringify(await layout(q)));
+    await q.locator('[data-v=rescue]').scrollIntoViewIfNeeded(); await q.waitForTimeout(100); ok('Letzte Verbesserung per Scrollen erreichbar', (await q.locator('[data-v=rescue]').boundingBox()).y < 350); await q.click('[data-a=perk][data-v=coins]'); await q.click('[data-a=perk][data-v=coins]'); ok('Kauf zieht Splitter ab, zu teuer wird abgelehnt', await W(q, () => MB.app.save.d.shards === 60 && MB.app.save.d.perks.coins === 1)); await shot(q, '09-werkstatt');
+    await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(300); ok('Werkstatt im Hochformat: Splitter-Anzeige im Bild', await W(q, () => document.querySelector('.wallet').getBoundingClientRect().right <= innerWidth));
+    ok('Verbesserung gilt im nächsten Einsatz', await W(q, () => { MB.start('neon', 'normal'); return MB.world.coins === 710; }));
+    await W(q, () => { const w = MB.world; w.startWave(); w.spawners = []; w.enemies = []; MB.step(1); }); ok('Geschaffte Welle bringt Splitter', await W(q, () => MB.app.save.d.shards === 62)); await q.context().close(); }
   console.log('Boss');
   await W(p, () => { const w = MB.world; w.enemies = []; w.spawners = []; MB.step(1); for (const t of w.towers.slice()) w.sell(t.id); w.place('funke', -5, 0.5, { free: true, tiers: [0, 0, 2] }); w.wave = 19; w.startWave(); });
   await p.waitForTimeout(600); await W(p, () => MB.step(6)); await p.waitForTimeout(700);

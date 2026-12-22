@@ -15,8 +15,8 @@ export function spots(w, range = 6) {
 }
 
 // plan: Liste aus [typ, hauptpfad, nebenpfad]; skill 0…1 = wie viel vom Geld sinnvoll genutzt wird
-export function play({ map = 'neon', diff = 'normal', plan, maxWave = 999, skill = 1, log = false } = {}) {
-  const w = new World({ map, diff });
+export function play({ perks = {}, map = 'neon', diff = 'normal', plan, maxWave = 999, skill = 1, log = false } = {}) {
+  const w = new World({ perks, map, diff });
   plan = plan || [['flitz', 0, 1], ['flitz', 1, 2], ['bollwerk', 0, 2], ['funke', 0, 2], ['flitz', 2, 0], ['bollwerk', 1, 0], ['bollwerk', 2, 0], ['funke', 1, 2], ['flitz', 0, 1], ['bollwerk', 0, 1], ['funke', 2, 0], ['flitz', 1, 0], ['bollwerk', 1, 2], ['flitz', 0, 2]];
   const mine = []; let pi = 0, guard = 0;
   const act = () => {

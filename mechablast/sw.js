@@ -1,7 +1,7 @@
 // Offline-Cache. Bei JEDER Änderung an Spieldateien CACHE erhöhen, neue Dateien in FILES eintragen.
-const CACHE = 'mechablast-v3';
+const CACHE = 'mechablast-v4';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib/three.module.min.js', 'assets/parts.bin',
-  'js/main.js', 'js/config.js', 'js/save.js', 'js/data/robots.js', 'js/data/enemies.js', 'js/data/waves.js', 'js/data/maps.js', 'js/sim/world.js',
+  'js/main.js', 'js/config.js', 'js/save.js', 'js/data/robots.js', 'js/data/enemies.js', 'js/data/waves.js', 'js/data/maps.js', 'js/data/workshop.js', 'js/sim/world.js',
   'js/render/build.js', 'js/render/robots.js', 'js/render/enemies.js', 'js/render/fx.js', 'js/render/mapview.js', 'js/render/stage.js', 'js/render/view.js', 'js/render/showcase.js',
   'js/audio/audio.js', 'js/ui/hud.js', 'js/ui/menu.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

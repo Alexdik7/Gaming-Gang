@@ -3,6 +3,7 @@
 import { ROBOTS, ROBOT_IDS, ABILITIES, buildStats } from '../data/robots.js';
 import { ENEMIES, ENEMY_IDS } from '../data/enemies.js';
 import { MAPS, MAP_IDS, MAP_W, MAP_H, buildPath } from '../data/maps.js';
+import { PERKS, PERK_IDS, perkCost, perkMax } from '../data/workshop.js';
 import { BAL, PATH_COL, PATH_KEY, VERSION } from '../config.js';
 
 const $ = id => document.getElementById(id);
@@ -30,7 +31,7 @@ export class Menu {
     if (s !== 'codex') ms.showEnemy(null);
     if (s === 'hangar') { const x = ms.bots.find(b => b.id === this.robot).x; port ? st.menuCam([x, 3.4, 9.5], [x, -0.3, 0], snap) : st.menuCam([x - 1.5, 2.5, 8.2], [x - 1.5, 1.45, 0], snap); }
     else if (s === 'codex') port ? st.menuCam([9.5, 3.2, 7.5], [9.5, -0.3, -1], snap) : st.menuCam([9.5, 2.3, 6.6], [9.5, 1.25, -1], snap);
-    else if (s === 'play') st.menuCam([0, 9, 21], [0, 3, 0], snap);
+    else if (s === 'play' || s === 'workshop') st.menuCam([0, 9, 21], [0, 3, 0], snap);
     else port ? st.menuCam([0, 4.5, 24], [0, -2.2, 0], snap) : st.menuCam([-2.6, 3.1, 13.6], [-2.6, 1.7, 0], snap);
   }
   after() { if (this.scr === 'play') for (const c of this.el.querySelectorAll('canvas[data-m]')) this.thumb(c, c.dataset.m); }
@@ -42,7 +43,7 @@ export class Menu {
     return `<div class="scr home"><div class="logo"><span>MECHA</span><b>BLAST</b><small>TOWER DEFENSE</small></div>
       <nav><button class="btn pri" data-a="go" data-v="play">Spielen</button>
       ${run ? `<button class="btn" data-a="resume">Fortsetzen<small>${MAPS[run.map].name} · Welle ${run.wave}</small></button>` : ''}
-      <button class="btn" data-a="go" data-v="hangar">Roboter</button><button class="btn" data-a="go" data-v="codex">Codex</button><button class="btn" data-a="go" data-v="settings">Einstellungen</button></nav>
+      <button class="btn" data-a="go" data-v="workshop">Werkstatt<small class="shd">◆ ${sv.d.shards}</small></button><button class="btn" data-a="go" data-v="hangar">Roboter</button><button class="btn" data-a="go" data-v="codex">Codex</button><button class="btn" data-a="go" data-v="settings">Einstellungen</button></nav>
       <div class="foot"><span class="medals">Auszeichnungen <b>${sv.medals()}</b> / ${MAP_IDS.length * 3}</span><span>v${VERSION}</span></div></div>`;
   }
   s_play() {
@@ -62,6 +63,13 @@ export class Menu {
       <div class="cols"><div class="hgl scroll"><div class="card info"><em>${R.cls} · ${R.cost} Schrott</em><h3 style="color:${R.col}">${R.name}</h3><p style="margin:4px 0 0;font-size:12px;color:var(--dim)">${R.blurb}</p>
       ${st.abilities.length ? `<p style="margin:6px 0 0;font-size:12px">${st.abilities.map(a => `${ABILITIES[a].icon} <b>${ABILITIES[a].name}</b> – ${ABILITIES[a].desc}`).join('<br>')}</p>` : ''}</div>${paths}
       <button class="btn sm" data-a="tier0">Ausbau zurücksetzen</button></div><div class="spinzone">◀ ziehen zum Drehen ▶</div></div></div>`;
+  }
+  s_workshop() {
+    const d = this.app.save.d, own = d.perks, all = PERK_IDS.reduce((a, k) => a + perkMax(k), 0), n = PERK_IDS.reduce((a, k) => a + (own[k] || 0), 0);
+    return `<div class="scr sub"><header><button class="btn sm" data-a="go" data-v="home">◀ Zurück</button><div><h2>Werkstatt</h2><p>Gilt dauerhaft ab dem nächsten Einsatz. ${n} von ${all} gebaut.</p></div><b class="wallet shd">◆ ${d.shards}</b></header>
+      <div class="scroll wsl"><p class="wsi">Kernsplitter ◆ gibt es für jede geschaffte Welle, für Bosse und für jede erste Auszeichnung. Schwerer = mehr.</p><div class="wsg">${PERK_IDS.map(id => {
+        const P = PERKS[id], k = own[id] || 0, mx = perkMax(id), c = perkCost(id, k), full = k >= mx, ok = !full && d.shards >= c;
+        return `<div class="card perk${full ? ' full' : ''}"><i>${P.icon}\uFE0E</i><div><h3>${P.name}</h3><span class="lv">${Array.from({ length: mx }, (_, i) => `<u class="${i < k ? 'on' : ''}"></u>`).join('')}</span><p>${k && !full ? `<s>${P.d(k)}</s> ➜ ` : ''}${P.d(Math.min(mx, k + 1))}</p></div><button class="btn sm${ok ? ' pri' : ''}" data-a="perk" data-v="${id}" data-quiet="1"${full ? ' disabled' : ''}>${full ? 'Max' : '◆ ' + c}</button></div>`; }).join('')}</div></div></div>`;
   }
   s_codex() {
     const seen = this.app.save.d.seen, th = this.app.thumbs.enemy, e = this.enemy && seen[this.enemy] ? ENEMIES[this.enemy] : null, n = ENEMY_IDS.filter(k => seen[k]).length;
@@ -97,9 +105,13 @@ export class Menu {
       app.menuScene.setTiers(this.robot, t); app.audio.play(t[p] >= k ? 'upgrade' : 'back', { tier: k }); this.refresh();
     }
     else if (a === 'tier0') { this.tiers[this.robot] = [0, 0, 0]; app.menuScene.setTiers(this.robot, [0, 0, 0]); this.refresh(); }
+    else if (a === 'perk') {
+      if (sv.buyPerk(v)) { app.audio.play('upgrade', { tier: sv.d.perks[v] }); this.refresh(); const q = this.el.querySelector(`[data-v="${v}"]`); if (q) q.closest('.perk').classList.add('new'); }
+      else { app.audio.play('deny'); b.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 160); }
+    }
     else if (a === 'enemy') { this.enemy = v; app.menuScene.showEnemy(sv.d.seen[v] ? v : null); this.refresh(); }
     else if (a === 'set') { const [k, val] = v.split(':'); sv.set[k] = val === 'auto' ? 'auto' : +val; sv.write(); app.applySettings(); this.refresh(); }
-    else if (a === 'wipe') app.hud.modal(`<h2>Spielstand löschen?</h2><p>Auszeichnungen, Rekorde, Codex und der laufende Einsatz gehen verloren. Die Einstellungen bleiben.</p><button class="btn warn" data-a="m_wipe">Ja, löschen</button><button class="btn pri" data-a="m_close">Abbrechen</button>`);
+    else if (a === 'wipe') app.hud.modal(`<h2>Spielstand löschen?</h2><p>Auszeichnungen, Rekorde, Codex, Werkstatt, Kernsplitter und der laufende Einsatz gehen verloren. Die Einstellungen bleiben.</p><button class="btn warn" data-a="m_wipe">Ja, löschen</button><button class="btn pri" data-a="m_close">Abbrechen</button>`);
   }
   modalAct(a) {
     const app = this.app; app.hud.closeModal();

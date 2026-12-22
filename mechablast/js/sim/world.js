@@ -3,15 +3,17 @@ import { BAL } from '../config.js';
 import { ROBOTS, ABILITIES, buildStats, canTier, upCost, baseCost } from '../data/robots.js';
 import { ENEMIES } from '../data/enemies.js';
 import { waveDef } from '../data/waves.js';
+import { perkFx } from '../data/workshop.js';
 import { MAPS, buildPath, MAP_W, MAP_H } from '../data/maps.js';
 
 const P = { x: 0, y: 0, a: 0 };
 
 export class World {
-  constructor({ map = 'neon', diff = 'normal', seed = 12345 } = {}) {
+  constructor({ map = 'neon', diff = 'normal', seed = 12345, perks = {} } = {}) {
+    this.perks = { ...perks }; const px = this.px = perkFx(perks); // Werkstatt-Stand gilt für den ganzen Einsatz
     this.mapId = map; this.map = MAPS[map]; this.path = buildPath(this.map.path);
     this.diffId = diff; this.D = BAL.diff[diff];
-    this.coins = Math.round(BAL.startCoins * this.D.coins); this.lives = this.maxLives = this.D.lives;
+    this.coins = Math.round(BAL.startCoins * this.D.coins) + px.coins; this.lives = this.maxLives = Math.round(this.D.lives * (1 + px.lives)); this.rescued = false;
     this.wave = 0; this.waveActive = false; this.freeplay = false; this.over = false; this.won = false;
     this.spawners = []; this.enemies = []; this.towers = []; this.shots = []; this.fields = []; this.pending = [];
     this.ev = []; this.time = 0; this.tick = 0; this.nextId = 1; this.seed = seed;
@@ -73,7 +75,7 @@ export class World {
     this.emit({ t: 'upgrade', id, p, tier: t.tiers[p] });
     return true;
   }
-  sellValue(t) { return Math.floor(t.spent * BAL.sellBack); }
+  sellValue(t) { return Math.floor(t.spent * (BAL.sellBack + this.px.sell)); }
   sell(id) {
     const t = this.tower(id); if (!t) return false;
     const v = this.sellValue(t); this.coins += v;
@@ -95,7 +97,7 @@ export class World {
   ability(id, a) {
     const t = this.tower(id), s = t && t.ab[a];
     if (!s || s.cd > 0 || t.stun > 0 || t.move || this.over) return false;
-    const A = ABILITIES[a]; s.cd = A.cd; s.act = A.dur;
+    const A = ABILITIES[a]; s.cd = A.cd * (1 - this.px.cool); s.act = A.dur;
     this.emit({ t: 'ability', id, a, x: t.x, y: t.y, r: this.range(t) });
     const st = t.stats, at = this.time;
     switch (a) {
@@ -122,7 +124,7 @@ export class World {
   continueFree() { if (this.won) { this.over = false; this.freeplay = true; this.emit({ t: 'free' }); } }
 
   // ───────── abgeleitete Werte ─────────
-  range(t) { return t.stats.range * (1 + t.buff.range); }
+  range(t) { return t.stats.range * (1 + t.buff.range + this.px.range); }
   rateMul(t) {
     let m = 1 + t.buff.rate;
     if (t.overT > 0) m *= 2;
@@ -130,7 +132,7 @@ export class World {
     if (t.ab.overdrive && t.ab.overdrive.act > 0) m *= 2.5;
     return m;
   }
-  dmgMul(t) { return (1 + t.buff.dmg) * (t.ab.phase && t.ab.phase.act > 0 ? 2.5 : 1); }
+  dmgMul(t) { return (1 + t.buff.dmg) * (1 + this.px.dmg) * (t.ab.phase && t.ab.phase.act > 0 ? 2.5 : 1); }
   visible(e, t) { return !e.stealth || e.revealed || (t && t.stats.detect); }
 
   // ───────── Gegner ─────────
@@ -152,7 +154,7 @@ export class World {
   damage(e, dmg, ap, owner, o) {
     if (e.dead) return 0;
     if (e.inv) { e.hitT = 0.1; this.emit({ t: 'block', x: e.x, y: e.y }); return 0; }
-    if (e.boss && o && o.bossMul) dmg *= o.bossMul;
+    if (e.boss) dmg *= (o && o.bossMul || 1) * (1 + this.px.boss);
     let d = o && o.pure ? dmg : Math.max(dmg * BAL.minDmg, dmg - Math.max(0, e.armor - e.shred - ap));
     if (e.shield > 0) {
       const a = Math.min(e.shield, d); e.shield -= a; d -= a; e.shieldT = 4;
@@ -169,8 +171,9 @@ export class World {
   }
   kill(e, t) {
     e.dead = true; this.stats.kills++; if (t) t.kills++;
-    let mul = this.D.coins;
-    for (const s of this.towers) if (s.stats.eco && s.stats.eco.bounty && Math.hypot(s.x - e.x, s.y - e.y) <= this.range(s)) { mul *= 1 + s.stats.eco.bounty; break; }
+    let mul = this.D.coins * (1 + this.px.loot), bounty = 0;
+    for (const s of this.towers) if (s.stats.eco && s.stats.eco.bounty > bounty && Math.hypot(s.x - e.x, s.y - e.y) <= this.range(s)) bounty = s.stats.eco.bounty; // bester Sammler zählt
+    mul *= 1 + bounty;
     const rw = e.extra ? 0 : Math.round(e.def.reward * mul);
     this.coins += rw; this.stats.earned += rw;
     this.emit({ t: 'kill', type: e.type, x: e.x, y: e.y, a: e.a, fly: e.fly, boss: e.boss, rw, r: e.def.r });
@@ -412,6 +415,7 @@ export class World {
         e.dead = true; e.leaked = true; this.stats.leaks++;
         this.lives = Math.max(0, this.lives - e.def.leak);
         this.emit({ t: 'leak', type: e.type, n: e.def.leak, x: e.x, y: e.y });
+        if (this.lives <= 0 && this.px.rescue && !this.rescued && e.def.leak < 999) { this.rescued = true; this.lives = 25; for (const o of this.towers) o.stun = 0; this.emit({ t: 'rescue', x: e.x, y: e.y }); }
         if (this.lives <= 0) { this.over = true; this.won = false; this.emit({ t: 'lose', wave: this.wave }); return; }
         continue;
       }
@@ -507,12 +511,12 @@ export class World {
 
   // ───────── Speichern (nur zwischen den Wellen sinnvoll) ─────────
   toJSON() {
-    return { v: 1, map: this.mapId, diff: this.diffId, coins: this.coins, lives: this.lives, wave: this.wave, free: this.freeplay, seed: this.seed, stats: this.stats,
+    return { v: 1, map: this.mapId, diff: this.diffId, coins: this.coins, lives: this.lives, wave: this.wave, free: this.freeplay, seed: this.seed, stats: this.stats, perks: this.perks, rescued: this.rescued,
       towers: this.towers.map(t => ({ type: t.type, x: +t.x.toFixed(2), y: +t.y.toFixed(2), tiers: t.tiers, mode: t.mode, spent: t.spent, kills: t.kills, dmg: Math.round(t.dmg) })) };
   }
   static fromJSON(j) {
-    const w = new World({ map: j.map, diff: j.diff, seed: j.seed });
-    w.coins = j.coins; w.lives = j.lives; w.wave = j.wave; w.freeplay = !!j.free; Object.assign(w.stats, j.stats);
+    const w = new World({ map: j.map, diff: j.diff, seed: j.seed, perks: j.perks });
+    w.coins = j.coins; w.lives = j.lives; w.wave = j.wave; w.freeplay = !!j.free; w.rescued = !!j.rescued; Object.assign(w.stats, j.stats);
     for (const s of j.towers) {
       const t = w.place(s.type, s.x, s.y, { free: true, tiers: s.tiers });
       if (t) { t.mode = s.mode; t.spent = s.spent; t.kills = s.kills || 0; t.dmg = s.dmg || 0; t.down = 0; for (const a in t.ab) t.ab[a].cd = 0; }

@@ -3,7 +3,7 @@
 3D-Tower-Defense im Cartoon-Sci-Fi-Stil: Die **Blast-Brigade** (modulare Kampfroboter) verteidigt Novakron gegen die **Schrott-Legion**.
 Eigene Welt, eigene Figuren. Roboter und Gegner sind aus gemeinfreien 3D-Bauteilen (CC0, siehe `assets/LIZENZEN.md`) zusammengebaut und eigens bemalt; Animationen, Karten, Effekte und Töne entstehen im Code.
 
-**Stand: v0.3.0 – neue Gegner und Bosse auf dem Niveau der Roboter** (live über GitHub Pages).
+**Stand: v0.4.0 – Werkstatt: dauerhafte Verbesserungen über Kernsplitter ◆** (live über GitHub Pages).
 
 ## Starten
 
@@ -31,9 +31,9 @@ Tasten: Leertaste = Welle/Tempo · 1–3 = Roboter · Y/X/C = Pfad A/B/C · T = 
 ## Prüfen
 
 ```bash
-node --test tools/test.mjs              # 19 Regel-Tests der Simulation
+node --test tools/test.mjs              # 20 Regel-Tests der Simulation
 node tools/balance.mjs                  # Bot spielt alle Karten/Modi
-node tools/e2e.cjs [Bildordner]         # 76 Browser-Prüfungen (Server auf 8060 nötig; PART=1, 2, 3 parallel startbar)
+node tools/e2e.cjs [Bildordner]         # 83 Browser-Prüfungen (Server auf 8060 nötig; PART=1, 2, 3 parallel startbar)
 node tools/icon.cjs                     # App-Symbole neu erzeugen
 ```
 
@@ -47,7 +47,7 @@ Im Browser: `MB.start('neon','normal')`, `MB.world`, `MB.step(sek)`. Modell-Gale
 - **Balance:** alle Regler in `js/config.js`.
 - Bei jeder Änderung `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES` eintragen.
 
-## Ehrliche Grenzen (v0.3.0)
+## Ehrliche Grenzen (v0.4.0)
 
 - **Robotermodelle:** starre Bauteile an Gelenken (für Roboter passend), kein weiches Haut-Skinning. Gegner werden als Massen-Instanzen gezeichnet und haben nur schwingende Beine bzw. Rotoren.
 - **Balance nur per Bot geprüft:** Leicht gewinnt der Bot mit 128–150 Kernenergie (weiter eher leicht), Normal entscheidet sich am Endboss (mit Ziel „Stärkster“ schlagbar), Schwer endet meist zwischen Welle 29 und 40. Echte Spielrunden fehlen.

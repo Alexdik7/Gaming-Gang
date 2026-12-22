@@ -1,6 +1,7 @@
 // Unit- und Integrationstests der Simulation: node --test mechablast/tools/test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PERKS, PERK_IDS, perkMax, perkCost, perkFx, backPay } from '../js/data/workshop.js';
 import { World } from '../js/sim/world.js';
 import { ROBOTS, ROBOT_IDS, ABILITIES, buildStats, canTier } from '../js/data/robots.js';
 import { ENEMIES } from '../js/data/enemies.js';
@@ -58,6 +59,18 @@ test('Schussfolge: tatsächliche Schüsse je Sekunde entsprechen der Anzeige', (
     let n = 0; for (let i = 0; i < 40 * 60; i++) { w.ev = []; w.step(); for (const v of w.ev) if (v.t === 'fire' && v.w === wp) n++; }
     const D = t.stats.weapons[wp], soll = (D.salvo || 1) * (1 + t.buff.rate) / D.cd; assert.ok(Math.abs(n / 40 / soll - 1) < 0.08, `${type} ${tiers}: ${n / 40} statt ${soll}`);
   }
+});
+
+test('Werkstatt: jede Verbesserung wirkt, ist bezahlbar und übersteht Speichern', () => {
+  const all = Object.fromEntries(PERK_IDS.map(k => [k, perkMax(k)])), a = new World({}), b = new World({ perks: all });
+  for (const k of PERK_IDS) { assert.ok(PERKS[k].name && PERKS[k].d(1)); for (let n = 0; n < perkMax(k); n++) assert.ok(perkCost(k, n) > 0); assert.notDeepEqual(perkFx({ [k]: 1 }), perkFx({}), k); }
+  assert.equal(b.coins, a.coins + 180); assert.equal(b.lives, 130);
+  let q; for (let x = -15; x < 15 && !q; x++) for (let y = -8; y < 8 && !q; y++) if (a.canPlace('flitz', x, y)) q = [x, y];
+  const t = a.place('flitz', ...q), u = b.place('flitz', ...q); assert.ok(b.range(u) > a.range(t) && b.dmgMul(u) > a.dmgMul(t) && b.sellValue(u) > a.sellValue(t));
+  b.lives = 1; const e = b.spawn('runner', b.path.len - 0.01); b.step(); b.step(); assert.equal(b.lives, 25); assert.ok(!b.over && b.rescued);
+  const c = World.fromJSON(JSON.parse(JSON.stringify(b))); assert.equal(c.maxLives, 130); assert.ok(c.rescued); assert.equal(c.px.dmg, b.px.dmg);
+  c.lives = 1; c.spawn('runner', c.path.len - 0.01); c.step(); c.step(); assert.ok(c.over); void e;
+  assert.equal(backPay({ neon: { best: { normal: 20 }, medal: { easy: 1 } } }), 20 * 2 + 10 + 30);
 });
 
 test('Mehrpfad-Regel: ein Pfad bis 5, einer bis 2, der dritte gesperrt', () => {
