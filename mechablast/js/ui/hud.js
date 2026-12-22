@@ -2,7 +2,7 @@
 // Liest die Simulation nur aus; jede Änderung läuft über die Befehle der Welt (place/upgrade/sell/move/ability …).
 import { ROBOTS, ROBOT_IDS, ABILITIES } from '../data/robots.js';
 import { ENEMIES } from '../data/enemies.js';
-import { waveInfo } from '../data/waves.js';
+import { waveInfo, waveDef } from '../data/waves.js';
 import { MAPS } from '../data/maps.js';
 import { BAL, PATH_COL, PATH_KEY, TARGET_MODES } from '../config.js';
 
@@ -240,8 +240,8 @@ export class Hud {
   events(evs) {
     const g = this.g, w = g.world;
     for (const e of evs) switch (e.t) {
-      case 'waveEnd': this.banner(`WELLE ${e.n} GESCHAFFT`, 'good'); this.float(0, 0, 0, '+' + num(e.bonus + e.eco) + ' Schrott', 'coin', $('hCoins')); this.app.audio.play('coin'); if (!$('waveinfo').classList.contains('hidden')) this.waveInfo(); break;
-      case 'wave': $('waveinfo').classList.add('hidden'); if (!e.boss) this.banner('WELLE ' + e.n, ''); break;
+      case 'waveEnd': this.banner(`WELLE ${e.n} GESCHAFFT`, 'good'); this.float(0, 0, 0, '+' + num(e.bonus + e.eco) + ' Schrott', 'coin', $('hCoins')); this.app.audio.play('coin'); if (!$('waveinfo').classList.contains('hidden')) this.waveInfo(); this.advise(e.n + 1); break;
+      case 'wave': $('waveinfo').classList.add('hidden'); if (!e.boss) this.banner('WELLE ' + e.n, ''); this.introduce(e.n); break;
       case 'move': case 'arrive': this.sig = ''; break;
       case 'win': case 'lose': if (!this.ended) { this.ended = true; this.cancel(); this.select(0); setTimeout(() => { if (this.g === g) this.result(e.t === 'win'); }, e.t === 'win' ? 1400 : 1700); } break;
     }
@@ -257,6 +257,21 @@ export class Hud {
     const d = document.createElement('div'); d.className = cls || ''; d.textContent = text; b.appendChild(d); setTimeout(() => d.remove(), cls === 'ab' ? 1200 : 2200);
   }
   hint(text, ms = 2200) { const h = $('hint'); h.textContent = text; h.classList.toggle('hidden', !text); this.hintT = text && ms < 1e8 ? performance.now() + ms : 0; }
+  // Neue Gegner beim ersten Auftreten kurz erklären
+  introduce(n) {
+    const seen = this.app.save.d.seen, k = [...new Set(waveDef(n).map(g => g.type))].find(t => !seen[t]);
+    if (k) this.hint(`NEU: ${ENEMIES[k].name} – ${ENEMIES[k].info}`, 7000);
+  }
+  // Zwischen den Wellen: vor Gegnern warnen, gegen die noch das Werkzeug fehlt; sonst Einstiegstipps
+  advise(n) {
+    const w = this.g.world; if (w.over || n > w.maxWave) return;
+    const T = waveDef(n).map(g => ENEMIES[g.type]), first = this.app.save.d.games <= 1;
+    if (T.some(e => e.stealth) && !w.towers.some(t => t.stats.detect)) this.hint('Achtung, Getarnte kommen! Nötig: FLITZ Spezial 1 oder FUNKE Störfeld 2', 9000);
+    else if (T.some(e => e.boss)) this.hint(`Nächste Welle: Boss ${T.find(e => e.boss).name}! Tipp: Roboter antippen, Ziel auf „Stärkster“`, 9000);
+    else if (T.some(e => e.armor >= 3) && !w.towers.some(t => Object.values(t.stats.weapons).some(d => d.dmg + d.ap > 4))) this.hint('Panzerlinge kommen! BOLLWERK oder FLITZ Durchschlag hilft', 9000);
+    else if (first && n === 2) this.hint('Tippe einen Roboter an, um ihn zu verbessern', 7000);
+    else if (first && n === 3) this.hint('Tippe oben auf die Welle: Vorschau der nächsten Gegner', 7000);
+  }
   toggleWaveInfo() { const el = $('waveinfo'); if (el.classList.contains('hidden')) { this.waveInfo(); } else el.classList.add('hidden'); }
   waveInfo() {
     const w = this.g.world, el = $('waveinfo'), n = w.wave + 1;
@@ -274,7 +289,7 @@ export class Hud {
     this.modal(`<h2>PAUSE</h2><p>${MAPS[w.mapId].name} · ${w.D.name} · Welle ${w.wave}${w.freeplay ? ' (Endlos)' : ' von ' + w.D.waves}</p>
       <button class="btn pri" data-a="resume">Weiter</button><button class="btn" data-a="restart">Neustart</button>
       <div class="set"><label>Effekte <input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-s="sfx"></label><label>Musik <input type="range" min="0" max="1" step="0.05" value="${s.music}" data-s="music"></label></div>
-      <button class="btn" data-a="quit">Hauptmenü</button><p>Beim Verlassen bleibt der Stand vom Ende der letzten Welle erhalten.</p>`);
+      <button class="btn" data-a="quit">Hauptmenü</button><p>${w.waveActive ? 'Beim Verlassen zählt der Stand vor dieser Welle.' : 'Dein Stand wird beim Verlassen gespeichert.'}</p>`);
   }
   result(win) {
     const g = this.g, w = g.world; this.app.audio.play(win ? 'win' : 'lose'); this.app.audio.music(null); g.paused = true;

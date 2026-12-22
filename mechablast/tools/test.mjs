@@ -50,6 +50,16 @@ test('Karten: Weg beginnt und endet außerhalb, Sperrflächen liegen nicht auf d
   }
 });
 
+test('Schussfolge: tatsächliche Schüsse je Sekunde entsprechen der Anzeige', () => {
+  for (const [type, tiers, wp] of [['flitz', [0, 0, 0], 'blaster'], ['flitz', [5, 0, 0], 'blaster'], ['bollwerk', [0, 4, 0], 'cannon'], ['bollwerk', [4, 0, 0], 'rocket'], ['funke', [0, 5, 0], 'arc']]) {
+    const w = new World({ map: 'neon' }); let q; for (let x = -15; x < 15 && !q; x += 0.5) for (let y = -8; y < 8 && !q; y += 0.5) if (w.canPlace(type, x, y) && w.path.dist(x, y) < 3) q = [x, y];
+    const t = w.place(type, ...q, { free: true, tiers }); let bd = 0, bq = 1e9; const o = {}; for (let d = 0; d < w.path.len; d += 0.3) { w.path.posAt(d, o); const k = Math.hypot(o.x - t.x, o.y - t.y); if (k < bq) { bq = k; bd = d; } }
+    const e = w.spawn('colossus', bd); e.speed = 0; e.hp = e.max = 1e9; for (let i = 0; i < 120; i++) w.step();
+    let n = 0; for (let i = 0; i < 40 * 60; i++) { w.ev = []; w.step(); for (const v of w.ev) if (v.t === 'fire' && v.w === wp) n++; }
+    const D = t.stats.weapons[wp], soll = (D.salvo || 1) * (1 + t.buff.rate) / D.cd; assert.ok(Math.abs(n / 40 / soll - 1) < 0.08, `${type} ${tiers}: ${n / 40} statt ${soll}`);
+  }
+});
+
 test('Mehrpfad-Regel: ein Pfad bis 5, einer bis 2, der dritte gesperrt', () => {
   assert.ok(canTier([0, 0, 0], 0)); assert.ok(canTier([2, 2, 0], 0)); assert.ok(!canTier([2, 2, 0], 2));
   assert.ok(!canTier([3, 2, 0], 1)); assert.ok(canTier([3, 1, 0], 1)); assert.ok(!canTier([5, 0, 0], 0)); assert.ok(canTier([4, 2, 0], 0)); assert.ok(!canTier([2, 3, 0], 0));

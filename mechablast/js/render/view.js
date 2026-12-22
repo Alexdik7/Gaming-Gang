@@ -1,6 +1,6 @@
 // Spielansicht: übersetzt Simulation + Ereignisse in 3D-Bilder, Animationen, Effekte und Töne.
 import * as THREE from 'three';
-import { MAT, clamp01, angLerp, ease } from './build.js';
+import { MAT, useEnv, clamp01, angLerp, ease } from './build.js';
 import { buildRobot, animateRobot, newAnimState, buildDrone } from './robots.js';
 import { EnemyView } from './enemies.js';
 import { MapView } from './mapview.js';
@@ -15,7 +15,7 @@ const WCOL = { bolt: '#7df0ff', blast: '#ffb040', plasma: '#ff5ae0', rocket: '#f
 const RS = 1.18; // Roboter etwas größer als ihr Platzbedarf zeichnen – sie sind die Hauptdarsteller
 export class GameView {
   constructor(stage, world, audio, o = {}) {
-    this.stage = stage; this.world = world; this.audio = audio; this.scene = new THREE.Scene(); this.t = 0;
+    this.stage = stage; this.world = world; this.audio = audio; this.scene = new THREE.Scene(); this.scene.environment = useEnv(stage.renderer); this.t = 0;
     this.map = new MapView(this.scene, world.map, world.path); this.fx = new Fx(this.scene, o.fxLevel ?? 1); this.en = new EnemyView(this.scene);
     this.tv = new Map(); this.rec = new Map(); this.sky = []; this.teles = []; this.onFloat = () => {}; this.onBanner = () => {};
     const mk = (geo, mat, cap) => { const m = new THREE.InstancedMesh(geo, mat, cap); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, C.set('#fff')); this.scene.add(m); return m; };

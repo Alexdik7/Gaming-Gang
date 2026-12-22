@@ -81,4 +81,4 @@ Medaillen je Karte/Schwierigkeit, beste Welle, Codex (gesehene Gegner), Einstell
 am Wellenende gesichert („Fortsetzen“).
 
 ## 8. Bewusst nicht in v0.1
-Weitere Roboterklassen (Architektur ist vorbereitet), Meta-Währung/Shop, Mehrspieler, handmodellierte GLB-Modelle.
+Weitere Roboterklassen (Architektur ist vorbereitet), Meta-Währung/Shop, Mehrspieler.

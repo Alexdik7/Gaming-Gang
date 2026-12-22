@@ -31,7 +31,9 @@ Regeln: Die Simulation kennt keine Darstellung (läuft in Node für Tests und Bo
 
 ## Roboter-System
 
-- **Rig:** benannte Gelenke mit Ruhepose; je Gelenk werden alle Grundkörper zu einem farbigen Netz verschmolzen (Toon-Material + selbstleuchtendes Material).
+- **Bauteile:** `tools/parts.py` zerlegt CC0-Modelle in starre Teile je Gelenk → `assets/parts.bin` (Farbrollen statt Farben, Helligkeit und Schatten eingebacken). Im Bauplan: `r.part(gelenk, name, pos, palette, { s, r })`, Paletten über `pal({ rolle: [dunkel, hell, leuchten, gain] })`.
+- **Rig:** benannte Gelenke mit Ruhepose; alles wird zu EINEM starren SkinnedMesh verschmolzen (2 Zeichenaufrufe je Roboter: Lack + Leuchten), die Geometrie je Typ und Ausbaustufe geteilt (`GEO`). Lack = MeshStandardMaterial mit Umgebungslicht (`useEnv`, je Renderer eins).
+- **Takt:** `w.t` zählt die Nachladezeit, das Ausholen liegt darin. Folgen unter `BAL.minGap` werden zu stärkeren Einzelschüssen gebündelt.
 - **Module:** Ausbauteile sind eigene Gelenke (`rig.mod`), die beim Kauf sichtbar ausfahren. Der Bauplan liest die Stufen `[A, B, C]` – jede Stufe fügt Teile hinzu oder ersetzt sie.
 - **Animation:** prozedural aus einem Zustandsobjekt (Leerlauf, Zielerfassung, Ausrichten, Aufladen, Rückstoß je Lauf, Nachladen, Wurf, Treffer/Störung, Fähigkeit, Aufklappen beim Landen, Upgrade, Laufen beim Versetzen, Einklappen beim Verkauf).
 - **Mündungen:** Geschosse und Mündungsfeuer starten an der echten Weltposition des Lauf-Gelenks.

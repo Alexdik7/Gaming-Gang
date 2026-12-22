@@ -3,6 +3,7 @@ import { Stage } from './render/stage.js';
 import { MenuScene, Preview } from './render/showcase.js';
 import { GameView } from './render/view.js';
 import { Audio } from './audio/audio.js';
+import { loadParts, useEnv } from './render/build.js';
 import { World } from './sim/world.js';
 import { Save } from './save.js';
 import { Hud } from './ui/hud.js';
@@ -19,8 +20,10 @@ async function boot() {
   const step = async (p, t) => { $('bootFill').style.width = p + '%'; $('bootTxt').textContent = t; await nextFrame(); };
   await step(10, 'Hangar wird hochgefahren …');
   app.save = new Save(); app.audio = new Audio(); app.stage = new Stage($('gl'));
+  await step(20, 'Bauteile werden geliefert …');
+  await loadParts('assets/parts.bin'); const env = useEnv(app.stage.renderer);
   await step(30, 'Roboter werden montiert …');
-  app.menuScene = new MenuScene();
+  app.menuScene = new MenuScene(); app.menuScene.scene.environment = env;
   await step(50, 'Sensorbilder werden erstellt …');
   const snap = new Preview(192);
   for (const id of ROBOT_IDS) app.thumbs.robot[id] = snap.snap('robot', id);
@@ -54,12 +57,14 @@ app.startGame = (map, diff, run) => {
   app.audio.play('wave'); app.audio.music('battle');
   app.hud.banner(world.map.name.toUpperCase(), ''); if (!world.wave) app.hud.hint('Roboter aus der Leiste aufs Feld ziehen, dann START', 6000);
 };
+// Zwischen den Wellen auch Käufe sichern (nicht nur den Stand vom Wellenende)
+const keep = () => { const g = app.game; if (g && !g.world.waveActive && !g.world.over) app.save.setRun(g.world.toJSON()); };
 function endGame() { const g = app.game; if (!g) return; app.game = null; app.hud.close(); g.view.dispose(); }
-app.quit = () => { endGame(); app.stage.setMode('menu'); app.menu.scr = 'home'; app.menu.show(); app.audio.music('menu'); };
+app.quit = () => { keep(); endGame(); app.stage.setMode('menu'); app.menu.scr = 'home'; app.menu.show(); app.audio.music('menu'); };
 app.restart = () => { const w = app.game.world; app.startGame(w.mapId, w.diffId); };
 app.pause = () => { const g = app.game; if (!g || g.paused || g.world.over) return; g.paused = true; app.hud.cancel(); app.hud.pauseDlg(); };
 app.resume = () => { const g = app.game; if (!g) return; g.paused = false; app.hud.closeModal(); };
-app.go = () => { const g = app.game; if (!g || g.paused) return; const w = g.world; if (!w.waveActive) { if (!w.startWave()) app.audio.play('deny'); } else { g.speed = g.speed % 3 + 1; app.audio.play('click'); } };
+app.go = () => { const g = app.game; if (!g || g.paused) return; const w = g.world; if (!w.waveActive) { keep(); if (!w.startWave()) app.audio.play('deny'); } else { g.speed = g.speed % 3 + 1; app.audio.play('click'); } };
 app.setAuto = b => { app.game.auto = b; app.save.set.auto = b; app.save.write(); app.hud.hint(b ? 'Auto-Start an: Wellen folgen von selbst' : 'Auto-Start aus'); };
 app.freeplay = () => { const g = app.game; g.world.continueFree(); g.paused = false; app.hud.ended = false; app.hud.closeModal(); app.audio.music('battle'); app.hud.banner('ENDLOSMODUS', 'warn'); };
 
@@ -86,7 +91,7 @@ function frame(now) {
     while (g.acc >= BAL.dt && n < 14) { w.step(BAL.dt); g.acc -= BAL.dt; n++; flush(g); }
     if (n === 14) g.acc = 0;
     dt = n * BAL.dt;
-    if (g.auto && !w.waveActive && !w.over && w.wave > 0 && w.wave < w.maxWave) { g.autoT -= rdt; if (g.autoT <= 0) { g.autoT = 1.6; w.startWave(); } }
+    if (g.auto && !w.waveActive && !w.over && w.wave > 0 && w.wave < w.maxWave) { g.autoT -= rdt; if (g.autoT <= 0) { g.autoT = 1.6; keep(); w.startWave(); } }
   }
   flush(g);
   if (app.game !== g) return;
@@ -101,8 +106,8 @@ function relayout() {
 function wire() {
   let rt = 0; const rl = () => { relayout(); clearTimeout(rt); rt = setTimeout(relayout, 350); }; // iPhone meldet die neue Größe verzögert
   addEventListener('resize', rl); addEventListener('orientationchange', rl); if (window.visualViewport) visualViewport.addEventListener('resize', rl);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { app.pause(); app.save.write(); } });
-  addEventListener('pagehide', () => app.save.write());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { app.pause(); keep(); app.save.write(); } });
+  addEventListener('pagehide', () => { keep(); app.save.write(); });
   // Ton: erste Berührung schaltet WebAudio frei; alle Schaltflächen klingen einheitlich
   const unlock = () => { app.audio.unlock(); if (!app.audio.want) app.audio.music(app.game ? 'battle' : 'menu'); };
   addEventListener('pointerdown', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });

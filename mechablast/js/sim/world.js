@@ -240,8 +240,8 @@ export class World {
     }
     return best;
   }
-  fire(t, name, def, tgt, fromDrone = -1) {
-    const w = t.w[name], dm = this.dmgMul(t) * (fromDrone >= 0 ? t.stats.droneMul : 1), dmg = def.dmg * dm;
+  fire(t, name, def, tgt, fromDrone = -1, mul = 1) {
+    const w = t.w[name], dm = this.dmgMul(t) * mul * (fromDrone >= 0 ? t.stats.droneMul : 1), dmg = def.dmg * dm;
     const barrel = fromDrone >= 0 ? 0 : w.barrel++ % (def.barrels || 1);
     t.aim = Math.atan2(tgt.y - t.y, tgt.x - t.x);
     const o = { burn: def.burn, stun: def.stun, bossMul: def.bossMul };
@@ -432,7 +432,9 @@ export class World {
       if (t.stun > 0) { t.stun -= dt; if (t.stun <= 0) this.emit({ t: 'wake', id: t.id }); continue; }
       const rm = this.rateMul(t);
       for (const name in t.stats.weapons) {
-        const def = t.stats.weapons[name], w = t.w[name];
+        // Takt: w.t zählt die Nachladezeit herunter; das Ausholen (windup) liegt am Ende IN dieser Zeit, damit die angezeigte Schussfolge stimmt.
+        const def = t.stats.weapons[name], w = t.w[name], lead = Math.min(def.windup, def.cd * 0.6);
+        w.t -= dt * rm;
         if (w.q > 0) { // laufende Salve
           w.qT -= dt;
           if (w.qT <= 0) { const e = this.pick(t, def, w.q % 2 ? t.mode : 'rand'); if (e) this.fire(t, name, def, e); w.q--; w.qT = 0.13; }
@@ -443,16 +445,17 @@ export class World {
           if (w.tgt && !w.tgt.dead) t.aim = Math.atan2(w.tgt.y - t.y, w.tgt.x - t.x);
           if (w.wind <= 0) {
             w.wind = -1;
-            let e = w.tgt && !w.tgt.dead ? w.tgt : this.pick(t, def, t.mode);
-            if (e) { this.fire(t, name, def, e); w.t = def.cd; if (def.salvo > 1) { w.q = def.salvo - 1; w.qT = 0.13; } }
+            const e = w.tgt && !w.tgt.dead ? w.tgt : this.pick(t, def, t.mode);
+            // Sehr schnelle Folgen (unter BAL.minGap) werden zu weniger, dafür entsprechend stärkeren Schüssen gebündelt
+            if (e) { const k = Math.max(1, BAL.minGap * rm / def.cd); this.fire(t, name, def, e, -1, k); w.t = Math.max(w.t, -def.cd * k) + def.cd * k; if (def.salvo > 1) { w.q = def.salvo - 1; w.qT = 0.13; } }
+            else w.t = lead;
           }
           continue;
         }
-        w.t -= dt * rm;
-        if (w.t <= 0) {
+        if (w.t <= lead) {
           const e = this.pick(t, def, t.mode);
-          if (e) { w.tgt = e; w.wind = def.windup / Math.max(1, rm * 0.6); t.aim = Math.atan2(e.y - t.y, e.x - t.x); this.emit({ t: 'windup', id: t.id, w: name, dur: w.wind }); }
-          else w.t = 0.08;
+          if (e) { w.tgt = e; w.wind = Math.max(0, w.t) / rm; t.aim = Math.atan2(e.y - t.y, e.x - t.x); this.emit({ t: 'windup', id: t.id, w: name, dur: w.wind }); }
+          else w.t = lead + 0.08;
         }
       }
       if (t.stats.drones) { // Minidrohnen schießen reihum

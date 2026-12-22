@@ -1,6 +1,6 @@
 // Gegner-Darstellung: je Typ wenige InstancedMeshes (Rumpf, Leuchtteile, bewegte Teile), Bosse als eigene Rigs.
 import * as THREE from 'three';
-import { Rig, MAT, toonGrad, ease, clamp01 } from './build.js';
+import { Rig, MAT, ease, clamp01 } from './build.js';
 import { ENEMIES } from '../data/enemies.js';
 
 const PI = Math.PI, H = PI / 2, sin = Math.sin, cos = Math.cos, Zr = [H, 0, 0];
@@ -77,7 +77,7 @@ const M = new THREE.Matrix4(), B = new THREE.Matrix4(), L = new THREE.Matrix4(),
 export class EnemyView {
   constructor(scene) {
     this.scene = scene; this.types = {}; this.bosses = new Map();
-    const ghostMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGrad, transparent: true, opacity: 0.42, depthWrite: false });
+    const ghostMat = MAT.cloak;
     const mk = (geo, mat, cap) => { const m = new THREE.InstancedMesh(geo, mat, cap); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, C.set('#fff')); m.instanceColor.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
     for (const id in DEF) {
       const d = DEF[id], cap = id === 'swirl' || id === 'runner' ? 420 : id === 'glider' || id === 'armor' ? 260 : 140, [gb, gg] = geoOf(d.main);

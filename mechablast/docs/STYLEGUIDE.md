@@ -1,8 +1,8 @@
 # Styleguide – MECHA BLAST
 
 ## Bildsprache
-- **3D-Cartoon:** klare Grundformen, abgeschrägte Kanten, kräftige Flächenfarben, Stufen-Schattierung (Toon),
-  dunkler Umriss über Randlicht, leuchtende Energieteile.
+- **3D-Cartoon:** klare Grundformen, abgeschrägte Kanten, kräftige Flächenfarben. Roboter mit Lack-Glanz
+  und weichen eingebackenen Schatten, Gegner mit Stufen-Schattierung (Toon); leuchtende Energieteile.
 - **Lesbarkeit zuerst:** Jede Roboterklasse hat eine Leitfarbe und eine eigene Silhouette.
   FLITZ = Cyan/Weiß, BOLLWERK = Orange/Anthrazit, FUNKE = Grün/Creme. Gegner = Rost, Violett, Rot.
 - **Pfadfarben:** A = Gelb `#ffd23f`, B = Rot `#ff5a4e`, C = Cyan `#3fe0ff`. Bauteile eines Pfads tragen dessen Akzent.

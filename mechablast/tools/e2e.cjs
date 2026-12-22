@@ -30,7 +30,9 @@ const layout = p => p.evaluate(() => {
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  let p = await open(b, { width: 1366, height: 768 });
+  const PART = process.env.PART || ''; let p; // PART=1 Ablauf, PART=2 Bildschirmgrößen (parallel startbar), leer = beides
+  if (PART !== '2') {
+  p = await open(b, { width: 1366, height: 768 });
 
   console.log('Hauptmenü');
   ok('Startseite mit Logo und vier Knöpfen', await p.locator('.home nav .btn').count() === 4 && await p.locator('.home .logo').isVisible());
@@ -79,7 +81,8 @@ const layout = p => p.evaluate(() => {
   console.log('Upgrade-Fenster');
   { const t = await at(p, -8, -3); await p.mouse.click(t.x, t.y); await p.waitForTimeout(350); }
   ok('Roboter antippen öffnet das Fenster', await p.locator('#panel').isVisible() && await W(p, () => MB.app.hud.sel === MB.world.towers[0].id));
-  ok('Fenster-Layout', (await layout(p)).length === 0, JSON.stringify(await layout(p)));
+  await W(p, () => Promise.all(document.getElementById('panel').getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished))); // erst messen, wenn es steht
+  { const l = await layout(p); ok('Fenster-Layout', l.length === 0, JSON.stringify(l)); }
   ok('Fenster zeigt Name, 3 Pfade, Vorschau, Zielwahl, Verkaufen', await W(p, () => { const e = document.getElementById('panel'); return e.querySelectorAll('.up').length === 3 && !!e.querySelector('.pvbox canvas') && !!e.querySelector('[data-a=mode]') && !!e.querySelector('[data-a=sell]') && e.textContent.includes('FLITZ'); }));
   await p.click('#panel .buy[data-p="0"]'); await p.waitForTimeout(100);
   ok('Upgrade gekauft: Stufe 1-0-0, Schrott abgezogen, Modell umgebaut', await W(p, () => { const t = MB.world.towers[0]; return t.tiers.join() === '1,0,0' && MB.world.coins === 80 && MB.game.view.tv.get(t.id).model.tiers[0] === 1; }));
@@ -147,9 +150,10 @@ const layout = p => p.evaluate(() => {
   ok('Großkampf läuft ohne Absturz', perf.towers >= 25); await shot(p, '14-grosskampf');
   const sim = await W(p, () => { const t = performance.now(); MB.step(5); return (performance.now() - t) / 300; }); console.log(`  Simulation + Ereignisse: ${sim.toFixed(2)} ms je Schritt`); ok('Simulationsschritt unter 4 ms', sim < 4);
   await p.context().close();
+  }
 
-  console.log('Bildschirmgrößen');
-  for (const [name, vp, touch] of [['1920x1080', { width: 1920, height: 1080 }], ['1280x720', { width: 1280, height: 720 }], ['iphone-quer', { width: 844, height: 390 }, 1], ['iphone-hoch', { width: 390, height: 844 }, 1], ['klein', { width: 640, height: 360 }]]) {
+  if (PART !== '1') console.log('Bildschirmgrößen');
+  if (PART !== '1') for (const [name, vp, touch] of [['1920x1080', { width: 1920, height: 1080 }], ['1280x720', { width: 1280, height: 720 }], ['iphone-quer', { width: 844, height: 390 }, 1], ['iphone-hoch', { width: 390, height: 844 }, 1], ['klein', { width: 640, height: 360 }]]) {
     p = await open(b, vp, touch); let l = await layout(p); ok(`${name}: Menü`, l.length === 0, JSON.stringify(l)); await shot(p, `20-${name}-menu`);
     await W(p, () => { MB.start('dunes', 'normal'); const w = MB.world; w.coins = 9999; const spot = () => { for (let x = -4; x < 16; x += 0.5) for (let y = -8; y < 8; y += 0.5) if (w.canPlace('flitz', x, y)) return [x, y]; }; let q = spot(); w.place('bollwerk', q[0], q[1], { free: true, tiers: [5, 2, 0] }); q = spot(); w.place('funke', q[0], q[1], { free: true, tiers: [0, 2, 5] }); window.SPOT = spot(); }); await p.waitForTimeout(500);
     l = await layout(p); ok(`${name}: HUD`, l.length === 0, JSON.stringify(l));

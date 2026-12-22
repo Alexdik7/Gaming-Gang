@@ -1,6 +1,6 @@
 // Hauptmenü-Szene (Hangar mit den Robotern) und kleine 3D-Vorschau für Upgrade-Fenster und Symbole.
 import * as THREE from 'three';
-import { Rig, clamp01 } from './build.js';
+import { Rig, useEnv, clamp01 } from './build.js';
 import { buildRobot, animateRobot, newAnimState } from './robots.js';
 import { enemyModel } from './enemies.js';
 import { ROBOT_IDS, ROBOTS, buildStats } from '../data/robots.js';
@@ -80,7 +80,7 @@ export class Preview {
   constructor(size = 256) {
     this.cv = document.createElement('canvas'); this.cv.className = 'pv';
     this.ren = new THREE.WebGLRenderer({ canvas: this.cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); this.ren.outputColorSpace = THREE.SRGBColorSpace; this.ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); this.ren.setSize(size, size, false);
-    this.scene = new THREE.Scene(); this.scene.add(new THREE.HemisphereLight('#cfe0ff', '#2a2f4a', 1.9)); const sun = new THREE.DirectionalLight('#ffffff', 2.3); sun.position.set(3, 7, 6); this.scene.add(sun);
+    this.scene = new THREE.Scene(); this.scene.environment = useEnv(this.ren); this.scene.add(new THREE.HemisphereLight('#cfe0ff', '#2a2f4a', 1.9)); const sun = new THREE.DirectionalLight('#ffffff', 2.3); sun.position.set(3, 7, 6); this.scene.add(sun);
     this.cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60); this.g = new THREE.Group(); this.scene.add(this.g);
     const ped = new Rig(); ped.joint('d', 'root'); ped.cyl('d', 1.35, 1.5, 0.16, [0, -0.08, 0], '#273049', { seg: 12 }).tor('d', 1.35, 0.04, [0, 0.01, 0], '#3fe0ff', { r: [H, 0, 0], glow: 1.6 }); ped.bake(); this.scene.add(ped.root);
     this.model = null; this.en = null; this.spin = 0.6; this.auto = true; this.s = newAnimState(); this.modAge = {};

@@ -11,6 +11,6 @@ export const ENEMIES = {
   centurion:{ name: 'Zenturio', hp: 440, speed: 1.19, reward: 85, leak: 8, r: 0.62, armor: 4, shield: 160, split: ['runner', 4], elite: true, info: 'Elite mit Schild, der sich nach kurzer Ruhe wieder auflädt. Zerfällt in Läufer.' },
   brood:    { name: 'Schwarmmutter', hp: 320, speed: 1.1, reward: 60, leak: 8, r: 0.66, spawn: { type: 'swirl', every: 2.4 }, info: 'Setzt unterwegs Schwirrer aus.' },
   breaker:  { name: 'BRECHER', hp: 2600, speed: 0.61, reward: 900, leak: 50, r: 1.5, armor: 2, boss: 'breaker', info: 'Boss. Ruft Verstärkung, hebt einen Schild und stampft Roboter im roten Kreis aus.' },
-  leviathan:{ name: 'LEVIATHAN', hp: 30000, speed: 0.47, reward: 2500, leak: 9999, r: 1.9, armor: 6, fly: true, boss: 'leviathan', info: 'Boss. Fliegender Träger: Zielstrahl auf den wertvollsten Roboter, setzt Gleiter aus, Schild im Wechsel.' },
+  leviathan:{ name: 'LEVIATHAN', hp: 15000, speed: 0.47, reward: 2500, leak: 9999, r: 1.9, armor: 6, fly: true, boss: 'leviathan', info: 'Boss. Fliegender Träger: Zielstrahl auf den wertvollsten Roboter, setzt Gleiter aus, Schild im Wechsel. Erreicht er den Kern, ist der Einsatz verloren.' },
 };
 export const ENEMY_IDS = Object.keys(ENEMIES);
