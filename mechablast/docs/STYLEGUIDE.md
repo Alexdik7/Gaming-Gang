@@ -4,7 +4,7 @@
 - **3D-Cartoon:** klare Grundformen, abgeschrägte Kanten, kräftige Flächenfarben. Roboter mit Lack-Glanz
   und weichen eingebackenen Schatten, Gegner ebenso, aber kantiger und in Eisen + einer Warnfarbe je Typ; leuchtende Energieteile.
 - **Lesbarkeit zuerst:** Jede Roboterklasse hat eine Leitfarbe und eine eigene Silhouette.
-  FLITZ = Cyan/Weiß, BOLLWERK = Orange/Anthrazit, FUNKE = Grün/Creme. Gegner = Rost, Violett, Rot.
+  FLITZ = Cyan/Weiß, BOLLWERK = Orange/Anthrazit, FUNKE = Grün/Creme, LUCHS = Rosa/Flieder. Gegner = Rost, Violett, Rot.
 - **Pfadfarben:** A = Gelb `#ffd23f`, B = Rot `#ff5a4e`, C = Cyan `#3fe0ff`. Bauteile eines Pfads tragen dessen Akzent.
 - **Schaden ohne Blut:** Funken, Rauch, Öl, Schrauben und Platten, Explosionen, Lichtbögen.
 
@@ -23,4 +23,4 @@
 - Angriffe: Vorlauf (Zielen) → Abschuss mit Rückstoß → Nachlauf. Projektil startet an der Mündung.
 
 ## Ton
-Alles per WebAudio erzeugt. FLITZ: helle, kurze Impulse. BOLLWERK: tiefe Schläge und Zischen. FUNKE: weiche Sinus-Klänge.
+Alles per WebAudio erzeugt. FLITZ: helle, kurze Impulse. BOLLWERK: tiefe Schläge und Zischen. FUNKE: weiche Sinus-Klänge. LUCHS: harter, kurzer Knall.

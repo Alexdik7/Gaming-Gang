@@ -61,6 +61,17 @@ test('Schussfolge: tatsächliche Schüsse je Sekunde entsprechen der Anzeige', (
   }
 });
 
+test('LUCHS: Treffer sofort, Querschläger, Markierung, Volltreffer, Fähigkeiten', () => {
+  const mk = tiers => { const w = rich(), sp = spots(w)[0], t = w.place('luchs', sp.x, sp.y, { free: true, tiers }); t.down = 0; w.waveActive = true; return [w, t]; };
+  const foes = (w, n, hp = 1e6) => { let d = 0, bd = 1e9; const t = w.towers[0]; for (let i = 0; i < w.path.n; i++) { const q = Math.hypot(w.path.xs[i] - t.x, w.path.ys[i] - t.y); if (q < bd) { bd = q; d = i / w.path.n * w.path.len; } } const o = []; for (let i = 0; i < n; i++) { const e = w.spawn('runner', d + i * 0.8); e.hp = e.max = hp; e.speed = 0; o.push(e); } return o; };
+  { const [w, t] = mk([0, 0, 0]), [e] = foes(w, 1); w.fire(t, 'rifle', t.stats.weapons.rifle, e); assert.equal(e.max - e.hp, 10); assert.equal(w.shots.length, 0); }
+  { const [w, t] = mk([0, 2, 0]), o = foes(w, 5); w.fire(t, 'rifle', t.stats.weapons.rifle, o[2]); assert.equal(o.filter(e => e.hp < e.max).length, 3); }
+  { const [w, t] = mk([0, 0, 2]), [e] = foes(w, 1); w.fire(t, 'rifle', t.stats.weapons.rifle, e); const h = e.hp; assert.ok(e.markT > 0); w.damage(e, 100, 99, 0, null); assert.ok(Math.abs(h - e.hp - 115) < 1e-6); for (let i = 0; i < 60; i++) { t.stun = 9; w.step(); } assert.ok(e.markT < 3.2); }
+  { const [w, t] = mk([4, 0, 0]), [e] = foes(w, 1), d = []; for (let i = 0; i < 4; i++) { const h = e.hp; w.fire(t, 'rifle', t.stats.weapons.rifle, e); d.push(h - e.hp); } assert.equal(d[3], d[0] * 4); }
+  { const [w, t] = mk([5, 0, 0]), [e] = foes(w, 1); assert.ok(w.ability(t.id, 'orbital')); for (let i = 0; i < 70; i++) w.step(); assert.ok(e.max - e.hp >= 4000); }
+  { const [w, t] = mk([0, 0, 4]), o = foes(w, 4); assert.ok(w.ability(t.id, 'hunt')); for (let i = 0; i < 40; i++) w.step(); assert.ok(o.every(e => e.markT > 5 && e.mark === 0.25)); }
+});
+
 test('Werkstatt: jede Verbesserung wirkt, ist bezahlbar und übersteht Speichern', () => {
   const all = Object.fromEntries(PERK_IDS.map(k => [k, perkMax(k)])), a = new World({}), b = new World({ perks: all });
   for (const k of PERK_IDS) { assert.ok(PERKS[k].name && PERKS[k].d(1)); for (let n = 0; n < perkMax(k); n++) assert.ok(perkCost(k, n) > 0); assert.notDeepEqual(perkFx({ [k]: 1 }), perkFx({}), k); }
@@ -196,7 +207,7 @@ test('Balance-Anker: Bot gewinnt Leicht auf jeder Karte und übersteht auf Norma
 });
 
 test('Stabilität: 400 Gegner und 30 Roboter laufen ohne Fehler und schnell genug', () => {
-  const w = rich(); const sp = spots(w); for (let i = 0; i < 30; i++) { const s = sp[i * 3]; const t = w.place(ROBOT_IDS[i % 3], s.x, s.y); if (t) { for (let k = 0; k < 4; k++) w.upgrade(t.id, i % 3); } }
+  const w = rich(); const sp = spots(w); for (let i = 0; i < 30; i++) { const s = sp[i * 3]; const t = w.place(ROBOT_IDS[i % ROBOT_IDS.length], s.x, s.y); if (t) { for (let k = 0; k < 4; k++) w.upgrade(t.id, i % 3); } }
   w.wave = 30; w.waveActive = true; for (let i = 0; i < 400; i++) { const e = w.spawn(['colossus', 'armor', 'glider', 'centurion'][i % 4], (i % 100) * 0.6); e.hp = e.max = 5e4; }
   const t0 = performance.now(); for (let i = 0; i < 600; i++) { w.step(); if (i % 60 === 0) for (const t of w.towers) for (const a in t.ab) w.ability(t.id, a); w.ev.length = 0; }
   const ms = (performance.now() - t0) / 600; assert.ok(ms < 8, `Schritt dauert ${ms.toFixed(2)} ms`);

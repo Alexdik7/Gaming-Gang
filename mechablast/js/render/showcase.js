@@ -5,7 +5,7 @@ import { buildRobot, animateRobot, newAnimState } from './robots.js';
 import { enemyModel } from './enemies.js';
 import { ROBOT_IDS, ROBOTS, buildStats } from '../data/robots.js';
 
-const H = Math.PI / 2;
+const H = Math.PI / 2, botX = i => (i - 1) * 3.3; // Podeste der Roboter in der Hangar-Szene
 
 // Vorführ-Animation: Roboter zeigt abwechselnd Leerlauf und seinen Angriff
 export function demo(s, dt, type, stats) {
@@ -33,8 +33,8 @@ export class MenuScene {
     this.spot = []; for (const [x, col] of [[-6, '#3fe0ff'], [6, '#ff4fd8']]) { const l = new THREE.PointLight(col, 60, 30, 1.6); l.position.set(x, 5, 4); sc.add(l); this.spot.push(l); }
     // Hangar: Boden, Podeste, Ringe, Lichtleisten
     const r = new Rig(); r.joint('d', 'root');
-    r.cyl('d', 13, 13, 0.3, [0, -0.15, 0], '#131c36', { seg: 12 }).tor('d', 13, 0.12, [0, 0.02, 0], '#3fe0ff', { r: [H, 0, 0], glow: 1.6 }).tor('d', 9, 0.05, [0, 0.02, 0], '#2b3a66', { r: [H, 0, 0] });
-    for (let i = -1; i <= 2; i++) { const x = i === 2 ? 9.5 : i * 3.6, z = i === 2 ? -1 : 0; r.cyl('d', 1.5, 1.7, 0.3, [x, 0.15, z], '#273049', { seg: 12 }).tor('d', 1.5, 0.05, [x, 0.31, z], i === 2 ? '#ff5a4e' : ROBOTS[ROBOT_IDS[i + 1]].col, { r: [H, 0, 0], glow: 1.8 }); }
+    r.cyl('d', 16, 16, 0.3, [0, -0.15, 0], '#131c36', { seg: 12 }).tor('d', 16, 0.12, [0, 0.02, 0], '#3fe0ff', { r: [H, 0, 0], glow: 1.6 }).tor('d', 9, 0.05, [0, 0.02, 0], '#2b3a66', { r: [H, 0, 0] });
+    for (let i = 0; i <= ROBOT_IDS.length; i++) { const foe = i === ROBOT_IDS.length, x = foe ? 12 : botX(i), z = foe ? -1 : 0; r.cyl('d', 1.5, 1.7, 0.3, [x, 0.15, z], '#273049', { seg: 12 }).tor('d', 1.5, 0.05, [x, 0.31, z], foe ? '#ff5a4e' : ROBOTS[ROBOT_IDS[i]].col, { r: [H, 0, 0], glow: 1.8 }); }
     for (let i = 0; i < 9; i++) { const a = -2.6 + i * 0.65, x = Math.sin(a) * 17, z = -Math.cos(a) * 12 - 2, h = 6 + (i % 3) * 3; r.box('d', 1.6, h, 1.6, [x, h / 2, z], '#161f3c').box('d', 0.12, h * 0.8, 0.12, [x, h / 2, z + 0.82], i % 2 ? '#ff4fd8' : '#3fe0ff', { glow: 1.5 }); }
     for (let i = 0; i < 5; i++) r.box('d', 26 - i * 3, 0.1, 0.1, [0, 9 + i * 0.9, -13 - i], '#2b3a66');
     r.bake(); sc.add(r.root);
@@ -42,7 +42,7 @@ export class MenuScene {
     // Sterne/Funken
     const n = 300, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - 0.5) * 70; p[i * 3 + 1] = Math.random() * 26; p[i * 3 + 2] = -6 - Math.random() * 40; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); this.stars = new THREE.Points(g, new THREE.PointsMaterial({ color: '#9fd8ff', size: 0.12, transparent: true, opacity: 0.8 })); sc.add(this.stars);
-    this.bots = ROBOT_IDS.map((id, i) => this.makeBot(id, [0, 0, 0], (i - 1) * 3.6, i));
+    this.bots = ROBOT_IDS.map((id, i) => this.makeBot(id, [0, 0, 0], botX(i), i));
     this.enemy = null; this.t = 0;
   }
   makeBot(id, tiers, x, i) {
@@ -59,7 +59,7 @@ export class MenuScene {
   rotate(id, d) { const b = this.bots.find(o => o.id === id); if (b) b.spin += d; }
   showEnemy(type) {
     if (this.enemy) { this.scene.remove(this.enemy.root); this.enemy.dispose(); this.enemy = null; }
-    if (type) { this.enemy = enemyModel(type); this.enemy.root.position.set(9.5, 0.3, -1); this.scene.add(this.enemy.root); this.enemy.spin = 0.5; }
+    if (type) { this.enemy = enemyModel(type); this.enemy.root.position.set(12, 0.3, -1); this.scene.add(this.enemy.root); this.enemy.spin = 0.5; }
   }
   rotateEnemy(d) { if (this.enemy) this.enemy.spin += d; }
   update(dt) {

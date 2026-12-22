@@ -30,9 +30,9 @@ export class Menu {
     const st = this.app.stage, ms = this.app.menuScene, port = st.h > st.w, s = this.scr;
     if (s !== 'codex') ms.showEnemy(null);
     if (s === 'hangar') { const x = ms.bots.find(b => b.id === this.robot).x; port ? st.menuCam([x, 3.4, 9.5], [x, -0.3, 0], snap) : st.menuCam([x - 1.5, 2.5, 8.2], [x - 1.5, 1.45, 0], snap); }
-    else if (s === 'codex') port ? st.menuCam([9.5, 3.2, 7.5], [9.5, -0.3, -1], snap) : st.menuCam([9.5, 2.3, 6.6], [9.5, 1.25, -1], snap);
+    else if (s === 'codex') port ? st.menuCam([12, 3.2, 7.5], [12, -0.3, -1], snap) : st.menuCam([12, 2.3, 6.6], [12, 1.25, -1], snap);
     else if (s === 'play' || s === 'workshop') st.menuCam([0, 9, 21], [0, 3, 0], snap);
-    else port ? st.menuCam([0, 4.5, 24], [0, -2.2, 0], snap) : st.menuCam([-2.6, 3.1, 13.6], [-2.6, 1.7, 0], snap);
+    else port ? st.menuCam([1.65, 5.2, 31], [1.65, -3, 0], snap) : st.menuCam([-3.9, 4, 21], [-3.9, 1.7, 0], snap);
   }
   after() { if (this.scr === 'play') for (const c of this.el.querySelectorAll('canvas[data-m]')) this.thumb(c, c.dataset.m); }
   refresh() { const sc = this.el.querySelector('.scroll'), y = sc ? sc.scrollTop : 0; this.el.innerHTML = this['s_' + this.scr](); this.el.firstElementChild.style.animation = 'none'; this.after(); const s2 = this.el.querySelector('.scroll'); if (s2) s2.scrollTop = y; }
@@ -85,7 +85,7 @@ export class Menu {
       <div class="card set scroll"><label>Effekte <input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-s="sfx"></label><label>Musik <input type="range" min="0" max="1" step="0.05" value="${s.music}" data-s="music"></label>
       <label>Grafik ${seg('quality', [['auto', 'Auto'], [0, 'Niedrig'], [1, 'Mittel'], [2, 'Hoch']])}</label><label>Partikel ${seg('fx', [[0.5, 'Wenig'], [1, 'Normal'], [1.5, 'Viel']])}</label>
       <label>Spielstand <button class="btn sm warn" data-a="wipe">Löschen …</button></label>
-      <p style="margin:0;font-size:11px;color:var(--dim)">Tasten: Leertaste = Welle/Tempo · 1–3 = Roboter wählen · Y/X/C = Pfad A/B/C kaufen · T = Zielwahl · Entf = Verkaufen · P = Pause · Esc = Abbrechen</p></div></div>`;
+      <p style="margin:0;font-size:11px;color:var(--dim)">Tasten: Leertaste = Welle/Tempo · 1–4 = Roboter wählen · Y/X/C = Pfad A/B/C kaufen · T = Zielwahl · Entf = Verkaufen · P = Pause · Esc = Abbrechen</p></div></div>`;
   }
 
   // ───────── Aktionen ─────────

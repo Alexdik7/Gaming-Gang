@@ -107,7 +107,7 @@ input[type=range] { accent-color: var(--acc); width: 55%; height: 28px; touch-ac
 #bossbar .bar { flex: 1; height: 10px; background: rgba(10,10,20,.8); box-shadow: 0 0 0 2px #000; } #bossbar .bar i { background: linear-gradient(90deg, #ff3b3b, #ff9a3d); } #bossbar .bar u { position: absolute; left: 0; top: 0; height: 4px; background: var(--acc); }
 #side { position: absolute; right: 0; top: calc(var(--topH) + var(--st)); bottom: 0; width: calc(var(--sideW) + var(--sr)); padding: 6px calc(6px + var(--sr)) calc(6px + var(--sb)) 6px; display: flex; flex-direction: column; gap: 6px; background: linear-gradient(270deg, rgba(8,12,28,.96), rgba(8,12,28,.8)); border-left: 2px solid var(--line); }
 #shop { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; scrollbar-width: none; touch-action: none; }
-.rc { position: relative; flex: none; height: 84px; background: #0d1430 center 0/86% no-repeat; box-shadow: inset 0 0 0 2px var(--line); clip-path: var(--cut); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: grab; touch-action: none; transition: transform .1s, box-shadow .15s, filter .15s; }
+.rc { position: relative; flex: 0 1 84px; min-height: 0; min-width: 0; height: 84px; background: #0d1430 center 0/86% no-repeat; box-shadow: inset 0 0 0 2px var(--line); clip-path: var(--cut); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: grab; touch-action: none; transition: transform .1s, box-shadow .15s, filter .15s; }
 .rc:hover { box-shadow: inset 0 0 0 2px var(--rc); transform: translateX(-3px); } .rc.drag, .rc.arm { box-shadow: inset 0 0 0 3px var(--rc); filter: brightness(1.3); } .rc:active { cursor: grabbing; }
 .rc.poor { filter: grayscale(.9) brightness(.55); } .rc b { font: 800 11px var(--head); letter-spacing: .1em; text-shadow: 0 1px 2px #000; } .rc span { font: 700 13px var(--head); color: var(--gold); background: rgba(0,0,0,.55); width: 100%; text-align: center; }
 .go { flex: none; height: 62px; background: linear-gradient(180deg, #46e88a, #159a52); color: #04160c; clip-path: var(--cut); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 800 24px var(--head); line-height: 1; transition: transform .09s, filter .15s; }
@@ -154,7 +154,7 @@ input[type=range] { accent-color: var(--acc); width: 55%; height: 28px; touch-ac
 @media (orientation: portrait) {
   :root { --sideH: 86px; }
   #side { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: calc(var(--sideH) + var(--sb)); flex-direction: row; padding: 6px calc(6px + var(--sr)) calc(6px + var(--sb)) calc(6px + var(--sl)); border-left: 0; border-top: 2px solid var(--line); background: linear-gradient(0deg, rgba(8,12,28,.96), rgba(8,12,28,.84)); }
-  #shop { flex-direction: row; } .rc { width: 78px; height: auto; } .rc:hover { transform: translateY(-3px); } .go { width: 74px; height: auto; }
+  #shop { flex-direction: row; } .rc { flex: 0 1 78px; width: auto; height: auto; } .rc b { font-size: 10px; letter-spacing: .04em; } .rc:hover { transform: translateY(-3px); } .go { width: 74px; height: auto; }
   #abil { bottom: calc(var(--sideH) + var(--sb) + 8px); max-width: 90vw; }
   #panel, #panel.left, #panel.right { left: 6px; right: 6px; width: auto; top: auto; bottom: calc(var(--sideH) + var(--sb) + 6px); max-height: 46%; animation-name: pUp; } @keyframes pUp { from { opacity: 0; transform: translateY(30px); } }
   #hint { bottom: calc(var(--sideH) + var(--sb) + 64px); }
@@ -162,11 +162,11 @@ input[type=range] { accent-color: var(--acc); width: 55%; height: 28px; touch-ac
   .hangar .cols, .codex .cols { flex-direction: column-reverse; } .hgl, .cgrid, .cinfo { width: 100%; } .hgl { max-height: 52%; } .cgrid { grid-template-columns: repeat(6, 1fr); max-height: 34%; } .cinfo { align-self: stretch; }
   .wallet { font-size: 17px; padding: 6px 10px; } .sub header { gap: 9px; } .sub header h2 { font-size: 21px; } .wsg { grid-template-columns: 1fr; }
   .home { align-items: center; } .home .logo { text-align: center; } .home nav { width: min(320px, 86vw); }
-  .wave { padding: 0 8px; letter-spacing: .04em; font-size: 12px; white-space: nowrap; } .wave b { font-size: 14px; } .home nav { margin-top: auto; margin-bottom: 5vh; } .stat { min-width: 56px; font-size: 16px; padding: 0 7px 0 5px; }
+  .wave { padding: 0 8px; letter-spacing: .04em; font-size: 12px; white-space: nowrap; } .wave b { font-size: 14px; } .home nav { margin-top: auto; margin-bottom: 5vh; } .stat { flex: none; min-width: 56px; font-size: 15px; letter-spacing: 0; padding: 0 9px 0 5px; gap: 3px; } #top { gap: 5px; } .wave { min-width: 0; } .tbtn { padding: 0 6px; letter-spacing: .04em; min-width: 34px; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   :root { --topH: 40px; --sideW: 80px; --panelW: 272px; }
-  .rc { height: 68px; } .go { height: 50px; font-size: 20px; } .pvbox { width: 88px; height: 88px; } .btn { min-height: 38px; font-size: 15px; padding: 5px 14px; } .home nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(420px, 62vw); } .home nav .pri { grid-column: 1 / -1; } .home nav .btn { padding: 5px 10px; }
+  .rc { flex-basis: 68px; height: 68px; } .rc b { font-size: 10px; letter-spacing: .04em; } .go { height: 50px; font-size: 20px; } .pvbox { width: 88px; height: 88px; } .btn { min-height: 38px; font-size: 15px; padding: 5px 14px; } .home nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(420px, 48vw); } .home nav .pri { grid-column: 1 / -1; } .home nav .btn { padding: 5px 10px; }
   .home .logo span { font-size: 26px; } .home .logo b { font-size: 40px; } .sub header h2 { font-size: 20px; } .mapc canvas { aspect-ratio: 5/2; } .mapc p { display: none; }
   .hpath p { min-height: 0; } .up .tx span, .pabd { display: none; } .up.open .tx span { display: block; }
   .ph { padding: 4px 6px 4px 10px; } .ph h3 { font-size: 17px; } .x { width: 30px; height: 30px; } .pvbox { width: 72px; height: 72px; } .pst { font-size: 11px; } .pbody { padding: 6px; gap: 5px; } .up { padding: 4px 6px; } .buy { width: 58px; min-height: 34px; } .tm { min-height: 30px; } .prow .ab { width: 32px; height: 32px; font-size: 15px; } .pf { padding: 4px 6px 6px; } .pf .btn { min-height: 34px; }

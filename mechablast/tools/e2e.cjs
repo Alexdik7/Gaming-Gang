@@ -170,12 +170,13 @@ const layout = p => p.evaluate(() => {
     p = await open(b, vp, touch); let l = await layout(p); ok(`${name}: Menü`, l.length === 0, JSON.stringify(l)); await shot(p, `20-${name}-menu`);
     await W(p, () => { MB.start('dunes', 'normal'); const w = MB.world; w.coins = 9999; const spot = () => { for (let x = -4; x < 16; x += 0.5) for (let y = -8; y < 8; y += 0.5) if (w.canPlace('flitz', x, y)) return [x, y]; }; let q = spot(); w.place('bollwerk', q[0], q[1], { free: true, tiers: [5, 2, 0] }); q = spot(); w.place('funke', q[0], q[1], { free: true, tiers: [0, 2, 5] }); window.SPOT = spot(); }); await p.waitForTimeout(500);
     l = await layout(p); ok(`${name}: HUD`, l.length === 0, JSON.stringify(l));
-    await W(p, () => MB.app.hud.select(MB.world.towers[0].id)); await p.waitForTimeout(1200); l = await layout(p); ok(`${name}: Upgrade-Fenster`, l.length === 0, JSON.stringify(l)); await shot(p, `21-${name}-hud`);
+    await W(p, () => MB.app.hud.select(MB.world.towers[0].id)); await p.waitForTimeout(1200); await p.waitForFunction(() => !document.getElementById('panel').getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity)); l = await layout(p); ok(`${name}: Upgrade-Fenster`, l.length === 0, JSON.stringify(l)); await shot(p, `21-${name}-hud`);
     if (touch) { // Ziehen mit dem Finger (Zeigerereignisse vom Typ „touch“)
       await W(p, () => MB.app.hud.select(0)); const c = await p.locator('.rc[data-r="flitz"]').boundingBox(), sp = await W(p, () => SPOT), t = await at(p, sp[0], sp[1]);
       await W(p, ([cx, cy, tx, ty]) => { const ev = (n, x, y, el) => el.dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true })); const card = document.querySelector('.rc[data-r="flitz"]'); ev('pointerdown', cx, cy, card); for (let i = 1; i <= 6; i++) ev('pointermove', cx + (tx - cx) * i / 6, cy + (ty + 54 - cy) * i / 6, window); ev('pointerup', tx, ty + 54, window); }, [c.x + 20, c.y + 20, t.x, t.y]);
       await p.waitForTimeout(100); ok(`${name}: Ziehen mit dem Finger setzt den Roboter`, await W(p, () => MB.world.towers.length === 3 && Math.abs(MB.world.towers[2].x - SPOT[0]) < 0.5));
     }
+    ok(`${name}: alle Roboter-Karten und fünfstelliger Schrott voll sichtbar`, await W(p, () => { MB.world.coins = 88888; MB.app.hud.update(0); const q = document.getElementById('shop').getBoundingClientRect(), c = [...document.querySelectorAll('.rc')], s = [...document.querySelectorAll('#hud .stat')]; return c.length === 4 && c.every(e => { const r = e.getBoundingClientRect(); return r.right <= q.right + 1 && r.bottom <= q.bottom + 1 && r.height > 40 && r.width > 40; }) && s.every(e => e.scrollWidth <= e.clientWidth + 1); }));
     await p.context().close();
   }
   await b.close();

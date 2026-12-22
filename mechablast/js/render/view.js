@@ -10,7 +10,7 @@ import { PATH_COL } from '../config.js';
 
 const H = Math.PI / 2, V = new THREE.Vector3(), V2 = new THREE.Vector3(), D = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), C = new THREE.Color(), ZA = new THREE.Vector3(0, 0, 1);
 const SHOT = { bolt: ['#7df0ff', 0.09, 0.42], blast: ['#ffb040', 0.13, 0.3], plasma: ['#ff5ae0', 0.24, 0.3], shell: ['#ffe9a0', 0.1, 0.5] };
-const WCOL = { bolt: '#7df0ff', blast: '#ffb040', plasma: '#ff5ae0', rocket: '#ffb040', shell: '#ffe9a0', canister: '#ff7a2a', arc: '#9dffb8', rail: '#ff6a5a' };
+const WCOL = { bolt: '#7df0ff', blast: '#ffb040', plasma: '#ff5ae0', rocket: '#ffb040', shell: '#ffe9a0', canister: '#ff7a2a', arc: '#9dffb8', rail: '#ff6a5a', snipe: '#ff9ad6' };
 
 const RS = 1.18; // Roboter etwas größer als ihr Platzbedarf zeichnen – sie sind die Hauptdarsteller
 export class GameView {
@@ -100,6 +100,8 @@ export class GameView {
         case 'stun': if (tv) { tv.stunT = e.dur; fx.sparks(tv.g.position.x, 1.6, tv.g.position.z, 14, '#ffe08a'); fx.bolt(V.set(tv.g.position.x - 0.5, 2.2, tv.g.position.z), V2.set(tv.g.position.x + 0.5, 0.6, tv.g.position.z), '#ffe08a', 0.07, 0.25); au.play('stun'); } break;
         case 'wake': if (tv) { tv.stunT = 0; fx.ring(tv.g.position.x, tv.g.position.z, 0.3, 1.4, 0.3, '#59f08a'); au.play('wake'); } break;
         case 'resist': if (tv) { fx.ring(tv.g.position.x, tv.g.position.z, 1.3, 0.5, 0.3, '#3fe0ff', 1.2); au.play('resist'); } break;
+        case 'orbital': { const a = new THREE.Vector3(e.x, 30, e.y), b = new THREE.Vector3(e.x, 0, e.y); fx.beam(a, b, 1.5, 0.7, '#ff6fc0'); fx.beam(a, b, 0.6, 0.9, '#ffffff'); fx.explode(e.x, 0.8, e.y, 2.6, '#ff9ad6'); fx.ring(e.x, e.y, 0.4, e.r * 1.6, 0.6, '#ffffff'); fx.light(e.x, 2, e.y, '#ff6fc0', 22, 0.6); this.stage.shake = 0.9; au.play('beam'); au.play('boomL'); break; }
+        case 'hunt': fx.ring(e.x, e.y, 0.5, 26, 1.1, '#ff6fc0'); fx.ring(e.x, e.y, 0.5, 18, 0.9, '#ffffff'); break;
         case 'ability': if (tv) this.onAbility(tv, e); break;
         case 'shock': fx.ring(e.x, e.y, 0.5, e.r, 0.5, '#ffd23f', 0.1, 1); fx.ring(e.x, e.y, 0.3, e.r * 0.7, 0.4, '#ffffff'); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; fx.smoke(e.x + Math.cos(a) * e.r * 0.6, 0.2, e.y + Math.sin(a) * e.r * 0.6, 1, 0.9, 0.45); } this.stage.shake = 0.7; au.play('shock'); break;
         case 'emp': fx.ring(e.x, e.y, 0.5, e.r, 0.45, '#6ab8ff', 0.4, 1); fx.ring(e.x, e.y, 0.5, e.r, 0.7, '#ffffff', 1.2, 0.6); for (let i = 0; i < 8; i++) { const a = Math.random() * 6.283; fx.bolt(V.set(e.x, 2, e.y), V2.set(e.x + Math.cos(a) * e.r, 0.5, e.y + Math.sin(a) * e.r), '#9dd0ff', 0.08, 0.3, 0.6); } fx.light(e.x, 2, e.y, '#6ab8ff', 16, 0.4); au.play('emp'); break;
@@ -127,6 +129,10 @@ export class GameView {
     const col = WCOL[e.kind] || '#fff';
     switch (e.kind) {
       case 'arc': { let a = p; for (const pt of e.pts) { const b = new THREE.Vector3(pt[0], pt[2] ? 2.5 : 0.7, pt[1]); fx.bolt(a, b, '#9dffb8', 0.08, 0.16); fx.sparks(b.x, b.y, b.z, 3, '#9dffb8', 2, 2); a = b; } fx.flash(p.x, p.y, p.z, 0.8, '#9dffb8', 0.1); au.play('arc'); break; }
+      case 'snipe': {
+        let a = p, k = 0; for (const pt of e.pts) { const b = new THREE.Vector3(pt[0], pt[2] ? 2.5 : 0.7, pt[1]); fx.beam(a, b, (e.crit ? 0.3 : 0.13) * (k ? 0.7 : 1), e.crit ? 0.35 : 0.2, e.crit ? '#ffd23f' : '#ff6fc0'); fx.beam(a, b, 0.05, 0.28, '#ffffff'); fx.sparks(b.x, b.y, b.z, e.crit ? 8 : 4, e.crit ? '#ffd23f' : '#ff9ad6', 3, 3); a = b; k++; }
+        fx.muzzle(p, D, '#ffc4e6', e.crit ? 2.2 : 1.3); if (e.crit) { fx.ring(e.pts[0][0], e.pts[0][1], 0.2, 1.6, 0.3, '#ffd23f'); this.stage.shake = Math.max(this.stage.shake, 0.12); } au.play('snipe', { crit: e.crit }); break;
+      }
       case 'rail': { const b = new THREE.Vector3(e.x2, p.y * 0.6, e.y2); fx.beam(p, b, 0.34, 0.35, '#ff6a5a'); fx.beam(p, b, 0.12, 0.5, '#ffffff'); fx.muzzle(p, D, '#ff9a8a', 2.2); fx.smoke(p.x, p.y, p.z, 3, 0.6, 0.5); fx.light(p.x, p.y, p.z, '#ff6a5a', 9); this.stage.shake = Math.max(this.stage.shake, 0.2); au.play('rail'); break; }
       case 'beam': { const b = new THREE.Vector3(e.x2, 0.8, e.y2); fx.beam(p, b, 1.3, 0.6, '#ff5ae0'); fx.beam(p, b, 0.5, 0.8, '#ffffff'); fx.muzzle(p, D, '#ff5ae0', 3); fx.light(p.x, p.y, p.z, '#ff5ae0', 18, 0.5); this.stage.shake = 0.6; for (let i = 0; i < 10; i++) { const k = Math.random(); fx.sparks(p.x + (b.x - p.x) * k, 1, p.z + (b.z - p.z) * k, 3, '#ff9af0', 3, 3); } au.play('beam'); break; }
       case 'titan': { const b = new THREE.Vector3(e.x2, 1, e.y2); fx.beam(p, b, 0.7, 0.5, '#ffd23f'); fx.beam(p, b, 0.25, 0.8, '#ffffff'); fx.muzzle(p, D, '#ffe9a0', 3.5); fx.light(p.x, p.y, p.z, '#ffd23f', 20, 0.5); this.stage.shake = 0.9; au.play('titan'); break; }

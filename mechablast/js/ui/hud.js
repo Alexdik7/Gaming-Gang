@@ -9,7 +9,7 @@ import { BAL, PATH_COL, PATH_KEY, TARGET_MODES } from '../config.js';
 const $ = id => document.getElementById(id);
 const num = n => Math.round(n).toLocaleString('de-DE');
 const WHY = { rand: 'Zu nah am Kartenrand', weg: 'Der Weg muss frei bleiben', sperre: 'Hier ist kein Platz', besetzt: 'Zu nah an einem anderen Roboter' };
-const KIND = { bolt: 'Blaster', blast: 'Blaster', plasma: 'Plasma', rocket: 'Raketen', shell: 'Kanone', canister: 'Brandsatz', arc: 'Blitz', rail: 'Railgun' };
+const KIND = { bolt: 'Blaster', blast: 'Blaster', plasma: 'Plasma', rocket: 'Raketen', shell: 'Kanone', canister: 'Brandsatz', arc: 'Blitz', rail: 'Railgun', snipe: 'Gewehr' };
 const P = { x: 0, y: 0 };
 
 export class Hud {
@@ -145,10 +145,11 @@ export class Hud {
   statRows(t) {
     const st = t.stats, w = this.g.world, rows = [];
     for (const k in st.weapons) { const o = st.weapons[k], n = (o.multi > 1 ? o.multi + '×' : '') + (o.salvo > 1 ? o.salvo + '×' : ''); rows.push([KIND[o.kind] || k, `${n}${+(o.dmg * w.dmgMul(t)).toFixed(1)} · ${(w.rateMul(t) / o.cd).toFixed(1)}/s`]); }
-    rows.push(['Reichweite', w.range(t).toFixed(1)]);
+    rows.push(['Reichweite', w.range(t) > 50 ? 'ganze Karte' : w.range(t).toFixed(1)]);
     if (st.aura) { const a = st.aura, s = []; if (a.rate) s.push(`+${Math.round(a.rate * 100)} % Tempo`); if (a.dmg) s.push(`+${Math.round(a.dmg * 100)} % Schaden`); if (a.range) s.push(`+${Math.round(a.range * 100)} % Reichw.`); if (s.length) rows.push(['Feld', s.join('<br>')]); }
     if (st.eco) rows.push(['Je Welle', `+${st.eco.wave} Schrott` + (st.eco.lives ? `, +${st.eco.lives} ♥` : '')]);
     if (st.drones) rows.push(['Drohnen', st.drones]);
+    if (st.mark) rows.push(['Markierung', `+${Math.round(st.mark * 100)} % Schaden`]);
     if (st.detect) rows.push(['Sensor', 'sieht Getarnte']);
     return rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('') + `<dt>Abschüsse</dt><dd id="pKills">${num(t.kills)}</dd>`;
   }
@@ -267,7 +268,7 @@ export class Hud {
   advise(n) {
     const w = this.g.world; if (w.over || n > w.maxWave) return;
     const T = waveDef(n).map(g => ENEMIES[g.type]), first = this.app.save.d.games <= 1;
-    if (T.some(e => e.stealth) && !w.towers.some(t => t.stats.detect)) this.hint('Achtung, Getarnte kommen! Nötig: FLITZ Spezial 1 oder FUNKE Störfeld 2', 9000);
+    if (T.some(e => e.stealth) && !w.towers.some(t => t.stats.detect)) this.hint('Achtung, Getarnte kommen! Nötig: FLITZ Spezial 1, LUCHS Aufklärung 1 oder FUNKE Störfeld 2', 9000);
     else if (T.some(e => e.boss)) this.hint(`Nächste Welle: Boss ${T.find(e => e.boss).name}! Tipp: Roboter antippen, Ziel auf „Stärkster“`, 9000);
     else if (T.some(e => e.armor >= 3) && !w.towers.some(t => Object.values(t.stats.weapons).some(d => d.dmg + d.ap > 4))) this.hint('Panzerlinge kommen! BOLLWERK oder FLITZ Durchschlag hilft', 9000);
     else if (first && n === 2) this.hint('Tippe einen Roboter an, um ihn zu verbessern', 7000);

@@ -25,9 +25,16 @@ Wellen), keine Namen, Modelle, Grafiken oder Töne anderer Spiele.
 | **FLITZ** | Scout | schlank, Zweibeiner mit Rückwärtsknie, Antennenkopf, Armblaster | Schnellfeuer auf Einzelziele |
 | **BOLLWERK** | Heavy | breit, Kettenlaufwerk, Raketenbatterien auf den Schultern, Wurfarm | Flächenschaden, Panzerknacker |
 | **FUNKE** | Support | schwebende Kugel mit Ringantenne und zwei Greifarmen | Verstärkt Roboter, bremst Gegner, repariert |
+| **LUCHS** | Sniper | vierbeinige Raubkatze mit Pinselohren und langem Gewehr auf dem Rücken | Soforttreffer auf große Entfernung, Markierung |
 
 Jeder Roboter: 3 Pfade × 5 Stufen. **Mehrpfad-Regel:** höchstens zwei Pfade dürfen ausgebaut werden,
 einer bis Stufe 5, der andere bis Stufe 2.
+
+### LUCHS
+- A Kaliber: Einzelschaden bis Orbitalschlag · B Automatik: Tempo und Querschläger · C Aufklärung: enttarnt, markiert Ziele (alle Roboter +15/25/50 % Schaden), Reichweite ganze Karte. Zahlen: `js/data/robots.js`
+
+### Werkstatt (dauerhaft)
+- Kernsplitter ◆ je Welle (1/2/3 nach Modus), je Boss 10, je erster Auszeichnung 30/60/100; 9 Verbesserungen in `js/data/workshop.js`
 
 ### FLITZ
 - **A Schussfolge:** Zielerfassung · Schnelllader · Zwillingsblaster · Fächersalve · Hyper-Speed (Fähigkeit *Hyper-Speed*)

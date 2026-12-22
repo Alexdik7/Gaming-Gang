@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Rig, MAT, clamp01, pal, partAt } from './build.js';
 import { ENEMIES } from '../data/enemies.js';
 
+const MQ = new THREE.Quaternion(), ROT45 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 4);
 const PI = Math.PI, H = PI / 2, sin = Math.sin, cos = Math.cos, Zr = [H, 0, 0];
 const RU = '#b0683a', RD = '#7a4630', DK = '#2c2233', VI = '#8a5cff', EYE = '#ff3b3b', ST = '#9aa3b8', GO = '#e0b040', GRN = '#59f08a', WH = '#e8e4f0', YE = '#ffd23f';
 
@@ -142,6 +143,7 @@ export class EnemyView {
       }
       // Schatten
       if (nsh < 700) { const r = e.def.r * (e.fly ? 0.8 : 1.2); M.makeScale(r, 1, r); M.setPosition(e.x, 0.03, e.y); this.shadows.setMatrixAt(nsh++, M); }
+      if (e.markT > 0 && nb < 890) { const y = this.height[e.type] + 0.62; for (const [w, h, c] of [[0.42, 0.42, 0], [0.28, 0.28, 1]]) { M.compose(V.set(e.x, y, e.y), MQ.copy(camQuat).multiply(ROT45), S.set(w, h, 1)); this.bars.setMatrixAt(nb, M); this.bars.setColorAt(nb++, c ? C.setRGB(1, 0.3, 0.7) : C.setRGB(0.12, 0.02, 0.08)); } } // Zielmarkierung
       // Schild
       const d0 = DEF[e.type];
       if ((e.shield > 0 || e.inv) && ns < 80) { const r = e.def.r * (e.boss ? 2.4 : 1.9); M.makeScale(r, r, r); M.setPosition(e.x, e.boss ? this.height[e.type] * 0.55 + 0.1 : d0.y + d0.c, e.y); this.shields.setMatrixAt(ns, M); this.shields.setColorAt(ns++, e.inv ? C.setRGB(1.6, 1.4, 0.6) : C.setRGB(0.3, 0.9, 1.4)); }

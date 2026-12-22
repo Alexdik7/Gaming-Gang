@@ -219,6 +219,85 @@ function funkeAnim(r, s) {
   void spin;
 }
 
+// ───────────────────────── LUCHS (Sniper) ─────────────────────────
+const PK = '#ff6fc0';
+const LU = pal({ 0: ['#3a3350', '#f7efff', 0, 1.5], 1: ['#7a1850', PK], 5: ['#8a1a5a', '#ff9ad6', 1.6] });
+const LD = pal({ 0: ['#191527', '#857aa8'], 1: ['#7a1850', PK], 5: ['#8a1a5a', PK, 1.6] });
+const LG = pal({ 0: ['#1d1a2b', '#cfc6e6'], 1: ['#7a1850', PK], 2: ['#7a1850', PK], 3: ['#7a1850', PK], 4: ['#7a1850', PK] });
+
+function luchs(r, [A, B, C]) {
+  r.joint('base', 'root', 0, 0.98, 0); r.joint('neck', 'base', 0, 0.06, 0.66); r.joint('head', 'neck', 0, 0.06, 0.12); r.joint('gun', 'base', 0, 0.74, -0.02); r.joint('rec', 'gun', 0, 0, 0);
+  // Rumpf: Brust vorn, Hüfte hinten, Rückenplatte, Bauch
+  r.part('base', 'kTorso', [0, 0.02, -0.02], LU, { s: [1.12, 1.08, 1.25], r: [H, 0, 0] }).part('base', 'kTorso', [0, 0.02, 0.1], LD, { s: [0.95, 0.95, 1.12], r: [H, PI, 0] });
+  r.cyl('base', 0.25, 0.25, 0.95, [0, 0.03, -0.08], '#8f83b5', { r: Z, seg: 12 }).cyl('base', 0.27, 0.27, 0.1, [0, 0.03, -0.02], DK, { r: Z, seg: 12 }).cyl('base', 0.22, 0.29, 0.26, [0, 0.04, -0.5], '#efe4ff', { r: Z, seg: 12 }).box('base', 0.2, 0.1, 0.7, [0, -0.22, -0.05], DK);
+  r.box('base', 0.34, 0.07, 1.0, [0, 0.27, -0.02], PK).box('base', 0.2, 0.05, 0.86, [0, 0.31, -0.02], DK).cyl('base', 0.09, 0.12, 0.42, [0, 0.48, -0.02], DK, { seg: 12 }).tor('base', 0.12, 0.03, [0, 0.62, -0.02], PK, { r: Z, glow: 1.5 });
+  for (const x of [-1, 1]) r.sph('base', 0.05, [0.25 * x, 0.08, 0.12], PK, { glow: 1.7 }).sph('base', 0.05, [0.25 * x, 0.08, -0.16], PK, { glow: 1.7 });
+  // vier Beine
+  for (const [n, x, z] of [['FR', -1, 1], ['FL', 1, 1], ['BR', -1, -1], ['BL', 1, -1]]) {
+    r.joint('l' + n, 'base', 0.34 * x, 0, z > 0 ? 0.5 : -0.5); r.joint('s' + n, 'l' + n, 0.02 * x, -0.4, 0); r.joint('f' + n, 's' + n, 0, -0.3, 0);
+    r.sph('l' + n, 0.17, [0, 0.02, 0], '#d9cdf0', { s: [0.8, 1.1, 1.1] }).part('l' + n, 'kLeg', [0.02 * x, 0, 0], LU, { s: [1.5 * x, 1.75, z > 0 ? 1.9 : 2.3] }).part('s' + n, 'kShin', [0, 0, 0], LU, { s: [1.5 * x, 1.9, 1.7] }).part('f' + n, 'kFoot', [0, 0.02, -0.04], LD, { s: [2.3 * x, 1.6, 1.35] });
+    for (const c of [-1, 0, 1]) r.cone('f' + n, 0.04, 0.16, [0.07 * c, -0.02, 0.29], PK, { r: Z, glow: 1.2 });
+  }
+  // Kopf: Visier, Schnauze, große Pinselohren
+  r.cyl('neck', 0.13, 0.17, 0.3, [0, 0.0, 0.0], DK, { r: [H - 0.5, 0, 0], seg: 12 });
+  r.part('head', 'hHead', [0, -0.12, 0.08], LU, { s: [0.66, 0.6, 0.66] }).box('head', 0.24, 0.13, 0.2, [0, 0.02, 0.36], '#e9dcfb').box('head', 0.1, 0.05, 0.05, [0, 0.09, 0.46], PK, { glow: 1.3 });
+  for (const x of [-1, 1]) {
+    r.joint('ear' + (x < 0 ? 'R' : 'L'), 'head', 0.19 * x, 0.36, 0.02); const e = 'ear' + (x < 0 ? 'R' : 'L');
+    r.cone(e, 0.12, 0.36, [0, 0.14, 0], '#efe4ff', { s: [1, 1, 0.6] }).cone(e, 0.07, 0.26, [0, 0.12, 0.045], PK, { glow: 1.2, s: [1, 1, 0.5] }).cyl(e, 0.012, 0.012, 0.22, [0.01 * x, 0.4, 0], DK).sph(e, 0.035, [0.01 * x, 0.52, 0], PK, { glow: 1.8 });
+    r.box('head', 0.05, 0.2, 0.16, [0.29 * x, 0.02, 0.1], PK, { r: [0.3, 0, 0.15 * x] });
+  }
+  // Schweif aus drei Gliedern
+  r.joint('t0', 'base', 0, 0.12, -0.72); r.joint('t1', 't0', 0, 0, -0.26); r.joint('t2', 't1', 0, 0, -0.24);
+  r.cyl('t0', 0.07, 0.09, 0.26, [0, 0, -0.12], DK, { r: Z, seg: 12 }).cyl('t1', 0.055, 0.07, 0.24, [0, 0, -0.11], '#d9cdf0', { r: Z, seg: 12 }).cyl('t2', 0.09, 0.05, 0.2, [0, 0, -0.12], PK, { r: Z, seg: 12, glow: 1.2 });
+  // Gewehr auf dem Rücken
+  const x0 = B >= 4 ? 0.15 : 0, tip = 1.5 + (A >= 1 ? 0.35 : 0);
+  r.part('rec', 'gunR', [0, -0.12, 0.05], LG, { s: [2.1, 1.75, 2.1], r: [0, PI, 0] }).box('rec', 0.13, 0.26, 0.36, [0, -0.02, -0.72], DK).box('rec', 0.15, 0.3, 0.08, [0, -0.02, -0.92], PK);
+  for (const x of x0 ? [-1, 1] : [0]) {
+    r.part('rec', 'barrel', [x0 * x, 0.06, 1.0], LG, { s: [1.05, 1.05, 1.05] }).cyl('rec', 0.085, 0.085, 0.16, [x0 * x, 0.06, 1.46], DK, { r: Z, seg: 12 }).tor('rec', 0.085, 0.022, [x0 * x, 0.06, 1.52], PK, { glow: 1.7 });
+    if (A >= 1) r.cyl('rec', 0.055, 0.055, 0.36, [x0 * x, 0.06, 1.68], LG[0][1], { r: Z, seg: 12 });
+  }
+  r.joint('muzzleR', 'rec', -x0, 0.06, tip + 0.1); r.joint('muzzleL', 'rec', x0, 0.06, tip + 0.1);
+  r.cyl('gun', 0.085, 0.085, 0.4, [0, 0.36, 0.06], DK, { r: Z, seg: 12 }).cyl('gun', 0.11, 0.09, 0.12, [0, 0.36, 0.3], '#d9cdf0', { r: Z, seg: 12 }).sph('gun', 0.085, [0, 0.36, 0.34], PK, { glow: 1.8, s: [1, 1, 0.4] }).box('gun', 0.06, 0.14, 0.1, [0, 0.26, 0.06], DK);
+  // Pfad A – Kaliber (Gelb)
+  if (A >= 1) { r.mod('a1', 'rec', 0, 0.06, 1.86, [0, 0, -0.5]); for (const x of x0 ? [-1, 1] : [0]) r.cyl('a1', 0.095, 0.095, 0.14, [x0 * x, 0, 0], YE, { r: Z, seg: 12 }).cyl('a1', 0.06, 0.06, 0.17, [x0 * x, 0, 0], DK, { r: Z }); }
+  if (A >= 2) { r.mod('a2', 'rec', 0, 0.06, 0.66, [0, 0.4, 0]); r.box('a2', 0.32 + x0 * 2, 0.24, 0.34, [0, 0, 0], YE).box('a2', 0.34 + x0 * 2, 0.08, 0.36, [0, 0, 0], DK); for (const x of [-1, 1]) r.box('a2', 0.05, 0.34, 0.5, [(0.2 + x0) * x, 0.02, -0.1], '#efe4ff'); }
+  if (A >= 3) { r.mod('a3', 'rec', 0, 0.06, 0.98, [0, 0, 0.5]); for (let i = 0; i < 3; i++) r.tor('a3', 0.19 + x0 * 0.8, 0.035, [0, 0, i * 0.17], YE, { glow: 1.6 }).box('a3', 0.06, 0.1, 0.09, [0, 0.21 + x0 * 0.8, i * 0.17], DK); }
+  if (A >= 4) { r.mod('a4', 'gun', 0, 0.36, 0.06, [0, 0.5, 0]); for (const x of [-1, 1]) r.cyl('a4', 0.06, 0.06, 0.34, [0.17 * x, 0, 0.02], YE, { r: Z, seg: 12 }).sph('a4', 0.055, [0.17 * x, 0, 0.2], YE, { glow: 1.9 }); r.box('a4', 0.36, 0.05, 0.1, [0, 0.1, 0], DK).cone('a4', 0.06, 0.22, [0, 0.22, 0], YE, { glow: 1.5 }); }
+  if (A >= 5) { r.mod('a5', 'base', 0, 0.3, -0.42, [0, -0.4, 0]); for (const x of [-1, 1]) { r.part('a5', 'mWing', [0.34 * x, 0.26, 0], YEL, { s: [0.95 * x, 0.95, 0.95], r: [0.4, 1.0 * x, 0.4 * x] }).cyl('a5', 0.11, 0.11, 0.4, [0.3 * x, 0, 0], YE, { seg: 12, glow: 1.2 }).cyl('a5', 0.13, 0.13, 0.08, [0.3 * x, 0.2, 0], DK, { seg: 12 }); } r.mod('a5b', 'rec', 0, 0.06, 1.5, [0, 0, -0.6]); for (const x of [-1, 1]) r.box('a5b', 0.05, 0.13, 0.95, [(0.17 + x0) * x, 0, 0], YE).box('a5b', 0.03, 0.05, 0.9, [(0.135 + x0) * x, 0, 0], W, { glow: 1.8 }); }
+  // Pfad B – Automatik (Rot)
+  if (B >= 1) { r.mod('b1', 'rec', 0, -0.22, 0.24, [0, -0.3, 0]); r.box('b1', 0.12, 0.32, 0.2, [0, -0.02, 0], RE, { r: [-0.2, 0, 0] }).box('b1', 0.13, 0.05, 0.21, [0, -0.12, 0.02], DK, { r: [-0.2, 0, 0] }); }
+  if (B >= 2) { r.mod('b2', 'rec', 0, 0.06, tip, [0, 0, -0.4]); for (const x of x0 ? [-1, 1] : [0]) for (let i = 0; i < 3; i++) r.box('b2', 0.05, 0.14, 0.2, [x0 * x + sin(i * 2.094) * 0.11, cos(i * 2.094) * 0.11, 0], RE, { r: [0, 0, -i * 2.094], glow: 1.1 }); }
+  if (B >= 3) { r.mod('b3', 'rec', 0.3 + x0 * 0.4, -0.02, 0.2, [0.5, 0, 0]); r.joint('drum', 'b3', 0, 0, 0); r.cyl('drum', 0.22, 0.22, 0.24, [0, 0, 0], RE, { r: [0, 0, H], seg: 12 }).cyl('drum', 0.1, 0.1, 0.28, [0, 0, 0], DK, { r: [0, 0, H], seg: 12 }); for (let i = 0; i < 6; i++) r.cyl('drum', 0.035, 0.035, 0.27, [0, sin(i * PI / 3) * 0.16, cos(i * PI / 3) * 0.16], YE, { r: [0, 0, H] }); }
+  if (B >= 4) { r.mod('b4', 'rec', 0, 0.06, 1.24, [0, 0.4, 0]); r.box('b4', 0.52, 0.16, 0.14, [0, 0, 0], RE).box('b4', 0.54, 0.05, 0.16, [0, 0, 0], DK).box('b4', 0.42, 0.12, 0.12, [0, 0, -0.4], RE); }
+  if (B >= 5) { r.mod('b5', 'base', 0, 0.28, -0.4, [0, 0, -0.5]); for (const x of [-1, 1]) { r.cyl('b5', 0.2, 0.2, 0.36, [0.34 * x, 0.1, 0], RE, { r: [0, 0, H], seg: 12 }).cyl('b5', 0.21, 0.21, 0.06, [0.34 * x, 0.1, 0], DK, { r: [0, 0, H], seg: 12 }); for (let i = 0; i < 5; i++) r.box('b5', 0.12, 0.05, 0.1, [0.4 * x - 0.012 * i * x, 0.3 + i * 0.075, 0.08 + i * 0.09], YE, { r: [-0.75, 0, 0] }); } for (const n of ['R', 'L']) { const g = r.mod('b5' + n, 'muzzle' + n, 0, 0, 0.02, [0, 0, -0.4]); r.part(g, 'gatling', [0, 0, 0], RED, { s: 0.34 }); } }
+  // Pfad C – Aufklärung (Cyan)
+  if (C >= 1) { r.mod('c1', 'head', 0, 0.16, 0.4, [0, 0.3, 0.2]); for (const x of [-1, 0, 1]) r.cyl('c1', 0.075, 0.075, 0.14, [0.13 * x, x ? 0 : 0.13, 0.02], DK, { r: Z, seg: 12 }).sph('c1', 0.065, [0.13 * x, x ? 0 : 0.13, 0.09], CY, { glow: 1.9, s: [1, 1, 0.5] }); }
+  if (C >= 2) { r.mod('c2', 'gun', 0.26, 0.3, 0.12, [0.4, 0, 0]); r.box('c2', 0.16, 0.16, 0.32, [0, 0, 0], CY).cyl('c2', 0.05, 0.05, 0.1, [0, 0, 0.2], DK, { r: Z }).sph('c2', 0.045, [0, 0, 0.25], CY, { glow: 2 }).box('c2', 0.18, 0.05, 0.34, [0, 0, 0], '#efe4ff'); }
+  if (C >= 3) { r.mod('c3', 'base', 0, 0.34, -0.56, [0, -0.3, 0]); r.cyl('c3', 0.04, 0.06, 0.74, [0, 0.36, 0], DK); r.joint('dish', 'c3', 0, 0.78, 0, -0.5, 0, 0); r.cyl('dish', 0.4, 0.1, 0.16, [0, 0.05, 0], W, { seg: 12 }).tor('dish', 0.4, 0.03, [0, 0.13, 0], CY, { r: Z, glow: 1.6 }).cyl('dish', 0.015, 0.015, 0.3, [0, 0.22, 0], DK).sph('dish', 0.05, [0, 0.38, 0], CY, { glow: 2 }); }
+  if (C >= 4) for (const x of [-1, 1]) { const n = r.mod('c4' + (x < 0 ? 'R' : 'L'), 'base', 0.42 * x, 0.3, 0.42, [0.4 * x, 0, 0]); r.box(n, 0.12, 0.34, 0.5, [0, 0.02, 0], '#efe4ff', { r: [0, 0, -0.5 * x] }).box(n, 0.13, 0.12, 0.44, [0.02 * x, 0.04, 0], CY, { r: [0, 0, -0.5 * x], glow: 1.3 }).cyl(n, 0.02, 0.02, 0.5, [0.06 * x, 0.36, -0.16], DK, { r: [-0.2, 0, -0.2 * x] }).sph(n, 0.05, [0.11 * x, 0.6, -0.21], CY, { glow: 2 }); }
+  if (C >= 5) { r.mod('halo', 'base', 0, 1.62, -0.05, [0, 0.8, 0]); r.tor('halo', 0.72, 0.035, [0, 0, 0], CY, { r: Z, glow: 1.7 }); for (let i = 0; i < 4; i++) r.box('halo', i % 2 ? 0.34 : 0.05, 0.05, i % 2 ? 0.05 : 0.34, [cos(i * H + H) * 0.72, 0, sin(i * H + H) * 0.72], W, { glow: 1.6 }).cone('halo', 0.07, 0.2, [cos(i * H + PI / 4) * 0.72, -0.12, sin(i * H + PI / 4) * 0.72], CY, { r: [PI, 0, 0], glow: 1.5 }); }
+  return r.bake();
+}
+function luchsAnim(r, s) {
+  const j = r.j, t = s.t, f = s.fold, al = s.alert * (1 - f), wk = s.walk, k = s.kick[0] || 0, up = ease.bump(s.up), ch = s.wind.rifle || 0;
+  const low = al * 0.16 + f * 0.5 + s.land * 0.16 - up * 0.35; // Lauerstellung: Körper tief, Vorderbeine weit
+  j.base.position.y += sin(t * 1.9) * 0.018 * (1 - f) - low; j.base.position.z -= k * 0.08;
+  j.base.rotation.x = al * 0.05 - k * 0.07 - up * 0.45 + sin(t * 22) * wk * 0.02; j.base.rotation.z = s.stun * sin(t * 38) * 0.03; j.base.rotation.y = sin(t * 0.7) * 0.05 * (1 - al);
+  for (const [n, x, z, ph] of [['FR', -1, 1, 0], ['BL', 1, -1, 0.6], ['FL', 1, 1, PI], ['BR', -1, -1, PI + 0.6]]) {
+    const w = sin(t * 12 + ph) * wk, b = clamp01(low / 0.6) * 1.05, front = z > 0;
+    j['l' + n].rotation.x = (front ? -0.28 : 0.3) + (front ? -b : -b * 0.9) + w * 0.7 + (front ? up * 0.5 : 0); j['l' + n].rotation.z = x * (0.07 + al * 0.13 + f * 0.1);
+    j['s' + n].rotation.x = (front ? 0.5 : -0.05) + b * 1.75 + Math.max(0, -w) * 0.8; j['f' + n].rotation.x = -j['l' + n].rotation.x - j['s' + n].rotation.x - j.base.rotation.x + Math.max(0, w) * 0.4;
+  }
+  j.neck.rotation.x = f * 0.5 + s.stun * 0.5 - al * 0.1 - up * 0.4; j.head.rotation.y = sin(t * 0.7) * 0.45 * (1 - al); j.head.rotation.z = sin(t * 0.43) * 0.1 * (1 - al) + s.stun * 0.2; j.head.rotation.x = al * 0.12 + low * 0.1;
+  const tw = Math.max(0, sin(t * 1.3) - 0.93) * 6; j.earR.rotation.set(-0.12 - al * 0.35 - s.stun * 0.6, 0, 0.22 + tw + f * 0.5); j.earL.rotation.set(-0.12 - al * 0.35 - s.stun * 0.6, 0, -0.22 - Math.max(0, sin(t * 1.1 + 2) - 0.93) * 6 - f * 0.5);
+  j.t0.rotation.x = 0.55 - al * 0.35 - f * 0.9; j.t0.rotation.y = sin(t * 1.6) * 0.35; j.t1.rotation.x = 0.35 - al * 0.3; j.t1.rotation.y = sin(t * 1.6 - 0.7) * 0.4; j.t2.rotation.x = 0.3; j.t2.rotation.y = sin(t * 1.6 - 1.4) * 0.45;
+  j.gun.rotation.x = lerp(-0.12 + sin(t * 0.8) * 0.03, s.pitch, al) - k * 0.09 + f * 0.1; j.gun.rotation.y = sin(t * 0.5) * 0.15 * (1 - al) * (1 - f); j.gun.position.y -= f * 0.3;
+  j.rec.position.z -= Math.max(k, s.kick[1] || 0) * 0.3 - ch * 0.05;
+  if (j.a3) j.a3.scale.setScalar(1 + ch * 0.12); if (j.drum) j.drum.rotation.x = t * (0.6 + al * 9); if (j.b5R) j.b5R.rotation.z = j.b5L.rotation.z = t * (1 + al * 24);
+  if (j.dish) j.dish.rotation.y = t * 0.9; if (j.halo) { j.halo.rotation.y = t * 0.8; j.halo.position.y += sin(t * 2) * 0.05; }
+  if (s.ab) { const q = ease.bump(clamp01(s.abK)); j.neck.rotation.x -= q * 0.6; j.base.rotation.x -= q * 0.16; j.gun.rotation.x -= s.ab === 'orbital' ? q * 0.7 : 0; if (j.halo) j.halo.scale.setScalar(1 + q * 0.5); }
+}
+
 // Minidrohne des FLITZ
 export function buildDrone() {
   const r = new Rig(); r.joint('d', 'root', 0, 0, 0); r.joint('rot', 'd', 0, 0.12, 0);
@@ -231,6 +310,7 @@ export const BLUEPRINTS = {
   flitz: { build: flitz, anim: flitzAnim, turret: false, height: 2.45, muzzle: (r, w, barrel) => r.j.muzzleB && w === 'blaster' ? 'muzzleB' : barrel === 1 && r.j.a3 ? 'muzzleL' : 'muzzleR', kickSlot: (r, w, barrel) => r.j.muzzleB ? 2 : barrel },
   bollwerk: { build: bollwerk, anim: bollwerkAnim, turret: true, height: 2.4, muzzle: (r, w, barrel) => w === 'cannon' ? 'mC' : w === 'napalm' ? 'scoop' : barrel ? 'mL' : 'mR', kickSlot: (r, w, barrel) => w === 'cannon' ? 2 : w === 'napalm' ? 3 : barrel },
   funke: { build: funke, anim: funkeAnim, turret: false, height: 2.6, muzzle: (r, w, barrel) => barrel ? 'muzzleL' : 'muzzleR', kickSlot: () => 0 },
+  luchs: { build: luchs, anim: luchsAnim, turret: false, height: 2.3, muzzle: (r, w, barrel) => barrel ? 'muzzleL' : 'muzzleR', kickSlot: (r, w, barrel) => barrel },
 };
 
 // Neutraler Animationszustand; die Ansicht füllt ihn je Bild.

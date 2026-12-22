@@ -48,7 +48,7 @@ Gegner als `InstancedMesh` je Bauteil, Partikel/Trümmer/Ringe/Strahlen aus fest
 |---|---|---|
 | 1 Konzept | GDD, Styleguide, Technik-Entscheidung | ✅ |
 | 2 Kern | Simulation, Wellen, Platzieren, Wirtschaft, Sieg/Niederlage, Tests | ✅ |
-| 3 Roboter | drei Roboter mit Rig, 45 Ausbauten, Animationen, Fähigkeiten | ✅ erster Stand |
+| 3 Roboter | vier Roboter mit Rig, 60 Ausbauten, Animationen, Fähigkeiten | ✅ erster Stand |
 | 4 Gegner + Bosse | 10 Typen, 2 Bosse mit Phasen | ✅ erster Stand |
 | 5 Oberfläche | Hauptmenü, Hangar, Codex, HUD, Upgrade-Fenster, Drag-and-drop | ✅ |
 | 6 Karten + Modi | 3 Karten, 3 Schwierigkeiten, Endlos | ✅ |

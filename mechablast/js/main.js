@@ -123,7 +123,7 @@ function wire() {
     else if (k === 'p') g.paused ? (!g.world.over && app.resume()) : app.pause();
     else if (g.paused) return;
     else if (k === ' ') { e.preventDefault(); app.go(); }
-    else if ('123'.includes(k) && ROBOT_IDS[+k - 1]) h.arm(ROBOT_IDS[+k - 1]);
+    else if ('1234'.includes(k) && ROBOT_IDS[+k - 1]) h.arm(ROBOT_IDS[+k - 1]);
     else if (h.sel && 'yxc'.includes(k)) h.buy('yxc'.indexOf(k));
     else if (h.sel && k === 't') h.panelAct('mode');
     else if (h.sel && (k === 'delete' || k === 'backspace')) h.panelAct('sell');

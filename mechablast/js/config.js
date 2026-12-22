@@ -1,5 +1,5 @@
 // Alle Balance-Regler an einer Stelle. Inhalte (Roboter, Gegner, Wellen, Karten) liegen in js/data/.
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 
 export const BAL = {
   dt: 1 / 60,            // fester Simulationsschritt

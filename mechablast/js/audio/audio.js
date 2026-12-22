@@ -54,6 +54,9 @@ export class Audio {
       case 'rocket': Z(0.4, 0.2, 700, 2600, 'bandpass', 0, 1.2); T(110 * r, 0.12, 'triangle', 0.2, 60); break;
       case 'cannon': T(120 * r, 0.2, 'triangle', 0.4, 45); Z(0.12, 0.35, 1800, 200); break;
       case 'charge': T(200, 0.45, 'sawtooth', 0.08, 1600); break;
+      case 'snipe': T(2400 * r, 0.14, 'sawtooth', 0.09, 200); Z(0.16, 0.24, 4200, 300); T(95 * r, 0.14, 'sine', 0.3, 42); if (o && o.crit) T(hz(88), 0.25, 'triangle', 0.12); break;
+      case 'ab_orbital': T(1600, 0.8, 'sine', 0.12, 220); T(hz(76), 0.3, 'square', 0.04, 0, 0.1); T(hz(76), 0.3, 'square', 0.04, 0, 0.4); break;
+      case 'ab_hunt': for (let i = 0; i < 3; i++) T(1300, 0.09, 'sine', 0.12, 1900, i * 0.13); break;
       case 'rail': T(1800, 0.3, 'sawtooth', 0.16, 90); Z(0.3, 0.3, 6000, 400); T(60, 0.3, 'sine', 0.4, 30); break;
       case 'throw': Z(0.2, 0.14, 600, 2400, 'bandpass'); T(180, 0.1, 'triangle', 0.14, 320); break;
       case 'arc': Z(0.09, 0.16, 5000, 2000, 'bandpass', 0, 4); T(1900 * r, 0.06, 'sawtooth', 0.05, 700); break;

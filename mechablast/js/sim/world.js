@@ -62,7 +62,7 @@ export class World {
   }
   refresh(t, fresh) { // Werte nach Kauf neu berechnen, Laufzeit-Zustände behalten
     t.stats = buildStats(t.type, t.tiers);
-    for (const k in t.stats.weapons) if (!t.w[k]) t.w[k] = { t: 0.4, wind: -1, tgt: null, barrel: 0, q: 0, qT: 0 };
+    for (const k in t.stats.weapons) if (!t.w[k]) t.w[k] = { t: 0.4, wind: -1, tgt: null, barrel: 0, q: 0, qT: 0, shots: 0 };
     for (const a of t.stats.abilities) if (!t.ab[a]) t.ab[a] = { cd: fresh ? 0 : ABILITIES[a].cd * BAL.abilityStart, act: 0 };
   }
   upgrade(id, p) {
@@ -106,6 +106,7 @@ export class World {
       case 'barrage': { const n = 14 * (st.barrageMul || 1); for (let i = 0; i < n; i++) this.pending.push({ at: at + 0.3 + i * (2.0 / n), k: 'sky', id }); break; }
       case 'titan': this.pending.push({ at: at + 0.7, k: 'titan', id }); break;
       case 'shockwave': this.pending.push({ at: at + 0.4, k: 'shock', id }); break;
+      case 'orbital': case 'hunt': this.pending.push({ at: at + (a === 'hunt' ? 0.4 : 0.8), k: a, id }); break;
       case 'emp': this.pending.push({ at: at + 0.35, k: 'emp', id }); break;
       case 'repair': this.pending.push({ at: at + 0.5, k: 'repair', id }); break;
     }
@@ -142,7 +143,7 @@ export class World {
     const hp = Math.round(def.hp * mul);
     const e = { id: this.nextId++, type, def, hp, max: hp, shield: 0, shieldMax: 0, shieldT: 0, armor: def.armor || 0, shred: 0, d, x: 0, y: 0, a: 0,
       slow: 0, stun: 0, burn: 0, burnT: 0, burnBy: 0, fly: !!def.fly, stealth: !!def.stealth, revealed: false, boss: def.boss || null, inv: false,
-      speed: def.speed * BAL.speedScale(w), spMul: 1, hitT: 0, t: 0, dead: false, extra };
+      speed: def.speed * BAL.speedScale(w), spMul: 1, hitT: 0, t: 0, dead: false, extra, mark: 0, markT: 0 };
     if (def.shield) e.shield = e.shieldMax = Math.round(def.shield * mul);
     if (def.jam) e.jamT = 2 + this.rnd() * 2;
     if (def.spawn) e.spawnT = def.spawn.every;
@@ -155,6 +156,7 @@ export class World {
     if (e.dead) return 0;
     if (e.inv) { e.hitT = 0.1; this.emit({ t: 'block', x: e.x, y: e.y }); return 0; }
     if (e.boss) dmg *= (o && o.bossMul || 1) * (1 + this.px.boss);
+    if (e.markT > 0) dmg *= 1 + e.mark;
     let d = o && o.pure ? dmg : Math.max(dmg * BAL.minDmg, dmg - Math.max(0, e.armor - e.shred - ap));
     if (e.shield > 0) {
       const a = Math.min(e.shield, d); e.shield -= a; d -= a; e.shieldT = 4;
@@ -164,6 +166,7 @@ export class World {
     const t = owner && this.tower(owner); if (t) t.dmg += d;
     if (o) {
       if (o.burn) { e.burn = Math.max(e.burn, o.burn); e.burnT = 3; e.burnBy = owner; }
+      if (o.mark) { e.mark = e.markT > 0 ? Math.max(e.mark, o.mark) : o.mark; e.markT = Math.max(e.markT, 4); }
       if (o.stun) e.stun = Math.max(e.stun, e.boss ? o.stun * 0.25 : o.stun);
     }
     if (e.hp <= 0) this.kill(e, t);
@@ -247,7 +250,19 @@ export class World {
     const w = t.w[name], dm = this.dmgMul(t) * mul * (fromDrone >= 0 ? t.stats.droneMul : 1), dmg = def.dmg * dm;
     const barrel = fromDrone >= 0 ? 0 : w.barrel++ % (def.barrels || 1);
     t.aim = Math.atan2(tgt.y - t.y, tgt.x - t.x);
-    const o = { burn: def.burn, stun: def.stun, bossMul: def.bossMul };
+    const o = { burn: def.burn, stun: def.stun, bossMul: def.bossMul, mark: t.stats.mark };
+    if (def.kind === 'snipe') { // trifft sofort; Querschläger springen mit je 15 % weniger Schaden weiter
+      const crit = def.crit > 0 && ++w.shots % def.crit === 0, pts = [[tgt.x, tgt.y, tgt.fly]], hit = [tgt]; let cur = tgt, d = dmg * (crit ? 4 : 1);
+      this.damage(tgt, d, def.ap, t.id, o);
+      for (let i = 1; i < def.chain; i++) {
+        let nb = null, bq = 25;
+        for (const e of this.enemies) { if (e.dead || hit.includes(e) || !this.visible(e, t)) continue; const q = (e.x - cur.x) ** 2 + (e.y - cur.y) ** 2; if (q < bq) { bq = q; nb = e; } }
+        if (!nb) break;
+        d *= 0.85; hit.push(nb); pts.push([nb.x, nb.y, nb.fly]); this.damage(nb, d, def.ap, t.id, o); cur = nb;
+      }
+      this.emit({ t: 'fire', id: t.id, w: name, barrel, kind: 'snipe', pts, crit });
+      return;
+    }
     if (def.kind === 'arc') {
       const pts = [[tgt.x, tgt.y, tgt.fly]], hit = [tgt]; let cur = tgt;
       this.damage(tgt, dmg, def.ap, t.id, o);
@@ -318,6 +333,21 @@ export class World {
         if (!t) break;
         const e = this.pick(t, { air: true, ground: true }, 'strong'); const a = e ? Math.atan2(e.y - t.y, e.x - t.x) : t.aim;
         this.line(t, t.x + Math.cos(a), t.y + Math.sin(a), 46, 1.3, 650 * this.dmgMul(t), 99, { bossMul: 1 }, 'beam', 'blaster', 0);
+        break;
+      }
+      case 'orbital': {
+        if (!t) break; let best = null;
+        for (const e of this.enemies) if (!e.dead && this.visible(e, t) && (!best || e.hp + e.shield > best.hp + best.shield)) best = e;
+        if (!best) break;
+        this.emit({ t: 'orbital', x: best.x, y: best.y, r: 3 });
+        this.blast(best.x, best.y, 3, 1500 * this.dmgMul(t), 99, t.id, { mark: t.stats.mark });
+        if (!best.dead) this.damage(best, 2500 * this.dmgMul(t), 99, t.id, { bossMul: 1.5 });
+        break;
+      }
+      case 'hunt': {
+        if (!t) break;
+        for (const e of this.enemies) if (!e.dead) { e.mark = Math.max(e.markT > 0 ? e.mark : 0, t.stats.mark); e.markT = 10; }
+        this.emit({ t: 'hunt', x: t.x, y: t.y });
         break;
       }
       case 'titan': {
@@ -392,7 +422,7 @@ export class World {
     const L = this.path.len;
     for (let i = 0, n = this.enemies.length; i < n; i++) {
       const e = this.enemies[i]; if (e.dead) continue;
-      e.t += dt; if (e.hitT > 0) e.hitT -= dt;
+      e.t += dt; if (e.hitT > 0) e.hitT -= dt; if (e.markT > 0) e.markT -= dt;
       if (e.burnT > 0) { e.burnT -= dt; this.damage(e, e.burn * dt, 99, e.burnBy, { pure: true }); e.hitT = 0; if (e.dead) continue; if (e.burnT <= 0) e.burn = 0; }
       if (e.shieldMax && !e.noRegen && e.shield < e.shieldMax) { e.shieldT -= dt; if (e.shieldT <= 0) e.shield = Math.min(e.shieldMax, e.shield + e.shieldMax * 0.2 * dt); }
       if (e.boss) this.bossTick(e, dt);

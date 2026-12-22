@@ -3,7 +3,7 @@
 3D-Tower-Defense im Cartoon-Sci-Fi-Stil: Die **Blast-Brigade** (modulare Kampfroboter) verteidigt Novakron gegen die **Schrott-Legion**.
 Eigene Welt, eigene Figuren. Roboter und Gegner sind aus gemeinfreien 3D-Bauteilen (CC0, siehe `assets/LIZENZEN.md`) zusammengebaut und eigens bemalt; Animationen, Karten, Effekte und Töne entstehen im Code.
 
-**Stand: v0.4.0 – Werkstatt: dauerhafte Verbesserungen über Kernsplitter ◆** (live über GitHub Pages).
+**Stand: v0.5.0 – vierter Roboter LUCHS (Scharfschütze), Werkstatt mit dauerhaften Verbesserungen** (live über GitHub Pages).
 
 ## Starten
 
@@ -17,7 +17,7 @@ Kein Build, keine Installation. Live: https://alexdik7.github.io/Gaming-Gang/mec
 
 | Bereich | Inhalt |
 |---|---|
-| Roboter | FLITZ (Scout), BOLLWERK (Heavy), FUNKE (Support) – je 3 Pfade × 5 Stufen = 45 Ausbauten, jede Stufe baut sichtbare Teile ans Modell. Mehrpfad-Regel: ein Pfad bis 5, ein zweiter bis 2. |
+| Roboter | FLITZ (Scout), BOLLWERK (Heavy), FUNKE (Support), LUCHS (Sniper) – je 3 Pfade × 5 Stufen = 60 Ausbauten, jede Stufe baut sichtbare Teile ans Modell. Mehrpfad-Regel: ein Pfad bis 5, ein zweiter bis 2. |
 | Fähigkeiten | 10 aktive Fähigkeiten (Hyper-Speed, Plasmastoß, Phasenmantel, Overdrive, Raketenhagel, Titanschuss, Schockwelle, Überladung, EMP-Welle, Reparaturimpuls) |
 | Gegner | 10 Typen (schnell, gepanzert, schwer, getarnt, fliegend, Reparatur, Störer, Elite mit Schild, Schwarmmutter …) + 2 Bosse mit je 3 Phasen und Vorwarnungen |
 | Karten | Neonhafen, Schmelzwerk, Dünenposten – eigenes Thema, eigener Weg, eigene Hindernisse |
@@ -31,9 +31,9 @@ Tasten: Leertaste = Welle/Tempo · 1–3 = Roboter · Y/X/C = Pfad A/B/C · T = 
 ## Prüfen
 
 ```bash
-node --test tools/test.mjs              # 20 Regel-Tests der Simulation
+node --test tools/test.mjs              # 21 Regel-Tests der Simulation
 node tools/balance.mjs                  # Bot spielt alle Karten/Modi
-node tools/e2e.cjs [Bildordner]         # 83 Browser-Prüfungen (Server auf 8060 nötig; PART=1, 2, 3 parallel startbar)
+node tools/e2e.cjs [Bildordner]         # 88 Browser-Prüfungen (Server auf 8060 nötig; PART=1, 2, 3 parallel startbar)
 node tools/icon.cjs                     # App-Symbole neu erzeugen
 ```
 
@@ -47,7 +47,7 @@ Im Browser: `MB.start('neon','normal')`, `MB.world`, `MB.step(sek)`. Modell-Gale
 - **Balance:** alle Regler in `js/config.js`.
 - Bei jeder Änderung `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES` eintragen.
 
-## Ehrliche Grenzen (v0.4.0)
+## Ehrliche Grenzen (v0.5.0)
 
 - **Robotermodelle:** starre Bauteile an Gelenken (für Roboter passend), kein weiches Haut-Skinning. Gegner werden als Massen-Instanzen gezeichnet und haben nur schwingende Beine bzw. Rotoren.
 - **Balance nur per Bot geprüft:** Leicht gewinnt der Bot mit 128–150 Kernenergie (weiter eher leicht), Normal entscheidet sich am Endboss (mit Ziel „Stärkster“ schlagbar), Schwer endet meist zwischen Welle 29 und 40. Echte Spielrunden fehlen.

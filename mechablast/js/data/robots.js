@@ -14,6 +14,8 @@ export const ABILITIES = {
   shockwave: { name: 'Schockwelle', icon: '◎', cd: 40, dur: 1.0, desc: 'Schleudert Bodengegner zurück und betäubt sie.' },
   overload: { name: 'Überladung', icon: '▲', cd: 50, dur: 8, desc: 'Roboter im Feld feuern 8 s lang doppelt so schnell.' },
   emp: { name: 'EMP-Welle', icon: '✺', cd: 45, dur: 1.0, desc: 'Legt alle Gegner im Feld lahm und zerreißt Schilde.' },
+  orbital: { name: 'Orbitalschlag', icon: '✧', cd: 60, dur: 1.4, desc: 'Ein Strahl aus dem All trifft den stärksten Gegner und alles um ihn herum.' },
+  hunt: { name: 'Treibjagd', icon: '✜', cd: 45, dur: 1.0, desc: 'Markiert 10 s lang alle Gegner der ganzen Karte.' },
   repair: { name: 'Reparaturimpuls', icon: '✚', cd: 60, dur: 1.2, desc: 'Stellt Kernenergie her und weckt alle gestörten Roboter.' },
 };
 
@@ -107,6 +109,37 @@ export const ROBOTS = {
         { n: 'Kernflicker', d: '+2 Kernenergie je Welle, +90 Schrott.', c: 1100, mod: s => { s.eco.wave = 90; s.eco.lives = 2; } },
         { n: 'Reparaturimpuls', d: 'Fähigkeit: +15 Kernenergie, weckt alle Roboter.', c: 2000, mod: s => { s.abilities.push('repair'); s.eco.wave = 140; } },
         { n: 'Fabrikkern', d: '+350 Schrott und +5 Kernenergie je Welle, +20 % Beute im Feld.', c: 7000, mod: s => { s.eco = { wave: 350, lives: 5, bounty: 0.2 }; s.repairMul = 2; } },
+      ] },
+    ],
+  },
+  // `mark`: Treffer markieren das Ziel, alle Roboter richten daran mehr Schaden an. `chain` bei snipe = Zahl der getroffenen Ziele (Querschläger).
+  luchs: {
+    name: 'LUCHS', cls: 'Sniper', col: '#ff6fc0', cost: 360,
+    blurb: 'Vierbeiniger Scharfschütze. Trifft sofort und sehr weit, schießt aber langsam.',
+    base: () => ({ range: 11, detect: false, resist: 0, drones: 0, droneMul: 0, mark: 0,
+      weapons: { rifle: W({ kind: 'snipe', cd: 1.7, dmg: 10, ap: 4, speed: 0, windup: 0.3, chain: 1, barrels: 1, crit: 0 }) },
+      aura: null, field: null, eco: null, abilities: [] }),
+    paths: [
+      { name: 'Kaliber', ups: [
+        { n: 'Langlauf', d: 'Längerer Lauf, mehr Schaden.', c: 190, mod: s => { s.weapons.rifle.dmg += 6; } },
+        { n: 'Stahlmantel', d: 'Durchdringt schwere Panzerung, etwas mehr Reichweite.', c: 420, mod: s => { s.weapons.rifle.dmg += 8; s.weapons.rifle.ap = 12; s.range += 1.5; } },
+        { n: 'Magnetspulen', d: 'Viel mehr Wucht, Treffer betäuben kurz.', c: 1150, mod: s => { s.weapons.rifle.dmg += 18; s.weapons.rifle.stun = 0.35; s.weapons.rifle.ap = 99; } },
+        { n: 'Volltreffer', d: 'Jeder vierte Schuss richtet vierfachen Schaden an.', c: 2800, mod: s => { s.weapons.rifle.dmg += 22; s.weapons.rifle.crit = 4; } },
+        { n: 'Sternenlanze', d: 'Gewaltiger Schaden, stark gegen Bosse. Fähigkeit: Orbitalschlag.', c: 8600, mod: s => { s.weapons.rifle.dmg = 210; s.weapons.rifle.bossMul = 1.5; s.abilities.push('orbital'); } },
+      ] },
+      { name: 'Automatik', ups: [
+        { n: 'Halbautomat', d: 'Lädt deutlich schneller nach.', c: 200, mod: s => { s.weapons.rifle.cd *= 0.75; } },
+        { n: 'Querschläger', d: 'Der Schuss springt auf zwei weitere Gegner über.', c: 460, mod: s => { s.weapons.rifle.chain = 3; } },
+        { n: 'Trommelmagazin', d: 'Noch schneller, mehr Schaden.', c: 1200, mod: s => { s.weapons.rifle.cd *= 0.65; s.weapons.rifle.dmg += 4; } },
+        { n: 'Doppellauf', d: 'Zwei Läufe im Wechsel, springt auf vier weitere Gegner.', c: 2700, mod: s => { s.weapons.rifle.cd *= 0.6; s.weapons.rifle.barrels = 2; s.weapons.rifle.chain = 5; s.weapons.rifle.windup = 0.12; } },
+        { n: 'Kugelsturm', d: 'Dauerfeuer mit Querschlägern. Fähigkeit: Hyper-Speed.', c: 7600, mod: s => { s.weapons.rifle.cd *= 0.5; s.weapons.rifle.dmg += 7; s.weapons.rifle.chain = 6; s.abilities.push('hyperspeed'); } },
+      ] },
+      { name: 'Aufklärung', ups: [
+        { n: 'Wärmebild', d: 'Sieht getarnte Gegner, mehr Reichweite.', c: 170, mod: s => { s.detect = true; s.range += 2; } },
+        { n: 'Zielmarkierung', d: 'Getroffene Gegner nehmen 4 s lang 15 % mehr Schaden von allen.', c: 360, mod: s => { s.mark = 0.15; } },
+        { n: 'Satellitensicht', d: 'Reichweite über die ganze Karte. Markierung 25 %.', c: 1000, mod: s => { s.range = 60; s.mark = 0.25; s.weapons.rifle.dmg += 8; } },
+        { n: 'Treibjagd', d: 'Fähigkeit: markiert alle Gegner der Karte.', c: 2300, mod: s => { s.abilities.push('hunt'); s.weapons.rifle.dmg += 14; } },
+        { n: 'Jagdleitung', d: 'Markierung 50 %, schnellere und viel stärkere Schüsse.', c: 7000, mod: s => { s.mark = 0.5; s.weapons.rifle.dmg += 70; s.weapons.rifle.cd *= 0.7; } },
       ] },
     ],
   },

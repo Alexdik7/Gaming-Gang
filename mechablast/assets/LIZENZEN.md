@@ -11,6 +11,7 @@ Die Netze der Gegner werden dabei stark vereinfacht. Zusammenbau, Bemalung, Modu
 | Oberkörper und Arme von BOLLWERK, Flügel, Drehkanone (Combat Mech, ohne dessen Kopf) | KayKit Mystery Monthly, Serie 5 | Kay Lousberg | https://kaylousberg.itch.io/kaykit-series-5 |
 | Kettenfahrwerk, Rohr | Animated Tanks Pack | Quaternius | https://quaternius.com/packs/animatedtanks.html |
 | Kugelkörper, Greifarme von FUNKE | Cyberpunk Game Kit (Enemy Flying) | Quaternius | https://quaternius.com/packs/cyberpunkgamekit.html |
+| LUCHS (Beine, Rumpf, Kopf, Gewehr) | dieselben Teile aus Robot One/Two, Animated Tanks Pack und Blaster Kit, neu zusammengesetzt | siehe dort | siehe dort |
 | Läufer, Störer, Koloss, Flicker, Schwirrer, Schwarmmutter | Cyberpunk Game Kit (Enemy 2Legs, Enemy Large Gun, Turret Teleporter) | Quaternius | https://quaternius.com/packs/cyberpunkgamekit.html |
 | Phantom, Zenturio, BRECHER | Animated Mech Pack (George, Stan, Mike) | Quaternius | https://quaternius.com/packs/animatedmech.html |
 | Panzerling | Animated Tanks Pack (Tank 3) | Quaternius | https://quaternius.com/packs/animatedtanks.html |
