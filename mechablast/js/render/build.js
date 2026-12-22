@@ -35,12 +35,13 @@ export async function loadParts(url) {
     const b = await r.arrayBuffer(), hl = new DataView(b).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl)));
     for (const k in head) {
       const h = head[k], v = h.v; let o = 4 + hl + h.o; const P = new Int16Array(b, o, v * 3); o += v * 6; const I = new Uint16Array(b, o, h.i); o += h.i * 2; const N = new Int8Array(b, o, v * 3); o += v * 3;
-      PARTS[k] = { v, k: h.s / 32767, P, I, N, role: new Uint8Array(b, o, v), lum: new Uint8Array(b, o + v, v), ao: new Uint8Array(b, o + v * 2, v) };
+      PARTS[k] = { v, k: h.s / 32767, P, I, N, role: new Uint8Array(b, o, v), lum: new Uint8Array(b, o + v, v), ao: new Uint8Array(b, o + v * 2, v), at: h.at };
     }
     return;
   } catch (e) { err = e; await new Promise(f => setTimeout(f, 400 * (n + 1))); }
   throw err;
 }
+export const partAt = (name, s = 1) => PARTS[name].at.map(v => v * s); // Lage des Drehpunkts im Ursprungsmodell (Boden = 0)
 // Farbschema: je Farbrolle [dunkel, hell, Leuchtstärke (0 = lackiert), Aufhellung]
 export function pal(o) { return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [new THREE.Color(v[0]), new THREE.Color(v[1]), v[2] || 0, v[3] || 1.12]])); }
 

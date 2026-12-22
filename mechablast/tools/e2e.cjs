@@ -30,8 +30,9 @@ const layout = p => p.evaluate(() => {
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  const PART = process.env.PART || ''; let p; // PART=1 Ablauf, PART=2 Bildschirmgrößen (parallel startbar), leer = beides
+  const PART = process.env.PART || ''; let p; // PART=1 Menü bis Wellen, PART=3 Boss bis Großkampf, PART=2 Bildschirmgrößen (parallel startbar), leer = alles
   if (PART !== '2') {
+  if (PART !== '3') {
   p = await open(b, { width: 1366, height: 768 });
 
   console.log('Hauptmenü');
@@ -116,7 +117,10 @@ const layout = p => p.evaluate(() => {
   ok('Welle endet, Auto-Start beginnt die nächste, Stand gespeichert', await W(p, () => MB.world.wave >= 2 && JSON.parse(localStorage.getItem('mechablast.save')).run.wave >= 1));
   await p.click('#bAuto');
   ok('Codex kennt gesichtete Gegner', await W(p, () => Object.keys(JSON.parse(localStorage.getItem('mechablast.save')).seen).length >= 1));
+  }
 
+  if (PART !== '1') {
+  if (PART === '3') { p = await open(b, { width: 1366, height: 768 }); await W(p, () => MB.start('neon', 'normal')); }
   console.log('Boss');
   await W(p, () => { const w = MB.world; w.enemies = []; w.spawners = []; MB.step(1); for (const t of w.towers.slice()) w.sell(t.id); w.place('funke', -5, 0.5, { free: true, tiers: [0, 0, 2] }); w.wave = 19; w.startWave(); });
   await p.waitForTimeout(600); await W(p, () => MB.step(6)); await p.waitForTimeout(700);
@@ -151,9 +155,11 @@ const layout = p => p.evaluate(() => {
   const sim = await W(p, () => { const t = performance.now(); MB.step(5); return (performance.now() - t) / 300; }); console.log(`  Simulation + Ereignisse: ${sim.toFixed(2)} ms je Schritt`); ok('Simulationsschritt unter 4 ms', sim < 4);
   await p.context().close();
   }
+  }
 
-  if (PART !== '1') console.log('Bildschirmgrößen');
-  if (PART !== '1') for (const [name, vp, touch] of [['1920x1080', { width: 1920, height: 1080 }], ['1280x720', { width: 1280, height: 720 }], ['iphone-quer', { width: 844, height: 390 }, 1], ['iphone-hoch', { width: 390, height: 844 }, 1], ['klein', { width: 640, height: 360 }]]) {
+  const sizes = !PART || PART === '2';
+  if (sizes) console.log('Bildschirmgrößen');
+  if (sizes) for (const [name, vp, touch] of [['1920x1080', { width: 1920, height: 1080 }], ['1280x720', { width: 1280, height: 720 }], ['iphone-quer', { width: 844, height: 390 }, 1], ['iphone-hoch', { width: 390, height: 844 }, 1], ['klein', { width: 640, height: 360 }]]) {
     p = await open(b, vp, touch); let l = await layout(p); ok(`${name}: Menü`, l.length === 0, JSON.stringify(l)); await shot(p, `20-${name}-menu`);
     await W(p, () => { MB.start('dunes', 'normal'); const w = MB.world; w.coins = 9999; const spot = () => { for (let x = -4; x < 16; x += 0.5) for (let y = -8; y < 8; y += 0.5) if (w.canPlace('flitz', x, y)) return [x, y]; }; let q = spot(); w.place('bollwerk', q[0], q[1], { free: true, tiers: [5, 2, 0] }); q = spot(); w.place('funke', q[0], q[1], { free: true, tiers: [0, 2, 5] }); window.SPOT = spot(); }); await p.waitForTimeout(500);
     l = await layout(p); ok(`${name}: HUD`, l.length === 0, JSON.stringify(l));

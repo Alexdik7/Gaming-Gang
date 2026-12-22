@@ -6,19 +6,20 @@
 // Prüfbild: ?r=flitz&alert=1&fold=0&yaw=0.5&el=0.45  – Grundform, A1…A5, B1…B5, C1…C5 je in einer Kachel; ?t=5,2,0;0,0,5 = eigene Auswahl, &c= Spalten
 import * as THREE from 'three';
 import { buildRobot, animateRobot, newAnimState } from '../js/render/robots.js';
+import { enemyModel } from '../js/render/enemies.js';
 import { loadParts, useEnv } from '../js/render/build.js';
 const q = new URLSearchParams(location.search), num = (k, d) => +(q.get(k) || d), types = (q.get('r') || 'flitz').split(','), yaw = num('yaw', 0.5), el = num('el', 0.35);
 const ren = new THREE.WebGLRenderer({ canvas: c, antialias: true }); ren.setPixelRatio(devicePixelRatio); ren.setSize(innerWidth, innerHeight); ren.setScissorTest(true);
 await loadParts('../assets/parts.bin');
 let list = q.get('t') ? q.get('t').split(';').map(t => t.split(',').map(Number)) : [[0, 0, 0]];
 if (!q.get('t')) for (let p = 0; p < 3; p++) for (let n = 1; n <= 5; n++) { const t = [0, 0, 0]; t[p] = n; list.push(t); }
-const cells = types.flatMap(r => list.map(t => [r, t])), C = num('c', Math.min(6, cells.length)), R = Math.ceil(cells.length / C), w = innerWidth / C, h = innerHeight / R;
+const cells = q.get('foe') ? q.get('foe').split(',').map(k => ['foe', k]) : types.flatMap(r => list.map(t => [r, t])), C = num('c', Math.min(6, cells.length)), R = Math.ceil(cells.length / C), w = innerWidth / C, h = innerHeight / R;
 const models = window.models = cells.map(([r, t]) => {
-  const m = buildRobot(r, t), sc = m.sc = new THREE.Scene(); sc.background = new THREE.Color('#33436f'); sc.environment = useEnv(ren); sc.add(new THREE.HemisphereLight('#dfe8ff', '#4a4860', 1.4)); const sun = new THREE.DirectionalLight('#fff', 2.3); sun.position.set(-3, 9, 6); sc.add(sun);
+  const m = r === 'foe' ? enemyModel(t) : buildRobot(r, t), sc = m.sc = new THREE.Scene(); sc.background = new THREE.Color('#33436f'); sc.environment = useEnv(ren); sc.add(new THREE.HemisphereLight('#dfe8ff', '#4a4860', 1.4)); const sun = new THREE.DirectionalLight('#fff', 2.3); sun.position.set(-3, 9, 6); sc.add(sun);
   m.root.rotation.y = yaw; sc.add(m.root); m.s = newAnimState(); m.s.fold = num('fold', 0); m.s.alert = num('alert', 0); if (q.get('kick')) m.s.kick = [1, 1, 1, 1]; m.s.t = 1; return m;
 });
 const cam = new THREE.PerspectiveCamera(24, w / h, 0.1, 100), D = num('d', 9.2); cam.position.set(0, 1.45 + Math.sin(el) * D, Math.cos(el) * D); cam.lookAt(0, 1.45, 0);
-function draw(dt) { models.forEach((m, i) => { m.s.t += dt; m.s.spin += dt; animateRobot(m, m.s); const x = (i % C) * w, y = innerHeight - ((i / C | 0) + 1) * h; ren.setViewport(x, y, w - 2, h - 2); ren.setScissor(x, y, w - 2, h - 2); ren.render(m.sc, cam); }); }
+function draw(dt) { models.forEach((m, i) => { m.s.t += dt; m.s.spin += dt; m.tick ? m.tick(m.s.t + num('at', 0)) : animateRobot(m, m.s); const x = (i % C) * w, y = innerHeight - ((i / C | 0) + 1) * h; ren.setViewport(x, y, w - 2, h - 2); ren.setScissor(x, y, w - 2, h - 2); ren.render(m.sc, cam); }); }
 draw(0.3); if (q.get('live')) { const f = () => { draw(1 / 60); requestAnimationFrame(f); }; f(); }
 window.ready = true;
 </script>

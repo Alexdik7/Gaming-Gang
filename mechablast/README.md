@@ -1,9 +1,9 @@
 # MECHA BLAST Tower Defense
 
 3D-Tower-Defense im Cartoon-Sci-Fi-Stil: Die **Blast-Brigade** (modulare Kampfroboter) verteidigt Novakron gegen die **Schrott-Legion**.
-Eigene Welt, eigene Figuren. Die Roboter sind aus gemeinfreien 3D-Bauteilen (CC0, siehe `assets/LIZENZEN.md`) zusammengebaut und eigens bemalt; Animationen, Gegner, Karten, Effekte und Töne entstehen im Code.
+Eigene Welt, eigene Figuren. Roboter und Gegner sind aus gemeinfreien 3D-Bauteilen (CC0, siehe `assets/LIZENZEN.md`) zusammengebaut und eigens bemalt; Animationen, Karten, Effekte und Töne entstehen im Code.
 
-**Stand: v0.2.0 – neue Robotermodelle, ehrliche Schussfolge, Hinweise im Spiel** (live über GitHub Pages).
+**Stand: v0.3.0 – neue Gegner und Bosse auf dem Niveau der Roboter** (live über GitHub Pages).
 
 ## Starten
 
@@ -33,7 +33,7 @@ Tasten: Leertaste = Welle/Tempo · 1–3 = Roboter · Y/X/C = Pfad A/B/C · T = 
 ```bash
 node --test tools/test.mjs              # 19 Regel-Tests der Simulation
 node tools/balance.mjs                  # Bot spielt alle Karten/Modi
-node tools/e2e.cjs [Bildordner]         # 75 Browser-Prüfungen (Server auf 8060 nötig; PART=1 und PART=2 parallel startbar)
+node tools/e2e.cjs [Bildordner]         # 76 Browser-Prüfungen (Server auf 8060 nötig; PART=1, 2, 3 parallel startbar)
 node tools/icon.cjs                     # App-Symbole neu erzeugen
 ```
 
@@ -47,9 +47,9 @@ Im Browser: `MB.start('neon','normal')`, `MB.world`, `MB.step(sek)`. Modell-Gale
 - **Balance:** alle Regler in `js/config.js`.
 - Bei jeder Änderung `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES` eintragen.
 
-## Ehrliche Grenzen (v0.2.0)
+## Ehrliche Grenzen (v0.3.0)
 
-- **Robotermodelle:** starre Bauteile an Gelenken (für Roboter passend), kein weiches Haut-Skinning. Gegner und Bosse sind weiterhin prozedural aus Grundkörpern gebaut und wirken schlichter als die Roboter.
+- **Robotermodelle:** starre Bauteile an Gelenken (für Roboter passend), kein weiches Haut-Skinning. Gegner werden als Massen-Instanzen gezeichnet und haben nur schwingende Beine bzw. Rotoren.
 - **Balance nur per Bot geprüft:** Leicht gewinnt der Bot mit 128–150 Kernenergie (weiter eher leicht), Normal entscheidet sich am Endboss (mit Ziel „Stärkster“ schlagbar), Schwer endet meist zwischen Welle 29 und 40. Echte Spielrunden fehlen.
 - **Leistung** nur im Software-Renderer gemessen: 30 voll ausgebaute Roboter = ca. 140 Zeichenaufrufe (vorher 850), dafür ca. 420.000 Dreiecke (vorher 170.000) und dort 180 statt 71 ms je Bild. Auf dem iPhone noch ungetestet.
 - **Ton** ist synthetisch (WebAudio), Musik sind kurze Schleifen. Leerlauf-Geräusche der Roboter fehlen noch.
