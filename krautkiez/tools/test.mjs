@@ -224,7 +224,7 @@ test('Park: Tor begehbar, Teich blockiert, Park-Kunden treffen sich im Park', ()
   sim.s.cust.lena.known = true; sim.s.stat.packed = 1; sim.s.t = 12 * 60;
   sim.newOrder('lena'); const o = sim.s.orders.find((o) => o.who === 'lena'); sim.accept(o.id);
   assert.ok(o.spot >= PARK_SPOT, 'Park-Treffpunkt');
-  assert.equal(PEOPLE.length, 35); assert.equal(new Set(PEOPLE.map((p) => p.id)).size, PEOPLE.length, 'IDs eindeutig');
+  assert.equal(PEOPLE.length, 41); assert.equal(new Set(PEOPLE.map((p) => p.id)).size, PEOPLE.length, 'IDs eindeutig');
 });
 
 test('Tagesbericht: Einnahmen und Ausgaben werden gezählt', () => {
@@ -545,9 +545,9 @@ test('v2.7: Team findet überall hin – Wegfindung, Garten, kein Laufen durch W
 });
 
 test('v2.8: Möweninsel – über den Steg erreichbar, eigene Kunden und Treffpunkte', async () => {
-  const { SPOTS, ISLE_SPOT, ISLE } = await import('../js/data.js');
+  const { SPOTS, ISLE_SPOT, ISLE, NORTH_SPOT } = await import('../js/data.js');
   const sim = new Sim(null, rng(2)); const s = sim.s;
-  assert.equal(SPOTS.length - ISLE_SPOT, 8);   // 4 Insel + 4 Rummelpier
+  assert.equal(NORTH_SPOT - ISLE_SPOT, 8);   // 4 Insel + 4 Rummelpier
   for (const [x, z] of SPOTS.slice(ISLE_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35) && sim.free(x + 0.7, z + 0.3), `Platz fürs Team ${x}/${z}`); assert.ok(sim.route(2.6, 1.3, x, z), 'Weg vom Haus'); }
   for (let z = 35; z <= 46; z += 0.2) assert.ok(sim.free(9, z), 'Steg bei ' + z.toFixed(1));
   assert.ok(!sim.free(5, 40) && !sim.free(9, 53) && !sim.free(ISLE.tower[0], ISLE.tower[1]) && !sim.free(5, 45.2), 'Wasser, Turm und Bar sind zu');
@@ -625,9 +625,9 @@ test('v3.4: Juna warnt vor einer nahen Streife', async () => {
 });
 
 test('v3.5: Rummelpier – erreichbar, Treffpunkte frei, Kunden treffen sich dort', async () => {
-  const { SPOTS, FAIR_SPOT, FAIR, PEOPLE } = await import('../js/data.js');
+  const { SPOTS, FAIR_SPOT, FAIR, PEOPLE, NORTH_SPOT } = await import('../js/data.js');
   const sim = new Sim(null, rng(2)); const s = sim.s;
-  assert.equal(SPOTS.length - FAIR_SPOT, 4);
+  assert.equal(NORTH_SPOT - FAIR_SPOT, 4);
   for (const [x, z] of SPOTS.slice(FAIR_SPOT)) { assert.ok(sim.free(x, z), `Treffpunkt ${x}/${z}`); assert.ok(sim.free(x - 0.7, z + 0.35) && sim.free(x + 0.7, z + 0.3), `Platz fürs Team ${x}/${z}`); assert.ok(sim.route(2.6, 1.3, x, z), 'Weg vom Haus'); }
   assert.ok(sim.free(FAIR.gx, 20.3) && !sim.free(FAIR.gx + 4, 20.3) && !sim.free(FAIR.wheel[0], FAIR.wheel[1]) && !sim.free(30, 21.8) && !sim.free(26, 26) && !sim.free(35, 34), 'Zaun, Riesenrad, Bude und Wasser sind zu');
   const w = sim.walkers.filter((q) => PEOPLE.find((p) => p.id === q.id).fair);
@@ -740,4 +740,35 @@ test('v5.1: Serie gibt Bonus auf schnelle eigene Übergaben', () => {
   const k = sim.streak(100); assert.equal(k.n, 2); assert.equal(k.bonus, 5); assert.equal(sim.s.money, m + 5);
   sim.s.t += 400; assert.equal(sim.streak(100).n, 1, 'nach langer Pause beginnt die Serie neu');
   for (let i = 0; i < 9; i++) sim.streak(100); assert.equal(sim.streak(100).bonus, 25, 'Deckel bei 25 %');
+});
+
+test('v6.0 Nordviertel: Wege, Läden, Treffpunkte und Haltestellen', async () => {
+  const D = await import('../js/data.js'), sim = new Sim(null, rng(3));
+  for (const q of [...D.SPOTS.slice(D.NORTH_SPOT), D.CAFE, D.WHOLE, D.DANCE, ...D.STOPS.map((q) => q.at), ...D.TURFS.map((t) => t.at)]) { assert.ok(sim.free(q[0], q[1]), 'frei ' + q); assert.ok(sim.route(2.6, 1.3, q[0], q[1]), 'Weg zu ' + q); }
+  for (const [x, z] of D.SPOTS.slice(D.NORTH_SPOT)) assert.ok(sim.free(x - 0.7, z + 0.35) && sim.free(x + 0.7, z + 0.3), `Platz fürs Team ${x}/${z}`);
+  assert.ok(!sim.free(0, -7.5) && !sim.free(-16, -20.8) && !sim.free(2, -20) && !sim.free(-24.4 - 1.5, -4) && !sim.free(0, -30), 'Häuser, Tresen und Wände sind zu');
+  sim.s.xp = 99; sim.s.cust.nadja.known = true; sim.s.orders = [{ id: 5, who: 'nadja', strain: 'tee', n: 2, pay: 50, st: 'offer', until: sim.abs + 99 }];
+  assert.ok(sim.accept(5)); assert.ok(sim.s.orders[0].spot >= D.NORTH_SPOT); assert.equal(sim.turfOf('nadja'), 'north');
+});
+test('v6.0 Bahn, Kaffee, Großhändler, Tanzen, Bank und Orte', async () => {
+  const D = await import('../js/data.js'), sim = new Sim(null, rng(4)), s = sim.s, go = (q) => { sim.p.x = q[0]; sim.p.z = q[1]; }, run = (n) => { for (let i = 0; i < n * 60; i++) sim.tick(1 / 60); };
+  s.money = 100; go(D.STOPS[0].at); assert.equal(sim.action().do, 'ride'); assert.ok(sim.travel('north')); assert.equal(s.money, 98); assert.ok(sim.p.z < -13);
+  sim.chase = sim.cops[0]; assert.ok(!sim.travel('home')); sim.chase = null;
+  go(D.CAFE); assert.equal(sim.action().do, 'coffee'); sim.act(); run(2); assert.equal(s.money, 92); assert.ok(sim.wired > 100);
+  go(D.WHOLE); assert.ok(!sim.action().ok); s.buds.hof = { n: 60, q: 1 }; const m = s.money; sim.act(); run(1.2); assert.equal(s.buds.hof.n, 55); assert.equal(s.money - m, Math.round(5 * D.STRAINS.hof.price * 0.6));
+  for (let i = 0; i < 12; i++) { sim.act(); run(1.2); } assert.equal(s.buds.hof.n, 20, 'höchstens 40 g am Tag');
+  go(D.DANCE); assert.ok(!sim.action().ok); s.t = 21 * 60; s.money = 50; s.cust.benno.known = true; const rel = s.cust.benno.rel; sim.act(); run(4); assert.equal(s.money, 35); assert.ok(s.cust.benno.rel > rel); assert.ok(!sim.action().ok);
+  go(D.BENCHES[0]); sim.act(); assert.ok(sim.p.sit); sim.move(1, 0, 1 / 60); assert.ok(!sim.p.sit);
+  go([0, 14]); sim.visit(); assert.ok(s.vis.park); const k = s.money; sim.visit(); assert.equal(s.money, k);
+});
+test('v6.0 Fehlerkorrekturen: Beute über Nacht, Topfkauf klemmt nicht, Streife läuft um Hindernisse', () => {
+  const sim = new Sim(null, rng(5)), s = sim.s; s.gang.own.park = { g: 2, gear: 1 }; s.gang.strike = { id: 'park', t: 20, loot: 500, name: 'x' }; const m = s.money; sim.sleep(); assert.equal(s.gang.strike, null); assert.ok(s.money >= m + 400, 'Beute ' + (s.money - m));
+  s.money = 9999; s.xp = 5000; sim.p.x = 1.1; sim.p.z = -5.1; sim.buy('pot4'); assert.ok(sim.free(sim.p.x, sim.p.z));
+  sim.s.xp = 5000; let bad = 0; for (let i = 0; i < 6000; i++) { sim.tick(1 / 30); for (const c of sim.cops) if (!sim.free(c.x, c.z)) bad++; } assert.ok(bad < 60, 'Streife im Hindernis: ' + bad);
+});
+
+test('v6.0: Starthilfe – ohne Geld, Samen und Ware bleibt niemand hängen', () => {
+  const s = new Sim(); Object.assign(s.s, { money: 3, seeds: {}, bags: {}, buds: {}, baggies: 0 }); s.s.pots.forEach((p) => (p.strain = null)); s.sleep();
+  assert.ok(s.s.seeds.hof >= 3 && s.s.baggies >= 8);
+  const r = new Sim(); Object.assign(r.s, { money: 500, seeds: {}, bags: {}, buds: {} }); r.sleep(); assert.ok(!r.s.seeds.hof);
 });

@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Krautkiez – Produktbilder</title><style>body{margin:0;background:#efe8d6;display:flex;flex-wrap:wrap}div{width:130px;text-align:center;font:11px system-ui}img{width:120px}</style>
+<script type="importmap">{ "imports": { "three": "../lib/three.module.min.js" } }</script>
+<script type="module">
+const F0 = window.fetch; window.fetch = (u, o) => F0(String(u).startsWith('models/') ? '../' + u : u, o);
+const { loadPeople } = await import('../js/people.js'), T = await import('../js/thumbs.js'), D = await import('../js/data.js'); await loadPeople();
+const K = [...D.SHOP.map((it) => it.kind === 'seed' ? 'seed:' + it.strain : it.kind === 'ing' ? 'ing:' + it.mix : 'item:' + it.id), ...Object.keys(D.STRAINS).map((k) => 'bud:' + k), 'bag:hof', 'bag:purp:beere', 'bag:chili', ...D.PEOPLE.map((p) => 'p:' + p.id), 'p:gardener', 'p:mo', 'p:juna'];
+const part = new URLSearchParams(location.search).get('t') || ''; for (const k of K) if (k.startsWith('p:') === (part === 'p')) { T.thumb(k); while (T.pending()) T.tick(50); const d = document.createElement('div'); d.innerHTML = T.img(k) + '<br>' + k; document.body.append(d); await new Promise((r) => setTimeout(r)); }
+window.FERTIG = 1;
+</script>

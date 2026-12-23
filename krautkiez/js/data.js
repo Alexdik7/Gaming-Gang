@@ -37,7 +37,12 @@ export const BAL = {
   friend: 60,            // ab dieser Beziehung gilt der Vorteil des Kunden
   gift: 6,               // Beziehung pro Geschenk (1× pro Tag und Kunde)
   fertYield: 1.25, pestEvery: 260, pestDmg: 0.006,
-  dur: { pest: 1.1, fert: 0.6, mix: 0.45, plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6, punch: 0.45, booth: 0.5 },
+  dur: { pest: 1.1, fert: 0.6, mix: 0.45, plant: 0.8, water: 0.55, harvest: 1.0, pack: 0.4, fill: 0.9, deal: 0.8, sample: 0.9, sleep: 1.6, punch: 0.45, booth: 0.5, ride: 0.5, coffee: 1.4, whole: 0.9, dance: 3.2 },
+  ride: { fee: 2, min: 8 },                       // Kiezbahn: Preis und Fahrzeit in Spielminuten
+  coffee: { fee: 6, min: 180, k: 0.22 },          // Kaffee: so lange läufst du schneller
+  whole: { cap: 40, per: 5, k: 0.6 },             // Großhändler: g am Tag, g je Handschlag, Anteil vom Tütchenpreis
+  club: { fee: 15, open: 20 * 60, rel: 3, n: 3 }, // Tanzen: einmal am Abend, Beziehung zu n Bekannten steigt
+  sit: 3,                                         // auf der Bank sinkt der Verdacht so viel schneller
   fairGame: { fee: 20, plays: 3, throws: 3, zone: 0.2, speed: 1.1, faster: 0.35, win: [0, 10, 40, 120], xp: 15 },
 };
 
@@ -164,12 +169,13 @@ export const SCOUT = {
 // Reviere (v3.6): Viertel übernehmen, Aufpasser anheuern und bewaffnen, Angriffe der Bande abwehren
 export const TURFS = [
   { id: 'street', name: 'Kiezstraße', icon: '🏠', cost: 600, inc: 40, at: [10, 8.8] },
-  { id: 'park', name: 'Park', icon: '🌳', cost: 1200, inc: 70, at: [4, 16] },
+  { id: 'park', name: 'Park', icon: '🌳', cost: 1200, inc: 70, at: [-0.6, 16.4] },
   { id: 'harbor', name: 'Hafen', icon: '⚓', cost: 2000, inc: 110, at: [34, 6] },
   { id: 'west', name: 'Weststadt', icon: '⛲', cost: 2500, inc: 130, at: [-38.5, 13.5] },
   { id: 'beach', name: 'Strand', icon: '🏖️', cost: 3000, inc: 150, at: [0, 30] },
   { id: 'isle', name: 'Möweninsel', icon: '🏝️', cost: 3500, inc: 170, at: [9.5, 48] },
   { id: 'fair', name: 'Rummelpier', icon: '🎡', cost: 4000, inc: 190, at: [35, 27] },
+  { id: 'north', name: 'Nordviertel', icon: '🚋', cost: 2800, inc: 140, at: [-8.4, -14.6] },
 ];
 export const GEAR = [
   { name: 'Fäuste', pw: 1, cost: 0 }, { name: 'Baseballschläger', pw: 2, cost: 300 },
@@ -198,7 +204,7 @@ export const PAL = {
   ],
 };
 export const PEOPLE = [
-  { id: 'benno', perk: { seedDay: 1 }, perkText: 'Schenkt dir jeden Morgen einen Hofgrün-Samen', name: 'Benno', like: 'hof', size: [1, 2], pay: 1.0, start: true, look: { top: 0xd9603b, leg: 0x33415c, hair: 0x3a2a1c, skin: 0xe8b890 }, say: 'Na, Nachbar? Hast du was da?' },
+  { id: 'benno', perk: { seedDay: 1 }, perkText: 'Schenkt dir jeden Morgen einen Kiez-Kush-Samen', name: 'Benno', like: 'hof', size: [1, 2], pay: 1.0, start: true, look: { top: 0xd9603b, leg: 0x33415c, hair: 0x3a2a1c, skin: 0xe8b890 }, say: 'Na, Nachbar? Hast du was da?' },
   { id: 'mira', perk: { discount: 0.1 }, perkText: '10 % Rabatt im Shop', name: 'Mira', like: 'hof', size: [1, 3], pay: 1.05, via: 'benno', mix: 'zit', look: { top: 0x3fa7a0, leg: 0x2b2b33, hair: 0x7a2f1d, skin: 0xf0c8a4 }, say: 'Benno meinte, du bist zuverlässig.' },
   { id: 'kalle', perk: { bagsDay: 5 }, perkText: 'Bringt dir jeden Morgen 5 Tütchen', name: 'Kalle', like: 'hof', mix: 'minz', size: [2, 3], pay: 0.95, look: { top: 0x5c6b7a, leg: 0x4a3b2a, hair: 0x15151a, skin: 0xc9966b }, say: 'Nicht schlecht, die Probe.' },
   { id: 'suse', perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Suse', like: 'purp', mix: 'zit', size: [1, 3], pay: 1.15, look: { top: 0xe2b33a, leg: 0x34495e, hair: 0xe7d28a, skin: 0xf3d0b0 }, say: 'Okay, du hast mich überzeugt.' },
@@ -217,6 +223,12 @@ export const PEOPLE = [
   { id: 'luzie', beach: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Luzie', like: 'tee', mix: 'minz', size: [2, 5], pay: 1.3, look: { top: 0xff6f91, leg: 0x2f80c4, hair: 0x14181c, skin: 0xb9855c }, say: 'Strandparty heute Abend. Ich brauch was für die ganze Clique.' },
   { id: 'fiete', isle: true, perk: { heat: 1 }, perkText: 'Leuchtfeuer-Signal: Verdacht sinkt schneller', name: 'Leuchtturmwärter Fiete', like: 'gold', mix: 'honig', size: [4, 8], pay: 1.5, look: { top: 0x23364f, leg: 0x3a3f4a, hair: 0xe8e4da, skin: 0xe2b08c }, say: 'Hier draußen kommt keine Streife vorbei. Nur du und die Möwen.' },
   { id: 'coco', isle: true, perk: { tip: 0.1 }, perkText: '+10 % Trinkgeld auf alle Deals', name: 'Barkeeperin Coco', like: 'tee', mix: 'minz', size: [4, 7], pay: 1.45, look: { top: 0xff8a3c, leg: 0x39c1c1, hair: 0x5a2a1a, skin: 0xb9855c }, say: 'Meine Gäste zahlen für alles das Doppelte. Für deins auch.' },
+  { id: 'nadja', north: true, perk: { tip: 0.05 }, perkText: '+5 % Trinkgeld auf alle Deals', name: 'Buchhändlerin Nadja', like: 'tee', mix: 'honig', size: [2, 5], pay: 1.3, look: { top: 0x7a4a5e, leg: 0x2f2a33, hair: 0x4a2a1c, skin: 0xe9c09c }, say: 'Etwas Ruhiges fürs Lesen am Abend, bitte.' },
+  { id: 'sprayer', north: true, perk: { heat: 0.3 }, perkText: 'Kennt die Hinterhöfe: Verdacht sinkt 30 % schneller', name: 'Sprüher Enzo', like: 'hof', mix: 'zit', size: [2, 5], pay: 1.25, look: { top: 0xe0662a, leg: 0x3a3f36, hair: 0x23262b, skin: 0xc98f66 }, say: 'Die Wand am Bahnhof? War ich nicht. Hast du was?' },
+  { id: 'gustav', north: true, perk: { seedDay: 1 }, perkText: 'Schenkt dir jeden Morgen einen Samen aus seinem Garten', name: 'Opa Gustav', like: 'pilz', size: [2, 4], pay: 1.2, look: { top: 0x6a6248, leg: 0x4a4038, hair: 0xe6e2da, skin: 0xe2b08c }, say: 'Früher haben wir das noch selbst gezogen, Junge.' },
+  { id: 'ayla', north: true, perk: { slots: 1 }, perkText: 'Ein Auftrag mehr gleichzeitig', name: 'Barchefin Ayla', like: 'gold', mix: 'beere', size: [4, 8], pay: 1.5, look: { top: 0x23262e, leg: 0x4a2f5e, hair: 0x15151a, skin: 0xb98058 }, say: 'Das Kellerlicht macht um acht auf. Bis dahin brauch ich Nachschub.' },
+  { id: 'flo', north: true, perk: { grow: 0.05 }, perkText: 'Blumenwissen: Pflanzen wachsen 5 % schneller', name: 'Floristin Flo', like: 'purp', mix: 'vanille', size: [2, 5], pay: 1.3, look: { top: 0xf0c9d8, leg: 0x4a6a8a, hair: 0xc8702a, skin: 0xf0c8a4 }, say: 'Lila passt immer. Zeig mal, was du da hast.' },
+  { id: 'knut', north: true, perk: { bagsDay: 4 }, perkText: 'Schenkt dir jeden Morgen 4 Tütchen', name: 'Bahnfahrer Knut', like: 'chili', mix: 'feuer', size: [3, 6], pay: 1.35, look: { top: 0x2f5f8a, leg: 0x23262b, hair: 0xb9b2a4, skin: 0xe6b58f }, say: 'Nach der Schicht will ich nur noch Feierabend.' },
   { id: 'rita', fair: true, perk: { tip: 0.08 }, perkText: '+8 % Trinkgeld auf alle Deals', name: 'Losverkäuferin Rita', like: 'chili', size: [3, 7], pay: 1.5, look: { top: 0xd0432f, leg: 0x2c3447, hair: 0xf2c14e, skin: 0xe6b58f }, say: 'Jedes Los gewinnt. Bei dir hoffentlich auch.' },
   { id: 'bodo', fair: true, perk: { bagsDay: 4 }, perkText: 'Schenkt dir jeden Morgen 4 Tütchen', name: 'Schausteller Bodo', like: 'purp', mix: 'beere', size: [4, 8], pay: 1.55, look: { top: 0x3a6fd0, leg: 0x4a3a2a, hair: 0x23262b, skin: 0xc98f66 }, say: 'Zwölf Stunden Karussell-Musik. Ich brauch was für die Nerven.' },
   { id: 'zuck', fair: true, perk: { discount: 0.05 }, perkText: '5 % Rabatt im Shop', name: 'Zuckerwatte-Zoe', like: 'tee', size: [3, 6], pay: 1.45, look: { top: 0xf29ac0, leg: 0xfff8e0, hair: 0x8a5cd6, skin: 0xe2b08c }, say: 'Süß verkauf ich selbst. Von dir will ich das andere.' },
@@ -249,8 +261,32 @@ export const SPOTS = [[-9, 1.6], [7.5, 1.4], [15, 2], [-15, 8.8], [3, 9], [-3.5,
   [-30, 1.6], [-41, 8.9], [-52, 1.8], [-63, 8.8], [-40, 14.6], [-29, 21], [-36, 22.4], [-52, 15], [-66, 16], [-54, 28], [-67, 24], // ab Index 18: Weststadt
   [-12, 26], [6, 25.6], [16, 33.5], [-6, 34.5], [9, 41], [-15.5, 31.5], [-27, 30.2], [-38, 32], [-44, 29.6],
   [6.2, 47.6], [12.4, 46.2], [9.4, 50.6], [13.2, 49.2],
-  [35, 23.6], [35.2, 30.8], [40.4, 26.2], [29.6, 25]]; // ab Index 29: Strand + Promenade, ab 38: Möweninsel, ab 42: Rummelpier
-export const HARBOR_SPOT = 12, WEST_SPOT = 18, BEACH_SPOT = 29, ISLE_SPOT = 38, FAIR_SPOT = 42;
+  [35, 23.6], [35.2, 30.8], [40.4, 26.2], [29.6, 25],
+  [-24.3, -14.8], [-12.6, -15.2], [5.2, -9.7], [10.6, -15], [20.4, -9.6], [-16.5, -9.5]]; // ab Index 29: Strand + Promenade, ab 38: Möweninsel, ab 42: Rummelpier, ab 46: Nordviertel
+export const HARBOR_SPOT = 12, WEST_SPOT = 18, BEACH_SPOT = 29, ISLE_SPOT = 38, FAIR_SPOT = 42, NORTH_SPOT = 46;
+// Nordviertel (v6.0): hinter den Häusern, erreichbar durch zwei Gassen – Bahn, Markthalle, Café, Club, Nordplatz
+export const ALLEYS = [[-24.4, 1.4], [19.6, 1.4]];   // [Mitte x, halbe Breite]
+export const NORTH = { x0: -27, x1: 23, z0: -22.6, z1: -8.5, front: -16.4, rail: -12, plaza: [15.2, 23],
+  hall: [-22, -10], cafe: [-7.4, 0.6], club: [3.4, 13.6], door: 1.7 };   // Räume: x-Bereich, Tür in der Mitte, z von −22,4 bis −16,6
+export const CAFE = [-3.4, -19.3], WHOLE = [-16, -19.4], DANCE = [8.5, -18.4];
+export const NBLOCKS = [[-21.6, -22.4, -18.4, -20.6], [-13.6, -22.4, -10.4, -20.6], [-18, -21.4, -14, -20.2], [-21.6, -18.9, -19.6, -17.6], [-12.4, -18.9, -10.4, -17.6],
+  [-6.4, -21.4, -0.4, -20.2], [3.8, -22.4, 6.2, -21], [10.8, -21.6, 13.2, -20.4], [-0.6, -15.6, 3.4, -15.1]];
+export const NCIRC = [[-6.2, -17.9, 0.5], [-0.6, -17.9, 0.5], [19.2, -19.4, 1.5], [16.4, -21.4, 0.45], [22, -21.4, 0.45], [22, -17.4, 0.45], [-8.7, -15.6, 0.3], [2, -8.9, 0.3], [14.4, -15.6, 0.3], [-20, -8.9, 0.3], [12, -8.9, 0.3]];
+// Haltestellen der Kiezbahn: von jeder zu jeder
+export const STOPS = [
+  { id: 'home', name: 'Kiezstraße', icon: '🏠', at: [-8.4, 2.5] }, { id: 'north', name: 'Nordviertel', icon: '🚋', at: [1.4, -14.4] },
+  { id: 'harbor', name: 'Hafen', icon: '⚓', at: [24.6, 2.2] }, { id: 'west', name: 'Marktplatz', icon: '⛲', at: [-34, 2.4] },
+  { id: 'woods', name: 'Stadtwald', icon: '🌲', at: [-58.3, 8.9] }, { id: 'beach', name: 'Strand', icon: '🏖️', at: [2.8, 25.2] }];
+// Sitzbänke [x, z, Blickrichtung]: Lehne hinten (0 = Blick zur Kamera)
+export const BENCHES = [[-5, 13.9, Math.PI], [4, 13.9, Math.PI], [-10, 19.2, Math.PI], [9.5, 21.4, Math.PI], [17, -17.2, 0], [21, -17, 0], [-38, 11.4, 0], [-31.8, 22.8, Math.PI]];
+// Orte zum Entdecken: Bereich [x0, z0, x1, z1] und Finderlohn
+export const PLACES = [
+  { id: 'park', name: 'Stadtpark', icon: '🌳', box: [-16, 11.8, 16, 22], pay: 10 }, { id: 'harbor', name: 'Hafen', icon: '⚓', box: [23, 0, 46, 20], pay: 15 },
+  { id: 'plaza', name: 'Marktplatz', icon: '⛲', box: [-46, 10.6, -25.5, 24], pay: 15 }, { id: 'woods', name: 'Stadtwald', icon: '🌲', box: [-72, 11, -47, 31], pay: 20 },
+  { id: 'beach', name: 'Südstrand', icon: '🏖️', box: [-20, 24.4, 21, 36], pay: 15 }, { id: 'isle', name: 'Möweninsel', icon: '🏝️', box: [3, 45, 15.5, 52], pay: 30 },
+  { id: 'fair', name: 'Rummelpier', icon: '🎡', box: [28, 21, 42, 33], pay: 25 }, { id: 'north', name: 'Nordviertel', icon: '🚋', box: [-27, -16.2, 23, -8.5], pay: 25 },
+  { id: 'hall', name: 'Markthalle', icon: '🧺', box: [-22, -22.4, -10, -16.8], pay: 10 }, { id: 'cafe', name: 'Café Milchschaum', icon: '☕', box: [-7.4, -22.4, 0.6, -16.8], pay: 10 },
+  { id: 'club', name: 'Club Kellerlicht', icon: '🪩', box: [3.4, -22.4, 13.6, -16.8], pay: 10 }, { id: 'nplaza', name: 'Nordplatz', icon: '🗿', box: [15.2, -22.4, 23, -16.6], pay: 10 }];
 // Rummelpier (v3.5): Holzpier südlich vom Hafen mit Riesenrad, Karussell und Buden
 export const FAIR = { x0: 28, x1: 42, z0: 20.6, z1: 33, gx: 35, gate: 1.6, wheel: [38.6, 30.6, 1.5], caro: [31.6, 29, 1.9], booth: [30.5, 23.3] };
 export const FCIRC = [FAIR.wheel, FAIR.caro];

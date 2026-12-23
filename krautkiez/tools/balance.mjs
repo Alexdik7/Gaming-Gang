@@ -18,7 +18,7 @@ for (let d = 0; d < DAYS; d++) {
   while (s.day === day && s.t < 23 * 60) {
     for (const id of UPS) if (s.money > 80) sim.buy(id);
     for (const k of CREW) if (s.money > 300) sim.hire(k);
-    const best = Object.keys(STRAINS).filter((k) => STRAINS[k].rank <= sim.rank).pop();
+    const best = Object.keys(STRAINS).filter((k) => STRAINS[k].rank <= sim.rank && sim.shop.some((it) => it.strain === k && sim.price(it) * 2 <= s.money)).pop() || 'hof';
     while ((s.seeds[best] || 0) < s.pots.filter((p) => !p.strain).length && sim.buy('seed_' + best));
     if (s.baggies < 30) sim.buy('bags');
     const mx = Object.keys(MIX).filter((k) => MIX[k].rank <= sim.rank).pop();
@@ -33,7 +33,7 @@ for (let d = 0; d < DAYS; d++) {
     });
     if (s.ups.mixer) { at(MIXER[0] - 1.25, MIXER[1]); while (act()); }
     at(TABLE[0] - 0.9, TABLE[1]); while (act());
-    for (const w of sim.walkers) { at(w.x, w.z + 0.8); if (sim.action()?.do === 'sample') act(); }
+    for (const w of [...sim.walkers]) { if (sim.total(s.bags) < 8) break; at(w.x, w.z + 0.8); if (sim.action()?.do === 'sample') act(); }
     for (const p of PEOPLE) if (s.cust[p.id].known && sim.total(s.bags) > 12) sim.gift(p.id);
     for (const o of [...s.orders]) {
       if (o.st === 'offer' && sim.have(o.strain) >= o.n) sim.accept(o.id);

@@ -1,5 +1,6 @@
 // Krautkiez – Effekte: Partikel (ein InstancedMesh) und Leben in der Umgebung.
 import * as T from 'three';
+import { carBody, VC } from './props.js';
 import { PARK, POND, HARBOR } from './data.js';
 
 // weiches Leuchten: ein runder Verlauf, additiv über den Boden gelegt (Laternen, Fenster, Schilder, Scheinwerfer)
@@ -110,12 +111,8 @@ export class Ambient {
     const wheelG = new T.CylinderGeometry(0.2, 0.2, 0.16, 10), beamG = new T.CircleGeometry(1, 16);
     const B = (g, m, sx, sy, sz, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; };
     this.cars = [[0xd9483b, 1, -20, 0], [0x3f8fd0, -1, 6, 0], [0xf2c14e, 1, 9, 1], [0xe9e6dc, -1, -17, 2], [0x4fae6a, 1, 38, 0]].map(([col, dir, x, kind]) => {
-      const g = new T.Group(), m = new T.MeshLambertMaterial({ color: col }), L = kind === 2 ? 2.5 : 2, h = kind === 2 ? 0.95 : 0.42;
-      B(g, m, L, h, 1, 0, 0.3 + h / 2, 0);
-      if (kind === 2) B(g, glass, 0.06, 0.4, 0.8, L / 2, 0.85, 0); else { B(g, glass, L * 0.5, 0.36, 0.86, -0.12, 0.9, 0); B(g, m, L * 0.46, 0.05, 0.9, -0.12, 1.1, 0); }
-      if (kind === 1) B(g, new T.MeshLambertMaterial({ color: 0x23262b }), 0.3, 0.12, 0.4, -0.12, 1.18, 0);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const w = new T.Mesh(wheelG, tyre); w.rotation.x = Math.PI / 2; w.position.set(sx * L * 0.31, 0.2, sz * 0.46); g.add(w); }
-      for (const sz of [-0.32, 0.32]) { B(g, this.lightM, 0.05, 0.12, 0.2, L / 2, 0.5, sz).castShadow = false; B(g, tail, 0.05, 0.1, 0.2, -L / 2, 0.52, sz).castShadow = false; }
+      const g = new T.Group(), L = kind === 2 ? 4 : 3.5, b0 = new T.Mesh(carBody(col, kind), VC); b0.castShadow = b0.receiveShadow = true; g.add(b0);
+      for (const sz of [-0.5, 0.5]) { B(g, this.lightM, 0.06, 0.13, 0.3, L / 2 - 0.0, 0.62, sz).castShadow = false; B(g, tail, 0.06, 0.12, 0.26, -L / 2 - 0.0, 0.66, sz).castShadow = false; }
       const beam = new T.Mesh(beamG, this.beamM); beam.rotation.x = -Math.PI / 2; beam.scale.set(3.2, 1.5, 1); beam.position.set(L / 2 + 2.2, 0.03, 0); beam.renderOrder = 1; g.add(beam);
       g.rotation.y = dir > 0 ? 0 : Math.PI; g.dir = dir; g.vmax = 3.4 + (x * 7 % 5 + 5) % 5 * 0.25; g.v = g.vmax; g.wait = 0; g.L = L;
       g.position.set(x, -0.01, dir > 0 ? 6.5 : 4.3); sc.add(g); return g;
@@ -160,8 +157,8 @@ export class Ambient {
     this.beamM.opacity = (1 - day) * 0.75; this.lightM.color.setHex(day < 0.5 ? 0xfff0b0 : 0xd9d6c8);
     for (const g of this.cars) {
       const x = g.position.x, z = g.position.z; let stop = false;
-      for (const o of this.obst) { const d = (o[0] - x) * g.dir; if (d > -1.3 && d < 3.6 && Math.abs(o[1] - z) < 1.15) stop = true; }
-      for (const o of this.cars) if (o !== g && o.dir === g.dir) { const d = (o.position.x - x) * g.dir; if (d > 0 && d < 4.2) stop = true; }
+      for (const o of this.obst) { const d = (o[0] - x) * g.dir; if (d > -1.9 && d < 4.6 && Math.abs(o[1] - z) < 1.25) stop = true; }
+      for (const o of this.cars) if (o !== g && o.dir === g.dir) { const d = (o.position.x - x) * g.dir; if (d > 0 && d < 6) stop = true; }
       g.v += ((stop ? 0 : g.vmax) - g.v) * Math.min(1, dt * (stop ? 6 : 1.6));
       g.wait = stop && g.v < 0.3 ? g.wait + dt : 0; if (g.wait > 1.6) { g.wait = -4; this.honk = true; }
       g.position.x += g.v * g.dir * dt; if (g.dir > 0 ? g.position.x > 28 : g.position.x < -78) g.position.x = g.dir > 0 ? -78 : 28;

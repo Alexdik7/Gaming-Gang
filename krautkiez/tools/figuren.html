@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Krautkiez – Figuren</title><style>body{margin:0;background:#cfd8cf}</style>
+<script type="importmap">{ "imports": { "three": "../lib/three.module.min.js" } }</script>
+<script type="module">
+// Galerie: ?act=pack&move=4.2&ids=benno,mira&deg=20&el=20
+import * as T from 'three'; const F0 = window.fetch; window.fetch = (u, o) => F0(String(u).startsWith('models/') ? '../' + u : u, o);
+const { loadPeople } = await import('../js/people.js'), { figure } = await import('../js/view.js'), { PEOPLE, CREW, PAL, SCOUT, GANG } = await import('../js/data.js'); await loadPeople();
+const q = new URLSearchParams(location.search), all = [['player', { top: 0x2f9e5b, leg: 0x2c3447, hair: 0x23262b, skin: 0xe6b58f }], ['police', { top: 0x2b4a9a, leg: 0x1c2a4a, hair: 0x3a2c20, skin: 0xe2b08c }], ['thug', { top: 0x5a1f2a, leg: 0x1a1a1f, hair: 0x1a1a1f, skin: 0xd9a57c }], ['guard', GANG.look], ['mo', PAL.look], ['juna', SCOUT.look], ...Object.keys(CREW).map((k) => [k, CREW[k].look]), ...PEOPLE.map((p) => [p.id, p.look])];
+const want = q.get('ids')?.split(','), list = want ? want.map((i) => all.find((a) => a[0] === i)) : all, cols = +(q.get('cols') || 8), rows = Math.ceil(list.length / cols);
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(devicePixelRatio); document.body.append(r.domElement); r.shadowMap.enabled = true;
+const sc = new T.Scene(); sc.background = new T.Color(0xcfd8cf); sc.add(new T.HemisphereLight(0xdfefff, 0x8a8a75, 1.1)); const sun = new T.DirectionalLight(0xffedcc, 2.4); sun.position.set(-4, 9, 8); sc.add(sun);
+const cam = new T.OrthographicCamera(-cols * 0.55, cols * 0.55, rows * 1.05, -rows * 1.05, 0.1, 200), el = +(q.get('el') || 20) * Math.PI / 180; cam.position.set(0, Math.sin(el) * 60, Math.cos(el) * 60); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+const up = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+const figs = list.map(([id, look], i) => { const f = figure(look, true, i, id), g = new T.Group(); g.position.set((i % cols - cols / 2 + 0.5) * 1.1, 0, 0).addScaledVector(up, (rows / 2 - 0.5 - Math.floor(i / cols)) * 2.1 - 0.95); g.rotation.y = +(q.get('deg') || 20) * Math.PI / 180; g.add(f); sc.add(g); return f; });
+const act = q.get('act') || '', mv = +(q.get('move') || 0); let t = 0;
+for (let i = 0; i < 90; i++) figs.forEach((f, k) => { f.lp.set(0, 0, -mv / 60); f.anim(1 / 60, mv > 0, act && !['sit', 'dance', 'bike'].includes(act), act); });
+if (q.get('tool')) figs.forEach((f) => f.hold(q.get('tool')));
+r.render(sc, cam); window.FERTIG = r.info.render.triangles;
+</script>

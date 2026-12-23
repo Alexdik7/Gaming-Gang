@@ -4,7 +4,7 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 
 **Spielen:** https://alexdik7.github.io/Gaming-Gang/krautkiez/ → Safari → Teilen → „Zum Home-Bildschirm“.
 
-## Spielablauf (v5.1.2)
+## Spielablauf (v6.0.0)
 1. Samen in einen Topf pflanzen und gießen. Der Balken unter dem Topf zeigt die Feuchtigkeit; trockene Erde stoppt das Wachstum und senkt die Qualität.
 2. Reife Pflanze ernten, am Packtisch in Tütchen abpacken.
 3. Kunden schreiben aufs Handy (9–24 Uhr). Auftrag annehmen, dem Pfeil zum Treffpunkt folgen, übergeben.
@@ -31,8 +31,11 @@ Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene We
 23. **Abschluss (v1.0):** Letztes Ziel: 50.000 € verdienen. Danach kommt der Abspann als Krautbaron mit Statistik; man kann weiterspielen. Die Statistik steht auch im Handy unter „Ziele“.
 24. **Läden (v1.1):** Im Shop ab Rang 4: Späti (3000 €, +300 €/Tag), Imbiss (9000 €, +800 €), Club (24.000 €, +2000 €). Sie stehen danach sichtbar an der Straße und zahlen jeden Morgen aus. Neues Ziel vor dem Finale: einen Laden kaufen.
 25. **Markt (v1.2):** Jeden Tag ist eine Sorte gefragt (+25 %). Wer am selben Tag mehr als 10 Tütchen einer Sorte verkauft, drückt deren Preis um 2 % je Tütchen (bis −50 %). Anzeige im Handy unter „Aufträge“ und im Tagesbericht.
+26. **Nordviertel (v6.0):** Durch die zwei Gassen neben den Häusern oder mit der Kiezbahn. Markthalle (Großhändler Ben kauft lose Ware, höchstens 40 g am Tag), Café (Kaffee macht eine Weile schneller), Club (ab 20 Uhr, einmal am Tag tanzen: drei Kontakte mögen dich mehr), Nordplatz. Sechs neue Kunden (41 insgesamt).
+27. **Kiezbahn (v6.0):** Sechs Haltestellen (grünes H), Fahrt 2 €.
+28. **Orte entdecken (v6.0):** 12 Orte mit Finderlohn; Handy → Karte zeigt sie und führt hin. Auf Bänken sinkt der Verdacht schneller.
 
-Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
+Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Kurz antippen = hinlaufen (Gegenstände und wartende Kunden werden dann gleich benutzt). Gelber Knopf unten rechts = Aktion (halten wiederholt). 📱 = Handy.
 
 ## Aufbau
 | Datei | Inhalt |
@@ -40,12 +43,17 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 | `js/data.js` | Alle Regler (`BAL`), Sorten, Shop, Kundschaft, Welt-Koordinaten |
 | `js/sim.js` | Regeln ohne DOM: `Sim.tick/move/act`, Handy-Befehle, Ereignisliste `ev` |
 | `js/view.js` | three.js-Darstellung (Welt, Figuren, Pflanzen, Tageslicht) |
+| `js/people.js` | Menschen: ein Körpermodell (`models/mensch.bin`, CC0, gebaut mit `tools/mensch.py`), Kleidung per Shader, Posen, Aussehen je Person (`ST`) |
+| `js/props.js` | Bäume, Autos, Bänke, Töpfe, Bahn; `bake` fasst starre Teile zusammen |
+| `js/north.js` | Nordviertel: Bau und Bewegung (Bahn, Personal, Club) |
+| `js/thumbs.js` | Produktfotos und Porträts, im Spiel aus 3D-Modellen gerendert (Galerie `tools/bilder.html`) |
 | `js/music.js` | Hintergrundmusik per WebAudio (`SONGS`: day/night/chase) |
 | `js/main.js` | Eingabe, HUD, Handy, Ton, Speichern (`kk.save`), Testzugang `window.KK` |
 
 ## Prüfen
 - `node --test krautkiez/tools/test.mjs` – Regeln + Wirtschafts-Bot (3 Tage)
 - `cd krautkiez && python3 -m http.server 8056` und `node krautkiez/tools/e2e.cjs` – Ablauf im Browser mit Bildern
+- `node krautkiez/tools/e2e-nord.cjs` – Nordviertel, Bahn, Antippen, Karte, Neu anfangen
 - `node krautkiez/tools/balance.mjs [Tage] [Seed]` – Wirtschafts-Bot mit perfektem Spiel (teleportiert, ohne Polizei): zeigt je Tag Kasse, Rang, Ziel. Echte Spieler sind etwa 3–4× langsamer.
 - Bei jeder Änderung `CACHE` in `sw.js` erhöhen.
 
@@ -100,3 +108,4 @@ Steuerung: Finger irgendwo aufs Bild legen und ziehen = laufen. Gelber Knopf unt
 - ✅ **v4.1** – Spezialisten je Viertel: `SPECS` (Schläger +4 Stärke, Kassierer +50 % Einnahmen, Sani – Niederlage kostet niemanden), `sim.setSpec(id, k)` für `GANG.specCost`, gespeichert als `o.spec`
 - Danach: Balance nach echtem iPhone-Spieltest
 - Danach: Musik, Story-Aufträge, Balancing nach Spieltest
+- ✅ **v6.0** Echte Figuren, Produktfotos, Nordviertel mit begehbaren Läden, Kiezbahn, Handy-Startbildschirm und Karte, Antippen zum Laufen, Starthilfe bei Pleite
