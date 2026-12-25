@@ -12,7 +12,7 @@ const byProg = (a, b) => b.s - a.s || a.id - b.id;
 
 export class World {
   constructor(o = {}) {
-    Object.assign(this, { tick: 0, coins: BAL.coins, diff: 'leicht', round: 1, phase: 'build', nextId: 1, seq: 0, popped: 0, rndPops: 0, abo: [], towers: [], gels: [], born: [], pend: [], rolls: [], zones: [], storm: null, sab: null, spawns: [], si: 0, ev: [], log: null, fly: BAL.fly, rounds: ROUNDS });
+    Object.assign(this, { tick: 0, coins: BAL.coins, diff: 'leicht', round: 1, phase: 'build', nextId: 1, seq: 0, popped: 0, rndPops: 0, abo: [], towers: [], gels: [], born: [], pend: [], rolls: [], zones: [], storm: null, sab: null, spawns: [], si: 0, ev: [], log: null, prof: null, ep: {}, fly: BAL.fly, rounds: ROUNDS });
     Object.assign(this, o); const D = DIFF[this.diff]; this.max = D.rounds; this.vf = D.v; this.lives ??= D.lives;
   }
   price(c) { const f = DIFF[this.diff].cost; return f === 1 ? c : Math.round(c * f / 5) * 5; }
@@ -36,7 +36,11 @@ export class World {
     this.coins -= c; const t = { id: this.nextId++, type, x, y, tiers: [0, 0, 0], mode: 'first', paid: c, pops: 0, cool: 0, cnt: 0, beat: 0, dir: 0 }; if (he) Object.assign(t, { hero: true, lvl: 1, xp: 0 }); t.st = stats(type, t.tiers, 1);
     this.towers.push(t); this.emit('build', { t }); return t.id;
   }
-  upBlock(t, p) { if (t.hero) return 'Held'; if (t.end) return 'Endform'; const r = blockReason(t.tiers, p); if (r) return r; if (t.tiers[p] === 4 && this.towers.some(o => o !== t && o.type === t.type && o.tiers[p] === 5)) return 'Stufe 5 steht schon'; return ''; }
+  upBlock(t, p) { if (t.hero) return 'Held'; if (t.end) return 'Endform'; const r = blockReason(t.tiers, p); if (r) return r; if (t.tiers[p] === 4 && this.towers.some(o => o !== t && o.type === t.type && o.tiers[p] === 5)) return 'Stufe 5 steht schon'; if (this.zu(t, p)) return 'gesperrt'; return ''; }
+  // Ohne Profil (Tests, Bots) ist alles offen, sonst nur, was mit Erfahrung freigeschaltet ist
+  // Lässt sich an diesem Affen gerade etwas freischalten?
+  frei(t) { return !!this.prof && !t.hero && !t.end && !this.over() && [0, 1, 2].some(p => this.prof.kann(t.type, p) && t.tiers[p] === this.prof.stufe(t.type, p) && this.upBlock(t, p) === 'gesperrt'); }
+  zu(t, p) { return !!this.prof && t.tiers[p] >= this.prof.stufe(t.type, p); }
   upCost(t, p) { return this.price(TOWERS[t.type].paths[p].ups[t.tiers[p]]?.c ?? 0); }
   // Held: ein Level kostet so viele Münzen, wie Erfahrung bis dahin fehlt
   lvCost(t) { return t.lvl >= 20 ? 0 : Math.max(5, Math.round(this.price(needXp(t.lvl + 1) - t.xp) / 5) * 5); }
@@ -272,11 +276,11 @@ export class World {
   // Dichteste Stelle für den Kometenschauer
   dense(used, F) { let b = null, bv = -1; const L = this.gels, st = Math.max(1, L.length / 40 | 0); for (let i = 0; i < L.length; i += st) { const g = L[i]; if (g.dead || used.has(g)) continue; let v = Math.min(20, this.left(g)) * .3; for (const q of L) if (d2(q.x, q.y, g.x, g.y) <= F * F) v += used.has(q) ? .2 : 1; if (v > bv) { bv = v; b = g; } } if (!b && used.size) { used.clear(); return L.find(g => !g.dead) || null; } return b; }
   endRound() {
-    const b = BAL.bonus(this.round), h = this.hero(); this.coins += b; if (h) this.gain(h, roundXp(this.round)); this.rndPops = 0; this.clear(); this.emit('end', { n: this.round, bonus: b });
+    const b = BAL.bonus(this.round), h = this.hero(); this.coins += b; if (h) this.gain(h, roundXp(this.round)); this.rndPops = 0; this.clear(); if (this.prof) { const L = this.prof.runde(this); for (const k in L) this.ep[k] = (this.ep[k] || 0) + L[k]; this.emit('ep', { L }); } this.emit('end', { n: this.round, bonus: b });
     if (this.round >= this.max) { this.phase = 'won'; this.emit('won', {}); } else { this.round++; this.phase = 'build'; }
   }
 
   // ───────── Spielstand (nur zwischen den Runden) ─────────
-  save() { return { v: 1, diff: this.diff, tick: this.tick, coins: this.coins, lives: this.lives, round: this.round, phase: this.phase, nextId: this.nextId, popped: this.popped, abo: [...this.abo], towers: this.towers.map(t => ({ id: t.id, type: t.type, x: t.x, y: t.y, tiers: [...t.tiers], mode: t.mode, paid: t.paid, pops: t.pops, cnt: t.cnt, beat: t.beat, dir: t.dir, ...(t.cd == null ? {} : { cd: t.cd }), ...(t.hero ? { hero: true, lvl: t.lvl, xp: t.xp, ...(t.cd2 == null ? {} : { cd2: t.cd2 }) } : {}), ...(t.end ? { end: true, grad: t.grad, dust: t.dust, hal: t.hal, opf: t.opf, cd2: t.cd2 } : {}) })) }; }
-  static load(d) { const w = new World({ diff: DIFF[d.diff] ? d.diff : 'leicht', tick: d.tick, coins: d.coins, lives: d.lives, round: d.round, phase: d.phase, nextId: d.nextId, popped: d.popped, abo: [...(d.abo || [])] }); w.towers = d.towers.map(t => ({ ...t, tiers: [...t.tiers], cool: 0, ...(t.end ? { mt: 50, los: false } : {}), st: stats(t.type, t.tiers, t.end ? t.grad : t.lvl) })); for (const t of w.towers) for (const k of abilsOf(t)) if (t[slotOf(k)] == null) t[slotOf(k)] = d.cds?.[k] || 0; /* Stände aus 0.1.0 hatten eine Wartezeit je Fähigkeit */ w.aboFix(); return w; }
+  save() { return { v: 1, diff: this.diff, tick: this.tick, coins: this.coins, lives: this.lives, round: this.round, phase: this.phase, nextId: this.nextId, popped: this.popped, ep: { ...this.ep }, abo: [...this.abo], towers: this.towers.map(t => ({ id: t.id, type: t.type, x: t.x, y: t.y, tiers: [...t.tiers], mode: t.mode, paid: t.paid, pops: t.pops, cnt: t.cnt, beat: t.beat, dir: t.dir, ...(t.cd == null ? {} : { cd: t.cd }), ...(t.hero ? { hero: true, lvl: t.lvl, xp: t.xp, ...(t.cd2 == null ? {} : { cd2: t.cd2 }) } : {}), ...(t.end ? { end: true, grad: t.grad, dust: t.dust, hal: t.hal, opf: t.opf, cd2: t.cd2 } : {}) })) }; }
+  static load(d) { const w = new World({ diff: DIFF[d.diff] ? d.diff : 'leicht', tick: d.tick, coins: d.coins, lives: d.lives, round: d.round, phase: d.phase, nextId: d.nextId, popped: d.popped, ep: { ...d.ep }, abo: [...(d.abo || [])] }); w.towers = d.towers.map(t => ({ ...t, tiers: [...t.tiers], cool: 0, ...(t.end ? { mt: 50, los: false } : {}), st: stats(t.type, t.tiers, t.end ? t.grad : t.lvl) })); for (const t of w.towers) for (const k of abilsOf(t)) if (t[slotOf(k)] == null) t[slotOf(k)] = d.cds?.[k] || 0; /* Stände aus 0.1.0 hatten eine Wartezeit je Fähigkeit */ w.aboFix(); return w; }
 }

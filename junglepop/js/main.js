@@ -6,6 +6,7 @@ import { TOWERS, TOWER_IDS, ABIL, slotOf, stats } from './data/towers.js';
 import { HEROES, HERO_IDS } from './data/heroes.js';
 import { View, SCENE } from './render/view.js';
 import { FORMS } from './data/endformen.js';
+import { Profil } from './data/erfahrung.js';
 import { Hud } from './ui/hud.js';
 import { Tips } from './ui/tips.js';
 import { Audio } from './audio.js';
@@ -13,7 +14,7 @@ import { save } from './save.js';
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), H = 1 / HZ, root = document.documentElement;
 
 class App {
-  constructor() { this.set = save.set; this.audio = new Audio(this.set); this.scr = 'title'; this.speed = 1; this.auto = false; this.autoT = 0; this.acc = 0; this.paused = false; this.modal = false; this.w = null; this.place = null; this.drag = null; this.ql = 0; this.F = []; this.late = []; }
+  constructor() { this.set = save.set; this.prof = new Profil(save.prof.get()); this.audio = new Audio(this.set); this.scr = 'title'; this.speed = 1; this.auto = false; this.autoT = 0; this.acc = 0; this.paused = false; this.modal = false; this.w = null; this.place = null; this.drag = null; this.ql = 0; this.F = []; this.late = []; }
   async boot() {
     const safe = Q.get('safe'); if (safe) safe.split(',').forEach((v, i) => root.style.setProperty(['--sl', '--sr', '--sb', '--st'][i], v + 'px'));
     $('#ver').textContent = 'v' + VERSION; let view; try { const tex = await new THREE.TextureLoader().loadAsync('assets/gels.webp'); view = this.view = new View($('#gl'), tex); } catch (e) { console.error(e); this.hud = { dialog: Hud.prototype.dialog, app: this }; this.hud.dialog('<h2>Grafik nicht verfügbar</h2><p>Dein Browser stellt gerade keine 3D-Grafik bereit. Lade die Seite neu oder starte das iPhone neu.</p><div class="pair"><button class="y" data-a="y">Neu laden</button></div>', { y: () => location.reload() }); return; }
@@ -29,14 +30,17 @@ class App {
   }
 
   // ───── Bildschirme ─────
-  titleLook() { const d = save.get(), b = $('#bPlay'); b.innerHTML = d ? `Fortsetzen<small>${DIFF[d.diff || 'leicht'].name} · Runde ${d.round} von ${DIFF[d.diff || 'leicht'].rounds}</small>` : 'Spielen'; $('#bNew').classList.toggle('off', !d); }
-  begin(d, diff = 'leicht') { this.tips.stop(); this.w = d ? World.load(d) : new World({ diff }); this.auto = !!(this.set.auto ?? d?.auto); this.speed = d?.speed || 1; this.acc = this.autoT = 0; this.late.length = 0; this.first = this.w.round === 1; this.hud.close(); this.hud.v = {}; this.cancelPlace(); this.view.reset(this.w); this.hud.dialog(''); this.hud.auto(); this.paused = false; this.audio.pause(false); this.scr = 'game'; $('#title').classList.add('off'); this.hud.show(true); this.layout(); this.view.arrows = this.w.phase === 'build' && this.w.round === 1; if (!d) this.store(); }
+  titleLook() { const d = save.get(), b = $('#bPlay'); b.innerHTML = d ? `Fortsetzen<small>${DIFF[d.diff || 'leicht'].name} · Runde ${d.round} von ${DIFF[d.diff || 'leicht'].rounds}</small>` : 'Spielen'; $('#bNew').classList.toggle('off', !d); const n = TOWER_IDS.filter(ty => this.prof.neu(ty)).length, a = $('#bAff i'); a.textContent = n || ''; a.classList.toggle('off', !n); }
+  begin(d, diff = 'leicht') { this.tips.stop(); this.w = d ? World.load(d) : new World({ diff }); this.w.prof = this.prof; if (d && this.prof.erbe(this.w)) this.keepProf(); this.auto = !!(this.set.auto ?? d?.auto); this.speed = d?.speed || 1; this.acc = this.autoT = 0; this.late.length = 0; this.first = this.w.round === 1; this.hud.close(); this.hud.v = {}; this.cancelPlace(); this.view.reset(this.w); this.hud.dialog(''); this.hud.auto(); this.paused = false; this.audio.pause(false); this.scr = 'game'; $('#title').classList.add('off'); this.hud.show(true); this.layout(); this.view.arrows = this.w.phase === 'build' && this.w.round === 1; if (!d) this.store(); }
   fresh() { this.set.tips.zieh &&= 0; this.begin(null, this.w.diff); }
   toTitle() { this.tips.stop(); this.hud.close(); this.cancelPlace(); this.hud.dialog(''); this.hud.show(false); this.scr = 'title'; this.w = null; this.paused = false; this.audio.pause(false); $('#title').classList.remove('off'); this.titleLook(); }
   pause() { if (this.scr !== 'game' || this.w.over() || (this.paused && this.modal)) return; this.cancelPlace(); this.paused = true; this.hud.pauseBox(); this.audio.pause(true); }
   resume() { this.hud.dialog(''); this.paused = false; this.audio.pause(false); this.audio.unlock(); }
   toggle(k) { this.set[k] = !this.set[k]; this.keepSet(); this.audio.vol(); $('#fps').classList.toggle('off', !this.set.fps); }
   keepSet() { save.keep(); }
+  keepProf() { save.prof.put(this.prof.daten()); }
+  // Eine Stufe mit Erfahrung freischalten, im Ausbau-Fenster oder in der Affen-Übersicht. Gilt für immer.
+  lern(ty, p) { const P = this.prof, d = P.kosten(ty, p) - P.hat(ty); if (d > 0) { this.snd('no'); this.hud.toast(`Noch ${d.toLocaleString('de-DE')} EP. ${TOWERS[ty].name} sammelt sie in jeder geschafften Runde`, 2800); return false; } if (!P.lern(ty, p)) return false; this.keepProf(); this.snd('level'); return true; }
   store() { const w = this.w; if (w.phase === 'fight') return; if (!save.put({ ...w.save(), auto: this.auto, speed: this.speed }) && !this.warned) { this.warned = 1; this.hud.toast('Speichern gerade nicht möglich', 3000); } }
   snd(n) { this.audio.play(n); }
 
@@ -84,7 +88,7 @@ class App {
     const gl = $('#gl'), A = this; addEventListener('resize', () => { this.layout(); clearTimeout(this.rz); this.rz = setTimeout(() => this.layout(), 350); }); addEventListener('orientationchange', () => { this.cancelPlace(); setTimeout(() => this.layout(), 120); setTimeout(() => this.layout(), 600); }); visualViewport?.addEventListener('resize', () => this.layout());
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.scr === 'game') this.pause(); this.audio.pause(true); } else if (this.scr === 'title') this.audio.pause(false); }); addEventListener('pagehide', () => { if (this.scr === 'game' && !this.w.over()) this.store(); });
     for (const ev of ['pointerdown', 'pointerup', 'touchend']) addEventListener(ev, () => { if (!this.paused) this.audio.unlock(); }, true); for (const ev of ['gesturestart', 'contextmenu', 'dblclick']) addEventListener(ev, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (e.cancelable && (this.drag?.on || !e.target.closest('.scr, .rows, .dl'))) e.preventDefault(); }, { passive: false }); /* gezogene Karte: die Leiste darf nicht mehr mitscrollen */
-    const neu = warn => { this.snd('tap'); this.hud.diffBox(warn, () => this.hud.dialog('')); }; $('#bPlay').onclick = () => { this.audio.unlock(); const d = save.get(); if (d) { this.snd('tap'); this.begin(d); } else neu(false); }; $('#bNew').onclick = () => neu(true);
+    const neu = warn => { this.snd('tap'); this.hud.diffBox(warn, () => this.hud.dialog('')); }; $('#bPlay').onclick = () => { this.audio.unlock(); const d = save.get(); if (d) { this.snd('tap'); this.begin(d); } else neu(false); }; $('#bNew').onclick = () => neu(true); $('#bAff').onclick = () => { this.audio.unlock(); this.snd('tap'); this.hud.affenBox(); };
     // Karten: tippen = scharf stellen, ziehen = platzieren, senkrecht wischen = blättern (nur wenn nötig)
     $('#cards').addEventListener('pointerdown', e => { const c = e.target.closest('.card'); if (!c || this.paused) return; if (this.drag) return this.cancelPlace(); this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, type: c.dataset.t, card: 1 }; if (e.pointerType !== 'touch') e.preventDefault(); try { c.releasePointerCapture(e.pointerId); } catch { /* nicht gefangen */ } });
     const inBar = x => x > this.W - this.safe.sr - this.barW, FEIN = 1 / 3;
@@ -109,7 +113,7 @@ class App {
   tap(px, py) { const s = this.view.st; let b = 0, bv = 1e9; for (const t of this.w.towers) { const [fx, fy] = s.toPx(t.x, t.y), h = 46 * s.z; if (Math.abs(px - fx) <= Math.max(23, 27 * s.z) && py <= fy + 14 && py >= fy - Math.max(44, h * 1.15)) { const d = Math.hypot(px - fx, py - fy); if (d < bv) { bv = d; b = t.id; } } } if (b && b !== this.hud.tid) this.select(b); else this.select(0); }
 
   // ───── Ablauf ─────
-  flush() { const w = this.w, E = w.ev; if (!E.length) return; for (let i = 0; i < E.length; i++) { const e = E[i]; this.view.on(e, w); this.sound(e); if (e.k === 'end') { this.hud.bonus(e.bonus); } else if (e.k === 'won' || e.k === 'lost') { this.over = e.k; } else if (e.k === 'leak') this.leaks = (this.leaks || 0) + e.n; } const end = E.some(e => e.k === 'end'), fin = this.over; E.length = 0; this.over = null; if (end || fin) { this.store(); this.autoT = 0; } if (fin === 'won') { (this.set.won ||= {})[w.diff] = 1; save.keep(); } if (fin) { this.select(0); this.cancelPlace(); this.tips.stop(); this.snd(fin === 'won' ? 'sieg' : 'verloren'); const W = this.w; this.late.push([fin === 'won' ? 1.6 : .9, () => { if (this.w === W && this.scr === 'game') this.hud.result(fin === 'won'); }]); } }
+  flush() { const w = this.w, E = w.ev; if (!E.length) return; for (let i = 0; i < E.length; i++) { const e = E[i]; this.view.on(e, w); this.sound(e); if (e.k === 'ep') this.keepProf(); else if (e.k === 'end') { this.hud.bonus(e.bonus); } else if (e.k === 'won' || e.k === 'lost') { this.over = e.k; } else if (e.k === 'leak') this.leaks = (this.leaks || 0) + e.n; } const end = E.some(e => e.k === 'end'), fin = this.over; E.length = 0; this.over = null; if (end || fin) { this.store(); this.autoT = 0; } if (fin === 'won') { (this.set.won ||= {})[w.diff] = 1; save.keep(); } if (fin) { this.select(0); this.cancelPlace(); this.tips.stop(); this.snd(fin === 'won' ? 'sieg' : 'verloren'); const W = this.w; this.late.push([fin === 'won' ? 1.6 : .9, () => { if (this.w === W && this.scr === 'game') this.hud.result(fin === 'won'); }]); } }
   sound(e) {
     const a = this.audio, k = e.k, ty = e.t?.type;
     if (k === 'hit') a.pop(e.c1 <= 0); else if (k === 'throw') { if (ty === 'nuss') a.play('wurf'); a.play(ty); } else if (k === 'beam') a.play('strahl'); else if (k === 'swoop') a.play('rochen'); else if (k === 'fuse') a.play('fusion'); else if (k === 'grad') a.play(e.look ? 'big' : 'level'); else if (k === 'opfer') a.play('opfer'); else if (k === 'ping') a.play('pling'); else if (k === 'burst') a.play(e.c >= 12 ? 'brocken' : 'knack'); else if (k === 'rain') a.play('nuss'); else if (k === 'wave') a.play(e.hot && !e.t ? 'glut' : 'trommel'); else if (k === 'fire' || k === 'fires' || k === 'burn') a.play('glut');
