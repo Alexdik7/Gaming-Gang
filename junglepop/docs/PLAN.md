@@ -17,7 +17,7 @@ Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode
 | Spielarten | Leicht, Mittel, Schwer und Sonderregeln je Karte |
 | Koop | Technik vorbereiten, später bauen |
 | Ablauf | Nach jedem Schritt spielbar und online |
-| Bilder | Du erstellst mit ChatGPT Figuren-Entwürfe und Titelbild, Texte dazu in `BILDER.md` |
+| Bilder | Du erstellst mit ChatGPT Figuren-Entwürfe und Titelbild, Texte dazu in `CHATGPT-AUFTRAG.txt` |
 
 **Nicht gewählt und deshalb nicht eingeplant:** Boss-Modus, Tagesaufgabe, Testplatz, Endlosmodus.
 
