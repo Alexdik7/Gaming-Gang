@@ -1,0 +1,16 @@
+{
+  "name": "Jungle Pop Defense",
+  "short_name": "Jungle Pop",
+  "description": "Freche Affen gegen freche Gelees: buntes Tower Defense im Dschungel.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1c6b33",
+  "theme_color": "#1c6b33",
+  "lang": "de",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

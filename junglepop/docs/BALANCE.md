@@ -1,0 +1,194 @@
+# Ausbalancieren und Prüfergebnisse
+
+Oben Schritt 2 (v0.3.0), darunter unverändert die Werte aus Schritt 1.
+
+## Schritt 2: Schwierigkeiten
+
+| | Runden | Leben | Preise | Tempo der Gelees |
+|---|---:|---:|---:|---:|
+| Leicht | 40 | 150 | ×1 | ×1 |
+| Mittel | 60 | 100 | ×1,08 | ×1,06 |
+| Schwer | 80 | 75 | ×1,16 | ×1,12 |
+
+Alle drei spielen denselben Rundenplan (`js/data/rounds.js`), Leicht endet nur früher.
+
+**Erstes Auftreten:** Lakritz 20 · Frostgelee 22 · Getarnt 24 · Prisma 26 · Dosengelee 28 · Nachwachsend 30 · Kandis 34 · Zuckerguss 38 · Wackelpudding 40 · Puddingberg 60 · Schattenpudding 71 · Götterspeisen-Koloss 75 · Gelee-Kaiser 80.
+Damit hat auch Leicht seit v0.3.0 ab Runde 20 besondere Gelees. Vorher gab es dort nur die sechs Farben.
+
+## Schritt 2: Ergebnis (nur Bot, kein Mensch)
+
+Leicht, je Strategie 12 Varianten. „Leck“ = Runde des ersten Durchbruchs (41 = nie).
+
+| Strategie | Siege | Leben im Mittel | Leck | St. 3 | St. 5 |
+|---|---:|---:|---:|---:|---:|
+| Nusswerfer A | 12/12 | 147 | 33 | 10 | 36 |
+| Nusswerfer B | 12/12 | 150 | 40 | 10 | 34 |
+| Nusswerfer C | 12/12 | 150 | 41 | 10 | 35 |
+| Trommler A | 12/12 | 149 | 38 | 10 | 35 |
+| Trommler B | 12/12 | 148 | 37 | 11 | 36 |
+| Trommler C | 12/12 | 150 | 41 | 10 | 34 |
+| Böllerwerfer A | 12/12 | 150 | 40 | 19 | 35 |
+| Böllerwerfer B | 12/12 | 150 | 41 | 18 | 37 |
+| Böllerwerfer C | 12/12 | 150 | 41 | 18 | 36 |
+| Eisverkäufer A + Trommler C | 12/12 | 150 | 41 | 16 | 36 |
+| Eisverkäufer B + Böllerwerfer A | 12/12 | 150 | 41 | 19 | 39 |
+| Eisverkäufer C | 12/12 | 149 | 40 | 16 | 34 |
+| Sternenmagier A | 12/12 | 150 | 41 | 17 | 38 |
+| Sternenmagier B | 12/12 | 150 | 41 | 17 | 37 |
+| Sternenmagier C | 12/12 | 150 | 41 | 17 | 38 |
+| Schattenaffe A | 12/12 | 150 | 41 | 17 | 37 |
+| Schattenaffe B | 12/12 | 150 | 40 | 17 | 37 |
+| Schattenaffe C | 12/12 | 150 | 41 | 17 | 37 |
+| Kiko früh | 12/12 | 150 | 41 | 17 | – |
+| Viele kleine | 12/12 | 149 | 37 | 29 | – |
+
+| | Leicht | Mittel | Schwer |
+|---|---:|---:|---:|
+| Planender Bot (baut eine Reihe aus, kauft Kiko, nutzt Fähigkeiten) | 12/12 je Strategie | 12/12 | 7/12 |
+| Zufällig bauender Anfänger, 80 Partien je Stufe | 41 | 5 | 1 |
+| Anfänger kommt im Mittel bis Runde | 40 | 37 | 36 |
+
+- **Schwer ist wirklich schwer:** Die Niederlagen des planenden Bots fallen alle in Runde 71–76, wenn die Schattenpuddings kommen. Gegen sie helfen nur Affen mit scharfen Augen und Magie, Hitze oder Eis.
+- **Drei Fünfer-Affen** stehen auf Schwer ab Runde 64–66. Das passt zur Endform in Schritt 3.
+- **Auf Leicht** kommt bei guten Käufen fast nichts mehr durch. Ob das zu leicht ist, entscheidet der Spieltest.
+- **Alte Affen unverändert:** Mit den alten Runden liefern sie genau die alten Ergebnisse (Test in `tools/test.mjs`).
+
+## Schritt 2: Held Kiko
+
+540 Münzen, Erfahrung je Runde `40 + 12 × Runde`, Level n braucht insgesamt `107 × (n−1)^1,833`. Neues Aussehen auf Level 5, 10, 15 und 20.
+
+| Fähigkeit | ab Level | Wartezeit | Wirkung |
+|---|---:|---:|---|
+| Schnellfeuer | 3 | 32 s | 6 s lang viermal so schnell, ab Level 14 9 s |
+| Riesenkirsche | 10 | 48 s | rollt den ganzen Weg entlang, Schaden 12, ab Level 17 24 |
+
+Neue Fähigkeiten der Affen: Kometenschauer (Sternenmagier, 30 s), Sabotage (Schattenaffe, 34 s, alle Gelees 6 s lang halb so schnell).
+
+## Schritt 2: Technische Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests `tools/test.mjs` | 37 von 37 |
+| Browser-Test `tools/e2e.cjs`, 5 Bildschirmgrößen | 1.234 von 1.234 |
+| 1×, 2×, 3× mit gleichen Käufen | gleicher Endstand |
+| 400 Gelees gleichzeitig | rund 2 ms Rechenzeit je Schritt, 25 Zeichenaufrufe, 152.000 Dreiecke |
+| Ton im dichtesten Kampf samt neuer Töne | Spitze 0,80–0,86 von 1,0, kein Übersteuern |
+| Neustart ohne Netz | funktioniert |
+
+Dabei gefunden und behoben: Beim Ziehen einer Karte konnte die Leiste mitscrollen und danach den nächsten Tipp verschlucken.
+
+**Nicht geprüft:** Bildrate, Akku und Gefühl auf einem echten iPhone.
+
+---
+
+# Schritt 1 (v0.2.0)
+
+Alle Regler stehen in `js/config.js`, Affen in `js/data/towers.js`, Runden in `js/data/rounds.js`.
+Ausgangswerte: `docs/MASTERPROMPT-1.md`. Geändert wurde nur, was hier steht.
+
+## Abweichung vom Rechenmodell: echte Flugzeiten
+
+Im Masterprompt trifft jeder Schuss sofort. Im Spiel fliegen Nüsse, Böller und Eiskugeln wirklich (`BAL.fly = true`), sonst platzt ein Gelee, bevor die Nuss ankommt.
+Mit `fly: false` rechnet die Simulation wie die Vorlage. Vor den Änderungen unten traf sie damit beide Vergleichspartien (140 Leben/3.800 Rest und 144/2.341).
+
+## Runden
+
+Die Runden 1–35 stimmen Eintrag für Eintrag mit `Runden-01-40.json` überein.
+
+| Runde | Schichten vorher | jetzt |
+|---:|---:|---:|
+| 36 | 951 | 837 |
+| 37 | 907 | 834 |
+| 38 | 1.599 | 1.088 |
+| 39 | 1.638 | 1.112 |
+| 40 | 2.268 | 1.596 |
+
+Ziel: Leicht soll auch ohne perfekten Plan zu schaffen sein, Runde 40 bleibt die mit Abstand größte Welle.
+Gemessene Wirkung bei sonst gleichen, schon verstärkten Affen (je 25 Varianten, Anfänger 200 Partien):
+
+| | alte Runden 36–40 | neue Runden 36–40 |
+|---|---:|---:|
+| Zufällig bauender Anfänger | 8/200 Siege | 56/200 |
+| Eisverkäufer C | 15/25, 31 Leben | 20/25, 58 Leben |
+| Eisverkäufer B + Böllerwerfer A | 20/25, 98 Leben | 21/25, 109 Leben |
+| alle anderen Strategien | 25/25 | 25/25 |
+
+Für geplantes Spiel hätten die stärkeren Affen allein gereicht. Wird Leicht im Spieltest zu leicht, sind diese fünf Runden der erste Regler.
+
+Summen: 3.114 Gegner (vorher 3.485), 13.226 Schichten (15.122), 10.950 Geld im ganzen Spiel (11.583).
+
+## Affen
+
+| Ausbau | vorher | jetzt | Gewolltes Gefühl |
+|---|---|---|---|
+| Nusswerfer B4 | Schaden 1, Abstand 0,42 s | 2, 0,46 s | Serie soll auch gegen Trauben zählen |
+| Nusswerfer B5 | Schaden 2, alle 0,96 s, Abstand 0,08 s | 3, alle 0,76 s, 0,06 s, trifft 1–2 Nachbarn mit | Dauerfeuer statt Kitzeln |
+| Nusswerfer C3 | Schaden 2, Volltreffer +2 | 3, +3 | Scharfschütze lohnt sich ab Stufe 3 |
+| Nusswerfer C4 | Schaden 2 in der Nähe | 3 | wie C3 |
+| Nusswerfer C5 | 6 Sprünge, Schaden 4 | 8, 5, Tempo ×0,7 statt ×0,8 | Kette soll sichtbar durch die Reihe laufen |
+| Trommler B4 | Schaden 1 | 2 | Pfad B war reine Verzögerung |
+| Trommler B5 | 20 Ziele | 24 | trifft die ganze Traube |
+| Eisverkäufer C3/C4 | Schaden 2, Strahlbreite 12 (+8) | 3, 18 (+6) | Strahl trifft auch in der Kurve |
+
+## Fähigkeiten (seit v0.2.0)
+
+Jeder Affe bekommt seine Fähigkeit mit Stufe 4 im mittleren Pfad, Stufe 5 verstärkt sie. Nach dem Kauf läuft zuerst ein Drittel der Wartezeit. Sie zählt nur in der Runde herunter. Werte: `ABIL` in `js/data/towers.js`.
+
+| Fähigkeit | Affe | Wartezeit | Stufe 4 | Stufe 5 |
+|---|---|---:|---|---|
+| Nussregen | Nusswerfer | 26 s | 30 Nüsse, Schaden 2, trifft 1 Nachbarn mit | 54, Schaden 3 |
+| Klangsturm | Trommler | 24 s | 2 Wellen, Schaden 2, 24 Ziele, Stoß 30 | 4, 3, 32, 40 |
+| Raketensalve | Böllerwerfer | 28 s | 6 Raketen auf die stärksten Gelees, Schaden 2, 7 Ziele | 12, 3, 9 |
+| Inselwinter | Eisverkäufer | 30 s | 2 s Schnee auf der ganzen Karte, Tempo −35 % | 4 s, −45 % |
+
+Vor v0.2.0 hatten nur Trommler und Eisverkäufer eine Fähigkeit, ab Stufe 5 und sofort bereit. Wirkung auf die mittleren Pfade (Leben im Mittel, erster Durchbruch):
+
+| Strategie | vorher | jetzt |
+|---|---|---|
+| Nusswerfer B | 135, Runde 31 | 148, Runde 37 |
+| Trommler B | 130, Runde 33 | 145, Runde 37 |
+| Böllerwerfer B | 77, Runde 34 | 126, Runde 35 |
+| Eisverkäufer B + Böllerwerfer A | 21/25, 109 | 22/25, 126 |
+
+Alle anderen Strategien und der Anfänger sind unverändert, weil sie keine Stufe 4 im mittleren Pfad kaufen.
+
+## Ergebnis
+
+Je Strategie 25 Varianten mit verschobenen Standorten und späteren Käufen (`node tools/balance.mjs 25`).
+„Leck“ ist die Runde des ersten Durchbruchs (41 = nie), „St. 3/5“ die Runde der ersten Stufe 3 oder 5.
+
+| Strategie | Siege | Leben im Mittel | Leck | St. 3 | St. 5 |
+|---|---:|---:|---:|---:|---:|
+| Nusswerfer A | 25/25 | 137 | 32 | 10 | 34 |
+| Nusswerfer B | 25/25 | 148 | 37 | 10 | 33 |
+| Nusswerfer C | 25/25 | 71 | 30 | 10 | 33 |
+| Trommler A | 25/25 | 150 | 41 | 10 | 34 |
+| Trommler B | 25/25 | 145 | 37 | 11 | 35 |
+| Trommler C | 25/25 | 150 | 41 | 10 | 33 |
+| Böllerwerfer A | 25/25 | 150 | 41 | 16 | 34 |
+| Böllerwerfer B | 25/25 | 126 | 35 | 16 | 36 |
+| Böllerwerfer C | 25/25 | 150 | 41 | 16 | 35 |
+| Eisverkäufer A + Trommler C | 25/25 | 150 | 41 | 13 | 34 |
+| Eisverkäufer B + Böllerwerfer A | 22/25 | 126 | 38 | 16 | 33 |
+| Eisverkäufer C | 20/25 | 58 | 31 | 13 | 33 |
+| Viele kleine Affen, keine Stufe 5 | 25/25 | 150 | 41 | 27 | – |
+| Zufällig bauender Anfänger | 56/200 | – | – | – | – |
+
+- Ohne Affen und mit nur einem Nusswerfer ohne Ausbau verliert man.
+- Der „Anfänger“ baut an zufälligen Stellen und kauft wahllos. Er kommt im Mittel bis Runde 39–40.
+- Auffällig: Mit guten Käufen kommt der erste Durchbruch im Mittel nicht vor Runde 30. Der gewünschte Druck in Runde 15–20 kommt nur bei schwachen Käufen auf. Das ist eine Frage für den ersten echten Spieltest.
+- Runde 1–3, Stufe 3 (Runde 9–11 mit Nuss oder Trommel) und Stufe 5 (31–36) liegen im gewünschten Fenster. Böllerwerfer erreichen Stufe 3 später, weil sie in den Testpartien erst in Runde 14 gebaut werden.
+
+## Technische Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests `tools/test.mjs` | 26 von 26 |
+| Browser-Test `tools/e2e.cjs`, 5 Bildschirmgrößen | 1.114 von 1.114 |
+| 1×, 2×, 3× mit gleichen Käufen | gleicher Endstand |
+| 400 Gelees gleichzeitig | rund 1–2 ms Rechenzeit je Schritt, 25 Zeichenaufrufe, 152.000 Dreiecke |
+| Zehn Neustarts | Grafikspeicher wächst nicht |
+| Ton im dichtesten Kampf | Spitze 0,81–0,90 von 1,0, kein Übersteuern |
+| Neustart ohne Netz | funktioniert |
+
+**Nicht geprüft:** Bildrate und Akku auf einem echten iPhone. Die Messungen stammen aus einem Browser ohne Grafikkarte. Im Spiel unter Pause → Bildrate lässt sich die Anzeige einschalten.

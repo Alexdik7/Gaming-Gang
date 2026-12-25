@@ -1,0 +1,29 @@
+// Alle Balance-Regler an einer Stelle. Inhalte (Affen, Runden, Karte) liegen in js/data/.
+export const VERSION = '0.3.0';
+export const HZ = 50;                       // Simulationsschritte je Sekunde (20 ms)
+export const tk = s => Math.floor(s * HZ + 0.5 + 1e-9);         // Intervalle: auf 20 ms runden, Gleichstand nach oben
+export const tkMs = ms => Math.ceil(ms / (1000 / HZ) - 1e-9);   // Schwellen: erster erreichbarer Schritt
+
+export const BAL = {
+  coins: 650, sellBack: 0.7,
+  bonus: r => 70 + 2 * r,
+  payEvery: r => r <= 20 ? 1 : r <= 30 ? 2 : r <= 50 ? 3 : r <= 60 ? 4 : r <= 70 ? 6 : 9,   // so viele Schichten bringen 1 Münze
+  towerR: 32, pathGap: 66, towerGap: 68, snap: 10,
+  maxTiers: [5, 2],
+  // Flugzeiten in Punkten/s bzw. s. Mit fly = false trifft alles im Auslöseschritt (Rechenmodell des Masterprompts).
+  fly: true, nutSpeed: 1350, rollSpeed: 780, lob: 0.26, rocket: 1000, ice: 0.14,
+  stopMax: 0.8, stopGuard: 0.8,
+  grow: 2.2,                                     // Nachwachsend: Sekunden bis zur nächsten Schicht
+  bigSlow: 0.5,                                  // Bremsen wirkt auf große Brocken halb
+};
+
+export { GELS } from './data/gels.js';
+// Schwierigkeit: Runden, Leben, Preise und Tempo der Gelees
+export const DIFF = {
+  leicht: { name: 'Leicht', rounds: 40, lives: 150, cost: 1, v: 1, info: 'Zum Reinkommen' },
+  mittel: { name: 'Mittel', rounds: 60, lives: 100, cost: 1.08, v: 1.06, info: 'Große Brocken kommen' },
+  schwer: { name: 'Schwer', rounds: 80, lives: 75, cost: 1.16, v: 1.12, info: 'Am Ende wartet der Kaiser' },
+};
+
+export const PATH_COL = ['#ff9d1e', '#2fb4ff', '#b05cff'];
+export const MODES = [['first', 'Erster'], ['last', 'Letzter'], ['close', 'Nächster'], ['strong', 'Stärkster']];
