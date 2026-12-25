@@ -13,7 +13,7 @@ export const GELS = [{ name: '', col: '#fff', v: 0, im: 0 },
   { name: 'Wackelpudding', col: '#e8233f', v: 40, hp: 130, kids: [11, 11, 11], big: 1, im: 0, tip: 'Großer Brocken. Lässt sich nicht anhalten oder schieben. Raketen und Haftladungen wirken am besten.' },
   { name: 'Puddingberg', col: '#13c7a4', v: 32, hp: 420, kids: [12, 12, 12], big: 2, im: 0, tip: 'Darin stecken drei Wackelpuddings.' },
   { name: 'Götterspeisen-Koloss', col: '#9a2ee0', v: 24, hp: 1500, kids: [13, 13, 13], big: 3, im: 0, tip: 'Darin stecken drei Puddingberge.' },
-  { name: 'Schattenpudding', col: '#3b3a78', v: 100, hp: 120, kids: [11, 11, 11], big: 1, im: S | E, cam: 1, tip: 'Schnell und getarnt. Spitzes und Explosionen prallen ab.' },
+  { name: 'Schattenpudding', col: '#3b3a78', v: 100, hp: 120, kids: [11, 11, 11], big: 1, im: S | E, cam: 1, tip: 'Schnell und getarnt. Spitzes und Explosionen prallen ab, Magie, Hitze und Eis wirken.' },
   { name: 'Gelee-Kaiser', col: '#ffc21e', v: 18, hp: 5200, kids: [14, 14, 15, 15], big: 4, im: 0, tip: 'Der Größte von allen. Er kommt nur auf Schwer.' }];
 export const EXTRA = { c: ['Getarnt', 'Nur Affen mit scharfen Augen sehen getarnte Gelees: Schattenaffe, Nusswerfer mit Höhenblick, Sternenmagier mit Mondlicht.'], r: ['Nachwachsend', 'Bildet nach kurzer Zeit neue Schichten. Schnell ganz platzen lassen!'], f: ['Zuckerguss', 'Die Glasur macht die Hülle doppelt so zäh.'] };
 export const hpOf = (c, f) => (GELS[c].hp || 0) * (f && c >= 10 ? 2 : 1);

@@ -1,4 +1,87 @@
-# Ausbalancieren und Prüfergebnisse (Schritt 1, v0.2.0)
+# Ausbalancieren und Prüfergebnisse
+
+Oben Schritt 2 (v0.3.0), darunter unverändert die Werte aus Schritt 1.
+
+## Schritt 2: Schwierigkeiten
+
+| | Runden | Leben | Preise | Tempo der Gelees |
+|---|---:|---:|---:|---:|
+| Leicht | 40 | 150 | ×1 | ×1 |
+| Mittel | 60 | 100 | ×1,08 | ×1,06 |
+| Schwer | 80 | 75 | ×1,16 | ×1,12 |
+
+Alle drei spielen denselben Rundenplan (`js/data/rounds.js`), Leicht endet nur früher.
+
+**Erstes Auftreten:** Lakritz 20 · Frostgelee 22 · Getarnt 24 · Prisma 26 · Dosengelee 28 · Nachwachsend 30 · Kandis 34 · Zuckerguss 38 · Wackelpudding 40 · Puddingberg 60 · Schattenpudding 71 · Götterspeisen-Koloss 75 · Gelee-Kaiser 80.
+Damit hat auch Leicht seit v0.3.0 ab Runde 20 besondere Gelees. Vorher gab es dort nur die sechs Farben.
+
+## Schritt 2: Ergebnis (nur Bot, kein Mensch)
+
+Leicht, je Strategie 12 Varianten. „Leck“ = Runde des ersten Durchbruchs (41 = nie).
+
+| Strategie | Siege | Leben im Mittel | Leck | St. 3 | St. 5 |
+|---|---:|---:|---:|---:|---:|
+| Nusswerfer A | 12/12 | 147 | 33 | 10 | 36 |
+| Nusswerfer B | 12/12 | 150 | 40 | 10 | 34 |
+| Nusswerfer C | 12/12 | 150 | 41 | 10 | 35 |
+| Trommler A | 12/12 | 149 | 38 | 10 | 35 |
+| Trommler B | 12/12 | 148 | 37 | 11 | 36 |
+| Trommler C | 12/12 | 150 | 41 | 10 | 34 |
+| Böllerwerfer A | 12/12 | 150 | 40 | 19 | 35 |
+| Böllerwerfer B | 12/12 | 150 | 41 | 18 | 37 |
+| Böllerwerfer C | 12/12 | 150 | 41 | 18 | 36 |
+| Eisverkäufer A + Trommler C | 12/12 | 150 | 41 | 16 | 36 |
+| Eisverkäufer B + Böllerwerfer A | 12/12 | 150 | 41 | 19 | 39 |
+| Eisverkäufer C | 12/12 | 149 | 40 | 16 | 34 |
+| Sternenmagier A | 12/12 | 150 | 41 | 17 | 38 |
+| Sternenmagier B | 12/12 | 150 | 41 | 17 | 37 |
+| Sternenmagier C | 12/12 | 150 | 41 | 17 | 38 |
+| Schattenaffe A | 12/12 | 150 | 41 | 17 | 37 |
+| Schattenaffe B | 12/12 | 150 | 40 | 17 | 37 |
+| Schattenaffe C | 12/12 | 150 | 41 | 17 | 37 |
+| Kiko früh | 12/12 | 150 | 41 | 17 | – |
+| Viele kleine | 12/12 | 149 | 37 | 29 | – |
+
+| | Leicht | Mittel | Schwer |
+|---|---:|---:|---:|
+| Planender Bot (baut eine Reihe aus, kauft Kiko, nutzt Fähigkeiten) | 12/12 je Strategie | 12/12 | 7/12 |
+| Zufällig bauender Anfänger, 80 Partien je Stufe | 41 | 5 | 1 |
+| Anfänger kommt im Mittel bis Runde | 40 | 37 | 36 |
+
+- **Schwer ist wirklich schwer:** Die Niederlagen des planenden Bots fallen alle in Runde 71–76, wenn die Schattenpuddings kommen. Gegen sie helfen nur Affen mit scharfen Augen und Magie, Hitze oder Eis.
+- **Drei Fünfer-Affen** stehen auf Schwer ab Runde 64–66. Das passt zur Endform in Schritt 3.
+- **Auf Leicht** kommt bei guten Käufen fast nichts mehr durch. Ob das zu leicht ist, entscheidet der Spieltest.
+- **Alte Affen unverändert:** Mit den alten Runden liefern sie genau die alten Ergebnisse (Test in `tools/test.mjs`).
+
+## Schritt 2: Held Kiko
+
+540 Münzen, Erfahrung je Runde `40 + 12 × Runde`, Level n braucht insgesamt `107 × (n−1)^1,833`. Neues Aussehen auf Level 5, 10, 15 und 20.
+
+| Fähigkeit | ab Level | Wartezeit | Wirkung |
+|---|---:|---:|---|
+| Schnellfeuer | 3 | 32 s | 6 s lang viermal so schnell, ab Level 14 9 s |
+| Riesenkirsche | 10 | 48 s | rollt den ganzen Weg entlang, Schaden 12, ab Level 17 24 |
+
+Neue Fähigkeiten der Affen: Kometenschauer (Sternenmagier, 30 s), Sabotage (Schattenaffe, 34 s, alle Gelees 6 s lang halb so schnell).
+
+## Schritt 2: Technische Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests `tools/test.mjs` | 37 von 37 |
+| Browser-Test `tools/e2e.cjs`, 5 Bildschirmgrößen | 1.234 von 1.234 |
+| 1×, 2×, 3× mit gleichen Käufen | gleicher Endstand |
+| 400 Gelees gleichzeitig | rund 2 ms Rechenzeit je Schritt, 25 Zeichenaufrufe, 152.000 Dreiecke |
+| Ton im dichtesten Kampf samt neuer Töne | Spitze 0,80–0,86 von 1,0, kein Übersteuern |
+| Neustart ohne Netz | funktioniert |
+
+Dabei gefunden und behoben: Beim Ziehen einer Karte konnte die Leiste mitscrollen und danach den nächsten Tipp verschlucken.
+
+**Nicht geprüft:** Bildrate, Akku und Gefühl auf einem echten iPhone.
+
+---
+
+# Schritt 1 (v0.2.0)
 
 Alle Regler stehen in `js/config.js`, Affen in `js/data/towers.js`, Runden in `js/data/rounds.js`.
 Ausgangswerte: `docs/MASTERPROMPT-1.md`. Geändert wurde nur, was hier steht.

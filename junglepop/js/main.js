@@ -1,8 +1,9 @@
 // Steuerung: verbindet Simulation (js/sim), Ansicht (js/render), Bedienung (js/ui), Ton und Spielstand.
 import * as THREE from 'three';
-import { VERSION, HZ, BAL } from './config.js';
+import { VERSION, HZ, BAL, DIFF } from './config.js';
 import { World } from './sim/world.js';
-import { TOWERS, TOWER_IDS, ABIL, stats } from './data/towers.js';
+import { TOWERS, TOWER_IDS, ABIL, slotOf, stats } from './data/towers.js';
+import { HEROES, HERO_IDS } from './data/heroes.js';
 import { View } from './render/view.js';
 import { Hud } from './ui/hud.js';
 import { Tips } from './ui/tips.js';
@@ -23,13 +24,13 @@ class App {
   layout() {
     const [W, Hh] = this.size(); this.W = W; this.H = Hh; root.style.setProperty('--appW', W + 'px'); root.style.setProperty('--appH', Hh + 'px'); const port = Hh > W; $('#app').classList.toggle('port', port); if (port) { this.cancelPlace(); if (this.scr === 'game' && !this.modal) this.pause(); if (this.view.st.W) return; }
     const p = document.createElement('div'); p.style.cssText = 'position:absolute;visibility:hidden;padding:var(--st) var(--sr) var(--sb) var(--sl)'; $('#app').append(p); const c = getComputedStyle(p), [st, sr, sb, sl] = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(c['padding' + k]) || 0); p.remove();
-    const cmp = Hh - sb - st < 398 || W - sl - sr < 720; $('#app').classList.toggle('cmp', cmp); this.barW = cmp ? 72 : 86; this.safe = { sl, sr, sb, st }; this.view.fit(W, Hh, { l: sl, r: sr + this.barW, t: st + 4, b: sb + 56 }); $('#app').classList.toggle('nar', W - sl - sr - this.barW < 640); $('#app').classList.toggle('low', Hh - st - sb < 345); const L = $('#cards'); L.classList.toggle('scr', L.scrollHeight > L.clientHeight + 2);
+    const cmp = Hh - sb - st < 398 || W - sl - sr < 720; $('#app').classList.toggle('cmp', cmp); this.barW = cmp ? 72 : 86; this.safe = { sl, sr, sb, st }; this.view.fit(W, Hh, { l: sl, r: sr + this.barW, t: st + 4, b: sb + 56 }); this.hud.fitAb(); $('#app').classList.toggle('nar', W - sl - sr - this.barW < 640); $('#app').classList.toggle('low', Hh - st - sb < 345); const L = $('#cards'); L.classList.toggle('scr', L.scrollHeight > L.clientHeight + 2);
   }
 
   // ───── Bildschirme ─────
-  titleLook() { const d = save.get(), b = $('#bPlay'); b.innerHTML = d ? `Fortsetzen<small>Runde ${d.round} von ${BAL.rounds}</small>` : 'Spielen'; $('#bNew').classList.toggle('off', !d); }
-  begin(d) { this.w = d ? World.load(d) : new World(); this.auto = !!(this.set.auto ?? d?.auto); this.speed = d?.speed || 1; this.acc = this.autoT = 0; this.late.length = 0; this.first = this.w.round === 1; this.hud.close(); this.hud.v = {}; this.cancelPlace(); this.view.reset(this.w); this.hud.dialog(''); this.hud.auto(); this.paused = false; this.audio.pause(false); this.scr = 'game'; $('#title').classList.add('off'); this.hud.show(true); this.layout(); this.view.arrows = this.w.phase === 'build' && this.w.round === 1; if (!d) this.store(); }
-  fresh() { this.set.tips.zieh &&= 0; this.begin(null); }
+  titleLook() { const d = save.get(), b = $('#bPlay'); b.innerHTML = d ? `Fortsetzen<small>${DIFF[d.diff || 'leicht'].name} · Runde ${d.round} von ${DIFF[d.diff || 'leicht'].rounds}</small>` : 'Spielen'; $('#bNew').classList.toggle('off', !d); }
+  begin(d, diff = 'leicht') { this.tips.stop(); this.w = d ? World.load(d) : new World({ diff }); this.auto = !!(this.set.auto ?? d?.auto); this.speed = d?.speed || 1; this.acc = this.autoT = 0; this.late.length = 0; this.first = this.w.round === 1; this.hud.close(); this.hud.v = {}; this.cancelPlace(); this.view.reset(this.w); this.hud.dialog(''); this.hud.auto(); this.paused = false; this.audio.pause(false); this.scr = 'game'; $('#title').classList.add('off'); this.hud.show(true); this.layout(); this.view.arrows = this.w.phase === 'build' && this.w.round === 1; if (!d) this.store(); }
+  fresh() { this.set.tips.zieh &&= 0; this.begin(null, this.w.diff); }
   toTitle() { this.tips.stop(); this.hud.close(); this.cancelPlace(); this.hud.dialog(''); this.hud.show(false); this.scr = 'title'; this.w = null; this.paused = false; this.audio.pause(false); $('#title').classList.remove('off'); this.titleLook(); }
   pause() { if (this.scr !== 'game' || this.w.over() || (this.paused && this.modal)) return; this.cancelPlace(); this.paused = true; this.hud.pauseBox(); this.audio.pause(true); }
   resume() { this.hud.dialog(''); this.paused = false; this.audio.pause(false); this.audio.unlock(); }
@@ -43,22 +44,24 @@ class App {
   go() { const w = this.w; if (this.paused || w.over()) return; if (w.phase === 'build') { this.store(); if (w.do({ a: 'start' })) { this.acc = this.autoT = 0; this.view.arrows = false; this.flush(); } } else { this.speed = this.speed % 3 + 1; this.snd('tap'); } }
   setAuto(v) { this.auto = this.set.auto = v; this.autoT = 0; save.keep(); this.hud.auto(); this.store(); }
   buy(id, p) { const w = this.w, t = w.tower(id); if (!t || w.upBlock(t, p)) return; const d = w.upCost(t, p) - w.coins; if (d > 0) { this.snd('no'); this.hud.toast(`Es fehlen noch ${d} Münzen`); return; } this.cmd({ a: 'up', id, path: p, tier: t.tiers[p] }); }
+  level(id) { const w = this.w, t = w.tower(id); if (!t?.hero || t.lvl >= 20) return; const d = w.lvCost(t) - w.coins; if (d > 0) { this.snd('no'); this.hud.toast(`Es fehlen noch ${d} Münzen`); return; } this.cmd({ a: 'level', id }); }
   abil(id) {
-    const w = this.w; if (this.paused || w.over()) return; if (w.phase !== 'fight') { this.snd('no'); return this.hud.toast('Fähigkeiten wirken erst in der Runde'); } const n = w.next(id); if (!n) return; if (n.cd > 0) { this.snd('no'); return this.hud.toast(`${ABIL[id].name}: noch ${Math.ceil(n.cd / HZ)} Sekunden`); }
+    const w = this.w; if (this.paused || w.over()) return; if (w.phase !== 'fight') { this.snd('no'); return this.hud.toast('Fähigkeiten wirken erst in der Runde'); } const n = w.next(id); if (!n) return; const cd = n[slotOf(id)]; if (cd > 0) { this.snd('no'); return this.hud.toast(`${ABIL[id].name}: noch ${Math.ceil(cd / HZ)} Sekunden`); }
     if (!w.do({ a: 'abil', id })) { this.snd('no'); this.hud.toast('Kein Ziel'); } else this.tips.done('abil'); this.flush();
   }
   // Knopf gedrückt halten: zeigt, welche Affen dahinterstehen (der nächste mit doppeltem Ring)
-  show(id) { const w = this.w; if (!id) { this.view.own = null; return; } const L = w.owners(id), n = w.next(id); if (!n) return; this.view.own = { ids: L.map(t => t.id), next: n.id }; const r = L.filter(t => t.cd <= 0).length; this.hud.toast(L.length > 1 ? `${ABIL[id].name}: ${r} von ${L.length} bereit` : `${ABIL[id].name}: ${ABIL[id].info}`, 2600); }
+  show(id) { const w = this.w; if (!id) { this.view.own = null; return; } const L = w.owners(id), n = w.next(id); if (!n) return; this.view.own = { ids: L.map(t => t.id), next: n.id }; const r = L.filter(t => t[slotOf(id)] <= 0).length; this.hud.toast(L.length > 1 ? `${ABIL[id].name}: ${r} von ${L.length} bereit` : `${ABIL[id].name}: ${ABIL[id].info}`, 2600); }
   select(id) { if (id) { this.hud.open(id); this.view.sel = id; this.snd('tap'); } else this.hud.close(); }
 
   // ───── Platzieren ─────
-  arm(type) { const c = TOWERS[type].cost - this.w.coins; if (c > 0) { this.snd('no'); this.hud.shake(type); this.hud.toast(`Es fehlen noch ${c} Münzen`); return false; } this.select(0); this.place = { type, x: 0, y: 0, ok: false, hold: false, last: null }; this.hud.placing(this.place); this.snd('grab'); return true; }
+  cost(type) { return this.w.price((TOWERS[type] || HEROES[type]).cost); }
+  arm(type) { const he = HEROES[type] && this.w.hero(); if (he) { this.cancelPlace(); this.select(he.id); return false; } const c = this.cost(type) - this.w.coins; if (c > 0) { this.snd('no'); this.hud.shake(type); this.hud.toast(`Es fehlen noch ${c} Münzen`); return false; } this.select(0); this.place = { type, x: 0, y: 0, ok: false, hold: false, last: null }; this.hud.placing(this.place); this.snd('grab'); return true; }
   cancelPlace() { $('#bar').classList.remove('del'); if (!this.place && !this.drag) return; this.place = null; this.drag = null; this.view.place = null; this.hud.placing(null); this.hud.hush(); }
   // Vorschau unter (bzw. mit lift über) dem Finger
   ghost(px, py, lift) { const s = this.view.st, top = this.safe.st + 4, off = lift * Math.min(56, Math.max(0, (py - top) * .75)); this.put(...s.toMap(px, py - off)); }
   put(x, y) {
     const w = this.w, P = this.place, p = w.snap(x, y), was = P.ok; P.x = x; P.y = y; P.ok = !!p; if (p) { [P.x, P.y] = p; P.last = p; } else if (this.set.rast && P.last) { [P.x, P.y] = P.last; P.ok = true; } P.why = P.ok ? '' : w.why(P.x, P.y);
-    if (P.ok && w.coins < TOWERS[P.type].cost) { P.ok = false; P.why = 'Zu wenig Münzen'; } this.look(); if (P.ok !== was) this.hud.placing(P);
+    if (P.ok && w.coins < this.cost(P.type)) { P.ok = false; P.why = 'Zu wenig Münzen'; } this.look(); if (P.ok !== was) this.hud.placing(P);
   }
   look() { const P = this.place; this.view.place = { type: P.type, x: P.x, y: P.y, ok: P.ok, R: this.R(P.type), hold: P.hold }; }
   // Finger losgelassen: Grün baut (oder wartet auf den Haken), Rot bleibt liegen und lässt sich fein schieben
@@ -75,8 +78,8 @@ class App {
   bind() {
     const gl = $('#gl'), A = this; addEventListener('resize', () => { this.layout(); clearTimeout(this.rz); this.rz = setTimeout(() => this.layout(), 350); }); addEventListener('orientationchange', () => { this.cancelPlace(); setTimeout(() => this.layout(), 120); setTimeout(() => this.layout(), 600); }); visualViewport?.addEventListener('resize', () => this.layout());
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.scr === 'game') this.pause(); this.audio.pause(true); } else if (this.scr === 'title') this.audio.pause(false); }); addEventListener('pagehide', () => { if (this.scr === 'game' && !this.w.over()) this.store(); });
-    for (const ev of ['pointerdown', 'pointerup', 'touchend']) addEventListener(ev, () => { if (!this.paused) this.audio.unlock(); }, true); for (const ev of ['gesturestart', 'contextmenu', 'dblclick']) addEventListener(ev, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (!e.target.closest('.scr, .rows, .dl')) e.preventDefault(); }, { passive: false });
-    $('#bPlay').onclick = () => { this.audio.unlock(); this.snd('tap'); this.begin(save.get()); }; $('#bNew').onclick = () => this.hud.ask('Neue Partie?', 'Deine gespeicherte Partie wird ersetzt.', 'Neue Partie', () => this.begin(null), () => this.hud.dialog(''));
+    for (const ev of ['pointerdown', 'pointerup', 'touchend']) addEventListener(ev, () => { if (!this.paused) this.audio.unlock(); }, true); for (const ev of ['gesturestart', 'contextmenu', 'dblclick']) addEventListener(ev, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (e.cancelable && (this.drag?.on || !e.target.closest('.scr, .rows, .dl'))) e.preventDefault(); }, { passive: false }); /* gezogene Karte: die Leiste darf nicht mehr mitscrollen */
+    const neu = warn => { this.snd('tap'); this.hud.diffBox(warn, () => this.hud.dialog('')); }; $('#bPlay').onclick = () => { this.audio.unlock(); const d = save.get(); if (d) { this.snd('tap'); this.begin(d); } else neu(false); }; $('#bNew').onclick = () => neu(true);
     // Karten: tippen = scharf stellen, ziehen = platzieren, senkrecht wischen = blättern (nur wenn nötig)
     $('#cards').addEventListener('pointerdown', e => { const c = e.target.closest('.card'); if (!c || this.paused) return; if (this.drag) return this.cancelPlace(); this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, type: c.dataset.t, card: 1 }; if (e.pointerType !== 'touch') e.preventDefault(); try { c.releasePointerCapture(e.pointerId); } catch { /* nicht gefangen */ } });
     const inBar = x => x > this.W - this.safe.sr - this.barW, FEIN = 1 / 3;
@@ -88,7 +91,7 @@ class App {
     });
     addEventListener('pointerup', e => {
       const d = this.drag; if (!d || d.id !== e.pointerId) return; this.drag = null; $('#bar').classList.remove('del');
-      if (d.card) { if (!d.on) { if (this.place?.type === d.type) this.cancelPlace(); else if (this.arm(d.type)) this.hud.toast('Tippe auf einen Platz auf der Wiese'); return; } if (inBar(e.clientX)) this.cancelPlace(); else this.rest(true); return; }
+      if (d.card) { if (!d.on) { if (HEROES[d.type] && this.w.hero()?.id === this.hud.tid && this.hud.tid) this.select(0); else if (this.place?.type === d.type) this.cancelPlace(); else if (this.arm(d.type)) this.hud.toast('Tippe auf einen Platz auf der Wiese'); return; } if (inBar(e.clientX)) this.cancelPlace(); else this.rest(true); return; }
       if (d.nud) { const P = this.place; if (!P) return; if (d.mv) return this.rest(); if (!P.drag) { this.ghost(e.clientX, e.clientY, 0); return this.rest(); } const [gx, gy] = this.view.st.toPx(P.x, P.y); if (P.ok && !this.set.haken && Math.hypot(e.clientX - gx, e.clientY - gy + 14) < 44) return this.rest(); this.hud.toast(this.set.haken && P.ok ? 'Tippe auf den Haken zum Bauen' : 'Wische, um mich fein zu schieben'); return; }
       if (d.pl) { if (d.out && inBar(e.clientX)) this.cancelPlace(); else this.rest(); return; } if (!d.mv) this.tap(e.clientX, e.clientY);
     });
@@ -96,18 +99,23 @@ class App {
     gl.addEventListener('pointerdown', e => { if (this.scr !== 'game' || this.paused || this.w.over()) return; if (this.drag) return this.cancelPlace(); const P = this.place, d = this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (!P) return; if (P.hold && this.set.fein) d.nud = [P.x, P.y]; else { d.pl = 1; this.ghost(e.clientX, e.clientY, 0); } });
     gl.addEventListener('pointermove', e => { if (this.place && !this.place.hold && !this.drag && e.pointerType === 'mouse') this.ghost(e.clientX, e.clientY, 0); });
     gl.addEventListener('webglcontextlost', e => { e.preventDefault(); this.paused = true; this.hud.dialog('<h2>Grafik unterbrochen</h2><p>Das iPhone hat die Grafik angehalten. Du machst am Anfang dieser Runde weiter.</p><div class="pair"><button class="y" data-a="y">Weiterspielen</button></div>', { y: () => location.reload() }); });
-    addEventListener('keydown', e => { if (this.scr !== 'game' || e.repeat) return; const k = e.key; if (k === 'Escape') { if (this.modal) { if (this.paused) this.resume(); } else if (this.place) this.cancelPlace(); else if (this.hud.tid) this.select(0); else this.pause(); } else if (!this.modal && k === ' ') { e.preventDefault(); this.go(); } else if (!this.modal && TOWER_IDS[k - 1]) this.arm(TOWER_IDS[k - 1]); });
+    addEventListener('keydown', e => { if (this.scr !== 'game' || e.repeat) return; const k = e.key; if (k === 'Escape') { if (this.modal) { if (this.paused) this.resume(); } else if (this.place) this.cancelPlace(); else if (this.hud.tid) this.select(0); else this.pause(); } else if (!this.modal && k === ' ') { e.preventDefault(); this.go(); } else if (!this.modal && (k === '0' || TOWER_IDS[k - 1])) this.arm(k === '0' ? HERO_IDS[0] : TOWER_IDS[k - 1]); });
   }
   tap(px, py) { const s = this.view.st; let b = 0, bv = 1e9; for (const t of this.w.towers) { const [fx, fy] = s.toPx(t.x, t.y), h = 46 * s.z; if (Math.abs(px - fx) <= Math.max(23, 27 * s.z) && py <= fy + 14 && py >= fy - Math.max(44, h * 1.15)) { const d = Math.hypot(px - fx, py - fy); if (d < bv) { bv = d; b = t.id; } } } if (b && b !== this.hud.tid) this.select(b); else this.select(0); }
 
   // ───── Ablauf ─────
-  flush() { const w = this.w, E = w.ev; if (!E.length) return; for (let i = 0; i < E.length; i++) { const e = E[i]; this.view.on(e, w); this.sound(e); if (e.k === 'end') { this.hud.bonus(e.bonus); } else if (e.k === 'won' || e.k === 'lost') { this.over = e.k; } else if (e.k === 'leak') this.leaks = (this.leaks || 0) + e.n; } const end = E.some(e => e.k === 'end'), fin = this.over; E.length = 0; this.over = null; if (end || fin) { this.store(); this.autoT = 0; } if (fin) { this.select(0); this.cancelPlace(); this.tips.stop(); this.snd(fin === 'won' ? 'sieg' : 'verloren'); const W = this.w; this.late.push([fin === 'won' ? 1.6 : .9, () => { if (this.w === W && this.scr === 'game') this.hud.result(fin === 'won'); }]); } }
-  sound(e) { const a = this.audio, k = e.k; if (k === 'hit') a.pop(e.c1 <= 0); else if (k === 'throw') a.play('wurf'), a.play('nuss'); else if (k === 'rain') a.play('nuss'); else if (k === 'wave') a.play(e.hot && !e.t ? 'glut' : 'trommel'); else if (k === 'fire' || k === 'fires') a.play('glut'); else if (k === 'lob') a.play(e.rocket ? 'rakete' : 'wurf'); else if (k === 'boom') a.play(e.F > 80 ? 'gross' : 'boeller'); else if (k === 'ice' || k === 'rays') a.play('eis'); else if (k === 'frost') a.play('frost'); else if (k === 'shard') a.play('splitter'); else if (k === 'up') a.play(e.t.tiers[e.path] >= 5 ? 'big' : 'up'); else if (k === 'build' || k === 'sell' || k === 'start') a.play(k); else if (k === 'end') a.play('ende'); else if (k === 'leak') a.play('leck'); else if (k === 'abil') a.play(e.id, { n: e.L >= 5 ? 4 : 2 }); }
+  flush() { const w = this.w, E = w.ev; if (!E.length) return; for (let i = 0; i < E.length; i++) { const e = E[i]; this.view.on(e, w); this.sound(e); if (e.k === 'end') { this.hud.bonus(e.bonus); } else if (e.k === 'won' || e.k === 'lost') { this.over = e.k; } else if (e.k === 'leak') this.leaks = (this.leaks || 0) + e.n; } const end = E.some(e => e.k === 'end'), fin = this.over; E.length = 0; this.over = null; if (end || fin) { this.store(); this.autoT = 0; } if (fin === 'won') { (this.set.won ||= {})[w.diff] = 1; save.keep(); } if (fin) { this.select(0); this.cancelPlace(); this.tips.stop(); this.snd(fin === 'won' ? 'sieg' : 'verloren'); const W = this.w; this.late.push([fin === 'won' ? 1.6 : .9, () => { if (this.w === W && this.scr === 'game') this.hud.result(fin === 'won'); }]); } }
+  sound(e) {
+    const a = this.audio, k = e.k, ty = e.t?.type;
+    if (k === 'hit') a.pop(e.c1 <= 0); else if (k === 'throw') { if (ty === 'nuss') a.play('wurf'); a.play(ty); } else if (k === 'ping') a.play('pling'); else if (k === 'burst') a.play(e.c >= 12 ? 'brocken' : 'knack'); else if (k === 'rain') a.play('nuss'); else if (k === 'wave') a.play(e.hot && !e.t ? 'glut' : 'trommel'); else if (k === 'fire' || k === 'fires' || k === 'burn') a.play('glut');
+    else if (k === 'lob') a.play(e.rocket ? 'rakete' : e.komet ? 'komet' : 'wurf'); else if (k === 'stick') a.play('kleb'); else if (k === 'smoke') a.play('puff'); else if (k === 'boom') a.play(e.F > 80 ? 'gross' : e.small ? 'klein' : 'boeller'); else if (k === 'ice' || k === 'rays') a.play('eis'); else if (k === 'frost') a.play('frost'); else if (k === 'shard') a.play('splitter');
+    else if (k === 'up') a.play(e.t.tiers[e.path] >= 5 ? 'big' : 'up'); else if (k === 'level') a.play(e.look ? 'big' : 'level'); else if (k === 'build' || k === 'sell' || k === 'start') a.play(k); else if (k === 'end') a.play('ende'); else if (k === 'leak') a.play('leck'); else if (k === 'abil') a.play(e.id, { n: e.L >= 5 ? 4 : 2 });
+  }
   frame(dt) {
     if (this.scr !== 'game') { this.audio.tick(this.scr === 'title', false); return; } const w = this.w, run = !this.paused; let sdt = 0; const t0 = performance.now();
     if (run) {
       if (w.phase === 'fight') { this.acc += dt * this.speed; sdt = dt * this.speed; let n = 0; while (this.acc >= H - 1e-9 && w.phase === 'fight' && n++ < 24) { w.step(); this.acc -= H; if (w.ev.length) this.flush(); } if (w.phase !== 'fight') this.acc = 0; }
-      else if (w.phase === 'build' && this.auto && w.round > 1 && !this.hud.tid && !this.place && !this.modal) { this.autoT += dt; if (this.autoT >= 1.5) this.go(); }
+      else if (w.phase === 'build' && this.auto && w.round > 1 && !this.hud.tid && !this.place && !this.modal && !this.tips.stay()) { this.autoT += dt; if (this.autoT >= 1.5) this.go(); }
       for (let i = this.late.length - 1; i >= 0; i--) if ((this.late[i][0] -= dt) <= 0) this.late.splice(i, 1)[0][1](); this.tips.tick(dt);
     }
     const t1 = performance.now(); if (this.modal && this.paused && this.still) return; this.still = this.modal && this.paused; this.view.frame(w, run ? dt : 0, sdt, w.phase === 'fight' ? Math.min(1, this.acc / H) : 0); this.hud.sync(); this.audio.tick(run, w.phase === 'fight'); if (run) this.quality(dt, t1 - t0);

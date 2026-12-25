@@ -3,28 +3,34 @@
 Eigenes Tower-Defense: freche Affen gegen Gelee-Monster in Schichten. Querformat, iPhone zuerst.
 Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.md` · Balance und Prüfergebnisse: `docs/BALANCE.md`
 
-**Stand v0.2.0 = Schritt 1 von 9 (Spielkern) mit neuer Bedienung:** Karte Lichtung, Leicht, 40 Runden, 4 Affen mit 60 Ausbauten, 6 Geleefarben, 4 Fähigkeiten, Speichern, offline spielbar.
+**Stand v0.3.0 = Schritt 2 von 9 (Held und Magie):** Karte Lichtung, Leicht 40 / Mittel 60 / Schwer 80 Runden, 6 Affen mit 90 Ausbauten, Held Kiko (Level 1–20), 8 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, Speichern, offline spielbar.
 
 ## Bedienung
 - **Eine Zeile unten:** links die Fähigkeiten, rechts Leben, Münzen, Runde und Pause. Auf der Karte liegt nichts, das prüft der Browsertest auf fünf Größen.
 - **Aufstellen:** Karte ziehen oder antippen. Loslassen auf Grün baut. Auf Rot bleibt der Affe liegen, ein Wisch irgendwo auf der Karte schiebt ihn mit einem Drittel der Fingergeschwindigkeit, Loslassen auf Grün baut.
 - **Abbrechen:** roter Knopf, zurück in die Leiste ziehen oder zweiter Finger. Kostet nie etwas.
 - **Pause → Bedienung:** Feinschieben (an), Mit Haken bestätigen (aus), Einrasten (aus). „Autostart“ steht im Pausemenü.
-- **Fähigkeiten:** Affe ab Stufe 4 im mittleren Pfad. Tippen löst aus (nur in der Runde), 0,3 s halten zeigt die Affen dazu. Feste Plätze in der Reihenfolge des Freischaltens. Haben mehrere Affen dieselbe, zählt jeder eigene Wartezeit, der am längsten bereite ist zuerst dran.
+- **Held:** Karte ganz oben in der Leiste, einer pro Partie. Danach zeigt sie sein Level und öffnet sein Fenster. Erfahrung gibt es nach jeder Runde (`40 + 12 × Runde`), das nächste Level lässt sich auch kaufen.
+- **Schwierigkeit:** Wahl vor jeder neuen Partie. Alle drei sind von Anfang an offen, ein Stern zeigt gewonnene.
+- **Neue Gelees** stellt ein Hinweis in der Pause davor vor. Der Autostart wartet so lange.
+- **Mehr Fähigkeiten als Platz:** ein Pfeilknopf blättert weiter und zeigt, wie viele auf den anderen Seiten bereit sind.
+- **Fähigkeiten:** Affe ab Stufe 4 im mittleren Pfad, Kiko mit Level 3 und 10. Tippen löst aus (nur in der Runde), 0,3 s halten zeigt die Affen dazu. Feste Plätze in der Reihenfolge des Freischaltens. Haben mehrere Affen dieselbe, zählt jeder eigene Wartezeit, der am längsten bereite ist zuerst dran.
 
 ## Aufbau
-- `js/config.js` Regler · `js/data/` Karte, Runden, Affen · `js/sim/world.js` Regeln ohne Grafik (20-ms-Schritte, Befehle über `w.do`, Ereignisse in `w.ev`)
-- `js/render/`: `kit.js` Formen-Baukasten, `monkeys.js` Affen und alle Ausbau-Teile, `stage.js` Landschaft und Kamera, `fx.js` Gelees/Spritzer/Bodenzeichen, `view.js` Ereignisse → Bild
+- `js/config.js` Regler · `js/data/` Karte, Runden, Affen, Helden, Gelees · `js/sim/world.js` Regeln ohne Grafik (20-ms-Schritte, Befehle über `w.do`, Ereignisse in `w.ev`)
+- `js/render/`: `kit.js` Formen-Baukasten, `monkeys.js` und `monkeys2.js` Affen und alle Ausbau-Teile, `stage.js` Landschaft und Kamera, `fx.js` Gelees/Spritzer/Bodenzeichen, `view.js` Ereignisse → Bild
 - `js/ui/hud.js` Anzeigen und Fenster · `js/ui/tips.js` Einstiegshinweise · `js/main.js` Ablauf, Eingabe, Qualitätsregelung · `js/save.js` zwei Speicherplätze mit Prüfsumme · `js/audio.js` Töne und Musik
 
 ## Prüfen
 - `node --test tools/test.mjs`
-- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–5, parallel rund 35 s)
-- `node tools/balance.mjs 25 0/4` (Teil 0–3 parallel rund 25 s)
-- Ansehen: `tools/gallery.html?set=nuss:500,trommel:050`, `tools/szene.html?r=30&t=9&set=nuss:300@151,228`
+- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–6, höchstens vier gleichzeitig, rund 55 s)
+- `node tools/balance.mjs 12 0/4` (Leicht, Teil 0–3 parallel rund 35 s), `… 12 0/4 mittel` oder `schwer` (planender Bot), `… 20 0/4 schwer anf` (Anfänger)
+- Neuer Affe oder Held: Daten in `js/data/`, Figur `MAKE.<id>` in `monkeys2.js`, Ereignisse in `view.on`, Ton in `main.js` `sound(e)`, Bild in `assets/cards.jpg`
+- `tools/alt-runden.mjs`: Runden aus v0.2.0. Ein Test spielt sie nach und fällt auf, wenn sich die ersten vier Affen ungewollt ändern
+- Ansehen: `tools/gallery.html?set=nuss:500,trommel:050,kiko:400`, `tools/szene.html?r=30&t=9&set=nuss:300@151,228`
 - Test-Zugriff im Browser: `window.JPD` (`JPD.app.manual = 1`, dann `JPD.step(Sekunden)`)
 - Nach jeder Änderung `CACHE` in `sw.js` erhöhen, neue Dateien in `FILES` (ein Test prüft die Liste).
 
 ## Herkunft
-- Figuren, Gelees, Landschaft, Töne und Musik entstehen im Code. Titelbild, Kartenporträts und Geleegesichter stammen aus den Bildern in `docs/vorlagen/`, die der Eigentümer mit ChatGPT erstellt hat.
+- Figuren, Gelees, Landschaft, Töne und Musik entstehen im Code. Titelbild, Kartenporträts und Geleebilder stammen aus den Bildern in `docs/vorlagen/`, die der Eigentümer mit ChatGPT erstellt hat. Ausnahmen: Für den Schattenaffen gab es keine Vorlage, sein Kartenbild zeigt die 3D-Figur. Schattenpudding und Gelee-Kaiser sind umgefärbte Vorlagen, die Krone ist selbst gezeichnet.
 - three.js r160 (MIT, `lib/LICENSE-three.txt`), Schriften Lilita One und Nunito (OFL, `assets/OFL-*.txt`).
