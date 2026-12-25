@@ -5,20 +5,25 @@ export const tk = s => Math.floor(s * HZ + 0.5 + 1e-9);         // Intervalle: a
 export const tkMs = ms => Math.ceil(ms / (1000 / HZ) - 1e-9);   // Schwellen: erster erreichbarer Schritt
 
 export const BAL = {
-  lives: 150, coins: 650, rounds: 40, sellBack: 0.7,
+  coins: 650, sellBack: 0.7,
   bonus: r => 70 + 2 * r,
-  payEvery: r => r <= 20 ? 1 : r <= 30 ? 2 : 3,   // so viele Schichten bringen 1 Münze
+  payEvery: r => r <= 20 ? 1 : r <= 30 ? 2 : r <= 50 ? 3 : r <= 60 ? 4 : r <= 70 ? 6 : 9,   // so viele Schichten bringen 1 Münze
   towerR: 32, pathGap: 66, towerGap: 68, snap: 10,
   maxTiers: [5, 2],
   // Flugzeiten in Punkten/s bzw. s. Mit fly = false trifft alles im Auslöseschritt (Rechenmodell des Masterprompts).
   fly: true, nutSpeed: 1350, rollSpeed: 780, lob: 0.26, rocket: 1000, ice: 0.14,
   stopMax: 0.8, stopGuard: 0.8,
+  grow: 2.2,                                     // Nachwachsend: Sekunden bis zur nächsten Schicht
+  bigSlow: 0.5,                                  // Bremsen wirkt auf große Brocken halb
 };
 
-// Farbe 1–6 = Schichten. Reihenfolge von innen nach außen.
-export const GELS = [null,
-  { name: 'Kirsche', col: '#F02746', v: 64 }, { name: 'Orange', col: '#FF8611', v: 72 }, { name: 'Zitrone', col: '#FFDC19', v: 80 },
-  { name: 'Limette', col: '#83D913', v: 88 }, { name: 'Blaubeere', col: '#148CFA', v: 96 }, { name: 'Traube', col: '#A635ED', v: 104 }];
+export { GELS } from './data/gels.js';
+// Schwierigkeit: Runden, Leben, Preise und Tempo der Gelees
+export const DIFF = {
+  leicht: { name: 'Leicht', rounds: 40, lives: 150, cost: 1, v: 1, info: 'Zum Reinkommen' },
+  mittel: { name: 'Mittel', rounds: 60, lives: 100, cost: 1.08, v: 1.06, info: 'Große Brocken kommen' },
+  schwer: { name: 'Schwer', rounds: 80, lives: 75, cost: 1.16, v: 1.12, info: 'Am Ende wartet der Kaiser' },
+};
 
 export const PATH_COL = ['#ff9d1e', '#2fb4ff', '#b05cff'];
 export const MODES = [['first', 'Erster'], ['last', 'Letzter'], ['close', 'Nächster'], ['strong', 'Stärkster']];
