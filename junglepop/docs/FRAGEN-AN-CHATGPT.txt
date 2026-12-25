@@ -1,0 +1,69 @@
+AUFTRAG: BEDIENUNG VON BLOONS TD 6 GENAU UNTERSUCHEN
+
+Ich baue ein eigenes Tower-Defense-Spiel: "Jungle Pop Defense". Freche Affen kämpfen gegen Gelee-Monster, gespielt wird auf dem iPhone im Querformat. Spielen kannst du es hier: https://alexdik7.github.io/Gaming-Gang/junglepop/
+
+Die Bedienung soll sich so gut anfühlen wie in Bloons TD 6. Untersuche deshalb, wie Bloons TD 6 im laufenden Spiel funktioniert: Affen auswählen, schieben, platzieren, Fähigkeiten auslösen. Dieselben Fragen beantwortet auch Claude. Danach vergleiche ich eure Antworten.
+
+REGELN
+1. Suche im Internet: Wiki-Seiten, Patchnotes, Anleitungen, Bilder und Videos. Achte auf die Handy-Version. Wenn es am PC anders ist, sag das dazu.
+2. Erfinde nichts. Wenn du etwas nicht findest, schreibe "nicht gefunden".
+3. Unterscheide klar zwischen belegt, aus Erinnerung und vermutet.
+4. Es geht um das Prinzip der Bedienung. Schlage keine Namen, Figuren, Bilder, Texte oder Töne aus Bloons für mein Spiel vor.
+5. Antworte auf Deutsch und in einfacher Sprache.
+
+SO SOLL JEDE ANTWORT AUSSEHEN
+Frage-Nummer
+- Bloons TD 6: was genau passiert, Schritt für Schritt
+- Beleg: Link und, wenn bekannt, Spielversion
+- Sicherheit: belegt / aus Erinnerung / vermutet / nicht gefunden
+- Vorschlag für mein Spiel: konkret, mit Maßen, Zeiten oder Zahlen
+
+SO IST MEIN SPIEL HEUTE
+- Bildschirm: iPhone quer, zum Beispiel 844 x 390 Punkte. Links und rechts bleiben etwa 47 Punkte frei, unten etwa 21.
+- Oben: Leben, Geld, Fähigkeiten, Runde, Auto, Pause. Rechts: Leiste mit vier Affen, eine Spalte. Darunter der Startknopf, der im Kampf das Tempo 1x, 2x, 3x schaltet.
+- Aufstellen: Affe aus der Leiste ziehen oder erst antippen und dann auf die Wiese tippen. Beim Ziehen steht der Affe 56 Punkte über dem Finger. Der Kreis ist grün oder rot. Loslassen auf Grün baut, Loslassen auf Rot bricht ab.
+- Ausbauen: Affe antippen, Fenster öffnet auf der anderen Seite. Drei Pfade mit je fünf Stufen, dazu Zielwahl und Verkaufen.
+- Fähigkeiten: Trommler und Eisverkäufer bekommen je eine, erst mit Stufe 5 im mittleren Pfad.
+- Helden gibt es noch nicht. Sie kommen als Nächstes.
+
+
+A. AFFEN AUSWÄHLEN
+1. Wo sitzt die Affenleiste auf dem Handy? Wie viele Spalten hat sie, wie ist sie sortiert und wo steht der Held?
+2. Was zeigt eine Karte? Wie sieht sie aus, wenn der Affe bezahlbar, zu teuer oder noch gesperrt ist und wenn der Held schon auf der Karte steht?
+3. Wie unterscheidet das Spiel, ob ich die Leiste scrollen oder einen Affen herausziehen will?
+4. Was passiert mit der Leiste, während ich einen Affen ziehe, und wenn ich einen gebauten Affen antippe?
+
+B. AFFEN SCHIEBEN
+5. Wo steht der Affe beim Ziehen im Verhältnis zum Finger? Genau darunter oder versetzt, und um wie viel?
+6. Welche Kreise und Farben sehe ich dabei? Was ist an einem gültigen Platz anders als an einem ungültigen?
+7. Was passiert genau, wenn ich den Affen auf einem ungültigen Platz loslasse? Erkläre den "Nudge Mode" Schritt für Schritt: Wo muss ich danach ziehen, wie viel langsamer bewegt sich der Affe, und wie schließe ich das Platzieren ab (loslassen oder den Affen noch einmal antippen)?
+8. Kann ich einen fertig gebauten Affen später noch verschieben?
+
+C. AFFEN PLATZIEREN
+9. Welche Einstellungen gibt es (Drag and Drop, Drop and Lock, Nudge Mode, Tower Placement Snapping)? Was macht jede, wo finde ich sie und was ist auf dem Handy voreingestellt?
+10. Auf welche Arten kann ich das Platzieren abbrechen? Kostet das etwas?
+11. Kann ich auf dem Handy mehrere gleiche Affen schnell nacheinander setzen? Kann ich auch während einer laufenden Runde bauen?
+12. Welche Regeln gelten für einen Platz: Standfläche, Abstand zum Weg, Abstand zu anderen Affen, Hindernisse?
+
+D. FÄHIGKEITEN
+13. Wo genau liegt die Fähigkeiten-Leiste? In welche Richtung wächst sie, wie ist sie sortiert, wie groß sind die Knöpfe und was passiert bei sehr vielen Fähigkeiten?
+14. Ab welcher Ausbaustufe und in welchem Pfad bekommen Affen eine Fähigkeit? Was ändert sich mit Stufe 5? Ist die Fähigkeit nach dem Kauf sofort bereit?
+15. Was passiert, wenn mehrere Affen dieselbe Fähigkeit haben? Ein Knopf mit Zahl oder mehrere Knöpfe? Welcher Affe löst zuerst aus?
+16. Wie zeigt der Knopf die Wartezeit? Läuft sie auch zwischen den Runden weiter? Kann ich Fähigkeiten zwischen den Runden auslösen?
+17. Gibt es Fähigkeiten, bei denen ich ein Ziel oder einen Ort antippen muss? Wie läuft das auf dem Handy ab und wie breche ich es ab?
+18. Woran erkenne ich, welcher Affe zu welchem Knopf gehört?
+
+E. HELD
+19. Wie wird der Held gesetzt, wie steigt er auf und kann ich Level kaufen? Bei welchen Leveln kommen Fähigkeiten dazu? Was passiert beim Verkaufen?
+
+F. AUSBAU-FENSTER
+20. Auf welcher Seite öffnet sich das Fenster? Was steht in welcher Reihenfolge darin? Wie wechsle ich das Ziel und wie verkaufe ich, mit oder ohne Rückfrage? Wie schließe ich es?
+21. Wie zeigt das Fenster gesperrte Pfade, zu teure Stufen und eine Stufe 5, die schon vergeben ist?
+
+G. GESAMTBILD
+22. Wie funktionieren Rundenstart, schnelles Tempo und Autostart? Wo sitzt der Knopf?
+23. Welche drei Dinge machen die Bedienung besonders gut? Was stört Spieler auf dem Handy am meisten?
+24. Dein Vorschlag für mein iPhone (844 x 390 Punkte): Wo sitzen Affenleiste, Held, Fähigkeiten, Startknopf und Ausbau-Fenster, mit Maßen? Die Fähigkeiten sollen unten sitzen, aber keinen Bauplatz verdecken. Wie löst du das?
+
+ZUM SCHLUSS
+Nenne die fünf Änderungen, die mein Spiel am meisten verbessern, in der Reihenfolge ihrer Wirkung.
