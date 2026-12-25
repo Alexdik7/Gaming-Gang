@@ -1,0 +1,180 @@
+# JUNGLE POP DEFENSE – Bauplan
+
+Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode vorhanden.
+
+## 1. Was du entschieden hast
+
+| Thema | Entscheidung |
+|---|---|
+| Basis | Ganz neues Spiel, eigener Ordner `junglepop/`. Mecha Blast bleibt unverändert bestehen. |
+| Name | Jungle Pop Defense (änderbar), Spieltexte auf Deutsch |
+| Türme | Eigene Affen, knuffig und frech: großer Kopf, große Augen, kurze Beine |
+| Gegner | Gelee-Monster, die Schicht für Schicht zerplatzen |
+| Look | Hell und bunt, 3D, Kamera schräg von oben |
+| Format | iPhone, nur quer |
+| Umfang | Groß: über 20 Affen, 10 Helden, 12 Karten, Endformen |
+| Fortschritt | Turm-Erfahrung, Spieler-Level, Wissensbaum, Münzen und Aussehen (nur erspielt, kein echtes Geld) |
+| Spielarten | Leicht, Mittel, Schwer und Sonderregeln je Karte |
+| Koop | Technik vorbereiten, später bauen |
+| Ablauf | Nach jedem Schritt spielbar und online |
+| Bilder | Du erstellst mit ChatGPT Figuren-Entwürfe und Titelbild, Texte dazu in `BILDER.md` |
+
+**Nicht gewählt und deshalb nicht eingeplant:** Boss-Modus, Tagesaufgabe, Testplatz, Endlosmodus.
+
+**Grenze:** Von Bloons TD 6 übernehmen wir Spielregeln und Aufbau. Namen, Figuren, Bilder, Töne, Texte und Karten sind eigene.
+
+## 2. Was Bloons TD 6 ausmacht und was wir daraus machen
+
+| Bloons TD 6 | Jungle Pop Defense |
+|---|---|
+| 26 Türme in 4 Klassen | 22 Affen in 4 Klassen |
+| 3 Pfade × 5 Stufen, ein Pfad bis 5, ein zweiter bis 2 | gleich, das ist der Kern des Ausbaus |
+| Jede Stufe 5 nur einmal gleichzeitig auf der Karte | gleich, dadurch zählt die Auswahl |
+| Endform: drei Türme mit Stufe 5 verschmelzen, Grad 1–100, alle 20 Grade neues Aussehen | gleich, mit eigenen Endformen (Abschnitt 5) |
+| 18 Helden, einer pro Partie, Level 1–20, steigen je Runde oder gegen Geld auf | 10 eigene Helden, gleiches Prinzip |
+| Schichten statt Lebensbalken, Farbe zeigt die Stärke | Gelee-Schichten in Regenbogen-Reihenfolge |
+| Schadensarten und Immunitäten | 5 Schadensarten (Abschnitt 4) |
+| Zielwahl: Erster, Letzter, Nächster, Stärkster | gleich |
+| Leicht 40, Mittel 60, Schwer 80 Runden | gleich, Spielstand wird nach jeder Runde gesichert |
+| Sondermodi und Medaillen je Karte | gleich, mit eigenen Regeln |
+
+## 3. Die 22 Affen
+
+Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verändert die Figur sichtbar. Die Tabelle nennt die Richtung der Pfade; Namen und Zahlen der einzelnen Stufen entstehen beim Bau.
+
+### Dschungel – günstig, solide Grundlage
+| Affe | Aufgabe | Pfad A | Pfad B | Pfad C |
+|---|---|---|---|---|
+| Nusswerfer | Allrounder | rollende Riesennüsse | Wurftempo | Weitblick und Volltreffer |
+| Zwillenschütze | Abpraller | springende Kiesel | Dauerfeuer | schwere Brocken gegen Große |
+| Trommler | Rundum-Welle | Feuertrommel | Klangsturm | Trommelwirbel |
+| Böllerwerfer | Fläche | größere Explosion | Raketen gegen Große | Streuböller |
+| Eisverkäufer | Einfrieren | sprödes Eis | Schneesturm | Eiszapfen |
+| Honigsammler | Verlangsamen | ätzender Honig | Honigregen | Superkleber |
+
+### Technik – Reichweite und Maschinen
+| Affe | Aufgabe | Pfad A | Pfad B | Pfad C |
+|---|---|---|---|---|
+| Blasrohrschütze | trifft die ganze Karte | Einzelschaden | Querschläger und Nachschub | Schnellfeuer |
+| Mörseraffe | Zielpunkt selbst wählen | Riesenknall | Trommelfeuer | Brand und Enttarnen |
+| Doppeldecker | kreist über der Karte | Bordgeschütz | Bomben | Zielsuche |
+| Wasserwerfer | Strahl folgt dem Finger | Druckstrahl | Raketenwerfer | Sperrfeuer |
+| Kapitän | nur auf Wasser | Schnellfeuer-Boot | Kanonen und Enterhaken | Handel bringt Geld |
+| Angler | am und auf Wasser | zieht Gelees zurück | Harpune gegen Große | Netze |
+
+### Magie – stark und besonders
+| Affe | Aufgabe | Pfad A | Pfad B | Pfad C |
+|---|---|---|---|---|
+| Sternenmagier | Zauberschüsse | Sternengeschosse | Kometenfeuer | Mondschatten, erweckt Gelees |
+| Blitzschamane | Kettenblitz | Gewitter | Kugelblitz | Zorn, wird bei Gefahr stärker |
+| Schattenaffe | schnell, sieht Getarnte | Wurfsterne | Sabotage | Haftladungen |
+| Braumeister | stärkt Nachbarn | Kraftgebräu | Verwandlung | Gelee zu Gold |
+| Rankenflüsterer | Pflanzen auf dem Weg | Dornen | Würgeranken | Blütenheilung |
+| Titan-Gorilla | teuer, extrem stark | Sonnenfäuste | Maschinenrüstung | Nachtwächter |
+
+### Helfer – Geld, Fallen und Verstärkung
+| Affe | Aufgabe | Pfad A | Pfad B | Pfad C |
+|---|---|---|---|---|
+| Obstbauer | bringt Geld | mehr Ernte | Sparkasse | Marktstand |
+| Fallensteller | legt Fallen auf den Weg | Stachelminen | Fallenteppich | Dauerfallen |
+| Dorfältester | stärkt den Umkreis | Kampfkunst | Späher und Aufruf | Rabatt und Handel |
+| Bastler | baut kleine Geschütze | Geschütze | Übertakten | Gelee-Fänger |
+
+## 4. Gelee-Monster
+
+**Schichten, von schwach nach stark:** Kirsche (rot) → Orange → Zitrone (gelb) → Limette (grün) → Blaubeere (blau) → Traube (violett). Wird Traube getroffen, bleibt Blaubeere übrig und so weiter. Je kräftiger die Farbe, desto schneller.
+
+**Besondere Gelees**
+| Gelee | Eigenschaft | Gegenmittel |
+|---|---|---|
+| Lakritz | Explosionen prallen ab | Spitzes, Magie |
+| Frostgelee | lässt sich nicht einfrieren | alles außer Eis |
+| Prisma | schluckt Magie | Spitzes, Explosion |
+| Dosengelee | Blech hält Spitzes ab | Explosion, Hitze |
+| Kandis | harte Schale, braucht viele Treffer | hoher Schaden |
+
+**Zusätze:** Getarnt (durchsichtig, nur mit Weitblick sichtbar) · Nachwachsend (bildet Schichten neu) · Zuckerguss (doppelt zäh)
+
+**Große Brocken mit Lebensbalken:** Wackelpudding → Puddingberg → Götterspeisen-Koloss; dazu der schnelle, getarnte Schattenpudding und der Gelee-Kaiser am Ende von Schwer. Beim Platzen fallen die nächstkleineren heraus.
+
+**Schadensarten:** Spitz, Explosion, Eis, Hitze, Magie.
+
+## 5. Endformen
+
+- Voraussetzung: drei gleiche Affen, jeder mit Stufe 5 auf einem anderen Pfad. Sie verschmelzen in einer kurzen Szene zu einem.
+- Der **Grad von 1 bis 100** ergibt sich aus Zerplatztem, investiertem Geld und zusätzlich geopferten Affen. Höherer Grad: mehr Schaden, Tempo und Durchschlag, kürzere Wartezeit der Fähigkeiten.
+- Bei Grad 21, 41, 61 und 81 verändert sich das Aussehen.
+- Pro Affenart ist nur eine Endform gleichzeitig möglich.
+
+**Erste Endform: der „Himmelsweber“ (Sternenmagier).** Er sammelt **Sternenstaub** und wechselt zwischen zwei Haltungen: *Ernten* (schwacher Strahl, füllt den Vorrat) und *Entfesseln* (starke Angriffe, leert ihn). Ein Sternenrochen begleitet ihn. Zwei Fähigkeiten: *Sternensturz* verbraucht den ganzen Vorrat auf einmal, *Sternengewand* verwandelt ihn für kurze Zeit.
+
+**Geplant für den vollen Umfang:** 8 Endformen – Sternenmagier, Nusswerfer, Zwillenschütze, Schattenaffe, Kapitän, Bastler, Doppeldecker, Eisverkäufer. Weitere sind danach möglich.
+
+**Wichtig für die Balance:** In Bloons entstehen Endformen oft erst nach dem eigentlichen Sieg im freien Weiterspielen. Einen Endlosmodus gibt es bei uns nicht. Deshalb müssen Kosten und Einnahmen so passen, dass eine Endform auf Schwer etwa ab Runde 60–65 erreichbar ist. Das wird mit simulierten Partien geprüft.
+
+## 6. Die 10 Helden
+
+Einer pro Partie, Level 1–20. Erste Fähigkeit auf Level 3, zweite auf Level 10, neues Aussehen auf Level 5, 10, 15 und 20.
+
+| Held | Stil |
+|---|---|
+| Kiko | Allrounder mit Zwille, Held für den Anfang |
+| Pepita | Chili-Köchin, Feuer und Brandflächen |
+| Bruno Brocken | riesig, wirft Gelees zurück und drückt Große fest |
+| Suri | Säbeltänzerin, stark auf kurze Distanz |
+| Professor Zwirbel | Erfinder, bringt Geld und verbessert Maschinen |
+| Käpt’n Koralle | macht Affen auf dem Wasser stärker |
+| Luna | wechselt zwischen Tag (Schaden) und Nacht (Tarnung aufdecken, bremsen) |
+| Mambo | fahrender Händler mit eigenem Laden voller Gegenstände |
+| Echo | Musiker, gibt Affen in der Nähe den Takt vor |
+| Pip & Pop | Zwillinge, werden an zwei Stellen aufgestellt und greifen verbunden an |
+
+## 7. Bedienung im Querformat
+
+- **Oben links:** Leben und Geld · **oben Mitte:** Runde · **oben rechts:** Pause
+- **Rechts:** Affenleiste mit Bild und Preis, Held ganz oben, nach Klassen sortiert, scrollbar
+- **Unten rechts:** großer Startknopf, wird während der Runde zu Tempo 1×/2×/3×; Runden auf Wunsch automatisch
+- **Unten links:** Fähigkeiten mit sichtbarer Wartezeit
+- **Ausbau-Fenster:** öffnet sich auf der Seite, auf der der angetippte Affe *nicht* steht. Die drei Pfade untereinander mit großem Bild, Stufenpunkten und Preis; dazu Zielwahl, zerplatzte Schichten und Verkaufen
+- **Aufstellen:** Affen aus der Leiste ziehen, die Figur erscheint über dem Finger, Reichweite sofort sichtbar (grün oder rot)
+
+**Spielgefühl:** Jeder Treffer federt und spritzt in der Gelee-Farbe, Plopp-Töne steigen bei Ketten in der Tonhöhe, große Brocken wackeln vor dem Platzen, jeder Ausbau hat eine kurze Verwandlung.
+
+## 8. Karten und Sonderregeln
+
+| Schwierigkeit | Karten |
+|---|---|
+| Anfänger | Lichtung · Bananenstrand · Baumhausdorf |
+| Fortgeschritten | Flussschleife · Alter Tempel · Pilzwald |
+| Schwer | Wasserfall · Vulkanhang · Nebelsumpf |
+| Experte | Kristallhöhle · Wipfelbrücken · Gelee-Fabrik |
+
+Besonderheiten: Wasserflächen, wegräumbare Hindernisse gegen Geld, mehrere Wege, Sichtblocker.
+
+**Sonderregeln (je eine Medaille):** Nur eine Klasse · Halbes Geld · Rückwärts · Doppelt zähe Brocken · Festes Startgeld ohne Einnahmen · Gemischte Runden (schwere Gelees früher) · Nur ein Leben, kein Verkaufen, keine Helden
+
+## 9. Reihenfolge
+
+Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
+
+1. **Spielkern:** Karte Lichtung, 4 Affen (Nusswerfer, Trommler, Böllerwerfer, Eisverkäufer) mit allen Ausbauten, alle Gelee-Schichten, 40 Runden, Bedienung und Töne. *Hier entscheidet sich das Spielgefühl.*
+2. **Held und Magie:** Kiko, Sternenmagier, Schattenaffe, besondere Gelees und Zusätze, große Brocken, Mittel und Schwer
+3. **Erste Endform:** Himmelsweber mit Verschmelzung und Graden
+4. **Fortschritt:** Turm-Erfahrung, Spieler-Level, Münzen, Wissensbaum, Hauptmenü
+5. **Technik und Wasser:** 6 weitere Affen, 3 Helden, 3 Karten
+6. **Helfer und Geld:** 4 Affen, 2 Helden, 3 Karten, Sonderregeln und Medaillen
+7. **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten
+8. **Voller Umfang:** restliche Endformen, 2 Karten, Aussehen-Laden, Feinschliff
+9. **Koop** mit Freunden (braucht einen Server)
+
+## 10. Technik
+
+- Vanilla-JS und three.js wie in Mecha Blast, ohne Build-Schritt. Offline spielbar.
+- Übernommen werden erprobte Teile: Simulation ohne Grafik (dadurch testbar und später koop-fähig), Tonerzeugung, Speichern, Testwerkzeuge.
+- Neu: Affen-Baukasten mit austauschbarer Kleidung und Ausrüstung, Gelee-Darstellung für mehrere hundert Gegner gleichzeitig.
+
+**Offenes Risiko:** Die Leistung wurde bisher nie auf einem echten iPhone gemessen. Schritt 1 bekommt deshalb eine einblendbare Bildraten-Anzeige.
+
+## Quellen der Recherche
+
+Bloons Wiki (Fandom): [Türme](https://bloons.fandom.com/wiki/Towers), [Helden](https://bloons.fandom.com/wiki/Heroes_(BTD6)), [Paragons](https://bloons.fandom.com/wiki/Paragons), [Magus Perfectus](https://bloons.fandom.com/wiki/Magus_Perfectus), [Runden](https://bloons.fandom.com/wiki/Rounds_(BTD6)); [Schwierigkeiten](https://www.bloonswiki.com/Difficulty), [Zielwahl](https://www.bloonswiki.com/Targeting_option).
