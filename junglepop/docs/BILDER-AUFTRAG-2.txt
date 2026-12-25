@@ -1,0 +1,885 @@
+# BILDER-AUFTRAG 2 FÜR CHATGPT: ALLE KOMMENDEN AFFEN, HELDEN UND ENDFORMEN
+
+Hallo ChatGPT. Du hast für mein Handyspiel „Jungle Pop Defense“ schon die ersten Figuren gezeichnet. Jetzt brauche ich alle restlichen, zusammen 35 Bilder. Claude Code baut die Figuren danach als 3D-Modelle ins Spiel.
+
+Dieser Datei liegt das Bild `STIL-VORLAGE.jpg` bei. Es zeigt deine bisherigen Figuren. **Alles Neue muss genau so aussehen, als käme es aus derselben Hand.**
+
+## TEIL A: SO ARBEITEST DU
+
+- Lies die ganze Datei. Arbeite die Bilder danach **in der Reihenfolge der Liste ohne Rückfragen** ab.
+- Erzeuge in einer Antwort so viele Bilder hintereinander, wie du kannst. Kommst du an eine Grenze, schreib nur „Weiter mit Bild X“. Wenn ich „weiter“ schreibe, machst du genau dort weiter.
+- Ein Bild je Nummer. Fass nie zwei Nummern in einem Bild zusammen.
+- Wird eine Tafel zu voll, teile sie in zwei Bilder und häng `a` und `b` an den Dateinamen. Lass lieber nichts weg.
+- Nach jedem Block: Pack die Bilder in voller Auflösung mit den angegebenen Dateinamen in eine ZIP-Datei zum Herunterladen. Geht das nicht, sag es mir, dann speichere ich sie einzeln.
+- Die Texte zu Wirkung, Fähigkeiten und Preisen musst du nicht zeichnen. Sie helfen dir zu verstehen, was die Figur macht.
+- Hast du eine bessere Idee für eine Figur, zeichne trotzdem zuerst meine Version und schreib deinen Vorschlag am Ende des Blocks dazu, höchstens fünf Stück.
+
+## TEIL B: STIL UND REGELN FÜR ALLE BILDER
+
+- Hochwertiger 3D-Cartoon, knuffig und frech: großer Kopf, große Augen, kurze Beine, klare einfache Formen, kräftige helle Farben, weiches Tageslicht.
+- **Hintergrund:** einfarbig helles Creme (#FFF3E6), kein Boden, keine Landschaft. Nur ein weicher kleiner Schatten unter den Füßen. Ausnahmen stehen beim Bild.
+- **Format:** quer, 3:2, höchste Auflösung, PNG.
+- **Kein Text im Bild:** keine Buchstaben, Zahlen, Namen, Pfeile, Rahmen oder Wasserzeichen.
+- **Abstand:** Figuren berühren sich nicht, nichts ist abgeschnitten, auch keine Schwänze, Waffen oder Effekte. Ich schneide die Figuren später einzeln aus.
+- **Blickrichtung:** leicht von vorn und schräg oben, alle Figuren einer Tafel gleich ausgerichtet.
+- **Gut baubar:** Die 3D-Figuren entstehen aus Kugeln, Kapseln, Kegeln, Ringen und gebogenen Formen und sind im Spiel nur daumengroß. Große, klare Merkmale statt vieler Kleinteile.
+- **Eigenständig:** Keine Ähnlichkeit mit Figuren aus Bloons, anderen Spielen, Filmen oder Marken. Keine Ballons.
+- **Freundlich:** kein Blut, keine Verletzungen, keine echten Schusswaffen. Geschossen wird mit Nüssen, Früchten, Wasser, Honig und Magie.
+
+## TEIL C: DIE DREI AUFBAUTEN
+
+**Aufbau A, Affe mit allen Ausbauten (16 Figuren in einem Bild)**
+Links, auf einem knappen Drittel der Breite, die Grundfigur groß und ganz zu sehen. Rechts daneben drei Reihen mit je fünf kleineren Figuren: oben Pfad A, Mitte Pfad B, unten Pfad C, jeweils Stufe 1 bis 5 von links nach rechts. Jede Stufe behält die Merkmale der vorigen und bekommt das Genannte dazu, wird also immer prächtiger. Stufe 5 ist deutlich größer und beeindruckender. Es bleibt immer derselbe Affe mit demselben Gesicht.
+
+**Aufbau B, Held (5 Figuren in einem Bild)**
+Fünf gleich große Figuren nebeneinander: Level 1, 5, 10, 15 und 20. Level 1 sieht genau aus wie in der Stil-Vorlage. Jedes Aussehen baut auf dem vorigen auf.
+
+**Aufbau C, Endform (5 Figuren in einem Bild)**
+Fünf Figuren nebeneinander: Grad 1, 21, 41, 61 und 81. Sehr episch und viel prächtiger als ein normaler Affe. Jeder Grad behält die Merkmale des vorigen, wird etwas größer und leuchtet stärker.
+
+### Liste aller Bilder
+
+| Nr. | Figur | Dateiname |
+|---:|---|---|
+| 10 | Himmelsweber (alle Grade) | `10-Himmelsweber-alle-Grade.png` |
+| 11 | Schattenaffe | `11-Schattenaffe.png` |
+| 12 | Schattenpudding und Gelee-Kaiser | `12-Schattenpudding-und-Gelee-Kaiser.png` |
+| 13 | Blasrohrschütze | `13-Blasrohrschuetze.png` |
+| 14 | Mörseraffe | `14-Moerseraffe.png` |
+| 15 | Doppeldecker | `15-Doppeldecker.png` |
+| 16 | Wasserwerfer | `16-Wasserwerfer.png` |
+| 17 | Kapitän | `17-Kapitaen.png` |
+| 18 | Angler | `18-Angler.png` |
+| 19 | Professor Zwirbel | `19-Professor-Zwirbel.png` |
+| 20 | Käpt’n Koralle | `20-Kaeptn-Koralle.png` |
+| 21 | Pepita | `21-Pepita.png` |
+| 22 | Obstbauer | `22-Obstbauer.png` |
+| 23 | Fallensteller | `23-Fallensteller.png` |
+| 24 | Dorfältester | `24-Dorfaeltester.png` |
+| 25 | Bastler | `25-Bastler.png` |
+| 26 | Mambo | `26-Mambo.png` |
+| 27 | Echo | `27-Echo.png` |
+| 28 | Zwillenschütze | `28-Zwillenschuetze.png` |
+| 29 | Honigsammler | `29-Honigsammler.png` |
+| 30 | Blitzschamane | `30-Blitzschamane.png` |
+| 31 | Braumeister | `31-Braumeister.png` |
+| 32 | Rankenflüsterer | `32-Rankenfluesterer.png` |
+| 33 | Titan-Gorilla | `33-Titan-Gorilla.png` |
+| 34 | Bruno Brocken | `34-Bruno-Brocken.png` |
+| 35 | Suri | `35-Suri.png` |
+| 36 | Luna | `36-Luna.png` |
+| 37 | Pip & Pop | `37-Pip-Pop.png` |
+| 38 | Ur-Nusskönig | `38-Ur-Nusskoenig.png` |
+| 39 | Sprungmeister Kristall | `39-Sprungmeister-Kristall.png` |
+| 40 | Mitternachtsschatten | `40-Mitternachtsschatten.png` |
+| 41 | Gezeitenadmiral | `41-Gezeitenadmiral.png` |
+| 42 | Werkstattkoloss | `42-Werkstattkoloss.png` |
+| 43 | Himmelsfalke | `43-Himmelsfalke.png` |
+| 44 | Hüter des ersten Eises | `44-Hueter-des-ersten-Eises.png` |
+
+
+## TEIL D: DIE BILDER
+
+### BLOCK 0: ZUERST, das fehlt schon jetzt
+
+### Bild 10: Himmelsweber (alle Grade)
+*Datei `10-Himmelsweber-alle-Grade.png` · Aufbau C*
+
+**Entsteht aus:** drei Sternenmagier auf Stufe 5 · **Hintergrund:** dunkelblauer Hintergrund wie in der Vorlage
+**Idee:** Sammelt Sternenstaub und entfesselt ihn. Ein Sternenrochen begleitet ihn.
+
+**Fünf Aussehen, von links nach rechts:**
+- **Grad 1:** wie in der Vorlage: schwebt, Gewand aus Nachthimmel mit Sternbildern, goldene Armringe, Stirnreif, leuchtend blauer Rochen
+- **Grad 21:** ein goldener Ring aus Sternen schwebt hinter dem Kopf, der Rochen bekommt goldene Flügelspitzen
+- **Grad 41:** das Gewand wird länger und violett, zwei kleine junge Rochen fliegen mit
+- **Grad 61:** große Flügel aus Sternbildern öffnen sich hinter ihm, Krone aus vier Kristallsternen
+- **Grad 81:** Gestalt fast ganz aus Sternenlicht, eine kleine leuchtende Galaxie dreht sich hinter ihm, der Rochen ist doppelt so groß und weißgolden
+
+**Fähigkeiten:** „Sternensturz“: Verbraucht den ganzen Sternenstaub auf einmal. Je voller der Vorrat, desto mehr Sterne fallen. „Sternengewand“: Verwandelt ihn kurz in reines Licht. Alles trifft doppelt und er verbraucht keinen Staub.
+
+### Bild 11: Schattenaffe
+*Datei `11-Schattenaffe.png` · Aufbau A*
+
+**Aufgabe:** sieht Getarnte. Wirft schnelle Wurfsterne und entdeckt jedes getarnte Gelee. Er ist im Spiel schon gebaut, aber ohne Vorlage von dir.
+**Klasse:** Magie · **Startpreis:** 400 Münzen · **Schaden:** Spitzes
+**Grundfigur:** Kleiner wendiger Affe mit dunkelgrauem Fell, schwarzer Gesichtsmaske, abstehenden Haarspitzen und großen gelben Augen. Türkises Halstuch mit zwei flatternden Enden, brauner Gürtel, goldener Wurfstern in der Hand.
+
+**Pfad A – Wurfsterne** (obere Reihe)
+- **A1 Flinke Hand:** Wirft 16 % schneller. *Zu sehen:* türkises Stirnband, Bandagen an den Händen
+- **A2 Scharfer Schliff:** Jeder Stern trifft vier Gelees. *Zu sehen:* größerer Stern mit scharfen Zacken
+- **A3 Doppelwurf:** Zwei Sterne auf einmal, je 2 Schichten. *Zu sehen:* ein Stern in jeder Hand, Sterne am Gürtel
+- **A4 Klingentanz:** Fünf Sterne auf einmal. *Zu sehen:* fünf Sterne kreisen um ihn, Blätter im Haar
+- **A5 Tausend Klingen:** Acht Sterne im Dauerwurf, je 3 Schichten. *Zu sehen:* leuchtender Ring aus acht Sternen, Krone aus türkisen Blättern
+
+**Pfad B – Sabotage** (mittlere Reihe)
+- **B1 Klebrige Sterne:** Getroffene Gelees werden kurz langsamer. *Zu sehen:* honigfarbene Sterne
+- **B2 Dosenöffner:** Sterne durchschlagen Blech und jede andere Hülle. *Zu sehen:* kleines Werkzeug am Gürtel
+- **B3 Rauchkugel:** Jeder fünfte Wurf ist eine Rauchkugel. Sie schiebt zurück und enttarnt. *Zu sehen:* graue Rauchkugeln am Gürtel
+- **B4 Saboteur:** Nimmt 2 Schichten und bremst stark. Neue Fähigkeit: Sabotage. *Zu sehen:* Schutzbrille auf der Stirn, Nebel um die Füße
+- **B5 Phantom:** Wirft doppelt so schnell, je 3 Schichten. Sabotage löst jeden Zuckerguss. *Zu sehen:* silbergraues Fell, weiße Nebelmähne, Nebelschweif
+
+**Pfad C – Haftladungen** (untere Reihe)
+- **C1 Langer Arm:** Wirft weiter. *Zu sehen:* langer Armschutz
+- **C2 Knallpulver:** Sterne explodieren leicht und treffen auch Dosen. *Zu sehen:* rotes Pulversäckchen
+- **C3 Haftladung:** Jeder vierte Wurf klebt eine Ladung an das stärkste Gelee. *Zu sehen:* violette runde Ladung mit gelbem Zünder
+- **C4 Kettenladung:** Jeder zweite Wurf ist eine große Ladung. *Zu sehen:* Gurt voller violetter Ladungen, rotes Halstuch
+- **C5 Mondsprengung:** Jeder Wurf eine Riesenladung mit 40 Schichten. *Zu sehen:* gewaltige violette Mondkugel auf dem Rücken, glühende Zündschnur
+
+**Fähigkeit „Sabotage“** (ab B4): Alle Gelees laufen 6 Sekunden lang nur halb so schnell. Mit B5: 10 Sekunden, trifft auch Brocken.
+
+### Bild 12: Schattenpudding und Gelee-Kaiser
+*Datei `12-Schattenpudding-und-Gelee-Kaiser.png` · Aufbau frei*
+
+Zwei große Gegner nebeneinander, gleicher Stil wie die Gelee-Monster aus deinem Bild 2, heller Hintergrund:
+- **Links, Schattenpudding:** hoher, schlanker, dunkelblau-violetter Wackelpudding, halb durchsichtig, schmale türkise Augen, listiges Grinsen, unten in dünne Schattenfetzen auslaufend. Wirkt schnell und heimlich.
+- **Rechts, Gelee-Kaiser:** der größte Gegner im Spiel, breiter goldgelber Götterspeisen-Berg in drei Stockwerken, im Inneren schwimmen bunte Früchte, prächtige Krone aus Zucker und Beeren, buschige Augenbrauen aus Sahne, beleidigter Herrscherblick.
+
+### BLOCK 1: TECHNIK UND WASSER (Schritt 5)
+
+### Bild 13: Blasrohrschütze
+*Datei `13-Blasrohrschuetze.png` · Aufbau A*
+
+**Aufgabe:** trifft die ganze Karte. Schießt lautlos Federpfeile quer über die ganze Karte. Trifft nur ein Gelee, dafür überall.
+**Klasse:** Technik · **Startpreis:** 480 Münzen · **Schaden:** Spitzes
+**Grundfigur:** Hagerer Langur mit sehr langen Armen und Beinen, hellgraues Fell, schwarzes Gesicht, ruhiger Blick, ein Auge zugekniffen. Umhang aus großen grünen Blättern. Kniet auf einem Bein und stützt ein mannshohes Bambusrohr auf eine Astgabel.
+
+**Pfad A – Einzelschaden** (obere Reihe)
+- **A1 Harter Dorn:** Nimmt 3 Schichten statt 2. *Zu sehen:* langer schwarzer Dorn im Rohr, Köcher am Gürtel
+- **A2 Drachenzahn:** Nimmt 5 Schichten und knackt Dosen. *Zu sehen:* weißer Zahn als Pfeilspitze, Zahnkette um den Hals
+- **A3 Jagdruhe:** Nimmt 9 Schichten, doppelt gegen Brocken. *Zu sehen:* Rohr mit goldenen Ringen, Stirnband mit einer Feder
+- **A4 Tiefer Atem:** Nimmt 25 Schichten, dreifach gegen Brocken. *Zu sehen:* doppelt so dickes Rohr, aufgeblähte Backen, Umhang aus dunklen Blättern
+- **A5 Lautlose Legende:** Ein Pfeil nimmt 90 Schichten. Getroffene Brocken nehmen 6 Sekunden lang mehr Schaden von allen. *Zu sehen:* riesiges schwarz-goldenes Rohr auf geschnitztem Drachenkopf-Ständer, leuchtend grünes Auge
+
+**Pfad B – Querschläger und Nachschub** (mittlere Reihe)
+- **B1 Weitblick:** Sieht getarnte Gelees. *Zu sehen:* Fernrohr aus Bambus am Rohr
+- **B2 Abpraller:** Der Pfeil springt auf 2 weitere Gelees. *Zu sehen:* Pfeil mit runder Gummispitze, gelbe Federn
+- **B3 Zickzack:** Springt auf 5 Gelees und nimmt je 3 Schichten. *Zu sehen:* gebogenes Rohr mit Knick, bunte Papageienfedern am Umhang
+- **B4 Papageienpost:** Springt auf 8 Gelees. Neue Fähigkeit: Papageienpost. *Zu sehen:* roter Papagei mit Posttasche sitzt auf der Schulter
+- **B5 Postmeister:** Springt auf 14 Gelees, je 5 Schichten. Die Papageienpost bringt doppelt so viel. *Zu sehen:* zwei Papageien, Postmütze mit goldenem Horn, Pakete am Gürtel
+
+**Pfad C – Schnellfeuer** (untere Reihe)
+- **C1 Kurzer Zug:** Schießt 20 % schneller. *Zu sehen:* kürzeres Rohr, freier Oberkörper mit Gurt
+- **C2 Pfeilgurt:** Schießt 45 % schneller als am Anfang. *Zu sehen:* Gurt voller Federpfeile quer über der Brust
+- **C3 Doppelrohr:** Zwei Rohre, zwei Ziele gleichzeitig. *Zu sehen:* zwei parallel gebundene Bambusrohre
+- **C4 Pustewerk:** Ein Blasebalg pustet ohne Pause, 5 Pfeile pro Sekunde. *Zu sehen:* lederner Blasebalg unter dem Fuß, Schlauch zum Rohr
+- **C5 Federsturm:** Zwölf Pfeile pro Sekunde auf die ganze Karte, je 3 Schichten. *Zu sehen:* Kranz aus sechs Rohren, Federkragen wie ein Pfauenrad
+
+**Fähigkeit „Papageienpost“** (ab B4): Der Papagei bringt ein Paket: 600 Münzen, und die Fähigkeit mit der längsten Wartezeit ist sofort bereit. Mit B5: 1.200 Münzen, und zwei Fähigkeiten sind sofort bereit.
+
+### Bild 14: Mörseraffe
+*Datei `14-Moerseraffe.png` · Aufbau A*
+
+**Aufgabe:** Zielpunkt selbst wählen. Du legst den Zielpunkt fest. Dorthin fliegen Knallnüsse, egal wie weit.
+**Klasse:** Technik · **Startpreis:** 620 Münzen · **Schaden:** Explosion
+**Grundfigur:** Stämmiger Pavian mit olivbraunem Fell und langer Schnauze, buschiger Backenbart. Helm aus einer halben Kokosnuss, Weste mit vielen Taschen. Steht neben einem kurzen dicken Mörser aus einem ausgehöhlten Baumstamm und hält sich ein Ohr zu.
+
+**Pfad A – Riesenknall** (obere Reihe)
+- **A1 Dicke Nuss:** Größere Explosion. *Zu sehen:* größere Knallnuss in der Hand
+- **A2 Schwarzer Kern:** Nimmt 3 Schichten. *Zu sehen:* Mörser mit Eisenring, dunkle Nüsse
+- **A3 Donnerrohr:** Sehr große Explosion mit 5 Schichten. *Zu sehen:* dickeres Rohr mit roten Streifen, Ohrenschützer aus Kokosschale
+- **A4 Bergknaller:** Betäubt alles im Kreis eine Sekunde lang, 8 Schichten. *Zu sehen:* Mörser auf Steinsockel, Rauchwolke aus dem Rohr
+- **A5 Erdbeben:** Jeder Einschlag bebt dreimal nach, je 15 Schichten, vierfach gegen Brocken. *Zu sehen:* riesiger Steinmörser mit glühenden Rissen, Helm aus Stein
+
+**Pfad B – Trommelfeuer** (mittlere Reihe)
+- **B1 Schneller Nachschub:** Schießt 20 % schneller. *Zu sehen:* Korb mit Nüssen neben dem Mörser
+- **B2 Eingespielt:** Schießt 45 % schneller als am Anfang, trifft genauer. *Zu sehen:* Handschuhe, aufgekrempelte Weste
+- **B3 Zwillingsmörser:** Zwei Mörser schießen abwechselnd. *Zu sehen:* zweiter Mörser daneben
+- **B4 Trommelfeuer:** Drei Rohre, je 3 Schichten. Neue Fähigkeit: Trommelfeuer. *Zu sehen:* drei Rohre auf einem Drehteller, Fahne
+- **B5 Himmelsorgel:** Acht Rohre ohne Pause, je 4 Schichten. Die Fähigkeit deckt die ganze Karte ab. *Zu sehen:* acht Rohre wie eine Orgel hinter ihm, Dirigentenstab in der Hand
+
+**Pfad C – Brand und Enttarnen** (untere Reihe)
+- **C1 Glutnuss:** Getroffene Gelees brennen kurz weiter. *Zu sehen:* Nuss mit kleiner Flamme
+- **C2 Leuchtnuss:** Enttarnt alles im Kreis. *Zu sehen:* leuchtend gelbe Nuss, Laterne am Gürtel
+- **C3 Feuerteppich:** Der Boden brennt 4 Sekunden. *Zu sehen:* Mörser mit Flammenmuster, rußiges Gesicht
+- **C4 Schälfeuer:** Entfernt Zuckerguss und Nachwachsen, das Feuer nimmt 3 Schichten pro Sekunde. *Zu sehen:* Helm mit Flamme, orange glühendes Rohr
+- **C5 Glutmeer:** Riesiges Flammenfeld am Zielpunkt, das nie ausgeht. *Zu sehen:* Mörser als Drachenmaul, Umhang aus Flammenblättern
+
+**Fähigkeit „Trommelfeuer“** (ab B4): 14 Knallnüsse schlagen entlang des Weges ein. Mit B5: 30 Nüsse auf der ganzen Karte, je 6 Schichten.
+
+### Bild 15: Doppeldecker
+*Datei `15-Doppeldecker.png` · Aufbau A*
+
+**Aufgabe:** kreist über der Karte. Fliegt seine Runden über der Karte und schießt auf alles unter sich.
+**Klasse:** Technik · **Startpreis:** 760 Münzen · **Schaden:** Spitzes
+**Grundfigur:** Kleiner frecher Gibbon mit cremefarbenem Fell und langen Armen, Fliegerkappe aus Leder, runde Brille, flatternder gelber Schal. Sitzt in einem kleinen dicken Holzflugzeug mit zwei Flügeln aus Bananenblättern und einem Propeller aus Holz.
+
+**Pfad A – Bordgeschütz** (obere Reihe)
+- **A1 Mehr Nüsse:** Schießt 10 statt 8 Nüsse im Kreis. *Zu sehen:* zwei kleine Nusskanonen an den Seiten
+- **A2 Spitze Kerne:** Nimmt 2 Schichten. *Zu sehen:* spitze Kerne auf den Flügeln
+- **A3 Ringfeuer:** 16 Nüsse im Kreis. *Zu sehen:* Kranz aus Rohren um die Nase
+- **A4 Rotfeder:** Schießt doppelt so schnell, je 3 Schichten. *Zu sehen:* rot lackiertes Flugzeug mit Federn am Leitwerk
+- **A5 Himmelsschwarm:** Vier kleine Begleitflieger, Dauerfeuer, je 6 Schichten. *Zu sehen:* rundes Flugzeug mit Federflügeln, vier Mini-Flieger ringsum
+
+**Pfad B – Bomben** (mittlere Reihe)
+- **B1 Knallfrucht an Bord:** Wirft alle 3 Sekunden eine Knallfrucht ab. *Zu sehen:* eine rote Frucht unter dem Rumpf
+- **B2 Zielgerät:** Wirft genau über den Gelees ab. *Zu sehen:* Fernrohr an der Seite
+- **B3 Bombenkette:** Wirft 4 Früchte hintereinander. *Zu sehen:* Reihe aus vier Früchten unter den Flügeln
+- **B4 Melonenbomber:** Wirft große Melonen, 5 Schichten. Neue Fähigkeit: Bombenteppich. *Zu sehen:* grünes Flugzeug mit Melonenstreifen
+- **B5 Riesenmelone:** Jede Melone nimmt 14 Schichten, fünffach gegen Brocken. Der Bombenteppich ist doppelt so breit. *Zu sehen:* bauchiger Bomber mit einer gewaltigen Melone im Greifer
+
+**Pfad C – Zielsuche** (untere Reihe)
+- **C1 Lotsenkarte:** Die Flugbahn lässt sich verschieben. *Zu sehen:* Landkarte am Cockpit
+- **C2 Adlerauge:** Sieht getarnte Gelees. *Zu sehen:* aufgemalte Adleraugen an der Nase
+- **C3 Heimkehrer:** Die Nüsse suchen sich ihr Ziel. *Zu sehen:* kleine Leitflossen, blaue Streifen
+- **C4 Schwarmleiter:** Folgt dem stärksten Gelee, 3 Schichten. *Zu sehen:* Leuchtspitzen an den Flügeln, Funkhelm
+- **C5 Falke der Lüfte:** Bleibt über den Brocken und schießt 20 Zielnüsse pro Sekunde. *Zu sehen:* schlankes silbernes Flugzeug mit Falkenflügeln
+
+**Fähigkeit „Bombenteppich“** (ab B4): Fliegt einmal den ganzen Weg ab und wirft 20 Melonen. Mit B5: 40 Melonen in doppelter Breite.
+
+### Bild 16: Wasserwerfer
+*Datei `16-Wasserwerfer.png` · Aufbau A*
+
+**Aufgabe:** Strahl folgt dem Finger. Sein Wasserstrahl zielt dorthin, wo du hintippst, und trifft alles auf der Linie.
+**Klasse:** Technik · **Startpreis:** 850 Münzen · **Schaden:** Spitzes
+**Grundfigur:** Nasenaffe mit großer runder Knollennase, dicker Bauch, rotbraunes Fell mit hellen Beinen, gelber Südwester-Hut und Gummistiefel. Hält einen dicken Schlauch mit Messingdüse, daneben eine rote Pumpe auf zwei Rädern.
+
+**Pfad A – Druckstrahl** (obere Reihe)
+- **A1 Enge Düse:** Der Strahl trifft 3 Gelees mehr. *Zu sehen:* schmale goldene Düse
+- **A2 Hochdruck:** Nimmt 2 Schichten. *Zu sehen:* Druckanzeige am Tank
+- **A3 Schneidstrahl:** Durchdringt jede Hülle, 3 Schichten. *Zu sehen:* leuchtend blauer dünner Strahl, Schutzbrille
+- **A4 Wasserlanze:** Trifft alles auf der Linie, 6 Schichten. *Zu sehen:* lange Lanze statt Schlauch, zwei Tanks auf dem Rücken
+- **A5 Gezeitenkanone:** Ein gewaltiger Dauerstrahl, 12 Schichten, dreifach gegen Brocken. *Zu sehen:* riesige Kanone mit Muschelmaul, Wasserwirbel um die Füße
+
+**Pfad B – Wasserraketen** (mittlere Reihe)
+- **B1 Sprühkopf:** Der Strahl spritzt auf die Nachbarn. *Zu sehen:* Düse wie ein Duschkopf
+- **B2 Schaumtank:** Getroffene Gelees werden langsamer. *Zu sehen:* rosa Schaumblasen am Tank
+- **B3 Flaschenrakete:** Zusätzlich eine Wasserrakete pro Sekunde. *Zu sehen:* grüne Flaschenrakete auf einer Rampe
+- **B4 Raketenbock:** Drei Raketen, je 6 Schichten. Neue Fähigkeit: Flutwelle. *Zu sehen:* Gestell mit sechs Flaschenraketen auf der Pumpe
+- **B5 Springflut:** Acht Raketen auf einmal, je 10 Schichten. Die Flutwelle rollt zweimal. *Zu sehen:* Pumpwagen in Fischform mit Raketenflossen
+
+**Pfad C – Sperrfeuer** (untere Reihe)
+- **C1 Leichter Griff:** Der Strahl dreht sich schneller zum Finger. *Zu sehen:* Holzgriff mit Seil
+- **C2 Zweiter Schlauch:** Zwei Strahlen nebeneinander. *Zu sehen:* zwei Düsen in zwei Händen
+- **C3 Fächerdüse:** Fünf Strahlen im Fächer. *Zu sehen:* breite Fächerdüse
+- **C4 Regenmacher:** Strahlen schieben kleine Gelees zurück. *Zu sehen:* Regenwolke schwebt über dem Hut
+- **C5 Monsun:** Zwölf Strahlen, die alles bis Traube zurückspülen. *Zu sehen:* drei Wolken, Regenumhang, sprudelnder Brunnen unter den Füßen
+
+**Fähigkeit „Flutwelle“** (ab B4): Eine Welle rollt den Weg entlang, schiebt alles zurück und nimmt 4 Schichten. Mit B5: Zwei Wellen, je 8 Schichten, auch Brocken werden geschoben.
+
+### Bild 17: Kapitän
+*Datei `17-Kapitaen.png` · Aufbau A*
+
+**Aufgabe:** nur auf Wasser. Schippert auf dem Wasser und schießt nach beiden Seiten.
+**Klasse:** Technik · **Startpreis:** 540 Münzen · **Schaden:** Spitzes und Explosion
+**Grundfigur:** Kleiner Kaiserschnurrbart-Tamarin mit gewaltigem weißem Schnurrbart, dunkelgraues Fell, blaue Kapitänsmütze, gestreiftes Hemd. Steht breitbeinig in einem kleinen runden Holzboot mit Segel aus einem großen Blatt. Keine Koralle, kein Dreispitz, damit er sich von der Heldin Käpt’n Koralle unterscheidet.
+
+**Pfad A – Schnellfeuer-Boot** (obere Reihe)
+- **A1 Volle Fahrt:** Schießt 20 % schneller. *Zu sehen:* zwei Ruder
+- **A2 Doppelreihe:** Schießt nach beiden Seiten je 2 Nüsse. *Zu sehen:* Nussrohre an beiden Seiten
+- **A3 Flinke Jolle:** Schießt doppelt so schnell. *Zu sehen:* schmales Boot mit rotem Segel
+- **A4 Breitseite:** Zehn Nüsse je Seite, 2 Schichten. *Zu sehen:* langes Boot mit fünf Rohren je Seite, zwei Segel
+- **A5 Stolz der Lagune:** Vier kleine Beiboote schießen mit, je 5 Schichten. *Zu sehen:* prächtiges Schiff mit goldenem Affenkopf am Bug
+
+**Pfad B – Kanonen und Enterhaken** (mittlere Reihe)
+- **B1 Traubenschuss:** Zusätzlich 5 kleine Früchte im Fächer. *Zu sehen:* kleine Kanone am Bug
+- **B2 Zündpfeife:** Früchte brennen und treffen Dosen. *Zu sehen:* rauchende Muschelpfeife, rote Früchte
+- **B3 Bordkanone:** Große Knallfrucht mit 4 Schichten. *Zu sehen:* dicke Messingkanone
+- **B4 Enterhaken:** Zwei Kanonen. Neue Fähigkeit: Enterhaken. *Zu sehen:* Haken mit Seil an Bord, Augenklappe
+- **B5 Schrecken der Brocken:** Sechs Kanonen, achtfach gegen Brocken. Der Enterhaken packt drei auf einmal. *Zu sehen:* dunkles Schiff mit drei Riesenhaken und zerfetztem schwarzem Blattsegel
+
+**Pfad C – Handel** (untere Reihe)
+- **C1 Fangnetz:** Bringt 60 Münzen je Runde. *Zu sehen:* Netz mit Fischen am Heck
+- **C2 Krähennest:** Sieht getarnte Gelees und weiter. *Zu sehen:* Mast mit Korb und Fernrohr
+- **C3 Handelskahn:** Bringt 220 Münzen je Runde. *Zu sehen:* breiter Kahn mit Fässern und Kisten
+- **C4 Gewürzroute:** Bringt 520 Münzen, Affen auf dem Wasser kosten 10 % weniger. *Zu sehen:* bunte Gewürzsäcke, gestreiftes Sonnendach
+- **C5 Hafenkönig:** Bringt 1.500 Münzen je Runde und verdoppelt andere Handelsboote. *Zu sehen:* schwimmender Marktplatz mit Lampions und goldener Glocke
+
+**Fähigkeit „Enterhaken“** (ab B4): Hält den stärksten Brocken 6 Sekunden fest und reißt ihm 400 Leben ab. Mit B5: Drei Brocken, je 1.200 Leben.
+
+### Bild 18: Angler
+*Datei `18-Angler.png` · Aufbau A*
+
+**Aufgabe:** am und auf dem Wasser. Zieht Gelees an der Leine zurück. Darf ans Ufer und auf das Wasser.
+**Klasse:** Technik · **Startpreis:** 430 Münzen · **Schaden:** Spitzes
+**Grundfigur:** Japanmakake mit rotem Gesicht und dickem beigem Plüschfell, müder freundlicher Blick. Spitzer Strohhut, blaue Kurzjacke. Sitzt auf einem umgedrehten Eimer und hält eine lange Bambusangel mit rotem Schwimmer.
+
+**Pfad A – Zurückziehen** (obere Reihe)
+- **A1 Starke Schnur:** Zieht das Gelee ein Stück zurück. *Zu sehen:* dickere rote Schnur
+- **A2 Doppelhaken:** Zieht 2 Gelees gleichzeitig. *Zu sehen:* zwei Schwimmer
+- **A3 Weitwurf:** Doppelte Reichweite, zieht weit zurück. *Zu sehen:* sehr lange, gebogene Rute
+- **A4 Leinenmeister:** Zieht 5 Gelees bis zum letzten Bogen zurück. *Zu sehen:* drei Ruten in einem Halter
+- **A5 Herr der Schnüre:** Zieht ganze Gruppen zurück zum Anfang, je 4 Schichten. *Zu sehen:* Kranz aus acht Ruten auf dem Rücken wie ein Fächer
+
+**Pfad B – Harpune** (mittlere Reihe)
+- **B1 Spitzer Speer:** Wirft einen Speer mit 3 Schichten. *Zu sehen:* kurzer Speer in der Hand
+- **B2 Seilspeer:** Der Speer trifft 4 Gelees in einer Reihe. *Zu sehen:* Seilrolle am Gürtel
+- **B3 Harpune:** Schwere Harpune, 8 Schichten, dreifach gegen Brocken. *Zu sehen:* Harpune auf Holzständer
+- **B4 Großer Fang:** Hält Brocken kurz fest. Neue Fähigkeit: Großer Fang. *Zu sehen:* große Winde mit Kurbel
+- **B5 Tiefseejäger:** Harpune mit 60 Schichten, sechsfach gegen Brocken. Der Große Fang geht auch bei Kolossen. *Zu sehen:* goldener Dreizack-Werfer auf einem Sockel aus Muscheln
+
+**Pfad C – Netze** (untere Reihe)
+- **C1 Feines Netz:** Fängt 3 Gelees für eine Sekunde. *Zu sehen:* kleiner Kescher
+- **C2 Bleischnur:** Netze halten doppelt so lange. *Zu sehen:* Gewichte am Netz
+- **C3 Wurfnetz:** Großes Netz fängt 8 Gelees. *Zu sehen:* weites Netz über der Schulter
+- **C4 Elektro-Aal:** Das Netz zappt, 2 Schichten je Sekunde. *Zu sehen:* freundlicher blauer Aal im Eimer
+- **C5 Spinnerin der See:** Riesige Netze liegen dauerhaft auf dem Weg und fangen alles bis Kandis. *Zu sehen:* leuchtendes Netz als Umhang, Quallen-Laternen
+
+**Fähigkeit „Großer Fang“** (ab B4): Angelt das stärkste Gelee bis Wackelpudding aus der Karte und wirft es zum Anfang zurück. Mit B5: Auch Kolosse, dabei 800 Schaden.
+
+### Bild 19: Professor Zwirbel
+*Datei `19-Professor-Zwirbel.png` · Aufbau B*
+
+**Aufgabe:** Erfinder, bringt Geld und verbessert Maschinen. Schießt kleine Blitzbirnen und schraubt an den Affen neben sich.
+**Preis:** 850 Münzen · **Schaden:** Hitze
+
+**Fünf Aussehen, von links nach rechts:**
+- **Level 1:** wie in der Vorlage: zerzauste weiße Haare, Goldbrille, Schnurrbart, heller Kittel, Apparat mit leuchtender Glühbirne auf dem Rücken, Schraubenschlüssel
+- **Level 5:** zweite Glühbirne am Apparat, Notizblock und Stifte in der Kitteltasche
+- **Level 10:** Greifarm aus Messing wächst aus dem Apparat, Schutzbrille mit drei Linsen
+- **Level 15:** zwei Greifarme, Kittel mit Goldknöpfen, große Zahnräder drehen sich hinter ihm
+- **Level 20:** schwebt auf einer runden Maschine, vier Greifarme, Krone aus leuchtenden Glühbirnen, elektrisches Haar
+
+**Fähigkeiten:** „Blitzidee“ (ab Level 3): Alle Affen im Kreis bekommen 8 Sekunden lang größere Reichweite und treffen jede Hülle. „Wundermaschine“ (ab Level 10): Spuckt zufällig Münzen, Leben oder eine große Blitzwelle aus. Schlecht ist es nie.
+
+**Alle Level:** 1) Schießt Blitzbirnen, 2 Schichten. 2) Schießt schneller. 3) Neue Fähigkeit: Blitzidee. 4) Bringt 50 Münzen je Runde. 5) Technik-Affen im Kreis schießen 8 % schneller. 6) Größere Reichweite. 7) Birnen platzen und treffen 6 Gelees. 8) Bringt 120 Münzen je Runde. 9) Technik-Affen kosten im Kreis 10 % weniger. 10) Neue Fähigkeit: Wundermaschine. 11) Birnen nehmen 3 Schichten. 12) Schießt deutlich schneller. 13) Bringt 250 Münzen je Runde. 14) Blitzidee dauert länger. 15) Technik-Affen nehmen 1 Schicht mehr. 16) Größerer Kreis. 17) Wundermaschine bringt mehr. 18) Trifft Brocken dreifach. 19) Bringt 500 Münzen je Runde. 20) Birnen nehmen 8 Schichten, alle Technik-Affen auf der Karte profitieren.
+
+### Bild 20: Käpt’n Koralle
+*Datei `20-Kaeptn-Koralle.png` · Aufbau B*
+
+**Aufgabe:** macht Affen auf dem Wasser stärker. Schleudert ihren Anker und kommandiert die Flotte.
+**Preis:** 720 Münzen · **Schaden:** Spitzes und Explosion
+
+**Fünf Aussehen, von links nach rechts:**
+- **Level 1:** wie in der Vorlage: grüner Dreispitz mit roten Korallen und Goldstern, rotes Haar, blauer Mantel, großer Anker mit Seil
+- **Level 5:** mehr Korallen am Hut, Muschelkette, Anker mit Goldrand
+- **Level 10:** kleiner Krebs sitzt auf der Schulter, Mantel mit goldenen Schulterklappen
+- **Level 15:** leuchtende Korallen wachsen über Schulter und Arm, Anker aus Gold
+- **Level 20:** Umhang aus Wellen und Schaum, riesiger Korallen-Kopfschmuck, Anker glüht türkis, zwei Fische schwimmen in der Luft um sie
+
+**Fähigkeiten:** „Alle Mann“ (ab Level 3): Alle Affen auf dem Wasser schießen 10 Sekunden lang 60 % schneller, andere 20 %. „Große Woge“ (ab Level 10): Eine Welle spült alle kleinen Gelees weit zurück.
+
+**Alle Level:** 1) Wirft den Anker, trifft 4 Gelees. 2) Wirft schneller. 3) Neue Fähigkeit: Alle Mann. 4) Affen auf dem Wasser sehen weiter. 5) Anker nimmt 3 Schichten. 6) Darf auch auf Wasser stehen. 7) Affen auf dem Wasser schießen 10 % schneller. 8) Trifft 8 Gelees. 9) Sieht getarnte Gelees. 10) Neue Fähigkeit: Große Woge. 11) Anker knackt Dosen. 12) Affen auf dem Wasser kosten 10 % weniger. 13) Anker nimmt 5 Schichten. 14) Alle Mann dauert länger. 15) Affen auf dem Wasser treffen 2 Gelees mehr. 16) Größere Reichweite. 17) Große Woge nimmt mehr Schichten. 18) Dreifach gegen Brocken. 19) Affen auf dem Wasser schießen 25 % schneller. 20) Zwei Anker, je 12 Schichten.
+
+### Bild 21: Pepita
+*Datei `21-Pepita.png` · Aufbau B*
+
+**Aufgabe:** Chili-Köchin, Feuer und Brandflächen. Schwenkt ihre Pfanne und wirft brennende Chilis.
+**Preis:** 650 Münzen · **Schaden:** Hitze
+
+**Fünf Aussehen, von links nach rechts:**
+- **Level 1:** wie in der Vorlage: hohe weiße Kochmütze, orangefarbenes Haar, weiße Kochjacke mit Chili-Kette, türkise Schürze, brennende Pfanne
+- **Level 5:** größere Flamme, zweite Chili-Kette, Pfeffermühle am Gürtel
+- **Level 10:** Kochmütze mit Flammenmuster, Pfanne aus Kupfer, glühende Handschuhe
+- **Level 15:** zwei brennende Pfannen, rote Kochjacke mit goldenen Knöpfen
+- **Level 20:** Drache aus Chili-Flammen windet sich um sie, Mütze brennt oben wie eine Krone, goldene Pfannen
+
+**Fähigkeiten:** „Chili-Regen“ (ab Level 3): 12 brennende Chilis fallen auf die dichtesten Stellen. „Feuerdrache“ (ab Level 10): Ein Drache aus Flammen fliegt den ganzen Weg ab.
+
+**Alle Level:** 1) Wirft brennende Chilis, 1 Schicht und Brand. 2) Kocht schneller. 3) Neue Fähigkeit: Chili-Regen. 4) Brand dauert länger. 5) Trifft 5 Gelees. 6) Lässt brennende Stellen auf dem Weg. 7) Chilis nehmen 2 Schichten. 8) Größere Reichweite. 9) Sieht getarnte Gelees. 10) Neue Fähigkeit: Feuerdrache. 11) Brand nimmt 2 Schichten je Sekunde. 12) Kocht viel schneller. 13) Trifft 10 Gelees. 14) Chili-Regen wird dichter. 15) Hitze-Affen im Kreis nehmen 1 Schicht mehr. 16) Größere Brandflächen. 17) Feuerdrache nimmt mehr Schaden. 18) Dreifach gegen Brocken. 19) Zwei Pfannen, doppelte Zahl an Chilis. 20) Chilis nehmen 6 Schichten, das Feuer geht nie aus.
+
+### BLOCK 2: HELFER UND GELD (Schritt 6)
+
+### Bild 22: Obstbauer
+*Datei `22-Obstbauer.png` · Aufbau A*
+
+**Aufgabe:** bringt Geld. Kämpft nicht. In jeder Runde reifen Mangos, die Münzen bringen.
+**Klasse:** Helfer · **Startpreis:** 900 Münzen · **Schaden:** kein Angriff
+**Grundfigur:** Gemütlicher breiter Orang-Utan mit rostrotem Zottelfell und großen Wangenpolstern, Strohhut, grüne Latzhose, Grashalm im Mund. Steht vor einem kleinen Mangobaum mit einem Korb voller Mangos im Arm.
+
+**Pfad A – Mehr Ernte** (obere Reihe)
+- **A1 Guter Boden:** 6 statt 4 Körbe je Runde. *Zu sehen:* dunkles Beet, Gießkanne
+- **A2 Dünger:** 8 Körbe je Runde. *Zu sehen:* größerer Baum, zwei Körbe
+- **A3 Mangohain:** 16 Körbe je Runde. *Zu sehen:* drei Bäume
+- **A4 Goldmango:** Weniger, aber fünfmal so wertvolle Körbe. *Zu sehen:* goldene Mangos, Hut mit Goldband
+- **A5 Paradiesgarten:** Die wertvollste Ernte im Spiel. *Zu sehen:* riesiger leuchtender Baum voller Goldmangos, Schmetterlinge
+
+**Pfad B – Sparkasse** (mittlere Reihe)
+- **B1 Kerbholz:** Körbe bleiben doppelt so lange liegen. *Zu sehen:* Holztafel mit Kerben
+- **B2 Festpreis:** Jeder Korb ist 25 % mehr wert. *Zu sehen:* Waage
+- **B3 Sparkasse:** Sammelt Geld im Baumhaus und zahlt 15 % Zinsen je Runde. *Zu sehen:* kleines Baumhaus mit Münzschlitz
+- **B4 Zahltag:** Größere Kasse. Neue Fähigkeit: Zahltag. *Zu sehen:* großes Haus mit goldener Tür, Schlüsselbund
+- **B5 Schatzkammer:** Die Kasse fasst das Dreifache. Zahltag bringt doppelt so viel. *Zu sehen:* Tresor aus Holz und Gold mit rundem Rad, Zylinderhut
+
+**Pfad C – Marktstand** (untere Reihe)
+- **C1 Erntehelfer:** Sammelt alle Körbe im Umkreis selbst ein. *Zu sehen:* kleine Schubkarre
+- **C2 Frischware:** Körbe sind 20 % mehr wert. *Zu sehen:* Kisten mit buntem Obst
+- **C3 Marktstand:** Bringt sein Geld automatisch am Rundenende. *Zu sehen:* Stand mit rot-weißem Dach
+- **C4 Obstbasar:** Doppelt so viel, dazu 5 Leben je Runde. *Zu sehen:* breiter Stand mit Fahnen und Obstpyramide
+- **C5 Wochenmarkt:** Alle Obstbauern verdienen 25 % mehr. *Zu sehen:* Marktplatz mit drei Ständen, Lichterkette
+
+**Fähigkeit „Zahltag“** (ab B4): Zahlt sofort 1.000 Münzen aus. Mit B5: 2.500 Münzen.
+
+### Bild 23: Fallensteller
+*Datei `23-Fallensteller.png` · Aufbau A*
+
+**Aufgabe:** legt Fallen auf den Weg. Streut Dornen auf den Weg. Sie warten dort, bis ein Gelee hineinläuft.
+**Klasse:** Helfer · **Startpreis:** 700 Münzen · **Schaden:** Spitzes
+**Grundfigur:** Katta mit grauem Fell und langem schwarz-weiß geringeltem Schwanz, riesige gelbe Augen, verschmitztes Grinsen. Gürtel voller Beutel, hält eine stachelige Samenkugel in jeder Hand.
+
+**Pfad A – Stachelminen** (obere Reihe)
+- **A1 Große Dornen:** Jeder Haufen trifft 3 Gelees mehr. *Zu sehen:* größere Stachelkugel
+- **A2 Heiße Dornen:** Durchdringen Dosen. *Zu sehen:* rot glühende Spitzen
+- **A3 Knallmine:** Der letzte Dorn explodiert mit 3 Schichten. *Zu sehen:* runde Mine mit Stacheln und Zündschnur
+- **A4 Doppelladung:** Größere Explosion, 10 Schichten. *Zu sehen:* zwei Minen, Schutzhelm aus Nussschale
+- **A5 Vulkanmine:** Jede Mine nimmt 60 Schichten, vierfach gegen Brocken. *Zu sehen:* glühende Riesenmine mit Lava-Rissen in beiden Armen
+
+**Pfad B – Fallenteppich** (mittlere Reihe)
+- **B1 Flinke Pfoten:** Legt 20 % schneller. *Zu sehen:* Handschuhe
+- **B2 Weiter Wurf:** Größere Reichweite. *Zu sehen:* kleine Schleuder am Handgelenk
+- **B3 Fußangeln:** Legt drei Haufen auf einmal. *Zu sehen:* Kette aus drei Dornenkugeln
+- **B4 Stachelsaat:** Legt doppelt so schnell. Neue Fähigkeit: Stachelsaat. *Zu sehen:* Säesack mit Trichter vor dem Bauch
+- **B5 Dornenteppich:** Der Weg im Kreis ist immer bedeckt. Die Stachelsaat legt doppelt so viele. *Zu sehen:* rollende Säwalze mit Stacheln
+
+**Pfad C – Dauerfallen** (untere Reihe)
+- **C1 Hartholz:** Fallen bleiben 2 Runden liegen. *Zu sehen:* polierte Holzdornen
+- **C2 Klug gestapelt:** Legt immer dicht vor den Ausgang. *Zu sehen:* Bauplan in der Hand
+- **C3 Schnappfalle:** Hält ein Gelee 2 Sekunden fest. *Zu sehen:* große Schnappfalle aus Holz
+- **C4 Pudding-Falle:** Hält auch Brocken fest, 100 Schaden. *Zu sehen:* riesige Schnappfalle mit Goldzähnen
+- **C5 Ewige Falle:** Eine gewaltige Falle am Ausgang schluckt je Runde bis zu 6.000 Schichten. *Zu sehen:* goldenes Riesenmaul als Falle, Krone aus Dornen
+
+**Fähigkeit „Stachelsaat“** (ab B4): Bedeckt den ganzen Weg mit Dornen. Mit B5: Doppelt so viele, je 3 Schichten.
+
+### Bild 24: Dorfältester
+*Datei `24-Dorfaeltester.png` · Aufbau A*
+
+**Aufgabe:** stärkt den Umkreis. Kämpft nicht selbst, macht aber alle Affen in seinem Kreis besser.
+**Klasse:** Helfer · **Startpreis:** 1.050 Münzen · **Schaden:** kein Angriff
+**Grundfigur:** Sehr alter kleiner Schimpanse mit weißem Backenbart und buschigen Brauen, gebeugt, gütiges Lächeln. Bunter gewebter Umhang, Stab mit Kürbislaterne. Steht auf einem niedrigen Holzpodest mit geschnitztem Pfosten.
+
+**Pfad A – Kampfkunst** (obere Reihe)
+- **A1 Gutes Vorbild:** Affen im Kreis sehen 10 % weiter. *Zu sehen:* Wimpel am Pfosten
+- **A2 Trommelrunde:** Affen im Kreis sind 10 % schneller. *Zu sehen:* kleine Trommel neben ihm
+- **A3 Übungsplatz:** Affen im Kreis treffen 2 Gelees mehr. *Zu sehen:* Zielscheibe und Holzpuppe
+- **A4 Kampfmeister:** Schüsse im Kreis nehmen 1 Schicht mehr. *Zu sehen:* Bandagen, zwei Holzstäbe gekreuzt am Rücken
+- **A5 Ahnenkraft:** Affen im Kreis nehmen 3 Schichten mehr und treffen Brocken doppelt. *Zu sehen:* drei leuchtende geschnitzte Ahnenmasken schweben hinter ihm
+
+**Pfad B – Späher und Aufruf** (mittlere Reihe)
+- **B1 Hoher Posten:** Größerer Kreis. *Zu sehen:* höheres Podest mit Leiter
+- **B2 Späherauge:** Alle im Kreis sehen getarnte Gelees. *Zu sehen:* geschnitztes Auge am Pfosten
+- **B3 Kräuterwissen:** Alle im Kreis treffen jede Hülle. *Zu sehen:* Kräuterbündel, dampfender Topf
+- **B4 Stammesruf:** Größerer Kreis. Neue Fähigkeit: Stammesruf. *Zu sehen:* großes Muschelhorn
+- **B5 Stimme des Waldes:** Alle im Kreis sind dauerhaft 20 % schneller. Der Stammesruf gilt für die ganze Karte. *Zu sehen:* Turm aus Wurzeln, leuchtendes Riesenhorn, Blätter kreisen
+
+**Pfad C – Rabatt und Handel** (untere Reihe)
+- **C1 Nachbarpreis:** Ausbauten im Kreis kosten 8 % weniger. *Zu sehen:* Holzperlen am Stab
+- **C2 Dorfkasse:** Bringt 100 Münzen je Runde. *Zu sehen:* Tonkrug mit Münzen
+- **C3 Tauschhandel:** Ausbauten bis Stufe 3 kosten 18 % weniger. *Zu sehen:* Decke mit Tauschwaren
+- **C4 Dorfrat:** Bringt 400 Münzen und hebt den Wiederverkauf auf 90 %. *Zu sehen:* drei kleine Hocker und ein Ratsfeuer
+- **C5 Weiser der Märkte:** Ausbauten im Kreis kosten 25 % weniger, auch Stufe 5. *Zu sehen:* goldener Umhang, Podest mit Lampions und Goldmünzen
+
+**Fähigkeit „Stammesruf“** (ab B4): Alle Affen im Kreis schießen 10 Sekunden lang 50 % schneller. Mit B5: Ganze Karte, doppelt so schnell.
+
+### Bild 25: Bastler
+*Datei `25-Bastler.png` · Aufbau A*
+
+**Aufgabe:** baut kleine Geschütze. Wirft Nägel und stellt alle paar Sekunden ein kleines Geschütz auf.
+**Klasse:** Helfer · **Startpreis:** 560 Münzen · **Schaden:** Spitzes
+**Grundfigur:** Junger Kapuzineraffe mit hellem Gesicht und dunkler Fellkappe, Zahnlücke, Pflaster auf der Nase. Blaue Latzhose, Helm aus einer Blechdose, großer Holzhammer. Neben ihm ein kleines Geschütz aus Dosen und Holzresten.
+
+**Pfad A – Geschütze** (obere Reihe)
+- **A1 Mehr Schrott:** Baut 30 % schneller. *Zu sehen:* Rucksack voller Schrott
+- **A2 Ölkännchen:** Geschütze schießen schneller. *Zu sehen:* Ölkanne am Gürtel
+- **A3 Bauplan:** Baut vier Arten: Nuss, Knall, Eis und Magnet. *Zu sehen:* Baupläne unterm Arm, vier Mini-Geschütze
+- **A4 Doppelbau:** Baut immer zwei gleichzeitig, je 3 Schichten. *Zu sehen:* zwei Geschütze mit Augen und Beinen
+- **A5 Schrottkönig:** Baut laufende Riesengeschütze, je 8 Schichten. *Zu sehen:* großer Blechroboter mit Affengesicht hinter ihm
+
+**Pfad B – Übertakten** (mittlere Reihe)
+- **B1 Große Nägel:** Nägel treffen 5 Gelees. *Zu sehen:* lange Nägel im Mund
+- **B2 Federhammer:** Nagelt schneller. *Zu sehen:* Hammer mit Sprungfeder
+- **B3 Nagelkanone:** Schießt drei Nägel, die Gelees kurz festhalten. *Zu sehen:* Nagelkanone aus Rohren
+- **B4 Volldampf:** Neue Fähigkeit: Volldampf. *Zu sehen:* Dampfkessel auf dem Rücken mit Schornstein
+- **B5 Dauerdampf:** Volldampf wirkt schwächer auf alle Affen im Kreis dauerhaft. *Zu sehen:* glänzende Kupfermaschine mit drei Schornsteinen und Zahnrädern
+
+**Pfad C – Gelee-Fänger** (untere Reihe)
+- **C1 Schraubglas:** Sammelt Gelee-Reste und bringt 40 Münzen je Runde. *Zu sehen:* Einmachglas mit buntem Gelee
+- **C2 Klebeband:** Nägel bremsen Gelees. *Zu sehen:* Rolle Klebeband am Arm
+- **C3 Gelee-Falle:** Stellt ein Glas auf den Weg, das 300 Schichten schluckt und Münzen bringt. *Zu sehen:* großes Glas mit Trichter
+- **C4 Saugrohr:** Das Glas schluckt 1.500 Schichten. *Zu sehen:* Staubsauger aus Bambus und Rohren
+- **C5 Gelee-Fabrik:** Schluckt auch Brocken bis Puddingberg und zahlt doppelt. *Zu sehen:* kleine Fabrik mit Förderband und bunten Gläsern
+
+**Fähigkeit „Volldampf“** (ab B4): Der stärkste Affe im Umkreis schießt 12 Sekunden doppelt so schnell. Mit B5: Drei Affen gleichzeitig, 18 Sekunden.
+
+### Bild 26: Mambo
+*Datei `26-Mambo.png` · Aufbau B*
+
+**Aufgabe:** fahrender Händler mit eigenem Laden. Wirft Münzen und verkauft Gegenstände, die sonst niemand hat.
+**Preis:** 780 Münzen · **Schaden:** Spitzes
+
+**Fünf Aussehen, von links nach rechts:**
+- **Level 1:** wie in der Vorlage: rundlich, weißer Backenbart, grüne Mütze, rote Weste, gigantischer Rucksack mit Teppich, Bananen und Trank
+- **Level 5:** kleines Sonnensegel über dem Rucksack, Laterne an einer Stange
+- **Level 10:** Rucksack mit ausklappbaren Fächern und Schildern ohne Schrift, goldene Kette
+- **Level 15:** Esel aus Holz auf Rädern zieht einen kleinen Wagen neben ihm
+- **Level 20:** fliegender Teppich trägt ihn und seinen glitzernden Basar mit Lampions und Goldmünzen
+
+**Fähigkeiten:** „Sonderangebot“ (ab Level 3): Der nächste Ausbau kostet 25 % weniger. „Fliegender Basar“ (ab Level 10): Alle Affen auf der Karte bekommen 10 Sekunden lang einen zufälligen Gegenstand geschenkt.
+
+**Alle Level:** 1) Wirft Münzen, 1 Schicht. 2) Öffnet den Laden mit 3 Gegenständen. 3) Neue Fähigkeit: Sonderangebot. 4) Bringt 60 Münzen je Runde. 5) Neue Ware: Schutzamulett. 6) Wirft schneller. 7) Neue Ware: Zaubertinte für getarnte Gelees. 8) Verkaufte Affen bringen 5 % mehr. 9) Münzen nehmen 3 Schichten. 10) Neue Fähigkeit: Fliegender Basar. 11) Neue Ware: Brockenbrecher. 12) Bringt 150 Münzen je Runde. 13) Laden wird 10 % billiger. 14) Sonderangebot gilt für zwei Käufe. 15) Neue Ware: Goldener Stiefel. 16) Bringt 300 Münzen je Runde. 17) Gegenstände wirken 25 % stärker. 18) Münzen nehmen 6 Schichten. 19) Neue Ware: Mondkompass. 20) Alles im Laden kostet die Hälfte.
+
+### Bild 27: Echo
+*Datei `27-Echo.png` · Aufbau B*
+
+**Aufgabe:** Musiker, gibt den Takt vor. Seine Musik trifft Gelees und bringt andere Affen in Schwung.
+**Preis:** 690 Münzen · **Schaden:** Magie
+
+**Fünf Aussehen, von links nach rechts:**
+- **Level 1:** wie in der Vorlage: türkiser Irokese, Muschel-Kopfhörer, orange Weste, zwei große Muschel-Lautsprecher auf Stangen
+- **Level 5:** leuchtende Ringe um die Lautsprecher, Sonnenbrille
+- **Level 10:** vier Muschel-Lautsprecher, Weste mit Glitzer, Mikrofon aus einer Schnecke
+- **Level 15:** Mischpult aus Holz und Muscheln schwebt vor ihm, bunte Lichtstrahlen
+- **Level 20:** schwebende Bühne aus einer Riesenmuschel, sechs Lautsprecher, Haare aus leuchtenden Schallwellen
+
+**Fähigkeiten:** „Taktwechsel“ (ab Level 3): 8 Sekunden lang schießen alle im Kreis im gleichen Takt und 40 % schneller. „Großer Auftritt“ (ab Level 10): Alle Gelees tanzen 4 Sekunden auf der Stelle und verlieren im Takt Schichten.
+
+**Alle Level:** 1) Schickt Klangwellen, 1 Schicht, 6 Ziele. 2) Schnellerer Takt. 3) Neue Fähigkeit: Taktwechsel. 4) Affen im Kreis schießen 5 % schneller. 5) Wellen treffen 10 Gelees. 6) Größerer Kreis. 7) Wellen bremsen kurz. 8) Affen im Kreis schießen 10 % schneller. 9) Wellen nehmen 2 Schichten. 10) Neue Fähigkeit: Großer Auftritt. 11) Wartezeiten im Kreis laufen 10 % schneller. 12) Schnellerer Takt. 13) Wellen enttarnen. 14) Taktwechsel dauert länger. 15) Affen im Kreis schießen 15 % schneller. 16) Größerer Kreis. 17) Großer Auftritt nimmt mehr Schichten. 18) Wellen nehmen 4 Schichten. 19) Wartezeiten im Kreis laufen 25 % schneller. 20) Affen im Kreis schießen 25 % schneller, Wellen nehmen 8 Schichten.
+
+### BLOCK 3: RESTLICHE AFFEN UND HELDEN (Schritt 7)
+
+### Bild 28: Zwillenschütze
+*Datei `28-Zwillenschuetze.png` · Aufbau A*
+
+**Aufgabe:** Abpraller. Seine Kiesel springen von Gelee zu Gelee.
+**Klasse:** Dschungel · **Startpreis:** 340 Münzen · **Schaden:** Spitzes
+**Grundfigur:** Totenkopfäffchen mit gelbgrünem Fell, weißer Augenmaske und schwarzer Schnauze, dünner langer Schwanz. Verkehrt herum aufgesetzte Kappe aus Rinde, Kieselbeutel. Hält mit beiden Händen eine große Astgabel, die auf dem Boden steht. Kein roter Schal, keine Kirschen, damit man ihn nicht mit dem Helden Kiko verwechselt.
+
+**Pfad A – Springkiesel** (obere Reihe)
+- **A1 Flusskiesel:** Der Kiesel springt auf ein zweites Gelee. *Zu sehen:* glatter blauer Kiesel
+- **A2 Glattschliff:** Drei Sprünge. *Zu sehen:* Schleifstein am Gürtel, glänzende Kiesel
+- **A3 Hüpfstein:** Sechs Sprünge, je 2 Schichten. *Zu sehen:* flache Scheibensteine, Armschiene aus Rinde
+- **A4 Querfeldein:** Zehn Sprünge, je 3 Schichten. *Zu sehen:* blaue Bänder, drei Kiesel kreisen um ihn
+- **A5 Herr der Sprünge:** Der Kiesel teilt sich bei jedem dritten Sprung, bis zu 40 Treffer. *Zu sehen:* Gabel aus türkisem Kristall, Ring aus schwebenden Steinen
+
+**Pfad B – Dauerfeuer** (mittlere Reihe)
+- **B1 Straffes Band:** Schießt 15 % schneller. *Zu sehen:* rotes Gummiband
+- **B2 Kieselgurt:** Schießt 35 % schneller als am Anfang. *Zu sehen:* Gurt voller Kiesel über der Brust
+- **B3 Doppelgabel:** Zwei Kiesel auf einmal. *Zu sehen:* Gabel mit drei Zinken und zwei Bändern
+- **B4 Kurbelzwille:** Vier Kiesel pro Sekunde, je 2 Schichten. Neue Fähigkeit: Kieselhagel. *Zu sehen:* Kurbel und Trichter an der Gabel
+- **B5 Kieselorkan:** Zehn Kiesel pro Sekunde. Der Kieselhagel dauert doppelt so lang. *Zu sehen:* Rad aus sechs Zwillen auf dem Rücken
+
+**Pfad C – Schwere Brocken** (untere Reihe)
+- **C1 Faustkiesel:** Nimmt 2 Schichten. *Zu sehen:* faustgroßer grauer Stein
+- **C2 Fester Stand:** Schießt weiter und schiebt kleine Gelees zurück. *Zu sehen:* Steinsandalen, Gabel mit Fuß
+- **C3 Felsbrocken:** Nimmt 6 Schichten, knackt Dosen, dreifach gegen Brocken. *Zu sehen:* Gabel so groß wie er selbst
+- **C4 Eisenholz:** Nimmt 14 Schichten und betäubt kurz. *Zu sehen:* dunkle Gabel mit goldenen Ringen
+- **C5 Bergbrecher:** Ein Fels mit 45 Schichten zerbricht in acht Stücke, fünffach gegen Brocken. *Zu sehen:* Gabel aus einem ganzen Baumstamm mit Wurzeln, glühender Fels
+
+**Fähigkeit „Kieselhagel“** (ab B4): 6 Sekunden lang prasseln Kiesel auf den ganzen Weg. Mit B5: 12 Sekunden, je 4 Schichten.
+
+### Bild 29: Honigsammler
+*Datei `29-Honigsammler.png` · Aufbau A*
+
+**Aufgabe:** Verlangsamen. Bekleckert Gelees mit Honig, damit sie nur noch kriechen.
+**Klasse:** Dschungel · **Startpreis:** 360 Münzen · **Schaden:** kein Schaden am Anfang
+**Grundfigur:** Runder Brüllaffe mit goldbraunem Fell und dickem Hals, verträumtes Lächeln, Honig am Kinn. Breiter Strohhut mit hochgeklapptem Netz, trägt ein großes Honigfass und einen riesigen Holz-Honiglöffel.
+
+**Pfad A – Ätzender Honig** (obere Reihe)
+- **A1 Zähe Mischung:** Der Honig hält länger. *Zu sehen:* dunklerer Honig
+- **A2 Saurer Honig:** Nimmt alle 2 Sekunden eine Schicht. *Zu sehen:* grünlicher Honig mit Blasen
+- **A3 Zuckerfresser:** Nimmt jede Sekunde 2 Schichten und löst Zuckerguss. *Zu sehen:* Fass mit grünem Leuchten, Handschuhe
+- **A4 Schmelzhonig:** 5 Schichten je Sekunde, dreifach gegen Brocken. *Zu sehen:* Schutzbrille, dampfendes grünes Fass
+- **A5 Goldene Säure:** 15 Schichten je Sekunde auf ganzen Gruppen. *Zu sehen:* zwei leuchtende Fässer, Löffel als goldenes Zepter
+
+**Pfad B – Honigregen** (mittlere Reihe)
+- **B1 Großer Löffel:** Trifft 3 Gelees. *Zu sehen:* größerer Löffel
+- **B2 Klecksbombe:** Trifft 8 Gelees auf einmal. *Zu sehen:* Honigkugel in der Hand
+- **B3 Honigpfütze:** Auf dem Weg bleiben klebrige Pfützen. *Zu sehen:* tropfender Hut, Pfütze unter den Füßen
+- **B4 Honigregen:** Wirft doppelt so schnell. Neue Fähigkeit: Honigregen. *Zu sehen:* Honigschleuder aus Holz mit Kurbel
+- **B5 Bienenkönig:** Bienen verteilen Honig auf der ganzen Karte. *Zu sehen:* Bienenkorb als Krone, sechs runde freundliche Bienen
+
+**Pfad C – Superkleber** (untere Reihe)
+- **C1 Klebefinger:** Bremst doppelt so stark. *Zu sehen:* Honigfäden an den Händen
+- **C2 Harz:** Bremst auch Brocken ein wenig. *Zu sehen:* bernsteinfarbenes Harz im Fass
+- **C3 Bernstein:** Hält jedes vierte Gelee 2 Sekunden ganz fest. *Zu sehen:* Bernsteinkette, harte Tropfen
+- **C4 Harzkoloss:** Hält auch Brocken eine Sekunde fest. *Zu sehen:* Rüstungsteile aus Bernstein
+- **C5 Ewiger Bernstein:** Schließt Gruppen und Brocken bis Koloss in Bernstein ein. Alle treffen sie doppelt. *Zu sehen:* durchsichtige Bernsteinrüstung, kreisende Bernsteine
+
+**Fähigkeit „Honigregen“** (ab B4): Alle Gelees auf der Karte kriechen 8 Sekunden. Mit B5: 14 Sekunden, dazu 2 Schichten je Sekunde.
+
+### Bild 30: Blitzschamane
+*Datei `30-Blitzschamane.png` · Aufbau A*
+
+**Aufgabe:** Kettenblitz. Sein Blitz springt von Gelee zu Gelee.
+**Klasse:** Magie · **Startpreis:** 520 Münzen · **Schaden:** Magie
+**Grundfigur:** Mandrill mit leuchtend blau-rotem Gesicht, dunklem Fell und gelbem Bart, wilder Blick. Umhang aus Gewitterfarben, Halskette aus Kristallen. Hält einen gegabelten Stab, zwischen dessen Spitzen Funken knistern.
+
+**Pfad A – Gewitter** (obere Reihe)
+- **A1 Funkenschlag:** Springt auf 5 Gelees. *Zu sehen:* größere Funken am Stab
+- **A2 Lange Kette:** Springt auf 9 Gelees. *Zu sehen:* Ketten aus Kristallen am Arm
+- **A3 Gewitterwolke:** Eine Wolke über ihm schlägt zusätzlich ein. *Zu sehen:* kleine graue Wolke über dem Kopf
+- **A4 Donnerkeil:** Jeder Einschlag nimmt 5 Schichten. *Zu sehen:* Umhang mit Blitzmuster, größere Wolke
+- **A5 Zorn des Himmels:** Drei Wolken folgen den Gelees, 12 Schichten je Blitz. *Zu sehen:* drei leuchtende Wolken als Ring, Haare stehen zu Berge
+
+**Pfad B – Kugelblitz** (mittlere Reihe)
+- **B1 Ladung:** Schießt 20 % schneller. *Zu sehen:* Kupferringe am Stab
+- **B2 Kugelblitz:** Jeder fünfte Schuss ist eine rollende Blitzkugel. *Zu sehen:* leuchtende Kugel in der Hand
+- **B3 Rollende Ladung:** Die Kugel rollt den Weg zurück und trifft 20 Gelees. *Zu sehen:* große Kugel zwischen den Stabspitzen
+- **B4 Blitztanz:** Zwei Kugeln, je 4 Schichten. Neue Fähigkeit: Blitztanz. *Zu sehen:* zwei Kugeln kreisen um ihn
+- **B5 Sonnenblitz:** Fünf Kugeln, je 9 Schichten. Der Blitztanz dauert doppelt so lang. *Zu sehen:* Ring aus fünf goldenen Kugeln, Stab mit Sonnenscheibe
+
+**Pfad C – Zorn** (untere Reihe)
+- **C1 Warnung:** Schießt schneller, wenn viele Gelees auf der Karte sind. *Zu sehen:* rot glühende Augen
+- **C2 Harte Hand:** Nimmt 3 Schichten. *Zu sehen:* Armband aus weißen Holzzähnen
+- **C3 Trotz:** Jedes verlorene Leben macht ihn in dieser Runde stärker. *Zu sehen:* roter Umhang, Funken um die Fäuste
+- **C4 Raserei:** Bis zu dreimal so schnell, 5 Schichten. *Zu sehen:* brennend rote Mähne
+- **C5 Sturmgeist:** Wird jede Runde stärker, bis zu 25 Schichten, dreifach gegen Brocken. *Zu sehen:* halb durchsichtige rote Sturmgestalt hinter ihm
+
+**Fähigkeit „Blitztanz“** (ab B4): Fünf Blitzkugeln rasen 8 Sekunden den Weg auf und ab. Mit B5: Zehn Kugeln, 16 Sekunden.
+
+### Bild 31: Braumeister
+*Datei `31-Braumeister.png` · Aufbau A*
+
+**Aufgabe:** stärkt Nachbarn. Wirft Fläschchen und gibt Affen neben sich einen Schluck Stärkung.
+**Klasse:** Magie · **Startpreis:** 550 Münzen · **Schaden:** Hitze
+**Grundfigur:** Uakari mit knallrotem, fast kahlem Kopf und langem zotteligem rostbraunem Fell, breites Grinsen. Lederschürze, Gürtel voller bunter Fläschchen, trägt einen kleinen Kupferkessel auf dem Rücken, aus dem es blubbert.
+
+**Pfad A – Kraftgebräu** (obere Reihe)
+- **A1 Starker Sud:** Fläschchen nehmen 2 Schichten. *Zu sehen:* orangefarbene Fläschchen
+- **A2 Schluck für alle:** Ein Nachbar trifft 8 Sekunden lang 2 Gelees mehr. *Zu sehen:* Schöpfkelle in der Hand
+- **A3 Kraftgebräu:** Der Nachbar nimmt 1 Schicht mehr. *Zu sehen:* großer Krug mit rotem Trank
+- **A4 Doppelbräu:** Zwei Nachbarn, auch schneller. *Zu sehen:* zwei Krüge an einer Stange über der Schulter
+- **A5 Ewiges Fass:** Alle Nachbarn sind dauerhaft viel stärker. *Zu sehen:* riesiges Holzfass mit goldenen Reifen und Zapfhahn auf dem Rücken
+
+**Pfad B – Verwandlung** (mittlere Reihe)
+- **B1 Zischpulver:** Größere Spritzer. *Zu sehen:* zischende grüne Flasche
+- **B2 Zwei Flaschen:** Wirft zwei Fläschchen. *Zu sehen:* in jeder Hand eine Flasche
+- **B3 Blubberkessel:** Der Kessel spuckt zusätzlich Blasen auf nahe Gelees. *Zu sehen:* großer blubbernder Kessel vor ihm
+- **B4 Froschzauber:** Nimmt 4 Schichten. Neue Fähigkeit: Froschzauber. *Zu sehen:* kleiner grüner Frosch auf dem Kopf
+- **B5 Krötenkönig:** Jeder zehnte Wurf verwandelt ein Gelee für immer. Der Froschzauber trifft doppelt so viele. *Zu sehen:* große freundliche Kröte mit Krone als Reittier
+
+**Pfad C – Gelee zu Gold** (untere Reihe)
+- **C1 Pfandflasche:** Bringt 50 Münzen je Runde. *Zu sehen:* leere Flaschen am Gürtel
+- **C2 Säureprobe:** Löst Blech und Zuckerguss. *Zu sehen:* gelbe Flasche mit Tropfen
+- **C3 Goldwasser:** Jedes getroffene Gelee bringt beim Platzen eine Münze extra. *Zu sehen:* goldenes Fläschchen, Goldtropfen im Fell
+- **C4 Goldrausch:** Brocken bringen viel Geld, 5 Schichten. *Zu sehen:* Waage und Goldkessel
+- **C5 Stein der Süße:** Verwandelt alle 12 Sekunden ein großes Gelee in 300 Münzen. *Zu sehen:* schwebender goldener Bonbon-Stein, goldene Handschuhe
+
+**Fähigkeit „Froschzauber“** (ab B4): Verwandelt 20 Gelees 5 Sekunden lang in Frösche, die zurückhüpfen und von allem getroffen werden. Mit B5: 40 Gelees, 8 Sekunden.
+
+### Bild 32: Rankenflüsterer
+*Datei `32-Rankenfluesterer.png` · Aufbau A*
+
+**Aufgabe:** Pflanzen auf dem Weg. Lässt Pflanzen wachsen, die für ihn kämpfen.
+**Klasse:** Magie · **Startpreis:** 470 Münzen · **Schaden:** Spitzes
+**Grundfigur:** Zierliche Grüne Meerkatze mit graugrünem Fell, schwarzem Gesicht und weißem Backenkranz, sanfter Blick. Krone aus Blättern, Rock aus Farn, barfuß. Hält einen lebenden Stab, aus dem eine Knospe wächst.
+
+**Pfad A – Dornen** (obere Reihe)
+- **A1 Scharfe Dornen:** Dornen nehmen 2 Schichten. *Zu sehen:* Dornen am Stab
+- **A2 Dornenfächer:** Schießt 7 Dornen im Fächer. *Zu sehen:* Dornen am Kragen
+- **A3 Rosenhecke:** Eine Dornenhecke steht auf dem Weg und sticht alles. *Zu sehen:* rote Rosen wachsen aus dem Rock
+- **A4 Feuerrote Rose:** Die Hecke nimmt 4 Schichten und wächst nach. *Zu sehen:* große Rose als Schild
+- **A5 Dornröschen-Wald:** Drei riesige Hecken, je 10 Schichten. *Zu sehen:* Kleid aus Rosen und langen Dornenranken, Krone aus Dornen
+
+**Pfad B – Würgeranken** (mittlere Reihe)
+- **B1 Kletterpflanze:** Ranken bremsen Gelees. *Zu sehen:* Ranke um den Arm
+- **B2 Lange Wurzel:** Größere Reichweite. *Zu sehen:* Wurzeln an den Füßen
+- **B3 Würgeranke:** Eine Ranke packt ein Gelee und drückt es ganz platt. *Zu sehen:* zwei bewegliche Ranken am Rücken
+- **B4 Wurzelgriff:** Drei Ranken, auch gegen Kandis. Neue Fähigkeit: Wurzelgriff. *Zu sehen:* vier dicke Ranken mit Blättern
+- **B5 Urwaldherz:** Ranken packen sogar Puddingberge. *Zu sehen:* sitzt auf einem lebenden Wurzelthron, leuchtendes grünes Herz
+
+**Pfad C – Blütenheilung** (untere Reihe)
+- **C1 Morgentau:** Bringt 1 Leben je Runde. *Zu sehen:* blaue Tautropfen am Blatt
+- **C2 Duftblüte:** Affen im Kreis sind 8 % schneller. *Zu sehen:* große rosa Blüte im Haar
+- **C3 Blütenregen:** Blüten nehmen 2 Schichten und enttarnen. *Zu sehen:* Blütenblätter schweben um ihn
+- **C4 Heilgarten:** Bringt 6 Leben und 200 Münzen je Runde. *Zu sehen:* Beet mit leuchtenden Blumen
+- **C5 Mutter der Blüten:** Bringt 20 Leben je Runde. Affen im Kreis sind 25 % schneller und nehmen 2 Schichten mehr. *Zu sehen:* riesige offene Seerosenblüte hinter ihm wie ein Heiligenschein
+
+**Fähigkeit „Wurzelgriff“** (ab B4): Wurzeln halten 4 Sekunden lang alles auf der Karte fest. Mit B5: 7 Sekunden, dabei 3 Schichten je Sekunde.
+
+### Bild 33: Titan-Gorilla
+*Datei `33-Titan-Gorilla.png` · Aufbau A*
+
+**Aufgabe:** teuer und extrem stark. Der stärkste Affe im Spiel. Schleudert Kraftwellen mit den Fäusten.
+**Klasse:** Magie · **Startpreis:** 2.600 Münzen · **Schaden:** Magie
+**Grundfigur:** Gewaltiger aufrecht stehender Gorilla, doppelt so groß wie andere Affen, kastanienbraunes Fell mit silbernem Rücken, breite Schultern, stolzer Blick. Handschuhe und Brustplatte aus hellem Sonnenstein mit leuchtenden Rissen. Keine Weste und keine Blume, damit er sich vom Helden Bruno Brocken unterscheidet.
+
+**Pfad A – Sonnenfäuste** (obere Reihe)
+- **A1 Warme Fäuste:** Wellen nehmen 2 Schichten. *Zu sehen:* orange glühende Handschuhe
+- **A2 Sonnenglut:** Wellen treffen jede Hülle. *Zu sehen:* glühende Schulterplatten
+- **A3 Sonnenfaust:** Zwei Wellen aus purem Licht. *Zu sehen:* Sonnenscheibe auf dem Rücken
+- **A4 Sonnenkönig:** Sonnenstrahlen verbrennen alles auf einer Linie. *Zu sehen:* goldene Rüstung, flammende Mähne
+- **A5 Ewiger Mittag:** Riesige Sonnenwellen, 20 Schichten, fünffach gegen Brocken. *Zu sehen:* Gestalt aus Gold und Licht, schwebende Sonne über dem Kopf
+
+**Pfad B – Maschinenrüstung** (mittlere Reihe)
+- **B1 Lange Welle:** Größere Reichweite. *Zu sehen:* Steinhandschuhe mit Metallringen
+- **B2 Weitspäher:** Sieht getarnte Gelees, reicht noch weiter. *Zu sehen:* Metallvisier über einem Auge
+- **B3 Blechfaust:** Zwei Raketenfäuste, die zurückkommen. *Zu sehen:* große Metallfäuste mit Düsen
+- **B4 Überdruck:** Vier Fäuste. Neue Fähigkeit: Überdruck. *Zu sehen:* Dampfrüstung mit Schornsteinen, freundliches Blechgesicht am Helm
+- **B5 Eisentitan:** Fäuste mit 15 Schichten, achtfach gegen Brocken. Überdruck dauert doppelt so lang. *Zu sehen:* riesige Kupfer- und Stahlrüstung mit leuchtendem Herz
+
+**Pfad C – Nachtwächter** (untere Reihe)
+- **C1 Leise Schritte:** Schlägt 15 % schneller. *Zu sehen:* dunkle Stoffbinden an den Händen
+- **C2 Mondkralle:** Schlägt 35 % schneller als am Anfang. *Zu sehen:* silberne Mondkrallen
+- **C3 Nachtwächter:** Schiebt Gelees kurz vor dem Ausgang einmal zurück. *Zu sehen:* dunkelblaue Rüstung, Laterne
+- **C4 Wächter des Tores:** Rettet je Runde bis zu 25 Leben, 6 Schichten. *Zu sehen:* zwei Mondschilde
+- **C5 König der Nacht:** Holt durchgekommene Gelees zurück an den Anfang, 15 Schichten. *Zu sehen:* Rüstung aus Nachthimmel, Mondsichel-Krone, Sternennebel
+
+**Fähigkeit „Überdruck“** (ab B4): Schlägt 10 Sekunden lang dreimal so schnell. Mit B5: 20 Sekunden, jede Faust explodiert.
+
+### Bild 34: Bruno Brocken
+*Datei `34-Bruno-Brocken.png` · Aufbau B*
+
+**Aufgabe:** wirft Gelees zurück und drückt Große fest. Haut mit beiden Fäusten auf den Boden, dass alles wackelt.
+**Preis:** 900 Münzen · **Schaden:** Spitzes
+
+**Fünf Aussehen, von links nach rechts:**
+- **Level 1:** wie in der Vorlage: riesiger grauer Gorilla, grüne Blattweste mit Goldrand, gelbe Blume am Ohr, Steinarmbänder mit Goldreifen
+- **Level 5:** größere Steinarmbänder, Blumenkranz um den Hals
+- **Level 10:** Felsplatten auf den Schultern, auf denen Gras und Blumen wachsen
+- **Level 15:** kleiner Baum wächst auf dem Rücken, leuchtende grüne Risse im Stein
+- **Level 20:** halb Berg, halb Gorilla: moosbewachsene Felsrüstung, Wasserfall über die Schulter, Blumenkrone
+
+**Fähigkeiten:** „Brüllen“ (ab Level 3): Alle Gelees im Kreis bleiben 3 Sekunden stehen und bekommen danach doppelten Schaden. „Umarmung“ (ab Level 10): Bruno hält den stärksten Brocken 8 Sekunden fest und drückt ihm bis zu 1.000 Leben ab.
+
+**Alle Level:** 1) Schlägt auf den Boden, 6 Ziele. 2) Schlägt schneller. 3) Neue Fähigkeit: Brüllen. 4) Schiebt kleine Gelees zurück. 5) Nimmt 2 Schichten. 6) Größere Reichweite. 7) Trifft 12 Gelees. 8) Dreifach gegen Brocken. 9) Knackt Dosen und Kandis. 10) Neue Fähigkeit: Umarmung. 11) Schiebt weiter zurück. 12) Nimmt 4 Schichten. 13) Bremst Brocken im Kreis. 14) Brüllen wirkt länger. 15) Fünffach gegen Brocken. 16) Schlägt viel schneller. 17) Umarmung drückt fester. 18) Trifft 25 Gelees. 19) Jeder dritte Schlag bebt durch den ganzen Weg. 20) Nimmt 12 Schichten, achtfach gegen Brocken.
+
+### Bild 35: Suri
+*Datei `35-Suri.png` · Aufbau B*
+
+**Aufgabe:** Säbeltänzerin, stark auf kurze Distanz. Tanzt mit zwei Säbeln und schneidet alles in ihrer Nähe.
+**Preis:** 620 Münzen · **Schaden:** Spitzes
+
+**Fünf Aussehen, von links nach rechts:**
+- **Level 1:** wie in der Vorlage: langer dunkelvioletter Zopf mit Goldring, türkis-grünes Kleid, rosa Schärpe, zwei gebogene Säbel
+- **Level 5:** längere Schärpe, goldene Armreifen, Säbel mit Edelsteinen
+- **Level 10:** leuchtend türkise Klingen, Schleier aus durchsichtigem Stoff
+- **Level 15:** vier Säbel, zwei davon schweben, Kleid mit Goldstickerei
+- **Level 20:** wirbelt in einem Kreis aus acht schwebenden Lichtklingen, Zopf und Schärpe wie Flammen in Türkis und Rosa
+
+**Fähigkeiten:** „Klingenwirbel“ (ab Level 3): 5 Sekunden lang trifft jeder Hieb alles im doppelten Kreis. „Sprungtanz“ (ab Level 10): Springt nacheinander zu den 12 stärksten Gelees der Karte und schneidet sie.
+
+**Alle Level:** 1) Schneidet 3 Gelees in ihrer Nähe. 2) Tanzt schneller. 3) Neue Fähigkeit: Klingenwirbel. 4) Trifft 5 Gelees. 5) Nimmt 2 Schichten. 6) Sieht getarnte Gelees. 7) Jeder fünfte Hieb trifft alles im Kreis. 8) Etwas größere Reichweite. 9) Tanzt viel schneller. 10) Neue Fähigkeit: Sprungtanz. 11) Nimmt 4 Schichten. 12) Schneidet jede Hülle. 13) Trifft 10 Gelees. 14) Klingenwirbel dauert länger. 15) Dreifach gegen Brocken. 16) Andere Affen im Kreis schießen 10 % schneller. 17) Sprungtanz trifft mehr Gelees. 18) Nimmt 7 Schichten. 19) Jeder dritte Hieb trifft alles im Kreis. 20) Nimmt 14 Schichten, fünffach gegen Brocken.
+
+### Bild 36: Luna
+*Datei `36-Luna.png` · Aufbau B*
+
+**Aufgabe:** wechselt zwischen Tag und Nacht. Am Tag brennt ihre Sonne, in der Nacht deckt ihr Mond auf und bremst.
+**Preis:** 740 Münzen · **Schaden:** Magie
+
+**Fünf Aussehen, von links nach rechts:**
+- **Level 1:** wie in der Vorlage: langes blaugraues Haar, Kleid halb gelb mit Sonne, halb dunkelblau mit Mond, Sonne in der einen und Mond in der anderen Hand. Bitte nur ein Bild, der Wechsel passiert im Spiel über Farbe
+- **Level 5:** größere Sonne und größerer Mond, Stirnreif mit beiden Zeichen
+- **Level 10:** Umhang, der auf einer Seite leuchtet und auf der anderen voller Sterne ist
+- **Level 15:** Sonne und Mond kreisen um sie, Haar geht von Gold in Blau über
+- **Level 20:** schwebt zwischen einer großen Sonnenscheibe und einer Mondsichel, Kleid aus Tag- und Nachthimmel, Sternenschweif
+
+**Fähigkeiten:** „Tag und Nacht“ (ab Level 3): Wechselt sofort und lässt eine Licht- oder Mondwelle durch den Kreis laufen. „Finsternis“ (ab Level 10): 6 Sekunden lang wirken Sonne und Mond gemeinsam auf der ganzen Karte.
+
+**Alle Level:** 1) Tag: Sonnenstrahl mit 2 Schichten. Nacht: bremst. 2) Wechselt schneller. 3) Neue Fähigkeit: Tag und Nacht. 4) Nacht: enttarnt alles im Kreis. 5) Tag: 3 Schichten. 6) Größere Reichweite. 7) Nacht: bremst doppelt so stark. 8) Tag: trifft 6 Gelees. 9) Nacht: 1 Schicht je Sekunde. 10) Neue Fähigkeit: Finsternis. 11) Tag: 5 Schichten. 12) Nacht: bremst auch Brocken. 13) Schießt schneller. 14) Der Wechsel lädt schneller. 15) Tag: Affen im Kreis nehmen 1 Schicht mehr. 16) Nacht: Affen im Kreis sehen getarnte Gelees. 17) Finsternis dauert länger. 18) Tag: dreifach gegen Brocken. 19) Nacht: trifft die halbe Karte. 20) Tag und Nacht wirken gleichzeitig.
+
+### Bild 37: Pip & Pop
+*Datei `37-Pip-Pop.png` · Aufbau B*
+
+**Aufgabe:** Zwillinge an zwei Stellen. Du stellst beide getrennt auf. Zwischen ihnen spannt sich ein Lichtseil, das Gelees trifft.
+**Preis:** 680 Münzen · **Schaden:** Magie
+
+**Fünf Aussehen, von links nach rechts:**
+- **Level 1:** wie in der Vorlage: zwei kleine hellbraune Zwillinge, einer mit türkiser und einer mit oranger Kapuzenjacke, dazwischen ein leuchtendes gelbes Seil
+- **Level 5:** dickeres Seil mit Funken, Stirnlampen
+- **Level 10:** Kapuzen mit kleinen Hörnern in der Farbe des anderen, Handschuhe leuchten
+- **Level 15:** geflochtenes Seil in Türkis und Orange, kleine Raketenschuhe
+- **Level 20:** beide schweben, das Seil ist ein breites Band aus Licht mit Sternen, Jacken leuchten von innen
+
+**Fähigkeiten:** „Doppelsprung“ (ab Level 3): Pip und Pop tauschen im Flug die Plätze und reißen alles auf der Linie mit. „Springseil“ (ab Level 10): Das Seil kreist 6 Sekunden lang wie ein Springseil und trifft einen riesigen Kreis.
+
+**Alle Level:** 1) Das Seil nimmt alle Sekunde 1 Schicht. 2) Das Seil zuckt schneller. 3) Neue Fähigkeit: Doppelsprung. 4) Beide werfen zusätzlich Funken. 5) Das Seil bremst Gelees. 6) Sie dürfen weiter auseinander stehen. 7) Das Seil nimmt 2 Schichten. 8) Beide sehen getarnte Gelees. 9) Funken treffen 4 Gelees. 10) Neue Fähigkeit: Springseil. 11) Das Seil zuckt viel schneller. 12) Das Seil trifft jede Hülle. 13) Das Seil nimmt 4 Schichten. 14) Doppelsprung lädt schneller. 15) Beide werfen doppelt so viele Funken. 16) Dreifach gegen Brocken. 17) Springseil dauert länger. 18) Noch größerer Abstand möglich. 19) Das Seil bremst auch Brocken. 20) Das Seil nimmt 10 Schichten.
+
+### BLOCK 4: DIE ÜBRIGEN ENDFORMEN (Schritt 8)
+
+### Bild 38: Ur-Nusskönig
+*Datei `38-Ur-Nusskoenig.png` · Aufbau C*
+
+**Entsteht aus:** drei Nusswerfer auf Stufe 5 · **Hintergrund:** heller Hintergrund
+**Idee:** Der erste aller Nusswerfer. Seine Nüsse sind so groß wie Hütten und keimen, wo sie liegen bleiben.
+
+**Fünf Aussehen, von links nach rechts:**
+- **Grad 1:** muskulöser Nusswerfer mit Mähne aus Blättern, Weste aus Rinde und Gold, trägt eine leuchtende Riesennuss auf der Schulter
+- **Grad 21:** zwei kleine Eichhörnchen aus Licht sitzen auf seinen Schultern
+- **Grad 41:** Krone aus goldenen Eichenblättern, aus der Nuss wachsen Triebe
+- **Grad 61:** Arme aus lebendem Holz, drei Nüsse kreisen um ihn
+- **Grad 81:** steht im Stamm eines leuchtenden Weltenbaums, goldene Blätter wirbeln, die Nuss glüht wie eine Sonne
+
+**Fähigkeiten:** „Weltennuss“: Eine riesige Nuss rollt den ganzen Weg zurück und walzt alles platt. „Waldwuchs“: Aus allen liegenden Nüssen wachsen 10 Sekunden lang kleine Bäume, die mitschießen.
+
+### Bild 39: Sprungmeister Kristall
+*Datei `39-Sprungmeister-Kristall.png` · Aufbau C*
+
+**Entsteht aus:** drei Zwillenschütze auf Stufe 5 · **Hintergrund:** heller Hintergrund
+**Idee:** Seine Kristallkiesel springen ewig weiter und teilen das Licht in Farben.
+
+**Fünf Aussehen, von links nach rechts:**
+- **Grad 1:** Zwillenschütze mit Körperteilen aus klarem Kristall, schwebende Doppelgabel aus Regenbogenglas
+- **Grad 21:** drei Kristallkiesel kreisen und werfen bunte Lichtpunkte
+- **Grad 41:** Umhang aus dünnen Glasscheiben, zwei schwebende Gabeln
+- **Grad 61:** Augen leuchten in Regenbogenfarben, Prismen auf Schultern und Kopf
+- **Grad 81:** Gestalt aus reinem Regenbogenlicht, sechs Gabeln bilden einen Kreis hinter ihm
+
+**Fähigkeiten:** „Prismenschuss“: Ein Strahl springt 5 Sekunden lang zwischen allen Gelees hin und her. „Spiegelbild“: Drei Spiegelbilder von ihm schießen 12 Sekunden mit.
+
+### Bild 40: Mitternachtsschatten
+*Datei `40-Mitternachtsschatten.png` · Aufbau C*
+
+**Entsteht aus:** drei Schattenaffe auf Stufe 5 · **Hintergrund:** heller Hintergrund
+**Idee:** Ist überall und nirgends. Greift aus jedem Schatten auf der Karte an.
+
+**Fünf Aussehen, von links nach rechts:**
+- **Grad 1:** großer Schattenaffe im Umhang aus lebendem Schatten, türkis leuchtende Augen, riesiger Wurfstern auf dem Rücken
+- **Grad 21:** zwei durchsichtige Schattenkopien neben ihm
+- **Grad 41:** Maske aus Silber mit Mond, Umhang läuft in Rabenfedern aus
+- **Grad 61:** vier Arme aus Schatten halten vier leuchtende Wurfsterne
+- **Grad 81:** halb Rauch, halb Affe, ein Vollmond steht hinter ihm, zehn kreisende Klingen
+
+**Fähigkeiten:** „Tausend Schatten“: Schattenkopien erscheinen am ganzen Weg und schlagen gleichzeitig zu. „Mondfinsternis“: Alles steht 4 Sekunden still, jede Tarnung und Hülle fällt.
+
+### Bild 41: Gezeitenadmiral
+*Datei `41-Gezeitenadmiral.png` · Aufbau C*
+
+**Entsteht aus:** drei Kapitän auf Stufe 5 · **Hintergrund:** heller Hintergrund
+**Idee:** Sein Schiff fährt auf seiner eigenen Welle und trägt eine kleine Flotte.
+
+**Fünf Aussehen, von links nach rechts:**
+- **Grad 1:** Kapitän mit meterlangem weißem Schnurrbart auf einem Prachtschiff aus Holz, Gold und Muscheln
+- **Grad 21:** das Schiff steht auf einer aufgetürmten Welle, zwei Delfine springen mit
+- **Grad 41:** Segel aus leuchtendem Wasser, Bugfigur wird zu einem Seedrachen
+- **Grad 61:** sechs goldene Kanonen je Seite, der Seedrache bewegt sich
+- **Grad 81:** schwebendes Schiff aus Wasser und Licht, Seedrache windet sich ganz darum, Krone aus Perlen
+
+**Fähigkeiten:** „Volle Breitseite“: Alle Kanonen der Flotte feuern 6 Sekunden lang gleichzeitig. „Seedrache“: Der Drache löst sich vom Schiff, packt den stärksten Brocken und zieht ihn unter Wasser.
+
+### Bild 42: Werkstattkoloss
+*Datei `42-Werkstattkoloss.png` · Aufbau C*
+
+**Entsteht aus:** drei Bastler auf Stufe 5 · **Hintergrund:** heller Hintergrund
+**Idee:** Sitzt in einer laufenden Werkstatt, die sich selbst weiterbaut.
+
+**Fünf Aussehen, von links nach rechts:**
+- **Grad 1:** Bastler im Cockpit eines vierbeinigen Roboters aus Holz, Blech und Kupfer
+- **Grad 21:** Kran und Förderband auf dem Rücken des Roboters
+- **Grad 41:** zwei Riesenarme mit Hammer und Nagelkanone, bunte Lichter
+- **Grad 61:** kleine Bastelroboter klettern überall herum, drei Schornsteine
+- **Grad 81:** gewaltiger Roboter mit goldenem Affenkopf und leuchtendem Herz aus Gelee, Zahnräder schweben im Kreis
+
+**Fähigkeiten:** „Großbaustelle“: Baut sofort acht Riesengeschütze auf der Karte. „Notstrom“: Alle Affen und Geschütze schießen 8 Sekunden doppelt so schnell.
+
+### Bild 43: Himmelsfalke
+*Datei `43-Himmelsfalke.png` · Aufbau C*
+
+**Entsteht aus:** drei Doppeldecker auf Stufe 5 · **Hintergrund:** heller Himmel als Hintergrund
+**Idee:** Halb Flugzeug, halb Vogel. Er landet nie und sieht alles.
+
+**Fünf Aussehen, von links nach rechts:**
+- **Grad 1:** Gibbon auf einem großen Falken aus Holz, Blättern und Messing mit Propellern in den Flügeln
+- **Grad 21:** goldene Federspitzen, Wolkenschweif
+- **Grad 41:** vier Flügel, unter jedem hängt eine leuchtende Frucht
+- **Grad 61:** zwei kleine Falken fliegen in Formation mit
+- **Grad 81:** Falke aus Sonnenlicht mit Regenbogenschweif, Gibbon in goldener Fliegerrüstung
+
+**Fähigkeiten:** „Sturzflug“: Stürzt sich auf den stärksten Brocken und trifft alles daneben. „Morgenröte“: Fliegt einmal quer über die Karte und legt eine Linie aus Licht, die lange brennt.
+
+### Bild 44: Hüter des ersten Eises
+*Datei `44-Hueter-des-ersten-Eises.png` · Aufbau C*
+
+**Entsteht aus:** drei Eisverkäufer auf Stufe 5 · **Hintergrund:** heller eisblauer Hintergrund
+**Idee:** Friert die Zeit selbst ein. Aus dem Eiswagen ist ein Palast geworden.
+
+**Fünf Aussehen, von links nach rechts:**
+- **Grad 1:** großer Eisverkäufer im Mantel aus Schneekristallen, Krone aus Eiswaffeln, Zepter mit leuchtender Eiskugel
+- **Grad 21:** drei bunte Eiskugeln kreisen, Schneeflocken fallen
+- **Grad 41:** Flügel aus Eiszapfen, ein kleiner Schneefuchs begleitet ihn
+- **Grad 61:** schwebt auf einer Eisscholle mit kleinem Palast aus Eistüten
+- **Grad 81:** Gestalt aus blauem Polarlicht, Mantel wird zum Nordlicht, riesige Schneekristalle drehen sich hinter ihm
+
+**Fähigkeiten:** „Stillstand“: Die ganze Karte friert 5 Sekunden ein, auch Brocken. „Polarlicht“: Bunte Lichtbänder ziehen über den Weg und nehmen 10 Sekunden lang Schichten.
+
+---
+
+**Beginne jetzt mit Bild 10.**

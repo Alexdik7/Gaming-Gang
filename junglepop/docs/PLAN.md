@@ -40,7 +40,7 @@ Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode
 
 ## 3. Die 22 Affen
 
-Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verändert die Figur sichtbar. Die Tabelle nennt die Richtung der Pfade; Namen und Zahlen der einzelnen Stufen entstehen beim Bau.
+Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verändert die Figur sichtbar. Die Tabelle nennt die Richtung der Pfade. Namen, Wirkung und Aussehen aller 240 noch fehlenden Ausbauten, der neun weiteren Helden (Level 1–20) und der sieben weiteren Endformen stehen in `BILDER-AUFTRAG-2.txt`. Die Zahlen dort sind Startwerte, geprüft wird beim Bau.
 
 ### Dschungel – günstig, solide Grundlage
 | Affe | Aufgabe | Pfad A | Pfad B | Pfad C |
