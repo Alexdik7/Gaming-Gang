@@ -2,6 +2,26 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.8.0: Drei Karten mit Wasser, Kapitän und Angler
+
+| Karte | Stufe | Weg | Planer Mittel | Planer Schwer | Anfänger Leicht |
+|---|---|---:|---:|---:|---:|
+| Lichtung | Anfänger | 1.653 | 36/36 | 28/48 (58 %) | 64/96 (67 %) |
+| Bananenstrand | Anfänger | 2.031 | 12/12 | 12/18 | 32/48 (67 %) |
+| Flussschleife | Fortgeschritten | 1.323 | 10/12 | 3/18 | 5/48 |
+| Wasserfall | Schwer | 1.106 | 8/12 | 5/18 | 8/48 |
+
+Die Zeile Lichtung stammt aus v0.7.0, dort hat sich nichts geändert.
+
+| Affe | Preis (Leicht) | Reichweite | Stärke | Schwäche |
+|---|---:|---|---|---|
+| Kapitän | 540 | 205 | viele Nüsse nach beiden Seiten, Münzen im dritten Pfad | nur auf Wasser |
+| Angler | 430 | 155 | zieht zurück, hält fest | wenig Schaden für sich allein |
+
+- Baut der Planer bevorzugt Kapitän und Angler, gewinnt er auf Mittel überall 12/12, auf Schwer am Strand 18/18, am Fluss 4/18 und am Wasserfall 6/18. Der Kapitän ist am Bananenstrand also sehr stark.
+- Flussschleife und Wasserfall sind auf Schwer fast nur mit gutem Aufbau zu schaffen, das ist so gewollt.
+- Was ein Mensch daraus macht, zeigen die Bots nicht.
+
 ## v0.7.0: Vier Technik-Affen
 
 | Affe | Preis (Leicht) | Reichweite | Stärke | Schwäche |

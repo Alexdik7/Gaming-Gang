@@ -1,7 +1,7 @@
 // Offline-Cache. Bei JEDER Änderung an Spieldateien CACHE erhöhen, neue Dateien in FILES eintragen.
-const CACHE = 'junglepop-v7';
-const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib/three.module.min.js', 'assets/gels.webp', 'assets/cards.jpg', 'assets/title.jpg', 'assets/lilita.woff2', 'assets/nunito800.woff2',
-  'js/main.js', 'js/config.js', 'js/save.js', 'js/audio.js', 'js/data/endformen.js', 'js/data/erfahrung.js', 'js/data/gels.js', 'js/data/heroes.js', 'js/data/map.js', 'js/data/rounds.js', 'js/data/towers.js', 'js/sim/world.js', 'js/render/kit.js', 'js/render/monkeys.js', 'js/render/monkeys2.js', 'js/render/monkeys3.js', 'js/render/technik.js', 'js/render/stage.js', 'js/render/himmel.js', 'js/render/fx.js', 'js/render/view.js', 'js/ui/hud.js', 'js/ui/tips.js'];
+const CACHE = 'junglepop-v8';
+const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib/three.module.min.js', 'assets/gels.webp', 'assets/cards.jpg', 'assets/karten.jpg', 'assets/title.jpg', 'assets/lilita.woff2', 'assets/nunito800.woff2',
+  'js/main.js', 'js/config.js', 'js/save.js', 'js/audio.js', 'js/data/endformen.js', 'js/data/erfahrung.js', 'js/data/gels.js', 'js/data/heroes.js', 'js/data/map.js', 'js/data/rounds.js', 'js/data/towers.js', 'js/sim/world.js', 'js/render/kit.js', 'js/render/monkeys.js', 'js/render/monkeys2.js', 'js/render/monkeys3.js', 'js/render/monkeys4.js', 'js/render/landschaft.js', 'js/render/see.js', 'js/render/technik.js', 'js/render/stage.js', 'js/render/himmel.js', 'js/render/fx.js', 'js/render/view.js', 'js/ui/hud.js', 'js/ui/tips.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('junglepop-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // Zuerst aus dem Netz (Updates kommen sofort an), sonst aus dem Cache (offline spielbar)

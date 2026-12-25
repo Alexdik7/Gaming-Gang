@@ -1,6 +1,5 @@
 // Ansicht der Technik-Affen aus Schritt 5: Federpfeile, Mörser, Doppeldecker, Wasserstrahl, Flutwelle und Zielpunkte.
 // Wird in view.js in die Klasse View gemischt. Alles hier ist nur Bild, gerechnet wird in js/sim/world.js.
-import { PATH } from '../data/map.js';
 import { ST, CT } from './stage.js';
 import { SH, DE, rgb } from './fx.js';
 import { acorn } from './monkeys.js';
@@ -40,7 +39,7 @@ export const technik = {
     if (k === 'jet') { const J = this.jetM.get(t.id) || { z: [] }; J.len = e.len; J.t = t.st.I / 50 + .12; for (let i = 0; i < e.len.length; i++) J.z[i] ??= 20; J.z.length = e.len.length; this.jetM.set(t.id, J); if (m) m.act = 0; return true; }
     if (k === 'beben') { this.mark(DE.wave, e.x, e.y, e.F * 1.05, C.dust, .34); this.burst(spar ? 4 : 9, SH.puff, e.x, e.y, 6, C.dust, e.F * 1.2, { T: .42, s0: 26, s1: 8, g: 60, vh: 50 }); this.part(SH.glow, e.x, e.y, 6, C.fire, { T: .2, s0: e.F, s1: e.F * 1.6, a: .7 }); this.shake = max(this.shake || 0, .14); return true; }
     if (k === 'post') { const h = 74; for (let i = 0; i < 4; i++) this.part(SH.leaf, t.x + (i - 1.5) * 16, t.y, h, C.pap[i], { rt: 1, vx: (i - 1.5) * 60, vh: 130, g: 120, T: 1, s0: 26, s1: 16, vr: 6 }); for (let i = 0; i < 16; i++) this.part(SH.coin, t.x + (random() - .5) * 60, t.y, h + 20, C.gold, { rt: 1, vx: (random() - .5) * 150, vy: random() * 40, vh: 150 + random() * 130, g: 380, T: .9, s0: 17, s1: 13, d: random() * .25 }); this.mark(DE.wave, t.x, t.y, 120, C.gold, .5); return true; }
-    if (k === 'roll' && e.r.flut) { PATH.at(e.r.s, this.q); this.burst(10, SH.drop, this.q.x, this.q.y, 20, C.w2, 160, { T: .5, s0: 16 }); return true; }
+    if (k === 'roll' && e.r.flut) { this.path.at(e.r.s, this.q); this.burst(10, SH.drop, this.q.x, this.q.y, 20, C.w2, 160, { T: .5, s0: 16 }); return true; }
     return false;
   },
   tBoom(e) {
@@ -73,7 +72,7 @@ export const technik = {
     const [x, y, h] = this.duese(t, m); put(SH.glow, x, y + 4, h + 6, C.w2, W * 1.9, W * 1.9, .7, 0);
   },
   // Flutwelle rollt den Weg zurück
-  flutwelle(r, sdt) { const q = PATH.at(r.s, this.q), x = q.x, y = q.y; PATH.at(max(0, r.s - 8), q); r.rot = (r.rot || 0) + sdt; const dx = q.x - x, dy = q.y - y; if (dx || dy) { const a = Math.atan2(dx, dy); r.a = r.a == null ? a : r.a + ang(a - r.a) * min(1, sdt * 14); } const k = min(1, r.rot * 6), g = r.flut.big ? 1.2 : 1; this.inst('flut', x, y, sin(r.rot * 13) * 3, -.1 + sin(r.rot * 9) * .06, r.a || 0, 0, k * g); this.dec.put(DE.shadow, x, y, 120, 80, C.w1, 1); if (sdt > 0) { for (let i = 0; i < 2; i++) this.part(SH.drop, x + (random() - .5) * 70, y + (random() - .5) * 40, 44, random() < .5 ? W3 : C.w2, { vx: dx * 12 + (random() - .5) * 90, vy: dy * 12, vh: 80 + random() * 90, g: 380, T: .45, s0: 14 }); if (random() < .4) this.part(SH.puff, x, y, 8, C.w3, { T: .5, s0: 34, s1: 60, a: .5 }); } },
+  flutwelle(r, sdt) { const q = this.path.at(r.s, this.q), x = q.x, y = q.y; this.path.at(max(0, r.s - 8), q); r.rot = (r.rot || 0) + sdt; const dx = q.x - x, dy = q.y - y; if (dx || dy) { const a = Math.atan2(dx, dy); r.a = r.a == null ? a : r.a + ang(a - r.a) * min(1, sdt * 14); } const k = min(1, r.rot * 6), g = r.flut.big ? 1.2 : 1; this.inst('flut', x, y, sin(r.rot * 13) * 3, -.1 + sin(r.rot * 9) * .06, r.a || 0, 0, k * g); this.dec.put(DE.shadow, x, y, 120, 80, C.w1, 1); if (sdt > 0) { for (let i = 0; i < 2; i++) this.part(SH.drop, x + (random() - .5) * 70, y + (random() - .5) * 40, 44, random() < .5 ? W3 : C.w2, { vx: dx * 12 + (random() - .5) * 90, vy: dy * 12, vh: 80 + random() * 90, g: 380, T: .45, s0: 14 }); if (random() < .4) this.part(SH.puff, x, y, 8, C.w3, { T: .5, s0: 34, s1: 60, a: .5 }); } },
   // Flammenfeld am Zielpunkt, das nie ausgeht
   meer(t, sdt) { const S = t.st.sea; this.dec.put(DE.fire, t.ax, t.ay, S.F * 2, S.F * 2, C.fire, .95, 0, .4); if (sdt > 0) for (let i = 0; i < 2; i++) if (random() < sdt * 30) { const a = random() * 6.28, r = S.F * Math.sqrt(random()) * .9; this.part(SH.flame, t.ax + cos(a) * r, t.ay + sin(a) * r, 10, C.fire, { vh: 60, T: .4 + random() * .25, s0: 36, s1: 9 }); } },
   // Zielpunkt oder Flugbahn des gewählten Affen, beim Verschieben mit Fadenkreuz

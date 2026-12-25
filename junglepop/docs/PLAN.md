@@ -151,7 +151,9 @@ Vom Nutzer am 25.12. freigegeben (Vergleich in `VERGLEICH-BEDIENUNG.md`), eingeb
 | Schwer | Wasserfall · Vulkanhang · Nebelsumpf |
 | Experte | Kristallhöhle · Wipfelbrücken · Gelee-Fabrik |
 
-Besonderheiten: Wasserflächen, wegräumbare Hindernisse gegen Geld, mehrere Wege, Sichtblocker.
+Fertig: Lichtung, Bananenstrand, Flussschleife, Wasserfall.
+
+Besonderheiten: Wasserflächen (✅), wegräumbare Hindernisse gegen Geld, mehrere Wege, Sichtblocker (kommen mit den Karten aus Schritt 6 bis 8).
 
 **Sonderregeln (je eine Medaille):** Nur eine Klasse · Halbes Geld · Rückwärts · Doppelt zähe Brocken · Festes Startgeld ohne Einnahmen · Gemischte Runden (schwere Gelees früher) · Nur ein Leben, kein Verkaufen, keine Helden
 
@@ -166,7 +168,7 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
    - Zwischenstand v0.6.0: Tempo der Gelees im Verhältnis wie bei Bloons TD 6. Alle Zeichnungen (Bild 10–44) liegen in `docs/vorlagen/`, damit sind die Schritte 5 bis 8 mit Vorlagen versorgt. Schattenaffe, Himmelsweber, Schattenpudding und Gelee-Kaiser sind danach neu gebaut.
 5. **Technik und Wasser:** 6 weitere Affen, 3 Helden, 3 Karten (Zeichnungen: Bild 13–21)
    - ✅ Etappe 1 (v0.7.0): Blasrohrschütze, Mörseraffe, Doppeldecker, Wasserwerfer mit allen 60 Ausbauten, vier Fähigkeiten, Zielpunkt setzen, Strahl am Finger
-   - Etappe 2: Karten-Auswahl, drei neue Karten mit Wasserflächen, Kapitän und Angler (Bild 17, 18)
+   - ✅ Etappe 2 (v0.8.0): Kartenwahl, Bananenstrand, Flussschleife und Wasserfall mit Wasserflächen, Kapitän und Angler mit allen 30 Ausbauten und zwei Fähigkeiten, eine gespeicherte Partie und drei Sterne je Karte
    - Etappe 3: Professor Zwirbel, Käpt’n Koralle, Pepita (Bild 19 bis 21) und die Heldenwahl
 6. **Helfer und Geld:** 4 Affen, 2 Helden, 3 Karten, Sonderregeln und Medaillen
 7. **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten

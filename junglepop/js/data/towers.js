@@ -87,6 +87,22 @@ export const TOWERS = {
       { name: 'Sperrfeuer', ups: [U('Leichter Griff', 130, 'Der Strahl dreht sich schneller zum Finger.'), U('Zweiter Schlauch', 330, 'Zwei Strahlen nebeneinander.'), U('Fächerdüse', 820, 'Fünf Strahlen im Fächer.'), U('Regenmacher', 1500, 'Nimmt 2 Schichten. Die Strahlen schieben kleine Gelees zurück.'), U('Monsun', 3700, 'Zwölf Strahlen, je 3 Schichten, die alles bis Traube zurückspülen.')] },
     ],
   },
+  kapitaen: {
+    name: 'Kapitän', cost: 540, wo: 'see', role: 'Nur auf Wasser', info: 'Schaukelt auf dem Wasser und schießt nach beiden Seiten.', col: '#3d6fd0',
+    paths: [
+      { name: 'Schnellfeuer', ups: [U('Volle Fahrt', 180, 'Schießt 20 % schneller.'), U('Doppelreihe', 280, 'Schießt nach beiden Seiten je 2 Nüsse.'), U('Flinke Jolle', 760, 'Schmales Boot, schießt doppelt so schnell.'), U('Breitseite', 1450, 'Zehn Nüsse je Seite auf einmal, je 2 Schichten.'), U('Stolz der Lagune', 3600, 'Ein prächtiges Schiff. Vier kleine Beiboote schießen mit, je 5 Schichten, auch auf Dosen.')] },
+      { name: 'Kanonen', ups: [U('Traubenschuss', 190, 'Schießt zusätzlich 5 kleine Früchte im Fächer.'), U('Zündpfeife', 290, 'Die Früchte brennen weiter und treffen auch Dosen.'), U('Bordkanone', 780, 'Dazu eine große Knallfrucht mit 4 Schichten.'), U('Enterhaken', 1500, 'Zwei Kanonen. Neue Fähigkeit: Enterhaken hält den stärksten Brocken fest.'), U('Schrecken der Brocken', 3800, 'Sechs Kanonen, achtfach gegen Brocken. Der Enterhaken packt drei auf einmal.')] },
+      { name: 'Handel', ups: [U('Fangnetz', 300, 'Bringt 60 Münzen je Runde.'), U('Krähennest', 400, 'Sieht getarnte Gelees und weiter.'), U('Handelskahn', 1550, 'Bringt 220 Münzen je Runde.'), U('Gewürzroute', 2900, 'Bringt 520 Münzen je Runde. Kapitäne und Angler kosten 10 % weniger.'), U('Hafenkönig', 8800, 'Bringt 1500 Münzen je Runde und verdoppelt alle anderen Handelsboote.')] },
+    ],
+  },
+  angler: {
+    name: 'Angler', cost: 430, wo: 'ufer', role: 'Zieht Gelees zurück', info: 'Sitzt am Ufer oder auf dem Wasser. Mit den Ausbauten zieht, sticht oder fängt er Gelees.', col: '#c7a46a',
+    paths: [
+      { name: 'Angel', ups: [U('Starke Schnur', 150, 'Zieht das Gelee ein Stück zurück.'), U('Doppelhaken', 250, 'Zieht 2 Gelees gleichzeitig.'), U('Weitwurf', 700, 'Doppelte Reichweite, zieht weit zurück.'), U('Leinenmeister', 1350, 'Zieht 5 Gelees bis zur letzten Kurve zurück, je 2 Schichten.'), U('Herr der Schnüre', 3400, 'Zieht ganze Gruppen zurück zum Anfang, je 4 Schichten.')] },
+      { name: 'Harpune', ups: [U('Spitzer Speer', 160, 'Wirft einen Speer mit 3 Schichten.'), U('Seilspeer', 250, 'Der Speer trifft 4 Gelees in einer Reihe.'), U('Harpune', 720, 'Schwere Harpune mit 8 Schichten, dreifach gegen Brocken. Trifft auch Dosen.'), U('Großer Fang', 1400, 'Hält Brocken kurz fest. Neue Fähigkeit: Großer Fang wirft das stärkste Gelee zum Anfang.'), U('Tiefseejäger', 3600, 'Goldener Dreizack mit 60 Schichten, sechsfach gegen Brocken. Der Große Fang holt auch Kolosse.')] },
+      { name: 'Netze', ups: [U('Feines Netz', 150, 'Fängt 3 Gelees für eine Sekunde.'), U('Bleischnur', 220, 'Netze halten doppelt so lange.'), U('Wurfnetz', 680, 'Ein großes Netz fängt 8 Gelees.'), U('Elektro-Aal', 1300, 'Das Netz zappt, 2 Schichten je Sekunde.'), U('Spinnerin der See', 3300, 'Riesige Netze liegen dauerhaft auf dem Weg und fangen alles bis Kandis.')] },
+    ],
+  },
 };
 export const TOWER_IDS = Object.keys(TOWERS);
 // Fähigkeiten: frei ab Stufe 4 im mittleren Pfad, Stufe 5 verstärkt. cd = Wartezeit in Kampfsekunden, nach dem Kauf läuft davon ein Drittel.
@@ -101,6 +117,8 @@ export const ABIL = {
   trommelf: { name: 'Trommelfeuer', type: 'moerser', path: 1, cd: 30, info: 'Knallnüsse schlagen entlang des Weges ein.', lv: { 4: { n: 14, gap: .12, D: 3, F: 70, Z: 20 }, 5: { n: 30, gap: .08, D: 6, F: 84, Z: 24 } } },
   teppich: { name: 'Bombenteppich', type: 'doppel', path: 1, cd: 36, info: 'Fliegt einmal den ganzen Weg ab und wirft Melonen.', lv: { 4: { n: 20, D: 5, F: 74, Z: 20, bx: 2 }, 5: { n: 40, D: 8, F: 80, Z: 24, bx: 5, two: 1 } } },
   welle: { name: 'Flutwelle', type: 'wasser', path: 1, cd: 34, info: 'Eine Welle rollt den Weg entlang und schiebt alles zurück.', lv: { 4: { n: 1, D: 4, bx: 1, push: 150 }, 5: { n: 2, D: 8, bx: 3, push: 170, big: 1 } } },
+  enter: { name: 'Enterhaken', type: 'kapitaen', path: 1, cd: 38, info: 'Hält den stärksten Brocken 6 Sekunden fest und reißt ihm viel von seiner Hülle ab.', lv: { 4: { n: 1, D: 400, t: 6 }, 5: { n: 3, D: 1200, t: 6 } } },
+  fang: { name: 'Großer Fang', type: 'angler', path: 1, cd: 40, info: 'Angelt das stärkste Gelee bis Wackelpudding und wirft es zurück zum Anfang.', lv: { 4: { max: 12, D: 0 }, 5: { max: 15, D: 800 } } },
   feuer: { name: 'Schnellfeuer', type: 'kiko', lvl: 3, cd: 32, info: 'Kiko schießt eine Zeit lang viermal so schnell.' },
   riese: { name: 'Riesenkirsche', type: 'kiko', lvl: 10, slot: 'cd2', cd: 48, info: 'Eine riesige Kirsche rollt den ganzen Weg entlang.' },
   sturz: { name: 'Sternensturz', type: 'himmel', lvl: 1, cd: 36, min: 20, info: 'Verbraucht den ganzen Sternenstaub auf einmal. Je voller der Vorrat, desto mehr Sterne fallen.' },
@@ -232,6 +250,22 @@ const BUILD = {
     if (b >= 3) { const [n, D, F, Z, bx] = pick(b, { 3: [1, 4, 50, 8, 2], 4: [3, 6, 56, 10, 2], 5: [8, 10, 64, 14, 2] }); s.rk = { every: tk(1), n, D, F, Z, bx, dt: S | E, pre: 0, see: false, rocket: b }; }
     if (c === 2) s.off = [-9, 9];
     if (c >= 3) s.ang = [-14, -7, 0, 7, 14]; if (c >= 4) { s.D = Math.max(2, s.D); s.push = { d: 8, max: 3 }; } if (c >= 5) { s.D = 3; s.ang = Array.from({ length: 12 }, (_, k) => (k - 5.5) * 6.4); s.push = { d: 20, max: 6 }; }
+    s.I = tk(I); return s;
+  },
+  // n = Nüsse je Salve, neben = Beiboote, traube = Fächer jede zweite Salve, kan = Bordkanone jede zweite Salve, geld = Münzen je Runde
+  kapitaen(a, b, c) {
+    const s = { kind: 'boot', dt: a >= 5 ? 0 : S, see: c >= 2, bx: 1, R: 205 + (c >= 2 ? 45 : 0), D: [1, 1, 1, 1, 2, 3][a], n: [2, 2, 4, 4, 20, 24][a], shots: [0], neben: a >= 5 ? { n: 4, D: 5 } : null, traube: null, kan: null, geld: [0, 60, 60, 220, 520, 1500][c], rabatt: c >= 4 ? .1 : 0, doppelt: c >= 5 }; let I = [1, .8, .8, .5, .8, .7][a];
+    if (b >= 1) s.traube = { n: 5, D: b >= 5 ? 2 : 1, dt: b >= 2 ? 0 : S, dot: b >= 2 ? { D: 1, n: 1, gap: tk(.7) } : null };
+    if (b >= 3) { const [n, D, F, Z, bx] = pick(b, { 3: [1, 4, 62, 12, 2], 4: [2, 5, 66, 14, 3], 5: [6, 8, 72, 18, 8] }); s.kan = { every: 2, n, D, F, Z, bx, dt: S | E, pre: 0, see: s.see, bord: b }; }
+    s.I = tk(I); return s;
+  },
+  // haken = Schnur (zug = wohin), speer = trifft in einer Reihe, netz = hält fest
+  angler(a, b, c) {
+    const s = { kind: 'angel', dt: a >= 5 || b >= 3 || c >= 4 ? 0 : S, see: false, bx: 1, R: 155, D: 1, shots: [0], haken: null, speer: null, netz: null }; let I = [.95, .95, .95, 1, 1.1, 1.2][a];
+    if (a || (!b && !c)) s.haken = { n: [1, 1, 2, 3, 5, 16][a], D: [2, 2, 2, 2, 2, 4][a], zug: a ? { d: [0, 55, 60, 150, 0, 0][a], bis: ['', '', '', '', 'bogen', 'start'][a], pause: tk([0, 1.4, 1.4, 2, 3.5, 5][a]) } : null };
+    if (a >= 3) s.R = a >= 5 ? 360 : 310;
+    if (b) { const [D, Z, bx, R, w, halt] = [0, [3, 1, 1, 175, 8, 0], [3, 4, 1, 185, 12, 0], [8, 5, 3, 250, 14, 0], [14, 7, 3, 270, 16, .7], [60, 12, 6, 340, 20, 1]][b]; s.speer = { D, Z, bx, w, halt: tk(halt), see: s.see, dt: b >= 3 ? 0 : S }; s.R = Math.max(s.R, R); if (b >= 3) I = b >= 5 ? 1.8 : 1; }
+    if (c) { const [Z, F, t] = [0, [3, 46, 1], [3, 50, 2], [8, 76, 2], [12, 84, 2.4], [18, 92, 2.6]][c]; s.netz = { Z, F, t: tk(t), D: 1, dt: s.dt, zap: [0, 0, 0, 0, 2, 4][c], liegt: c >= 5 ? 3 : 0 }; s.R = Math.max(s.R, c >= 3 ? 190 : 165); if (c >= 3) I = Math.min(I, 1.05); }
     s.I = tk(I); return s;
   },
 };

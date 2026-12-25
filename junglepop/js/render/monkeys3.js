@@ -20,7 +20,7 @@ function kopf(k, J, p, o = {}) {
     k.ball(head, p.mask, [hx + s * .17, hy + .05, .25], [.25, .26, .2]);
     if (o.zu === s) { k.tube(head, '#1c0f0a', [[hx + s * .06, hy + .01, .475], [hx + s * .17, hy + .055, .485], [hx + s * .29, hy + .01, .42]], u => .024 * sin(pi * (.15 + u * .7)) + .012, { seg: 6, ring: 6 }); k.ball(head, p.mask, [hx + s * .17, hy + .09, .4], [.13, .06, .07]); }
     else { k.ball(eyes, '#ffffff', [hx + s * .17, hy + .04, .395], [.13, .16, .09], { rot: [-.1, s * .22, 0], gloss: .8 }); k.ball(eyes, p.iris, [hx + s * .155, hy + .025, .468], [.08, .098, .026], { rot: [-.1, s * .2, 0], gloss: .7, glow: o.glow || 0 }); k.ball(eyes, '#1c0f0a', [hx + s * .153, hy + .025, .486], [.048, .062, .014], { rot: [-.1, s * .2, 0], gloss: .8 }); k.ball(eyes, '#ffffff', [hx + s * .153 - .03, hy + .068, .497], [.025, .028, .01], { glow: .5 }); }
-    k.tube(head, p.brow, [[hx + s * .06, hy + .15, .47], [hx + s * .18, hy + (o.zu === s ? .2 : .25), .43], [hx + s * .31, hy + .24, .35]], u => .034 * sin(pi * (.15 + u * .7)) + .012, { seg: 6, ring: 6 });
+    k.tube(head, p.brow, [[hx + s * .06, hy + .15 + (o.lieb || 0), .47], [hx + s * .18, hy + (o.zu === s ? .2 : .25) + (o.lieb || 0) * .5, .43], [hx + s * .31, hy + .24 - (o.lieb || 0) * .6, .35]], u => .034 * sin(pi * (.15 + u * .7)) + .012, { seg: 6, ring: 6 });
   }
 }
 function rumpf(k, J, p, o = {}) {
@@ -38,6 +38,7 @@ function papagei(k, j, p, r, c, c2, c3, s = 1) { k.ball(j, c, p, [r * .82, r * 1
 // Brennende oder glühende Risse über eine Kugelfläche
 const risse = (k, j, c, R, n, col = GLUT, o = {}) => { for (let i = 0; i < n; i++) { const a = i / n * pi * 2 + .3, q = [], sy = o.sy || 1; for (let e = 0; e < 4; e++) { const y = (o.y0 ?? -.7) + e * (o.dy ?? .42), w = a + (e % 2 ? .22 : -.14), rr = Math.sqrt(max(.05, 1 - y * y)); q.push([c[0] + cos(w) * rr * R * 1.01, c[1] + y * R * sy, c[2] + sin(w) * rr * R * 1.01]); } k.tube(j, col, q, R * .055, { seg: 7, ring: 5, glow: 1.2 }); } };
 
+export { GOLD, LEAF, LEAF2, BAMBUS, LEDER, HOLZ, ROT, mix, dir, add, rohr, band, kreis, kopf, rumpf, arm, nuss, frucht, fernrohr };
 BONES.blasrohr = { piv: { 9: [.02, 1.14, .5], 6: [-.62, .86, .5] }, add: [] };
 BONES.moerser = { piv: { 9: [.72, .1, .22], 6: [.72, .55, .22] }, add: [] };
 BONES.doppel = { piv: { 6: [0, .62, .56], 5: [0, 1.12, -.2], 9: [0, .8, 0] }, add: [] };
