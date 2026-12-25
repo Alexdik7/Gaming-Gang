@@ -4,7 +4,8 @@ import { VERSION, HZ, BAL, DIFF } from './config.js';
 import { World } from './sim/world.js';
 import { TOWERS, TOWER_IDS, ABIL, slotOf, stats } from './data/towers.js';
 import { HEROES, HERO_IDS } from './data/heroes.js';
-import { View } from './render/view.js';
+import { View, SCENE } from './render/view.js';
+import { FORMS } from './data/endformen.js';
 import { Hud } from './ui/hud.js';
 import { Tips } from './ui/tips.js';
 import { Audio } from './audio.js';
@@ -41,13 +42,17 @@ class App {
 
   // ───── Befehle ─────
   cmd(c) { const r = this.w.do(c); this.flush(); if (r) this.store(); return r; }
-  go() { const w = this.w; if (this.paused || w.over()) return; if (w.phase === 'build') { this.store(); if (w.do({ a: 'start' })) { this.acc = this.autoT = 0; this.view.arrows = false; this.flush(); } } else { this.speed = this.speed % 3 + 1; this.snd('tap'); } }
+  go() { const w = this.w; if (this.paused || w.over() || this.view.scene) return; if (w.phase === 'build') { this.store(); if (w.do({ a: 'start' })) { this.acc = this.autoT = 0; this.view.arrows = false; this.flush(); } } else { this.speed = this.speed % 3 + 1; this.snd('tap'); } }
   setAuto(v) { this.auto = this.set.auto = v; this.autoT = 0; save.keep(); this.hud.auto(); this.store(); }
   buy(id, p) { const w = this.w, t = w.tower(id); if (!t || w.upBlock(t, p)) return; const d = w.upCost(t, p) - w.coins; if (d > 0) { this.snd('no'); this.hud.toast(`Es fehlen noch ${d} Münzen`); return; } this.cmd({ a: 'up', id, path: p, tier: t.tiers[p] }); }
   level(id) { const w = this.w, t = w.tower(id); if (!t?.hero || t.lvl >= 20) return; const d = w.lvCost(t) - w.coins; if (d > 0) { this.snd('no'); this.hud.toast(`Es fehlen noch ${d} Münzen`); return; } this.cmd({ a: 'level', id }); }
+  grade(id, n) { const w = this.w, t = w.tower(id), c = t?.end && w.gradCost(t, n); if (!c) return; if (c > w.coins) { this.snd('no'); this.hud.toast(`Es fehlen noch ${c - w.coins} Münzen`); return; } this.cmd({ a: 'grad', id, n }); }
+  // Verschmelzen: erst das Fenster mit dem Ergebnis, dann die Szene. So lange steht die Runde still.
+  fuseAsk(id) { const w = this.w, f = w.fusion(w.tower(id)); if (!f) return; if (f.why) { this.snd('no'); this.hud.toast(f.why === 'fehlt' ? `Drei ${TOWERS[f.F.from].name} mit Stufe 5 auf drei verschiedenen Pfaden werden zum ${f.F.name}` : `Es gibt immer nur einen ${f.F.name}`, 3400); return; } this.snd('tap'); this.hud.fuseBox(id); }
+  fuse(id, ids) { this.select(0); const n = this.cmd({ a: 'fuse', id, with: ids }); if (!n) return this.snd('no'); const w = this.w; this.late.push([SCENE + .1, () => { const t = w.tower(n); if (this.w === w && t) this.hud.toast(`${FORMS[t.type].name}, Grad ${t.grad}`, 2200); }]); }
   abil(id) {
     const w = this.w; if (this.paused || w.over()) return; if (w.phase !== 'fight') { this.snd('no'); return this.hud.toast('Fähigkeiten wirken erst in der Runde'); } const n = w.next(id); if (!n) return; const cd = n[slotOf(id)]; if (cd > 0) { this.snd('no'); return this.hud.toast(`${ABIL[id].name}: noch ${Math.ceil(cd / HZ)} Sekunden`); }
-    if (!w.do({ a: 'abil', id })) { this.snd('no'); this.hud.toast('Kein Ziel'); } else this.tips.done('abil'); this.flush();
+    if (this.view.scene) return; if (!w.do({ a: 'abil', id })) { this.snd('no'); this.hud.toast(ABIL[id].min && !(n.dust >= ABIL[id].min) ? 'Zu wenig Sternenstaub, er erntet noch' : 'Kein Ziel'); } else this.tips.done('abil'); this.flush();
   }
   // Knopf gedrückt halten: zeigt, welche Affen dahinterstehen (der nächste mit doppeltem Ring)
   show(id) { const w = this.w; if (!id) { this.view.own = null; return; } const L = w.owners(id), n = w.next(id); if (!n) return; this.view.own = { ids: L.map(t => t.id), next: n.id }; const r = L.filter(t => t[slotOf(id)] <= 0).length; this.hud.toast(L.length > 1 ? `${ABIL[id].name}: ${r} von ${L.length} bereit` : `${ABIL[id].name}: ${ABIL[id].info}`, 2600); }
@@ -96,7 +101,7 @@ class App {
       if (d.pl) { if (d.out && inBar(e.clientX)) this.cancelPlace(); else this.rest(); return; } if (!d.mv) this.tap(e.clientX, e.clientY);
     });
     addEventListener('pointercancel', e => { const d = this.drag; if (d?.id !== e.pointerId) return; $('#bar').classList.remove('del'); if (d.nud) { this.drag = null; return; } if (d.on || d.pl) this.cancelPlace(); this.drag = null; });
-    gl.addEventListener('pointerdown', e => { if (this.scr !== 'game' || this.paused || this.w.over()) return; if (this.drag) return this.cancelPlace(); const P = this.place, d = this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (!P) return; if (P.hold && this.set.fein) d.nud = [P.x, P.y]; else { d.pl = 1; this.ghost(e.clientX, e.clientY, 0); } });
+    gl.addEventListener('pointerdown', e => { if (this.scr !== 'game' || this.paused || this.w.over() || this.view.scene) return; if (this.drag) return this.cancelPlace(); const P = this.place, d = this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (!P) return; if (P.hold && this.set.fein) d.nud = [P.x, P.y]; else { d.pl = 1; this.ghost(e.clientX, e.clientY, 0); } });
     gl.addEventListener('pointermove', e => { if (this.place && !this.place.hold && !this.drag && e.pointerType === 'mouse') this.ghost(e.clientX, e.clientY, 0); });
     gl.addEventListener('webglcontextlost', e => { e.preventDefault(); this.paused = true; this.hud.dialog('<h2>Grafik unterbrochen</h2><p>Das iPhone hat die Grafik angehalten. Du machst am Anfang dieser Runde weiter.</p><div class="pair"><button class="y" data-a="y">Weiterspielen</button></div>', { y: () => location.reload() }); });
     addEventListener('keydown', e => { if (this.scr !== 'game' || e.repeat) return; const k = e.key; if (k === 'Escape') { if (this.modal) { if (this.paused) this.resume(); } else if (this.place) this.cancelPlace(); else if (this.hud.tid) this.select(0); else this.pause(); } else if (!this.modal && k === ' ') { e.preventDefault(); this.go(); } else if (!this.modal && (k === '0' || TOWER_IDS[k - 1])) this.arm(k === '0' ? HERO_IDS[0] : TOWER_IDS[k - 1]); });
@@ -107,14 +112,14 @@ class App {
   flush() { const w = this.w, E = w.ev; if (!E.length) return; for (let i = 0; i < E.length; i++) { const e = E[i]; this.view.on(e, w); this.sound(e); if (e.k === 'end') { this.hud.bonus(e.bonus); } else if (e.k === 'won' || e.k === 'lost') { this.over = e.k; } else if (e.k === 'leak') this.leaks = (this.leaks || 0) + e.n; } const end = E.some(e => e.k === 'end'), fin = this.over; E.length = 0; this.over = null; if (end || fin) { this.store(); this.autoT = 0; } if (fin === 'won') { (this.set.won ||= {})[w.diff] = 1; save.keep(); } if (fin) { this.select(0); this.cancelPlace(); this.tips.stop(); this.snd(fin === 'won' ? 'sieg' : 'verloren'); const W = this.w; this.late.push([fin === 'won' ? 1.6 : .9, () => { if (this.w === W && this.scr === 'game') this.hud.result(fin === 'won'); }]); } }
   sound(e) {
     const a = this.audio, k = e.k, ty = e.t?.type;
-    if (k === 'hit') a.pop(e.c1 <= 0); else if (k === 'throw') { if (ty === 'nuss') a.play('wurf'); a.play(ty); } else if (k === 'ping') a.play('pling'); else if (k === 'burst') a.play(e.c >= 12 ? 'brocken' : 'knack'); else if (k === 'rain') a.play('nuss'); else if (k === 'wave') a.play(e.hot && !e.t ? 'glut' : 'trommel'); else if (k === 'fire' || k === 'fires' || k === 'burn') a.play('glut');
-    else if (k === 'lob') a.play(e.rocket ? 'rakete' : e.komet ? 'komet' : 'wurf'); else if (k === 'stick') a.play('kleb'); else if (k === 'smoke') a.play('puff'); else if (k === 'boom') a.play(e.F > 80 ? 'gross' : e.small ? 'klein' : 'boeller'); else if (k === 'ice' || k === 'rays') a.play('eis'); else if (k === 'frost') a.play('frost'); else if (k === 'shard') a.play('splitter');
+    if (k === 'hit') a.pop(e.c1 <= 0); else if (k === 'throw') { if (ty === 'nuss') a.play('wurf'); a.play(ty); } else if (k === 'beam') a.play('strahl'); else if (k === 'swoop') a.play('rochen'); else if (k === 'fuse') a.play('fusion'); else if (k === 'grad') a.play(e.look ? 'big' : 'level'); else if (k === 'opfer') a.play('opfer'); else if (k === 'ping') a.play('pling'); else if (k === 'burst') a.play(e.c >= 12 ? 'brocken' : 'knack'); else if (k === 'rain') a.play('nuss'); else if (k === 'wave') a.play(e.hot && !e.t ? 'glut' : 'trommel'); else if (k === 'fire' || k === 'fires' || k === 'burn') a.play('glut');
+    else if (k === 'lob') a.play(e.rocket ? 'rakete' : e.komet ? 'komet' : 'wurf'); else if (k === 'stick') a.play('kleb'); else if (k === 'smoke') a.play('puff'); else if (k === 'boom') a.play(e.art ? 'b' + e.art : e.F > 80 ? 'gross' : e.small ? 'klein' : 'boeller'); else if (k === 'ice' || k === 'rays') a.play('eis'); else if (k === 'frost') a.play('frost'); else if (k === 'shard') a.play('splitter');
     else if (k === 'up') a.play(e.t.tiers[e.path] >= 5 ? 'big' : 'up'); else if (k === 'level') a.play(e.look ? 'big' : 'level'); else if (k === 'build' || k === 'sell' || k === 'start') a.play(k); else if (k === 'end') a.play('ende'); else if (k === 'leak') a.play('leck'); else if (k === 'abil') a.play(e.id, { n: e.L >= 5 ? 4 : 2 });
   }
   frame(dt) {
     if (this.scr !== 'game') { this.audio.tick(this.scr === 'title', false); return; } const w = this.w, run = !this.paused; let sdt = 0; const t0 = performance.now();
     if (run) {
-      if (w.phase === 'fight') { this.acc += dt * this.speed; sdt = dt * this.speed; let n = 0; while (this.acc >= H - 1e-9 && w.phase === 'fight' && n++ < 24) { w.step(); this.acc -= H; if (w.ev.length) this.flush(); } if (w.phase !== 'fight') this.acc = 0; }
+      if (this.view.scene) this.autoT = 0; else if (w.phase === 'fight') { this.acc += dt * this.speed; sdt = dt * this.speed; let n = 0; while (this.acc >= H - 1e-9 && w.phase === 'fight' && n++ < 24) { w.step(); this.acc -= H; if (w.ev.length) this.flush(); } if (w.phase !== 'fight') this.acc = 0; }
       else if (w.phase === 'build' && this.auto && w.round > 1 && !this.hud.tid && !this.place && !this.modal && !this.tips.stay()) { this.autoT += dt; if (this.autoT >= 1.5) this.go(); }
       for (let i = this.late.length - 1; i >= 0; i--) if ((this.late[i][0] -= dt) <= 0) this.late.splice(i, 1)[0][1](); this.tips.tick(dt);
     }

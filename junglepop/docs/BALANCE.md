@@ -1,6 +1,30 @@
 # Ausbalancieren und Prüfergebnisse
 
-Oben Schritt 2 (v0.3.0), darunter unverändert die Werte aus Schritt 1.
+Oben der neueste Schritt, darunter unverändert die älteren.
+
+## Schritt 3: Endform Himmelsweber
+
+- **Verschmelzen:** 3000 Münzen (Mittel 3240, Schwer 3480), dazu drei Sternenmagier mit Stufe 5 auf A, B und C (zusammen 18.460 Münzen auf Leicht).
+- **Grad** = 1 + Punkte aus Schichten (höchstens 35, voll bei 150.000), Münzen über den Mindestpreis hinaus (höchstens 45, voll bei 16.000) und Opfern (höchstens 20, je Affe 0,5 + halbe Zahl seiner Stufen). Schichten zählen auch nach dem Verschmelzen weiter. Ohne Opfer ist Grad 100 nicht erreichbar.
+- **Sternenstaub:** Ernten füllt je nach Treffern 5 bis 28 % je Sekunde, ein Wurf beim Entfesseln kostet 2,4 % (ab Grad 81 1,5 %). „Von selbst“ entfesselt bei vollem Vorrat und erntet, wenn er leer ist.
+
+**Wie stark?** Ein Affe (bzw. die drei Fünfer) steht allein auf der Karte. Die Zahl sagt, das Wievielfache der echten Gelee-Menge gerade noch gehalten wird.
+
+| Schwer, Runde | 66 | 70 | 73 | 76 | 79 | 80 |
+|---|---:|---:|---:|---:|---:|---:|
+| drei Fünfer | 6,5 | 6,5 | 4,5 | 6,2 | 4,0 | 1,9 |
+| Grad 1 | 6,0 | 7,9 | 4,7 | 5,3 | 5,3 | 5,3 |
+| Grad 20 | 8,2 | 10,4 | 6,2 | 6,2 | 5,7 | 6,7 |
+| Grad 41 | 14,3 | 18,8 | 10,8 | 12,7 | 13,7 | 11,7 |
+| Grad 61 | 18,8 | 23,0 | 13,7 | 16,1 | 19,6 | 17,4 |
+| Grad 81 | 24,9 | 32,8 | 18,1 | 21,2 | 25,9 | 24,9 |
+| Grad 100 | 26,9 | 34,1 | 20,4 | 23,0 | 28,0 | 26,9 |
+
+**Wann erreichbar?** Ein Bot, der nur darauf spart, verschmilzt auf Schwer in 12 von 12 Partien in Runde 64 (Grad 12 bis 23) und endet bei Grad 73. Auf Mittel stehen die drei Fünfer erst in Runde 58, das Geld zum Verschmelzen reicht dort bis Runde 60 nicht. Auf Leicht ist die Endform nicht erreichbar.
+
+**Auffällig:** Drei gut platzierte Sternenmagier mit Stufe 5 halten Schwer auch ohne Endform. Dieser Bot verliert auf Schwer kein Leben. Der gemischt bauende Bot aus Schritt 2 gewinnt dort 7 von 12.
+
+**Technik:** 325 Gelees samt Himmelsweber Grad 100 mit beiden Fähigkeiten: 0,5 ms Rechenzeit je Schritt, 27 Zeichenaufrufe, 161.000 Dreiecke. Nur am Rechner gemessen, nicht auf einem iPhone.
 
 ## Schritt 2: Schwierigkeiten
 
