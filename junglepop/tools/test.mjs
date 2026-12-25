@@ -9,9 +9,9 @@ const gel = (w, c, s, x = '') => { const f = x.includes('f'), g = { id: w.nextId
 const run = (w, sec) => { for (let i = 0; i < sec * 50 && w.phase === 'fight'; i++) w.step(); };
 const CONF = []; for (let m = 0; m < 3; m++) for (const [o, n] of [[-1, 0], [(m + 1) % 3, 1], [(m + 1) % 3, 2], [(m + 2) % 3, 1], [(m + 2) % 3, 2]]) { const t = [0, 0, 0]; t[m] = 5; if (o >= 0) t[o] = n; CONF.push(t); }
 
-test('Inhalt: 6 Affen, 18 Pfade, 90 Ausbauten, 80 Runden, 16 Gelees', () => {
-  assert.equal(TOWER_IDS.length, 6); const n = new Set(); for (const T of Object.values(TOWERS)) { assert.equal(T.paths.length, 3); for (const p of T.paths) { assert.equal(p.ups.length, 5); p.ups.forEach(u => { n.add(u.n); assert.ok(u.c > 0 && u.d.length > 8); }); } }
-  assert.equal(n.size, 90); assert.equal(ROUNDS.length, 80); assert.equal(GELS.length, 17); for (const g of GELS.slice(7)) assert.ok(g.hp > 0 && g.kids.length && g.tip.length > 10, g.name);
+test('Inhalt: 10 Affen, 30 Pfade, 150 Ausbauten, 80 Runden, 16 Gelees', () => {
+  assert.equal(TOWER_IDS.length, 10); const n = new Set(); for (const T of Object.values(TOWERS)) { assert.equal(T.paths.length, 3); for (const p of T.paths) { assert.equal(p.ups.length, 5); p.ups.forEach(u => { n.add(u.n); assert.ok(u.c > 0 && u.d.length > 8); }); } }
+  assert.equal(n.size, 150); assert.equal(ROUNDS.length, 80); assert.equal(GELS.length, 17); for (const g of GELS.slice(7)) assert.ok(g.hp > 0 && g.kids.length && g.tip.length > 10, g.name);
 });
 test('Rundenplan: Einstieg wie bisher, Neues kommt einzeln, der Kaiser wartet am Ende von Schwer', () => {
   assert.deepEqual(ROUNDS.slice(0, 10), ALT.slice(0, 10)); const L = ([c, n, , x = '']) => n * layers(c, x.includes('f')), sum = R => R.reduce((s, q) => s + L(q), 0); for (let r = 10; r < 39; r++) { const q = sum(ROUNDS[r]) / sum(ALT[r]); assert.ok(q > .7 && q < 1.35, `R${r + 1}: ${q}`); }
@@ -35,11 +35,11 @@ test('Ausbauregeln: dritter Pfad, zweite Stufe 3, doppelte Stufe 5, Doppeltipp, 
   const c = w.do({ a: 'build', type: 'nuss', x: 60, y: 340 }); up(w, c, [2, 5, 0]); const t = w.tower(a), paid = t.paid; assert.equal(paid, totalCost('nuss', [5, 2, 0])); const m = w.coins; w.do({ a: 'sell', id: a }); assert.equal(w.coins - m, Math.floor(paid * 7 / 10)); assert.ok(w.do({ a: 'up', id: b, path: 0 }));
   const x = W({ coins: 1000 }), n = x.do({ a: 'build', type: 'nuss', x: 151, y: 228 }); assert.ok(x.do({ a: 'up', id: n, path: 0, tier: 0 })); assert.equal(x.do({ a: 'up', id: n, path: 0, tier: 0 }), false); assert.equal(x.coins, 1000 - 280 - 140);
 });
-test('90 Endausbauten: jede Mischung baubar, reihenfolge-unabhängig, wirkt im Kampf', () => {
+test('150 Endausbauten: jede Mischung baubar, reihenfolge-unabhängig, wirkt im Kampf', () => {
   let n = 0; for (const type of TOWER_IDS) for (const tiers of CONF) for (const fly of [false, true]) {
     const w = W({ fly }), id = w.do({ a: 'build', type, x: 357, y: 321 }); up(w, id, tiers); const t = w.tower(id); assert.deepEqual(t.st, stats(type, tiers)); assert.ok(t.st.I >= 2 && Number.isInteger(t.st.I));
-    for (let i = 0; i < 40; i++) gel(w, 6, 300 + i * 9); run(w, 4); assert.ok(t.pops >= 20, `${type} ${tiers} ${fly}: ${t.pops}`); assert.ok(w.gels.every(g => g.res >= 0)); n++;
-  } assert.equal(n, 180);
+    for (let i = 0; i < 40; i++) gel(w, 6, 300 + i * 9); run(w, type === 'blasrohr' ? 8 : 4); assert.ok(t.pops >= 20, `${type} ${tiers} ${fly}: ${t.pops}`); assert.ok(w.gels.every(g => g.res >= 0)); n++;
+  } assert.equal(n, 300);
 });
 test('Jede Stufe jedes Pfads ist stärker oder anders als die davor', () => { for (const type of TOWER_IDS) for (let p = 0; p < 3; p++) for (let i = 1; i <= 5; i++) { const a = [0, 0, 0], b = [0, 0, 0]; a[p] = i - 1; b[p] = i; assert.notDeepEqual(stats(type, a), stats(type, b), `${type} ${p} ${i}`); } });
 test('Eis: Stillstand höchstens 0,8 s, danach geschützt, niemand bleibt eingefroren', () => {
@@ -59,13 +59,13 @@ test('Zwei Eisverkäufer und mehrere Zonen: Verlangsamung addiert sich nicht, di
 });
 test('Rückstoß endet am Eingang und bringt kein Geld', () => { const w = W({ coins: 0 }), g = gel(w, 3, 10); w.push(g, 38); assert.equal(g.s, 0); assert.equal(w.coins, 0); });
 test('Walze folgt dem Weg um die Kehre und trifft nie doppelt', () => { const w = W({ fly: true }), t = w.tower(w.do({ a: 'build', type: 'nuss', x: 357, y: 321 })); up(w, t.id, [5, 0, 0]); const L = []; for (let i = 0; i < 30; i++) L.push(gel(w, 6, 420 - i * 12)); for (let i = 0; i < 45; i++) w.step(); const hit = L.filter(g => g.c < 6); assert.equal(hit.length, 22); assert.ok(hit.every(g => g.c === 2)); });
-const AB = Object.entries(ABIL).filter(([, A]) => !A.lvl);
+const AB = Object.entries(ABIL).filter(([k, A]) => !A.lvl && k !== 'post');
 const B = (w, type, x, y, n) => { const id = w.do({ a: 'build', type, x, y }); if (n) up(w, id, [0, n, 0]); return w.tower(id); };
 test('Fähigkeiten: jeder Affe ab Stufe 4 im mittleren Pfad, Start mit einem Drittel Wartezeit, nur im Kampf', () => {
   for (const [id, A] of AB) { for (let n = 0; n <= 5; n++) assert.equal(abilOf({ type: A.type, tiers: [0, n, 0] }), n >= 4 ? id : ''); assert.equal(abilOf({ type: A.type, tiers: [5, 2, 0] }), ''); }
   for (const [id, A] of AB) for (const L of [4, 5]) for (const fly of [false, true]) {
     const w = W({ fly }), t = B(w, A.type, 357, 321, 3); assert.deepEqual(w.abo, []); up(w, t.id, [0, 1, 0]); assert.deepEqual(w.abo, [id]); assert.equal(t.cd, tk(A.cd / 3)); if (L === 5) { up(w, t.id, [0, 1, 0]); assert.equal(t.cd, tk(A.cd / 3), 'Stufe 5 ändert die laufende Wartezeit nicht'); }
-    assert.equal(w.do({ a: 'abil', id }), false, 'nicht zwischen den Runden'); const far = []; for (let i = 0; i < 60; i++) far.push(gel(w, 6, 330 + i * 4)); assert.equal(w.do({ a: 'abil', id }), false, 'Wartezeit läuft noch'); t.cd = 0; t.cool = 1e6; assert.ok(w.do({ a: 'abil', id })); assert.equal(t.cd, tk(A.cd)); assert.equal(w.do({ a: 'abil', id }), false); const c0 = t.cd; run(w, 4.6); assert.equal(t.cd, c0 - 230); const eff = id === 'sabo' ? Math.round(60 * 700 - w.gels.reduce((s, g) => s + g.s - 330, 0)) : t.pops; if (id === 'sabo') assert.ok(w.gels.length === 60 && w.gels.every(g => w.slowOf(g) >= .5)); else assert.ok(eff >= 20, `${id} ${L} wirkt: ${eff}`); assert.ok(w.gels.every(g => g.res === 0), 'keine Reservierung bleibt'); A['p' + L + fly] = eff;
+    assert.equal(w.do({ a: 'abil', id }), false, 'nicht zwischen den Runden'); const far = [], viel = id === 'trommelf' ? 400 : 60; for (let i = 0; i < viel; i++) far.push(gel(w, 6, 330 + i * 240 / viel)); assert.equal(w.do({ a: 'abil', id }), false, 'Wartezeit läuft noch'); t.cd = 0; t.cool = t.rt = t.bt = 1e6; assert.ok(w.do({ a: 'abil', id })); assert.equal(t.cd, tk(A.cd)); assert.equal(w.do({ a: 'abil', id }), false); const c0 = t.cd; run(w, 4.6); assert.equal(t.cd, c0 - 230); const eff = id === 'sabo' ? Math.round(60 * 700 - w.gels.reduce((s, g) => s + g.s - 330, 0)) : t.pops; if (id === 'sabo') assert.ok(w.gels.length === 60 && w.gels.every(g => w.slowOf(g) >= .5)); else assert.ok(eff >= 20, `${id} ${L} wirkt: ${eff}`); assert.ok(w.gels.every(g => g.res === 0), 'keine Reservierung bleibt'); A['p' + L + fly] = eff;
   }
   for (const [id, A] of AB) for (const f of [false, true]) assert.ok(A['p5' + f] > A['p4' + f], `${id}: Stufe 5 stärker ${A['p5' + f]} > ${A['p4' + f]}`);
 });
@@ -185,4 +185,26 @@ test('Erfahrung: gesperrte Stufen lassen sich nicht kaufen, Freischalten kostet 
 });
 test('Erfahrung: eine laufende Partie von früher behält ihre Stufen', () => {
   const w = W(); up(w, w.do({ a: 'build', type: 'eis', x: 556, y: 257 }), [2, 4, 0]); up(w, w.do({ a: 'build', type: 'eis', x: 357, y: 321 }), [3, 0, 1]); w.do({ a: 'build', type: 'nuss', x: 151, y: 228 }); const P = new Profil(), v = World.load(JSON.parse(JSON.stringify(w.save()))); v.prof = P; assert.ok(P.erbe(v)); assert.deepEqual(P.auf, { eis: [3, 4, 1] }); assert.ok(!P.erbe(v)); v.coins = 1e5; assert.equal(v.do({ a: 'up', id: 1, path: 1 }), false); for (const p of [0, 1, 2]) assert.ok(P.stufe('eis', p) < 5);
+});
+// ───── Schritt 5: Technik ─────
+const T5 = (w, type, x, y, t = [0, 0, 0], ax, ay) => { const id = w.do({ a: 'build', type, x, y }); up(w, id, t); if (ax != null) assert.ok(w.do({ a: 'aim', id, x: ax, y: ay })); return w.tower(id); };
+test('Mörseraffe: trifft nur am Zielpunkt, der bleibt auf der Karte und übersteht Speichern', () => {
+  const w = W(), t = T5(w, 'moerser', 357, 321), q = PATH.at(700, {}); assert.ok(PATH.dist(t.ax, t.ay) < 3, 'zielt von selbst auf den Weg'); assert.ok(w.do({ a: 'aim', id: t.id, x: q.x, y: q.y })); const a = gel(w, 6, 700), b = gel(w, 6, 300); w.stop(a, 200); w.stop(b, 200); for (const g of [a, b]) g.stopT = 1e9; run(w, 3); assert.ok(a.c < 6 && b.c === 6, `${a.c} ${b.c}`);
+  assert.ok(w.do({ a: 'aim', id: t.id, x: -90, y: 9e3 })); assert.deepEqual([t.ax, t.ay], [0, 560]); assert.equal(w.do({ a: 'aim', id: w.do({ a: 'build', type: 'nuss', x: 151, y: 228 }), x: 1, y: 1 }), false, 'nur mit Zielpunkt'); w.phase = 'build'; w.gels = []; const v = World.load(JSON.parse(JSON.stringify(w.save()))).tower(t.id); assert.deepEqual([v.ax, v.ay], [0, 560]);
+});
+test('Doppeldecker: kreist über der Karte, Jagdpilot fliegt zum Stärksten, die Bahn passt immer aufs Feld', () => {
+  const w = W(), t = T5(w, 'doppel', 60, 228); assert.ok(t.ax >= t.st.flug.rx && t.ax <= MAP.w - t.st.flug.rx); const g = gel(w, 6, 300); g.stopT = 1e9; let far = 0, x0 = 1e9, x1 = -1e9; for (let i = 0; i < 700; i++) { w.step(); x0 = Math.min(x0, t.fx); x1 = Math.max(x1, t.fx); far = Math.max(far, Math.abs(t.fx - t.ax), Math.abs(t.fy - t.ay)); if (g.dead) break; } assert.ok(x1 - x0 > 200 && far < 175, `${x0} ${x1} ${far}`); assert.ok(t.pops > 0);
+  const v = W(), j = T5(v, 'doppel', 60, 228, [0, 0, 5]), k = gel(v, 14, 1400); k.stopT = 1e9; k.hp = 1e6; for (let i = 0; i < 400; i++) v.step(); assert.ok(Math.hypot(j.fx - k.x, j.fy - k.y) < 130, 'bleibt über dem Brocken'); assert.ok(j.pops > 0);
+  assert.equal(T5(W(), 'doppel', 60, 228, [0, 0, 0]).st.aim, ''); assert.equal(T5(W(), 'doppel', 60, 228, [0, 0, 1]).st.aim, 'bahn');
+});
+test('Wasserwerfer: folgt dem Finger mit begrenzter Drehung, auf Fest bleibt er stehen', () => {
+  const w = W(), a = T5(w, 'wasser', 556, 257), b = T5(w, 'wasser', 357, 321), q = PATH.at(700, {}); assert.equal(a.mode, 'finger'); assert.ok(w.do({ a: 'mode', id: b.id, mode: 'fest' })); const bx = [b.ax, b.ay]; assert.ok(w.do({ a: 'finger', x: q.x, y: q.y })); assert.deepEqual([a.ax, a.ay], [q.x, q.y]); assert.deepEqual([b.ax, b.ay], bx); assert.deepEqual(w.jets(), [a]);
+  const g = gel(w, 6, 700); g.stopT = 1e9; const d0 = a.dir; w.step(); assert.ok(Math.acos(Math.min(1, Math.cos(a.dir - d0))) <= a.st.turn / 50 + 1e-6, 'dreht sich, springt nicht'); run(w, 4); assert.ok(g.dead || g.c < 6); assert.ok(a.pops > 0); w.do({ a: 'mode', id: a.id, mode: 'fest' }); assert.equal(w.do({ a: 'finger', x: 1, y: 1 }), false); w.phase = 'build'; w.gels = []; const v = World.load(JSON.parse(JSON.stringify(w.save()))); assert.equal(v.tower(a.id).mode, 'fest'); assert.equal(v.tower(a.id).ax, a.ax);
+});
+test('Papageienpost: bringt Münzen und macht die längste Wartezeit sofort bereit', () => {
+  for (const [L, m, n] of [[4, 600, 1], [5, 1200, 2]]) { const w = W(), p = B(w, 'blasrohr', 357, 321, L), a = B(w, 'nuss', 151, 228, 4), b = B(w, 'eis', 556, 257, 4), c = B(w, 'trommel', 60, 228, 4); gel(w, 6, 300); p.cd = 0; [a.cd, b.cd, c.cd] = [500, 900, 200]; const m0 = w.coins; assert.ok(w.do({ a: 'abil', id: 'post' })); assert.equal(w.coins - m0, m); assert.equal(b.cd, 0); assert.equal(a.cd, n > 1 ? 0 : 500); assert.equal(c.cd, 200); assert.equal(p.cd, tk(ABIL.post.cd)); }
+});
+test('Flutwelle: schiebt Gelees weit zurück, Brocken erst auf Stufe 5 und weniger weit', () => { const w = W(), t = B(w, 'wasser', 357, 321, 5), a = gel(w, 12, 900), b = gel(w, 14, 900); t.cd = 0; t.cool = t.rt = 1e6; a.hp = b.hp = 1e6; assert.ok(w.do({ a: 'abil', id: 'welle' })); let ra = 0, rb = 0; for (let i = 0; i < 400; i++) { const [p, q] = [a.s, b.s]; w.step(); if (!a.dead) ra = Math.max(ra, p - a.s); rb = Math.max(rb, q - b.s); } assert.ok(ra > 40 && rb > 40, `${ra} ${rb}`); const v = W(), u = B(v, 'wasser', 357, 321, 4), c = gel(v, 6, 900), d = gel(v, 14, 900); u.cd = 0; u.cool = u.rt = 1e6; d.hp = 1e6; v.do({ a: 'abil', id: 'welle' }); let rc = 0, rd = 0; for (let i = 0; i < 400; i++) { const [p, q] = [c.s, d.s]; v.step(); if (!c.dead) rc = Math.max(rc, p - c.s); rd = Math.max(rd, q - d.s); } assert.ok(rc > 140 && rd <= 0, `${rc} ${rd}`); });
+test('Technik-Affen: Laden mitten in der Partie ergibt dasselbe wie Durchspielen', () => {
+  const mk = re => { let w = new World({ diff: 'mittel', coins: 1e5, round: 30 }); for (const [ty, x, y, t] of [['blasrohr', 151, 228, [2, 4, 0]], ['moerser', 357, 321, [0, 2, 4]], ['doppel', 630, 224, [2, 0, 4]], ['wasser', 556, 257, [0, 4, 2]]]) T5(w, ty, x, y, t); const O = []; for (let r = 30; r <= 38 && !w.over(); r++) { if (re) w = World.load(JSON.parse(JSON.stringify(w.save()))); w.do({ a: 'start' }); let n = 0; while (w.phase === 'fight' && n++ < 20000) { w.step(); if (n % 200 === 0) { w.do({ a: 'finger', x: 300 + n % 500, y: 250 }); for (const id of ['welle', 'post']) w.do({ a: 'abil', id }); } w.ev.length = 0; } assert.ok(n < 20000, 'Runde endet'); O.push([w.coins, w.lives, w.popped, ...w.towers.map(t => t.pops)]); } return O; }; assert.deepEqual(mk(1), mk(0));
 });

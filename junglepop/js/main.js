@@ -64,8 +64,8 @@ class App {
 
   // ───── Platzieren ─────
   cost(type) { return this.w.price((TOWERS[type] || HEROES[type]).cost); }
-  arm(type) { const he = HEROES[type] && this.w.hero(); if (he) { this.cancelPlace(); this.select(he.id); return false; } const c = this.cost(type) - this.w.coins; if (c > 0) { this.snd('no'); this.hud.shake(type); this.hud.toast(`Es fehlen noch ${c} Münzen`); return false; } this.select(0); this.place = { type, x: 0, y: 0, ok: false, hold: false, last: null }; this.hud.placing(this.place); this.snd('grab'); return true; }
-  cancelPlace() { $('#bar').classList.remove('del'); if (!this.place && !this.drag) return; this.place = null; this.drag = null; this.view.place = null; this.hud.placing(null); this.hud.hush(); }
+  arm(type) { const he = HEROES[type] && this.w.hero(); if (he) { this.cancelPlace(); this.select(he.id); return false; } const c = this.cost(type) - this.w.coins; if (c > 0) { this.snd('no'); this.hud.shake(type); this.hud.toast(`Es fehlen noch ${c} Münzen`); return false; } this.select(0); this.zielAus(); this.place = { type, x: 0, y: 0, ok: false, hold: false, last: null }; this.hud.placing(this.place); this.snd('grab'); return true; }
+  cancelPlace() { $('#bar').classList.remove('del'); this.zielAus(); if (!this.place && !this.drag) return; this.place = null; this.drag = null; this.view.place = null; this.hud.placing(null); this.hud.hush(); }
   // Vorschau unter (bzw. mit lift über) dem Finger
   ghost(px, py, lift) { const s = this.view.st, top = this.safe.st + 4, off = lift * Math.min(56, Math.max(0, (py - top) * .75)); this.put(...s.toMap(px, py - off)); }
   put(x, y) {
@@ -80,7 +80,14 @@ class App {
     P.hold = true; P.drag ||= drag; this.look(); this.hud.placing(P); if (P.ok) { if (neu) this.hud.toast('Passt der Platz? Dann tippe auf den Haken'); } else this.hud.toast(this.set.fein ? `${P.why} · Wische, um mich fein zu schieben` : P.why, neu ? 2800 : 1500);
   }
   R(ty) { return (this.rs ||= {})[ty] ||= stats(ty, [0, 0, 0]).R; }
-  drop() { const P = this.place; if (P?.ok && this.view.place && this.cmd({ a: 'build', type: P.type, x: P.x, y: P.y })) { this.cancelPlace(); this.view.arrows = false; return true; } return false; }
+  drop() { const P = this.place; const id = P?.ok && this.view.place && this.cmd({ a: 'build', type: P.type, x: P.x, y: P.y }); if (!id) return false; this.cancelPlace(); this.view.arrows = false; this.gebaut(id); return true; }
+  // ───── Zielpunkt setzen ───── Mörser, feste Wasserwerfer und Flugbahn: antippen oder ziehen, Loslassen setzt
+  zielen(id) { const t = this.w.tower(id); if (!t?.st.aim) return; this.select(0); this.cancelPlace(); this.view.zielen = id; this.hud.zielt(true); this.snd('grab'); this.hud.toast({ punkt: 'Tippe dorthin, wo die Nüsse einschlagen sollen', bahn: 'Tippe auf die neue Mitte der Flugbahn', strahl: 'Tippe dorthin, wohin der Strahl zielen soll' }[t.st.aim], 8000); }
+  zielAus() { if (!this.view.zielen) return; this.view.zielen = 0; if (this.drag?.zi) this.drag = null; this.hud.zielt(false); this.hud.hush(); }
+  zielAuf(px, py) { const [x, y] = this.view.st.toMap(px, py); this.w.do({ a: 'aim', id: this.view.zielen, x, y }); }
+  // Wasserwerfer folgen dem Finger, egal ob gerade eine Runde läuft
+  finger(px, py) { const [x, y] = this.view.st.toMap(px, py); if (!this.w.do({ a: 'finger', x, y })) return false; this.view.finger = { x, y, t: .5 }; return true; }
+  gebaut(id) { const t = this.w.tower(id); if (t?.st.kind === 'mortar') this.zielen(id); else if (t?.st.kind === 'jet' && !this.fgs) { this.fgs = 1; this.hud.toast('Tippe oder wische auf der Karte: Der Strahl folgt deinem Finger', 5000); } }
   confirm() { const P = this.place; if (!P) return; if (!P.ok || !this.view.place) { this.snd('no'); this.hud.toast(P.why || 'Wähle zuerst einen Platz'); return; } if (!this.drop()) this.cancelPlace(); }
 
 
@@ -94,29 +101,33 @@ class App {
     const inBar = x => x > this.W - this.safe.sr - this.barW, FEIN = 1 / 3;
     addEventListener('pointermove', e => {
       const d = this.drag; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y, l = Math.hypot(dx, dy);
+      if (d.zi) return this.zielAuf(e.clientX, e.clientY); if (d.frei && (l > 12 || d.fi)) d.fi = this.finger(e.clientX, e.clientY);
       if (d.nud) { if (l > 5) d.mv = 1; if (d.mv) { const s = this.view.st; this.put(d.nud[0] + dx / s.z * FEIN, d.nud[1] + dy / s.z / .848 * FEIN); } return; }
       if (d.card && !d.on) { if (l < 8) return; if ($('#cards').classList.contains('scr') && Math.abs(dx) < 12 && Math.abs(dy) > Math.abs(dx)) { if (l > 10) this.drag = null; return; } if (!this.arm(d.type)) { this.drag = null; return; } d.on = 1; this.drag = d; }
       if (d.card || d.pl) { if (!d.on && l > 10) d.on = 1; if (d.pl) d.lift = d.on ? Math.min(1, (d.lift || 0) + .12) : 0; const B = inBar(e.clientX); if (!B) d.out = 1; $('#bar').classList.toggle('del', !!d.out && B); this.ghost(e.clientX, e.clientY, d.card ? 1 : d.lift); } else if (l > 12) d.mv = 1;
     });
     addEventListener('pointerup', e => {
-      const d = this.drag; if (!d || d.id !== e.pointerId) return; this.drag = null; $('#bar').classList.remove('del');
+      const d = this.drag; if (!d || d.id !== e.pointerId) return; this.drag = null; $('#bar').classList.remove('del'); if (d.zi) { this.zielAuf(e.clientX, e.clientY); this.zielAus(); this.snd('build'); this.store(); return; } if (d.fi) this.store();
       if (d.card) { if (!d.on) { if (HEROES[d.type] && this.w.hero()?.id === this.hud.tid && this.hud.tid) this.select(0); else if (this.place?.type === d.type) this.cancelPlace(); else if (this.arm(d.type)) this.hud.toast('Tippe auf einen Platz auf der Wiese'); return; } if (inBar(e.clientX)) this.cancelPlace(); else this.rest(true); return; }
       if (d.nud) { const P = this.place; if (!P) return; if (d.mv) return this.rest(); if (!P.drag) { this.ghost(e.clientX, e.clientY, 0); return this.rest(); } const [gx, gy] = this.view.st.toPx(P.x, P.y); if (P.ok && !this.set.haken && Math.hypot(e.clientX - gx, e.clientY - gy + 14) < 44) return this.rest(); this.hud.toast(this.set.haken && P.ok ? 'Tippe auf den Haken zum Bauen' : 'Wische, um mich fein zu schieben'); return; }
       if (d.pl) { if (d.out && inBar(e.clientX)) this.cancelPlace(); else this.rest(); return; } if (!d.mv) this.tap(e.clientX, e.clientY);
     });
-    addEventListener('pointercancel', e => { const d = this.drag; if (d?.id !== e.pointerId) return; $('#bar').classList.remove('del'); if (d.nud) { this.drag = null; return; } if (d.on || d.pl) this.cancelPlace(); this.drag = null; });
-    gl.addEventListener('pointerdown', e => { if (this.scr !== 'game' || this.paused || this.w.over() || this.view.scene) return; if (this.drag) return this.cancelPlace(); const P = this.place, d = this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (!P) return; if (P.hold && this.set.fein) d.nud = [P.x, P.y]; else { d.pl = 1; this.ghost(e.clientX, e.clientY, 0); } });
+    addEventListener('pointercancel', e => { const d = this.drag; if (d?.id !== e.pointerId) return; $('#bar').classList.remove('del'); if (d.nud || d.zi) { this.drag = null; return; } if (d.on || d.pl) this.cancelPlace(); this.drag = null; });
+    gl.addEventListener('pointerdown', e => { if (this.scr !== 'game' || this.paused || this.w.over() || this.view.scene) return; if (this.drag) return this.cancelPlace(); const P = this.place, d = this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (this.view.zielen) { d.zi = 1; return this.zielAuf(e.clientX, e.clientY); } if (!P) { d.frei = 1; if (!this.wer(e.clientX, e.clientY)) d.fi = this.finger(e.clientX, e.clientY); return; } if (P.hold && this.set.fein) d.nud = [P.x, P.y]; else { d.pl = 1; this.ghost(e.clientX, e.clientY, 0); } });
     gl.addEventListener('pointermove', e => { if (this.place && !this.place.hold && !this.drag && e.pointerType === 'mouse') this.ghost(e.clientX, e.clientY, 0); });
     gl.addEventListener('webglcontextlost', e => { e.preventDefault(); this.paused = true; this.hud.dialog('<h2>Grafik unterbrochen</h2><p>Das iPhone hat die Grafik angehalten. Du machst am Anfang dieser Runde weiter.</p><div class="pair"><button class="y" data-a="y">Weiterspielen</button></div>', { y: () => location.reload() }); });
-    addEventListener('keydown', e => { if (this.scr !== 'game' || e.repeat) return; const k = e.key; if (k === 'Escape') { if (this.modal) { if (this.paused) this.resume(); } else if (this.place) this.cancelPlace(); else if (this.hud.tid) this.select(0); else this.pause(); } else if (!this.modal && k === ' ') { e.preventDefault(); this.go(); } else if (!this.modal && (k === '0' || TOWER_IDS[k - 1])) this.arm(k === '0' ? HERO_IDS[0] : TOWER_IDS[k - 1]); });
+    addEventListener('keydown', e => { if (this.scr !== 'game' || e.repeat) return; const k = e.key; if (k === 'Escape') { if (this.modal) { if (this.paused) this.resume(); } else if (this.place || this.view.zielen) this.cancelPlace(); else if (this.hud.tid) this.select(0); else this.pause(); } else if (!this.modal && k === ' ') { e.preventDefault(); this.go(); } else if (!this.modal && (k === '0' || TOWER_IDS[k - 1])) this.arm(k === '0' ? HERO_IDS[0] : TOWER_IDS[k - 1]); });
   }
-  tap(px, py) { const s = this.view.st; let b = 0, bv = 1e9; for (const t of this.w.towers) { const [fx, fy] = s.toPx(t.x, t.y), h = 46 * s.z; if (Math.abs(px - fx) <= Math.max(23, 27 * s.z) && py <= fy + 14 && py >= fy - Math.max(44, h * 1.15)) { const d = Math.hypot(px - fx, py - fy); if (d < bv) { bv = d; b = t.id; } } } if (b && b !== this.hud.tid) this.select(b); else this.select(0); }
+  tap(px, py) { const b = this.wer(px, py); if (b && b !== this.hud.tid) this.select(b); else this.select(0); }
+  // Affe unter dem Finger. Ein Doppeldecker lässt sich am Platz und in der Luft antippen.
+  wer(px, py) { const s = this.view.st; let b = 0, bv = 1e9; for (const t of this.w.towers) for (const luft of t.st.kind === 'plane' ? [0, 1] : [0]) { const m = luft && this.view.M.get(t.id); if (luft && !(m?.ph > 20)) continue; const [fx, fy] = m ? s.toPx(m.px, m.py, m.ph) : s.toPx(t.x, t.y), h = 46 * s.z; if (Math.abs(px - fx) <= Math.max(23, 27 * s.z) && py <= fy + 14 && py >= fy - Math.max(44, h * 1.15)) { const d = Math.hypot(px - fx, py - fy); if (d < bv) { bv = d; b = t.id; } } } return b; }
 
   // ───── Ablauf ─────
   flush() { const w = this.w, E = w.ev; if (!E.length) return; for (let i = 0; i < E.length; i++) { const e = E[i]; this.view.on(e, w); this.sound(e); if (e.k === 'ep') this.keepProf(); else if (e.k === 'end') { this.hud.bonus(e.bonus); } else if (e.k === 'won' || e.k === 'lost') { this.over = e.k; } else if (e.k === 'leak') this.leaks = (this.leaks || 0) + e.n; } const end = E.some(e => e.k === 'end'), fin = this.over; E.length = 0; this.over = null; if (end || fin) { this.store(); this.autoT = 0; } if (fin === 'won') { (this.set.won ||= {})[w.diff] = 1; save.keep(); } if (fin) { this.select(0); this.cancelPlace(); this.tips.stop(); this.snd(fin === 'won' ? 'sieg' : 'verloren'); const W = this.w; this.late.push([fin === 'won' ? 1.6 : .9, () => { if (this.w === W && this.scr === 'game') this.hud.result(fin === 'won'); }]); } }
   sound(e) {
     const a = this.audio, k = e.k, ty = e.t?.type;
     if (k === 'hit') a.pop(e.c1 <= 0); else if (k === 'throw') { if (ty === 'nuss') a.play('wurf'); a.play(ty); } else if (k === 'beam') a.play('strahl'); else if (k === 'swoop') a.play('rochen'); else if (k === 'fuse') a.play('fusion'); else if (k === 'grad') a.play(e.look ? 'big' : 'level'); else if (k === 'opfer') a.play('opfer'); else if (k === 'ping') a.play('pling'); else if (k === 'burst') a.play(e.c >= 12 ? 'brocken' : 'knack'); else if (k === 'rain') a.play('nuss'); else if (k === 'wave') a.play(e.hot && !e.t ? 'glut' : 'trommel'); else if (k === 'fire' || k === 'fires' || k === 'burn') a.play('glut');
+    else if (k === 'lob' && (e.mrs || e.fall || e.flasche)) a.play(e.mrs ? 'moerser' : e.fall ? 'abwurf' : 'flasche'); else if (k === 'ring') a.play('bordnuss'); else if (k === 'jet') a.play('wasser'); else if (k === 'beben') a.play('beben'); else if (k === 'boom' && (e.by === 'moerser' || e.by === 'wasser')) a.play(e.by === 'wasser' ? 'platsch' : 'nussknall');
     else if (k === 'lob') a.play(e.rocket ? 'rakete' : e.komet ? 'komet' : 'wurf'); else if (k === 'stick') a.play('kleb'); else if (k === 'smoke') a.play('puff'); else if (k === 'boom') a.play(e.art ? 'b' + e.art : e.F > 80 ? 'gross' : e.small ? 'klein' : 'boeller'); else if (k === 'ice' || k === 'rays') a.play('eis'); else if (k === 'frost') a.play('frost'); else if (k === 'shard') a.play('splitter');
     else if (k === 'up') a.play(e.t.tiers[e.path] >= 5 ? 'big' : 'up'); else if (k === 'level') a.play(e.look ? 'big' : 'level'); else if (k === 'build' || k === 'sell' || k === 'start') a.play(k); else if (k === 'end') a.play('ende'); else if (k === 'leak') a.play('leck'); else if (k === 'abil') a.play(e.id, { n: e.L >= 5 ? 4 : 2 });
   }

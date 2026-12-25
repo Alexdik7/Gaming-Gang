@@ -2,6 +2,27 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.7.0: Vier Technik-Affen
+
+| Affe | Preis (Leicht) | Reichweite | Stärke | Schwäche |
+|---|---:|---|---|---|
+| Blasrohrschütze | 480 | ganze Karte | einzelne Ziele, Brocken | langsame Schussfolge |
+| Mörseraffe | 620 | ganze Karte | Gruppen am Zielpunkt | trifft nur dort |
+| Doppeldecker | 760 | eigene Flugbahn | Fläche, Bomben | teurer Einstieg |
+| Wasserwerfer | 850 | 430, ab A4 ganze Karte | Dauerstrahl durch alle | nur in eine Richtung |
+
+| Bot | nur bekannte Affen | bekannt und neu im Wechsel | fast nur neue |
+|---|---:|---:|---:|
+| Planer, Schwer | 28/48 (58 %) | 14/24 (58 %) | 9/24 (38 %) |
+| Planer, Mittel | 36/36 | 12/12 | 10/12 |
+
+- 32 feste Strategien auf Leicht, davon 12 mit den neuen Affen, je 6 Varianten: 192/192.
+- Sechs Partien hintereinander ohne Freischaltung (je 12 Bots): Planer 12, 12, 11, 12, 6, 6. Anfänger 9, 10, 0, 0, 0, 0. Praktisch wie in v0.6.0.
+- Anfänger, der wahllos aus allen zehn Affen baut: Leicht 64/96 (67 %, vorher 69 %), Mittel 1/96, Schwer 1/96.
+- Wer nur auf Technik setzt, hat es zwischen Runde 22 und 26 schwer (Frostgelee, Getarnte, Prisma). Ein günstiger Affe am Eingang gleicht das aus.
+- Rechenzeit mit acht voll ausgebauten Technik-Affen und 272 Gelees: 0,3 ms je Schritt, 29 Zeichenaufrufe, 200.000 Dreiecke, am Rechner gemessen. Auf dem iPhone ist die Leistung weiter ungemessen.
+- Wasserstrahlen steuert der Bot auf den vordersten Gegner. Wie gut das mit dem Finger klappt, kann er nicht zeigen.
+
 ## v0.6.0: Tempo der Gelees wie bei Bloons TD 6
 
 Kirsche läuft 50 Einheiten je Sekunde (vorher 64), alle anderen im selben Verhältnis dazu wie bei Bloons TD 6 (`js/data/gels.js`).

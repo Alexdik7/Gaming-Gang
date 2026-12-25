@@ -1,4 +1,4 @@
-// Affen: Preise, Texte und Wirkung aller 90 Ausbauten. Zahlen aus docs/MASTERPROMPT-1.md, Änderungen in docs/BALANCE.md.
+// Affen: Preise, Texte und Wirkung aller Ausbauten (je Affe 15). Zahlen aus docs/MASTERPROMPT-1.md, Änderungen in docs/BALANCE.md.
 import { tk } from '../config.js';
 import { S, E, I as ICE, H, M } from './gels.js';
 import { HERO } from './heroes.js';
@@ -54,6 +54,39 @@ export const TOWERS = {
       { name: 'Haftladungen', ups: [U('Langer Arm', 125, 'Wirft weiter.'), U('Knallpulver', 240, 'Sterne explodieren leicht und treffen auch Dosen.'), U('Haftladung', 660, 'Jeder vierte Wurf klebt eine Ladung an das stärkste Gelee. Dreifach gegen Brocken.'), U('Kettenladung', 1300, 'Jeder zweite Wurf ist eine große Ladung, vierfach gegen Brocken.'), U('Mondsprengung', 3250, 'Jeder Wurf eine Riesenladung mit 40 Schichten, sechsfach gegen Brocken.')] },
     ],
   },
+  // ───── Technik (Schritt 5): Preise, Texte und Zahlen aus docs/BILDER-AUFTRAG-2.txt, Bild 13 bis 16 ─────
+  blasrohr: {
+    name: 'Blasrohrschütze', cost: 480, role: 'Trifft die ganze Karte', info: 'Schießt lautlos Federpfeile quer über die ganze Karte. Trifft nur ein Gelee, dafür überall.', col: '#8fa3b5',
+    paths: [
+      { name: 'Einzelschuss', ups: [U('Harter Dorn', 170, 'Nimmt 3 Schichten statt 2.'), U('Drachenzahn', 260, 'Nimmt 5 Schichten und knackt Dosen.'), U('Jagdruhe', 720, 'Nimmt 9 Schichten, doppelt gegen Brocken.'), U('Tiefer Atem', 1380, 'Nimmt 25 Schichten, dreifach gegen Brocken.'), U('Lautlose Legende', 3400, 'Ein Pfeil nimmt 90 Schichten. Getroffene Brocken nehmen 6 Sekunden lang mehr Schaden von allen.')] },
+      { name: 'Querschläger', ups: [U('Weitblick', 140, 'Sieht getarnte Gelees.'), U('Abpraller', 240, 'Der Pfeil springt auf 2 weitere Gelees.'), U('Zickzack', 640, 'Springt auf 5 Gelees und nimmt je 3 Schichten.'), U('Papageienpost', 1260, 'Springt auf 8 Gelees. Neue Fähigkeit: Papageienpost bringt Münzen und macht eine andere Fähigkeit bereit.'), U('Postmeister', 3150, 'Springt auf 14 Gelees, je 5 Schichten. Die Papageienpost bringt doppelt so viel.')] },
+      { name: 'Schnellfeuer', ups: [U('Kurzer Zug', 150, 'Schießt 20 % schneller.'), U('Pfeilgurt', 250, 'Schießt 45 % schneller als am Anfang.'), U('Doppelrohr', 680, 'Zwei Rohre, zwei Ziele gleichzeitig.'), U('Pustewerk', 1320, 'Ein Blasebalg pustet ohne Pause, 5 Pfeile pro Sekunde.'), U('Federsturm', 3300, 'Zwölf Pfeile pro Sekunde auf die ganze Karte, je 3 Schichten.')] },
+    ],
+  },
+  moerser: {
+    name: 'Mörseraffe', cost: 620, role: 'Zielpunkt selbst wählen', info: 'Du legst den Zielpunkt fest. Dorthin fliegen Knallnüsse, egal wie weit.', col: '#c98f3c',
+    paths: [
+      { name: 'Riesenknall', ups: [U('Dicke Nuss', 180, 'Größere Explosion.'), U('Schwarzer Kern', 270, 'Nimmt 3 Schichten.'), U('Donnerrohr', 740, 'Sehr große Explosion mit 5 Schichten.'), U('Bergknaller', 1400, 'Betäubt alles im Kreis eine Sekunde lang, 8 Schichten.'), U('Erdbeben', 3500, 'Jeder Einschlag bebt dreimal nach, je 15 Schichten, vierfach gegen Brocken.')] },
+      { name: 'Trommelfeuer', ups: [U('Schneller Nachschub', 160, 'Schießt 20 % schneller.'), U('Eingespielt', 260, 'Schießt 45 % schneller als am Anfang und trifft genauer.'), U('Zwillingsmörser', 700, 'Zwei Mörser schießen abwechselnd.'), U('Trommelfeuer', 1340, 'Drei Rohre, je 3 Schichten. Neue Fähigkeit: Trommelfeuer entlang des Weges.'), U('Himmelsorgel', 3400, 'Acht Rohre ohne Pause, je 4 Schichten. Das Trommelfeuer deckt die ganze Karte ab.')] },
+      { name: 'Brand', ups: [U('Glutnuss', 170, 'Getroffene Gelees brennen kurz weiter.'), U('Leuchtnuss', 260, 'Trifft und enttarnt alles im Kreis.'), U('Feuerteppich', 680, 'Der Boden brennt 4 Sekunden.'), U('Schälfeuer', 1300, 'Entfernt Zuckerguss und Nachwachsen, das Feuer nimmt 3 Schichten pro Sekunde.'), U('Glutmeer', 3250, 'Riesiges Flammenfeld am Zielpunkt, das nie ausgeht.')] },
+    ],
+  },
+  doppel: {
+    name: 'Doppeldecker', cost: 760, role: 'Kreist über der Karte', info: 'Fliegt seine Runden über der Karte und schießt auf alles unter sich.', col: '#e2b23a',
+    paths: [
+      { name: 'Bordgeschütz', ups: [U('Mehr Nüsse', 190, 'Schießt 10 statt 8 Nüsse im Kreis.'), U('Spitze Kerne', 290, 'Nimmt 2 Schichten.'), U('Ringfeuer', 780, '16 Nüsse im Kreis.'), U('Rotfeder', 1480, 'Schießt doppelt so schnell, je 3 Schichten.'), U('Himmelsschwarm', 3700, 'Vier kleine Begleitflieger, Dauerfeuer, je 6 Schichten.')] },
+      { name: 'Bomben', ups: [U('Knallfrucht an Bord', 200, 'Wirft alle 3 Sekunden eine Knallfrucht ab.'), U('Zielgerät', 280, 'Wirft genau über den Gelees ab.'), U('Bombenkette', 800, 'Wirft 4 Früchte hintereinander.'), U('Melonenbomber', 1500, 'Wirft große Melonen, 5 Schichten. Neue Fähigkeit: Bombenteppich über dem ganzen Weg.'), U('Riesenmelone', 3800, 'Jede Melone nimmt 14 Schichten, fünffach gegen Brocken. Der Bombenteppich ist doppelt so breit.')] },
+      { name: 'Zielsuche', ups: [U('Lotsenkarte', 120, 'Die Flugbahn lässt sich verschieben.'), U('Adlerauge', 200, 'Sieht getarnte Gelees.'), U('Heimkehrer', 760, 'Die Nüsse suchen sich ihr Ziel.'), U('Schwarmleiter', 1450, 'Folgt dem stärksten Gelee, 3 Schichten.'), U('Falke der Lüfte', 3750, 'Bleibt über den Brocken und schießt 20 Zielnüsse pro Sekunde.')] },
+    ],
+  },
+  wasser: {
+    name: 'Wasserwerfer', cost: 850, role: 'Strahl folgt dem Finger', info: 'Sein Wasserstrahl zielt dorthin, wo du hintippst, und trifft alles auf der Linie.', col: '#2f8fe8',
+    paths: [
+      { name: 'Druckstrahl', ups: [U('Enge Düse', 200, 'Der Strahl trifft 3 Gelees mehr.'), U('Hochdruck', 310, 'Nimmt 2 Schichten.'), U('Schneidstrahl', 850, 'Durchdringt jede Hülle, 3 Schichten.'), U('Wasserlanze', 1600, 'Trifft alles auf der Linie bis zum Kartenrand, 6 Schichten.'), U('Gezeitenkanone', 3900, 'Ein gewaltiger Dauerstrahl, 12 Schichten, dreifach gegen Brocken.')] },
+      { name: 'Wasserraketen', ups: [U('Sprühkopf', 180, 'Der Strahl spritzt auf die Nachbarn.'), U('Schaumtank', 280, 'Getroffene Gelees werden langsamer.'), U('Flaschenrakete', 820, 'Zusätzlich eine Wasserrakete pro Sekunde.'), U('Raketenbock', 1550, 'Drei Raketen, je 6 Schichten. Neue Fähigkeit: Flutwelle.'), U('Springflut', 3800, 'Acht Raketen auf einmal, je 10 Schichten. Die Flutwelle rollt zweimal.')] },
+      { name: 'Sperrfeuer', ups: [U('Leichter Griff', 130, 'Der Strahl dreht sich schneller zum Finger.'), U('Zweiter Schlauch', 330, 'Zwei Strahlen nebeneinander.'), U('Fächerdüse', 820, 'Fünf Strahlen im Fächer.'), U('Regenmacher', 1500, 'Nimmt 2 Schichten. Die Strahlen schieben kleine Gelees zurück.'), U('Monsun', 3700, 'Zwölf Strahlen, je 3 Schichten, die alles bis Traube zurückspülen.')] },
+    ],
+  },
 };
 export const TOWER_IDS = Object.keys(TOWERS);
 // Fähigkeiten: frei ab Stufe 4 im mittleren Pfad, Stufe 5 verstärkt. cd = Wartezeit in Kampfsekunden, nach dem Kauf läuft davon ein Drittel.
@@ -64,6 +97,10 @@ export const ABIL = {
   winter: { name: 'Inselwinter', type: 'eis', path: 1, cd: 30, info: 'Schneesturm auf der ganzen Karte.', lv: { 4: { n: 2, f: .35 }, 5: { n: 4, f: .45 } } },
   schauer: { name: 'Kometenschauer', type: 'stern', path: 1, cd: 30, info: 'Kometen stürzen auf die dichtesten Stellen der Karte.', lv: { 4: { n: 7, gap: .16, pre: 0, D: 3, F: 66, Z: 12 }, 5: { n: 14, gap: .11, pre: 0, D: 4, F: 80, Z: 16 } } },
   sabo: { name: 'Sabotage', type: 'schatten', path: 1, cd: 34, info: 'Alle Gelees laufen nur noch halb so schnell, auch die großen Brocken.', lv: { 4: { t: 6, f: .5 }, 5: { t: 10, f: .55, big: .2 } } },
+  post: { name: 'Papageienpost', type: 'blasrohr', path: 1, cd: 70, info: 'Der Papagei bringt Münzen, und die Fähigkeit mit der längsten Wartezeit ist sofort bereit.', lv: { 4: { m: 600, n: 1 }, 5: { m: 1200, n: 2 } } },
+  trommelf: { name: 'Trommelfeuer', type: 'moerser', path: 1, cd: 30, info: 'Knallnüsse schlagen entlang des Weges ein.', lv: { 4: { n: 14, gap: .12, D: 3, F: 70, Z: 20 }, 5: { n: 30, gap: .08, D: 6, F: 84, Z: 24 } } },
+  teppich: { name: 'Bombenteppich', type: 'doppel', path: 1, cd: 36, info: 'Fliegt einmal den ganzen Weg ab und wirft Melonen.', lv: { 4: { n: 20, D: 5, F: 74, Z: 20, bx: 2 }, 5: { n: 40, D: 8, F: 80, Z: 24, bx: 5, two: 1 } } },
+  welle: { name: 'Flutwelle', type: 'wasser', path: 1, cd: 34, info: 'Eine Welle rollt den Weg entlang und schiebt alles zurück.', lv: { 4: { n: 1, D: 4, bx: 1, push: 150 }, 5: { n: 2, D: 8, bx: 3, push: 170, big: 1 } } },
   feuer: { name: 'Schnellfeuer', type: 'kiko', lvl: 3, cd: 32, info: 'Kiko schießt eine Zeit lang viermal so schnell.' },
   riese: { name: 'Riesenkirsche', type: 'kiko', lvl: 10, slot: 'cd2', cd: 48, info: 'Eine riesige Kirsche rollt den ganzen Weg entlang.' },
   sturz: { name: 'Sternensturz', type: 'himmel', lvl: 1, cd: 36, min: 20, info: 'Verbraucht den ganzen Sternenstaub auf einmal. Je voller der Vorrat, desto mehr Sterne fallen.' },
@@ -163,6 +200,38 @@ const BUILD = {
     if (c >= 2) { s.pop = { F: 36, D: 1, Z: 4, dt: E | s.dt }; if (s.dt) s.dt |= E; s.sec = a >= 2 ? { ...s.sec, n: 2 } : null; }
     if (c >= 3) s.stick = pick(c, { 3: { every: 4, D: 10, bx: 3, F: 44, sD: 2, Z: 6 }, 4: { every: 2, D: 16, bx: 4, F: 60, sD: 3, Z: 12 }, 5: { every: 1, D: 40, bx: 6, F: 82, sD: 5, Z: 22 } });
     if (c >= 5) { I = .8; s.R = 225; }
+    s.I = tk(I); return s;
+  },
+  // all = reicht über die ganze Karte, aim = Zielpunkt, Strahl oder Flugbahn lässt sich auf der Karte setzen
+  blasrohr(a, b, c) {
+    const s = { kind: 'nut', all: 1, vel: 2600, dt: a >= 2 ? 0 : S, bx: [1, 1, 1, 2, 3, 3][a], see: b >= 1, R: 2000, D: [2, 3, 5, 9, 25, 90][a], first: 0, sec: null, shots: [0], crit: null, spread: 1, weak: a >= 5 ? tk(6) : 0 }; let I = [1.2, 1.2, 1.2, 1.3, 1.6, 1.8][a] * [1, .8, .55][Math.min(2, c)];
+    if (b >= 2) { s.chain = { n: [2, 5, 8, 14][b - 2], d: b >= 4 ? 170 : 130, D: [2, 3, 3, 5][b - 2] }; if (b >= 3) s.D = Math.max(s.D, s.chain.D); }
+    if (c >= 3) s.shots = [0, tk(.08)];
+    if (c >= 4) { s.shots = [0]; s.D = (c >= 5 ? 3 : 2) + a; I = c >= 5 ? .08 : .2; }
+    s.I = tk(I); return s;
+  },
+  moerser(a, b, c) {
+    const s = { kind: 'mortar', all: 1, aim: 'punkt', dt: E, bx: a >= 5 ? 4 : 1, R: 2000, F: [54, 70, 70, 104, 118, 140][a], D: [2, 2, 3, 5, 8, 15][a], Z: [10, 14, 14, 26, 34, 44][a], pre: 0, shots: [0], size: a, streu: b >= 2 ? 6 : 22, stop: a >= 4 ? tk(1) : 0, beben: a >= 5 ? { n: 3, gap: tk(.32) } : null, reveal: c >= 2, peel: c >= 4, dot: c >= 1 && c < 3 ? { n: 2, gap: tk(.6), D: 1 } : null, burn: null, sea: null }; let I = 1.9 * [1, .8, .55][Math.min(2, b)];
+    if (b >= 3) { const [n, gap, D, i] = pick(b, { 3: [1, 0, 2, .52], 4: [3, .2, 3, .96], 5: [8, .13, 4, 1.04] }); s.shots = Array.from({ length: n }, (_, k) => tk(k * gap)); s.D = Math.max(s.D, D); I = i; }
+    if (c >= 3) s.burn = { F: s.F + 8, D: 1, n: 8, gap: tk(.5), Z: 16, open: 1 };
+    if (c >= 4) { s.D = Math.max(s.D, 3); s.F += 14; s.burn = { F: s.F + 8, D: 1, n: 12, gap: tk(.34), Z: 24, open: 1, peel: 1 }; }
+    if (c >= 5) { s.D = 5; s.burn = null; s.sea = { F: 150, D: 3, bx: 2, gap: tk(.4), Z: 60, open: 1, peel: 1 }; }
+    s.I = tk(I); return s;
+  },
+  doppel(a, b, c) {
+    const s = { kind: 'plane', aim: c >= 1 && c < 4 ? 'bahn' : '', dt: S, see: c >= 2, bx: 1, R: 150, w: 15, n: [8, 10, 10, 16, 16, 16][a], D: [1, 1, 2, 2, 3, 6][a], first: 0, sec: null, shots: [0], crit: null, ziel: c >= 3, wing: a >= 5 ? 4 : 0, flug: { v: 235, rx: 165, ry: 125, jagd: c >= 5 ? 2 : c >= 4 ? 1 : 0 }, bomb: null }; let I = 1;
+    if (a >= 4) I = .5; if (a >= 5) { I = .2; s.R = 175; }
+    if (c >= 3) s.R = 175; if (c >= 4) { s.D = Math.max(s.D, 3); I *= .8; } if (c >= 5) { s.n = 2; s.D = 3; s.bx = 3; s.R = 220; I = .1; }
+    if (b >= 1) s.bomb = { every: tk(3), n: b >= 3 ? 4 : 1, D: 2, F: 56, Z: 9, bx: 1 };
+    if (b >= 4) Object.assign(s.bomb, { every: tk(2.6), D: 5, F: 80, Z: 18, mel: 1 }); if (b >= 5) Object.assign(s.bomb, { D: 14, F: 98, Z: 28, bx: 5, mel: 2 });
+    if (s.bomb) Object.assign(s.bomb, { dt: E, pre: 0, see: s.see, ziel: b >= 2, near: b >= 2 ? 60 : 95 });
+    s.I = tk(I); return s;
+  },
+  wasser(a, b, c) {
+    const s = { kind: 'jet', aim: 'strahl', all: a >= 4 ? 1 : 0, dt: a >= 3 ? 0 : S, see: false, bx: a >= 5 ? 3 : 1, R: a >= 4 ? 1200 : 430, D: [1, 1, 2, 3, 6, 12][a], Z: [2, 5, 5, 5, 99, 99][a], w: [12, 12, 12, 12, 16, 26][a], ang: [0], off: [0], shots: [0], turn: [2.4, 6, 6, 8, 8, 8][c], sec: b >= 1 ? { F: 42, D: 1, n: 2 } : null, slow: b >= 2 ? { f: .25, t: tk(1) } : null, push: null, rk: null }; let I = [.25, .25, .25, .25, .4, .3][a];
+    if (b >= 3) { const [n, D, F, Z, bx] = pick(b, { 3: [1, 4, 50, 8, 2], 4: [3, 6, 56, 10, 2], 5: [8, 10, 64, 14, 2] }); s.rk = { every: tk(1), n, D, F, Z, bx, dt: S | E, pre: 0, see: false, rocket: b }; }
+    if (c === 2) s.off = [-9, 9];
+    if (c >= 3) s.ang = [-14, -7, 0, 7, 14]; if (c >= 4) { s.D = Math.max(2, s.D); s.push = { d: 8, max: 3 }; } if (c >= 5) { s.D = 3; s.ang = Array.from({ length: 12 }, (_, k) => (k - 5.5) * 6.4); s.push = { d: 20, max: 6 }; }
     s.I = tk(I); return s;
   },
 };
