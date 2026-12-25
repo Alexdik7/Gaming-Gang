@@ -17,13 +17,16 @@ class Batch { // attrs: { name: Größe }
 export class Gels extends Batch {
   constructor(scene, tex) {
     tex.colorSpace = THREE.NoColorSpace; tex.premultiplyAlpha = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 2;
-    super(scene, 640, { iP: 4, iS: 4, iF: 4 }, new THREE.PlaneGeometry(1, 1, 1, 1).translate(0, .5, 0), {
+    super(scene, 900, { iP: 4, iS: 4, iF: 4 }, new THREE.PlaneGeometry(1, 1, 1, 1).translate(0, .5, 0), {
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { map: { value: tex }, t: { value: 0 } },
       vertexShader: `attribute vec4 iP, iS, iF; varying vec2 u; varying vec4 vF; varying vec2 vC; void main(){ u = uv; vF = iF; vC = vec2(iP.w, iS.w); vec2 q = vec2(position.x * iS.x, position.y * iS.y); float c = cos(iS.z), s = sin(iS.z); q.y -= .42 * iS.y; q = vec2(q.x * c - q.y * s, q.x * s + q.y * c); q.y += .42 * iS.y; vec3 w = vec3(iP.x, 0., iP.y) + vec3(q.x, 0., 0.) + ${CU} * (q.y + iP.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`,
-      fragmentShader: `${HEAD} uniform sampler2D map; uniform float t; varying vec2 u; varying vec4 vF; varying vec2 vC; void main(){ vec4 c = texture2D(map, vec2((vC.x + clamp(u.x, .012, .988)) / 6., u.y)); vec2 p = u - vec2(.5, .47); float r = length(p) * 2.; vec3 k = c.rgb;
+      fragmentShader: `${HEAD} uniform sampler2D map; uniform float t; varying vec2 u; varying vec4 vF; varying vec2 vC; void main(){ float cell = floor(vC.x + .5);
+        if (cell > 17.5) { vec2 q = abs(u - .5) * 2.; float n = cell > 18.5 ? .5 : .32; vec2 e = vec2(max(0., q.x - .94) / .06, q.y); float o = max(length(e * vec2(1., .0) + vec2(0., 1.) * e.y) - 1., 0.); if (q.x > 1. - .03 * smoothstep(.4, 1., q.y)) discard; vec3 b = vec3(.16, .05, .09); if (q.x < .965 && q.y < .62) b = u.x < .0175 + .965 * vF.x ? mix(vec3(1., .22, .3), vec3(.45, .95, .2), smoothstep(.2, .7, vF.x)) * (u.y > .5 ? 1.12 : .86) : vec3(.33, .16, .2); gl_FragColor = vec4(b * .95, .95) * vC.y; return; }
+        vec2 cl = cell < 11.5 ? vec2(mod(cell, 6.), floor(cell / 6.)) : vec2(mod(cell - 12., 3.), 1. + floor((cell - 11.5) / 3.)); float sz = cell < 11.5 ? 6. : 3.; vec2 uu = clamp(u, .012, .988); vec4 c = texture2D(map, vec2((cl.x + uu.x) / sz, 1. - (cl.y + 1. - uu.y) / sz)); vec2 p = u - vec2(.5, .47); float r = length(p) * 2.; vec3 k = c.rgb;
         if (vF.y > .01) { float ice = smoothstep(.35, 1., r) * .75 + .32; float cr = abs(sin(p.x * 17. + vF.w) * sin(p.y * 15. - p.x * 9.)); ice += smoothstep(.75, 1., cr) * .35; k = mix(k, vec3(.80, .95, 1.) * c.a, clamp(ice * vF.y, 0., .9)); }
         if (vF.z > .01) { float a = atan(p.y, p.x), l = abs(fract(a * .9549 + .22 * sin(r * 8. + vF.w)) - .5) * r; k = mix(k, vec3(.06, .22, .38) * c.a, smoothstep(.07, .02, l) * smoothstep(.06, .2, r) * .75 * vF.z); k = mix(k, vec3(1.) * c.a, smoothstep(.035, .0, abs(l - .085)) * .5 * vF.z); }
-        k = mix(k, vec3(1., .98, .9) * c.a, vF.x); gl_FragColor = vec4(k, c.a) * vC.y; if (gl_FragColor.a < .01) discard; }` }, 3);
+        float al = vC.y; if (al > 1.5) { float w = sin(u.x * 21. + u.y * 9. + vF.w * 3.) + sin(u.y * 17. - u.x * 12. + vF.w * 5.); k = mix(k, vec3(dot(k, vec3(.33))), .35); k = mix(k, vec3(.30, .52, .24) * c.a, smoothstep(.25, .5, w) * .55); al = .36 + .3 * smoothstep(.62, 1., r); }
+        k = mix(k, vec3(1., .98, .9) * c.a, vF.x); gl_FragColor = vec4(k, c.a) * al; if (gl_FragColor.a < .01) discard; }` }, 3);
   }
   put(x, y, lift, cell, sx, sy, rot, al, fl, fr, cr, seed) { const i = this.n; if (i >= this.max) return; this.n++; const a = this.A.iP.array, b = this.A.iS.array, c = this.A.iF.array, k = i * 4; a[k] = x; a[k + 1] = y; a[k + 2] = lift; a[k + 3] = cell; b[k] = sx; b[k + 1] = sy; b[k + 2] = rot; b[k + 3] = al; c[k] = fl; c[k + 1] = fr; c[k + 2] = cr; c[k + 3] = seed; }
 }

@@ -2,6 +2,7 @@
 // Blick nach +z, Höhe etwa 2 Einheiten. Rechte Hand (Werkzeug) liegt bei −x. Jeder der 60 Ausbauten ändert eine sichtbare Form.
 import * as THREE from 'three';
 import { Kit } from './kit.js';
+import { makers } from './monkeys2.js';
 export const J = { root: 0, body: 1, head: 2, armR: 3, armL: 4, tail: 5, tool: 6, back: 7, eyes: 8, aux: 9 };
 const PIV = [[0, 0, 0], [0, .4, 0], [0, 1.0, 0], [-.27, .9, .02], [.27, .9, .02], [0, .52, -.24], [-.62, 1.06, .3], [0, .85, -.32], [0, 1.4, .38], [0, 1.0, 0]], PAR = [-1, 0, 1, 1, 1, 1, 3, 1, 2, 0];
 const { body, head, armR, armL, tail, tool, back, eyes, aux, root } = J, pi = Math.PI;
@@ -137,6 +138,7 @@ const MAKE = {
 };
 let HEX; const hex = () => { if (HEX) return HEX; const g = new THREE.OctahedronGeometry(.2, 0); g.scale(1, 1.25, 1); const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); return HEX = g; };
 
+Object.assign(MAKE, makers({ J, face, torso, arm, fan }));
 const CACHE = new Map();
 export function monkeyGeo(type, tiers, lod = 0) { const key = type + tiers.join('') + lod; let g = CACHE.get(key); if (!g) { const k = new Kit(lod); MAKE[type](k, ...tiers); g = k.build(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.6); CACHE.set(key, g); if (CACHE.size > 60) { const o = CACHE.keys().next().value; if (o !== key && !(CACHE.get(o).users > 0)) { CACHE.get(o).dispose(); CACHE.delete(o); } } } return g; }
 
@@ -157,6 +159,9 @@ export class Monkey {
     if (this.type === 'nuss') { B[3].rotation.x = -wind * 1.0 + hit * 1.5; B[3].rotation.z = wind * .25; B[1].rotation.y = wind * .3 - hit * .5; B[1].rotation.x = hit * .22; B[6].scale.setScalar(k < .16 && !big ? .001 + k / .16 : 1); if (this.tiers[1] >= 3) B[4].rotation.x = hit * -1.2 * (this.side ? 1 : .3); B[7].rotation.x = hit * .12; }
     else if (this.type === 'trommel') { const a = B[this.side ? 3 : 4], b = B[this.side ? 4 : 3]; a.rotation.x = -wind * .7 + hit * .75; b.rotation.x = -.18 - wind * .3; B[1].position.y += hit * -.05 + Math.abs(s(u * 3.4)) * .012; B[2].rotation.x += hit * .22; B[9].rotation.y = this.tiers[0] >= 5 || this.tiers[1] >= 5 ? t * 1.4 : 0; B[9].position.y += s(u * 2.2) * .05; }
     else if (this.type === 'boeller') { B[3].rotation.x = -wind * .9 + hit * 1.6; B[1].rotation.y = wind * .25 - hit * .35; B[6].scale.setScalar(k < .34 && this.tiers[1] < 3 ? Math.max(.001, (k - .16) / .18) : 1); if (k > .1 && k < .5) B[4].rotation.x = s((k - .1) / .4 * pi) * .35; B[7].position.z -= this.tiers[1] >= 3 ? hit * .14 : 0; }
+    else if (this.type === 'stern') { B[3].rotation.x = -wind * .5 + hit * .9; B[3].rotation.z = wind * .3; B[1].rotation.y = wind * .22 - hit * .3; B[6].rotation.z = s(u * 1.6) * .12; B[6].position.y += s(u * 2.4) * .03; B[6].scale.setScalar(k < .2 ? .35 + k / .2 * .65 : 1 + wind * .18); B[9].rotation.y = this.tiers[1] >= 4 ? t * 1.7 : s(u * .9) * .3; B[9].position.y += s(u * 1.9) * .06; B[7].rotation.x = hit * .08; }
+    else if (this.type === 'schatten') { const q = this.side && this.tiers[0] >= 3; B[q ? 4 : 3].rotation.x = -wind * 1.1 + hit * 1.7; B[q ? 4 : 3].rotation.z = (q ? -1 : 1) * wind * .3; B[1].rotation.y = (q ? -1 : 1) * (wind * .4 - hit * .6); B[1].rotation.x = .06 + hit * .2; B[1].position.y -= wind * .03; B[6].scale.setScalar(k < .1 ? .001 + k / .1 : 1); B[7].rotation.y = s(u * 2.1) * .07; B[7].rotation.x = hit * .16; B[9].rotation.y = this.tiers[0] >= 4 || this.tiers[1] >= 5 ? t * 2.2 : 0; }
+    else if (this.type === 'kiko') { B[3].rotation.y = wind * .3 - hit * .25; B[3].position.z -= wind * .1 - hit * .1; B[1].rotation.y = wind * .22 - hit * .2; B[1].rotation.x = -wind * .06 + hit * .12; B[4].rotation.x = hit * -.25; B[6].scale.setScalar(k < .2 ? .001 + k / .2 : 1); B[7].rotation.y = s(u * 2.3) * .06; B[7].rotation.z = s(u * 1.7) * .03; B[9].rotation.y = t * 1.5; }
     else { B[1].position.z -= hit * .09; B[1].rotation.x = -hit * .16 + wind * .05; B[2].rotation.x += hit * .15; B[9].position.y += s(u * 2.2) * .04; if (this.tiers[2] >= 5) B[9].rotation.z = 0; }
     if (happy) { const h = Math.abs(s(u * 7)) * happy; B[0].position.y = h * .28; B[3].rotation.x -= happy * 1.4; B[4].rotation.x -= happy * 1.6; B[4].rotation.z += .5 * happy; }
     let sx = 1, sy = 1; if (this.pop > 0) { this.pop -= dt; const q = 1 - Math.max(0, this.pop) / this.popT; if (this.popK === 'build') { const e = q < .38 ? .4 + q / .38 * .74 : 1.14 - (q - .38) / .62 * .14; sx = sy = e; } else { if (q < .3) { sy = 1 - q / .3 * .3; sx = 1 + q / .3 * .18; } else if (q < .62) { const e = (q - .3) / .32; sy = .7 + e * .44; sx = 1.18 - e * .24; } else { const e = (q - .62) / .38; sy = 1.14 - e * .14; sx = .94 + e * .06; } } } this.lean.scale.set(sx, sy, sx);
