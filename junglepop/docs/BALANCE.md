@@ -2,6 +2,37 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.6.0: Tempo der Gelees wie bei Bloons TD 6
+
+Kirsche läuft 50 Einheiten je Sekunde (vorher 64), alle anderen im selben Verhältnis dazu wie bei Bloons TD 6 (`js/data/gels.js`).
+
+| Gelee | × Kirsche | | Gelee | × Kirsche |
+|---|---:|---|---|---:|
+| Kirsche | 1 | | Dosengelee | 1 |
+| Orange | 1,4 | | Kandis | 2,5 |
+| Zitrone | 1,8 | | Wackelpudding | 1 |
+| Limette | 3,2 | | Puddingberg | 0,25 |
+| Blaubeere, Traube | 3,5 | | Götterspeisen-Koloss | 0,18 |
+| Lakritz | 1,8 | | Schattenpudding | 2,64 |
+| Frostgelee | 2 | | Gelee-Kaiser | 0,18 |
+| Prisma | 3 | | | |
+
+Traube hat dort kein Gegenstück und läuft wie Blaubeere. Die Werte der Farben und besonderen Gelees sind mit Quellen geprüft, die von Puddingberg, Koloss, Schattenpudding und Kaiser nicht.
+
+**Ausgleich, damit es nicht schwerer wird:** größere Abstände bei Limette, Blaubeere und Traube (Runde 11–40 ×1,2, 41–80 ×1,1), 13 Runden mit weniger Gelees (13, 15, 21, 23, 24, 25, 31, 32, 37, 39, 49, 71, 78), Schattenpudding-Hülle 90 statt 120, Nachwachsen nach 3 statt 2,2 s, Tempo-Aufschlag Mittel ×1,04 (vorher 1,06) und Schwer ×1,08 (vorher 1,12).
+
+| Bot | v0.5.0 | v0.6.0 |
+|---|---:|---:|
+| Planer, Schwer | 21/36 (58 %) | 28/48 (58 %) |
+| Planer, Mittel | – | 36/36 |
+| Anfänger, Mittel | 3/36 | 0/48 |
+| Anfänger, Leicht | 19/36 (53 %) | 33/48 (69 %) |
+| 20 feste Strategien, Leicht, je 12 Varianten | – | 240/240 |
+
+Sechs Partien hintereinander ohne Freischaltung (je 12 Bots, Reihenfolge wie bei v0.5.0): Planer 12, 12, 11, 12, 6, 6. Anfänger 9, 5, 0, 0, 0, 0, bleibt er auf Leicht 9, 5, 6, 6, 7, 8. Mittel ist für planloses Bauen damit eine Spur härter geworden, Leicht etwas milder.
+
+Alles nur mit Bots geprüft. 397 Gelees gleichzeitig: 0,7 bis 1,1 ms Rechenzeit je Schritt, 23 Zeichenaufrufe, 149.000 Dreiecke, am Rechner gemessen.
+
 ## v0.5.0: Erfahrung zum Freischalten
 
 - **EP je Runde:** 20 + 20 × Runde bis Runde 20, danach +40, ab Runde 51 +90 je Runde. Leicht bringt zusammen 21.400 EP, Mittel 56.950, Schwer 126.250.

@@ -41,3 +41,5 @@ export const ALT = [
   [[6, 44, 70], [5, 106, 45], [6, 53, 70]],
   [[4, 76, 45], [5, 76, 45], [6, 76, 60], [6, 76, 45]],
 ];
+// Tempo der sechs Farben bis v0.5.0. Damit laufen die Vergleichspartien weiter unverändert.
+export const ALT_V = [0, 64, 72, 80, 88, 96, 104];
