@@ -2,6 +2,7 @@
 import { tk } from '../config.js';
 import { S, E, I as ICE, H, M } from './gels.js';
 import { HERO } from './heroes.js';
+import { FORM } from './endformen.js';
 const U = (n, c, d) => ({ n, c, d });
 
 export const TOWERS = {
@@ -65,10 +66,12 @@ export const ABIL = {
   sabo: { name: 'Sabotage', type: 'schatten', path: 1, cd: 34, info: 'Alle Gelees laufen nur noch halb so schnell, auch die großen Brocken.', lv: { 4: { t: 6, f: .5 }, 5: { t: 10, f: .55, big: .2 } } },
   feuer: { name: 'Schnellfeuer', type: 'kiko', lvl: 3, cd: 32, info: 'Kiko schießt eine Zeit lang viermal so schnell.' },
   riese: { name: 'Riesenkirsche', type: 'kiko', lvl: 10, slot: 'cd2', cd: 48, info: 'Eine riesige Kirsche rollt den ganzen Weg entlang.' },
+  sturz: { name: 'Sternensturz', type: 'himmel', lvl: 1, cd: 36, min: 20, info: 'Verbraucht den ganzen Sternenstaub auf einmal. Je voller der Vorrat, desto mehr Sterne fallen.' },
+  gewand: { name: 'Sternengewand', type: 'himmel', lvl: 1, slot: 'cd2', cd: 55, info: 'Verwandelt ihn kurz in reines Licht. Alles trifft doppelt und er braucht keinen Staub.' },
 };
 const OWN = Object.fromEntries(Object.entries(ABIL).filter(([, A]) => !A.lvl).map(([k, A]) => [A.type, k]));
-// Alle Fähigkeiten eines Affen (Held: bis zu zwei). Wartezeit steht in t[slot].
-export const abilsOf = t => { if (t.hero) return HAB.filter(k => ABIL[k].type === t.type && t.lvl >= ABIL[k].lvl); const k = abilOf(t); return k ? [k] : []; };
+// Alle Fähigkeiten eines Affen (Held und Endform: bis zu zwei). Wartezeit steht in t[slot].
+export const abilsOf = t => { if (t.hero || t.end) return HAB.filter(k => ABIL[k].type === t.type && (t.end || t.lvl >= ABIL[k].lvl)); const k = abilOf(t); return k ? [k] : []; };
 export const slotOf = id => ABIL[id].slot || 'cd';
 const HAB = Object.keys(ABIL).filter(k => ABIL[k].lvl);
 export const abilOf = t => { const k = OWN[t.type]; return k && t.tiers[ABIL[k].path] >= 4 ? k : ''; };
@@ -163,4 +166,4 @@ const BUILD = {
     s.I = tk(I); return s;
   },
 };
-export function stats(type, tiers, lvl = 1) { const s = HERO[type] ? HERO[type](lvl) : BUILD[type](...tiers); s.type = type; return s; }
+export function stats(type, tiers, lvl = 1) { const s = FORM[type] ? FORM[type](lvl) : HERO[type] ? HERO[type](lvl) : BUILD[type](...tiers); s.type = type; return s; }
