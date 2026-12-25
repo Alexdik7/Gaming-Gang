@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#8fd05a}canvas{display:block}</style><script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script><canvas id="c"></canvas>
+<script type="module">
+// ?set=nuss:000,nuss:100,… &cols=6 &cell=200 &yaw=0.3 &game=1 (Spielkamera) &act=0.05
+import * as THREE from 'three'; import { Monkey, lights } from '../js/render/monkeys.js'; import { figureMaterial } from '../js/render/kit.js';
+const q = new URLSearchParams(location.search), L = q.get('set').split(','), cols = +q.get('cols') || 6, cell = +q.get('cell') || 200, rows = Math.ceil(L.length / cols), W = cols * cell, H = rows * cell, game = q.get('game');
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true }); r.setPixelRatio(+q.get('dpr') || 1); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; const sc = new THREE.Scene(); sc.background = new THREE.Color(q.get('bg') || '#8ed35a'); lights(sc);
+const el = game ? 58 * Math.PI / 180 : .3, cam = new THREE.OrthographicCamera(0, W, 0, -H, -5000, 5000), z = cell / 2.75, mat = figureMaterial(); cam.rotation.x = 0; let tris = 0;
+L.forEach((s, i) => { const [t, k] = s.split(':'), m = new Monkey(t, [...k].map(Number), mat), g = new THREE.Group(); m.act = q.get('act') ? +q.get('act') : 9; m.ph = 1; m.pose(1, 0, +q.get('wind') || 0); m.m.rotation.y = +(q.get('yaw') || .35); const e = new THREE.Group(); e.rotation.x = el - (game ? .38 : 0); e.add(m.g); g.add(e); g.scale.setScalar(z); g.position.set((i % cols + .5) * cell, -(Math.floor(i / cols) + .86) * cell, 0); sc.add(g); tris += m.m.geometry.index.count / 3; });
+r.render(sc, cam); document.title = 'fertig ' + Math.round(tris / L.length);
+</script>

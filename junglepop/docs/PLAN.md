@@ -157,7 +157,7 @@ Besonderheiten: Wasserflächen, wegräumbare Hindernisse gegen Geld, mehrere Weg
 
 Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
 
-1. **Spielkern:** Karte Lichtung, 4 Affen (Nusswerfer, Trommler, Böllerwerfer, Eisverkäufer) mit allen Ausbauten, alle Gelee-Schichten, 40 Runden, Bedienung und Töne. *Hier entscheidet sich das Spielgefühl.*
+1. ✅ (v0.1.0) **Spielkern:** Karte Lichtung, 4 Affen (Nusswerfer, Trommler, Böllerwerfer, Eisverkäufer) mit allen Ausbauten, alle Gelee-Schichten, 40 Runden, Bedienung und Töne. *Hier entscheidet sich das Spielgefühl.*
 2. **Held und Magie:** Kiko, Sternenmagier, Schattenaffe, besondere Gelees und Zusätze, große Brocken, Mittel und Schwer
 3. **Erste Endform:** Himmelsweber mit Verschmelzung und Graden
 4. **Fortschritt:** Turm-Erfahrung, Spieler-Level, Münzen, Wissensbaum, Hauptmenü

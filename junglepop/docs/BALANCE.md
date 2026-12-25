@@ -1,0 +1,89 @@
+# Ausbalancieren und Prüfergebnisse (Schritt 1, v0.1.0)
+
+Alle Regler stehen in `js/config.js`, Affen in `js/data/towers.js`, Runden in `js/data/rounds.js`.
+Ausgangswerte: `docs/MASTERPROMPT-1.md`. Geändert wurde nur, was hier steht.
+
+## Abweichung vom Rechenmodell: echte Flugzeiten
+
+Im Masterprompt trifft jeder Schuss sofort. Im Spiel fliegen Nüsse, Böller und Eiskugeln wirklich (`BAL.fly = true`), sonst platzt ein Gelee, bevor die Nuss ankommt.
+Mit `fly: false` rechnet die Simulation wie die Vorlage. Vor den Änderungen unten traf sie damit beide Vergleichspartien (140 Leben/3.800 Rest und 144/2.341).
+
+## Runden
+
+Die Runden 1–35 stimmen Eintrag für Eintrag mit `Runden-01-40.json` überein.
+
+| Runde | Schichten vorher | jetzt |
+|---:|---:|---:|
+| 36 | 951 | 837 |
+| 37 | 907 | 834 |
+| 38 | 1.599 | 1.088 |
+| 39 | 1.638 | 1.112 |
+| 40 | 2.268 | 1.596 |
+
+Ziel: Leicht soll auch ohne perfekten Plan zu schaffen sein, Runde 40 bleibt die mit Abstand größte Welle.
+Gemessene Wirkung bei sonst gleichen, schon verstärkten Affen (je 25 Varianten, Anfänger 200 Partien):
+
+| | alte Runden 36–40 | neue Runden 36–40 |
+|---|---:|---:|
+| Zufällig bauender Anfänger | 8/200 Siege | 56/200 |
+| Eisverkäufer C | 15/25, 31 Leben | 20/25, 58 Leben |
+| Eisverkäufer B + Böllerwerfer A | 20/25, 98 Leben | 21/25, 109 Leben |
+| alle anderen Strategien | 25/25 | 25/25 |
+
+Für geplantes Spiel hätten die stärkeren Affen allein gereicht. Wird Leicht im Spieltest zu leicht, sind diese fünf Runden der erste Regler.
+
+Summen: 3.114 Gegner (vorher 3.485), 13.226 Schichten (15.122), 10.950 Geld im ganzen Spiel (11.583).
+
+## Affen
+
+| Ausbau | vorher | jetzt | Gewolltes Gefühl |
+|---|---|---|---|
+| Nusswerfer B4 | Schaden 1, Abstand 0,42 s | 2, 0,46 s | Serie soll auch gegen Trauben zählen |
+| Nusswerfer B5 | Schaden 2, alle 0,96 s, Abstand 0,08 s | 3, alle 0,76 s, 0,06 s, trifft 1–2 Nachbarn mit | Dauerfeuer statt Kitzeln |
+| Nusswerfer C3 | Schaden 2, Volltreffer +2 | 3, +3 | Scharfschütze lohnt sich ab Stufe 3 |
+| Nusswerfer C4 | Schaden 2 in der Nähe | 3 | wie C3 |
+| Nusswerfer C5 | 6 Sprünge, Schaden 4 | 8, 5, Tempo ×0,7 statt ×0,8 | Kette soll sichtbar durch die Reihe laufen |
+| Trommler B4 | Schaden 1 | 2 | Pfad B war reine Verzögerung |
+| Trommler B5 | 20 Ziele, Klangsturm 2 Schaden, Stoß 25 | 24, 3, 40 | Fähigkeit rettet eine Runde |
+| Eisverkäufer C3/C4 | Schaden 2, Strahlbreite 12 (+8) | 3, 18 (+6) | Strahl trifft auch in der Kurve |
+
+## Ergebnis
+
+Je Strategie 25 Varianten mit verschobenen Standorten und späteren Käufen (`node tools/balance.mjs 25`).
+„Leck“ ist die Runde des ersten Durchbruchs (41 = nie), „St. 3/5“ die Runde der ersten Stufe 3 oder 5.
+
+| Strategie | Siege | Leben im Mittel | Leck | St. 3 | St. 5 |
+|---|---:|---:|---:|---:|---:|
+| Nusswerfer A | 25/25 | 137 | 32 | 10 | 34 |
+| Nusswerfer B | 25/25 | 135 | 31 | 10 | 33 |
+| Nusswerfer C | 25/25 | 71 | 30 | 10 | 33 |
+| Trommler A | 25/25 | 150 | 41 | 10 | 34 |
+| Trommler B | 25/25 | 130 | 33 | 11 | 35 |
+| Trommler C | 25/25 | 150 | 41 | 10 | 33 |
+| Böllerwerfer A | 25/25 | 150 | 41 | 16 | 34 |
+| Böllerwerfer B | 25/25 | 77 | 34 | 16 | 36 |
+| Böllerwerfer C | 25/25 | 150 | 41 | 16 | 35 |
+| Eisverkäufer A + Trommler C | 25/25 | 150 | 41 | 13 | 34 |
+| Eisverkäufer B + Böllerwerfer A | 21/25 | 109 | 36 | 16 | 32 |
+| Eisverkäufer C | 20/25 | 58 | 31 | 13 | 33 |
+| Viele kleine Affen, keine Stufe 5 | 25/25 | 150 | 41 | 27 | – |
+| Zufällig bauender Anfänger | 56/200 | – | – | – | – |
+
+- Ohne Affen und mit nur einem Nusswerfer ohne Ausbau verliert man.
+- Der „Anfänger“ baut an zufälligen Stellen und kauft wahllos. Er kommt im Mittel bis Runde 39–40.
+- Auffällig: Mit guten Käufen kommt der erste Durchbruch im Mittel nicht vor Runde 30. Der gewünschte Druck in Runde 15–20 kommt nur bei schwachen Käufen auf. Das ist eine Frage für den ersten echten Spieltest.
+- Runde 1–3, Stufe 3 (Runde 9–11 mit Nuss oder Trommel) und Stufe 5 (31–36) liegen im gewünschten Fenster. Böllerwerfer erreichen Stufe 3 später, weil sie in den Testpartien erst in Runde 14 gebaut werden.
+
+## Technische Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests `tools/test.mjs` | 21 von 21 |
+| Browser-Test `tools/e2e.cjs`, 5 Bildschirmgrößen | 539 von 539 |
+| 1×, 2×, 3× mit gleichen Käufen | gleicher Endstand |
+| 400 Gelees gleichzeitig | rund 1–2 ms Rechenzeit je Schritt, 25 Zeichenaufrufe, 152.000 Dreiecke |
+| Zehn Neustarts | Grafikspeicher wächst nicht |
+| Ton im dichtesten Kampf | Spitze 0,81–0,90 von 1,0, kein Übersteuern |
+| Neustart ohne Netz | funktioniert |
+
+**Nicht geprüft:** Bildrate und Akku auf einem echten iPhone. Die Messungen stammen aus einem Browser ohne Grafikkarte. Im Spiel unter Pause → Bildrate lässt sich die Anzeige einschalten.
