@@ -95,7 +95,7 @@ Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verä
 
 **Zusätze:** Getarnt (durchsichtig, nur mit Weitblick sichtbar) · Nachwachsend (bildet Schichten neu) · Zuckerguss (doppelt zäh)
 
-**Große Brocken mit Lebensbalken:** Wackelpudding → Puddingberg → Götterspeisen-Koloss; dazu der schnelle, getarnte Schattenpudding und der Gelee-Kaiser am Ende von Schwer. Beim Platzen fallen die nächstkleineren heraus.
+**Große Brocken (ohne Lebensbalken, der Schaden ist am Körper sichtbar):** Wackelpudding → Puddingberg → Götterspeisen-Koloss; dazu der schnelle, getarnte Schattenpudding und der Gelee-Kaiser am Ende von Schwer. Beim Platzen fallen die nächstkleineren heraus.
 
 **Schadensarten:** Spitz, Explosion, Eis, Hitze, Magie.
 
@@ -162,7 +162,7 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
 1. ✅ (v0.1.0) **Spielkern:** Karte Lichtung, 4 Affen (Nusswerfer, Trommler, Böllerwerfer, Eisverkäufer) mit allen Ausbauten, alle Gelee-Schichten, 40 Runden, Bedienung und Töne. *Hier entscheidet sich das Spielgefühl.*
 2. ✅ (v0.3.0) **Held und Magie:** Kiko, Sternenmagier, Schattenaffe, besondere Gelees und Zusätze, große Brocken, Mittel und Schwer
 3. ✅ (v0.4.0) **Erste Endform:** Himmelsweber mit Verschmelzung und Graden
-4. **Fortschritt:** Turm-Erfahrung, Spieler-Level, Münzen, Wissensbaum, Hauptmenü
+4. **Fortschritt:** ✅ Turm-Erfahrung (v0.5.0) · offen: Spieler-Level, Münzen, Wissensbaum, Hauptmenü
 5. **Technik und Wasser:** 6 weitere Affen, 3 Helden, 3 Karten
 6. **Helfer und Geld:** 4 Affen, 2 Helden, 3 Karten, Sonderregeln und Medaillen
 7. **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten

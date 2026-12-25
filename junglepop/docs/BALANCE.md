@@ -2,6 +2,22 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.5.0: Erfahrung zum Freischalten
+
+- **EP je Runde:** 20 + 20 × Runde bis Runde 20, danach +40, ab Runde 51 +90 je Runde. Leicht bringt zusammen 21.400 EP, Mittel 56.950, Schwer 126.250.
+- **Verteilung:** nach dem Geld, das am Ende der Runde in den Affenarten auf der Karte steckt. Endformen zählen zu ihrer Art, der Held zählt nicht mit.
+- **Preis je Stufe:** Münzpreis × 0,3 / 0,7 / 1,2 / 2 / 2,6. Das sind rund 40, 160, 750, 2.500 und 8.100 EP, ein Affe komplett kostet rund 35.000. Alle 90 Stufen entsprechen etwa zehn Partien Leicht oder zwei Partien Schwer.
+
+Sechs Partien hintereinander, je 12 Bot-Spieler, Start ohne jede Freischaltung:
+
+| Partie | 1 Leicht | 2 Leicht | 3 Mittel | 4 Mittel | 5 Schwer | 6 Schwer |
+|---|---:|---:|---:|---:|---:|---:|
+| Planer, Siege | 12 | 12 | 12 | 12 | 7 | 8 |
+| Planer, Stufe 4 ab Runde | 29–32 | 25–26 | 25–27 | 25–27 | 27–31 | 27–31 |
+| Anfänger (baut zufällig), Siege | 3 | 7 | 0 | 1 | 0 | 0 |
+
+Bleibt der Anfänger auf Leicht, gewinnt er in sechs Partien 3, 7, 4, 6, 5 und 8 von 12.
+
 ## Schritt 3: Endform Himmelsweber
 
 - **Verschmelzen:** 3000 Münzen (Mittel 3240, Schwer 3480), dazu drei Sternenmagier mit Stufe 5 auf A, B und C (zusammen 18.460 Münzen auf Leicht).
