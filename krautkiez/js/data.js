@@ -366,7 +366,7 @@ export const QUESTS = [
   { text: 'Gewinne 2 Kunden im Park', get: (S) => [known(S, (p) => p.park), 2], rw: { seeds: 4, money: 60 } },
   { text: 'Verdiene insgesamt 2.500 €', get: (S) => [S.s.stat.earned, 2500], rw: { money: 200 } },
   { text: 'Baue das Nebenzimmer', get: (S) => [S.s.ups.room2 ? 1 : 0, 1], rw: { fert: 10, baggies: 30 } },
-  { text: 'Ernte Goldlunge', get: (S) => [S.s.seen.gold ? 1 : 0, 1], rw: { money: 300 } },
+  { text: 'Ernte Goldrausch OG', get: (S) => [S.s.seen.gold ? 1 : 0, 1], rw: { money: 300 } },
   { text: 'Habe 5 Freunde', get: (S) => [known(S, (p, c) => c.rel >= BAL.friend), 5], rw: { money: 500 } },
   { text: 'Besitze 12 Töpfe und ein volles Team', get: (S) => [S.s.pots.length + Object.keys(S.s.crew).length, 15], rw: { money: 600 } },
   { text: 'Gewinne 2 Kunden am Hafen (ganz im Osten)', get: (S) => [known(S, (p) => p.harbor), 2], rw: { money: 400 } },
