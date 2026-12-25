@@ -3,18 +3,19 @@
 Eigenes Tower-Defense: freche Affen gegen Gelee-Monster in Schichten. Querformat, iPhone zuerst.
 Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.md` · Balance und Prüfergebnisse: `docs/BALANCE.md`
 
-**Stand v0.8.0 = Schritt 3 von 9, aus Schritt 4 die Erfahrung, aus Schritt 5 zwei von drei Etappen. Neu: Kartenwahl, drei Karten mit Wasser, Kapitän und Angler nach Bild 17 und 18:** vier Karten (Lichtung, Bananenstrand, Flussschleife, Wasserfall), Leicht 40 / Mittel 60 / Schwer 80 Runden, 12 Affen mit 180 Ausbauten, Held Kiko (Level 1–20), Endform Himmelsweber (Grad 1–100), 16 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
+**Stand v0.9.0 = Schritt 3 von 9, aus Schritt 4 die Erfahrung, Schritt 5 komplett. Neu: Heldenwahl mit Pepita, Käpt’n Koralle und Professor Zwirbel nach Bild 19 bis 21:** vier Karten (Lichtung, Bananenstrand, Flussschleife, Wasserfall), Leicht 40 / Mittel 60 / Schwer 80 Runden, 12 Affen mit 180 Ausbauten, 4 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 22 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
 
 ## Bedienung
 - **Eine Zeile unten:** links die Fähigkeiten, rechts Leben, Münzen, Runde und Pause. Auf der Karte liegt nichts, das prüft der Browsertest auf fünf Größen.
 - **Aufstellen:** Karte ziehen oder antippen. Loslassen auf Grün baut. Auf Rot bleibt der Affe liegen, ein Wisch irgendwo auf der Karte schiebt ihn mit einem Drittel der Fingergeschwindigkeit, Loslassen auf Grün baut.
 - **Abbrechen:** roter Knopf, zurück in die Leiste ziehen oder zweiter Finger. Kostet nie etwas.
 - **Pause → Bedienung:** Feinschieben (an), Mit Haken bestätigen (aus), Einrasten (aus). „Autostart“ steht im Pausemenü.
+- **Heldenwahl:** auf dem Titel unter „Helden“ oder vor jeder Partie über den roten Knopf „Dein Held“. Das Fenster zeigt fünf Aussehen, beide Fähigkeiten und alle 20 Level. Alle vier sind von Anfang an offen. Eine laufende Partie behält ihren Helden.
 - **Held:** Karte ganz oben in der Leiste, einer pro Partie. Danach zeigt sie sein Level und öffnet sein Fenster. Erfahrung gibt es nach jeder Runde (`40 + 12 × Runde`), das nächste Level lässt sich auch kaufen.
 - **Karte und Schwierigkeit:** erst die Karte, dann Leicht, Mittel oder Schwer. Alles ist von Anfang an offen. Drei Sterne je Karte zeigen, was geschafft ist. Jede Karte merkt sich ihre eigene Partie, „Fortsetzen“ auf dem Titel nimmt die zuletzt gespielte.
 - **Neue Gelees** stellt ein Hinweis in der Pause davor vor. Der Autostart wartet so lange.
 - **Mehr Fähigkeiten als Platz:** ein Pfeilknopf blättert weiter und zeigt, wie viele auf den anderen Seiten bereit sind.
-- **Fähigkeiten:** Affe ab Stufe 4 im mittleren Pfad, Kiko mit Level 3 und 10. Tippen löst aus (nur in der Runde), 0,3 s halten zeigt die Affen dazu. Feste Plätze in der Reihenfolge des Freischaltens. Haben mehrere Affen dieselbe, zählt jeder eigene Wartezeit, der am längsten bereite ist zuerst dran.
+- **Fähigkeiten:** Affe ab Stufe 4 im mittleren Pfad, Helden mit Level 3 und 10. Tippen löst aus (nur in der Runde), 0,3 s halten zeigt die Affen dazu. Feste Plätze in der Reihenfolge des Freischaltens. Haben mehrere Affen dieselbe, zählt jeder eigene Wartezeit, der am längsten bereite ist zuerst dran.
 
 - **Erfahrung (EP):** Am Anfang sind alle Ausbauten gesperrt. Jede geschaffte Runde gibt eine feste Menge EP, verteilt nach dem Geld, das in den Affenarten steckt. Damit wird jede Stufe einmal freigeschaltet, im Ausbau-Fenster (blauer Knopf, blauer Stern über dem Affen) oder auf dem Titel unter „Affen“. Freigeschaltet bleibt freigeschaltet, gekauft wird danach wie immer mit Münzen. Helden sammeln keine EP.
 - **Tempo der Gelees:** Jede Farbe hat ihr eigenes Tempo, gemessen an Kirsche: Orange 1,4 · Zitrone 1,8 · Limette 3,2 · Blaubeere und Traube 3,5. Schnelle Gelees neigen sich nach vorn und ziehen Wölkchen nach.
@@ -24,17 +25,18 @@ Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.m
 - **Doppeldecker:** startet mit der Runde von seinem Landeplatz und kreist. Ab der ersten Stufe im dritten Pfad lässt sich die Flugbahn schieben, ab Stufe 4 fliegt er selbst zum Stärksten. Antippen geht am Platz und in der Luft.
 - **Kapitän:** nur auf dem Wasser. Beim Setzen leuchtet die erlaubte Fläche, auf Karten ohne Wasser fehlt er in der Leiste. Schießt nach beiden Seiten zugleich. Im dritten Pfad verdient er nach jeder Runde Münzen, sein Fenster zeigt die Summe.
 - **Angler:** an Land, am Ufer oder auf dem Wasser (dort auf einem Floß). Zieht Gelees ein Stück zurück, sticht eine Reihe auf oder legt Netze auf den Weg.
+- **Pepita:** Treffer brennen weiter, auch auf dem Weg. **Käpt’n Koralle:** darf an Land und ins Wasser, macht Affen auf dem Wasser stärker und billiger. **Professor Zwirbel:** bringt Münzen und verbessert Technik-Affen in seinem Kreis.
 - **Endform:** Stehen drei Sternenmagier mit Stufe 5 auf drei verschiedenen Pfaden, zeigt ihr Fenster oben „Verschmelzen“. Das Fenster davor nennt den Grad, der herauskommt. Weitere Affen lassen sich dazugeben, auch später. Danach: Haltung (Von selbst, Ernten, Entfesseln), Grad gegen Münzen, zwei Fähigkeiten unten. Der Sternensturz-Knopf füllt sich golden mit dem Vorrat.
 
 ## Aufbau
 - `js/config.js` Regler · `js/data/` Karte, Runden, Affen, Helden, Endformen (`endformen.js`), Erfahrung (`erfahrung.js`, Klasse `Profil`), Gelees · `js/sim/world.js` Regeln ohne Grafik (20-ms-Schritte, Befehle über `w.do`, Ereignisse in `w.ev`)
-- `js/render/`: `kit.js` Formen-Baukasten, `monkeys.js` bis `monkeys4.js` Affen und alle Ausbau-Teile, `technik.js` Flug, Geschosse, Wasserstrahl und Zielpunkte, `see.js` Salven, Schnüre, Netze und Ketten, `landschaft.js` Boden, Wasser und Kulisse je Karte, `himmel.js` Himmelsweber und Sternenrochen, `stage.js` Bühne, Licht und Kamera, `fx.js` Gelees/Spritzer/Bodenzeichen, `view.js` Ereignisse → Bild
+- `js/render/`: `kit.js` Formen-Baukasten, `monkeys.js` bis `monkeys4.js` Affen und alle Ausbau-Teile, `monkeys5.js` Pepita, Koralle und Zwirbel, `helden.js` ihre Würfe und Fähigkeiten, `technik.js` Flug, Geschosse, Wasserstrahl und Zielpunkte, `see.js` Salven, Schnüre, Netze und Ketten, `landschaft.js` Boden, Wasser und Kulisse je Karte, `himmel.js` Himmelsweber und Sternenrochen, `stage.js` Bühne, Licht und Kamera, `fx.js` Gelees/Spritzer/Bodenzeichen, `view.js` Ereignisse → Bild
 - `js/ui/hud.js` Anzeigen und Fenster · `js/ui/tips.js` Einstiegshinweise · `js/main.js` Ablauf, Eingabe, Qualitätsregelung · `js/save.js` zwei Speicherplätze je Karte mit Prüfsumme · `js/audio.js` Töne und Musik
 
 ## Prüfen
 - `node --test tools/test.mjs`
-- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–12, höchstens vier gleichzeitig, rund 90 s)
-- `node tools/balance.mjs 12 0/4` (Leicht, Teil 0–3 parallel rund 35 s), `… 12 0/4 mittel` oder `schwer` (planender Bot), `… 20 0/4 schwer anf` (Anfänger), `NEU=1 …` (Planer nur mit den Affen aus Schritt 5) oder `NEU=2 …` (gemischt), `KARTE=fluss …` (andere Karte), `NEU=3 …` (mit Kapitän und Angler), `HIM=1 … 12 0/4 schwer` (Bot mit Ziel Himmelsweber), `EP=1 … 6 0/4 weg` (sechs Partien hintereinander mit Freischalten)
+- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–15, höchstens vier gleichzeitig, rund 90 s)
+- `node tools/balance.mjs 12 0/4` (Leicht, Teil 0–3 parallel rund 35 s), `… 12 0/4 mittel` oder `schwer` (planender Bot), `… 20 0/4 schwer anf` (Anfänger), `NEU=1 …` (Planer nur mit den Affen aus Schritt 5) oder `NEU=2 …` (gemischt), `KARTE=fluss …` (andere Karte), `NEU=3 …` (mit Kapitän und Angler), `HELD=pepita …` (anderer Held), `HIM=1 … 12 0/4 schwer` (Bot mit Ziel Himmelsweber), `EP=1 … 6 0/4 weg` (sechs Partien hintereinander mit Freischalten)
 - Neuer Affe oder Held: Daten in `js/data/`, Figur `MAKE.<id>` und Haltung in `monkeys4.js`, Ereignisse in `view.on`, Ton in `main.js` `sound(e)`, Bild in `assets/cards.jpg`
 - Neue Karte: Eintrag in `js/data/map.js` (Weg, `wasser`, `fels`, gute Plätze), Aussehen über die Kennung in `LOOK`, `MALE` und `BAU` in `landschaft.js`, Vorschaubild in `assets/karten.jpg`. Einzelbild: `tools/szene.html?map=strand&t=0`
 - `tools/alt-runden.mjs`: Runden aus v0.2.0. Ein Test spielt sie nach und fällt auf, wenn sich die ersten vier Affen ungewollt ändern

@@ -55,6 +55,8 @@ export const see = {
     return false;
   },
   funken(x, y, F, n) { for (let i = 0; i < n; i++) { const w = random() * 6.28, r = F * (.2 + random() * .7); this.part(SH.blitz, x + cos(w) * r, y + sin(w) * r * .7, 16, i % 2 ? C.aal : C.blitz, { T: .14 + random() * .1, s0: 34, s1: 26, rot: random() * 6.28, d: random() * .12 }); } },
+  // Wer im Wasser steht, bekommt ein Floß unter die Füße
+  floss(w, t, m, D, rt) { if (m && (m.nass ??= !!w.map.nass && w.map.see(t.x, t.y) < 6)) { this.inst('floss', t.x, t.y + 2, 1.5 + sin(rt * 1.6 + t.id) * 1.2, 0, 0, sin(rt * 1.3 + t.id) * .03, 1); D.put(DE.wave, t.x, t.y + 4, 110, 80, W3, .6, (rt * .4 + t.id * .3) % 1); } },
   // Jedes Bild: Schnüre, Ketten, fliegende und liegende Netze, Wellen um die Boote
   sBild(w, D, dt, sdt, rt) {
     const fight = w.phase === 'fight', T = w.tick, an = new Set();
@@ -71,7 +73,7 @@ export const see = {
     for (let i = this.netzB.length - 1; i >= 0; i--) { const N = this.netzB[i]; N.u += sdt; const u = N.u / N.T; if (u >= 1) { this.netzB.splice(i, 1); continue; } const k = u < .2 ? 1 + (.2 - u) * .6 : 1; this.inst(N.k, N.x, N.y, 2 - u * 6, 0, 1 + u * .1, 0, N.F / 40 * k * (u > .7 ? 1 - (u - .7) * 1.6 : 1)); }
     for (const t of w.towers) {
       if (t.type === 'kapitaen') { const p = (rt * .45 + t.id * .37) % 1; D.put(DE.shadow, t.x + 2, t.y + 6, 120, 74, C.tief, .8); D.put(DE.wave, t.x, t.y + 6, 130, 84, W3, .75, p); D.put(DE.wave, t.x, t.y + 6, 130, 84, W3, .75, (p + .5) % 1); }
-      else if (t.type === 'angler') { if (t.ntz && fight) for (const N of t.ntz) { const a = this.path.at(max(0, N.s - 4), this.q), x = a.x, y = a.y; this.path.at(min(this.path.len, N.s + 4), this.q); D.put(DE.netz, N.x, N.y + 4, 62, 74, C.tuerk, .95, sin(rt * 2 + N.s) * .5 + .5, -Math.atan2(this.q.y - y, this.q.x - x)); } const m = this.M.get(t.id); if (m && (m.nass ??= !!w.map.nass && w.map.see(t.x, t.y) < 6)) { this.inst('floss', t.x, t.y + 2, 1.5 + sin(rt * 1.6 + t.id) * 1.2, 0, 0, sin(rt * 1.3 + t.id) * .03, 1); D.put(DE.wave, t.x, t.y + 4, 110, 80, W3, .6, (rt * .4 + t.id * .3) % 1); } }
+      else if (t.type === 'angler') { if (t.ntz && fight) for (const N of t.ntz) { const a = this.path.at(max(0, N.s - 4), this.q), x = a.x, y = a.y; this.path.at(min(this.path.len, N.s + 4), this.q); D.put(DE.netz, N.x, N.y + 4, 62, 74, C.tuerk, .95, sin(rt * 2 + N.s) * .5 + .5, -Math.atan2(this.q.y - y, this.q.x - x)); } const m = this.M.get(t.id); this.floss(w, t, m, D, rt); }
     }
   },
 };

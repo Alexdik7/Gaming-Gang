@@ -104,7 +104,7 @@ export const TOWERS = {
     ],
   },
 };
-export const TOWER_IDS = Object.keys(TOWERS);
+export const TOWER_IDS = Object.keys(TOWERS), TECHNIK = new Set(['blasrohr', 'moerser', 'doppel', 'wasser', 'kapitaen', 'angler']);   // Klasse Technik (docs/PLAN.md)
 // Fähigkeiten: frei ab Stufe 4 im mittleren Pfad, Stufe 5 verstärkt. cd = Wartezeit in Kampfsekunden, nach dem Kauf läuft davon ein Drittel.
 export const ABIL = {
   regen: { name: 'Nussregen', type: 'nuss', path: 1, cd: 26, info: 'Nüsse prasseln auf die Gelees, egal wo sie sind.', lv: { 4: { n: 30, gap: .1, D: 2, sec: { F: 46, D: 1, n: 1 } }, 5: { n: 54, gap: .07, D: 3, sec: { F: 50, D: 2, n: 1 } } } },
@@ -121,6 +121,12 @@ export const ABIL = {
   fang: { name: 'Großer Fang', type: 'angler', path: 1, cd: 40, info: 'Angelt das stärkste Gelee bis Wackelpudding und wirft es zurück zum Anfang.', lv: { 4: { max: 12, D: 0 }, 5: { max: 15, D: 800 } } },
   feuer: { name: 'Schnellfeuer', type: 'kiko', lvl: 3, cd: 32, info: 'Kiko schießt eine Zeit lang viermal so schnell.' },
   riese: { name: 'Riesenkirsche', type: 'kiko', lvl: 10, slot: 'cd2', cd: 48, info: 'Eine riesige Kirsche rollt den ganzen Weg entlang.' },
+  chili: { name: 'Chili-Regen', type: 'pepita', lvl: 3, cd: 32, info: 'Brennende Chilis fallen auf die dichtesten Stellen der Karte.' },
+  drache: { name: 'Feuerdrache', type: 'pepita', lvl: 10, slot: 'cd2', cd: 50, info: 'Ein Drache aus Flammen fliegt den ganzen Weg ab. Auch große Brocken bekommen viel ab.' },
+  mann: { name: 'Alle Mann', type: 'koralle', lvl: 3, cd: 36, info: 'Affen auf dem Wasser schießen eine Zeit lang 60 % schneller, alle anderen 20 %.' },
+  woge: { name: 'Große Woge', type: 'koralle', lvl: 10, slot: 'cd2', cd: 46, info: 'Eine riesige Welle spült alle kleinen Gelees weit zurück.' },
+  idee: { name: 'Blitzidee', type: 'zwirbel', lvl: 3, cd: 35, info: 'Alle Affen in seinem Kreis sehen weiter, auch Getarnte, und treffen jede Hülle.' },
+  wunder: { name: 'Wundermaschine', type: 'zwirbel', lvl: 10, slot: 'cd2', cd: 48, info: 'Spuckt Münzen, Leben oder eine große Blitzwelle aus. Schlecht ist es nie.' },
   sturz: { name: 'Sternensturz', type: 'himmel', lvl: 1, cd: 36, min: 20, info: 'Verbraucht den ganzen Sternenstaub auf einmal. Je voller der Vorrat, desto mehr Sterne fallen.' },
   gewand: { name: 'Sternengewand', type: 'himmel', lvl: 1, slot: 'cd2', cd: 55, info: 'Verwandelt ihn kurz in reines Licht. Alles trifft doppelt und er braucht keinen Staub.' },
 };

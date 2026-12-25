@@ -2,6 +2,23 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.9.0: Drei neue Helden
+
+Siege des Planers von je 12 Partien auf Mittel. Kikos Werte am Strand, am Fluss und am Wasserfall stammen aus v0.8.0.
+
+| Held | Preis (Leicht) | Lichtung | Bananenstrand | Flussschleife | Wasserfall | Stärke |
+|---|---:|---:|---:|---:|---:|---|
+| Kiko | 540 | 12 | 12 | 10 | 8 | Allrounder, macht andere schneller |
+| Pepita | 650 | 12 | 12 | 12 | nicht gemessen | Schaden, Brand |
+| Käpt’n Koralle | 720 | 7 | 11 | 2 | 4 | Affen auf dem Wasser |
+| Professor Zwirbel | 850 | 6 | 12 | 7 | nicht gemessen | Münzen, Technik-Affen |
+| ohne Held | – | 3 | 0 | 0 bis 2 | nicht gemessen | |
+
+- Auf Schwer: Lichtung Kiko 7, Pepita 11, Zwirbel mit gemischtem Aufbau 8. Strand Kiko, Pepita und Zwirbel je 12, Koralle 6.
+- Zwirbel mit gemischtem Aufbau (`NEU=2`) auf Mittel: Lichtung 7, Strand 8.
+- Pepita ist die stärkste für den Bot. Koralle und Zwirbel brauchen den passenden Aufbau, den der Bot nicht gezielt sucht. 12 Partien je Zeile sind wenig, zwei bis drei Siege Unterschied sagen nichts aus.
+- Dreiecke je Figur in voller Güte: 15.000 bis 31.000, die schwersten sind die Aussehen auf Level 20. Es gibt nur einen Helden pro Partie.
+
 ## v0.8.0: Drei Karten mit Wasser, Kapitän und Angler
 
 | Karte | Stufe | Weg | Planer Mittel | Planer Schwer | Anfänger Leicht |

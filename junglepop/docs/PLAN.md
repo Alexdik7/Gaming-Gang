@@ -166,10 +166,10 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
 3. ✅ (v0.4.0) **Erste Endform:** Himmelsweber mit Verschmelzung und Graden
 4. **Fortschritt:** ✅ Turm-Erfahrung (v0.5.0) · offen: Spieler-Level, Münzen, Wissensbaum, Hauptmenü
    - Zwischenstand v0.6.0: Tempo der Gelees im Verhältnis wie bei Bloons TD 6. Alle Zeichnungen (Bild 10–44) liegen in `docs/vorlagen/`, damit sind die Schritte 5 bis 8 mit Vorlagen versorgt. Schattenaffe, Himmelsweber, Schattenpudding und Gelee-Kaiser sind danach neu gebaut.
-5. **Technik und Wasser:** 6 weitere Affen, 3 Helden, 3 Karten (Zeichnungen: Bild 13–21)
+5. ✅ **Technik und Wasser:** 6 weitere Affen, 3 Helden, 3 Karten (Zeichnungen: Bild 13–21)
    - ✅ Etappe 1 (v0.7.0): Blasrohrschütze, Mörseraffe, Doppeldecker, Wasserwerfer mit allen 60 Ausbauten, vier Fähigkeiten, Zielpunkt setzen, Strahl am Finger
    - ✅ Etappe 2 (v0.8.0): Kartenwahl, Bananenstrand, Flussschleife und Wasserfall mit Wasserflächen, Kapitän und Angler mit allen 30 Ausbauten und zwei Fähigkeiten, eine gespeicherte Partie und drei Sterne je Karte
-   - Etappe 3: Professor Zwirbel, Käpt’n Koralle, Pepita (Bild 19 bis 21) und die Heldenwahl
+   - ✅ Etappe 3 (v0.9.0): Professor Zwirbel, Käpt’n Koralle, Pepita (Bild 19 bis 21) mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, dazu die Heldenwahl
 6. **Helfer und Geld:** 4 Affen, 2 Helden, 3 Karten, Sonderregeln und Medaillen
 7. **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten
 8. **Voller Umfang:** restliche Endformen, 2 Karten, Aussehen-Laden, Feinschliff

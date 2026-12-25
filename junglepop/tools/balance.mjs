@@ -1,9 +1,9 @@
 // Prüft viele Strategien mit je 25 leicht veränderten Aufstellungen. node tools/balance.mjs [Anzahl]
 import { play } from './bot.mjs'; import { World } from '../js/sim/world.js'; import { MAPS } from '../js/data/map.js'; import { TOWERS } from '../js/data/towers.js'; import { HEROES } from '../js/data/heroes.js'; import { Profil } from '../js/data/erfahrung.js';
-const N = +process.argv[2] || 25, DI = process.argv[4] || 'leicht', [PI, PN] = (process.argv[3] || '0/1').split('/').map(Number), MAP = MAPS.lichtung, KARTE = process.env.KARTE || 'lichtung', S = MAP.spots;   // Pläne mit festen Plätzen gelten nur für die Lichtung, KARTE=strand|fluss|wasserfall für Planer und Anfänger
+const N = +process.argv[2] || 25, DI = process.argv[4] || 'leicht', [PI, PN] = (process.argv[3] || '0/1').split('/').map(Number), MAP = MAPS.lichtung, KARTE = process.env.KARTE || 'lichtung', HELD = process.env.HELD || 'kiko', S = MAP.spots;   // Pläne mit festen Plätzen gelten nur für die Lichtung, KARTE=strand|fluss|wasserfall für Planer und Anfänger. HELD=kiko|pepita|koralle|zwirbel|keiner
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 // [Typ, Platz] baut, 'i.p' baut Affe i auf Pfad p aus
-const B = { n: ['nuss', S.nuss], t: ['trommel', S.trommel], b: ['boeller', S.boeller], e: ['eis', S.eis], n2: ['nuss', S.fang], b2: ['boeller', S.fang], t2: ['trommel', [357, 235]], s: ['stern', S.eis], s2: ['stern', S.trommel], h: ['schatten', S.eis], h2: ['schatten', S.trommel], k: ['kiko', [610, 330]], p: ['blasrohr', S.eis], m: ['moerser', S.trommel], d: ['doppel', [357, 235]], w: ['wasser', S.eis] };
+const B = { n: ['nuss', S.nuss], t: ['trommel', S.trommel], b: ['boeller', S.boeller], e: ['eis', S.eis], n2: ['nuss', S.fang], b2: ['boeller', S.fang], t2: ['trommel', [357, 235]], s: ['stern', S.eis], s2: ['stern', S.trommel], h: ['schatten', S.eis], h2: ['schatten', S.trommel], k: [HELD, [610, 330]], p: ['blasrohr', S.eis], m: ['moerser', S.trommel], d: ['doppel', [357, 235]], w: ['wasser', S.eis] };
 export const STRAT = {
   'Nuss A': 'n t 0.0 0.0 0.0 b 2.0 2.0 2.0 0.0 0.0 0.1 0.1 2.0', 'Nuss B': 'n t 0.1 0.1 0.1 b 2.0 2.0 0.0 0.0 0.1 0.1 2.0 2.0', 'Nuss C': 'n t 0.2 0.2 0.2 b 2.0 2.0 0.0 0.0 0.2 0.2 2.0 2.0',
   'Trommel A': 'n t 1.0 1.0 1.0 b 2.0 2.0 1.0 1.2 1.2 1.0 2.0', 'Trommel B': 'n t 1.0 1.1 1.1 1.1 b 2.0 2.0 1.0 2.0 1.1 1.1 2.0', 'Trommel C': 'n t 1.2 1.2 1.2 b 2.0 2.0 1.0 1.0 1.2 1.2 2.0',
@@ -26,7 +26,7 @@ export function tail(w) { for (let k = 0; k < 40; k++) { const h = w.hero(), L =
 export function casual(w) { // Anfänger: baut irgendwo am Weg, kauft meist den höchsten Pfad eines beliebigen Affen
   for (let k = 0; k < 8; k++) {
     if (w.round >= 23 && !w.towers.some(t => t.st.see) && rnd() < .7) { const t = w.towers.find(t => t.type === 'nuss' && !w.upBlock(t, 2)), s = spot(w); if (t ? w.do({ a: 'up', id: t.id, path: 2 }) : s && w.do({ a: 'build', type: 'schatten', x: s[0], y: s[1] })) continue; return; } // liest den Hinweis
-    if (!w.hero() && w.round > 4 && rnd() < .25 && w.coins >= w.price(540)) { const s = spot(w); if (s) w.do({ a: 'build', type: 'kiko', x: s[0], y: s[1] }); }
+    if (!w.hero() && w.round > 4 && rnd() < .25 && w.coins >= w.price(HEROES[HELD].cost)) { const s = spot(w); if (s) w.do({ a: 'build', type: HELD, x: s[0], y: s[1] }); }
     const ids = Object.keys(TOWERS).filter(i => TOWERS[i].cost <= w.coins && (TOWERS[i].wo !== 'see' || w.map.nass)), L = []; for (const t of w.towers) for (let p = 0; p < 3; p++) if (!w.upBlock(t, p) && w.upCost(t, p) <= w.coins) L.push([t, p]);
     if (!L.length && !ids.length) return;
     if (ids.length && w.towers.length < 12 && (w.towers.length < 2 || !L.length && w.towers.length < 5 || rnd() < .22)) { const ty = ids[rnd() * ids.length | 0], s = spot(w, ty); if (s) w.do({ a: 'build', type: ty, x: s[0], y: s[1] }); }
@@ -41,8 +41,8 @@ const MAIN = [['boeller', 1, 0], ['stern', 0, 2], ['schatten', 2, 0], ['nuss', 2
 export function pro(w, o = {}) {
   const off = o.off || 0, MA = o.main || MAIN, M = i => MA[(i + off) % MA.length]; w.job ||= new Map();
   for (let n = 0; n < 60; n++) {
-    if (w.round >= 19 && !w.towers.some(t => t.st.see && !t.hero)) { const t = w.towers.find(t => t.type === 'nuss' && !w.upBlock(t, 2)); if (t ? w.do({ a: 'up', id: t.id, path: 2 }) : put(w, 'schatten')) continue; return; }
-    const h = w.hero(); if (!h && w.round >= 8 && !o.nohero) { if (put(w, 'kiko')) continue; return; }
+    if (w.round >= 19 && w.towers.filter(t => t.st.see && !t.hero).length < (w.round >= 28 && w.hero() && w.hero().type === 'zwirbel' ? 2 : 1)) { const t = w.towers.find(t => t.type === 'nuss' && !w.upBlock(t, 2)); if (t ? w.do({ a: 'up', id: t.id, path: 2 }) : put(w, 'schatten')) continue; return; }
+    const h = w.hero(); if (!h && w.round >= 8 && !o.nohero && HELD !== 'keiner') { if (put(w, HELD)) continue; return; }
     // begonnene Pfade zu Ende führen
     let best = null; for (const t of w.towers) { if (t.hero) continue; let J = w.job.get(t.id); if (!J) { const L = [...w.job.values()], q = MA.map((_, i) => M(i)).find(q => q[0] === t.type && !L.some(k => k[0] === q[0] && k[1] === q[1])); if (!q) continue; w.job.set(t.id, J = [q[0], q[1], q[2]]); } const [, a, b] = J, p = t.tiers[a] < 3 ? a : t.tiers[b] < 2 && t.tiers[b] <= t.tiers[a] - 3 ? b : a; if (w.upBlock(t, p) || t.tiers[p] >= (o.stop?.[t.type] ?? 9)) continue; const c = w.upCost(t, p), v = t.tiers[p] * 10 - c / 500; if (!best || v > best.v) best = { v, c, t, p }; }
     if (h && w.lvCost(h) > 0 && w.lvCost(h) < w.coins * (o.hero ?? .35)) { w.do({ a: 'level', id: h.id }); continue; }
