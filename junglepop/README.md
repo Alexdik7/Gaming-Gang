@@ -3,7 +3,14 @@
 Eigenes Tower-Defense: freche Affen gegen Gelee-Monster in Schichten. Querformat, iPhone zuerst.
 Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.md` · Balance und Prüfergebnisse: `docs/BALANCE.md`
 
-**Stand v0.1.0 = Schritt 1 von 9 (Spielkern):** Karte Lichtung, Leicht, 40 Runden, 4 Affen mit 60 Ausbauten, 6 Geleefarben, 2 Fähigkeiten, Speichern, offline spielbar.
+**Stand v0.2.0 = Schritt 1 von 9 (Spielkern) mit neuer Bedienung:** Karte Lichtung, Leicht, 40 Runden, 4 Affen mit 60 Ausbauten, 6 Geleefarben, 4 Fähigkeiten, Speichern, offline spielbar.
+
+## Bedienung
+- **Eine Zeile unten:** links die Fähigkeiten, rechts Leben, Münzen, Runde und Pause. Auf der Karte liegt nichts, das prüft der Browsertest auf fünf Größen.
+- **Aufstellen:** Karte ziehen oder antippen. Loslassen auf Grün baut. Auf Rot bleibt der Affe liegen, ein Wisch irgendwo auf der Karte schiebt ihn mit einem Drittel der Fingergeschwindigkeit, Loslassen auf Grün baut.
+- **Abbrechen:** roter Knopf, zurück in die Leiste ziehen oder zweiter Finger. Kostet nie etwas.
+- **Pause → Bedienung:** Feinschieben (an), Mit Haken bestätigen (aus), Einrasten (aus). „Autostart“ steht im Pausemenü.
+- **Fähigkeiten:** Affe ab Stufe 4 im mittleren Pfad. Tippen löst aus (nur in der Runde), 0,3 s halten zeigt die Affen dazu. Feste Plätze in der Reihenfolge des Freischaltens. Haben mehrere Affen dieselbe, zählt jeder eigene Wartezeit, der am längsten bereite ist zuerst dran.
 
 ## Aufbau
 - `js/config.js` Regler · `js/data/` Karte, Runden, Affen · `js/sim/world.js` Regeln ohne Grafik (20-ms-Schritte, Befehle über `w.do`, Ereignisse in `w.ev`)
@@ -12,7 +19,7 @@ Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.m
 
 ## Prüfen
 - `node --test tools/test.mjs`
-- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–4, parallel rund 45 s)
+- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–5, parallel rund 35 s)
 - `node tools/balance.mjs 25 0/4` (Teil 0–3 parallel rund 25 s)
 - Ansehen: `tools/gallery.html?set=nuss:500,trommel:050`, `tools/szene.html?r=30&t=9&set=nuss:300@151,228`
 - Test-Zugriff im Browser: `window.JPD` (`JPD.app.manual = 1`, dann `JPD.step(Sekunden)`)

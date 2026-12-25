@@ -56,7 +56,10 @@ Bild: `entwurf-anordnung.jpg`
 6. Ausbau-Fenster: Pfeile für die Zielwahl, Seite bleibt beim Wechsel, wenn nichts verdeckt ist, Porträt bei vergebener Stufe 5.
 7. Platz für den Helden oben in der Leiste.
 
-## Das muss der Nutzer entscheiden
+## Entschieden: A = 3 (Mischung), B = alle vier Affen ab Stufe 4
+Der Nutzer hat beides freigegeben, eingebaut in v0.2.0 samt der Liste oben. Einzige Ausnahme ist Punkt 7: Der Platz für den Helden entsteht mit dem ersten Helden in Schritt 2.
+
+Damals zur Wahl standen:
 - **A. Anordnung:** 1, 2 oder 3.
 - **B. Fähigkeiten:** alle vier Affen ab Stufe 4 im mittleren Pfad, Stufe 5 verstärkt, Start mit einem Drittel Wartezeit (Claude) oder wie heute nur Trommler und Eisverkäufer auf Stufe 5, sofort bereit (ChatGPT). Erste Wahl heißt zwei neue Fähigkeiten und neues Balancing.
 

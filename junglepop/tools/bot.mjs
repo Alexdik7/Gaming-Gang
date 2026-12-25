@@ -7,7 +7,7 @@ export function play(plan, o = {}) {
     while (k < plan.length) { const [r, c] = plan[k]; if (r > w.round) break; let ok; if (c[0] === 'b') { const id = w.do({ a: 'build', type: c[1], x: c[2], y: c[3] }); if (id) { ids.push(id); if (c[4]) w.do({ a: 'mode', id, mode: c[4] }); } ok = !!id; if (!ok && w.coins >= 520) throw new Error('Platz ungültig: ' + c); } else { ok = w.do({ a: 'up', id: ids[c[1]], path: c[2] }); const m = ok && Math.max(...w.tower(ids[c[1]]).tiers); if (m >= 3 && !R.t3) R.t3 = w.round; if (m >= 5 && !R.t5) R.t5 = w.round; } if (!ok) break; k++; }
     if (k >= plan.length && o.tail) o.tail(w, ids);
     R.coins[w.round] = w.coins; const r = w.round, L = w.lives; w.do({ a: 'start' }); let n = 0;
-    while (w.phase === 'fight' && n++ < 50 * 400) { w.step(); if (o.abil && n % 25 === 0) { w.do({ a: 'abil', id: 'klang' }); if (w.gels.length > 25) w.do({ a: 'abil', id: 'winter' }); } if (o.peak) R.peak = Math.max(R.peak || 0, w.gels.length); w.ev.length = 0; }
+    while (w.phase === 'fight' && n++ < 50 * 400) { w.step(); if (o.abil && n % 25 === 0) { w.do({ a: 'abil', id: 'klang' }); if (w.gels.length > 12) { w.do({ a: 'abil', id: 'regen' }); w.do({ a: 'abil', id: 'salve' }); } if (w.gels.length > 25) w.do({ a: 'abil', id: 'winter' }); } if (o.peak) R.peak = Math.max(R.peak || 0, w.gels.length); w.ev.length = 0; }
     if (w.lives < L) { R.leak[r] = L - w.lives; R.first ||= r; }
   }
   return { ...R, won: w.phase === 'won', lives: w.lives, round: w.round, left: w.coins, popped: w.popped, bought: k, w };

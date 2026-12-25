@@ -1,4 +1,4 @@
-# Ausbalancieren und Prüfergebnisse (Schritt 1, v0.1.0)
+# Ausbalancieren und Prüfergebnisse (Schritt 1, v0.2.0)
 
 Alle Regler stehen in `js/config.js`, Affen in `js/data/towers.js`, Runden in `js/data/rounds.js`.
 Ausgangswerte: `docs/MASTERPROMPT-1.md`. Geändert wurde nur, was hier steht.
@@ -44,8 +44,30 @@ Summen: 3.114 Gegner (vorher 3.485), 13.226 Schichten (15.122), 10.950 Geld im g
 | Nusswerfer C4 | Schaden 2 in der Nähe | 3 | wie C3 |
 | Nusswerfer C5 | 6 Sprünge, Schaden 4 | 8, 5, Tempo ×0,7 statt ×0,8 | Kette soll sichtbar durch die Reihe laufen |
 | Trommler B4 | Schaden 1 | 2 | Pfad B war reine Verzögerung |
-| Trommler B5 | 20 Ziele, Klangsturm 2 Schaden, Stoß 25 | 24, 3, 40 | Fähigkeit rettet eine Runde |
+| Trommler B5 | 20 Ziele | 24 | trifft die ganze Traube |
 | Eisverkäufer C3/C4 | Schaden 2, Strahlbreite 12 (+8) | 3, 18 (+6) | Strahl trifft auch in der Kurve |
+
+## Fähigkeiten (seit v0.2.0)
+
+Jeder Affe bekommt seine Fähigkeit mit Stufe 4 im mittleren Pfad, Stufe 5 verstärkt sie. Nach dem Kauf läuft zuerst ein Drittel der Wartezeit. Sie zählt nur in der Runde herunter. Werte: `ABIL` in `js/data/towers.js`.
+
+| Fähigkeit | Affe | Wartezeit | Stufe 4 | Stufe 5 |
+|---|---|---:|---|---|
+| Nussregen | Nusswerfer | 26 s | 30 Nüsse, Schaden 2, trifft 1 Nachbarn mit | 54, Schaden 3 |
+| Klangsturm | Trommler | 24 s | 2 Wellen, Schaden 2, 24 Ziele, Stoß 30 | 4, 3, 32, 40 |
+| Raketensalve | Böllerwerfer | 28 s | 6 Raketen auf die stärksten Gelees, Schaden 2, 7 Ziele | 12, 3, 9 |
+| Inselwinter | Eisverkäufer | 30 s | 2 s Schnee auf der ganzen Karte, Tempo −35 % | 4 s, −45 % |
+
+Vor v0.2.0 hatten nur Trommler und Eisverkäufer eine Fähigkeit, ab Stufe 5 und sofort bereit. Wirkung auf die mittleren Pfade (Leben im Mittel, erster Durchbruch):
+
+| Strategie | vorher | jetzt |
+|---|---|---|
+| Nusswerfer B | 135, Runde 31 | 148, Runde 37 |
+| Trommler B | 130, Runde 33 | 145, Runde 37 |
+| Böllerwerfer B | 77, Runde 34 | 126, Runde 35 |
+| Eisverkäufer B + Böllerwerfer A | 21/25, 109 | 22/25, 126 |
+
+Alle anderen Strategien und der Anfänger sind unverändert, weil sie keine Stufe 4 im mittleren Pfad kaufen.
 
 ## Ergebnis
 
@@ -55,16 +77,16 @@ Je Strategie 25 Varianten mit verschobenen Standorten und späteren Käufen (`no
 | Strategie | Siege | Leben im Mittel | Leck | St. 3 | St. 5 |
 |---|---:|---:|---:|---:|---:|
 | Nusswerfer A | 25/25 | 137 | 32 | 10 | 34 |
-| Nusswerfer B | 25/25 | 135 | 31 | 10 | 33 |
+| Nusswerfer B | 25/25 | 148 | 37 | 10 | 33 |
 | Nusswerfer C | 25/25 | 71 | 30 | 10 | 33 |
 | Trommler A | 25/25 | 150 | 41 | 10 | 34 |
-| Trommler B | 25/25 | 130 | 33 | 11 | 35 |
+| Trommler B | 25/25 | 145 | 37 | 11 | 35 |
 | Trommler C | 25/25 | 150 | 41 | 10 | 33 |
 | Böllerwerfer A | 25/25 | 150 | 41 | 16 | 34 |
-| Böllerwerfer B | 25/25 | 77 | 34 | 16 | 36 |
+| Böllerwerfer B | 25/25 | 126 | 35 | 16 | 36 |
 | Böllerwerfer C | 25/25 | 150 | 41 | 16 | 35 |
 | Eisverkäufer A + Trommler C | 25/25 | 150 | 41 | 13 | 34 |
-| Eisverkäufer B + Böllerwerfer A | 21/25 | 109 | 36 | 16 | 32 |
+| Eisverkäufer B + Böllerwerfer A | 22/25 | 126 | 38 | 16 | 33 |
 | Eisverkäufer C | 20/25 | 58 | 31 | 13 | 33 |
 | Viele kleine Affen, keine Stufe 5 | 25/25 | 150 | 41 | 27 | – |
 | Zufällig bauender Anfänger | 56/200 | – | – | – | – |
@@ -78,8 +100,8 @@ Je Strategie 25 Varianten mit verschobenen Standorten und späteren Käufen (`no
 
 | Prüfung | Ergebnis |
 |---|---|
-| Rechentests `tools/test.mjs` | 21 von 21 |
-| Browser-Test `tools/e2e.cjs`, 5 Bildschirmgrößen | 539 von 539 |
+| Rechentests `tools/test.mjs` | 26 von 26 |
+| Browser-Test `tools/e2e.cjs`, 5 Bildschirmgrößen | 1.114 von 1.114 |
 | 1×, 2×, 3× mit gleichen Käufen | gleicher Endstand |
 | 400 Gelees gleichzeitig | rund 1–2 ms Rechenzeit je Schritt, 25 Zeichenaufrufe, 152.000 Dreiecke |
 | Zehn Neustarts | Grafikspeicher wächst nicht |

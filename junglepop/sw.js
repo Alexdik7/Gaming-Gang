@@ -1,5 +1,5 @@
 // Offline-Cache. Bei JEDER Änderung an Spieldateien CACHE erhöhen, neue Dateien in FILES eintragen.
-const CACHE = 'junglepop-v1';
+const CACHE = 'junglepop-v2';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib/three.module.min.js', 'assets/gels.png', 'assets/cards.jpg', 'assets/title.jpg', 'assets/lilita.woff2', 'assets/nunito800.woff2',
   'js/main.js', 'js/config.js', 'js/save.js', 'js/audio.js', 'js/data/map.js', 'js/data/rounds.js', 'js/data/towers.js', 'js/sim/world.js', 'js/render/kit.js', 'js/render/monkeys.js', 'js/render/stage.js', 'js/render/fx.js', 'js/render/view.js', 'js/ui/hud.js', 'js/ui/tips.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

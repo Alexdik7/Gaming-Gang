@@ -131,12 +131,14 @@ Einer pro Partie, Level 1–20. Erste Fähigkeit auf Level 3, zweite auf Level 1
 
 ## 7. Bedienung im Querformat
 
-- **Oben links:** Leben und Geld · **oben Mitte:** Runde · **oben rechts:** Pause
+Vom Nutzer am 25.12. freigegeben (Vergleich in `VERGLEICH-BEDIENUNG.md`), eingebaut seit v0.2.0. Nicht wieder nach oben legen.
+
+- **Eine Zeile unten:** links die Fähigkeiten mit Ring und Sekunden, rechts Leben, Geld, Runde und Pause. Auf der Karte liegt nichts.
 - **Rechts:** Affenleiste mit Bild und Preis, Held ganz oben, nach Klassen sortiert, scrollbar
-- **Unten rechts:** großer Startknopf, wird während der Runde zu Tempo 1×/2×/3×; Runden auf Wunsch automatisch
-- **Unten links:** Fähigkeiten mit sichtbarer Wartezeit
+- **Unten rechts:** großer Startknopf, wird während der Runde zu Tempo 1×/2×/3×; Autostart im Pausemenü
 - **Ausbau-Fenster:** öffnet sich auf der Seite, auf der der angetippte Affe *nicht* steht. Die drei Pfade untereinander mit großem Bild, Stufenpunkten und Preis; dazu Zielwahl, zerplatzte Schichten und Verkaufen
-- **Aufstellen:** Affen aus der Leiste ziehen, die Figur erscheint über dem Finger, Reichweite sofort sichtbar (grün oder rot)
+- **Aufstellen:** Affen aus der Leiste ziehen, die Figur erscheint über dem Finger, Reichweite sofort sichtbar, Standkreis grün mit Haken oder rot mit Kreuz. Auf Rot losgelassen bleibt sie liegen und lässt sich mit einem Drittel der Fingergeschwindigkeit fein schieben
+- **Fähigkeiten:** jeder Affe ab Stufe 4 im mittleren Pfad, Stufe 5 verstärkt sie, Start mit einem Drittel Wartezeit
 
 **Spielgefühl:** Jeder Treffer federt und spritzt in der Gelee-Farbe, Plopp-Töne steigen bei Ketten in der Tonhöhe, große Brocken wackeln vor dem Platzen, jeder Ausbau hat eine kurze Verwandlung.
 
