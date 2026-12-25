@@ -1,8 +1,11 @@
 // Spielt ganze Partien ohne Bild. Plan = Liste [Runde, Befehl], Befehl: ['b',Typ,x,y] oder ['u',Index,Pfad].
+import { WISSEN, WISSEN_IDS } from '../js/data/wissen.js';
 import { World } from '../js/sim/world.js';
 import { BAL } from '../js/config.js';
+// WISSEN=alle: der Spieler hat den ganzen Baum, WISSEN=halb: je Ast die ersten vier Felder
+const WIS = { alle: WISSEN_IDS, halb: WISSEN_IDS.filter(k => WISSEN[k].s < 2) }[process.env.WISSEN] || null;
 export function play(plan, o = {}) {
-  const w = new World({ map: o.map, fly: o.fly ?? BAL.fly, diff: o.diff || 'leicht', prof: o.prof || null, ...(o.rounds && { rounds: o.rounds }) }), ids = []; let k = 0; const R = { leak: {}, t3: 0, t5: 0, first: 0, coins: {} };
+  const w = new World({ map: o.map, fly: o.fly ?? BAL.fly, diff: o.diff || 'leicht', prof: o.prof || null, wis: o.wis || WIS, ...(o.rounds && { rounds: o.rounds }) }), ids = []; let k = 0; const R = { leak: {}, t3: 0, t5: 0, first: 0, coins: {} };
   while (!w.over()) {
     while (k < plan.length) { const [r, c] = plan[k]; if (r > w.round) break; let ok; if (c[0] === 'b') { const id = w.do({ a: 'build', type: c[1], x: c[2], y: c[3] }); if (id) { ids.push(id); if (c[4]) w.do({ a: 'mode', id, mode: c[4] }); } ok = !!id; if (!ok && w.coins >= 900) throw new Error('Platz ungültig: ' + c); } else { ok = w.do({ a: 'up', id: ids[c[1]], path: c[2] }); const m = ok && Math.max(...w.tower(ids[c[1]]).tiers); if (m >= 3 && !R.t3) R.t3 = w.round; if (m >= 5 && !R.t5) R.t5 = w.round; } if (!ok) break; k++; }
     if (k >= plan.length && o.tail) o.tail(w, ids);

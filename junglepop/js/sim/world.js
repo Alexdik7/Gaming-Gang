@@ -5,6 +5,7 @@ import { ROUNDS, GROUP_PAUSE } from '../data/rounds.js';
 import { TOWERS, TECHNIK, ABIL, abilsOf, slotOf, stats, blockReason, totalCost } from '../data/towers.js';
 import { FORMS, formOf, look, points, gradOf, opferWert, HALT, PTS } from '../data/endformen.js';
 import { HEROES, needXp, roundXp, stage } from '../data/heroes.js';
+import { wirke, billig, warte } from '../data/wissen.js';
 import { S, E, I, H, M, hpOf, layers } from '../data/gels.js';
 
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
@@ -13,19 +14,22 @@ const byProg = (a, b) => b.s - a.s || a.id - b.id;
 const ang = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), OFFEN = { see: true }, wohin = type => (TOWERS[type] || HEROES[type])?.wo || '';
 export class World {
   constructor(o = {}) {
-    Object.assign(this, { tick: 0, coins: BAL.coins, diff: 'leicht', round: 1, phase: 'build', nextId: 1, seq: 0, popped: 0, rndPops: 0, abo: [], towers: [], gels: [], born: [], pend: [], rolls: [], zones: [], storm: null, sab: null, spawns: [], si: 0, ev: [], log: null, prof: null, ep: {}, held: 'kiko', ideeT: 0, fly: BAL.fly, rounds: ROUNDS });
-    Object.assign(this, o); this.map = mapOf(o.map?.id || o.map); this.P = this.map.path; const D = DIFF[this.diff]; this.max = D.rounds; this.vf = D.v; this.lives ??= D.lives;
+    Object.assign(this, { tick: 0, coins: BAL.coins, diff: 'leicht', round: 1, phase: 'build', nextId: 1, seq: 0, popped: 0, rndPops: 0, abo: [], towers: [], gels: [], born: [], pend: [], rolls: [], zones: [], storm: null, sab: null, spawns: [], si: 0, ev: [], log: null, prof: null, ep: {}, held: 'kiko', wis: null, spe: 0, schild: 0, ideeT: 0, fly: BAL.fly, rounds: ROUNDS });
+    Object.assign(this, o); this.map = mapOf(o.map?.id || o.map); this.P = this.map.path; const D = DIFF[this.diff]; this.max = D.rounds; this.vf = D.v; this.wis = o.wis ? new Set(o.wis) : null; if (o.coins == null && this.hat('v00')) this.coins += 50; this.lives ??= D.lives + (this.hat('v10') ? 10 : 0);
   }
+  hat(k) { return !!this.wis?.has(k); }   // Wissen gelernt?
+  // Wissen des Spielers gilt sofort, auch in einer offenen Partie
+  lerne(L) { this.wis = new Set(L); this.alle(); }
   price(c) { const f = DIFF[this.diff].cost; return f === 1 ? c : Math.round(c * f / 5) * 5; }
   // Preis eines Affen bzw. Ausbaus: Gewürzroute und Koralle machen alles auf dem Wasser billiger, Professor Zwirbel die Technik an der Stelle x, y
-  cost(type, c = (TOWERS[type] || HEROES[type])?.cost, x, y) { const h = this.hero(), W = h?.st.werk, r = (TOWERS[type]?.wo && this.towers.some(t => t.st.rabatt)) || (W?.rab && TECHNIK.has(type) && (W.alle || (x != null && d2(h.x, h.y, x, y) <= h.st.R ** 2))); return this.price(r ? c * .9 : c); }
+  cost(type, c = (TOWERS[type] || HEROES[type])?.cost, x, y) { const h = this.hero(), W = h?.st.werk, r = (TOWERS[type]?.wo && this.towers.some(t => t.st.rabatt)) || (W?.rab && TECHNIK.has(type) && (W.alle || (x != null && d2(h.x, h.y, x, y) <= h.st.R ** 2))); const k = billig(this.wis, type, !!HEROES[type]), g = r ? c * .9 : c; return k === 1 ? this.price(g) : Math.round(g * k * DIFF[this.diff].cost / 5) * 5; }
   hero() { return this.towers.find(t => t.hero); }
   nass(t) { return !!this.map.nass && !!TOWERS[t.type]?.wo && this.map.see(t.x, t.y) < 0; }
   // Werte eines Affen mit allem, was der Held und die Blitzidee dazugeben. t.eil = schneller, t.mehr = zusätzliche Schichten
   setze(t) {
-    const st = stats(t.type, t.tiers, t.end ? t.grad : t.lvl), h = this.hero(), K = h && h !== t ? h.st : null; let eil = 0, mehr = 0;
+    const st = wirke(this.wis, t.type, stats(t.type, t.tiers, t.end ? t.grad : t.lvl), t.hero), h = this.hero(), K = h && h !== t ? h.st : null; let eil = 0, mehr = 0;
     if (K) {
-      const nah = d2(h.x, h.y, t.x, t.y) <= K.R ** 2, F = K.flotte, W = K.werk; if (K.aura && nah) eil += K.aura; if (W && TECHNIK.has(t.type) && (nah || W.alle)) { eil += W.eil; mehr += W.mehr; }
+      const nah = d2(h.x, h.y, t.x, t.y) <= K.R ** 2, F = K.flotte, W = K.werk; if (K.aura && nah) eil += K.aura; if (nah && this.hat('h12')) eil += .03; if (W && TECHNIK.has(t.type) && (nah || W.alle)) { eil += W.eil; mehr += W.mehr; }
       if (K.glut && nah && (t.type === 'stern' || st.dmg === 'hitze' || st.dt & H)) mehr += K.glut;
       if (F && this.nass(t)) { eil += F.eil; st.R += F.R; if (F.see) for (const o of [st, st.speer, st.kan]) if (o) o.see = true; if (F.Z) { if (st.kind === 'boot') st.n += F.Z; for (const [o, k] of [[st.haken, 'n'], [st.speer, 'Z'], [st.netz, 'Z']]) if (o) o[k] += F.Z; } }
     }
@@ -50,7 +54,7 @@ export class World {
   c_build({ type, x, y }) {
     const he = HEROES[type], c = this.cost(type, undefined, x, y); if (!c || this.over() || this.coins < c || (he && this.hero()) || !this.canPlace(x, y, type)) return 0;
     this.coins -= c; const t = { id: this.nextId++, type, x, y, tiers: [0, 0, 0], mode: 'first', paid: c, pops: 0, cool: 0, cnt: 0, beat: 0, dir: 0 }; if (he) { Object.assign(t, { hero: true, lvl: 1, xp: 0 }); this.held = type; } this.setze(t);
-    if (t.st.kind === 'jet') t.mode = 'finger'; this.vorgabe(t); this.towers.push(t); if (he) this.alle(); this.emit('build', { t }); return t.id;
+    if (t.st.kind === 'jet') t.mode = 'finger'; this.vorgabe(t); this.towers.push(t); if (he) this.alle(); this.emit('build', { t }); if (he && this.hat('h00')) this.gain(t, needXp(2)); return t.id;
   }
   upBlock(t, p) { if (t.hero) return 'Held'; if (t.end) return 'Endform'; const r = blockReason(t.tiers, p); if (r) return r; if (t.tiers[p] === 4 && this.towers.some(o => o !== t && o.type === t.type && o.tiers[p] === 5)) return 'Stufe 5 steht schon'; if (this.zu(t, p)) return 'gesperrt'; return ''; }
   // Ohne Profil (Tests, Bots) ist alles offen, sonst nur, was mit Erfahrung freigeschaltet ist
@@ -59,11 +63,11 @@ export class World {
   zu(t, p) { return !!this.prof && t.tiers[p] >= this.prof.stufe(t.type, p); }
   upCost(t, p) { return this.cost(t.type, TOWERS[t.type].paths[p].ups[t.tiers[p]]?.c ?? 0, t.x, t.y); }
   // Held: ein Level kostet so viele Münzen, wie Erfahrung bis dahin fehlt
-  lvCost(t) { return t.lvl >= 20 ? 0 : Math.max(5, Math.round(this.price(needXp(t.lvl + 1) - t.xp) / 5) * 5); }
+  lvCost(t) { return t.lvl >= 20 ? 0 : Math.max(5, Math.round(this.price(needXp(t.lvl + 1) - t.xp) * (this.hat('hk') ? .9 : 1) / 5) * 5); }
   c_level({ id }) { const t = this.tower(id); if (!t?.hero || this.over() || t.lvl >= 20) return false; const c = this.lvCost(t); if (this.coins < c) return false; this.coins -= c; t.paid += c; this.gain(t, needXp(t.lvl + 1) - t.xp); return true; }
   gain(t, n) { t.xp += n; const a = t.lvl; while (t.lvl < 20 && t.xp >= needXp(t.lvl + 1)) { t.lvl++; const I = t.st.I; this.setze(t); t.cool = Math.round(t.cool / I * t.st.I); } if (t.lvl === a) return; this.alle(); t.tiers = [stage(t.lvl), 0, 0]; this.unlock(t); this.emit('level', { t, from: a, look: stage(t.lvl) !== stage(a) }); }
   unlock(t) { for (const k of abilsOf(t)) if (t[slotOf(k)] == null) t[slotOf(k)] = tk(ABIL[k].cd / 3); this.aboFix(); }
-  full(t, k) { return tk(ABIL[k].cd * ((t.hero && t.lvl >= 20) || t.grad >= 61 ? .75 : 1)); }
+  full(t, k) { return tk(ABIL[k].cd * ((t.hero && t.lvl >= 20) || t.grad >= 61 ? .75 : 1) * warte(this.wis, t)); }
   c_up({ id, path, tier }) {
     const t = this.tower(id); if (!t || this.over() || this.upBlock(t, path) || (tier != null && t.tiers[path] !== tier)) return false;
     const c = this.upCost(t, path); if (this.coins < c) return false;
@@ -81,7 +85,7 @@ export class World {
   // Alle Wasserwerfer, die dem Finger folgen
   jets() { return this.towers.filter(t => t.st.kind === 'jet' && t.mode === 'finger'); }
   c_finger({ x, y }) { const L = this.jets(); for (const t of L) this.setAim(t, x, y); return L.length > 0; }
-  sellValue(t) { return Math.floor(t.paid * BAL.sellBack + 1e-9); }
+  sellValue(t) { return Math.floor(t.paid * (this.hat('v01') ? .75 : BAL.sellBack) + 1e-9); }
   c_sell({ id }) {
     const t = this.tower(id); if (!t || this.over()) return false; this.coins += this.sellValue(t); this.remove(t);
     this.emit('sell', { t }); return true;
@@ -92,7 +96,7 @@ export class World {
   // Was fehlt zum Verschmelzen? own = die drei Affen je Pfad (oder undefined), why = Grund oder ''
   fusion(t) {
     const k = formOf(t.type); if (!k) return null; const F = FORMS[k], own = [0, 1, 2].map(p => this.towers.find(o => o.type === t.type && o.tiers[p] === 5)), miss = own.flatMap((o, p) => o ? [] : [p]);
-    return { k, F, own, miss, cost: this.price(F.cost), why: this.towers.some(o => o.type === k) ? `${F.name} steht schon` : miss.length ? 'fehlt' : '' };
+    return { k, F, own, miss, cost: this.hat('m02') && F.from === 'stern' ? Math.round(this.price(F.cost) * .9 / 5) * 5 : this.price(F.cost), why: this.towers.some(o => o.type === k) ? `${F.name} steht schon` : miss.length ? 'fehlt' : '' };
   }
   opferbar(own = []) { return this.towers.filter(o => !o.hero && !o.end && !own.includes(o)); }
   points(t) { const F = FORMS[t.type], min = [0, 1, 2].reduce((a, p) => a + totalCost(F.from, [0, 1, 2].map(q => q === p ? 5 : 0)), F.cost); return points(t.pops, t.paid / DIFF[this.diff].cost - min, t.opf); }
@@ -130,7 +134,7 @@ export class World {
     if (this.phase !== 'build' || this.round > this.max) return false;
     let ms = 0; const L = this.spawns = [];
     this.rounds[this.round - 1].forEach(([c, n, gap, x = ''], gi) => { if (gi) ms += GROUP_PAUSE; for (let i = 0; i < n; i++) { if (i) ms += gap; L.push({ at: this.tick + 1 + tkMs(ms), c, x }); } });
-    this.si = 0; this.rndPops = 0; this.phase = 'fight'; for (const t of this.towers) { t.cool = 0; if (t.st.kind === 'plane') this.vorgabe(t); } this.emit('start', { n: this.round }); return true;
+    this.si = 0; this.rndPops = 0; this.schild = this.hat('v12') ? 3 : 0; this.phase = 'fight'; for (const t of this.towers) { t.cool = 0; if (t.st.kind === 'plane') this.vorgabe(t); } this.emit('start', { n: this.round }); return true;
   }
   // Fähigkeiten: Reihenfolge = Reihenfolge des Freischaltens und bleibt fest. t.cd zählt im Kampf herunter; je weiter unter 0, desto länger bereit.
   aboFix() { const has = new Set(this.towers.flatMap(abilsOf)); this.abo = this.abo.filter(k => has.has(k)); for (const k of has) if (k && !this.abo.includes(k)) this.abo.push(k); }
@@ -398,6 +402,7 @@ export class World {
     this.sweep();
     for (const t of this.towers) { if (t.cool > 0) t.cool--; if (t.cool <= 0 && this.gels.length) { this.attack(t); this.sweep(); } }
     let lost = 0; for (const g of this.gels) { if (g.zug) { const Z = g.zug; g.moving = false; g.s = Math.max(Z.to, g.s - Z.v / HZ); this.P.at(g.s, g); if (g.s <= Z.to) { g.zug = null; if (Z.luft) this.emit('platsch', { x: g.x, y: g.y }); } continue; } g.moving = T >= g.stopT; if (g.moving) { if (g.slow.length) g.slow = g.slow.filter(o => o.until > T); g.sl = this.slowOf(g); if (g.re && g.c < g.top && T >= g.grT) { g.c++; g.grT = T + tk(BAL.grow); this.emit('grow', { g }); } g.s += GELS[g.c].v * this.vf / HZ * (1 - g.sl); if (g.s >= this.P.len) { g.dead = g.leak = true; lost += layers(g.c, g.fo, g.hp); } this.P.at(g.s, g); } if (g.mark && g.mark.until <= T) g.mark = null; }
+    if (lost && this.schild) { const n = Math.min(lost, this.schild); this.schild -= n; lost -= n; this.emit('schild', { n }); this.sweep(); }
     if (lost) { this.lives = Math.max(0, this.lives - lost); this.emit('leak', { n: lost }); this.sweep(); }
     if (this.lives <= 0) { this.phase = 'lost'; this.clear(); this.emit('lost', {}); }
     else if (this.si >= this.spawns.length && !this.gels.length) this.endRound();
@@ -411,11 +416,11 @@ export class World {
   // Handelsboote zahlen am Ende der Runde. Der Hafenkönig verdoppelt alle anderen.
   handel() { const K = this.towers.find(t => t.st.doppelt); for (const t of this.towers) if (t.st.geld) { const m = t.st.geld * (K && K !== t && !t.hero ? 2 : 1); this.coins += m; t.eins = (t.eins || 0) + m; this.emit('handel', { t, m }); } }
   endRound() {
-    const b = BAL.bonus(this.round), h = this.hero(); this.coins += b; if (h) this.gain(h, roundXp(this.round)); this.rndPops = 0; this.clear(); this.handel(); if (this.prof) { const L = this.prof.runde(this); for (const k in L) this.ep[k] = (this.ep[k] || 0) + L[k]; this.emit('ep', { L }); } this.emit('end', { n: this.round, bonus: b });
+    const b = BAL.bonus(this.round) + (this.hat('v02') ? 10 : 0), h = this.hero(); this.coins += b; if (h) this.gain(h, Math.round(roundXp(this.round) * (this.hat('h01') ? 1.1 : 1))); if (this.hat('v11') && this.round % 5 === 0) this.lives += 2; this.rndPops = 0; this.clear(); this.handel(); if (this.prof) { const L = this.prof.runde(this); for (const k in L) this.ep[k] = (this.ep[k] || 0) + L[k]; this.spe += this.prof.zuletzt.sp; this.emit('ep', { L, stieg: this.prof.zuletzt.stieg }); } this.emit('end', { n: this.round, bonus: b });
     if (this.round >= this.max) { this.phase = 'won'; this.emit('won', {}); } else { this.round++; this.phase = 'build'; }
   }
 
   // ───────── Spielstand (nur zwischen den Runden) ─────────
-  save() { return { v: 1, map: this.map.id, diff: this.diff, held: this.held, tick: this.tick, coins: this.coins, lives: this.lives, round: this.round, phase: this.phase, nextId: this.nextId, popped: this.popped, ep: { ...this.ep }, abo: [...this.abo], towers: this.towers.map(t => ({ id: t.id, type: t.type, x: t.x, y: t.y, tiers: [...t.tiers], mode: t.mode, paid: t.paid, pops: t.pops, cnt: t.cnt, beat: t.beat, dir: t.dir, ...(t.ax == null ? {} : { ax: t.ax, ay: t.ay }), ...(t.eins ? { eins: t.eins } : {}), ...(t.cd == null ? {} : { cd: t.cd }), ...(t.hero ? { hero: true, lvl: t.lvl, xp: t.xp, ...(t.cd2 == null ? {} : { cd2: t.cd2 }) } : {}), ...(t.end ? { end: true, grad: t.grad, dust: t.dust, hal: t.hal, opf: t.opf, cd2: t.cd2 } : {}) })) }; }
-  static load(d) { const w = new World({ map: d.map, diff: DIFF[d.diff] ? d.diff : 'leicht', held: HEROES[d.held] ? d.held : 'kiko', tick: d.tick, coins: d.coins, lives: d.lives, round: d.round, phase: d.phase, nextId: d.nextId, popped: d.popped, ep: { ...d.ep }, abo: [...(d.abo || [])] }); w.towers = d.towers.map(t => ({ ...t, tiers: [...t.tiers], cool: 0, ...(t.end ? { mt: 50, los: false } : {}) })); w.alle(); for (const t of w.towers) w.vorgabe(t); for (const t of w.towers) for (const k of abilsOf(t)) if (t[slotOf(k)] == null) t[slotOf(k)] = d.cds?.[k] || 0; /* Stände aus 0.1.0 hatten eine Wartezeit je Fähigkeit */ w.aboFix(); return w; }
+  save() { return { v: 1, map: this.map.id, diff: this.diff, held: this.held, ...(this.wis?.size ? { wis: [...this.wis] } : {}), ...(this.spe ? { spe: this.spe } : {}), tick: this.tick, coins: this.coins, lives: this.lives, round: this.round, phase: this.phase, nextId: this.nextId, popped: this.popped, ep: { ...this.ep }, abo: [...this.abo], towers: this.towers.map(t => ({ id: t.id, type: t.type, x: t.x, y: t.y, tiers: [...t.tiers], mode: t.mode, paid: t.paid, pops: t.pops, cnt: t.cnt, beat: t.beat, dir: t.dir, ...(t.ax == null ? {} : { ax: t.ax, ay: t.ay }), ...(t.eins ? { eins: t.eins } : {}), ...(t.cd == null ? {} : { cd: t.cd }), ...(t.hero ? { hero: true, lvl: t.lvl, xp: t.xp, ...(t.cd2 == null ? {} : { cd2: t.cd2 }) } : {}), ...(t.end ? { end: true, grad: t.grad, dust: t.dust, hal: t.hal, opf: t.opf, cd2: t.cd2 } : {}) })) }; }
+  static load(d) { const w = new World({ map: d.map, diff: DIFF[d.diff] ? d.diff : 'leicht', held: HEROES[d.held] ? d.held : 'kiko', wis: d.wis, spe: d.spe || 0, tick: d.tick, coins: d.coins, lives: d.lives, round: d.round, phase: d.phase, nextId: d.nextId, popped: d.popped, ep: { ...d.ep }, abo: [...(d.abo || [])] }); w.towers = d.towers.map(t => ({ ...t, tiers: [...t.tiers], cool: 0, ...(t.end ? { mt: 50, los: false } : {}) })); w.alle(); for (const t of w.towers) w.vorgabe(t); for (const t of w.towers) for (const k of abilsOf(t)) if (t[slotOf(k)] == null) t[slotOf(k)] = d.cds?.[k] || 0; /* Stände aus 0.1.0 hatten eine Wartezeit je Fähigkeit */ w.aboFix(); return w; }
 }

@@ -164,7 +164,7 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
 1. ✅ (v0.1.0) **Spielkern:** Karte Lichtung, 4 Affen (Nusswerfer, Trommler, Böllerwerfer, Eisverkäufer) mit allen Ausbauten, alle Gelee-Schichten, 40 Runden, Bedienung und Töne. *Hier entscheidet sich das Spielgefühl.*
 2. ✅ (v0.3.0) **Held und Magie:** Kiko, Sternenmagier, Schattenaffe, besondere Gelees und Zusätze, große Brocken, Mittel und Schwer
 3. ✅ (v0.4.0) **Erste Endform:** Himmelsweber mit Verschmelzung und Graden
-4. **Fortschritt:** ✅ Turm-Erfahrung (v0.5.0) · offen: Spieler-Level, Münzen, Wissensbaum, Hauptmenü
+4. ✅ **Fortschritt:** Turm-Erfahrung (v0.5.0), Spieler-Level, Goldnüsse, Wissensbaum mit 35 Feldern und Hauptmenü (v0.10.0). Die dauerhaften Münzen heißen „Goldnüsse“, weil „Münzen“ schon das Geld in der Partie sind. Der Ast „Helfer“ kommt mit Schritt 6, das Aussehen gegen Goldnüsse mit Schritt 8.
    - Zwischenstand v0.6.0: Tempo der Gelees im Verhältnis wie bei Bloons TD 6. Alle Zeichnungen (Bild 10–44) liegen in `docs/vorlagen/`, damit sind die Schritte 5 bis 8 mit Vorlagen versorgt. Schattenaffe, Himmelsweber, Schattenpudding und Gelee-Kaiser sind danach neu gebaut.
 5. ✅ **Technik und Wasser:** 6 weitere Affen, 3 Helden, 3 Karten (Zeichnungen: Bild 13–21)
    - ✅ Etappe 1 (v0.7.0): Blasrohrschütze, Mörseraffe, Doppeldecker, Wasserwerfer mit allen 60 Ausbauten, vier Fähigkeiten, Zielpunkt setzen, Strahl am Finger

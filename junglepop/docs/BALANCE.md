@@ -2,6 +2,28 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.10.0: Spieler-Level, Goldnüsse und Wissen
+
+**Level:** Für Level L braucht es insgesamt `1500 × (L − 1) + 450 × (L − 1) × (L − 2)` Erfahrung. Jede geschaffte Runde gibt so viel wie bei den Affen (`epRunde`). Allein durch einen Sieg auf Leicht wird aus Level 1 ungefähr Level 6.
+
+**Goldnüsse:** Der ganze Baum kostet 3.250 und 35 Punkte, also Level 36. Alle zwölf ersten Siege bringen zusammen 3.300, die Level bis 36 noch 700.
+
+**Wie viel leichter wird es?** Planender Bot, Schwer, Lichtung:
+
+| Wissen | Siege |
+|---|---|
+| nichts gelernt (Messung v0.9.0) | 28 von 48 |
+| alles gelernt | 32 von 48 |
+
+Der volle Baum hilft also etwas, macht Schwer aber nicht zum Selbstläufer. Der Unterschied ist so klein, dass er bei 48 Partien auch Zufall sein kann. Flussschleife auf Schwer mit allem Wissen: 7 von 12.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests | 69 von 69, jedes der 35 Felder ändert messbar etwas, ohne Wissen bleibt alles gleich |
+| Browser-Test | 2.628 von 2.628 auf fünf Bildschirmgrößen |
+
+**Nicht geprüft:** ein echtes iPhone und wie lange ein Mensch bis zum vollen Baum braucht.
+
 ## v0.9.0: Drei neue Helden
 
 Siege des Planers von je 12 Partien auf Mittel. Kikos Werte am Strand, am Fluss und am Wasserfall stammen aus v0.8.0.
