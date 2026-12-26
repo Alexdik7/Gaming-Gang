@@ -85,4 +85,5 @@ Zusammen sind es 20.
 7. Alle noch fehlenden Zeichnungen (65 bis 117) stehen in `BILDER-AUFTRAG-5.txt`, der ersetzt Auftrag 3 und 4: Kampfanzeige 73–80, die zehn älteren Karten neu gemalt 81–91, Akademie-Symbole 65–72, übrige Fenster und Fähigkeits-Symbole 92–104, Laden und 32 Kostüme 105–115, Zusammen spielen 116–117. Weg und Plätze der älteren Karten bleiben gleich (`tools/bauplan.mjs` zeichnet die Vorlagen), weil alte Spielstände darauf aufbauen.
    ✅ v0.28.1: enger bauen, auf Wunsch des Nutzers. Platzbedarf je Affe in `BAL.raum`, Gelees laufen vor den Figuren
 8. ✅ v0.29.0 Schritt 8: die sieben weiteren Endformen nach Bild 38 bis 44, Fähigkeits-Symbole aus Bild 104
-9. Als Nächstes Schritt 9: Zusammen spielen nach Bild 116 und 117, bis zu vier Spieler
+9. ✅ v0.30.0 Schritt 9: Zusammen spielen nach Bild 116 und 117, bis zu vier Spieler. Damit sind alle Zeichnungen 1 bis 117 eingebaut und alle neun Schritte fertig
+10. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen

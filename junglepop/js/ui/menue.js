@@ -105,7 +105,7 @@ export const menue = {
   wechselBox() {
     const a = this.app, w = a.w, h = w.hero(), run = !a.paused, zu = () => { if (run) a.resume(); else this.dialog(''); }, L = HERO_IDS.filter(k => k !== h.type && a.prof.held(k)), F = { n: zu }; let sel = L.find(k => !w.wechselWarum(k)); a.paused = true;
     const mal = () => { const T = HEROES[sel]; for (const b of document.querySelectorAll('.hwg button')) b.classList.toggle('on', b.dataset.a === 'h_' + sel); $('.hwt').innerHTML = T ? `<b>${T.name}</b> ${T.info}` : 'Kein anderer Held ist frei oder passt auf diesen Platz. In der Heldenhalle kaufst du Helden frei.'; $('.hwo').disabled = !T; };
-    for (const k of L) F['h_' + k] = () => { const b = w.wechselWarum(k); if (b) { a.snd('no'); return this.toast(`${HEROES[k].name}: ${b}`, 2200); } sel = k; a.snd('tap'); mal(); }; F.y = () => { const k = sel; if (!k) return; zu(); const id = a.cmd({ a: 'wechsel', type: k }); if (id) a.select(id); };
+    for (const k of L) F['h_' + k] = () => { const b = w.wechselWarum(k); if (b) { a.snd('no'); return this.toast(`${HEROES[k].name}: ${b}`, 2200); } sel = k; a.snd('tap'); mal(); }; F.y = () => { const k = sel; if (!k) return; zu(); a.cmd({ a: 'wechsel', type: k }, id => { if (id) a.select(id); }); };
     this.dialog(`<h2>${HEROES[h.type].name} tauschen</h2><div class="hwg">${L.map(k => `<button data-a="h_${k}" class="${w.wechselWarum(k) ? 'nein' : ''}" aria-label="${HEROES[k].name}"><i class="kf" style="${KOPF(k)}"></i><b>${HEROES[k].name}</b></button>`).join('')}</div><p class="hwt"></p><div class="pair"><button class="y rb hwo" data-a="y">Tauschen<small>Level ${h.lvl} bleibt</small></button><button data-a="n">Abbrechen</button></div>`, F); mal();
   },
 

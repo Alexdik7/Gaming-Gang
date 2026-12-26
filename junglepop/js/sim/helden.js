@@ -79,9 +79,12 @@ export const helden = {
     else return false; return true;
   },
   gStep(T) {
-    const t = this.hero(); if (!t) return; const st = t.st;
+    for (const t of this.helden()) this.gHeld(t, T);
+  },
+  gHeld(t, T) {
+    const st = t.st;
     if (st.kind === 'luna') { if (t.fin && T > t.fin) { t.fin = 0; this.alle(); } if (!t.mw) t.mw = T + st.wech; if (T >= t.mw) this.wende(t); if (T % 10 === 0 && this.nachtet(t)) { this.mondlicht(t, t.st, T); this.sweep(); } }
     else if (st.kind === 'seil' && !(t.kreis > T) && t.cool <= 0) { if (T % 3 === 0) { this.seilzug(t, st, T); this.sweep(); } if (!st.funke) return; t.fk = (t.fk || 0) - 1; if (t.fk <= 0 && this.gels.length && this.funken(t, st)) t.fk = Math.max(6, Math.round(st.funke.I / (1 + this.eile(t)))); }
   },
-  gEnde() { const t = this.hero(); if (!t) return; t.wirb = t.fin = t.kreis = t.fk = t.mw = 0; if (t.mond) { t.mond = false; this.alle(); } },
+  gEnde() { let m = 0; for (const t of this.helden()) { t.wirb = t.fin = t.kreis = t.fk = t.mw = 0; if (t.mond) { t.mond = false; m = 1; } } if (m) this.alle(); },
 };

@@ -61,7 +61,7 @@ export class Profil {
   // Runde geschafft: EP verteilen. Endformen zählen zu ihrer Art, der Held zählt nicht mit. Stehen nur Sofort-Affen da, teilen sie sich die EP.
   runde(w) {
     const n0 = this.level, sp = Math.round(epRunde(w.round) * (this.wis.has('v51') ? 1.1 : 1)); this.sp += sp; const stieg = this.level - n0; const nuss = stieg * LEVEL_NUSS + (RUNDE_NUSS[w.diff] || 0) + (this.wis.has('v50') ? 1 : 0), sof = []; this.nuss += nuss; for (let l = n0 + 1; l <= this.level; l++) sof.push(this.gib(fuerLevel(l))); this.zuletzt = { sp, stieg, nuss, sof }; const mehr = this.wis.has('vk') ? 1.1 : 1;
-    const G = {}, L = {}, S = {}, nur = w.towers.every(t => t.hero || !t.paid); let sum = 0; for (const t of w.towers) if (!t.hero) { const ty = t.end ? FORMS[t.type].from : t.type, c = nur ? 1 : t.paid; G[ty] = (G[ty] || 0) + c; sum += c; if (this.wis.has('f51') && w.kreis(t)[0]) S[ty] = (S[ty] || 0) + c * .1; /* Dorfschule */ }
+    const G = {}, L = {}, S = {}, nur = w.towers.every(t => t.hero || !t.paid); let sum = 0; for (const t of w.towers) if (!t.hero) { const ty = t.end ? FORMS[t.type].from : t.type, c = nur ? 1 : t.paid; sum += c; if (w.ko && t.wer !== w.ich) continue; /* zusammen: jeder nach seinem Einsatz */ G[ty] = (G[ty] || 0) + c; if (this.wis.has('f51') && w.kreis(t)[0]) S[ty] = (S[ty] || 0) + c * .1; /* Dorfschule */ }
     for (const ty in G) { const n = Math.round(epRunde(w.round) * mehr * (G[ty] + (S[ty] || 0)) / sum); if (n) { L[ty] = n; this.ep[ty] = this.hat(ty) + n; } } return L;
   }
   // Was in einer laufenden Partie schon steht, ist offen (Stände von vor v0.5.0). Sofort-Affen schalten nichts frei.

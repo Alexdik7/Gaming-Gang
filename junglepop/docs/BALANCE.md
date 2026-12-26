@@ -2,6 +2,20 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.30.0: Zusammen spielen
+
+Planer auf der Lichtung ohne Wissen, je 24 Partien. Zu mehreren baut er abwechselnd für jeden Spieler (`KO=2…4 node tools/balance.mjs 24 0/1 mittel`). Er spricht sich nicht ab und verschenkt nie Münzen, echte Gruppen haben es also leichter.
+
+| Spieler | Mittel | Mittel mit Zuschlag | Schwer |
+|---|---:|---:|---:|
+| 1 | 24/24 | – | 12/24 |
+| 2 | 23/24 | – | 16/24 |
+| 3 | 6/24 | 19/24 (+30 %) | mit Zuschlag 6/24 |
+| 4 | 4/24 | 21/24 (+40 %) | 0/24, mit Zuschlag 9/24 |
+
+- **Warum ein Zuschlag:** Gelees und Runden sind gleich, das Geld verteilt sich aber auf mehr Kassen, teure Ausbauten kommen später. Die meisten verlorenen Partien enden in Runde 44. Mit +15 % zu dritt und +30 % zu viert waren es nur 10 und 15 von 24, mit +50 % zu viert alle 24.
+- Der Zuschlag gilt nur für gemeinsame Münzen (Schichten, Rundenbonus) und richtet sich nach den Anwesenden (`BAL.team`).
+
 ## v0.23.0: Gletschergipfel, Vier Winde, Wipfelbrücken, Gelee-Fabrik
 
 Planer mit Kiko ohne Wissen. Die Kristallhöhle ist vom selben Tag und dient als Maß für „Experte“:

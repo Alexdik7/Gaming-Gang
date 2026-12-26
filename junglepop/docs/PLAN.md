@@ -15,7 +15,7 @@ Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode
 | Umfang | Groß: über 20 Affen, 10 Helden, 12 Karten, Endformen |
 | Fortschritt | Turm-Erfahrung, Spieler-Level, Wissensbaum, Münzen und Aussehen (nur erspielt, kein echtes Geld) |
 | Spielarten | Leicht, Mittel, Schwer und Sonderregeln je Karte |
-| Koop | Technik vorbereiten, später bauen |
+| Koop | Technik vorbereiten, später bauen (✅ v0.30.0) |
 | Ablauf | Nach jedem Schritt spielbar und online |
 | Bilder | Du erstellst mit ChatGPT Figuren-Entwürfe und Titelbild, Texte dazu in `CHATGPT-AUFTRAG.txt` |
 
@@ -193,7 +193,7 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
    - ✅ Etappe 3 (v0.16.0): Vulkanhang (Lava, Berg versperrt die Sicht), Nebelsumpf (Gelees im Nebel getarnt, Nebelblumen wegräumbar), Kristallhöhle (zwei Seiten, großer Kristall), Kartenwahl mit zehn Karten
    - Dazwischen auf Wunsch des Nutzers (Einzelheiten in `AUSBAU-PLAN.md`): ✅ v0.17.0 Goldnüsse je Runde, Helden freikaufen, Sofort-Affen · ✅ v0.18.0 Akademie mit Aufbaukurs · ✅ v0.19.0 Menü nach den Zeichnungen · ✅ v0.20.0 Meisterkurs (162 Felder) · danach neue Karten
 8. **Voller Umfang:** ✅ v0.28.0 Aussehen-Laden mit 32 Kostümen (nur Goldnüsse, nur Aussehen), ✅ alle 20 Karten; ✅ v0.29.0 alle acht Endformen
-9. **Koop** mit Freunden (braucht einen Server)
+9. ✅ **Koop** mit Freunden (v0.30.0, bis zu vier Spieler über Raumcode, ohne eigenen Server)
 
 ## 10. Technik
 

@@ -1,10 +1,11 @@
 // Alle Balance-Regler an einer Stelle. Inhalte (Affen, Runden, Karte) liegen in js/data/.
-export const VERSION = '0.29.0';
+export const VERSION = '0.30.0';
 export const HZ = 50;                       // Simulationsschritte je Sekunde (20 ms)
 export const tk = s => Math.floor(s * HZ + 0.5 + 1e-9);         // Intervalle: auf 20 ms runden, Gleichstand nach oben
 export const tkMs = ms => Math.ceil(ms / (1000 / HZ) - 1e-9);   // Schwellen: erster erreichbarer Schritt
 
 export const BAL = {
+  team: [1, 1, 1, 1.3, 1.4], // zusammen spielen: Zuschlag auf gemeinsame Münzen je nach Zahl der Anwesenden, weil sich das Geld auf mehr Kassen verteilt
   coins: 650, sellBack: 0.7,
   bonus: r => 70 + 2 * r,
   payEvery: r => r <= 20 ? 1 : r <= 30 ? 2 : r <= 50 ? 3 : r <= 60 ? 4 : r <= 70 ? 6 : 9,   // so viele Schichten bringen 1 Münze

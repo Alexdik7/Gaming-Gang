@@ -48,7 +48,7 @@ export const helfer = {
   },
   koerbe(T, sofort) { const H = this.towers.filter(t => t.st.sammel), L = this.korb; for (const q of L) { if (H.length && (sofort || T - q.ab >= ZU)) { const h = H.find(t => d2(t.x, t.y, q.x, q.y) <= t.st.R ** 2); if (h) { this.nimm(q, h); continue; } } if (T > q.bis) { q.weg = 1; this.emit('faul', { q }); } } if (L.some(q => q.weg)) this.korb = L.filter(q => !q.weg); },
   nimm(q, h) { q.weg = 1; q.m = this.verdient(q.t, q.m); this.emit('ernte', { q, h }); this.vitamin(q); },
-  verdient(t, m) { m = this.geld(m); t.eins = (t.eins || 0) + m; return m; },
+  verdient(t, m) { m = Math.round(m * this.gf); this.lohnt(t, m); t.eins = (t.eins || 0) + m; return m; },
   // Tippen oder wischen: alle Körbe im Umkreis r um den Finger
   c_ernte({ x, y, r = 42 }) { if (this.over()) return 0; let n = 0; for (const q of this.korb) if (d2(q.x, q.y - 8, x, y) <= r * r) { this.nimm(q); n++; } if (n) this.korb = this.korb.filter(q => !q.weg); return n; },
   auszahlen(t) { const m = this.verdient(t, Math.floor(t.kasse || 0)); t.kasse = 0; this.emit('zahlt', { t, m }); return m; },
