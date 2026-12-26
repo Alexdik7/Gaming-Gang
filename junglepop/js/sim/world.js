@@ -220,7 +220,7 @@ export class World {
   mark(g, M, t) { if (g.dead) return; const o = g.mark, u = this.tick + M.t; if (o && o.until > this.tick && (o.add > M.add || (o.add === M.add && o.max > M.n))) return; g.mark = { n: o && o.until > this.tick && o.add === M.add && o.max === M.n ? Math.max(o.n, M.n) : M.n, max: M.n, add: M.add, until: u, sp: M.sp, t }; }
   // Zuckerguss und Nachwachsen abziehen
   peel(g) { if (g.dead) return; if (g.fo && g.c > 9) g.hp = Math.max(1, Math.ceil(g.hp / 2)); g.fo = g.re = false; }
-  push(g, d, all) { if (!g.dead && !g.zug && (all || !GELS[g.c].big)) { g.s = Math.max(0, g.s - d); this.P.at(g.s, g); } }
+  push(g, d, all) { if (!g.dead && !g.zug && this.lose(g) && (all || !GELS[g.c].big)) { g.rk = (g.rk || 0) + Math.min(d, g.s); g.s = Math.max(0, g.s - d); this.P.at(g.s, g); } }
 
   // ───────── Angriffe ─────────
   attack(t) {
@@ -290,9 +290,11 @@ export class World {
     if (st.netz && (!H || t.cnt % 2 || !H.zug)) { const K = st.netz, L = this.inRange(t.x, t.y, st.R, st).filter(g => !GELS[g.c].big && this.tick >= g.guardT); let m = null, bv = 0; for (const g of L) { let v = 0; for (const q of L) if (d2(q.x, q.y, g.x, g.y) <= K.F * K.F) v++; if (v > bv || (v === bv && m && g.s > m.s)) { bv = v; m = g; } } m ||= g0; const dt = F ? tk(.3) : 0, s = this.lead(m, dt), q = this.P.at(s, {}); this.emit('netz', { t, x: q.x, y: q.y, dt, F: K.F }); this.later(dt, { now: 1, t, f: 'netz', K, x: q.x, y: q.y }); }
     return true;
   }
-  ziehbar(g) { return !GELS[g.c].big && !g.zug && !(g.zugT > this.tick); }
+  // Jedes Gelee lässt sich zusammen höchstens anderthalb Weglängen zurückbringen, danach steht es fest. Sonst könnte eine Runde ewig dauern.
+  lose(g) { return !(g.rk > this.P.len * 1.5); }
+  ziehbar(g) { return this.lose(g) && !GELS[g.c].big && !g.zug && !(g.zugT > this.tick); }
   // Zurückziehen: das Gelee rutscht den Weg entlang bis zur Stelle s. luft = es fliegt im Bogen.
-  zieh(g, s, v, luft) { if (g.dead) return; g.zug = { to: Math.max(0, s), v, von: g.s, luft }; g.stopT = Math.min(g.stopT, this.tick); }
+  zieh(g, s, v, luft) { if (g.dead) return; g.rk = (g.rk || 0) + Math.max(0, g.s - s); g.zug = { to: Math.max(0, s), v, von: g.s, luft }; g.stopT = Math.min(g.stopT, this.tick); }
   fangen(t, K, x, y, L, dur = K.t) { let n = 0; for (const g of L) { if (GELS[g.c].big || g.zug) continue; const frei = this.tick >= g.guardT || g.stopT <= this.tick; this.hit(g, K.D, t, { by: 'angler', dt: K.dt }); if (g.dead || !frei) continue; this.stop(g, dur, dur); if (g.stopT > this.tick) { g.netz = g.stopT; n++; if (K.zap) for (let i = 1; i <= Math.round(dur / HZ * 2); i++) this.later(i * tk(.5), { t, f: 'zap', g, D: K.zap / 2 }); } } return n; }
   // Spinnerin der See: drei Netze liegen auf dem Weg in Reichweite. Jedes Gelee hängt je Netz einmal fest.
   netze(t) {
@@ -347,7 +349,7 @@ export class World {
     else if (p.f === 'stick') { const K = st.stick, x = g.x, y = g.y; this.emit('boom', { x, y, F: K.F, stick: K.D }); if (!g.dead && !g.leak) this.hit(g, K.D, t, { by: 'knall', bx: K.bx }); for (const q of this.area(x, y, K.F, K.Z, null, new Set([g]))) this.hit(q, K.sD, t, { by: 'knall', dt: S | E, bx: K.bx }); }
     else if (p.f === 'burn') this.brenn(t, p.B, p.x, p.y);
     else if (p.f === 'nuss') this.nuss(t, st, p.i);
-    else if (p.f === 'haken') { if (g.dead || g.leak) return; const H = st.haken, Q = H.zug, x = g.x, y = g.y, z = Q && this.ziehbar(g); this.hit(g, H.D, t, { by: 'angler', dt: st.dt }); if (!z || g.dead) return; g.zugT = this.tick + Q.pause; const b = Q.bis === 'start' ? 0 : Q.bis === 'bogen' ? Math.max(0, ...this.P.bogen.filter(s => s < g.s - 60)) : g.s - Q.d; this.zieh(g, b, Q.bis ? 900 : 520); this.emit('zieht', { t, g, x, y }); }
+    else if (p.f === 'haken') { if (g.dead || g.leak) return; const H = st.haken, Q = H.zug, x = g.x, y = g.y, z = Q && this.ziehbar(g) && !this.imm(g, st.dt); this.hit(g, H.D, t, { by: 'angler', dt: st.dt }); if (!z || g.dead) return; g.zugT = this.tick + Q.pause; const b = Q.bis === 'start' ? 0 : Q.bis === 'bogen' ? Math.max(0, ...this.P.bogen.filter(s => s < g.s - 60)) : g.s - Q.d; this.zieh(g, b, Q.bis ? 900 : 520); this.emit('zieht', { t, g, x, y }); }
     else if (p.f === 'speer') { const K = st.speer, m = g.dead ? null : g, x = m ? m.x : p.g.x, y = m ? m.y : p.g.y, d = Math.hypot(x - t.x, y - t.y) || 1, ux = (x - t.x) / d, uy = (y - t.y) / d, hits = []; for (const q of this.inRange(t.x, t.y, st.R + 20, st)) { const dx = q.x - t.x, dy = q.y - t.y, al = dx * ux + dy * uy; if (q !== m && al > 0 && Math.abs(dx * uy - dy * ux) <= K.w + (GELS[q.c].big || 0) * 14) hits.push([al, q]); } hits.sort((a, b) => a[0] - b[0] || a[1].id - b[1].id); const L = hits.map(h => h[1]); if (m) L.unshift(m); for (const q of L.slice(0, K.Z)) { if (K.halt && GELS[q.c].big && !(q.hkT > this.tick)) { q.hkT = this.tick + K.halt * 3; q.stopT = Math.max(q.stopT, this.tick + K.halt); } this.hit(q, K.D, t, { by: 'angler', dt: K.dt, bx: K.bx }); } }
     else if (p.f === 'netz') { const K = p.K, L = this.area(p.x, p.y, K.F, 99, null, null, t.st).filter(q => !GELS[q.c].big).slice(0, K.Z); const n = this.fangen(t, K, p.x, p.y, L); this.emit('fangt', { x: p.x, y: p.y, F: K.F, n, wurf: 1, dur: K.t, zap: K.zap }); }
     else if (p.f === 'zap') { if (!g.dead && !g.leak && g.netz > this.tick - 5) this.hit(g, p.D, t, { by: 'aal', dt: 0, dot: 1 }); }

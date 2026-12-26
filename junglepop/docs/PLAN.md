@@ -170,7 +170,10 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
    - ✅ Etappe 1 (v0.7.0): Blasrohrschütze, Mörseraffe, Doppeldecker, Wasserwerfer mit allen 60 Ausbauten, vier Fähigkeiten, Zielpunkt setzen, Strahl am Finger
    - ✅ Etappe 2 (v0.8.0): Kartenwahl, Bananenstrand, Flussschleife und Wasserfall mit Wasserflächen, Kapitän und Angler mit allen 30 Ausbauten und zwei Fähigkeiten, eine gespeicherte Partie und drei Sterne je Karte
    - ✅ Etappe 3 (v0.9.0): Professor Zwirbel, Käpt’n Koralle, Pepita (Bild 19 bis 21) mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, dazu die Heldenwahl
-6. **Helfer und Geld:** 4 Affen, 2 Helden, 3 Karten, Sonderregeln und Medaillen
+6. **Helfer und Geld:** 4 Affen, 2 Helden, 3 Karten, Sonderregeln und Medaillen (Zeichnungen: Bild 22–27)
+   - ✅ Etappe 1 (v0.11.0): Obstbauer, Fallensteller, Dorfältester und Bastler mit allen 60 Ausbauten und vier Fähigkeiten, Körbe einsammeln, Sparkasse
+   - Etappe 2 (v0.12.0): Baumhausdorf, Alter Tempel und Pilzwald, Sonderregeln und Medaillen
+   - Etappe 3 (v0.13.0): Mambo und Echo, Wissens-Ast „Helfer“
 7. **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten
 8. **Voller Umfang:** restliche Endformen, 2 Karten, Aussehen-Laden, Feinschliff
 9. **Koop** mit Freunden (braucht einen Server)

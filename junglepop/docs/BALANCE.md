@@ -2,6 +2,39 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.11.0: Die vier Helfer
+
+**Obstbauer:** Er hat sich nach 10 bis 12 Runden bezahlt gemacht, egal auf welcher Stufe im Pfad „Mehr Ernte“ oder „Marktstand“ (gemessen über 12 Runden, alle Körbe eingesammelt).
+
+| Pfad „Mehr Ernte“ | insgesamt gezahlt | Münzen je Runde | bezahlt nach |
+|---|---:|---:|---:|
+| ohne Ausbau | 900 | 80 | 11,3 Runden |
+| Stufe 3 | 3.620 | 320 | 11,3 Runden |
+| Stufe 5 | 24.220 | 2.240 | 10,8 Runden |
+
+**Früh sparen ist ein Wagnis.** Planender Bot, Schwer, Lichtung, je 24 Partien:
+
+| Plan | Siege | wann verloren | drei Fünfer ab |
+|---|---:|---|---:|
+| ohne Obstbauer | 15 | meist Runde 71 bis 79 | Runde 64 |
+| 35 % der Ausgaben, „Mehr Ernte“ | 16 | meist Runde 26 bis 34 | Runde 56 |
+| 35 %, „Sparkasse“ | 13 | meist Runde 24 bis 38 | Runde 57 |
+| 35 %, „Marktstand“ | 14 | Runde 26 bis 38 | Runde 56 |
+| 50 % der Ausgaben | 8 | Runde 23 bis 36 | Runde 55 |
+
+**Die anderen drei** im selben Plan: Dorfältester 15 bis 16, Fallensteller 12 bis 17, Bastler 10 bis 12 von 24. Bei 24 Partien sind Unterschiede von vier Siegen noch Zufall. Alleinstehend platzen Fallensteller und Bastler je Münze etwa so viel wie die bisherigen Affen.
+
+- Zehn neue feste Strategien auf Leicht: alle gewinnen in allen fünf Varianten.
+- Anfänger, der wahllos baut, Leicht: 34 von 72 mit den Helfern, 32 von 72 ohne sie. Mittel 3 von 96.
+- **Fehler behoben (seit v0.8.0):** Ein Angler auf Pfad A, Stufe 3 zog Dosengelees immer wieder zurück, ohne ihnen zu schaden. Die Runde endete nie. Jetzt rutscht der Haken an ihnen ab, und kein Gelee lässt sich weiter als anderthalb Weglängen zurückbringen. Ein neuer Test prüft das für jeden Affen und jeden Pfad.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests | 82 von 82 |
+| Browser-Test | 2.867 von 2.867 auf fünf Bildschirmgrößen |
+
+**Nicht geprüft:** ein echtes iPhone, auch nicht, wie gut sich die Körbe während einer vollen Runde mit dem Finger treffen lassen.
+
 ## v0.10.0: Spieler-Level, Goldnüsse und Wissen
 
 **Level:** Für Level L braucht es insgesamt `1500 × (L − 1) + 450 × (L − 1) × (L − 2)` Erfahrung. Jede geschaffte Runde gibt so viel wie bei den Affen (`epRunde`). Allein durch einen Sieg auf Leicht wird aus Level 1 ungefähr Level 6.

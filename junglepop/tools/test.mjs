@@ -364,3 +364,9 @@ test('Helfer: Laden mitten in der Partie ergibt dasselbe wie Durchspielen, jede 
   const bau = w => { for (const [ty, x, y, T] of [['nuss', 151, 228, [2, 3, 0]], ['obst', 60, 330, [0, 3, 0]], ['falle', 357, 321, [3, 0, 2]], ['dorf', 357, 230, [2, 2, 0]], ['bastler', 556, 257, [0, 2, 3]], ['obst', 850, 270, [2, 0, 0]]]) { const id = w.do({ a: 'build', type: ty, x, y }); assert.ok(id, ty); up(w, id, T); } }, spiel = (w, bis) => { while (w.round < bis && !w.over()) { w.do({ a: 'start' }); for (let i = 0; i < 20000 && w.phase === 'fight'; i++) w.step(); if (w.round % 2) w.do({ a: 'ernte', x: 850, y: 270, r: 60 }); } }, bild = w => { const d = w.save(); return JSON.stringify([d.coins, d.lives, d.korb, d.dorn, d.towers.map(t => [t.pops, t.eins, t.kasse])]); };
   const a = W({ fly: true }); bau(a); spiel(a, 9); const b = World.load(JSON.parse(JSON.stringify(a.save()))); spiel(a, 15); spiel(b, 15); assert.equal(a.phase, 'build'); assert.equal(bild(a), bild(b));
 });
+test('Keine Runde dauert ewig: Zurückziehen, Wegschieben und Festhalten hören bei jedem Gelee irgendwann auf', () => {
+  const bad = []; for (const type of TOWER_IDS) for (const p of [0, 1, 2]) for (const n of [2, 3, 5]) for (const [x, y] of [[60, 228], [357, 321]]) {
+    const w = W({ map: 'lichtung' }), T = [0, 0, 0]; T[p] = n; T[(p + 1) % 3] = 2; const id = w.do({ a: 'build', type, x, y }); if (!id) continue; up(w, id, T); w.lives = 1e9; w.rounds = [[[7, 2, 6, 'f'], [8, 2, 6], [9, 2, 6], [10, 2, 6, 'f'], [2, 2, 6, 'r'], [6, 2, 6, 'c']]]; w.do({ a: 'start' });
+    let k = 0; while (w.phase === 'fight' && k++ < 50 * 420) { w.step(); w.ev.length = 0; } if (w.phase === 'fight') bad.push(type + T.join('') + ' ' + x + ': ' + w.gels.map(g => 'c' + g.c + (g.re ? 'r' : '')).join(' '));
+  } assert.deepEqual(bad, []);
+});
