@@ -373,6 +373,9 @@ test('Speichern und Laden mit allen Affen, jedem Helden und der ganzen Akademie:
 const mitW = (L, o = {}) => W({ wis: L, ...o });
 test('Akademie: 162 Felder, jeder Kurs hat gleich lange Ketten und eine Krone, Texte sind kurz', () => {
   assert.equal(WISSEN_IDS.length, 162); for (const a in AESTE) for (const [u, n, z] of [[0, 7, 2], [1, 7, 2], [2, 13, 3]]) { const L = WISSEN_IDS.filter(k => WISSEN[k].ast === a && WISSEN[k].kurs === u); assert.equal(L.length, n); assert.equal(L.filter(k => !WISSEN[k].nach.length).length, z); assert.equal(L.filter(k => WISSEN[k].nach.length === z).length, 1); }
+  // Symbole: dieselbe Reihenfolge wie im Auftrag an den Zeichner
+  const AUF = readFileSync(new URL('../docs/BILDER-AUFTRAG-5.txt', import.meta.url), 'utf8'), teil = n => AUF.slice(AUF.indexOf(`**${n} · `), AUF.indexOf('\n**', AUF.indexOf(`**${n} · `) + 5));
+  Object.keys(AESTE).forEach((a, i) => { const g = teil(i < 3 ? 71 : 72).match(new RegExp(`^Reihe ${i % 3 + 1},[^:]*: (.*)$`, 'm'))[1].split(' · ').map(q => q.split(':')[0]), L = [...g, ...[...teil(65 + i).matchAll(/^\d+\. ([^:]+):/gm)].map(q => q[1])]; for (const k of WISSEN_IDS) if (WISSEN[k].ast === a) assert.equal(L[WISSEN[k].nr], WISSEN[k].n); });
   for (const k of WISSEN_IDS) { const w = WISSEN[k]; assert.ok(w.n.length <= 20 && w.d.length <= 80, k + ' ' + w.d.length); for (const v of w.nach) assert.deepEqual([WISSEN[v].ast, WISSEN[v].kurs], [w.ast, w.kurs]); } assert.equal(new Set(WISSEN_IDS.map(k => WISSEN[k].n)).size, 162);
 });
 test('Spieler-Level: steigt mit jeder Runde, gibt Wissenspunkt und Goldnüsse, alte Stände zählen mit', () => {
