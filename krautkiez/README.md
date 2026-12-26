@@ -1,4 +1,6 @@
-# Krautkiez
+# Krautkiez Classic
+
+> Bis 26.12. hieß das Spiel „Krautkiez“. Der Name ist jetzt für den geplanten Neubau frei. Ordner, Link und Spielstand (`kk.save`) sind unverändert.
 
 Frei erfundenes 3D-Anbau- und Händlerspiel für das iPhone (Web-App). Eigene Welt, eigene Figuren, alles im Code gebaut – keine fremden Assets.
 

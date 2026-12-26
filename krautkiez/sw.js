@@ -1,5 +1,5 @@
 // Krautkiez – Offline-Cache. Bei jeder Änderung CACHE erhöhen.
-const CACHE = 'krautkiez-v58';
+const CACHE = 'krautkiez-v59';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'js/main.js', 'js/sim.js', 'js/view.js', 'js/data.js', 'js/music.js', 'js/fx.js', 'js/shopart.js', 'js/people.js', 'js/props.js', 'js/north.js', 'js/thumbs.js', 'models/mensch.bin', 'lib/three.module.min.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
