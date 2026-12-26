@@ -6,6 +6,7 @@ import { TOWERS, TOWER_IDS, ABIL, slotOf, stats } from './data/towers.js';
 import { HEROES, HERO_IDS } from './data/heroes.js';
 import { MAPS, MAP_IDS, mapOf } from './data/map.js';
 import { REGELN, KLASSEN, medaille } from './data/regeln.js';
+import { WARE } from './data/laden.js';
 import { lohn, wirke, LEVEL_NUSS } from './data/wissen.js';
 import { View, SCENE } from './render/view.js';
 import { FORMS } from './data/endformen.js';
@@ -63,16 +64,16 @@ class App {
   fuse(id, ids) { this.select(0); const n = this.cmd({ a: 'fuse', id, with: ids }); if (!n) return this.snd('no'); const w = this.w; this.late.push([SCENE + .1, () => { const t = w.tower(n); if (this.w === w && t) this.hud.toast(`${FORMS[t.type].name}, Grad ${t.grad}`, 2200); }]); }
   abil(id) {
     const w = this.w; if (this.paused || w.over()) return; if (w.phase !== 'fight') { this.snd('no'); return this.hud.toast('Fähigkeiten wirken erst in der Runde'); } const n = w.next(id); if (!n) return; const cd = n[slotOf(id)]; if (cd > 0) { this.snd('no'); return this.hud.toast(`${ABIL[id].name}: noch ${Math.ceil(cd / HZ)} Sekunden`); }
-    if (this.view.scene) return; if (!w.do({ a: 'abil', id })) { this.snd('no'); this.hud.toast(ABIL[id].min && !(n.dust >= ABIL[id].min) ? 'Zu wenig Sternenstaub, er erntet noch' : 'Kein Ziel'); } else this.tips.done('abil'); this.flush();
+    if (this.view.scene) return; if (!w.do({ a: 'abil', id })) { this.snd('no'); this.hud.toast(id === 'angebot' && w.ang > 0 ? 'Das Angebot gilt noch. Kaufe zuerst einen Ausbau' : ABIL[id].min && !(n.dust >= ABIL[id].min) ? 'Zu wenig Sternenstaub, er erntet noch' : 'Kein Ziel'); } else this.tips.done('abil'); this.flush();
   }
   // Knopf gedrückt halten: zeigt, welche Affen dahinterstehen (der nächste mit doppeltem Ring)
   show(id) { const w = this.w; if (!id) { this.view.own = null; return; } const L = w.owners(id), n = w.next(id); if (!n) return; this.view.own = { ids: L.map(t => t.id), next: n.id }; const r = L.filter(t => t[slotOf(id)] <= 0).length; this.hud.toast(L.length > 1 ? `${ABIL[id].name}: ${r} von ${L.length} bereit` : `${ABIL[id].name}: ${ABIL[id].info}`, 2600); }
-  select(id) { if (id) { this.hud.open(id); this.view.sel = id; this.snd('tap'); } else this.hud.close(); }
+  select(id) { this.gibAus(); if (id) { this.hud.open(id); this.view.sel = id; this.snd('tap'); } else this.hud.close(); }
 
   // ───── Platzieren ─────
   cost(type) { return this.w.cost(type); }
   arm(type) { const he = HEROES[type] && this.w.hero(); if (he) { this.cancelPlace(); this.select(he.id); return false; } if (!this.w.darf(type)) { this.snd('no'); this.hud.shake(type); this.hud.toast(`In dieser Partie nur Affen der Klasse ${KLASSEN[this.w.kl]}`); return false; } const c = this.cost(type) - this.w.coins; if (c > 0) { this.snd('no'); this.hud.shake(type); this.hud.toast(`Es fehlen noch ${c} Münzen`); return false; } this.select(0); this.zielAus(); this.place = { type, x: 0, y: 0, ok: false, hold: false, last: null }; this.view.scharf = type; this.hud.placing(this.place); this.snd('grab'); return true; }
-  cancelPlace() { $('#bar').classList.remove('del'); this.zielAus(); if (!this.place && !this.drag) return; this.place = null; this.drag = null; this.view.place = null; this.view.scharf = null; this.hud.placing(null); this.hud.hush(); }
+  cancelPlace() { $('#bar').classList.remove('del'); this.zielAus(); this.gibAus(); if (!this.place && !this.drag) return; this.place = null; this.drag = null; this.view.place = null; this.view.scharf = null; this.hud.placing(null); this.hud.hush(); }
   // Vorschau unter (bzw. mit lift über) dem Finger
   ghost(px, py, lift) { const s = this.view.st, top = this.safe.st + 4, off = lift * Math.min(56, Math.max(0, (py - top) * .75)); this.put(...s.toMap(px, py - off)); }
   put(x, y) {
@@ -90,6 +91,11 @@ class App {
   drop() { const P = this.place, kl = this.w.kl; const id = P?.ok && this.view.place && this.cmd({ a: 'build', type: P.type, x: P.x, y: P.y }); if (!id) return false; this.cancelPlace(); this.view.arrows = false; this.gebaut(id); if (this.w.kl !== kl) this.hud.toast(`Ab jetzt nur noch Affen der Klasse ${KLASSEN[this.w.kl]}`, 3200); return true; }
   // ───── Zielpunkt setzen ───── Mörser, feste Wasserwerfer und Flugbahn: antippen oder ziehen, Loslassen setzt
   zielen(id) { const t = this.w.tower(id); if (!t?.st.aim) return; this.select(0); this.cancelPlace(); this.view.zielen = id; this.hud.zielt(true); this.snd('grab'); this.hud.toast({ punkt: 'Tippe dorthin, wo die Nüsse einschlagen sollen', bahn: 'Tippe auf die neue Mitte der Flugbahn', strahl: 'Tippe dorthin, wohin der Strahl zielen soll' }[t.st.aim], 8000); }
+  // Gegenstand aus dem Laden übergeben: erst kaufen, wenn ein passender Affe angetippt ist
+  geben(k) { const w = this.w, ids = w.towers.filter(o => !w.passt(k, o)).map(o => o.id); if (!ids.length) return; this.select(0); this.cancelPlace(); this.gibt = k; this.view.own = { ids, next: 0 }; this.hud.zielt(true, 'Abbrechen'); this.hud.toast(`Wer bekommt: ${WARE[k].name}? Tippe auf einen Affen im Ring`, 9000); }
+  gibAus() { if (!this.gibt) return; this.gibt = ''; this.view.own = null; this.hud.zielt(false); this.hud.hush(); }
+  gib(id) { const k = this.gibt, o = this.w.tower(id); if (!o) return; const b = this.w.passt(k, o); if (b) { this.snd('no'); return this.hud.toast(b, 2200); } this.gibAus(); this.kauf(k, id); }
+  kauf(k, auf) { const w = this.w, b = w.wBlock(k, w.tower(auf)), d = w.wPreis(k) - w.coins; if (b || d > 0) { this.snd('no'); this.hud.toast(b || `Es fehlen noch ${d} Münzen`); return false; } if (!this.cmd({ a: 'ware', k, auf })) return false; this.tips.done('laden'); const o = w.tower(auf), W = WARE[k]; this.hud.toast(k === 'amulett' ? `Das Amulett schützt dich vor ${w.amu} verlorenen Leben` : k === 'kompass' ? 'Alle Fähigkeiten sind bereit' : `${(TOWERS[o.type] || HEROES[o.type] || FORMS[o.type]).name} hat jetzt: ${W.name}`, 2200); return true; }
   zielAus() { if (!this.view.zielen) return; this.view.zielen = 0; if (this.drag?.zi) this.drag = null; this.hud.zielt(false); this.hud.hush(); }
   zielAuf(px, py) { const [x, y] = this.view.st.toMap(px, py); this.w.do({ a: 'aim', id: this.view.zielen, x, y }); }
   // Wasserwerfer folgen dem Finger, egal ob gerade eine Runde läuft
@@ -125,7 +131,7 @@ class App {
     gl.addEventListener('webglcontextlost', e => { e.preventDefault(); this.paused = true; this.hud.dialog('<h2>Grafik unterbrochen</h2><p>Das iPhone hat die Grafik angehalten. Du machst am Anfang dieser Runde weiter.</p><div class="pair"><button class="y" data-a="y">Weiterspielen</button></div>', { y: () => location.reload() }); });
     addEventListener('keydown', e => { if (this.scr !== 'game' || e.repeat) return; const k = e.key; if (k === 'Escape') { if (this.modal) { if (this.paused) this.resume(); } else if (this.place || this.view.zielen) this.cancelPlace(); else if (this.hud.tid) this.select(0); else this.pause(); } else if (!this.modal && k === ' ') { e.preventDefault(); this.go(); } else if (!this.modal && (k === '0' || TOWER_IDS[k - 1])) this.arm(k === '0' ? this.w.held : TOWER_IDS[k - 1]); });
   }
-  tap(px, py) { const b = this.wer(px, py); if (b && b !== this.hud.tid) return this.select(b); const offen = this.hud.tid; this.select(0); if (b || offen || !this.w.map.hind) return; const [x, y] = this.view.st.toMap(px, py), h = this.w.hindernis(x, y) || this.w.hindernis(x, y + 20); if (h) { this.snd('tap'); this.hud.raeumBox(h); } }
+  tap(px, py) { const b = this.wer(px, py); if (this.gibt) { if (b) this.gib(b); else { this.snd('no'); this.hud.toast('Tippe auf einen Affen im goldenen Ring', 3000); } return; } if (b && b !== this.hud.tid) return this.select(b); const offen = this.hud.tid; this.select(0); if (b || offen || !this.w.map.hind) return; const [x, y] = this.view.st.toMap(px, py), h = this.w.hindernis(x, y) || this.w.hindernis(x, y + 20); if (h) { this.snd('tap'); this.hud.raeumBox(h); } }
   // Affe unter dem Finger. Ein Doppeldecker lässt sich am Platz und in der Luft antippen.
   wer(px, py) { const s = this.view.st; let b = 0, bv = 1e9; for (const t of this.w.towers) for (const luft of t.st.kind === 'plane' ? [0, 1] : [0]) { const m = luft && this.view.M.get(t.id); if (luft && !(m?.ph > 20)) continue; const [fx, fy] = m ? s.toPx(m.px, m.py, m.ph) : s.toPx(t.x, t.y), h = 46 * s.z; if (Math.abs(px - fx) <= Math.max(23, 27 * s.z) && py <= fy + 14 && py >= fy - Math.max(44, h * 1.15)) { const d = Math.hypot(px - fx, py - fy); if (d < bv) { bv = d; b = t.id; } } } return b; }
 
@@ -134,7 +140,7 @@ class App {
   // Körbe des Obstbauers: antippen oder mit dem Finger darüberwischen
   ernte(cx, cy) { const w = this.w; if (!w.korb.length) return 0; const [x, y] = this.view.st.toMap(cx, cy), n = w.do({ a: 'ernte', x, y, r: 44 }); if (n) { this.flush(); this.tips.done('korb'); } return n; }
   sound(e) {
-    const a = this.audio, k = e.k, ty = e.t?.type;
+    const a = this.audio, k = e.k, ty = e.t?.type; if (k === 'wave' && e.echo) return a.play('echo', { n: e.t.tiers[0] }); if (k === 'ware') { a.play('kasse'); a.play(e.ware === 'amulett' ? 'schild' : 'ware'); return; } if (k === 'geschenk') return a.play('basar'); if (k === 'amulett') return a.play('schild'); if (k === 'tanz') return a.play('tanz', { n: e.i });
     if (k === 'hit') a.pop(e.c1 <= 0); else if (k === 'throw') { if (ty === 'nuss') a.play('wurf'); a.play(ty); } else if (k === 'beam') a.play('strahl'); else if (k === 'swoop') a.play('rochen'); else if (k === 'fuse') a.play('fusion'); else if (k === 'grad') a.play(e.look ? 'big' : 'level'); else if (k === 'opfer') a.play('opfer'); else if (k === 'ping') a.play('pling'); else if (k === 'korb') a.play('reif'); else if (k === 'ernte') a.play('muenze'); else if (k === 'zahlt') { if (e.m) a.play('kasse'); } else if (k === 'kasse') a.play(e.voll ? 'post' : 'muenze'); else if (k === 'leg') a.play('leg'); else if (k === 'schnapp' || k === 'maul') a.play(e.gold || k === 'maul' ? 'happs' : 'schnapp'); else if (k === 'schluck') { if (!e.maul) a.play('blubb'); } else if (k === 'gbau') a.play('hammer'); else if (k === 'glas') a.play('build'); else if (k === 'voll') a.play('gewinn'); else if (k === 'boom' && e.art === 'mine') a.play(e.size >= 5 ? 'gross' : e.size >= 4 ? 'nussknall' : 'boeller'); else if (k === 'burst') a.play(e.c >= 12 ? 'brocken' : 'knack'); else if (k === 'rain') a.play('nuss'); else if (k === 'wave') a.play(e.hot && !e.t ? 'glut' : 'trommel'); else if (k === 'fire' || k === 'fires' || k === 'burn') a.play('glut');
     else if (k === 'lob' && (e.mrs || e.fall || e.flasche)) a.play(e.mrs ? 'moerser' : e.fall ? 'abwurf' : 'flasche'); else if (k === 'ring') a.play('bordnuss'); else if (k === 'jet') a.play('wasser'); else if (k === 'beben') a.play('beben'); else if (k === 'boom' && (e.by === 'moerser' || e.by === 'wasser')) a.play(e.by === 'wasser' ? 'platsch' : 'nussknall');
     else if (k === 'salve') a.play('salven', { n: e.Z.length }); else if (k === 'angel') a.play('angel'); else if (k === 'zieht') a.play('spule'); else if (k === 'speer') a.play('speer'); else if (k === 'netz') a.play('netzwurf'); else if (k === 'fangt') { a.play('netz'); if (e.zap) a.play('zap'); } else if (k === 'enter') a.play('kette'); else if (k === 'platsch') a.play('plumps'); else if (k === 'handel') a.play('kasse');

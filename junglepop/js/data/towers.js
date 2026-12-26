@@ -131,6 +131,10 @@ export const ABIL = {
   woge: { name: 'Große Woge', type: 'koralle', lvl: 10, slot: 'cd2', cd: 46, info: 'Eine riesige Welle spült alle kleinen Gelees weit zurück.' },
   idee: { name: 'Blitzidee', type: 'zwirbel', lvl: 3, cd: 35, info: 'Alle Affen in seinem Kreis sehen weiter, auch Getarnte, und treffen jede Hülle.' },
   wunder: { name: 'Wundermaschine', type: 'zwirbel', lvl: 10, slot: 'cd2', cd: 48, info: 'Spuckt Münzen, Leben oder eine große Blitzwelle aus. Schlecht ist es nie.' },
+  angebot: { name: 'Sonderangebot', type: 'mambo', lvl: 3, cd: 45, info: 'Der nächste Ausbau kostet 25 % weniger und spart bis zu 1.500 Münzen. Gilt auch noch nach der Runde.' },
+  basar: { name: 'Fliegender Basar', type: 'mambo', lvl: 10, slot: 'cd2', cd: 42, info: 'Jeder Affe auf der Karte bekommt 10 Sekunden lang einen Gegenstand geschenkt.' },
+  takt: { name: 'Taktwechsel', type: 'echo', lvl: 3, cd: 34, info: 'Alle Affen im Kreis schießen eine Zeit lang im gleichen Takt und 40 % schneller.' },
+  auftritt: { name: 'Großer Auftritt', type: 'echo', lvl: 10, slot: 'cd2', cd: 50, info: 'Alle Gelees tanzen 4 Sekunden auf der Stelle und verlieren im Takt Schichten. Brocken werden nur langsamer.' },
   sturz: { name: 'Sternensturz', type: 'himmel', lvl: 1, cd: 36, min: 20, info: 'Verbraucht den ganzen Sternenstaub auf einmal. Je voller der Vorrat, desto mehr Sterne fallen.' },
   gewand: { name: 'Sternengewand', type: 'himmel', lvl: 1, slot: 'cd2', cd: 55, info: 'Verwandelt ihn kurz in reines Licht. Alles trifft doppelt und er braucht keinen Staub.' },
 };

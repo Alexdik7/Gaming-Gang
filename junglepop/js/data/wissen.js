@@ -13,6 +13,7 @@ export const AESTE = {
   dschungel: { name: 'Dschungel', info: 'Nüsse, Trommeln, Böller und Eis', col: '#58c93c' },
   technik: { name: 'Technik', info: 'Maschinen, Boote und Angler', col: '#2fb4ff' },
   magie: { name: 'Magie', info: 'Sternenmagier und Schattenaffe', col: '#b05cff' },
+  helfer: { name: 'Helfer', info: 'Obst, Dorf, Fallen und Geschütze', col: '#ff8a2a' },
   helden: { name: 'Helden', info: 'Gilt für jeden deiner Helden', col: '#ff5a4a' },
   vorrat: { name: 'Vorrat', info: 'Münzen, Leben und Erfahrung', col: '#ffb81e' },
 };
@@ -30,6 +31,9 @@ const BAUM = {
   magie: ast('m', [['Klare Nacht', 'stern', 'weit', 'Sternenmagier reichen etwas weiter.'], ['Funkenflug', 'stern', 'mehr', 'Jeder Zauber trifft ein Gelee mehr.'], ['Himmelsruf', 'stern', 'billig', 'Die Verschmelzung zum Himmelsweber kostet 10 % weniger.']],
     [['Leise Sohlen', 'schatten', 'weit', 'Schattenaffen reichen etwas weiter.'], ['Scharfe Kanten', 'schatten', 'mehr', 'Wurfsterne treffen ein Gelee mehr.'], ['Flinke Finger', 'schatten', 'schnell', 'Schattenaffen werfen 8 % schneller.']],
     ['Drittes Auge', 'stern', 'auge', 'Sternenmagier sehen getarnte Gelees von Anfang an.']),
+  helfer: ast('f', [['Süße Früchte', 'obst', 'muenze', 'Die Ernte der Obstbauern ist 5 % mehr wert.'], ['Gute Zinsen', 'obst', 'mehr', 'Sparkassen geben 20 % statt 15 % Zinsen.'], ['Weiter Kreis', 'dorf', 'weit', 'Der Kreis des Dorfältesten ist etwas größer.']],
+    [['Dichte Dornen', 'falle', 'mehr', 'Jeder Haufen des Fallenstellers hat 1 Dorn mehr.'], ['Großer Vorrat', 'falle', 'gross', 'Beim Fallensteller passen 6 Haufen mehr auf den Weg.'], ['Feste Schrauben', 'bastler', 'lang', 'Mini-Geschütze des Bastlers halten 4 Sekunden länger.']],
+    ['Willkommen im Dorf', '', 'billig', 'Dein erster Helfer auf der Karte kostet 25 % weniger.']),
   helden: ast('h', [['Frühstart', 'held', 'stern', 'Dein Held beginnt auf Level 2.'], ['Schnelle Auffassung', 'held', 'stern', 'Dein Held bekommt 10 % mehr Erfahrung je Runde.'], ['Heldenmut', 'held', 'uhr', 'Fähigkeiten deines Helden laden 10 % schneller.']],
     [['Guter Ruf', 'held', 'billig', 'Helden kosten 10 % weniger.'], ['Weiter Blick', 'held', 'weit', 'Dein Held reicht etwas weiter.'], ['Vorbild', 'held', 'schnell', 'Affen im Kreis deines Helden sind 3 % schneller.']],
     ['Privatlehrer', 'held', 'billig', 'Level für deinen Helden kosten 10 % weniger Münzen.']),
@@ -51,6 +55,10 @@ const WERT = {
   kapitaen(W, s) { if (W.has('t10')) s.R += 15; },
   wasser(W, s) { if (W.has('t11')) s.Z += 2; },
   angler(W, s) { if (W.has('t10')) s.R += 15; if (W.has('t12')) { if (s.haken) s.haken.n++; if (s.speer) s.speer.Z++; if (s.netz) s.netz.Z++; } },
+  obst(W, s) { const f = W.has('f00') ? 1.05 : 1; if (s.korb) s.korb = { ...s.korb, m: Math.round(s.korb.m * f) }; if (s.bank) s.bank = { ...s.bank, ein: Math.round(s.bank.ein * f), zins: W.has('f01') ? .2 : s.bank.zins }; s.geld = Math.round(s.geld * f); },
+  dorf(W, s) { if (W.has('f02')) s.R += 15; },
+  falle(W, s) { if (W.has('f10')) s.n++; if (W.has('f11')) s.max += 6; },
+  bastler(W, s) { if (W.has('f12')) s.bau.T += tk(4); },
   stern(W, s) { if (W.has('m00')) s.R += 12; if (W.has('m01') && s.sec) s.sec.n++; if (W.has('mk')) s.see = true; },
   schatten(W, s) { if (W.has('m10')) s.R += 12; if (W.has('m11')) { if (s.sec) s.sec.n++; else if (s.pop) s.pop.Z++; } if (W.has('m12')) s.I = Math.max(1, Math.round(s.I * .92)); },
 };

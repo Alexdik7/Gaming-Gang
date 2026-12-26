@@ -309,9 +309,9 @@ test('Neue Helden: Laden mitten in der Partie ergibt dasselbe wie Durchspielen',
 // ───── Spieler-Level, Goldnüsse und Wissen (Schritt 4) ─────
 const { WISSEN, WISSEN_IDS, AESTE, lvEp, levelOf, lohn, MAXL } = await import('../js/data/wissen.js');
 const mitW = (L, o = {}) => W({ wis: L, ...o });
-test('Wissensbaum: 35 Felder, jeder Ast hat zwei Ketten und eine Krone, Texte sind kurz', () => {
-  assert.equal(WISSEN_IDS.length, 35); for (const a in AESTE) { const L = WISSEN_IDS.filter(k => WISSEN[k].ast === a); assert.equal(L.length, 7); assert.equal(L.filter(k => !WISSEN[k].nach.length).length, 2); assert.equal(L.filter(k => WISSEN[k].nach.length === 2).length, 1); }
-  for (const k of WISSEN_IDS) { const w = WISSEN[k]; assert.ok(w.n.length <= 20 && w.d.length <= 75, k + ' ' + w.d.length); for (const v of w.nach) assert.equal(WISSEN[v].ast, w.ast); } assert.equal(new Set(WISSEN_IDS.map(k => WISSEN[k].n)).size, 35);
+test('Wissensbaum: 42 Felder, jeder Ast hat zwei Ketten und eine Krone, Texte sind kurz', () => {
+  assert.equal(WISSEN_IDS.length, 42); for (const a in AESTE) { const L = WISSEN_IDS.filter(k => WISSEN[k].ast === a); assert.equal(L.length, 7); assert.equal(L.filter(k => !WISSEN[k].nach.length).length, 2); assert.equal(L.filter(k => WISSEN[k].nach.length === 2).length, 1); }
+  for (const k of WISSEN_IDS) { const w = WISSEN[k]; assert.ok(w.n.length <= 20 && w.d.length <= 75, k + ' ' + w.d.length); for (const v of w.nach) assert.equal(WISSEN[v].ast, w.ast); } assert.equal(new Set(WISSEN_IDS.map(k => WISSEN[k].n)).size, 42);
 });
 test('Spieler-Level: steigt mit jeder Runde, gibt Wissenspunkt und Goldnüsse, alte Stände zählen mit', () => {
   assert.equal(levelOf(0), 1); for (let l = 2; l <= MAXL; l++) { assert.ok(lvEp(l) > lvEp(l - 1)); assert.equal(levelOf(lvEp(l)), l); assert.equal(levelOf(lvEp(l) - 1), l - 1); } assert.equal(levelOf(1e12), MAXL);
@@ -326,7 +326,7 @@ test('Wissen lernen: Reihenfolge, Punkt und Goldnüsse, unbekannte Felder fliege
   assert.equal(lohn(MAPS.lichtung, 'leicht', 1), 100); assert.equal(lohn(MAPS.lichtung, 'leicht', 0), 25); assert.equal(lohn(MAPS.wasserfall, 'schwer', 1), 600);
 });
 test('Jedes Wissen ändert wirklich etwas, und ohne Wissen bleibt alles beim Alten', () => {
-  const T = ['nuss', 'trommel', 'boeller', 'eis', 'stern', 'schatten', 'blasrohr', 'moerser', 'doppel', 'wasser', 'kapitaen', 'angler'];
+  const T = ['nuss', 'trommel', 'boeller', 'eis', 'stern', 'schatten', 'blasrohr', 'moerser', 'doppel', 'wasser', 'kapitaen', 'angler', 'obst', 'dorf', 'falle', 'bastler'];
   const bild = L => { const o = {}; for (const map of ['lichtung', 'strand']) for (const ty of T) for (const u of [[0, 0, 0], [4, 0, 2], [2, 4, 0], [0, 2, 4]]) { const w = mitW(L, { map }); let id = 0; for (let x = 40; x < 960 && !id; x += 20) for (let y = 40; y < 540 && !id; y += 20) id = w.do({ a: 'build', type: ty, x, y }); if (!id) continue; up(w, id, u); const t = w.tower(id); o[map + ty + u] = [JSON.stringify(t.st), t.paid, w.sellValue(t), t.st.R, w.full(t, Object.keys(ABIL).find(k => ABIL[k].type === ty) || 'salve')]; } 
     const h = W({ wis: L }), t = h.tower(h.do({ a: 'build', type: 'kiko', x: 610, y: 330 })), n = B(h, 'nuss', 630, 224); o.held = [t.paid, t.lvl, h.lvCost(t), t.st.R, h.full(t, 'feuer'), n.eil]; const v = new World({ wis: L }); o.start = [v.coins, v.lives]; v.do({ a: 'build', type: 'kiko', x: 610, y: 330 }); const k0 = v.hero()?.xp || 0; v.round = 5; v.rounds = v.rounds.slice(); v.rounds[4] = []; const m = v.coins, l = v.lives; v.do({ a: 'start' }); while (v.phase === 'fight') v.step(); o.runde = [v.coins - m, v.lives - l, (v.hero()?.xp || 0) - k0];
     const z = W({ wis: L, lives: 50 }); z.do({ a: 'start' }); z.spawns = []; z.si = 0; gel(z, 1, z.P.len - 1); gel(z, 6, z.P.len - 1); for (let i = 0; i < 30; i++) z.step(); o.leck = z.lives; const P = new Profil({ v: 1, sp: 0, ep: {}, auf: {}, wis: L }), q = W({ prof: P }); q.do({ a: 'build', type: 'nuss', x: 151, y: 228 }); o.ep = P.runde(q); const f = W({ wis: L }), D = drei(f); o.fus = f.fusion(f.tower(D[0]))?.cost; assert.ok(o.fus > 0); return JSON.stringify(o); };
@@ -334,7 +334,7 @@ test('Jedes Wissen ändert wirklich etwas, und ohne Wissen bleibt alles beim Alt
 });
 test('Wissen im Spiel: Startwerte, Preise, Schutzblatt, Laden ergibt dasselbe', () => {
   const a = new World({ wis: WISSEN_IDS }); assert.deepEqual([a.coins, a.lives], [BAL.coins + 50, 160]); assert.equal(a.cost('nuss') % 5, 0); assert.ok(a.cost('nuss') < TOWERS.nuss.cost); assert.equal(a.cost('stern'), TOWERS.stern.cost); assert.equal(a.cost('kiko'), 485); const h = a.tower(a.do({ a: 'build', type: 'kiko', x: 610, y: 330 })); assert.equal(h.lvl, 2);
-  const L = World.load(JSON.parse(JSON.stringify(a.save()))); assert.equal(L.wis.size, 35); assert.equal(L.lives, 160, 'nicht noch einmal dazu'); assert.equal(L.coins, a.coins);
+  const L = World.load(JSON.parse(JSON.stringify(a.save()))); assert.equal(L.wis.size, 42); assert.equal(L.lives, 160, 'nicht noch einmal dazu'); assert.equal(L.coins, a.coins);
   const z = W({ wis: ['v12'], lives: 20 }), lk = c => { z.phase = 'fight'; z.spawns = []; z.si = 0; z.gels = []; gel(z, c, z.P.len - 1); const l = z.lives; for (let i = 0; i < 5; i++) z.step(); return l - z.lives; }; z.schild = 3; assert.equal(lk(2), 0); assert.equal(z.schild, 1); assert.equal(lk(4), 3); assert.equal(z.schild, 0);
   const o = W(); const n = B(o, 'nuss', 151, 228), R = n.st.R; o.lerne(['d00']); assert.equal(n.st.R, R + 12, 'gilt sofort in der offenen Partie');
   const mk = re => { let w = new World({ wis: WISSEN_IDS, diff: 'mittel', coins: 6000, round: 20 }); for (const [t, x, y] of [['nuss', 151, 228], ['kiko', 610, 330], ['stern', 357, 321], ['boeller', 630, 224]]) w.do({ a: 'build', type: t, x, y }); const O = []; for (let r = 20; r <= 27 && !w.over(); r++) { if (re) w = World.load(JSON.parse(JSON.stringify(w.save()))); w.do({ a: 'start' }); let n = 0; while (w.phase === 'fight' && n++ < 20000) { w.step(); w.ev.length = 0; } O.push([w.coins, w.lives, w.popped, w.tick]); } return O; }; assert.deepEqual(mk(1), mk(0));
