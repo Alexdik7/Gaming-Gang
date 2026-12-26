@@ -19,8 +19,8 @@ export const akademieBild = {
     if (k === 'klein') { this.muenzen(e.x, e.y, 3); return true; }
     if (k === 'vitamin') { this.mark(DE.wave, e.x, e.y, 54, C.blatt, .45); this.kranz(e.x, e.y, C.rot, 6, 14); return true; }
     if (k === 'luft') { this.flash = .4; this.flashC = C.blatt; for (const a of w.P.ab) { const q = w.P.at(w.P.bis(a) - 30, {}); for (const [r, c, d] of [[230, W3, 0], [190, C.blatt, .1], [130, W3, .22], [90, C.rot, .3]]) this.mark(DE.wave, q.x, q.y, r, c, .9, { d }); this.kranz(q.x, q.y, C.blatt, spar ? 10 : 20, 46, { vh: 170 }); } return true; }
-    if (k === 'geuebt') { this.mark(DE.wave, t.x, t.y, 60 + e.n * 3, C.gold, .55); this.burst(e.n > 5 ? 12 : 7, SH.spark, t.x, t.y, 46, C.gold, 70, { T: .6, s0: 13, s1: 3, vh: 70 }); m?.bounce('up'); return true; }
-    if (k === 'vorbild') { this.mark(DE.wave, t.x, t.y, t.st.R * 2, C.gold, .6); for (const o of e.L) { this.mark(DE.wave, o.x, o.y, 66, C.gold, .5, { d: .15 }); this.model.get(o.id)?.bounce('up'); } return true; }
+    if (k === 'geuebt') { this.mark(DE.wave, t.x, t.y, 60 + e.n * 3, C.gold, .55); this.burst(e.n > 5 ? 12 : 7, SH.star, t.x, t.y, 46, C.gold, 70, { T: .6, s0: 13, s1: 3, vh: 70 }); m?.bounce('up'); return true; }
+    if (k === 'vorbild') { this.mark(DE.wave, t.x, t.y, t.st.R * 2, C.gold, .6); for (const o of e.L) { this.mark(DE.wave, o.x, o.y, 66, C.gold, .5, { d: .15 }); this.M.get(o.id)?.bounce('up'); } return true; }
     return false;
   },
   // Ist ein Affe aus einem Bund angetippt, zeigen sich seine Freunde
