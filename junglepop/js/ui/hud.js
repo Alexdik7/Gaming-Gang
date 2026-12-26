@@ -85,7 +85,7 @@ export class Hud {
     set('lives', w.lives, o => { $('#hLives').textContent = w.lives; if (o > w.lives) kick($('.lives'), 'dn'); }); set('amu', w.amu | 0, () => { const e = $('.lives'); e.classList.toggle('sch', w.amu > 0); e.dataset.sch = w.amu > 0 ? '+' + w.amu : ''; }); set('coins', w.coins, o => { $('#hCoins').textContent = w.coins; const c = $('.coins'); if (o > w.coins) c.classList.remove('pl'); else if (performance.now() - (this.ct || 0) > 260) { this.ct = performance.now(); kick(c, 'pl'); } this.afford(); });
     const n = Math.min(w.max, w.round), he = w.hero(); set('round', n + '/' + w.max, () => { $('#hRound').textContent = v.round; }); set('hero', he ? he.lvl + ':' + he.xp : '', () => this.afford()); const run = w.phase === 'fight'; set('go', run ? app.speed : 0, () => { for (const b of document.querySelectorAll('.go')) this.goLook(b); });
     const ca = app.auto && app.autoT > 0 ? Math.round(app.autoT / 1.5 * 40) : 0; set('auto', ca, () => { for (const b of document.querySelectorAll('.go i')) b.style.width = ca * 2.5 + '%'; });
-    this.abils(w, run);
+    set('stellen', [w.lives, w.coins | 0, v.round].map(q => String(q).length).join(), () => { if (this.ab) this.fitAb(); }); this.abils(w, run);
     if (this.tid) { const t = w.tower(this.tid); if (!t) this.close(); else { const s = this.sigOf(t); if (s !== this.sig) this.panel(); else { set('pops', t.pops + '|' + (t.eins || 0), () => { const e = $('#pops'); if (e) e.textContent = this.popTxt(t); }); if (t.end) set('dust', Math.round(t.dust) + '|' + this.tut(w, t), () => this.dust(w, t)); } } }
     if (this.q.length && !app.modal) { const k = this.q.shift(), L = [k.o]; const [u] = app.view.pics(L); this.pics.set(k.key, u); for (const im of document.querySelectorAll(`[data-pic="${k.key}"]`)) { const g = new Image(); g.src = u; g.alt = ''; im.replaceWith(g); } }
   }
@@ -112,7 +112,7 @@ export class Hud {
   }
   // Platz unten: erst werden die Anzeigen schmaler, dann die Knöpfe, erst danach gibt es eine zweite Seite
   fitAb() {
-    const n = this.ab?.length || 0, A = $('#abil'), R = this.root.classList; R.remove('eng', 'eng2'); this.per = 0; if (!n) return; const fits = (b, g) => n * (b + g) - g <= A.clientWidth;
+    const n = this.ab?.length || 0, A = $('#abil'), R = this.root.classList; R.remove('eng', 'eng2'); this.per = 0; if (!n) return; const fits = (b, g) => n * (b + g) - g <= A.clientWidth - 6; // 6 Luft, Ziffern sind verschieden breit
     if (!fits(48, 6)) { R.add('eng'); if (!fits(48, 6)) { R.add('eng2'); if (!fits(44, 5)) this.per = Math.max(1, Math.floor((A.clientWidth - 44) / 49)); } } this.turn();
   }
   turn() { const n = this.ab.length, P = this.per || n, m = Math.ceil(n / P), g = $('.pg'); this.page %= m; this.v.rest = ''; this.ab.forEach((q, i) => { q.hid = Math.floor(i / P) !== this.page; on(q.el, !q.hid); }); on(g, m > 1); on(g.lastChild, false); }
@@ -265,7 +265,7 @@ export class Hud {
       const [p, n] = sel, u = T.paths[p].ups[n], s = P.stufe(ty, p), c = epKosten(ty, p, n); $('.ad').innerHTML = `<div><b>${u.n}</b><small>${T.paths[p].name} · Stufe ${n + 1} · ${u.c} Münzen</small><p>${u.d}</p></div>${n < s ? '<strong>Frei</strong>' : n === s ? this.epBtn(ty, p).replace('data-lern', 'data-a="lern" data-lern') : `<strong class="zu">Erst Stufe ${n}<small>${Z(c)} EP</small></strong>`}`; this.malen();
     };
     const acts = { x: () => { this.q.length = 0; this.dialog(''); a.titleLook(); }, lern: () => { if (a.lern(ty, sel[0])) { if (sel[1] < 4) sel[1]++; kopf(); mal(); } } }; TOWER_IDS.forEach((k, i) => { acts['t' + i] = () => { ty = this.aff = k; this.q.length = 0; wahl(); kopf(); mal(); }; }); for (let p = 0; p < 3; p++) for (let n = 0; n < 5; n++) acts[`s${p}${n}`] = () => { sel = [p, n]; mal(); };
-    this.dialog(`<div class="af"><div class="al"></div><div class="ar"><div class="ak"></div><button class="x" data-a="x" aria-label="Schließen">${I.x}</button><div class="ap"></div><div class="ad"></div></div></div>`, acts); wahl(); kopf(); mal();
+    this.dialog(`<div class="af"><div class="al"></div><div class="ar"><div class="ak"></div><button class="x" data-a="x" aria-label="Schließen">${I.x}</button><div class="ap"></div><div class="ad"></div></div></div>`, acts); wahl(); kopf(); mal(); $('.al .on').scrollIntoView({ block: 'center' });
   }
   // Fehlende Bildchen nach und nach zeichnen, zwei je Bild, damit nichts ruckelt
   malen() { if (this.ml) return; const f = () => { if (!this.q.length || this.app.scr !== 'title') { this.ml = 0; return; } const L = this.q.splice(0, 2); this.app.view.pics(L.map(k => k.o), true).forEach((u, i) => { this.pics.set(L[i].key, u); for (const im of document.querySelectorAll(`[data-pic="${L[i].key}"]`)) { const g = new Image(); g.src = u; g.alt = ''; im.replaceWith(g); } }); this.ml = requestAnimationFrame(f); }; this.ml = requestAnimationFrame(f); }

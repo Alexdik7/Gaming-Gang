@@ -2,6 +2,31 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.14.0: Die letzten sechs Affen
+
+Planer auf der Lichtung. Der neue Affe wird an einer festen Stelle in den Bauplan geschoben, den Rest baut der Planer wie sonst. Zahlen hinter dem Namen = Hauptpfad.
+
+| Affe | Preis (Leicht) | Mittel | Schwer, erster Aufbau | Schwer, zweiter Aufbau |
+|---|---:|---:|---:|---:|
+| ohne neuen Affen | – | 12 von 12 | 5 von 8 | – |
+| Zwillenschütze | 340 | 24 von 24 | 6 von 8 (A und C) | 5 von 8 (B) |
+| Honigsammler | 360 | 24 von 24 | 3 von 8 (A und B) | 5 von 8 (C) |
+| Blitzschamane | 520 | 24 von 24 | 7 von 8 (A und B) | 4 von 8 (C) |
+| Braumeister | 550 | 24 von 24 | 6 von 8 (A und B) | 5 von 8 (C) |
+| Rankenflüsterer | 470 | 24 von 24 | 7 von 8 (A und B) | 6 von 8 (C) |
+| Titan-Gorilla | 2.600 | 36 von 36 | 5 von 8 (A) | 5 von 8 (B), 5 von 8 (C) |
+
+- **Zusammen auf Schwer: 69 von 104 Partien gewonnen (66 %), ohne neue Affen 5 von 8.** Bei acht Partien je Zeile schwankt das Ergebnis um rund ein bis zwei Siege, einzelne Zeilen sagen also wenig.
+- **Honigsammler:** Er bremst vor allem und platzt wenig selbst. Zwei davon früh im Plan fehlen vermutlich als Schaden, das würde den schwächsten Wert erklären. Er lohnt sich neben Affen, die viel Schaden machen.
+- **Kieselhagel** traf im ersten Entwurf immer nur das vorderste Gelee. Jetzt verteilt er sich über alle Gelees auf dem Weg, so wie es der Text sagt.
+- **Unten in der Zeile:** Der Platz für die Fähigkeiten wird jetzt auch neu berechnet, wenn Münzen oder Leben mehr Stellen bekommen. Vorher konnte spät im Spiel ein Knopf halb verdeckt sein.
+- **Last:** 11.000 bis 16.000 Dreiecke je Affe auf höchster Stufe (vier ältere zum Vergleich: 7.000 bis 14.000), ein bis zwei Zeichenaufrufe. Auf einem echten iPhone weiterhin nicht gemessen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests | 106 von 106 |
+| Browser-Test | 3.692 von 3.692 auf fünf Bildschirmgrößen |
+
 ## v0.13.0: Mambo, Echo und der Wissens-Ast „Helfer“
 
 Siege des Planers von je 24 Partien. Auf Mittel, wenn nichts anderes dasteht:
