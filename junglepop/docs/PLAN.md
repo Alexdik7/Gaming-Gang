@@ -15,7 +15,7 @@ Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode
 | Umfang | Groß: über 20 Affen, 10 Helden, 12 Karten, Endformen |
 | Fortschritt | Turm-Erfahrung, Spieler-Level, Wissensbaum, Münzen und Aussehen (nur erspielt, kein echtes Geld) |
 | Spielarten | Leicht, Mittel, Schwer und Sonderregeln je Karte |
-| Koop | Technik vorbereiten, später bauen |
+| Koop | Technik vorbereiten, später bauen (✅ v0.30.0) |
 | Ablauf | Nach jedem Schritt spielbar und online |
 | Bilder | Du erstellst mit ChatGPT Figuren-Entwürfe und Titelbild, Texte dazu in `CHATGPT-AUFTRAG.txt` |
 
@@ -108,7 +108,18 @@ Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verä
 
 **Erste Endform: der „Himmelsweber“ (Sternenmagier).** Er sammelt **Sternenstaub** und wechselt zwischen zwei Haltungen: *Ernten* (schwacher Strahl, füllt den Vorrat) und *Entfesseln* (starke Angriffe, leert ihn). Ein Sternenrochen begleitet ihn. Zwei Fähigkeiten: *Sternensturz* verbraucht den ganzen Vorrat auf einmal, *Sternengewand* verwandelt ihn für kurze Zeit.
 
-**Geplant für den vollen Umfang:** 8 Endformen – Sternenmagier, Nusswerfer, Zwillenschütze, Schattenaffe, Kapitän, Bastler, Doppeldecker, Eisverkäufer. Weitere sind danach möglich.
+**✅ v0.29.0: alle acht Endformen.** Jede hat eine eigene Besonderheit, zwei Fähigkeiten und fünf Aussehen (Grad 1, 21, 41, 61, 81):
+
+| Endform | aus | Besonderheit | Fähigkeiten |
+|---|---|---|---|
+| Himmelsweber | Sternenmagier | Sternenstaub ernten und entfesseln | Sternensturz, Sternengewand |
+| Ur-Nusskönig | Nusswerfer | Seine Nüsse bleiben liegen und keimen | Weltennuss, Waldwuchs |
+| Sprungmeister Kristall | Zwillenschütze | Kiesel springen, jeder vierte Sprung zerspringt in Farben | Prismenschuss, Spiegelbild |
+| Mitternachtsschatten | Schattenaffe | Schlägt überall auf der Karte zu | Tausend Schatten, Mondfinsternis |
+| Gezeitenadmiral | Kapitän | Kleine Flotte, Münzen je Runde, steht im Wasser | Volle Breitseite, Seedrache |
+| Werkstattkoloss | Bastler | Baut selbst Riesengeschütze | Großbaustelle, Notstrom |
+| Himmelsfalke | Doppeldecker | Kreist und wirft Früchte | Sturzflug, Morgenröte |
+| Hüter des ersten Eises | Eisverkäufer | Friert alles ein, auch Brocken | Stillstand, Polarlicht |
 
 **Wichtig für die Balance:** In Bloons entstehen Endformen oft erst nach dem eigentlichen Sieg im freien Weiterspielen. Einen Endlosmodus gibt es bei uns nicht. Deshalb müssen Kosten und Einnahmen so passen, dass eine Endform auf Schwer etwa ab Runde 60–65 erreichbar ist. Das wird mit simulierten Partien geprüft.
 
@@ -181,8 +192,8 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
    - ✅ Etappe 2 (v0.15.0): Bruno Brocken, Suri, Luna, Pip und Pop mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, Pop bekommt einen eigenen Platz
    - ✅ Etappe 3 (v0.16.0): Vulkanhang (Lava, Berg versperrt die Sicht), Nebelsumpf (Gelees im Nebel getarnt, Nebelblumen wegräumbar), Kristallhöhle (zwei Seiten, großer Kristall), Kartenwahl mit zehn Karten
    - Dazwischen auf Wunsch des Nutzers (Einzelheiten in `AUSBAU-PLAN.md`): ✅ v0.17.0 Goldnüsse je Runde, Helden freikaufen, Sofort-Affen · ✅ v0.18.0 Akademie mit Aufbaukurs · ✅ v0.19.0 Menü nach den Zeichnungen · ✅ v0.20.0 Meisterkurs (162 Felder) · danach neue Karten
-8. **Voller Umfang:** ✅ v0.28.0 Aussehen-Laden mit 32 Kostümen (nur Goldnüsse, nur Aussehen), ✅ alle 20 Karten; offen: restliche Endformen, Feinschliff
-9. **Koop** mit Freunden (braucht einen Server)
+8. **Voller Umfang:** ✅ v0.28.0 Aussehen-Laden mit 32 Kostümen (nur Goldnüsse, nur Aussehen), ✅ alle 20 Karten; ✅ v0.29.0 alle acht Endformen
+9. ✅ **Koop** mit Freunden (v0.30.0, bis zu vier Spieler über Raumcode, ohne eigenen Server)
 
 ## 10. Technik
 

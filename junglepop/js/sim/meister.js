@@ -20,7 +20,7 @@ const SEEN = new Map(), Z = 16, gewaesser = M => {
 export const meister = {
   // ───── Preise ─────
   // Bauen und Ausbauen: Lieblingsteam. Nur Bauen (c0 fehlt): Offene Türen, Großer Freund
-  gunst(type, c0, h) { let k = 1; if (h && TOWERS[type] && this.hat('h60') && HEROES[h.type].mag === klasseOf(type)) k = .97; if (c0 === undefined) { if (type === 'dorf' && this.hat('f50')) k *= .9; if (type === 'titan' && this.hat('m53') && !this.mal.titan && !this.towers.some(t => t.type === 'titan')) k *= .9; } return k; },
+  gunst(type, c0, h) { let k = 1; if (TOWERS[type] && this.hat('h60') && h.some(o => HEROES[o.type].mag === klasseOf(type))) k = .97; if (c0 === undefined) { if (type === 'dorf' && this.hat('f50')) k *= .9; if (type === 'titan' && this.hat('m53') && !this.mal.titan && !this.towers.some(t => t.type === 'titan')) k *= .9; } return k; },
   // Ausbau auf Stufe n: Lehrlingslohn, Sternkarte, Große Pflanzung und Tagesangebot
   stufenpreis(t, n) { const y = t.type; return (n === 3 && (y === 'nuss' || y === 'zwille') && this.hat('d42') ? .85 : 1) * (n === 4 && y === 'stern' && this.hat('m41') ? .92 : 1) * (n === 3 && y === 'obst' && this.hat('f43') ? .9 : 1) * (this.hat('v61') && this.mal.tag !== this.round ? .95 : 1); },
   gratis(t, n) { return n === 3 && DSCHUNGEL.has(t.type) && !this.mal.dM && this.hat('dM'); },
@@ -56,15 +56,15 @@ export const meister = {
   },
   mClear() { this.licht = this.trotz = 0; if (this.wachT) { this.wachT = 0; this.alle(); } },
   // Nach der Runde (this.round ist noch die geschaffte): Erntedank und Meilenstein
-  mEnde(h) {
-    if (this.round % 10) return; if (this.hat('fM')) { const m = this.geld(Math.min(500, Math.floor(this.coins * .05))); if (m) this.emit('dank', { m, t: this.towers.find(t => t.type === 'dorf') }); }
-    if (h && h.lvl < 20 && this.hat('h52')) this.gain(h, Math.ceil((needXp(h.lvl + 1) - needXp(h.lvl)) / 2));
+  mEnde(HE) {
+    if (this.round % 10) return; if (this.hat('fM')) { let m = 0; this.jeder(() => { const z = Math.round(Math.min(500, Math.floor(this.coins * .05)) * this.gf); this.coins += z; m += z; }); if (m) this.emit('dank', { m, t: this.towers.find(t => t.type === 'dorf') }); }
+    for (const h of HE) if (h.lvl < 20 && this.hat('h52')) this.gain(h, Math.ceil((needXp(h.lvl + 1) - needXp(h.lvl)) / 2));
   },
   // Verlust am Ausgang: ab 10 Leben sind die Fähigkeiten des Helden bereit
-  trotzen() { if (this.trotz || this.rl < 10 || !this.hat('h41')) return; const h = this.hero(); if (!h) return; this.trotz = 1; let n = 0; for (const k of ['cd', 'cd2']) if (h[k] > 0) { h[k] = 0; n++; } if (n) this.emit('trotz', { t: h }); },
+  trotzen() { if (this.trotz || this.rl < 10 || !this.hat('h41')) return; const HE = this.helden(); if (!HE.length) return; this.trotz = 1; for (const h of HE) { let n = 0; for (const k of ['cd', 'cd2']) if (h[k] > 0) { h[k] = 0; n++; } if (n) this.emit('trotz', { t: h }); } },
   // Rettende Hand: ein Gelee, das 5 Leben oder das letzte kosten würde, beginnt noch einmal von vorn. Liefert true, wenn es gerettet ist
   hand(g) {
-    if (this.mal.hand || !this.hat('h63')) return false; const h = this.hero(); if (!h || layers(g.c, g.fo, g.hp) < Math.min(5, this.lives)) return false;
+    if (this.mal.hand || !this.hat('h63')) return false; const h = this.helden()[0]; if (!h || layers(g.c, g.fo, g.hp) < Math.min(5, this.lives)) return false;
     this.mal.hand = 1; g.s = this.P.von(g.s); g.rk = 0; this.emit('hand', { g, x: g.x, y: g.y, t: h }); this.P.at(g.s, g); return true;
   },
 
@@ -81,7 +81,7 @@ export const meister = {
   // Trophäenwand
   trophaee(g, t) { if (!t?.hero || !this.hat('h61')) return; this.geld(5); this.emit('klein', { x: g.x, y: g.y, n: 3 }); },
   // Rampenlicht: 15 % mehr von dem, was die Schichten bringen
-  gage(m) { if (!(this.licht > this.tick) || !m) return; this.lx += m * .15; const z = Math.floor(this.lx); this.lx -= z; this.coins += z; },
+  gage(m) { if (!(this.licht > this.tick) || !m) return; this.lx += m * .15; const z = Math.floor(this.lx); this.lx -= z; this.nehme(z); },
   // Nach einer Heldenfähigkeit
   buehne(id, t) {
     if (!t.hero) return; if (this.hat('h62')) { this.licht = this.tick + tk(6); this.emit('licht', { t, dur: tk(6) }); }
@@ -111,7 +111,7 @@ export const meister = {
   // Heldenwechsel: derselbe Platz, dasselbe Level. '' = geht
   wechselWarum(type) { const h = this.hero(), b = this.tBlock('hM'); if (b) return b; if (!HEROES[type]) return 'zu'; if (h.type === type) return 'Steht schon da'; return this.why(h.x, h.y, type, h) ? 'Passt nicht auf diesen Platz' : ''; },
   c_wechsel({ type }) {
-    if (this.wechselWarum(type)) return 0; const a = this.hero(), t = { id: this.nextId++, type, x: a.x, y: a.y, tiers: [...a.tiers], mode: 'first', paid: a.paid, pops: a.pops, cool: 0, cnt: 0, beat: 0, dir: a.dir, hero: true, lvl: a.lvl, xp: a.xp, ...(a.ding ? { ding: a.ding } : {}), ...(a.eins ? { eins: a.eins } : {}) };
+    if (this.wechselWarum(type)) return 0; const a = this.hero(), t = { id: this.nextId++, type, x: a.x, y: a.y, tiers: [...a.tiers], mode: 'first', paid: a.paid, pops: a.pops, cool: 0, cnt: 0, beat: 0, dir: a.dir, hero: true, lvl: a.lvl, xp: a.xp, ...(a.ding ? { ding: a.ding } : {}), ...(a.eins ? { eins: a.eins } : {}), ...this.besitz(a.wer) };
     this.mal.hM = 1; this.remove(a); this.held = type; this.setze(t); this.vorgabe(t); this.towers.push(t); this.alle(); this.unlock(t); this.emit('wechsel', { t, alt: a }); this.buende(); return t.id;
   },
 };

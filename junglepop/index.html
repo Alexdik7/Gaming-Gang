@@ -13,15 +13,17 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="assets/lilita.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/vorhang.webp" as="image">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
-<div id="app">
+<div id="app" class="vorspann">
   <canvas id="gl" aria-label="Spielfeld"></canvas>
   <div id="hud" class="off">
     <div id="foot">
       <div id="abil"></div>
+      <button id="bTeam" class="off" aria-label="Team: Spieler, Münzen schenken, Zurufe"></button>
       <div class="pill lives" role="status" aria-label="Leben"><i class="zn" style="--n:0"></i><b id="hLives">150</b></div>
       <div class="pill coins" role="status" aria-label="Münzen"><i class="zn" style="--n:1"></i><b id="hCoins">650</b></div>
       <div id="sw">
@@ -36,19 +38,25 @@
     <div id="info" class="off"></div>
     <div id="say" class="off"></div>
     <div id="trf" class="off" role="group" aria-label="Einmal je Partie"></div>
+    <div id="team" class="off" role="group" aria-label="Team"></div>
+    <div id="rufe" aria-live="polite"></div>
+    <div id="warte" class="off" role="status"></div>
     <div id="fps" class="off"></div>
     <div id="bonus"></div>
   </div>
   <div id="title">
-    <h1 class="logo"><img src="assets/logo.webp" alt="Jungle Pop Defense" width="716" height="265"></h1>
+    <h1 class="logo"><img src="assets/logo.webp" alt="Jungle Pop Defense" width="734" height="265"></h1>
     <button id="bLv" aria-label="Dein Level"><b></b><span><em></em><i><u></u></i></span></button>
     <div class="tr"><span class="gp" role="status" aria-label="Goldnüsse"><i class="sy" style="background-position:0.000% 0"></i><b id="gNuss">0</b></span><button id="bSet" class="rk" aria-label="Einstellungen"><i class="sy" style="background-position:66.667% 0"></i></button></div>
-    <div class="tb"><div class="kn"><button id="bAff"><i class="sy" style="background-position:46.667% 0"></i><b>Affen</b><em class="off"></em></button><button id="bHeld"><i class="sy" style="background-position:40.000% 0"></i><b>Helden</b></button><button id="bWis"><i class="sy" style="background-position:33.333% 0"></i><b>Akademie</b><em class="off"></em></button><button id="bSof"><i class="sy" style="background-position:13.333% 0"></i><b>Sammlung</b><em class="off"></em></button><button id="bLad"><i class="sy" style="background-position:60.000% 0"></i><b>Laden</b></button></div><div class="pl"><button id="bNew" class="off">Karten</button><button id="bPlay">Spielen</button></div></div>
+    <div class="tb"><div class="kn"><button id="bAff"><i class="sy" style="background-position:46.667% 0"></i><b>Affen</b><em class="off"></em></button><button id="bHeld"><i class="sy" style="background-position:40.000% 0"></i><b>Helden</b></button><button id="bWis"><i class="sy" style="background-position:33.333% 0"></i><b>Akademie</b><em class="off"></em></button><button id="bSof"><i class="sy" style="background-position:13.333% 0"></i><b>Sammlung</b><em class="off"></em></button><button id="bLad"><i class="sy" style="background-position:60.000% 0"></i><b>Laden</b></button></div><div class="pl"><div class="zk"><button id="bZus"><i class="zsy" style="background-position:100% 0"></i><b>Zusammen</b></button><button id="bNew" class="off">Karten</button></div><button id="bPlay">Spielen</button></div></div>
     <small id="ver"></small>
   </div>
   <div id="modal" class="off"></div>
   <div id="sperr" class="off"></div>
   <div id="vorh" aria-hidden="true"><b></b><i class="l"></i><i class="r"></i></div>
+  <div id="intro"><i class="l"></i><i class="r"></i><i class="knall"></i>
+    <div class="ladt"><img src="icon-192.png" alt="" width="104" height="104"><div role="progressbar" aria-label="Spiel wird geladen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5"><u></u><s></s></div><b>Lädt …</b></div>
+    <img class="schrift" src="assets/logo.webp" alt="Jungle Pop Defense"><button id="bStart"><span>Tippen zum Starten</span></button></div>
   <div id="toast"></div>
   <div id="turn"><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="5" fill="#fff6dc" stroke="#0f3d20" stroke-width="3"/><path d="M8 44a26 26 0 0 0 20 14M56 20A26 26 0 0 0 36 6" stroke="#ffc928" stroke-width="4" fill="none" stroke-linecap="round"/></svg><b>Bitte drehe dein iPhone</b></div>
 </div>

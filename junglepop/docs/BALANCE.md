@@ -2,6 +2,20 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.30.0: Zusammen spielen
+
+Planer auf der Lichtung ohne Wissen, je 24 Partien. Zu mehreren baut er abwechselnd für jeden Spieler (`KO=2…4 node tools/balance.mjs 24 0/1 mittel`). Er spricht sich nicht ab und verschenkt nie Münzen, echte Gruppen haben es also leichter.
+
+| Spieler | Mittel | Mittel mit Zuschlag | Schwer |
+|---|---:|---:|---:|
+| 1 | 24/24 | – | 12/24 |
+| 2 | 23/24 | – | 16/24 |
+| 3 | 6/24 | 19/24 (+30 %) | mit Zuschlag 6/24 |
+| 4 | 4/24 | 21/24 (+40 %) | 0/24, mit Zuschlag 9/24 |
+
+- **Warum ein Zuschlag:** Gelees und Runden sind gleich, das Geld verteilt sich aber auf mehr Kassen, teure Ausbauten kommen später. Die meisten verlorenen Partien enden in Runde 44. Mit +15 % zu dritt und +30 % zu viert waren es nur 10 und 15 von 24, mit +50 % zu viert alle 24.
+- Der Zuschlag gilt nur für gemeinsame Münzen (Schichten, Rundenbonus) und richtet sich nach den Anwesenden (`BAL.team`).
+
 ## v0.23.0: Gletschergipfel, Vier Winde, Wipfelbrücken, Gelee-Fabrik
 
 Planer mit Kiko ohne Wissen. Die Kristallhöhle ist vom selben Tag und dient als Maß für „Experte“:
@@ -609,3 +623,27 @@ Abstand zwischen zwei Affen 50 (vorher 68), zur Wegmitte 46 (vorher 66, auf enge
 | Gletschergipfel | Schwer | 5 von 12 | 5 von 12 |
 
 Preise und Schaden bleiben deshalb gleich. „Vier Winde“ wird etwas leichter, dort war um den Strudel bisher kaum Platz.
+
+## v0.29.0: sieben weitere Endformen
+**Allein gegen Schwer:** Jede Endform hält die Runden 56 bis 80 ohne andere Affen, schon mit Grad 1. Das gilt auch für den Himmelsweber.
+
+**Dauerdruck** (immer stärkere Wellen, bis die Karte überläuft, höchstens 145 s, geschaffte Schichten in Tausend, F = mit Fähigkeiten):
+
+| Endform | Grad 1 | Grad 1 + F | Grad 81 | Grad 81 + F |
+|---|---|---|---|---|
+| Himmelsweber | 78 | 98 | 298 | 323 |
+| Ur-Nusskönig | 108 | 164 | 340 | 424 |
+| Sprungmeister Kristall | 80 | 185 | 462 | 951 |
+| Mitternachtsschatten | 63 | 79 | 867 | 958 |
+| Gezeitenadmiral | 114 | 147 | 356 | 395 |
+| Werkstattkoloss | 86 | 170 | 303 | 527 |
+| Himmelsfalke | 81 | 107 | 551 | 1067 |
+| Hüter des ersten Eises | 26 | 72 | 255 | 1015 |
+
+Gesamtpreis der drei Affen samt Verschmelzen (Mittel): Ur-Nusskönig 18.770, Hüter des ersten Eises 19.590, Sprungmeister Kristall 20.280, Mitternachtsschatten 20.640, Himmelsweber 21.460, Werkstattkoloss 25.800, Himmelsfalke 26.080, Gezeitenadmiral 32.600.
+
+**Auffällig:** Mit hohem Grad und Fähigkeiten liegt der Himmelsweber unter Dauerdruck jetzt am Ende. In echten Partien hält er Schwer weiter allein, er wurde deshalb nicht verändert.
+
+**Behoben:** Wer die drei Affen mit Rabatt gekauft hatte, startete beim Grad rechnerisch im Minus. Der erste gekaufte Grad kostete Münzen und brachte nichts. Jetzt zählt jeder, auch in alten Spielständen (`fehlbetrag` in `world.js`).
+
+**Technik:** 325 Gelees und Grad 100 mit beiden Fähigkeiten: 0,3 bis 1,3 ms Rechenzeit je Schritt, nur am Rechner gemessen.

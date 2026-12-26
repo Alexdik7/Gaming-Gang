@@ -27,9 +27,10 @@ export const wald = {
     const { t, st } = p; let g = p.g; this.unreserve(p); if (g.dead || g.leak || g.tief) { let b = null, bd = 60 * 60; for (const q of this.gels) { const d = d2(q.x, q.y, g.x, g.y); if (!q.dead && (st.see || !q.cam) && !p.V.done.has(q) && d < bd) { bd = d; b = q; } } if (!b) return; g = b; }
     const x = g.x, y = g.y, V = p.V; V.done.add(g); const no = this.imm(g, st.dt) && !this.offen(t); this.hit(g, st.D, t, { by: 'kies', dt: st.dt, bx: st.bx }); if (!no && !g.dead) { if (st.stoss && g.c <= 4) this.push(g, st.stoss); if (st.halt) this.stop(g, st.halt); }
     if (st.split) { const K = st.split; this.emit('bricht', { x, y, F: K.F }); for (const q of this.area(x, y, K.F, K.Z, null, new Set([g]), st)) this.hit(q, K.D, t, { by: 'kies', dt: st.dt, bx: st.bx }); }
+    const Q = st.licht; if (Q && p.k % Q.every === Q.every - 1) { this.emit('licht', { x, y, F: Q.F, n: p.k }); for (const q of this.area(x, y, Q.F, Q.Z, null, new Set([g]), ALLE)) this.hit(q, Q.D, t, { by: 'kies', dt: 0, bx: st.bx }); }
     const n = st.hop.teilt && p.k % 3 === 2 ? 2 : 1; for (let j = 0; j < n && V.n > 0; j++) {
       let b = null, bd = st.hop.d ** 2; for (const q of this.gels) { if (q.dead || V.done.has(q) || (q.cam && !st.see)) continue; const d = d2(q.x, q.y, x, y); if (d < bd || (d === bd && b && q.id < b.id)) { bd = d; b = q; } } if (!b) return;
-      V.n--; V.done.add(b); const dt = this.fly ? 5 : 0; this.emit('hops', { t, x, y, g: b, dt, gr: st.gr, k: p.k }); this.later(dt, { now: 1, t, f: 'kies', st, g: b, res: 0, k: p.k + 1, V });
+      V.n--; V.done.add(b); const dt = this.fly ? 5 : 0; this.emit('hops', { t, x, y, g: b, dt, gr: st.gr, n: p.k }); this.later(dt, { now: 1, t, f: 'kies', st, g: b, res: 0, k: p.k + 1, V });
     }
   },
 

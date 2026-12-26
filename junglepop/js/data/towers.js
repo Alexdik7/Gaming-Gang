@@ -149,6 +149,20 @@ export const ABIL = {
   springs: { name: 'Springseil', type: 'pippop', lvl: 10, slot: 'cd2', cd: 46, info: 'Das Seil kreist wie ein Springseil und trifft alles in einem riesigen Kreis.' },
   sturz: { name: 'Sternensturz', type: 'himmel', lvl: 1, cd: 36, min: 20, info: 'Verbraucht den ganzen Sternenstaub auf einmal. Je voller der Vorrat, desto mehr Sterne fallen.' },
   gewand: { name: 'Sternengewand', type: 'himmel', lvl: 1, slot: 'cd2', cd: 55, info: 'Verwandelt ihn kurz in reines Licht. Alles trifft doppelt und er braucht keinen Staub.' },
+  weltennuss: { name: 'Weltennuss', type: 'urnuss', lvl: 1, cd: 34, info: 'Eine riesige goldene Nuss rollt den ganzen Weg zurück und walzt alles platt.' },
+  waldwuchs: { name: 'Waldwuchs', type: 'urnuss', lvl: 1, slot: 'cd2', cd: 50, info: 'Aus allen liegenden Nüssen wachsen 10 Sekunden lang kleine Bäume, die mitschießen.' },
+  prismens: { name: 'Prismenschuss', type: 'kristall', lvl: 1, cd: 36, info: 'Ein Strahl springt 5 Sekunden lang zwischen allen Gelees hin und her und trifft alles auf seiner Linie.' },
+  spiegelb: { name: 'Spiegelbild', type: 'kristall', lvl: 1, slot: 'cd2', cd: 48, info: 'Drei Spiegelbilder stehen 12 Sekunden lang am Weg und schießen mit.' },
+  tausend: { name: 'Tausend Schatten', type: 'schemen', lvl: 1, cd: 38, info: 'Am ganzen Weg erscheinen Schattenkopien und schlagen gleichzeitig zu.' },
+  mondfinst: { name: 'Mondfinsternis', type: 'schemen', lvl: 1, slot: 'cd2', cd: 55, info: 'Alles steht 4 Sekunden still, auch große Brocken. Jede Tarnung und jeder Zuckerguss fällt.' },
+  breitseite: { name: 'Volle Breitseite', type: 'admiral', lvl: 1, cd: 38, info: 'Die Kanonen der ganzen Flotte feuern 6 Sekunden lang, überall auf der Karte. Auch andere Kapitäne schießen mit.' },
+  seedrache: { name: 'Seedrache', type: 'admiral', lvl: 1, slot: 'cd2', cd: 46, info: 'Der Drache löst sich vom Schiff, packt den stärksten Brocken und zieht ihn unter Wasser.' },
+  grossbau: { name: 'Großbaustelle', type: 'koloss', lvl: 1, cd: 42, info: 'Stellt sofort acht große Geschütze entlang des ganzen Weges auf. Sie bleiben 24 Sekunden.' },
+  notstrom: { name: 'Notstrom', type: 'koloss', lvl: 1, slot: 'cd2', cd: 50, info: 'Alle Affen und Geschütze auf der Karte schießen 8 Sekunden lang doppelt so schnell.' },
+  sturzflug: { name: 'Sturzflug', type: 'falke', lvl: 1, cd: 32, info: 'Stürzt sich auf den stärksten Brocken und trifft alles daneben.' },
+  morgenrot: { name: 'Morgenröte', type: 'falke', lvl: 1, slot: 'cd2', cd: 48, info: 'Fliegt einmal quer über die Karte und legt eine Linie aus Licht, die 14 Sekunden lang brennt.' },
+  stillstand: { name: 'Stillstand', type: 'ureis', lvl: 1, cd: 44, info: 'Die ganze Karte friert 5 Sekunden ein, auch große Brocken.' },
+  polarlicht: { name: 'Polarlicht', type: 'ureis', lvl: 1, slot: 'cd2', cd: 48, info: 'Bunte Lichtbänder ziehen 10 Sekunden lang über den Weg und nehmen allen Gelees Schichten.' },
 };
 const OWN = Object.fromEntries(Object.entries(ABIL).filter(([, A]) => !A.lvl).map(([k, A]) => [A.type, k]));
 // Alle Fähigkeiten eines Affen (Held und Endform: bis zu zwei). Wartezeit steht in t[slot].

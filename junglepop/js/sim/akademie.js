@@ -13,9 +13,9 @@ const auge = st => { for (const o of [st, ...Object.values(st), ...Object.values
 
 export const akademie = {
   // ───── Werte, die vom Platz oder der Runde abhängen ───── Ändert st und liefert, um wie viel der Affe schneller ist
-  zugabe(t, st, h) {
+  zugabe(t, st, HE) {
     t.bund = 0; if (!this.wis) return 0; const ty = t.type, nah = (o, r) => d2(o.x, o.y, t.x, t.y) <= r * r, frei = !t.hero && !t.end; let e = 0;
-    if (h && h !== t && st.R < 1000 && this.hat('h21') && nah(h, h.st.R)) st.R = Math.round(st.R * 1.05);
+    if (st.R < 1000 && this.hat('h21') && HE.some(h => h !== t && h.st && nah(h, h.st.R))) st.R = Math.round(st.R * 1.05);
     if (t.hero && t.lvl >= 3 && this.hat('h32')) auge(st);
     if (frei && t.rd && this.hat('tK')) e += t.rd * .01;
     if (ty === 'stern' && this.round % 5 === 0 && this.hat('m21')) e += .15;
@@ -60,9 +60,9 @@ export const akademie = {
   bedenk(t) { return t.bed > this.tick && !t.sof && this.hat('vK'); },
   // Zeit in der Pause: nur die Bedenkzeit läuft weiter, n in Schritten
   c_ruhe({ n }) { if (this.phase !== 'build' || !(n > 0)) return false; for (const t of this.towers) if (t.bed > this.tick) t.bed = Math.max(this.tick, t.bed - n); return true; },
-  merken(t) { if (t.hero && this.hat('hK')) this.mal.held = { ty: t.type, xp: t.xp, cd: t.cd, cd2: t.cd2 }; },
+  merken(t) { if (t.hero && this.hat('hK')) this.mal['held' + (t.wer || '')] = { ty: t.type, xp: t.xp, cd: t.cd, cd2: t.cd2 }; },
   // Zurückgekehrter Held: Level wie vorher, seine Fähigkeiten laden dort weiter, wo sie waren
-  erinnern(t) { const G = this.mal.held; if (G?.ty !== t.type || !this.hat('hK')) return; delete this.mal.held; if (G.xp > t.xp) this.gain(t, G.xp - t.xp); for (const k of ['cd', 'cd2']) if (t[k] != null && G[k] > t[k]) t[k] = G[k]; },
+  erinnern(t) { const k0 = 'held' + (t.wer || ''), G = this.mal[k0]; if (G?.ty !== t.type || !this.hat('hK')) return; delete this.mal[k0]; if (G.xp > t.xp) this.gain(t, G.xp - t.xp); for (const k of ['cd', 'cd2']) if (t[k] != null && G[k] > t[k]) t[k] = G[k]; },
   // Eingespielt: jede geschaffte Runde zählt für jeden Technik-Affen. Bei 5 und 10 Runden sieht man es
   uebung() { if (!this.hat('tK')) return; for (const t of this.towers) if (!t.end && TECHNIK.has(t.type) && (t.rd || 0) < 10) { t.rd = (t.rd || 0) + 1; this.setze(t); if (t.rd % 5 === 0) this.emit('geuebt', { t, n: t.rd }); } },
   // Ansporn: Aufstieg des Helden feuert die Affen in seinem Kreis an
