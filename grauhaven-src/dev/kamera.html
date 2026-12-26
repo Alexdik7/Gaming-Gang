@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Kamera und Eingabe · Probe</title>
+<style>
+  html,body{margin:0;height:100%;background:#101f39;overflow:hidden;-webkit-user-select:none;user-select:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #ui{position:fixed;inset:0;pointer-events:none;overflow:hidden;--stick:120px;--stick-knopf:48px;--rand:16px;
+      --safe-l:env(safe-area-inset-left,0px);--safe-u:env(safe-area-inset-bottom,0px)}
+  #blende{position:fixed;inset:0;background:#0b1626;opacity:0;pointer-events:none}
+  #info{position:fixed;left:8px;top:8px;font:11px/1.35 ui-monospace,Menlo,monospace;color:#fff3d6;background:rgba(2,62,36,.72);
+        padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none}
+  #knoepfe{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:12px;pointer-events:none}
+  #knoepfe button{pointer-events:auto;width:56px;height:48px;border-radius:14px;border:1.5px solid rgba(148,232,180,.4);
+        background:rgba(16,44,48,.75);color:#fff3d6;font:600 12px/1 system-ui,sans-serif;touch-action:manipulation}
+  .marke{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2.5px solid #94e8b4;pointer-events:none;
+         opacity:0;transition:opacity .6s ease}
+  .marke.halten{border-color:#ff9b42;width:44px;height:44px;margin:-22px 0 0 -22px}
+  .marke.an{opacity:1;transition:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui"></div>
+<div id="blende"></div>
+<div id="info"></div>
+<div class="marke" id="mTipp"></div>
+<div class="marke halten" id="mHalt"></div>
+<div id="knoepfe"><button id="bKam">Kamera</button><button id="bFok">Fokus</button></div>
+<script type="module">
+/* Probe für Kamera und Eingabe. Drahtmodell des Blocks aus layout.ts, Kapsel als Figur, zweite Kapsel als Gegenüber (Benno).
+   Parameter: ?wahl=schulter|ich &punkt=<Punkt-ID aus POINTS> &pos=x,y,z &yaw=<Grad> &pitch=<Grad> &ruhig=1 &fokus=gespraech|arbeit &info=0
+   Bedienung wie im Spiel: links unten Stick, sonst ziehen = Blick, Tipp/Halten zeigen eine Marke, zwei Finger/Mausrad = Zoom.
+   Tasten: WASD, Umschalt, V/C Kamera, E Fokus auf das Gegenüber an/aus. Für Tests: window.__k (siehe unten). */
+import * as THREE from 'three';
+import { createCameraRig } from '/src/camera/rig.ts';
+import { createInput } from '/src/input/index.ts';
+import { BLOCKERS, SURFACES, POINTS, ZONES } from '/src/world/layout.ts';
+import { zustand } from '/tests/world-hilfe.ts';
+
+const P = new URLSearchParams(location.search);
+const canvas = document.getElementById('c'), ui = document.getElementById('ui'), info = document.getElementById('info');
+const blendeEl = document.getElementById('blende');
+if (P.get('info') === '0') info.style.display = 'none';
+
+/* ---- Welt: echte Kollision, falls das Bauteil schon steht – sonst frei laufen ---- */
+let world = null;
+try { world = (await import('/src/world/world.ts')).createWorld(); } catch (e) { console.info('Welt fehlt noch, laufe ohne Kollision'); }
+const ersatz = { castCamera: () => 1, groundAt: () => 0, move: (f, dx, dz) => ({ x: f.x + dx, y: f.y, z: f.z + dz }), zoneAt: () => 'strasse' };
+const W = world ?? ersatz;
+
+const s = zustand({ dachOffen: true, minute: 12 * 60 });
+s.settings.wenigerBewegung = P.get('ruhig') === '1';
+
+/* ---- Bild ---- */
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fb8c8);
+scene.fog = new THREE.Fog(0x9fb8c8, 30, 90);
+scene.add(new THREE.HemisphereLight(0xdfeaf2, 0x54606a, 1.5));
+const sonne = new THREE.DirectionalLight(0xfff0d8, 1.6); sonne.position.set(-8, 14, 9); scene.add(sonne);
+const camera = new THREE.PerspectiveCamera(65, 1, 0.08, 300);
+
+const FARBE = { wand: 0xb95339, moebel: 0x2f5a45, zaun: 0x50627a, tuer: 0xff9b42, deko: 0x7a6a8a };
+const flaeche = new THREE.MeshLambertMaterial({ color: 0xb8ab98 });
+const flaecheInnen = new THREE.MeshLambertMaterial({ color: 0xc9b089 });
+for (const f of SURFACES) {
+  if (f.ramp) {
+    // Rampe (Treppenlauf) als schräge Platte
+    const g = new THREE.BufferGeometry();
+    const yVon = z => f.ramp.yA + (f.ramp.yB - f.ramp.yA) * ((z - f.ramp.zA) / (f.ramp.zB - f.ramp.zA));
+    const a = yVon(f.z0), b = yVon(f.z1);
+    g.setAttribute('position', new THREE.Float32BufferAttribute([f.x0, a, f.z0, f.x1, a, f.z0, f.x1, b, f.z1, f.x0, b, f.z1], 3));
+    g.setIndex([0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3]); g.computeVertexNormals();
+    scene.add(new THREE.Mesh(g, flaecheInnen));
+    continue;
+  }
+  const m = new THREE.Mesh(new THREE.BoxGeometry(f.x1 - f.x0, 0.06, f.z1 - f.z0), f.zone === 'strasse' || f.zone === 'hof' || f.zone === 'gasse' ? flaeche : flaecheInnen);
+  m.position.set((f.x0 + f.x1) / 2, f.y - 0.03, (f.z0 + f.z1) / 2);
+  scene.add(m);
+}
+// Wände, Möbel und Türen als Drahtmodell mit leichter Füllung (damit man sieht, wann die Kamera herangezogen wird)
+for (const b of BLOCKERS) {
+  const geo = new THREE.BoxGeometry(Math.max(0.02, b.x1 - b.x0), Math.max(0.02, b.y1 - b.y0), Math.max(0.02, b.z1 - b.z0));
+  const farbe = FARBE[b.kind] ?? 0x888888;
+  const fuell = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: farbe, transparent: true, opacity: b.kind === 'wand' ? 0.34 : 0.5, depthWrite: false }));
+  const draht = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: farbe }));
+  fuell.position.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); draht.position.copy(fuell.position);
+  scene.add(fuell, draht);
+}
+const raster = new THREE.GridHelper(60, 60, 0x6c7f8c, 0x8c9da8); raster.position.set(0, 0.012, 8); scene.add(raster);
+
+/* ---- Figuren ---- */
+function kapsel(farbe, auge) {
+  const g = new THREE.Group();
+  const koerper = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, auge - 0.62, 6, 14), new THREE.MeshLambertMaterial({ color: farbe }));
+  koerper.position.y = (auge - 0.14) / 2 + 0.0;
+  const kopf = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshLambertMaterial({ color: 0xe9c9a4 }));
+  kopf.position.y = auge;
+  const nase = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.1), new THREE.MeshLambertMaterial({ color: 0x1e2a26 }));
+  nase.position.set(0, auge, -0.15);
+  g.add(koerper, kopf, nase); g.userData.kopf = [kopf, nase];
+  return g;
+}
+const AUGE = 1.68;
+const figur = kapsel(0x174c40, AUGE); scene.add(figur);
+const benno = kapsel(0x8a4b2a, 1.6); scene.add(benno);
+const bennoPos = { ...POINTS['n:benno'] };
+benno.position.set(bennoPos.x, bennoPos.y, bennoPos.z); benno.rotation.y = -Math.PI;   // schaut nach Süden
+
+/* ---- Kamera und Eingabe ---- */
+const rig = createCameraRig(camera, W);
+const input = createInput(canvas, ui);
+const st = { pos: { ...(POINTS[P.get('punkt')] ?? POINTS['p:start']) }, yaw: 0, speed: 0, sprint: false, innen: false, eye: AUGE };
+if (P.get('pos')) { const [x, y, z] = P.get('pos').split(',').map(Number); st.pos = { x, y, z }; }
+const RAD = Math.PI / 180;
+rig.setYaw(Number(P.get('yaw') || 0) * RAD, P.get('pitch') !== null ? Number(P.get('pitch')) * RAD : undefined);
+if (P.get('wahl') === 'ich') rig.setChoice('ich', false);
+st.yaw = rig.moveYaw;
+const letzte = { tap: null, hold: null, taps: 0, holds: 0, kamera: 0, aktion: 0 };
+
+function innenBei(p) { for (const z of ZONES) if (p.x >= z.x0 && p.x <= z.x1 && p.z >= z.z0 && p.z <= z.z1 && p.y >= z.y0 && p.y <= z.y1) return z.innen; return false; }
+function marke(el, t) { el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.classList.add('an'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('an'))); }
+function wechsel() { letzte.kamera++; rig.setChoice(rig.choice === 'ich' ? 'schulter' : 'ich', true); }
+function fokus(art) {
+  letzte.aktion++;
+  if (rig.fokus) { rig.focus(null); return; }
+  if (art === 'arbeit') rig.focus({ kind: 'arbeit', look: { ...(POINTS['p:tisch']) } });
+  else {
+    // Figur dreht sich zum Gegenüber, Kamera fasst beide
+    st.yaw = Math.atan2(bennoPos.x - st.pos.x, -(bennoPos.z - st.pos.z));
+    rig.focus({ kind: 'gespraech', look: { x: bennoPos.x, y: bennoPos.y + 1.6, z: bennoPos.z } });
+  }
+}
+input.on('tap', t => { letzte.tap = t; letzte.taps++; marke(document.getElementById('mTipp'), t); });
+input.on('hold', t => { letzte.hold = t; letzte.holds++; marke(document.getElementById('mHalt'), t); });
+input.on('camera', wechsel);
+input.on('action', () => fokus('gespraech'));
+document.getElementById('bKam').addEventListener('click', wechsel);
+document.getElementById('bFok').addEventListener('click', () => fokus('gespraech'));
+if (P.get('fokus')) fokus(P.get('fokus'));
+
+function passe() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', passe); passe();
+
+/* ---- Ablauf ---- */
+const von = { x: 0, y: 0, z: 0 };
+function schritt(dt) {
+  const look = input.takeLook(); rig.addLook(look.dx, look.dy);
+  rig.addZoom(input.takeZoom());
+  const m = input.move, staerke = Math.hypot(m.x, m.z);
+  let tempo = 0;
+  if (staerke > 0.01 && !rig.fokus) {
+    const y = rig.moveYaw, sy = Math.sin(y), cy = Math.cos(y);
+    // MoveInput: x = rechts, z = vorwärts (von der Kamera weg)
+    const rx = sy * m.z + cy * m.x, rz = -cy * m.z + sy * m.x;
+    tempo = (m.sprint ? 4.2 : 1.6) * Math.min(1, staerke);
+    von.x = st.pos.x; von.y = st.pos.y; von.z = st.pos.z;
+    const n = W.move(st.pos, rx / staerke * tempo * dt, rz / staerke * tempo * dt, s);
+    st.pos.x = n.x; st.pos.y = n.y; st.pos.z = n.z;
+    tempo = Math.hypot(n.x - von.x, n.z - von.z) / Math.max(dt, 1e-4);
+    // Figur dreht zügig in Laufrichtung
+    const ziel = Math.atan2(rx, -rz); let d = ziel - st.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    st.yaw += d * Math.min(1, dt * 12);
+  }
+  st.speed = tempo; st.sprint = m.sprint; st.innen = innenBei(st.pos);
+  rig.update(dt, st, s);
+  figur.position.set(st.pos.x, st.pos.y, st.pos.z); figur.rotation.y = -st.yaw;
+  figur.visible = !rig.hideFigure;
+  for (const k of figur.userData.kopf) k.visible = !rig.firstPerson;
+  blendeEl.style.opacity = String(rig.blende);
+}
+function zeige() {
+  renderer.render(scene, camera);
+  const m = input.move;
+  info.textContent = `Wahl ${rig.choice}${rig.fokus ? ' · Fokus ' + rig.fokus.kind : ''}${rig.busy ? ' · fährt' : ''}\n` +
+    `Blick ${(rig.yaw / RAD).toFixed(0)}° / ${(rig.pitch / RAD).toFixed(0)}° · Zoom ${rig.zoom.toFixed(2)} m · Abstand ${rig.abstand.toFixed(2)} m\n` +
+    `Sichtfeld ${camera.fov.toFixed(1)}° · ${st.innen ? 'innen' : 'außen'}${rig.hideFigure ? ' · Figur aus' : ''}${rig.firstPerson ? ' · Kopf aus' : ''}\n` +
+    `Stick ${m.x.toFixed(2)} / ${m.z.toFixed(2)}${m.sprint ? ' Sprint' : ''} · Tipps ${letzte.taps} · Halten ${letzte.holds}`;
+}
+let zuletzt = performance.now(), laeuft = true;
+function bild(t) {
+  const dt = Math.min(0.1, (t - zuletzt) / 1000); zuletzt = t;
+  if (laeuft) { schritt(dt); zeige(); }
+  requestAnimationFrame(bild);
+}
+
+/* Fenster-Ereignisse mitschreiben: sie lassen alle Finger los – bei einem hängenden Test sieht man hier den Grund */
+const fenster = [];
+for (const n of ['blur', 'resize', 'pagehide', 'orientationchange']) addEventListener(n, () => fenster.push(n + '@' + Math.round(performance.now())));
+document.addEventListener('visibilitychange', () => fenster.push('sichtbarkeit@' + Math.round(performance.now())));
+
+/* ---- Haken für Tests und Aufnahmen ---- */
+window.__k = {
+  rig, input, st, s, camera, letzte, fenster, benno: bennoPos, weltDa: !!world,
+  /** feste Schritte rechnen und ein Bild zeichnen (unabhängig von der Bildrate des Testbrowsers) */
+  step(sek, dt = 1 / 60) { const n = Math.max(1, Math.round(sek / dt)); for (let i = 0; i < n; i++) schritt(dt); zeige(); },
+  setze(x, y, z, yawGrad = 0, pitchGrad) { st.pos.x = x; st.pos.y = y; st.pos.z = z; st.yaw = yawGrad * RAD; rig.setYaw(yawGrad * RAD, pitchGrad === undefined ? undefined : pitchGrad * RAD); },
+  fokus, wechsel, halt(an) { laeuft = !an; },
+  stand() { const m = input.move; return { wahl: rig.choice, yaw: rig.yaw / RAD, pitch: rig.pitch / RAD, zoom: rig.zoom, abstand: rig.abstand, fov: camera.fov, busy: rig.busy, ich: rig.firstPerson, aus: rig.hideFigure, innen: st.innen, pos: { ...st.pos }, kam: { x: camera.position.x, y: camera.position.y, z: camera.position.z }, move: { x: m.x, z: m.z, sprint: m.sprint }, stickAktiv: !!document.querySelector('.gh-stick.aktiv'), taps: letzte.taps, holds: letzte.holds, tap: letzte.tap, hold: letzte.hold }; },
+};
+schritt(1 / 60); zeige();
+requestAnimationFrame(bild);
+window.__bereit = true;
+</script>
+</body>
+</html>

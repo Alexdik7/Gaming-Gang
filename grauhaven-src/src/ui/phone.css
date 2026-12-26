@@ -1,0 +1,165 @@
+/* Kiezphone (Bild 05-06, docs/STIL-UI.md): Geräterahmen, Startbildschirm, Apps. Bausteine kommen aus base.css. */
+.handy { pointer-events: auto; position: absolute; inset: 0; display: flex; justify-content: center; align-items: stretch; touch-action: none;
+  background: var(--c-schleier); padding: calc(var(--safe-o) + 6px) calc(var(--safe-r) + 6px) 0 calc(var(--safe-l) + 6px); animation: handySchleier var(--t-menue) ease-out both; }
+@keyframes handySchleier { from { background: rgba(16, 44, 48, 0); } to { background: var(--c-schleier); } }
+.handy.zu { pointer-events: none; opacity: 0; transition: opacity 200ms ease-in; }
+.handy.zu .handy-geraet { transform: translateY(30%); transition: transform 200ms ease-in; }
+.handy-geraet { width: 100%; max-width: 430px; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--c-bg);
+  border: 2.5px solid #06181b; border-bottom: 0; border-radius: 34px 34px 0 0; box-shadow: 0 0 0 1.5px var(--c-kontur), 0 -10px 44px rgba(2, 35, 42, .65);
+  padding: 0 var(--rand) calc(var(--safe-u) + 8px); }
+.handy-status { flex: none; height: 30px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 10px 2px;
+  font: 700 13px/16px var(--f-text); letter-spacing: .02em; color: var(--c-text2); font-variant-numeric: tabular-nums; }
+.h-stat-hoerer { width: 56px; height: 6px; border-radius: 3px; background: #06181b; margin-bottom: 5px; }
+.handy-inhalt { flex: 1 1 auto; min-height: 0; position: relative; }
+.handy-griff { flex: none; width: 118px; height: 5px; border-radius: 3px; background: rgba(255, 243, 214, .42); margin: 4px auto 0; }
+
+.h-seite { height: 100%; display: flex; flex-direction: column; padding-top: 8px; }
+.h-seite .oberzeile { flex: 1 1 auto; min-width: 0; }
+.h-titel { margin-top: 14px; flex: none; }
+.h-seite .liste { margin: 16px 0 var(--abstand); }
+.h-fuss { flex: none; }
+.h-abschnitt { flex: none; margin-top: 8px; }
+.h-ruhig:active { background: var(--c-karte); }
+.h-leer { min-height: 60px; }
+.h-leer .zu { white-space: normal; }
+
+/* ---------- Startbildschirm ---------- */
+.h-nachricht.neu { box-shadow: inset 0 0 0 1.5px var(--c-kontur); }
+.h-neupunkt { width: 10px; height: 10px; border-radius: 50%; background: var(--c-gold); flex: none; }
+.h-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand); flex: none; margin-top: 10px; }
+.h-kachel { position: relative; flex-direction: column; gap: 12px; aspect-ratio: 1 / 1; min-width: 0; border-radius: var(--r-panel); background: var(--c-karte); color: var(--c-ziel); padding: 4px; }
+.h-kachel:active { background: var(--c-karte-druck); }
+.h-kachel .sym { width: 28px; height: 28px; }
+.h-kachel-name { font: 600 var(--fs-zusatz)/18px var(--f-text); color: var(--c-text); white-space: nowrap; }
+.h-punkt { position: absolute; top: 10px; right: 10px; width: 13px; height: 13px; border-radius: 50%; background: var(--c-gold); border: 2px solid var(--c-karte); }
+
+/* ---------- Porträt, Symbolkreis ---------- */
+.h-portraet { display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; border-radius: 50%; background: var(--c-bg-aktiv);
+  border: 1.5px solid var(--c-kontur); color: var(--c-text); font-family: var(--f-titel); font-weight: 700; line-height: 1; }
+.h-portraet img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.h-symkreis { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: 50%;
+  background: rgba(148, 232, 180, .12); color: var(--c-ziel); }
+.h-symkreis.zu { background: rgba(84, 116, 138, .2); color: var(--c-inaktiv); }
+.h-symkreis.minus { background: rgba(245, 121, 99, .14); color: var(--c-warn); }
+.h-status { flex: none; font: 700 12px/1 var(--f-text); letter-spacing: .04em; text-transform: uppercase; padding: 6px 10px; border-radius: var(--r-pille);
+  border: 1.5px solid currentColor; color: var(--c-ziel); white-space: nowrap; }
+.h-status.st-angeboten { color: var(--c-text); }
+.h-status.st-erledigt { color: var(--c-text2); }
+
+/* ---------- KiezChat ---------- */
+.zeile.neu .zt { font-weight: 700; }
+.h-chatkopf { display: flex; align-items: center; gap: 12px; }
+.h-chat { gap: 8px; }
+.h-tag { align-self: center; flex: none; font: 700 12px/16px var(--f-text); letter-spacing: .04em; text-transform: uppercase; color: var(--c-text2); padding: 4px 10px; }
+.h-blase { flex: none; align-self: flex-start; max-width: 86%; padding: 10px 14px 8px; border-radius: 18px 18px 18px 6px; background: var(--c-karte); color: var(--c-text); }
+.h-blase.ich { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--c-bg-aktiv); }
+.h-blase.neu { box-shadow: inset 0 0 0 1.5px var(--c-ziel); }
+.h-btext { margin: 0; font: 500 16px/22px var(--f-text); overflow-wrap: break-word; }
+.h-bzeit { display: block; margin-top: 4px; font: 400 12px/16px var(--f-text); color: var(--c-text2); text-align: right; font-variant-numeric: tabular-nums; }
+.h-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(246px, 62vw); margin: 2px 0 8px; }
+.h-foto { display: block; aspect-ratio: 1 / 1; border-radius: var(--r-klein); overflow: hidden; background: #4b3424; }
+.h-foto svg, .h-florabild svg { width: 100%; height: 100%; display: block; }
+.h-blasentaste { margin-top: 8px; height: 48px; padding: 0 16px 0 12px; gap: 8px; border-radius: var(--r-pille); border: 1.5px solid var(--c-kontur);
+  color: var(--c-ziel); font: 600 15px/1 var(--f-text); }
+.h-blasentaste:active { background: var(--c-karte-druck); }
+
+/* ---------- Aufträge ---------- */
+.h-auftrag, .h-mission, .h-summen { flex: none; background: var(--c-karte); border-radius: var(--r-panel); padding: 14px 16px 4px; }
+.h-auftrag-kopf, .h-mission-kopf { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
+.h-auftrag-kopf .txt, .h-flora .txt { flex: 1 1 auto; min-width: 0; }
+.h-auftrag-kopf .zt, .h-flora .zt { display: block; font: 600 var(--fs-dialog)/22px var(--f-text); }
+.h-auftrag-kopf .zu, .h-flora .zu { display: block; font: 400 var(--fs-zusatz)/20px var(--f-text); color: var(--c-text2); }
+.h-feld { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; border-top: 1px solid rgba(184, 212, 210, .16); }
+.h-feld-n { flex: none; font: 400 var(--fs-zusatz)/20px var(--f-text); color: var(--c-text2); }
+.h-feld-w { min-width: 0; font: 600 var(--fs-taste)/20px var(--f-text); color: var(--c-text); text-align: right; font-variant-numeric: tabular-nums; }
+.h-preis .h-feld-w, .h-quittung .h-feld-w { color: var(--c-ziel); font-weight: 700; }
+.h-feldtaste { min-height: 52px; color: var(--c-text); justify-content: flex-start; }
+.h-feldtaste .h-kurz { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.h-feldtaste .winkel { color: var(--c-ziel); display: inline-flex; flex: none; }
+
+/* ---------- Ziele ---------- */
+.h-mission-kopf { justify-content: space-between; }
+.h-schritt { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 0; border-top: 1px solid rgba(184, 212, 210, .16); }
+.h-schritt .sym { color: var(--c-ziel); }
+.h-schritt-t { flex: 1 1 auto; min-width: 0; font: 600 15px/20px var(--f-text); color: var(--c-text); }
+.h-schritt.fertig .h-schritt-t { font-weight: 400; color: var(--c-text2); }
+.h-schritt-s { flex: none; font: 600 13px/1 var(--f-text); color: var(--c-ziel); font-variant-numeric: tabular-nums; }
+.h-schritt.fertig .h-schritt-s { color: var(--c-text2); }
+
+/* ---------- Album ---------- */
+.h-album { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.h-albumfoto { margin: 0; min-width: 0; }
+.h-albumfoto figcaption { display: flex; flex-direction: column; padding-top: 6px; font: 600 13px/17px var(--f-text); color: var(--c-text); }
+.h-fotozeichen { font-weight: 400; color: var(--c-text2); }
+.h-flora { flex: none; display: flex; align-items: center; gap: 14px; padding: 12px; background: var(--c-karte); border-radius: var(--r-panel); }
+.h-florabild { flex: none; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; display: block; }
+.h-flora .oberzeile { display: block; margin-bottom: 4px; }
+
+/* ---------- Rucksack, Bericht ---------- */
+.zeile.h-hoch { padding-top: 14px; padding-bottom: 14px; }
+.zeile.h-hoch .zu, .zeile.h-hoch .zt { white-space: normal; }
+.h-summen { padding-top: 2px; padding-bottom: 2px; }
+.h-summen .h-feld:first-child { border-top: 0; }
+.h-stand .h-feld-n { color: var(--c-text); font-weight: 600; }
+.h-stand .h-feld-w { color: var(--c-gold); font: 700 var(--fs-zahl)/22px var(--f-text); }
+.h-minus .wert { color: var(--c-warn); }
+
+/* ---------- Karte ---------- */
+.h-kartenliste { gap: 10px; }
+.h-kartenbild { flex: none; border-radius: 14px; overflow: hidden; }
+.k-svg { width: 100%; height: auto; display: block; }
+.k-grund { fill: #0b2226; }
+.k-strasse { fill: #1b3b40; }
+.k-gleis { fill: #163238; }
+.k-schiene { fill: none; stroke: #54748A; stroke-width: 1.4; }
+.k-nachbar { fill: #10343a; stroke: rgba(184, 212, 210, .18); stroke-width: 1; }
+.k-weg { fill: #24524c; }
+.k-haus { fill: #144044; stroke: rgba(255, 243, 214, .38); stroke-width: 1.4; }
+.k-laden { fill: #104C38; }
+.k-tuer { fill: none; stroke: #FFF3D6; stroke-width: 3.2; stroke-linecap: round; }
+.k-wort { fill: #B8D4D2; font: 600 11px var(--f-text); }
+.k-wort.k-gross { fill: #FFF3D6; font-size: 13px; letter-spacing: .04em; }
+.k-wort.k-klein { font-size: 9.5px; }
+.k-route { fill: none; stroke: #EFC14E; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1.5 8; }
+.k-ziel path { fill: #EFC14E; stroke: #102C30; stroke-width: 2; }
+.k-ziel circle { fill: #102C30; }
+.k-du-ring { fill: rgba(148, 232, 180, .28); }
+.k-du-punkt { fill: #94E8B4; stroke: #102C30; stroke-width: 2; }
+.h-legende { flex: none; display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 2px 4px; font: 600 var(--fs-zusatz)/20px var(--f-text); color: var(--c-text); }
+.h-leg { display: inline-flex; align-items: center; gap: 9px; }
+.h-leg-du { width: 12px; height: 12px; border-radius: 50%; background: var(--c-ziel); box-shadow: 0 0 0 4px rgba(148, 232, 180, .25); margin: 0 3px; }
+.h-leg-ziel { width: 11px; height: 11px; background: var(--c-gold); transform: rotate(45deg); margin: 0 3px; }
+.h-leg-route { width: 26px; height: 0; border-top: 3px dotted var(--c-gold); }
+
+/* ---------- kleine Geräte: Rahmen randlos, engeres Raster ---------- */
+@media (max-width: 359px) {
+  .handy { padding-left: var(--safe-l); padding-right: var(--safe-r); }
+  .handy-geraet { border-left-width: 0; border-right-width: 0; border-radius: 26px 26px 0 0; }
+  .h-raster { gap: 8px; }
+  .h-kachel { gap: 8px; }
+  .h-kachel-name { font-size: 12px; }
+  .h-btext { font-size: 15px; }
+}
+/* ---------- wenig Höhe (kleines Gerät, Querformat): Titel rückt neben die Zurück-Taste ---------- */
+@media (max-height: 620px) {
+  .h-seite { position: relative; }
+  .h-seite .kopf { align-items: flex-start; }
+  .h-seite .oberzeile { margin-top: 6px; }
+  .h-titel { position: absolute; left: 62px; right: 0; top: 30px; margin: 0; font-size: 24px; line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-chatkopf .h-portraet { width: 26px !important; height: 26px !important; font-size: 12px !important; }
+  .h-chatkopf { gap: 8px; }
+  .h-seite .liste { margin-top: 12px; }
+}
+/* ---------- Querformat: Hochkant-Gerät rechts ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .handy { justify-content: flex-end; padding: calc(var(--safe-o) + 8px) calc(var(--safe-r) + 14px) 0 var(--safe-l); }
+  .handy-geraet { width: 340px; border-radius: 28px 28px 0 0; padding-left: 14px; padding-right: 14px; }
+  .handy-status { height: 22px; }
+  .h-seite { padding-top: 4px; }
+  .h-titel { top: 26px; }
+  .h-nachricht, .h-leer { min-height: 60px; }
+  .h-raster { margin-top: 0; }
+  .h-kachel { aspect-ratio: 3 / 2; gap: 4px; }
+  .h-kachel-name { font-size: 12.5px; }
+  .h-fotos { width: 220px; }
+}

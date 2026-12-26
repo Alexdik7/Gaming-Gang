@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Figuren · Probe</title>
+<style>
+  html,body{margin:0;height:100%;background:#22303a;overflow:hidden}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  #info{position:fixed;left:8px;bottom:8px;font:12px/1.35 ui-monospace,Menlo,monospace;color:#fff3d6;background:rgba(2,62,36,.72);padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none}
+  #bilder{position:fixed;inset:0;display:none;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;align-content:start;background:#101f39}
+  #bilder figure{margin:0;color:#fff3d6;font:13px system-ui;text-align:center}
+  #bilder img{width:100%;border-radius:50%;display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bilder"></div>
+<div id="info"></div>
+<script type="module">
+/* Probe der Figuren-Laufzeit (src/render/figures/).
+   ?v=reihe|gehen|treppe|gespraech|ich|uebergabe|geste|portraits|editor
+   &f=a|c|ankunft|mo|benno  &g=<Geste>  &tempo=<m/s>  &vor=<Sekunden vorspulen>  &info=0
+   Zeit läuft nur über window.vor(sek) in festen Schritten (gleiche Eingabe = gleiches Bild). */
+import * as THREE from 'three';
+import { createFigures } from '/src/render/figures/index.ts';
+import { standardLook } from '/src/content/editor.ts';
+import { count } from '/src/render/kit.ts';
+
+const Q = new URLSearchParams(location.search);
+const v = Q.get('v') || 'reihe', fq = Q.get('f') || 'a', gq = Q.get('g') || 'winken';
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight, false);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x5d7180);
+scene.add(new THREE.HemisphereLight(0xdfe9f2, 0x6b5a48, 1.25));
+const sonne = new THREE.DirectionalLight(0xffe2bd, 2.6); sonne.position.set(-3, 6, 4); sonne.castShadow = true;
+sonne.shadow.mapSize.set(1024, 1024); Object.assign(sonne.shadow.camera, { left: -4, right: 4, top: 4, bottom: -2, near: 0.5, far: 20 });
+sonne.shadow.bias = -0.0015; sonne.shadow.normalBias = 0.02; scene.add(sonne); scene.add(sonne.target);
+const cam = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.05, 60);
+
+// Boden mit Fugen alle 0,5 m (daran sieht man, ob Füße rutschen)
+const cv = document.createElement('canvas'); cv.width = cv.height = 128; const cx = cv.getContext('2d');
+cx.fillStyle = '#8d8478'; cx.fillRect(0, 0, 128, 128); cx.fillStyle = '#6f675d'; cx.fillRect(0, 0, 128, 5); cx.fillRect(0, 0, 5, 128);
+cx.fillStyle = '#978e82'; cx.fillRect(64, 64, 59, 59);
+const bt = new THREE.CanvasTexture(cv); bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(40, 40); bt.colorSpace = THREE.SRGBColorSpace;
+const boden = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.9 }));
+boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true; scene.add(boden);
+
+const figures = createFigures();
+await figures.preload();
+const lookA = standardLook('A'), lookC = standardLook('C');
+const mache = (f) => f === 'a' ? figures.createPlayer(lookA) : f === 'c' ? figures.createPlayer(lookC) : f === 'ankunft' ? figures.createPlayer(null) : figures.createNpc(f);
+const alle = []; const add = (m) => { scene.add(m.root); alle.push(m); return m; };
+const SUED = Math.PI;       // Figur schaut nach +Z (zur Kamera)
+let schritt = () => {};
+let zeit = 0;
+const auge = { x: 0, y: 0, z: 0 };
+const kiste = (b, h, t, farbe) => { const m = new THREE.Mesh(new THREE.BoxGeometry(b, h, t), new THREE.MeshStandardMaterial({ color: farbe, roughness: 0.8 })); m.castShadow = true; m.receiveShadow = true; return m; };
+
+if (v === 'reihe') {
+  const ids = ['ankunft', 'a', 'c', 'mo', 'benno'];
+  ids.forEach((id, i) => { const m = add(mache(id)); m.setPose({ x: (i - 2) * 0.72, y: 0, z: 0 }, SUED); m.lookAt({ x: 0, y: 1.5, z: 6 }); });
+  alle[4].setBase('lehnen');
+  cam.fov = 46; cam.position.set(0, 1.5, 9.6); cam.lookAt(0, 1.3, 0);
+} else if (v === 'gehen' || v === 'treppe') {
+  const m = add(mache(fq)); const tempo = +(Q.get('tempo') || (v === 'treppe' ? 1.1 : 1.6)); const steig = v === 'treppe' ? 1 : 0;
+  if (v === 'treppe') for (let i = 0; i < 16; i++) { const s = kiste(1.2, 0.17 * (i + 1), 0.28, 0x7a6248); s.position.set(i * 0.28 + 0.14, 0.085 * (i + 1), 0); scene.add(s); }
+  m.setMotion(tempo, tempo > 3, steig);
+  if (Q.get('koffer')) m.setBase('koffer');
+  // Figur läuft nach +X; Kamera steht fest quer dazu, damit man die Füße über den Fugen sieht
+  schritt = () => { const x = zeit * tempo; m.setPose({ x, y: steig ? Math.max(0, x / 0.28 * 0.17) : 0, z: 0 }, Math.PI / 2); };
+  const mitte = Q.get('kam') ? +Q.get('kam') : +(Q.get('vor') || 0) * tempo;
+  cam.fov = 30; cam.position.set(mitte, steig ? 1.4 + mitte * 0.607 : 1.0, 8); cam.lookAt(mitte, steig ? 0.9 + mitte * 0.607 : 0.9, 0);
+} else if (v === 'gespraech') {
+  const m = add(mache(fq)); m.setPose({ x: 0, y: 0, z: 0 }, SUED); m.setTalking(Q.get('still') !== '1');
+  m.update(0); m.eyePos(auge);
+  cam.fov = 48; cam.position.set(0, auge.y, auge.z + 1.2); cam.lookAt(0, auge.y - 0.1, 0);
+  const ziel = Q.get('blick') === 'seite' ? { x: 1.6, y: auge.y + 0.5, z: 1.3 } : { x: cam.position.x, y: cam.position.y, z: cam.position.z };
+  m.lookAt(ziel);
+} else if (v === 'ich') {
+  const m = add(mache(fq)); m.setPose({ x: 0, y: 0, z: 0 }, 0); m.setBase('koffer'); m.setFirstPerson(true);
+  const koffer = kiste(0.25, 0.45, 0.7, 0x6b4a32); koffer.position.y = -0.27; m.hand('r').add(koffer);
+  const griff = kiste(0.03, 0.05, 0.14, 0xb08d57); griff.position.y = -0.02; m.hand('r').add(griff);
+  if (Q.get('g')) m.play(gq);
+  cam.fov = 70; cam.near = 0.05; cam.updateProjectionMatrix();
+  const neig = +(Q.get('neig') || 62) * Math.PI / 180;
+  schritt = () => { m.eyePos(auge); cam.position.set(auge.x, auge.y, auge.z); cam.rotation.set(-neig, +(Q.get('dreh') || 0.35), 0, 'YXZ'); };
+} else if (v === 'uebergabe' || v === 'geste') {
+  const m = add(mache(fq)); m.setPose({ x: 0, y: 0, z: 0 }, SUED - 0.6);
+  const g = v === 'uebergabe' ? 'uebergeben' : gq;
+  if (v === 'uebergabe') { const s = kiste(0.2, 0.08, 0.14, 0xb58a5e); s.position.set(0, 0.03, 0); m.hand('r').add(s); }
+  if (Q.get('basis')) m.setBase(Q.get('basis'));
+  m.play(g);
+  cam.fov = 30; cam.position.set(0.3, 1.25, 5.0); cam.lookAt(0, 0.98, 0);
+} else if (v === 'basis') {
+  const namen = ['stehen', 'lehnen', 'koffer', 'pizza', 'sitzen', 'schlafen'];
+  namen.forEach((n, i) => {
+    const m = add(mache(i === 1 ? 'benno' : i === 3 ? 'mo' : fq)); m.setBase(n); m.setPose({ x: (i % 2 - 0.5) * 1.5, y: 0, z: Math.floor(i / 2) * 2.1 - 2.1 }, SUED - 0.5);
+    if (n === 'pizza') { const p = kiste(0.3, 0.04, 0.3, 0xb58a5e); m.hand('r').add(p); }
+  });
+  cam.fov = 40; cam.position.set(0.3, 4.6, 8.4); cam.lookAt(0, 0.75, 0.2);
+} else if (v === 'editor') {
+  const var_ = [
+    [lookA, {}], [lookA, { frisur: 'geschoren', haarfarbe: 4, bart: 'kein', jacke: 1, hose: 1, brille: true, augen: 3 }],
+    [lookA, { haut: 5, haarfarbe: 0, schuhe: 1, statur: 1, groesse: 1.92 }], [lookA, { haut: 0, haarfarbe: 5, statur: -1, groesse: 1.62, augen: 2 }],
+    [lookC, {}], [lookC, { frisur: 'locken_offen', haarfarbe: 3, jacke: 0, hose: 0, schuhe: 0, brille: true }],
+    [lookC, { haut: 0, haarfarbe: 5, augen: 3, statur: 1, groesse: 1.6 }], [lookC, { haut: 5, frisur: 'locken_offen', haarfarbe: 2, statur: -1, groesse: 1.84 }],
+  ];
+  // nah=1: Brustbilder der Vorlage A, nah=2: Vorlage C; sonst alle acht als Raster
+  const nah = +(Q.get('nah') || 0);
+  var_.forEach(([b, z], i) => {
+    const sp = i % 4, ze = i < 4 ? 0 : 1;
+    if (nah && ze !== nah - 1) return;
+    const m = add(figures.createPlayer({ ...b, ...z }));
+    m.setPose({ x: (sp - 1.5) * (nah ? 0.5 : 0.78), y: nah ? 0 : ze * 2.15, z: 0 }, SUED - 0.25);
+    m.lookAt({ x: 0, y: 1.7, z: 5 });
+    if (ze && !nah) { const p = kiste(4, 0.04, 1, 0x4a5560); p.position.set(0, 2.13, 0); scene.add(p); }
+  });
+  if (nah) { cam.fov = 24; cam.position.set(0, 1.62, 5.6); cam.lookAt(0, 1.52, 0); }
+  else { cam.fov = 40; cam.position.set(0, 2.1, 7.6); cam.lookAt(0, 2.0, 0); }
+} else if (v === 'portraits') {
+  const wand = document.getElementById('bilder'); wand.style.display = 'grid';
+  const liste = [['du', lookA, 'Du (A)'], ['du', lookC, 'Du (C)'], ['du', null, 'Ankunft'], ['mo', null, 'Mo'], ['benno', null, 'Benno'], ['paula', null, 'Paula'], ['kalle', null, 'Kalle'], ['wilhelm', null, 'Wilhelm']];
+  for (const [id, look, name] of liste) {
+    const url = await figures.portrait(id, 192, look);
+    const f = document.createElement('figure'); f.innerHTML = `<img src="${url}" alt=""><figcaption>${name} · ${Math.round(url.length / 1366)} kB · ${url.slice(5, 15)}</figcaption>`; wand.appendChild(f);
+  }
+}
+cam.updateProjectionMatrix();
+
+window.figuren = alle; window.api = figures;
+/** Zeit in festen Schritten vorspulen, dann ein Bild zeichnen. Liefert Messwerte. */
+window.vor = (sek = 0) => {
+  const n = Math.max(1, Math.round(sek * 30)); const dt = sek > 0 ? sek / n : 0;
+  const t0 = performance.now();
+  for (let i = 0; i < n; i++) { zeit += dt; schritt(); for (const m of alle) m.update(dt); }
+  const ms = (performance.now() - t0) / n / Math.max(1, alle.length);
+  schritt();
+  renderer.info.reset(); renderer.render(scene, cam);
+  let tris = 0, meshes = 0; for (const m of alle) { const z = count(m.root); tris += z.tris; meshes += z.meshes; }
+  const mess = { v, zeit: +zeit.toFixed(3), figuren: alle.length, kitDreiecke: tris, kitMeshes: meshes, aufrufe: renderer.info.render.calls, dreieckeBild: renderer.info.render.triangles, msJeFigur: +ms.toFixed(3), eigen: figures.eigen, eigenRoh: figures.eigenRoh };
+  if (Q.get('info') !== '0') document.getElementById('info').textContent = `${v} ${fq} · t ${mess.zeit} s\n${mess.dreieckeBild} Dreiecke · ${mess.aufrufe} Aufrufe (mit Boden/Schatten)\nUpdate ${mess.msJeFigur} ms je Figur`;
+  window.__bereit = true;
+  return mess;
+};
+window.vor(+(Q.get('vor') || 0.5));
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "001",
+    "bild": "04-V",
+    "name": "Kiez Kush",
+    "fundort": "Kiezstraße",
+    "stufen": [
+      "eingerolltes Blatt",
+      "grüne Spiralen",
+      "drei blaue Glocken"
+    ],
+    "basisCent": 1300
+  },
+  {
+    "id": "002",
+    "bild": "04-V",
+    "name": "Zauberkappen",
+    "fundort": "Gartenfeld",
+    "stufen": [
+      "Türkisperle",
+      "kleine Schirme",
+      "Sternenhimmel auf gläsernen Kappen"
+    ],
+    "basisCent": 1700
+  },
+  {
+    "id": "003",
+    "bild": "04-V",
+    "name": "Lila Wolke",
+    "fundort": "Stadtpark",
+    "stufen": [
+      "rosa Flaum",
+      "verzweigte Pompons",
+      "violette Wolkenkrone"
+    ],
+    "basisCent": 2400
+  },
+  {
+    "id": "004",
+    "bild": "04-W",
+    "name": "Mondschein-Chai",
+    "fundort": "Möweninsel",
+    "stufen": [
+      "Silberknospe",
+      "kleine Sichel",
+      "drei Halbmonde mit Perlen"
+    ],
+    "basisCent": 2700
+  },
+  {
+    "id": "005",
+    "bild": "04-W",
+    "name": "Drachenatem",
+    "fundort": "Klippenküste",
+    "stufen": [
+      "rote Spitze",
+      "gebogene Schuppen",
+      "rubinrote Flammenschoten"
+    ],
+    "basisCent": 3100
+  },
+  {
+    "id": "006",
+    "bild": "04-W",
+    "name": "Goldrausch OG",
+    "fundort": "Forschungszentrum",
+    "stufen": [
+      "Goldfächer",
+      "Doppelfächer",
+      "Goldblüten mit Kristallkern"
+    ],
+    "basisCent": 4200
+  },
+  {
+    "id": "007",
+    "bild": "04-Z1",
+    "name": "Hafenperle",
+    "fundort": "Werftkai",
+    "stufen": [
+      "Muschelknospe",
+      "zwei Kelche",
+      "Perlmutt und helle Perlen"
+    ],
+    "basisCent": 2800
+  },
+  {
+    "id": "008",
+    "bild": "04-Z1",
+    "name": "Nebelkrone",
+    "fundort": "Tannenbruch",
+    "stufen": [
+      "Rauchfaden",
+      "kleiner Ring",
+      "Nebelkranz über Silberlaub"
+    ],
+    "basisCent": 3600
+  },
+  {
+    "id": "009",
+    "bild": "04-Z1",
+    "name": "Eisflamme",
+    "fundort": "Nordstrand",
+    "stufen": [
+      "Kristall",
+      "zwei Eisspitzen",
+      "blaue Kristallflammen"
+    ],
+    "basisCent": 3800
+  },
+  {
+    "id": "010",
+    "bild": "04-Z1",
+    "name": "Kupferherz",
+    "fundort": "Speicherbogen",
+    "stufen": [
+      "Herzblatt",
+      "drei Kupferblätter",
+      "metallische Herzkrone"
+    ],
+    "basisCent": 2200
+  },
+  {
+    "id": "011",
+    "bild": "04-Z2",
+    "name": "Sonnenrad",
+    "fundort": "Feldmark",
+    "stufen": [
+      "Speichenknospe",
+      "Doppelrad",
+      "goldener Strahlenkranz"
+    ],
+    "basisCent": 2500
+  },
+  {
+    "id": "012",
+    "bild": "04-Z2",
+    "name": "Kalles Schatz",
+    "fundort": "Sandholm",
+    "stufen": [
+      "Feder",
+      "Federpaar",
+      "weiße Federn mit Goldsaum"
+    ],
+    "basisCent": 4600
+  },
+  {
+    "id": "013",
+    "bild": "04-Z2",
+    "name": "Mitternachtsrose",
+    "fundort": "Nachtkai",
+    "stufen": [
+      "dunkle Knospe",
+      "zwei Rosen",
+      "schwarze Sternenblüten"
+    ],
+    "basisCent": 3500
+  },
+  {
+    "id": "014",
+    "bild": "04-Z2",
+    "name": "Regenbogenfarn",
+    "fundort": "Seeblick",
+    "stufen": [
+      "eingerollter Wedel",
+      "Farbtrio",
+      "Regenbogenfächer"
+    ],
+    "basisCent": 3200
+  },
+  {
+    "id": "015",
+    "bild": "04-Z3",
+    "name": "Sturmglöckchen",
+    "fundort": "Sandholm",
+    "stufen": [
+      "Silberglocke",
+      "Glockentrio",
+      "hängende Kristallspiele"
+    ],
+    "basisCent": 4400
+  },
+  {
+    "id": "016",
+    "bild": "04-Z3",
+    "name": "Smaragdauge",
+    "fundort": "Stadtwald",
+    "stufen": [
+      "grüner Splitter",
+      "zwei Kristalle",
+      "facettierte Augen"
+    ],
+    "basisCent": 3700
+  },
+  {
+    "id": "017",
+    "bild": "04-Z3",
+    "name": "Korallenstern",
+    "fundort": "Südstrand",
+    "stufen": [
+      "Astgabel",
+      "erste Sterne",
+      "verzweigte rosa Sternblüten"
+    ],
+    "basisCent": 2900
+  },
+  {
+    "id": "018",
+    "bild": "04-Z4",
+    "name": "Bernsteinbaum",
+    "fundort": "Lindenhöhe",
+    "stufen": [
+      "ein Tropfen",
+      "kleiner Baum",
+      "leuchtende Bernsteinkrone"
+    ],
+    "basisCent": 4800
+  },
+  {
+    "id": "019",
+    "bild": "04-Z4",
+    "name": "Polarlicht",
+    "fundort": "Nordstrand",
+    "stufen": [
+      "Lichtband",
+      "drei Schleifen",
+      "violettgrüne Lichtfahnen"
+    ],
+    "basisCent": 5200
+  },
+  {
+    "id": "020",
+    "bild": "04-Z4",
+    "name": "Zeitblüte",
+    "fundort": "verstecktes Archiv",
+    "stufen": [
+      "Messingknospe",
+      "Uhrkelch",
+      "Zifferblattblüten und Zahnräder"
+    ],
+    "basisCent": 6000
+  }
+]

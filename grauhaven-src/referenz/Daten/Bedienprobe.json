@@ -1,0 +1,792 @@
+[
+  {
+    "id": "05-01",
+    "title": "Start",
+    "hits": [
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Spiel fortsetzen",
+        "go": 1
+      }
+    ]
+  },
+  {
+    "id": "05-02",
+    "title": "Kiezstraße",
+    "hits": [
+      {
+        "x": 18,
+        "y": 55,
+        "w": 85,
+        "h": 46,
+        "label": "80 €",
+        "go": 12
+      },
+      {
+        "x": 263,
+        "y": 55,
+        "w": 108,
+        "h": 46,
+        "label": "17:20",
+        "go": 13
+      },
+      {
+        "x": 74,
+        "y": 123,
+        "w": 242,
+        "h": 46,
+        "label": "Benno  ·  Eck 24  ·  6 m",
+        "go": 8
+      },
+      {
+        "x": 23,
+        "y": 670,
+        "w": 114,
+        "h": 114,
+        "label": "Laufen",
+        "go": 8
+      },
+      {
+        "x": 262,
+        "y": 602,
+        "w": 108,
+        "h": 46,
+        "label": "Kamera",
+        "go": "Im Spiel wechselt die Ansicht zwischen Schulter und Ich-Perspektive."
+      },
+      {
+        "x": 268,
+        "y": 661,
+        "w": 102,
+        "h": 46,
+        "label": "Handy",
+        "go": 5
+      },
+      {
+        "x": 224,
+        "y": 726,
+        "w": 146,
+        "h": 56,
+        "label": "Benno",
+        "go": 4
+      }
+    ]
+  },
+  {
+    "id": "05-03",
+    "title": "Fensterbank",
+    "hits": [
+      {
+        "x": 20,
+        "y": 53,
+        "w": 108,
+        "h": 46,
+        "label": "‹  Zurück",
+        "go": 1
+      },
+      {
+        "x": 20,
+        "y": 577,
+        "w": 350,
+        "h": 77,
+        "label": "Bereit für die Schachtel",
+        "go": 12
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Zum Arbeitstisch",
+        "go": 3
+      }
+    ]
+  },
+  {
+    "id": "05-04",
+    "title": "Mischen",
+    "hits": [
+      {
+        "x": 20,
+        "y": 53,
+        "w": 108,
+        "h": 46,
+        "label": "‹  Zurück",
+        "go": 1
+      },
+      {
+        "x": 20,
+        "y": 577,
+        "w": 350,
+        "h": 77,
+        "label": "Ohne Aroma",
+        "go": "Aromen: Zitrone, Eisminze, Waldbeere, Wildhonig, Vanille oder Chili-Glut. Für M06 bleibt das Muster neutral."
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Muster verpacken",
+        "go": 12
+      }
+    ]
+  },
+  {
+    "id": "05-05",
+    "title": "Übergabe",
+    "hits": [
+      {
+        "x": 20,
+        "y": 53,
+        "w": 108,
+        "h": 46,
+        "label": "‹  Zurück",
+        "go": 1
+      },
+      {
+        "x": 20,
+        "y": 577,
+        "w": 350,
+        "h": 77,
+        "label": "Kiez Kush",
+        "go": 12
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Für 13 € übergeben",
+        "go": 13
+      }
+    ]
+  },
+  {
+    "id": "05-06",
+    "title": "Kiezphone",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 1
+      },
+      {
+        "x": 20,
+        "y": 178,
+        "w": 350,
+        "h": 77,
+        "label": "Benno",
+        "go": 6
+      },
+      {
+        "x": 22,
+        "y": 286,
+        "w": 108,
+        "h": 108,
+        "label": "Aufträge",
+        "go": 6
+      },
+      {
+        "x": 140,
+        "y": 286,
+        "w": 108,
+        "h": 108,
+        "label": "Stadtplan",
+        "go": 8
+      },
+      {
+        "x": 258,
+        "y": 286,
+        "w": 108,
+        "h": 108,
+        "label": "Rucksack",
+        "go": 12
+      },
+      {
+        "x": 22,
+        "y": 407,
+        "w": 108,
+        "h": 108,
+        "label": "Ziele",
+        "go": 11
+      },
+      {
+        "x": 140,
+        "y": 407,
+        "w": 108,
+        "h": 108,
+        "label": "Shop",
+        "go": 7
+      },
+      {
+        "x": 258,
+        "y": 407,
+        "w": 108,
+        "h": 108,
+        "label": "Team",
+        "go": 9
+      },
+      {
+        "x": 22,
+        "y": 528,
+        "w": 108,
+        "h": 108,
+        "label": "Kontakte",
+        "go": 10
+      },
+      {
+        "x": 140,
+        "y": 528,
+        "w": 108,
+        "h": 108,
+        "label": "Firma",
+        "go": 16
+      },
+      {
+        "x": 258,
+        "y": 528,
+        "w": 108,
+        "h": 108,
+        "label": "Fensterbank",
+        "go": 2
+      },
+      {
+        "x": 22,
+        "y": 649,
+        "w": 108,
+        "h": 108,
+        "label": "Bericht",
+        "go": 13
+      },
+      {
+        "x": 140,
+        "y": 649,
+        "w": 108,
+        "h": 108,
+        "label": "Mischen",
+        "go": 3
+      },
+      {
+        "x": 258,
+        "y": 649,
+        "w": 108,
+        "h": 108,
+        "label": "Zur Stadt",
+        "go": 1
+      }
+    ]
+  },
+  {
+    "id": "05-07",
+    "title": "Aufträge",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 5
+      },
+      {
+        "x": 20,
+        "y": 403,
+        "w": 350,
+        "h": 77,
+        "label": "Der kurze Weg",
+        "go": 4
+      },
+      {
+        "x": 20,
+        "y": 493,
+        "w": 350,
+        "h": 77,
+        "label": "Treffpunkt",
+        "go": 8
+      },
+      {
+        "x": 20,
+        "y": 583,
+        "w": 350,
+        "h": 77,
+        "label": "Nachricht",
+        "go": 10
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Auftrag annehmen",
+        "go": 8
+      }
+    ]
+  },
+  {
+    "id": "05-08",
+    "title": "Shop",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 5
+      },
+      {
+        "x": 20,
+        "y": 403,
+        "w": 350,
+        "h": 77,
+        "label": "Terrakottatopf",
+        "go": 2
+      },
+      {
+        "x": 20,
+        "y": 493,
+        "w": 350,
+        "h": 77,
+        "label": "Papierband",
+        "go": 3
+      },
+      {
+        "x": 20,
+        "y": 583,
+        "w": 350,
+        "h": 77,
+        "label": "Warenkorb",
+        "go": 8
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Kauf prüfen",
+        "go": "Ein Topf für 8 €. Nach Bestätigung bleiben 72 €. In der Vorschau wird nichts abgezogen."
+      }
+    ]
+  },
+  {
+    "id": "05-09",
+    "title": "Stadtplan",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 5
+      },
+      {
+        "x": 185,
+        "y": 184,
+        "w": 116,
+        "h": 46,
+        "label": "Eck 24",
+        "go": 1
+      },
+      {
+        "x": 31,
+        "y": 428,
+        "w": 78,
+        "h": 46,
+        "label": "Du",
+        "go": 1
+      },
+      {
+        "x": 20,
+        "y": 574,
+        "w": 350,
+        "h": 77,
+        "label": "Innenhof  ·  2 Min.",
+        "go": 1
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Route starten",
+        "go": 1
+      }
+    ]
+  },
+  {
+    "id": "05-10",
+    "title": "Team",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 5
+      },
+      {
+        "x": 20,
+        "y": 403,
+        "w": 350,
+        "h": 77,
+        "label": "Mo   ·   Lehrling",
+        "go": 10
+      },
+      {
+        "x": 20,
+        "y": 493,
+        "w": 350,
+        "h": 77,
+        "label": "Paula   ·   Gartenfeld",
+        "go": 2
+      },
+      {
+        "x": 20,
+        "y": 583,
+        "w": 350,
+        "h": 77,
+        "label": "Einsatzplan",
+        "go": 16
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Mo einteilen",
+        "go": "Mo übernimmt die Spätschicht, wenn er verfügbar ist."
+      }
+    ]
+  },
+  {
+    "id": "05-11",
+    "title": "Kontakte",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 5
+      },
+      {
+        "x": 20,
+        "y": 403,
+        "w": 350,
+        "h": 77,
+        "label": "Benno",
+        "go": 6
+      },
+      {
+        "x": 20,
+        "y": 493,
+        "w": 350,
+        "h": 77,
+        "label": "Oma Else",
+        "go": 8
+      },
+      {
+        "x": 20,
+        "y": 583,
+        "w": 350,
+        "h": 77,
+        "label": "Mo",
+        "go": 9
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Benno antworten",
+        "go": 6
+      }
+    ]
+  },
+  {
+    "id": "05-12",
+    "title": "Ziele",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 5
+      },
+      {
+        "x": 20,
+        "y": 403,
+        "w": 350,
+        "h": 77,
+        "label": "Das erste Glöckchen",
+        "go": 12
+      },
+      {
+        "x": 20,
+        "y": 493,
+        "w": 350,
+        "h": 77,
+        "label": "Der kurze Weg",
+        "go": 6
+      },
+      {
+        "x": 20,
+        "y": 583,
+        "w": 350,
+        "h": 77,
+        "label": "Platter Hinterreifen",
+        "go": 8
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Auf Karte zeigen",
+        "go": 8
+      }
+    ]
+  },
+  {
+    "id": "05-13",
+    "title": "Rucksack",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 5
+      },
+      {
+        "x": 20,
+        "y": 403,
+        "w": 350,
+        "h": 77,
+        "label": "Kiez Kush",
+        "go": 4
+      },
+      {
+        "x": 20,
+        "y": 493,
+        "w": 350,
+        "h": 77,
+        "label": "Schlüssel",
+        "go": 1
+      },
+      {
+        "x": 20,
+        "y": 583,
+        "w": 350,
+        "h": 77,
+        "label": "Fotoalbum",
+        "go": 11
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Zum Auftrag",
+        "go": 6
+      }
+    ]
+  },
+  {
+    "id": "05-14",
+    "title": "Tagesbericht",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 5
+      },
+      {
+        "x": 20,
+        "y": 403,
+        "w": 350,
+        "h": 77,
+        "label": "Startguthaben",
+        "go": 12
+      },
+      {
+        "x": 20,
+        "y": 493,
+        "w": 350,
+        "h": 77,
+        "label": "Einnahmen",
+        "go": 6
+      },
+      {
+        "x": 20,
+        "y": 583,
+        "w": 350,
+        "h": 77,
+        "label": "Kontostand",
+        "go": 16
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Am Morgen weiter",
+        "go": 1
+      }
+    ]
+  },
+  {
+    "id": "05-15",
+    "title": "Verfolgung",
+    "hits": [
+      {
+        "x": 18,
+        "y": 55,
+        "w": 85,
+        "h": 46,
+        "label": "80 €",
+        "go": 12
+      },
+      {
+        "x": 263,
+        "y": 55,
+        "w": 108,
+        "h": 46,
+        "label": "22:05",
+        "go": 13
+      },
+      {
+        "x": 74,
+        "y": 123,
+        "w": 242,
+        "h": 46,
+        "label": "Streife  ·  24 m",
+        "go": 8
+      },
+      {
+        "x": 23,
+        "y": 670,
+        "w": 114,
+        "h": 114,
+        "label": "Laufen",
+        "go": 1
+      },
+      {
+        "x": 262,
+        "y": 602,
+        "w": 108,
+        "h": 46,
+        "label": "Kamera",
+        "go": "Im Spiel wechselt die Ansicht zwischen Schulter und Ich-Perspektive."
+      },
+      {
+        "x": 268,
+        "y": 661,
+        "w": 102,
+        "h": 46,
+        "label": "Handy",
+        "go": 5
+      },
+      {
+        "x": 224,
+        "y": 726,
+        "w": 146,
+        "h": 56,
+        "label": "Anhalten",
+        "go": 1
+      }
+    ]
+  },
+  {
+    "id": "05-16",
+    "title": "Revierkampf",
+    "hits": [
+      {
+        "x": 20,
+        "y": 53,
+        "w": 108,
+        "h": 46,
+        "label": "‹  Zurück",
+        "go": 1
+      },
+      {
+        "x": 20,
+        "y": 577,
+        "w": 350,
+        "h": 77,
+        "label": "Galerie  ·  2 von 3",
+        "go": 8
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Mo zur Galerie schicken",
+        "go": 9
+      }
+    ]
+  },
+  {
+    "id": "05-17",
+    "title": "Unternehmen",
+    "hits": [
+      {
+        "x": 20,
+        "y": 54,
+        "w": 46,
+        "h": 46,
+        "label": "Zurück",
+        "go": 5
+      },
+      {
+        "x": 20,
+        "y": 403,
+        "w": 350,
+        "h": 77,
+        "label": "Eck 24",
+        "go": 13
+      },
+      {
+        "x": 20,
+        "y": 493,
+        "w": 350,
+        "h": 77,
+        "label": "Betriebskosten",
+        "go": 9
+      },
+      {
+        "x": 20,
+        "y": 583,
+        "w": 350,
+        "h": 77,
+        "label": "Tagesgewinn",
+        "go": 13
+      },
+      {
+        "x": 22,
+        "y": 733,
+        "w": 346,
+        "h": 56,
+        "label": "Schicht planen",
+        "go": 9
+      }
+    ]
+  }
+]

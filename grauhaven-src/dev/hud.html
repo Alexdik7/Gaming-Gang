@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Oberfläche Teil 1 · Probe (HUD, Untertitel, Kiezphone)</title>
+<style>
+  #welt { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  #stick { position: fixed; left: calc(var(--safe-l) + 20px); bottom: calc(var(--safe-u) + 23px); width: 120px; height: 120px; border-radius: 50%;
+    border: 2px dashed rgba(255, 243, 214, .5); color: rgba(255, 243, 214, .7); font: 600 11px/1.2 system-ui, sans-serif; display: flex; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- Foto-Hintergrund statt 3D-Welt; der gestrichelte Kreis zeigt nur, wo der Stick der Eingabe liegt (gehört nicht zur Oberfläche). -->
+<img id="welt" src="../referenz/Bilder/01-C.jpg" alt="">
+<div id="stick">Stick<br>(Eingabe)</div>
+<div id="ui"></div>
+<script type="module">
+/*
+ * Testseite: zeigt HUD, Untertitel, Banner, Szenenbalken und Kiezphone mit einem Attrappen-UiHost und Beispiel-Spielständen.
+ * Aufruf: dev/hud.html?szene=hud|leer|ut|banner|titel|kino|handy|nichts&stufe=ankunft|frueh|spaet|fertig&app=<App>&safe=1
+ * Zugriff für Prüfungen: window.UI (UiApi), window.Z (Spielstand), window.GESENDET (Befehle), window.TON (Geräusche).
+ */
+import { baueUi } from '../src/ui/geruest.ts';
+import { h, tap } from '../src/ui/dom.ts';
+import { icon, ICON_NAMES } from '../src/ui/icons.ts';
+import { beispielZustand } from '../src/ui/phone/beispiel.ts';
+
+const q = new URLSearchParams(location.search);
+const szene = q.get('szene') || 'hud';
+const stufe = q.get('stufe') || 'spaet';
+if (q.get('safe') === '1') {
+  const st = document.documentElement.style; const quer = innerWidth > innerHeight;
+  st.setProperty('--safe-o', quer ? '0px' : '47px'); st.setProperty('--safe-u', quer ? '21px' : '34px');
+  st.setProperty('--safe-l', quer ? '47px' : '0px'); st.setProperty('--safe-r', quer ? '47px' : '0px');
+}
+
+const Z = beispielZustand(stufe);
+if (q.get('schritt')) Z.mission.step = q.get('schritt');
+if (q.get('ruhig') === '1') Z.settings.wenigerBewegung = true;
+if (q.get('ut') === '0') Z.settings.untertitel = false;
+const GESENDET = []; const TON = [];
+
+/* gezeichnete Brustbilder als Ersatz für die 3D-Porträts */
+const FARBE = { mo: ['#d9a06a', '#3c2a1e', '#c7503c'], benno: ['#e2b38a', '#efc14e', '#39445c'], paula: ['#e8c2a0', '#7a4a2a', '#3f8f6b'], du: ['#d7a57c', '#2b2b33', '#2f5d46'], kalle: ['#fef2da', '#fec119', '#fef2da'], wilhelm: ['#e0b592', '#d8d8d8', '#4a4f58'] };
+const brustbild = id => {
+  const [haut, haar, jacke] = FARBE[id] || FARBE.du;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#1b4e52"/><path d="M10 96c2-24 16-34 38-34s36 10 38 34z" fill="${jacke}"/><rect x="40" y="48" width="16" height="18" rx="6" fill="${haut}"/><ellipse cx="48" cy="36" rx="17" ry="20" fill="${haut}"/><path d="M30 34c-2-16 8-24 18-24s20 8 18 24c-4-9-10-12-18-12s-14 3-18 12z" fill="${haar}"/><circle cx="41" cy="38" r="2" fill="#02232a"/><circle cx="55" cy="38" r="2" fill="#02232a"/><path d="M42 47q6 4 12 0" fill="none" stroke="#02232a" stroke-width="2" stroke-linecap="round"/></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+};
+
+const sitzung = {
+  get state() { return Z; },
+  async send(body) {
+    GESENDET.push(body);
+    await new Promise(r => setTimeout(r, Number(q.get('warte') || 120)));
+    if (q.get('fehler') === body.t) return { ok: false, reason: 'falscher_schritt', hint: 'Das geht erst, wenn du Bennos Nachricht gelesen hast.', events: [] };
+    const events = [];
+    if (body.t === 'ReadMessage') { const m = Z.messages.find(x => x.id === body.msg); if (m) m.gelesen = true; }
+    if (body.t === 'AcceptOrder') { const o = Z.orders.find(x => x.id === body.order); if (o && o.status === 'angeboten') { o.status = 'aktiv'; Z.mission.step = 'm06.hof'; events.push({ t: 'order', order: o.id, status: 'aktiv' }); } }
+    Z.revision++;
+    for (const e of events) UI.on(e);
+    UI.refresh(Z);
+    return { ok: true, events };
+  },
+};
+const host = {
+  session: () => sitzung,
+  previewLook() {}, focus() {}, turnPot: async () => {},
+  portrait: async id => brustbild(id),
+  snapshot: () => '',
+  sound: n => { TON.push(n); },
+  setVolume() {}, setQuality() {},
+  perf: () => ({ fps: 60, frameMs: 16.6, p95Ms: 19.2, tris: 182000, calls: 96, pixelRatio: 2, quality: 2 }),
+  startGame: async () => {}, appVersion: '0.1.0-probe', updateReady: () => false, applyUpdate: async () => {},
+  mapData: () => ({ du: { x: 4, y: 0, z: 2.5 }, ziel: { x: 4.5, y: 0, z: -16 }, route: [{ x: -1.5, y: 0, z: 2 }, { x: -1.5, y: 0, z: -13.5 }, { x: 4.5, y: 0, z: -16 }] }),
+};
+
+/* Attrappen für die Bildschirme des anderen Bauteils (nur was das Gerüst hier öffnet) */
+const attrappe = (ober, titel, closable = true) => ctx => {
+  const z = h('button', { class: 'zurueck taste', 'aria-label': 'Zurück' }, icon('zurueck', 24));
+  tap(z, () => ctx.close('zu'));
+  return { el: h('div', { class: 'blatt ein' }, h('div', { class: 'kopf' }, z, h('div', { class: 'oberzeile' }, ober)), h('h1', { class: 'titel' }, titel)), closable };
+};
+/* echt=1: die wirklichen Bildschirme des anderen Bauteils laden (Zusammenspiel prüfen) */
+const SCREENS = q.get('echt') === '1' ? (await import('../src/ui/screens/index.ts')).SCREENS : { einstellungen: attrappe('Kiezphone / System', 'Einstellungen'), pause: attrappe('Krautkiez / Pause', 'Pause'), tagesbericht: attrappe('Tag 01 / Kiezstraße', 'Tagesbericht', false) };
+
+const UI = baueUi(SCREENS);
+UI.mount(document.getElementById('ui'), host);
+UI.hud.setCamera(Z.camera);
+UI.hud.onCamera(() => { Z.camera = Z.camera === 'ich' ? 'schulter' : 'ich'; UI.refresh(Z); });
+UI.hud.onPhone(() => UI.openPhone());
+UI.hud.onAction(() => UI.hud.toast('Aktion ausgelöst', 'info'));
+UI.refresh(Z);
+Object.assign(window, { UI, Z, GESENDET, TON, HOST: host });
+
+const W = innerWidth; const H = innerHeight;
+const marken = () => UI.hud.setMarkers([
+  { id: 'ziel:benno', x: W * 0.62, y: H * 0.42, dist: 6.2, ziel: true, sichtbar: true, label: 'Benno', hinten: false },
+  { id: 'ziel:laden', x: W * 0.3, y: H * 0.5, dist: 11.6, ziel: false, sichtbar: true, label: 'Eck 24', hinten: false },
+  { id: 'ziel:gasse', x: W * 1.4, y: H * 0.55, dist: 18.3, ziel: false, sichtbar: true, label: 'Seitengasse', hinten: false },
+]);
+
+if (szene === 'hud') {
+  UI.hud.setWaypoint({ text: 'Benno · Innenhof', dist: 23.4 });
+  UI.hud.setAction({ label: 'Benno ansprechen', icon: 'sprechen' });
+  marken();
+  if (q.get('toast') !== '0') UI.hud.toast('Neue Nachricht von Benno', 'info');
+  if (q.get('perf') === '1') UI.hud.perf('60 B/s · 16,6 ms (95 %: 19,2) · 182 Tsd. Dreiecke · 96 Aufrufe');
+} else if (szene === 'leer') {
+  UI.hud.setWaypoint(Z.mission.step === 'm01.haustuer' ? { text: 'Haustür · Kiezstraße 24', dist: 8 } : null);
+} else if (szene === 'ziel-hinten') {
+  UI.hud.setWaypoint({ text: 'Benno · Innenhof', dist: 31 });
+  UI.hud.setMarkers([{ id: 'ziel:benno', x: W * 0.4, y: H * 0.5, dist: 31, ziel: true, sichtbar: false, label: 'Benno', hinten: true }]);
+} else if (szene === 'ut') {
+  UI.hud.setWaypoint({ text: 'Mo · Wohnungstür', dist: 2 });
+  UI.hud.setAction({ label: 'Tür öffnen', icon: 'tuer' });
+  void UI.say({ sprecher: 'mo', name: 'Mo', text: q.get('text') || 'Du bringst das Brot, ich die Pizza. Wer hat die Möwe eingeladen?' }, Number(q.get('sek') || 600));
+} else if (szene === 'banner') {
+  void UI.banner('Der kurze Weg', 'Mission erledigt', 600);
+} else if (szene === 'titel') {
+  UI.cinema(true);
+  void UI.banner('KRAUTKIEZ', 'Das Vermächtnis der goldenen Anker', 600);
+} else if (szene === 'kino') {
+  UI.cinema(true, () => { window.UEBERSPRUNGEN = (window.UEBERSPRUNGEN || 0) + 1; UI.cinema(false); });
+  void UI.say({ sprecher: 'wilhelm', name: 'Wilhelm', text: 'Eine Stadt gehört denen, die sich um sie kümmern. Vielleicht war ich ein alter Narr.' }, 600);
+} else if (szene === 'symbole') {
+  const bogen = h('div', { style: 'position:absolute;inset:0;background:#102C30;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px;align-content:start;color:#FFF3D6' },
+    ...ICON_NAMES.map(n => h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px;font:600 9px/1.2 system-ui;padding:6px 0;background:#144044;border-radius:10px' }, icon(n, n === 'kalle' ? 44 : 32), n)));
+  document.getElementById('ui').append(bogen); UI.hud.setVisible(false);
+} else if (szene === 'handy') {
+  UI.hud.setWaypoint({ text: 'Benno · Innenhof', dist: 23.4 });
+  UI.openPhone(q.get('app') || undefined);
+}
+window.__bereit = true;
+</script>
+</body>
+</html>

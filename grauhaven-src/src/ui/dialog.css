@@ -1,0 +1,70 @@
+/* Untertitel, Titelbanner, Szenenbalken (docs/STIL-UI.md Zeile „Untertitel“). Reine Anzeige über der Welt. */
+.dlg { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+
+/* ---------- Untertitel: über Stick und Aktionsknopf, nie darüber ---------- */
+.ut { pointer-events: auto; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-u) + 166px);
+  width: min(358px, calc(100% - 2 * var(--rand) - var(--safe-l) - var(--safe-r))); display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 12px;
+  background: rgba(16, 44, 48, .94); border: 1.5px solid var(--c-kontur); text-align: left; color: var(--c-text); box-shadow: 0 6px 20px rgba(2, 35, 42, .5); min-height: 48px; }
+.ut.ein { animation: utEin var(--t-menue) var(--kurve) both; }
+@keyframes utEin { from { opacity: 0; } to { opacity: 1; } }
+.dlg.ohne-hud .ut, .dlg.kino .ut { bottom: calc(var(--safe-u) + 24px); }
+.dlg.kino .ut { bottom: calc(var(--safe-u) + 9vh + 14px); }
+.ut-bild { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; flex: none; background: var(--c-karte); border: 1.5px solid var(--c-kontur); }
+.ut-spalte { flex: 1 1 auto; min-width: 0; }
+.ut-name { font: 600 17px/20px var(--f-titel); letter-spacing: .06em; text-transform: uppercase; color: var(--c-ziel); margin-bottom: 2px; }
+.ut-text { font: 500 var(--fs-dialog)/24px var(--f-text); color: var(--c-text); overflow-wrap: break-word; }
+.ut-weiter { flex: none; align-self: flex-end; color: var(--c-ziel); display: inline-flex; opacity: .8; }
+.ut-weiter .sym { width: 16px; height: 16px; }
+/* Untertitel aus: nur der Name als Chip */
+.ut.nurname { width: auto; max-width: 70%; min-height: 0; padding: 6px 14px; border-radius: var(--r-pille); pointer-events: none; }
+.ut.nurname .ut-text, .ut.nurname .ut-weiter, .ut.nurname .ut-bild { display: none; }
+.ut.nurname .ut-name { margin: 0; }
+
+/* ---------- Titelbanner ---------- */
+.banner { position: absolute; left: 0; right: 0; top: 30%; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  padding: 26px calc(var(--safe-r) + 20px) 24px calc(var(--safe-l) + 20px);
+  background: linear-gradient(90deg, rgba(16, 44, 48, 0), rgba(16, 44, 48, .88) 18%, rgba(16, 44, 48, .88) 82%, rgba(16, 44, 48, 0)); }
+.banner-titel { font: 700 clamp(34px, 11vw, 52px)/1.02 var(--f-titel); letter-spacing: .03em; text-transform: uppercase; color: var(--c-text); text-shadow: 0 2px 0 rgba(2, 35, 42, .6); max-width: 100%; overflow-wrap: break-word; }
+.banner-linie { width: min(220px, 60%); height: 3px; border-radius: 2px; background: var(--c-gold); transform-origin: center; }
+.banner-unter { font: 600 var(--fs-taste)/22px var(--f-text); color: var(--c-ziel); max-width: 34em; }
+.banner.rein { animation: bannerEin 420ms var(--kurve) both; }
+.banner.rein .banner-linie { animation: linieEin 700ms var(--kurve) both; }
+.banner.raus { animation: bannerAus 300ms ease-in both; }
+@keyframes bannerEin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bannerAus { to { opacity: 0; } }
+@keyframes linieEin { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- Szenenbalken ---------- */
+.kino-balken { position: absolute; left: 0; right: 0; height: calc(9vh + var(--safe-o)); background: #02161a; transition: transform 500ms var(--kurve); }
+.kino-balken.oben { top: 0; transform: translateY(-101%); }
+.kino-balken.unten { bottom: 0; height: calc(9vh + var(--safe-u)); transform: translateY(101%); }
+.dlg.kino .kino-balken { transform: none; }
+.kino-faenger { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+/* oben rechts unter dem Balken: dort verdeckt die Taste weder Untertitel noch Gesichter */
+.kino-skip { pointer-events: auto; position: absolute; right: calc(var(--safe-r) + var(--rand)); top: calc(var(--safe-o) + 9vh + 14px); display: flex; align-items: center; gap: 10px;
+  height: 56px; padding: 0 4px 0 18px; border-radius: var(--r-pille); background: rgba(16, 44, 48, .94); border: 1.5px solid var(--c-kontur); color: var(--c-text);
+  font: 600 var(--fs-taste)/1 var(--f-text); touch-action: none; animation: utEin var(--t-menue) var(--kurve) both; }
+.kino-skip-kreis { position: relative; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; color: var(--c-text); }
+.kino-ring { position: absolute; inset: 0; }
+.kino-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.kino-ring circle { fill: none; stroke-width: 3.5; }
+.kino-ring .spur { stroke: rgba(148, 232, 180, .25); }
+.kino-ring .lauf { stroke: var(--c-ziel); stroke-linecap: round; stroke-dasharray: 125.66; stroke-dashoffset: 125.66; }
+.kino-skip.haelt { background: var(--c-bg-aktiv); }
+
+/* ---------- Foto-Blitz ---------- */
+.blitz { position: absolute; inset: 0; border: 10px solid var(--c-text); background: rgba(255, 243, 214, .28); }
+.blitz.an { animation: blitzAn 420ms ease-out both; }
+@keyframes blitzAn { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Querformat: Untertitel zwischen Stick und Aktionsknopf ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ut { bottom: calc(var(--safe-u) + 12px); width: min(460px, calc(100% - 380px - var(--safe-l) - var(--safe-r))); }
+  .dlg.kino .ut { bottom: calc(var(--safe-u) + 9vh + 8px); width: min(520px, calc(100% - 2 * var(--rand))); }
+  .dlg.ohne-hud .ut { width: min(520px, calc(100% - 2 * var(--rand))); }
+  .banner { top: 22%; padding-top: 16px; padding-bottom: 16px; }
+  .banner-titel { font-size: clamp(30px, 7vw, 46px); }
+}
+
+/* Liegt ein Bildschirm oder das Handy über der Welt, rückt der Untertitel nach oben – unten sitzen dort die Tasten. */
+.dlg.ueber-ebene .ut { bottom: auto; top: calc(var(--safe-o) + 80px); }

@@ -1,0 +1,119 @@
+/* Welt-HUD (Bild 02-A, docs/STIL-UI.md). Nur Bedienelemente fangen Eingaben ab; links unten bleibt frei für den Stick. */
+.hud { position: absolute; inset: 0; z-index: 10; pointer-events: none;
+  /* Innenabstand dient nur als Messfühler für die Sicherheitsränder (hud.ts → messen) */
+  padding: var(--safe-o) var(--safe-r) var(--safe-u) var(--safe-l); transition: opacity var(--t-menue) var(--kurve); }
+.hud.aus { display: block !important; opacity: 0; visibility: hidden; }
+.hud.aus * { pointer-events: none !important; }
+
+/* ---------- oben links: Marke, Geld, Uhr, Wegpunkt ---------- */
+.hud-ol { position: absolute; left: calc(var(--safe-l) + var(--rand)); top: calc(var(--safe-o) + var(--rand));
+  right: calc(var(--safe-r) + var(--rand) + 64px); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.hud-chips { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+.hud-marke { width: 48px; height: 48px; flex: none; border-radius: 13px; background: var(--c-tanne);
+  border: 1.5px solid rgba(254, 193, 25, .55); box-shadow: 0 2px 8px rgba(2, 35, 42, .35); }
+.hud-marke .sym { margin-top: 2px; }
+/* Chips im HUD 48 hoch (Stilblatt 46): jedes Tippziel misst mindestens 48 */
+.hud .chip { flex: none; height: 48px; box-shadow: 0 2px 8px rgba(2, 35, 42, .35); }
+.hud .chip .sym { color: var(--c-ziel); }
+.hud-geld .sym { color: var(--c-gold) !important; }
+.hud .chip.fest, .hud-ruck.fest { pointer-events: none; }
+.hud-zahl { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hud-geld.geldplus { animation: hudBlitz 700ms var(--kurve); }
+.hud-geld.geldminus { animation: hudBlitzMinus 700ms var(--kurve); }
+@keyframes hudBlitz { 0% { box-shadow: 0 0 0 0 rgba(239, 193, 78, .9); border-color: var(--c-gold); background: #3a4a2c; } 100% { box-shadow: 0 0 0 14px rgba(239, 193, 78, 0); } }
+@keyframes hudBlitzMinus { 0% { box-shadow: 0 0 0 0 rgba(245, 121, 99, .9); border-color: var(--c-warn); } 100% { box-shadow: 0 0 0 14px rgba(245, 121, 99, 0); } }
+
+/* Wegpunkt: eine Zeile, bei wenig Platz zwei – nie abgeschnitten */
+.hud-weg { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding: 5px 14px 5px 12px; border-radius: 20px;
+  background: var(--c-chip); border: 1.5px solid var(--c-kontur); font: 600 15px/18px var(--f-text); color: var(--c-text); box-shadow: 0 2px 8px rgba(2, 35, 42, .35); }
+.hud-weg .sym { color: var(--c-ziel); }
+.hud-weg-text { min-width: 0; overflow-wrap: break-word; }
+.hud-weg-m { flex: none; color: var(--c-ziel); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- oben rechts: Kamera, Handy ---------- */
+.hud-or { position: absolute; right: calc(var(--safe-r) + var(--rand) - 4px); top: calc(var(--safe-o) + var(--rand)); width: 60px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hud-kam, .hud-tel { flex-direction: column; gap: 3px; width: 60px; position: relative; }
+.hud-kreis { display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(2, 35, 42, .35); }
+.hud-kam-kreis { width: var(--g-kamera); height: var(--g-kamera); }
+.hud-tel-kreis { width: var(--g-telefon); height: var(--g-telefon); }
+.hud-wort { font: 700 11px/14px var(--f-text); letter-spacing: .02em; color: var(--c-text); padding: 0 7px; border-radius: var(--r-pille);
+  background: var(--c-chip); white-space: nowrap; }
+.hud-kam:active .hud-kreis, .hud-tel:active .hud-kreis { background: var(--c-karte-druck); }
+.hud-punkt { position: absolute; right: 3px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--c-gold); border: 2px solid var(--c-bg); }
+
+/* ---------- unten rechts: Rucksack-Kurzanzeige, Aktion ---------- */
+.hud-ur { position: absolute; right: calc(var(--safe-r) + var(--rand)); bottom: calc(var(--safe-u) + var(--rand)); display: flex; flex-direction: column;
+  align-items: flex-end; gap: var(--abstand); max-width: 64%; }
+.hud-ruck { gap: 6px; height: 48px; min-height: 48px; padding: 0 12px; border-radius: var(--r-pille); background: var(--c-chip); border: 1.5px solid var(--c-kontur);
+  font: 600 13px/1 var(--f-text); color: var(--c-text); max-width: 100%; }
+.hud-ruck .sym { color: var(--c-ziel); }
+.hud-ruck-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.hud-ruck-sym { color: var(--c-ziel); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hud-akt-zeile { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+/* Wortschild: eine Zeile, bei wenig Platz zwei – nie abgeschnitten */
+.hud-akt-wort { min-width: 0; min-height: 32px; padding: 6px 12px; border-radius: 16px; background: var(--c-chip); border: 1.5px solid var(--c-kontur);
+  font: 600 var(--fs-zusatz)/17px var(--f-text); color: var(--c-text); text-align: right; overflow-wrap: break-word; }
+.hud-akt { width: var(--g-aktion); height: var(--g-aktion); flex: none; border-radius: 50%; background: rgba(16, 44, 48, .92); border: var(--strich) solid var(--c-ziel);
+  color: var(--c-text); box-shadow: 0 0 0 4px rgba(148, 232, 180, .18), 0 4px 14px rgba(2, 35, 42, .45); }
+.hud-akt-sym { display: inline-flex; }
+.hud-akt:active { background: var(--c-bg-aktiv); }
+.hud-akt.gesperrt { opacity: .55; }
+
+/* ---------- Ziel-Markierungen (per transform bewegt) ---------- */
+.hud-marker { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hud-m { position: absolute; left: 0; top: 0; will-change: transform; color: var(--c-text); }
+.hud-m.ziel { color: var(--c-ziel); }
+.hud-m-schild { position: absolute; left: 0; bottom: 9px; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px 0 7px;
+  border-radius: var(--r-pille); background: var(--c-chip); border: 1.5px solid currentColor; font: 600 var(--fs-zusatz)/1 var(--f-text); white-space: nowrap; }
+.hud-m-schild .sym { color: currentColor; }
+.hud-m-wort { color: var(--c-text); max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.hud-m-dist { color: currentColor; font-weight: 700; font-variant-numeric: tabular-nums; opacity: .95; }
+.hud-m-dist::before { content: "· "; color: var(--c-text2); }
+/* Dreieck unter dem Schild */
+.hud-m-pfeil { position: absolute; left: -7px; top: -9px; width: 14px; height: 9px; }
+.hud-m-spitze { position: absolute; inset: 0; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* am Bildrand: Kreis mit Richtungspfeil, Entfernung daneben */
+.hud-m.rand .hud-m-schild { bottom: auto; top: 22px; height: 22px; padding: 0 8px; font-size: 12px; border-width: 0; }
+.hud-m.rand .hud-m-schild .sym, .hud-m.rand .hud-m-wort { display: none; }
+.hud-m.rand .hud-m-dist::before { content: ""; }
+.hud-m.rand .hud-m-pfeil { left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; background: var(--c-chip); border: 1.5px solid currentColor; }
+.hud-m.rand .hud-m-spitze { inset: 9px 5px 9px 15px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+/* ---------- Leistungszeile (nur Testmodus) ---------- */
+.hud-perf { position: absolute; left: 50%; top: calc(var(--safe-o) + 2px); transform: translateX(-50%); padding: 1px 8px; border-radius: 8px; background: rgba(2, 35, 42, .7);
+  font: 600 10px/13px ui-monospace, Menlo, monospace; color: var(--c-ziel); white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Toast ---------- */
+.toasts { position: absolute; left: 0; right: 0; top: calc(var(--safe-o) + var(--rand) + 108px); z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none; padding: 0 calc(var(--safe-r) + var(--rand)) 0 calc(var(--safe-l) + var(--rand)); }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; min-height: 48px; max-width: min(100%, 420px); padding: 8px 18px 8px 14px; border-radius: 24px;
+  background: rgba(16, 44, 48, .96); border: 1.5px solid var(--c-kontur); color: var(--c-text); font: 600 15px/20px var(--f-text); text-align: left;
+  box-shadow: 0 6px 18px rgba(2, 35, 42, .5); animation: toastEin var(--t-menue) var(--kurve) both; }
+.toast .sym { color: var(--c-ziel); }
+.toast-warn { border-color: var(--c-warn); } .toast-warn .sym { color: var(--c-warn); }
+.toast-gut { border-color: var(--c-gold); } .toast-gut .sym { color: var(--c-gold); }
+.toast.weg { opacity: 0; transform: translateY(-8px); transition: opacity 180ms, transform 180ms; pointer-events: none; }
+@keyframes toastEin { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- kleine Geräte ---------- */
+@media (max-width: 359px) {
+  .hud .chip { padding: 0 11px; gap: 6px; font-size: 16px; }
+  .hud-chips { gap: 6px; }
+  .hud-weg { font-size: 14px; }
+  .hud-akt-wort { font-size: 13px; padding: 0 10px; }
+}
+/* ---------- Querformat: gleiche Ordnung, schmalere Ränder ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hud-ol { top: calc(var(--safe-o) + 10px); left: calc(var(--safe-l) + 12px); flex-direction: row; align-items: center; right: calc(var(--safe-r) + 150px); }
+  .hud-weg { min-width: 0; flex: 0 1 auto; min-height: 48px; border-radius: 24px; }
+  .hud-or { top: calc(var(--safe-o) + 10px); right: calc(var(--safe-r) + 12px); flex-direction: row-reverse; width: auto; align-items: flex-start; gap: 6px; }
+  .hud-ur { right: calc(var(--safe-r) + 12px); bottom: calc(var(--safe-u) + 12px); max-width: 46%; }
+  .toasts { top: calc(var(--safe-o) + 66px); }
+}
+
+/* ---------- Ebenen über dem HUD (Bildschirme, Handy) ---------- */
+.ebenen { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.ebene { position: absolute; inset: 0; pointer-events: none; }
+/* Einstellung „Bewegung reduzieren“: Einblendungen ohne Fahrt */
+.ruhig *, .ruhig *::before, .ruhig *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }

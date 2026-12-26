@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Figuren roh · Probe</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #6f7672; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #info { position: fixed; left: 6px; bottom: 6px; font: 11px/1.3 ui-monospace, Menlo, monospace; color: #fff3d6; background: rgba(0, 0, 0, .45); padding: 3px 6px; border-radius: 5px; white-space: pre; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"></div>
+<script type="module">
+/* Rohprobe der Figuren-Dateien aus public/assets/figuren/ (ohne Spiel, ohne Laufzeit-Bauteil).
+   Parameter: ?f=<figur>&clip=<Clip>&t=<Sekunden>&m=<morph:wert,...>&cam=ganz|halb|ruecken|seite|gesicht|nah|hand&zeige=<teil,...>&aus=<teil,...>&farbe=<material:hex,...>&info=0
+   Ohne t läuft der Clip in Echtzeit. Für Aufnahmen: await window.zeige({ f, clip, t, m, cam, zeige, aus, farbe }) – liefert Messwerte. */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+const Q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight, false);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x6f7672);
+const cam = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.05, 50);
+// Licht wie ein bedeckter Nachmittag: warmes Hauptlicht von vorn links, kühle Aufhellung.
+const sonne = new THREE.DirectionalLight(0xfff1dc, 2.1); sonne.position.set(-1.6, 3.2, 2.6); scene.add(sonne);
+const gegen = new THREE.DirectionalLight(0xbcd2e6, 0.7); gegen.position.set(2.2, 1.6, -2.4); scene.add(gegen);
+scene.add(new THREE.HemisphereLight(0xe9eef2, 0x5b5148, 1.15));
+const boden = new THREE.Mesh(new THREE.CircleGeometry(1.6, 40), new THREE.MeshStandardMaterial({ color: 0x5d6460, roughness: 1 }));
+boden.rotation.x = -Math.PI / 2; scene.add(boden);
+
+const lader = new GLTFLoader(); const lade = (u) => new Promise((ok, err) => lader.load(u, ok, undefined, err));
+const cache = {}; let anim = null; let akt = null; const uhr = new THREE.Clock();
+
+async function figur(id) {
+  if (!cache[id]) {
+    const g = await lade('/assets/figuren/' + id + '.glb'); const wurzel = g.scene; const ex = wurzel.children[0].userData || {};
+    const teile = {}; const mats = {}; const knochen = {};
+    wurzel.traverse((o) => {
+      if (o.isMesh) { teile[o.name] = o; o.frustumCulled = false; mats[o.material.name] = o.material; }
+      if (o.isBone) knochen[o.name] = o;
+    });
+    const grund = {}; for (const k in mats) grund[k] = mats[k].color.clone();
+    cache[id] = { wurzel, ex, teile, mats, grund, knochen, mixer: new THREE.AnimationMixer(wurzel), clips: {} };
+  }
+  return cache[id];
+}
+
+function clipFuer(F, name) {
+  if (!F.clips[name]) {
+    const c = anim.animations.find((a) => a.name === name); if (!c) throw new Error('Clip fehlt: ' + name);
+    const k = c.clone(); const fak = F.ex.beckenFaktor || 1;
+    // Becken-Lage auf die Beinlänge der Figur bringen (einzige Positionsspur).
+    for (const sp of k.tracks) if (sp.name.endsWith('.position')) sp.values = sp.values.map((v) => v * fak);
+    F.clips[name] = k;
+  }
+  return F.clips[name];
+}
+
+const BLICK = {
+  ganz: (F) => [[0, F.ex.hoehe * 0.52, 3.3], [0, F.ex.hoehe * 0.50, 0], 34],
+  halb: (F) => [[2.0, F.ex.hoehe * 0.62, 2.6], [0, F.ex.hoehe * 0.50, 0], 34],
+  seite: (F) => [[3.3, F.ex.hoehe * 0.55, 0], [0, F.ex.hoehe * 0.50, 0], 34],
+  ruecken: (F) => [[-0.9, F.ex.hoehe * 0.60, -3.2], [0, F.ex.hoehe * 0.50, 0], 34],
+  gesicht: (F) => [[0, F.ex.augenHoehe, 1.2 + 0.07], [0, F.ex.augenHoehe - 0.10, 0], 48],
+  gesichtHalb: (F) => [[0.62, F.ex.augenHoehe + 0.02, 1.05], [0, F.ex.augenHoehe - 0.10, 0], 48],
+  nah: (F) => [[0.16, F.ex.augenHoehe - 0.02, 0.86], [0, F.ex.augenHoehe - 0.045, 0.05], 30],
+  profil: (F) => [[0.6, F.ex.augenHoehe, 0.12], [0, F.ex.augenHoehe - 0.03, 0.04], 30],
+  hand: (F) => [[0.75, F.ex.hoehe * 0.62, 0.9], [0.3, F.ex.hoehe * 0.56, 0.1], 40],
+};
+
+window.zeige = async (o) => {
+  if (!anim) anim = await lade('/assets/figuren/anim.glb');
+  const F = await figur(o.f || 'spieler_a');
+  if (akt && akt !== F) scene.remove(akt.wurzel);
+  if (akt !== F) scene.add(F.wurzel); akt = F;
+  const aus = new Set([...(F.ex.aus || []), ...(o.aus ? String(o.aus).split(',') : [])]); const an = new Set(o.zeige ? String(o.zeige).split(',') : []);
+  for (const n in F.teile) F.teile[n].visible = an.has(n) || !aus.has(n);
+  for (const k in F.mats) F.mats[k].color.copy(F.grund[k]);
+  if (o.farbe) for (const paar of String(o.farbe).split(',')) { const [k, h] = paar.split(':'); if (F.mats[k]) F.mats[k].color.set('#' + h.replace('#', '')); }
+  const mw = {}; if (o.m) for (const paar of String(o.m).split(',')) { const [k, v] = paar.split(':'); mw[k] = +v; }
+  for (const n in F.teile) { const t = F.teile[n]; if (t.morphTargetDictionary) for (const k in t.morphTargetDictionary) t.morphTargetInfluences[t.morphTargetDictionary[k]] = mw[k] || 0; }
+  F.mixer.stopAllAction(); F.laeuft = o.t == null;
+  if (o.clip) { const a = F.mixer.clipAction(clipFuer(F, o.clip)); a.reset().play(); F.mixer.setTime(o.t != null ? +o.t : 0); }
+  else { for (const k in F.knochen) { /* Ruhehaltung */ } F.mixer.setTime(0); F.wurzel.traverse((b) => { if (b.isSkinnedMesh) b.skeleton.pose(); }); }
+  const [p, z, fov] = (BLICK[o.cam] || BLICK.ganz)(F);
+  cam.fov = fov; cam.aspect = innerWidth / innerHeight; cam.position.set(...p); cam.lookAt(...z); cam.updateProjectionMatrix();
+  renderer.info.reset(); renderer.render(scene, cam);
+  let dreiecke = 0; for (const n in F.teile) if (F.teile[n].visible) dreiecke += F.teile[n].geometry.index.count / 3;
+  const mess = { figur: F.ex.figur, dreieckeSichtbar: dreiecke, aufrufe: renderer.info.render.calls, dreieckeBild: renderer.info.render.triangles, materialien: Object.keys(F.mats).length, teile: Object.keys(F.teile), clips: anim.animations.map((a) => a.name) };
+  if (Q.get('info') !== '0' && !o.still) document.getElementById('info').textContent = `${mess.figur} · ${dreiecke} Dreiecke · ${mess.aufrufe - 1} Aufrufe (ohne Boden)\n${o.clip || 'Ruhe'} ${o.t ?? ''} ${o.m || ''}`;
+  else document.getElementById('info').textContent = '';
+  window.__bereit = true;
+  return mess;
+};
+
+function bild() {
+  requestAnimationFrame(bild); const dt = uhr.getDelta();
+  if (akt && akt.laeuft) { akt.mixer.update(dt); renderer.render(scene, cam); }
+}
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.render(scene, cam); });
+window.__fehler = null;
+if (Q.get('still') !== '1') {
+  window.zeige({ f: Q.get('f') || 'spieler_a', clip: Q.get('clip') || 'Idle_Loop', t: Q.get('t'), m: Q.get('m'), cam: Q.get('cam') || 'ganz', zeige: Q.get('zeige'), aus: Q.get('aus'), farbe: Q.get('farbe') })
+    .then(bild).catch((e) => { window.__fehler = String(e); document.getElementById('info').textContent = String(e); window.__bereit = true; });
+} else { window.__bereit = true; }
+</script>
+</body>
+</html>

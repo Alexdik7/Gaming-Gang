@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Block innen · Probe</title>
+<style>
+  html,body{margin:0;height:100%;background:#1a1410;overflow:hidden}
+  canvas{position:fixed;inset:0;display:block;touch-action:none}
+  #info{position:fixed;left:8px;bottom:8px;font:12px/1.35 ui-monospace,Menlo,monospace;color:#fff3d6;background:rgba(2,62,36,.72);padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"></div>
+<script type="module">
+/* Probe-Szene für „Block innen“. Parameter:
+   ?v=laden|laden2|treppe0|treppe2|podest|galerie|wohnung|wohnung2|fenster|tisch|spiegel|aussen|aussenzu|hof
+   &glow=0…1 (0 = Tag, 1 = Nacht)  &auf=0|1 (Türen passierbar)  &fenster=0|1  &info=0
+   &cam=x,y,z&look=x,y,z (freier Blick)  &p=x,y,z (Standort der Figur, sonst unter der Kamera) */
+import * as THREE from 'three';
+import { buildInnen } from '/src/render/block/innen.ts';
+import { count } from '/src/render/kit.ts';
+import { ZONES } from '/src/world/layout.ts';
+
+const P = new URLSearchParams(location.search);
+const BLICKE = {
+  laden:    { cam: [3.1, 1.6, -0.7], look: [5.3, 1.1, -9.5] },
+  achse:    { cam: [4, 1.6, -0.75], look: [4, 1.25, -12] },
+  laden2:   { cam: [6.4, 1.6, -9.6], look: [1.6, 1.0, -4.2] },
+  laden3:   { cam: [3.6, 1.6, -5.2], look: [0.6, 1.25, -8.0] },
+  kasse:    { cam: [4.3, 1.6, -5.5], look: [2.55, 0.95, -6.35] },
+  obst:     { cam: [3.3, 1.6, -3.3], look: [0.8, 0.55, -1.4] },
+  treppe0:  { cam: [8.5, 1.6, -0.45], look: [11.5, 1.25, -3.6] },
+  brief:    { cam: [10.3, 1.6, -1.0], look: [11.85, 1.2, -1.35] },
+  treppe1:  { cam: [11.25, 1.5 * 0.4 + 1.6, -3.3], look: [10.6, 2.6, -7.0] },
+  treppe2:  { cam: [9.9, 7.6, -0.7], look: [10.3, 6.5, -5.6] },
+  podest:   { cam: [10.7, 3.1, -7.0], look: [10.2, 2.7, -2.6] },
+  galerie:  { cam: [8.85, 10.6, -2.1], look: [8.5, 10.2, -5.6] },
+  galerie1: { cam: [8.8, 4.6, -2.4], look: [9.3, 3.9, -5.8] },
+  wohnung:  { cam: [7.25, 10.6, -5.0], look: [0.2, 10.25, -5.0] },
+  wohnung2: { cam: [1.3, 10.6, -5.2], look: [7.8, 10.1, -4.9] },
+  fenster:  { cam: [4.3, 10.6, -5.0], look: [0.1, 10.5, -5.0], fenster: 1 },
+  tisch:    { cam: [4.6, 10.6, -4.3], look: [5.2, 9.55, -6.7] },
+  kueche:   { cam: [3.7, 10.6, -4.3], look: [1.5, 10.0, -6.85] },
+  ost:      { cam: [3.3, 10.6, -5.2], look: [7.2, 9.55, -5.6], auf: 0 },
+  spiegel:  { cam: [6.9, 10.6, -4.6], look: [7.15, 9.7, -6.8] },
+  bett:     { cam: [3.6, 10.6, -5.6], look: [1.4, 9.7, -3.4] },
+  aussen:   { cam: [5.2, 1.6, 3.6], look: [5.6, 1.4, 0], p: [4, 0, 1.2] },
+  aussenzu: { cam: [4.6, 1.6, 2.6], look: [3.7, 1.3, 0], auf: 0, glow: 1 },
+  hof:      { cam: [4.4, 1.6, -14.6], look: [4, 1.3, -12], auf: 0 },
+};
+const zahlen = (s, d) => s ? s.split(',').map(Number) : d;
+const B = BLICKE[P.get('v') || 'laden'] || BLICKE.laden;
+const cam = zahlen(P.get('cam'), B.cam), look = zahlen(P.get('look'), B.look);
+const glow = Number(P.get('glow') ?? B.glow ?? 0.15), auf = Number(P.get('auf') ?? B.auf ?? 1) === 1;
+const fensterAuf = Number(P.get('fenster') ?? B.fenster ?? 0) === 1;
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene();
+const himmelTag = new THREE.Color(0xa9c3d6), himmelNacht = new THREE.Color(0x101f39);
+scene.background = himmelTag.clone().lerp(himmelNacht, glow);
+// Grundlicht wie die Bühne in Innenräumen (warme Aufhellung), dazu ein Rest Sonne
+const k = 0.8 + 0.2 * (1 - glow);
+const hemi = new THREE.HemisphereLight(new THREE.Color(1.30 * k, 1.08 * k, 0.80 * k), new THREE.Color(0.78 * k, 0.63 * k, 0.47 * k), 1); scene.add(hemi);
+const sonne = new THREE.DirectionalLight(0xfff1dc, 0.35 * (1 - glow)); sonne.position.set(-6, 12, 8); scene.add(sonne);
+// Umgebung nur angedeutet: Gehweg/Hofboden, damit Öffnungen nicht ins Leere zeigen
+const boden = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0xb8ab98, roughness: 0.9 }));
+boden.rotation.x = -Math.PI / 2; boden.position.y = -0.01; scene.add(boden);
+
+const innen = buildInnen(); scene.add(innen.root);
+innen.setWindowOpen(fensterAuf, false);
+
+const kamera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.08, 300);
+kamera.position.set(cam[0], cam[1], cam[2]); kamera.lookAt(look[0], look[1], look[2]);
+const zoneBei = p => { for (const z of ZONES) if (p.x >= z.x0 && p.x <= z.x1 && p.z >= z.z0 && p.z <= z.z1 && p.y >= z.y0 && p.y <= z.y1) return z; return ZONES[ZONES.length - 1]; };
+const camPos = { x: cam[0], y: cam[1], z: cam[2] };
+const pp = zahlen(P.get('p'), B.p || [cam[0], cam[1] - 1.6, cam[2]]);
+const zone = zoneBei(camPos);
+const f = {
+  state: { flags: {} }, time: 0, playerPos: { x: pp[0], y: pp[1], z: pp[2] }, cameraPos: camPos, zone: zone.id, innen: zone.innen,
+  doorOpen: () => auf, quality: 2, glow, wet: 0, minute: glow > 0.5 ? 1380 : 720, weather: 'klar',
+};
+innen.update(1, f); innen.update(1, f);
+window.__innen = innen; window.__f = f; window.__kamera = kamera; window.__szene = scene; window.__renderer = renderer;
+
+let bilder = 0;
+function bild() {
+  f.time += 1 / 60; innen.update(1 / 60, f); renderer.render(scene, kamera);
+  if (++bilder === 3) {
+    window.__zahl = count(innen.root); window.__info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
+    if (P.get('info') !== '0') document.getElementById('info').textContent =
+      `${P.get('v') || 'laden'} · Zone ${zone.id}\nBauteil ${window.__zahl.tris} Dreiecke, ${window.__zahl.meshes} Meshes\nBild ${window.__info.tris} Dreiecke, ${window.__info.calls} Aufrufe`;
+    window.__bereit = true;
+  }
+  requestAnimationFrame(bild);
+}
+requestAnimationFrame(bild);
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); kamera.aspect = innerWidth / innerHeight; kamera.updateProjectionMatrix(); });
+</script>
+</body>
+</html>

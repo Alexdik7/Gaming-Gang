@@ -1,0 +1,23 @@
+/* Sichtbarer Stick (STIL-UI: Ring 120, Knauf 48, Ruhebild 45 % bei Rand + 64 / Safe + Rand + 67). Nimmt selbst keine Berührung an. */
+.gh-stick {
+  position: absolute; left: 0; top: auto; bottom: 0; z-index: 2;
+  width: var(--stick, 120px); height: var(--stick, 120px); margin: 0;
+  /* Ruhelage: Ringmitte bei links Rand + 64, unten Safe + Rand + 67 */
+  transform: translate3d(calc(var(--safe-l, 0px) + var(--rand, 16px) + 4px), calc(-1 * (var(--safe-u, 0px) + var(--rand, 16px) + 7px)), 0);
+  border-radius: 50%; box-sizing: border-box;
+  background: rgba(16, 44, 48, .55); border: 1.5px solid var(--c-kontur, rgba(148, 232, 180, .35));
+  pointer-events: none !important; opacity: 0; transition: opacity .18s ease;
+  -webkit-user-select: none; user-select: none; touch-action: none; contain: layout style;
+}
+.gh-stick.touch { opacity: .45; }
+/* aktiv: Ringmitte sitzt am Aufsetzpunkt (transform kommt aus dem Code, bezogen auf links oben) */
+.gh-stick.aktiv { top: 0; bottom: auto; margin: calc(var(--stick, 120px) / -2) 0 0 calc(var(--stick, 120px) / -2); opacity: 1; transition: none; }
+.gh-stick.aus { opacity: 0 !important; }
+.gh-stick-knauf {
+  position: absolute; left: 50%; top: 50%; box-sizing: border-box;
+  width: var(--stick-knopf, 48px); height: var(--stick-knopf, 48px);
+  margin: calc(var(--stick-knopf, 48px) / -2) 0 0 calc(var(--stick-knopf, 48px) / -2);
+  border-radius: 50%; background: rgba(255, 243, 214, .85); border: 2.5px solid transparent;
+  pointer-events: none !important; will-change: transform;
+}
+.gh-stick.sprint .gh-stick-knauf { border-color: var(--c-ziel, #94E8B4); }

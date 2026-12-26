@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Kiezstraße",
+    "planX": 84,
+    "planY": 220,
+    "anschluss": "1 · 3",
+    "tag": "Über dem Eck 24 liegt deine Startwohnung. Benno sitzt unter der Markise.",
+    "nacht": "Die letzte Bahn fährt vor. Mo wartet mit zwei Pappbechern am Eingang."
+  },
+  {
+    "name": "Nordmarkt",
+    "planX": 290,
+    "planY": 99,
+    "anschluss": "1 · 2",
+    "tag": "Unter der grünen Uhr treffen sich die Händler. Im Café Milchschaum kennt Oma Else jeden.",
+    "nacht": "Die Händler packen ein. Hinter den Fenstern der Markthalle beginnt der Tanzkurs."
+  },
+  {
+    "name": "Altstadt",
+    "planX": 290,
+    "planY": 220,
+    "anschluss": "1 · 2",
+    "tag": "Die Bogenbrücke führt zum Stadtarchiv. Juna sucht alte Aufnahmen der Werft.",
+    "nacht": "Im Brückencafé spielt ein Pianist. Auf dem Kanal gleitet die Abendrundfahrt vorbei."
+  },
+  {
+    "name": "Werftkai",
+    "planX": 494,
+    "planY": 220,
+    "anschluss": "2",
+    "tag": "Am blauen Kran beginnt die Schicht. Emre zeigt dir die freie Werkstatt.",
+    "nacht": "Ede sitzt mit der Spätschicht in der Kantine. Die letzte Hebebühne fährt herunter."
+  },
+  {
+    "name": "Speicherbogen",
+    "planX": 398,
+    "planY": 320,
+    "anschluss": "2 · Fähre",
+    "tag": "Unter dem Eisvogel liegt Yaras Atelier. Gegenüber legt die Fähre an.",
+    "nacht": "Die Galerie öffnet zur Vernissage. Auf der Brücke verkaufen Künstler Drucke."
+  },
+  {
+    "name": "Glasviertel",
+    "planX": 491,
+    "planY": 99,
+    "anschluss": "2",
+    "tag": "Die goldene Strebe markiert Rikas Bürohaus. Im Foyer hängen die Immobilienangebote.",
+    "nacht": "Oben leuchtet die Dachbar. Aus dem Aufzug sieht man die Werft."
+  },
+  {
+    "name": "Nachtkai",
+    "planX": 205,
+    "planY": 323,
+    "anschluss": "3",
+    "tag": "An den beiden Schornsteinen findest du den Club Tiefgrün. DJ Zoe probt im alten Maschinenraum.",
+    "nacht": "Das violette Licht geht an. An der Seitentür prüft Ayla die Gästeliste."
+  },
+  {
+    "name": "Rummelpier",
+    "planX": 254,
+    "planY": 448,
+    "anschluss": "1 · 3 · Fähre",
+    "tag": "Zwischen Wurfbude und Riesenrad liegt der Inselanleger.",
+    "nacht": "Das Riesenrad leuchtet über der Bucht. An der letzten Bude gibt es einen Wurfwettbewerb."
+  },
+  {
+    "name": "Südstrand",
+    "planX": 97,
+    "planY": 420,
+    "anschluss": "1",
+    "tag": "An den bunten Strandhütten verleiht Nico Räder. Der Radweg führt zum Pier.",
+    "nacht": "Am Strandpavillon beginnt das Freiluftkino."
+  },
+  {
+    "name": "Lindenhöhe",
+    "planX": 90,
+    "planY": 90,
+    "anschluss": "1",
+    "tag": "Durch das schmiedeeiserne Tor geht es zur Villa des Grafen. Die Treppe führt hinunter zum Kiez.",
+    "nacht": "Bei einem Empfang im Wintergarten blickst du über die ganze Bucht."
+  },
+  {
+    "name": "Gartenfeld",
+    "planX": 88,
+    "planY": 324,
+    "anschluss": "Fußweg ab Kiezstraße",
+    "tag": "Paula zeigt dir das Gewächshaus hinter den Lauben. Am Waldrand stehen freie Parzellen.",
+    "nacht": "Zwischen den Weglampen findet der Gartentreff statt. Das Glashaus leuchtet."
+  },
+  {
+    "name": "Möweninsel",
+    "planX": 480,
+    "planY": 478,
+    "anschluss": "Fähre",
+    "tag": "Fiete öffnet den Leuchtturm. Von oben siehst du die kleine Vogelinsel Sandholm.",
+    "nacht": "Die Inselbar läutet die letzte Runde ein. Der Lichtkegel wandert über den Anleger."
+  }
+]

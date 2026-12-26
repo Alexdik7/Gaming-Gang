@@ -1,0 +1,770 @@
+{
+ "figuren": {
+  "spieler_a": {
+   "id": "spieler_a",
+   "datei": "spieler_a.glb",
+   "bytes": 666612,
+   "dreiecke": 16358,
+   "teile": [
+    {
+     "name": "haut",
+     "material": "haut",
+     "dreiecke": 5094,
+     "ecken": 3059,
+     "morphs": [
+      "lid_l",
+      "lid_r",
+      "jaw",
+      "smile"
+     ]
+    },
+    {
+     "name": "jacke",
+     "material": "jacke",
+     "dreiecke": 2600,
+     "ecken": 1457,
+     "morphs": []
+    },
+    {
+     "name": "shirt",
+     "material": "shirt",
+     "dreiecke": 933,
+     "ecken": 595,
+     "morphs": []
+    },
+    {
+     "name": "hose",
+     "material": "hose",
+     "dreiecke": 2000,
+     "ecken": 1073,
+     "morphs": []
+    },
+    {
+     "name": "schuhe",
+     "material": "schuhe",
+     "dreiecke": 768,
+     "ecken": 434,
+     "morphs": []
+    },
+    {
+     "name": "zubehoer",
+     "material": "zubehoer",
+     "dreiecke": 995,
+     "ecken": 881,
+     "morphs": []
+    },
+    {
+     "name": "haar_locken",
+     "material": "haar",
+     "dreiecke": 1750,
+     "ecken": 1018,
+     "morphs": []
+    },
+    {
+     "name": "haar_kurz",
+     "material": "haar",
+     "dreiecke": 830,
+     "ecken": 466,
+     "morphs": []
+    },
+    {
+     "name": "bart",
+     "material": "bart",
+     "dreiecke": 620,
+     "ecken": 389,
+     "morphs": [
+      "jaw",
+      "smile"
+     ]
+    },
+    {
+     "name": "auge_l",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    },
+    {
+     "name": "auge_r",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    }
+   ],
+   "materialien": [
+    "auge",
+    "bart",
+    "haar",
+    "haut",
+    "hose",
+    "jacke",
+    "schuhe",
+    "shirt",
+    "zubehoer"
+   ],
+   "figur": "spieler_a",
+   "hoehe": 1.8,
+   "augenHoehe": 1.6891,
+   "beckenFaktor": 0.9945,
+   "mundHoehe": 1.6145,
+   "aus": [
+    "haar_kurz"
+   ]
+  },
+  "spieler_c": {
+   "id": "spieler_c",
+   "datei": "spieler_c.glb",
+   "bytes": 679468,
+   "dreiecke": 17658,
+   "teile": [
+    {
+     "name": "haut",
+     "material": "haut",
+     "dreiecke": 5348,
+     "ecken": 3193,
+     "morphs": [
+      "lid_l",
+      "lid_r",
+      "jaw",
+      "smile"
+     ]
+    },
+    {
+     "name": "jacke",
+     "material": "jacke",
+     "dreiecke": 2600,
+     "ecken": 1460,
+     "morphs": []
+    },
+    {
+     "name": "shirt",
+     "material": "shirt",
+     "dreiecke": 1078,
+     "ecken": 673,
+     "morphs": []
+    },
+    {
+     "name": "hose",
+     "material": "hose",
+     "dreiecke": 2000,
+     "ecken": 1068,
+     "morphs": []
+    },
+    {
+     "name": "schuhe",
+     "material": "schuhe",
+     "dreiecke": 768,
+     "ecken": 434,
+     "morphs": []
+    },
+    {
+     "name": "zubehoer",
+     "material": "zubehoer",
+     "dreiecke": 1196,
+     "ecken": 956,
+     "morphs": []
+    },
+    {
+     "name": "haar_dutt",
+     "material": "haar",
+     "dreiecke": 1710,
+     "ecken": 994,
+     "morphs": []
+    },
+    {
+     "name": "haar_offen",
+     "material": "haar",
+     "dreiecke": 2190,
+     "ecken": 1282,
+     "morphs": []
+    },
+    {
+     "name": "auge_l",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    },
+    {
+     "name": "auge_r",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    }
+   ],
+   "materialien": [
+    "auge",
+    "haar",
+    "haut",
+    "hose",
+    "jacke",
+    "schuhe",
+    "shirt",
+    "zubehoer"
+   ],
+   "figur": "spieler_c",
+   "hoehe": 1.7,
+   "augenHoehe": 1.5935,
+   "beckenFaktor": 0.9448,
+   "mundHoehe": 1.5238,
+   "aus": [
+    "haar_offen"
+   ]
+  },
+  "mo": {
+   "id": "mo",
+   "datei": "mo.glb",
+   "bytes": 623952,
+   "dreiecke": 15072,
+   "teile": [
+    {
+     "name": "haut",
+     "material": "haut",
+     "dreiecke": 5112,
+     "ecken": 3089,
+     "morphs": [
+      "lid_l",
+      "lid_r",
+      "jaw",
+      "smile"
+     ]
+    },
+    {
+     "name": "pulli",
+     "material": "pulli",
+     "dreiecke": 2400,
+     "ecken": 1311,
+     "morphs": []
+    },
+    {
+     "name": "weste",
+     "material": "weste",
+     "dreiecke": 1499,
+     "ecken": 911,
+     "morphs": []
+    },
+    {
+     "name": "hose",
+     "material": "hose",
+     "dreiecke": 2000,
+     "ecken": 1073,
+     "morphs": []
+    },
+    {
+     "name": "schuhe",
+     "material": "schuhe",
+     "dreiecke": 768,
+     "ecken": 434,
+     "morphs": []
+    },
+    {
+     "name": "zubehoer",
+     "material": "zubehoer",
+     "dreiecke": 775,
+     "ecken": 593,
+     "morphs": []
+    },
+    {
+     "name": "haar_locken",
+     "material": "haar",
+     "dreiecke": 1750,
+     "ecken": 1018,
+     "morphs": []
+    },
+    {
+     "name": "auge_l",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    },
+    {
+     "name": "auge_r",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    }
+   ],
+   "materialien": [
+    "auge",
+    "haar",
+    "haut",
+    "hose",
+    "pulli",
+    "schuhe",
+    "weste",
+    "zubehoer"
+   ],
+   "figur": "mo",
+   "hoehe": 1.78,
+   "augenHoehe": 1.6703,
+   "beckenFaktor": 0.9834,
+   "mundHoehe": 1.5966,
+   "aus": []
+  },
+  "benno": {
+   "id": "benno",
+   "datei": "benno.glb",
+   "bytes": 625460,
+   "dreiecke": 14468,
+   "teile": [
+    {
+     "name": "haut",
+     "material": "haut",
+     "dreiecke": 5046,
+     "ecken": 3012,
+     "morphs": [
+      "lid_l",
+      "lid_r",
+      "jaw",
+      "smile"
+     ]
+    },
+    {
+     "name": "pulli",
+     "material": "pulli",
+     "dreiecke": 2400,
+     "ecken": 1323,
+     "morphs": []
+    },
+    {
+     "name": "latzhose",
+     "material": "latzhose",
+     "dreiecke": 2600,
+     "ecken": 1456,
+     "morphs": []
+    },
+    {
+     "name": "flecken",
+     "material": "flecken",
+     "dreiecke": 424,
+     "ecken": 494,
+     "morphs": []
+    },
+    {
+     "name": "schuhe",
+     "material": "schuhe",
+     "dreiecke": 768,
+     "ecken": 434,
+     "morphs": []
+    },
+    {
+     "name": "zubehoer",
+     "material": "zubehoer",
+     "dreiecke": 724,
+     "ecken": 570,
+     "morphs": []
+    },
+    {
+     "name": "haar_kurz",
+     "material": "haar",
+     "dreiecke": 830,
+     "ecken": 466,
+     "morphs": []
+    },
+    {
+     "name": "muetze",
+     "material": "muetze",
+     "dreiecke": 288,
+     "ecken": 160,
+     "morphs": []
+    },
+    {
+     "name": "bart",
+     "material": "bart",
+     "dreiecke": 620,
+     "ecken": 389,
+     "morphs": [
+      "jaw",
+      "smile"
+     ]
+    },
+    {
+     "name": "auge_l",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    },
+    {
+     "name": "auge_r",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    }
+   ],
+   "materialien": [
+    "auge",
+    "bart",
+    "flecken",
+    "haar",
+    "haut",
+    "latzhose",
+    "muetze",
+    "pulli",
+    "schuhe",
+    "zubehoer"
+   ],
+   "figur": "benno",
+   "hoehe": 1.76,
+   "augenHoehe": 1.6516,
+   "beckenFaktor": 0.9724,
+   "mundHoehe": 1.5787,
+   "aus": []
+  },
+  "paula": {
+   "id": "paula",
+   "datei": "paula.glb",
+   "bytes": 633568,
+   "dreiecke": 15614,
+   "teile": [
+    {
+     "name": "haut",
+     "material": "haut",
+     "dreiecke": 5328,
+     "ecken": 3166,
+     "morphs": [
+      "lid_l",
+      "lid_r",
+      "jaw",
+      "smile"
+     ]
+    },
+    {
+     "name": "shirt",
+     "material": "shirt",
+     "dreiecke": 3572,
+     "ecken": 1898,
+     "morphs": []
+    },
+    {
+     "name": "latzhose",
+     "material": "latzhose",
+     "dreiecke": 2600,
+     "ecken": 1455,
+     "morphs": []
+    },
+    {
+     "name": "schuhe",
+     "material": "schuhe",
+     "dreiecke": 768,
+     "ecken": 434,
+     "morphs": []
+    },
+    {
+     "name": "zubehoer",
+     "material": "zubehoer",
+     "dreiecke": 868,
+     "ecken": 734,
+     "morphs": []
+    },
+    {
+     "name": "haar_dutt",
+     "material": "haar",
+     "dreiecke": 1710,
+     "ecken": 994,
+     "morphs": []
+    },
+    {
+     "name": "auge_l",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    },
+    {
+     "name": "auge_r",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    }
+   ],
+   "materialien": [
+    "auge",
+    "haar",
+    "haut",
+    "latzhose",
+    "schuhe",
+    "shirt",
+    "zubehoer"
+   ],
+   "figur": "paula",
+   "hoehe": 1.68,
+   "augenHoehe": 1.5747,
+   "beckenFaktor": 0.9336,
+   "mundHoehe": 1.5059,
+   "aus": []
+  },
+  "ankunft": {
+   "id": "ankunft",
+   "datei": "ankunft.glb",
+   "bytes": 591980,
+   "dreiecke": 13644,
+   "teile": [
+    {
+     "name": "haut",
+     "material": "haut",
+     "dreiecke": 5090,
+     "ecken": 3077,
+     "morphs": [
+      "lid_l",
+      "lid_r",
+      "jaw",
+      "smile"
+     ]
+    },
+    {
+     "name": "jacke",
+     "material": "jacke",
+     "dreiecke": 2600,
+     "ecken": 1430,
+     "morphs": []
+    },
+    {
+     "name": "kapuze",
+     "material": "jacke",
+     "dreiecke": 1300,
+     "ecken": 780,
+     "morphs": []
+    },
+    {
+     "name": "hose",
+     "material": "hose",
+     "dreiecke": 2000,
+     "ecken": 1073,
+     "morphs": []
+    },
+    {
+     "name": "schuhe",
+     "material": "schuhe",
+     "dreiecke": 768,
+     "ecken": 434,
+     "morphs": []
+    },
+    {
+     "name": "zubehoer",
+     "material": "zubehoer",
+     "dreiecke": 1118,
+     "ecken": 790,
+     "morphs": []
+    },
+    {
+     "name": "auge_l",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    },
+    {
+     "name": "auge_r",
+     "material": "auge",
+     "dreiecke": 384,
+     "ecken": 278,
+     "morphs": [],
+     "starr": "Head"
+    }
+   ],
+   "materialien": [
+    "auge",
+    "haut",
+    "hose",
+    "jacke",
+    "schuhe",
+    "zubehoer"
+   ],
+   "figur": "ankunft",
+   "hoehe": 1.78,
+   "augenHoehe": 1.6703,
+   "beckenFaktor": 0.9834,
+   "mundHoehe": 1.5966,
+   "aus": []
+  }
+ },
+ "clips": [
+  {
+   "name": "Idle_Loop",
+   "dauer": 3.125,
+   "schleife": true,
+   "bilder": 76,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Walk_Loop",
+   "dauer": 1.667,
+   "schleife": true,
+   "bilder": 41,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Jog_Fwd_Loop",
+   "dauer": 1.167,
+   "schleife": true,
+   "bilder": 29,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Sprint_Loop",
+   "dauer": 0.833,
+   "schleife": true,
+   "bilder": 21,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Walk_Carry_Loop",
+   "dauer": 2.0,
+   "schleife": true,
+   "bilder": 61,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "PickUp_Table",
+   "dauer": 1.042,
+   "schleife": false,
+   "bilder": 26,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Interact",
+   "dauer": 2.5,
+   "schleife": false,
+   "bilder": 61,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Idle_Talking_Loop",
+   "dauer": 3.667,
+   "schleife": true,
+   "bilder": 89,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Idle_TalkingPhone_Loop",
+   "dauer": 2.933,
+   "schleife": true,
+   "bilder": 89,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Yes",
+   "dauer": 2.5,
+   "schleife": false,
+   "bilder": 76,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Idle_No_Loop",
+   "dauer": 2.5,
+   "schleife": true,
+   "bilder": 76,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Idle_FoldArms_Loop",
+   "dauer": 2.5,
+   "schleife": true,
+   "bilder": 76,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Farm_Harvest",
+   "dauer": 2.5,
+   "schleife": false,
+   "bilder": 76,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Farm_Watering",
+   "dauer": 3.8,
+   "schleife": false,
+   "bilder": 115,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Farm_PlantSeed",
+   "dauer": 2.767,
+   "schleife": false,
+   "bilder": 84,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Sitting_Enter",
+   "dauer": 1.625,
+   "schleife": false,
+   "bilder": 40,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Sitting_Idle_Loop",
+   "dauer": 2.083,
+   "schleife": true,
+   "bilder": 51,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Sitting_Exit",
+   "dauer": 1.292,
+   "schleife": false,
+   "bilder": 32,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "Sitting_Talking_Loop",
+   "dauer": 3.667,
+   "schleife": true,
+   "bilder": 89,
+   "quelle": "UAL1"
+  },
+  {
+   "name": "LayToIdle",
+   "dauer": 1.533,
+   "schleife": false,
+   "bilder": 47,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Chest_Open",
+   "dauer": 1.367,
+   "schleife": false,
+   "bilder": 42,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Consume",
+   "dauer": 1.333,
+   "schleife": false,
+   "bilder": 41,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Idle_Rail_Loop",
+   "dauer": 2.5,
+   "schleife": true,
+   "bilder": 76,
+   "quelle": "UAL2"
+  },
+  {
+   "name": "Push_Loop",
+   "dauer": 3.333,
+   "schleife": true,
+   "bilder": 81,
+   "quelle": "UAL1"
+  }
+ ],
+ "animBytes": 968140
+}

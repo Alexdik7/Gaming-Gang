@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Block außen · Probe</title>
+<link rel="stylesheet" href="/src/ui/base.css">
+<style>
+  html,body{margin:0;height:100%;background:#101f39;overflow:hidden}
+  canvas{position:fixed;inset:0;display:block;touch-action:none}
+  #info{position:fixed;left:6px;bottom:6px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#fff3d6;background:rgba(2,62,36,.72);padding:4px 6px;border-radius:6px;white-space:pre;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"></div>
+<script type="module">
+/* Probe des Blocks von außen. Parameter:
+   ?v=strasse|eck|west|ost|hof|gasse|luft|bahn|einfahrt|werkstatt|sitz|dach|kai  &t=<Minute oder hh:mm>  &w=regen|klar
+   &innen=0 (Innenausbau weglassen)  &buehne=1 (echte Bühne statt der einfachen Probe-Beleuchtung)  &info=0  &m01=1 (Durchfahrten an) */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { count } from '/src/render/kit.ts';
+import { buildAussen } from '/src/render/block/aussen.ts';
+
+const P = new URLSearchParams(location.search);
+const minuteAus = s => { if (!s) return 780; if (s.includes(':')) { const [h, m] = s.split(':').map(Number); return h * 60 + m; } return Number(s); };
+const minute = minuteAus(P.get('t')), regen = P.get('w') === 'regen', sicht = P.get('v') || 'strasse';
+const canvas = document.getElementById('c');
+
+try { await Promise.all([document.fonts.load('700 64px "Barlow Condensed"'), document.fonts.load('600 64px "Barlow Condensed"')]); } catch { /* Ersatzschrift */ }
+
+let stage = null, scene, camera, renderer, glow = 0, wet = regen ? 1 : 0;
+if (P.get('buehne') === '1') {
+  const { createStage } = await import('/src/render/stage.ts');
+  stage = createStage(canvas); scene = stage.scene; camera = stage.camera; renderer = stage.renderer; stage.setQuality(2);
+} else {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.15, 200);
+  const nacht = minute < 330 || minute > 1260, abend = !nacht && minute >= 1080;
+  const S = regen ? { sky: 0x647d91, a: 0xa4b6c5, b: 0x354958, hi: nacht ? 0.45 : 1.0, sun: 0xdfe8f0, si: nacht ? 0.15 : 0.55, dir: [-0.55, 0.6, 0.58], glow: nacht ? 1 : minute >= 1000 ? 0.7 : 0.3 }
+    : nacht ? { sky: 0x101f39, a: 0x45658a, b: 0x101b29, hi: 1.0, sun: 0x9fb4d8, si: 0.6, dir: [0.4, 0.7, 0.6], glow: 1 }
+    : abend ? { sky: 0xec9671, a: 0xffb46b, b: 0x634d58, hi: 0.85, sun: 0xffc08a, si: 2.2, dir: [-0.95, 0.21, 0.22], glow: 0.6 }
+    : { sky: 0x87bce0, a: 0xfff0d5, b: 0x607581, hi: 1.0, sun: 0xffffff, si: 2.25, dir: [-0.55, 0.6, 0.58], glow: 0 };
+  if (regen && nacht) S.sky = 0x1a2738;
+  glow = S.glow;
+  scene.background = new THREE.Color(S.sky); scene.fog = new THREE.Fog(S.sky, 40, 180);
+  scene.add(new THREE.HemisphereLight(S.a, S.b, S.hi));
+  const sonne = new THREE.DirectionalLight(S.sun, S.si); sonne.position.set(4 + S.dir[0] * 60, S.dir[1] * 60, -4 + S.dir[2] * 60); sonne.target.position.set(4, 0, -4);
+  sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048); const sc = sonne.shadow.camera; sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34; sc.near = 1; sc.far = 140;
+  sonne.shadow.bias = -0.0006; sonne.shadow.normalBias = 0.035; scene.add(sonne, sonne.target);
+}
+
+const aussen = buildAussen(); scene.add(aussen.root);
+let innen = null;
+if (P.get('innen') !== '0') {
+  try { const pfad = '/src/render/block/innen.ts'; const mod = await import(/* @vite-ignore */ pfad); innen = mod.buildInnen(); scene.add(innen.root); }
+  catch (e) { console.warn('Innenausbau fehlt oder ist noch in Arbeit – Probe läuft ohne ihn.', e); }
+}
+
+const BLICK = {
+  strasse: [[4, 1.7, 5], [4, 2.9, -4]], eck: [[-5, 2.6, 13.5], [5, 5, -3]], west: [[9, 1.7, 3.2], [-60, 5, 7]], ost: [[-2, 1.7, 3.2], [60, 5, 7]],
+  hof: [[10.3, 1.7, -13.2], [2.6, 1.9, -20]], gasse: [[-1.6, 1.7, 3.2], [-1.4, 2.6, -15]], luft: [[-24, 30, 36], [3, 2, -8]],
+  bahn: [[13.5, 1.9, 0.8], [3.6, 1.5, 8]], einfahrt: [[8, 1.7, 3.4], [-12, 1.8, 8]], werkstatt: [[4.2, 1.6, -15.2], [4, 1.7, -21]],
+  dach: [[0.7, 10.75, -5], [-60, 9.5, 4]], kai: [[7.5, 1.7, 14.6], [3.5, 3.6, -4]], hafen: [[-20, 1.7, 13], [-120, 14, 22]], sitz: null,
+};
+const b = BLICK[sicht] ?? BLICK.strasse;
+const steuerung = new OrbitControls(camera, canvas);
+if (b) { camera.position.set(...b[0]); steuerung.target.set(...b[1]); }
+camera.fov = 55; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+
+const tram = aussen.tram;
+if (sicht === 'bahn' || sicht === 'sitz') tram.park(sicht !== 'sitz');
+if (sicht === 'einfahrt') void tram.arrive(16);
+const f = {
+  state: { mission: { done: P.get('m01') === '1' ? ['M01'] : [], current: null, step: 'm01.bahn', hofWeg: null } }, time: 0,
+  playerPos: { x: 4, y: 0, z: 4 }, cameraPos: { x: 0, y: 0, z: 0 }, zone: sicht === 'dach' ? 'wohnung' : 'strasse', innen: sicht === 'dach',
+  doorOpen: () => false, quality: 2, glow, wet, minute, weather: regen ? 'regen' : 'klar',
+};
+const info = document.getElementById('info'); if (P.get('info') === '0') info.style.display = 'none';
+let bilder = 0, zuletzt = performance.now();
+function bild(jetzt) {
+  let dt = Math.min(0.1, (jetzt - zuletzt) / 1000); zuletzt = jetzt; f.time += dt;
+  if (sicht === 'einfahrt' && bilder < 3) dt = 3.2;   // Einfahrt für die Aufnahme vorspulen
+  if (stage) { stage.setAmbience(minute, f.weather, f.innen, bilder < 3 ? 60 : dt); f.glow = stage.glow; f.wet = Math.max(stage.wet, wet); }
+  aussen.update(dt, f); if (innen) innen.update(dt, f);
+  if (sicht === 'sitz') { const s = tram.seatCam; camera.position.set(s.pos.x, s.pos.y, s.pos.z); camera.fov = 52; camera.updateProjectionMatrix(); camera.lookAt(s.look.x, s.look.y, s.look.z); }
+  else steuerung.update();
+  f.cameraPos.x = camera.position.x; f.cameraPos.y = camera.position.y; f.cameraPos.z = camera.position.z;
+  if (stage) { stage.update(dt, f); stage.render(dt); } else renderer.render(scene, camera);
+  bilder++;
+  if (bilder === 3) {
+    const z = count(aussen.root); const zd = count(aussen.dach); const zt = count(tram.root); const ri = renderer.info.render;
+    window.__info = { aussen: z, dach: zd, bahn: zt, innen: innen ? count(innen.root) : null, bild: { tris: ri.triangles, calls: ri.calls } };
+    info.textContent = `außen ${z.tris} Dreiecke · ${z.meshes} Meshes · ${z.mats} Materialien\nBild ${ri.triangles} Dreiecke · ${ri.calls} Aufrufe · innen ${innen ? 'ja' : 'nein'}`;
+    window.__bereit = true;
+  }
+  requestAnimationFrame(bild);
+}
+addEventListener('resize', () => { if (stage) stage.resize(); else { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); } });
+window.__aussen = aussen; window.__f = f; window.__kamera = camera;
+requestAnimationFrame(bild);
+</script>
+</body>
+</html>

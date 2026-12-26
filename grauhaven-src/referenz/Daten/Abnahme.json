@@ -1,0 +1,242 @@
+[
+  {
+    "start": "M01",
+    "kamera": "Ich",
+    "weg": "Eck 24",
+    "ausgabenCent": 0,
+    "bestaetigungen": 1,
+    "erwartet": {
+      "cent": 9300,
+      "ort": "Innenhof",
+      "kamera": "Ich",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Ich",
+    "weg": "Eck 24",
+    "ausgabenCent": 0,
+    "bestaetigungen": 3,
+    "erwartet": {
+      "cent": 9300,
+      "ort": "Innenhof",
+      "kamera": "Ich",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Ich",
+    "weg": "Eck 24",
+    "ausgabenCent": 800,
+    "bestaetigungen": 1,
+    "erwartet": {
+      "cent": 8500,
+      "ort": "Innenhof",
+      "kamera": "Ich",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Ich",
+    "weg": "Eck 24",
+    "ausgabenCent": 800,
+    "bestaetigungen": 3,
+    "erwartet": {
+      "cent": 8500,
+      "ort": "Innenhof",
+      "kamera": "Ich",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Ich",
+    "weg": "Seitengasse",
+    "ausgabenCent": 0,
+    "bestaetigungen": 1,
+    "erwartet": {
+      "cent": 9300,
+      "ort": "Innenhof",
+      "kamera": "Ich",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Ich",
+    "weg": "Seitengasse",
+    "ausgabenCent": 0,
+    "bestaetigungen": 3,
+    "erwartet": {
+      "cent": 9300,
+      "ort": "Innenhof",
+      "kamera": "Ich",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Ich",
+    "weg": "Seitengasse",
+    "ausgabenCent": 800,
+    "bestaetigungen": 1,
+    "erwartet": {
+      "cent": 8500,
+      "ort": "Innenhof",
+      "kamera": "Ich",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Ich",
+    "weg": "Seitengasse",
+    "ausgabenCent": 800,
+    "bestaetigungen": 3,
+    "erwartet": {
+      "cent": 8500,
+      "ort": "Innenhof",
+      "kamera": "Ich",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Schulter",
+    "weg": "Eck 24",
+    "ausgabenCent": 0,
+    "bestaetigungen": 1,
+    "erwartet": {
+      "cent": 9300,
+      "ort": "Innenhof",
+      "kamera": "Schulter",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Schulter",
+    "weg": "Eck 24",
+    "ausgabenCent": 0,
+    "bestaetigungen": 3,
+    "erwartet": {
+      "cent": 9300,
+      "ort": "Innenhof",
+      "kamera": "Schulter",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Schulter",
+    "weg": "Eck 24",
+    "ausgabenCent": 800,
+    "bestaetigungen": 1,
+    "erwartet": {
+      "cent": 8500,
+      "ort": "Innenhof",
+      "kamera": "Schulter",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Schulter",
+    "weg": "Eck 24",
+    "ausgabenCent": 800,
+    "bestaetigungen": 3,
+    "erwartet": {
+      "cent": 8500,
+      "ort": "Innenhof",
+      "kamera": "Schulter",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Schulter",
+    "weg": "Seitengasse",
+    "ausgabenCent": 0,
+    "bestaetigungen": 1,
+    "erwartet": {
+      "cent": 9300,
+      "ort": "Innenhof",
+      "kamera": "Schulter",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Schulter",
+    "weg": "Seitengasse",
+    "ausgabenCent": 0,
+    "bestaetigungen": 3,
+    "erwartet": {
+      "cent": 9300,
+      "ort": "Innenhof",
+      "kamera": "Schulter",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Schulter",
+    "weg": "Seitengasse",
+    "ausgabenCent": 800,
+    "bestaetigungen": 1,
+    "erwartet": {
+      "cent": 8500,
+      "ort": "Innenhof",
+      "kamera": "Schulter",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  },
+  {
+    "start": "M01",
+    "kamera": "Schulter",
+    "weg": "Seitengasse",
+    "ausgabenCent": 800,
+    "bestaetigungen": 3,
+    "erwartet": {
+      "cent": 8500,
+      "ort": "Innenhof",
+      "kamera": "Schulter",
+      "restMuster": 0,
+      "auszahlungen": 1,
+      "abgeschlossen": "M06"
+    }
+  }
+]

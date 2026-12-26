@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Bühne · Probe</title>
+<style>
+  html,body{margin:0;height:100%;height:var(--appH,100%);background:#101f39;overflow:hidden}
+  canvas{position:fixed;inset:0;display:block;touch-action:none}
+  #info{position:fixed;left:8px;bottom:8px;font:12px/1.35 ui-monospace,Menlo,monospace;color:#fff3d6;background:rgba(2,62,36,.72);padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"></div>
+<script type="module">
+/* Probe-Szene der Bühne. Parameter: ?t=<Minute oder hh:mm>&w=regen|klar&innen=0|1&blick=w|o|s|hoch&tm=ohne|neutral|aces|agx
+   &q=auto|0|1|2&lauf=<Spielminuten je Sekunde>&info=0. Tasten: ←/→ Zeit ∓30 min, R Regen, I innen, Q Qualität, L Uhr läuft. */
+import * as THREE from 'three';
+import { createStage, ambience } from '/src/render/stage.ts';
+import { std, box, bake, count, PAL } from '/src/render/kit.ts';
+
+const P = new URLSearchParams(location.search);
+const minuteAus = s => { if (!s) return 720; if (s.includes(':')) { const [h, m] = s.split(':').map(Number); return h * 60 + m; } return Number(s); };
+let minute = minuteAus(P.get('t')), wetter = P.get('w') === 'regen' ? 'regen' : 'klar', innen = P.get('innen') === '1';
+let lauf = Number(P.get('lauf') || 0);
+const blick = P.get('blick') || 'w';
+
+const stage = createStage(document.getElementById('c'));
+const TM = { ohne: THREE.NoToneMapping, neutral: THREE.NeutralToneMapping, aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping };
+if (P.get('tm')) stage.renderer.toneMapping = TM[P.get('tm')] ?? THREE.NoToneMapping;
+const q = P.get('q'); stage.setQuality(q === null || q === 'auto' ? (q === 'auto' ? 'auto' : 2) : Number(q));
+
+/* ---- Probe-Szene ---- */
+const starr = new THREE.Group();
+const gehweg = std('probe.gehweg', { color: 0xb8ab98, rough: 0.85 });
+const boden = box(60, 0.4, 40, gehweg, 0, -0.2, 6); boden.userData.cast = false; starr.add(boden);
+const terrakotta = std('probe.terrakotta', { color: PAL.terrakotta, rough: 0.9 });
+const putz = std('probe.putz', { color: PAL.putz, rough: 0.85 });
+const sandstein = std('probe.sandstein', { color: 0xe4d2b4, rough: 0.8 });
+const schiefer = std('probe.schiefer', { color: 0x3b4450, rough: 0.6 });
+const markise = std('probe.markise', { color: PAL.markise, rough: 0.85 });
+const holz = std('probe.kiste', { color: 0x2f5a45, rough: 0.65 });
+const mast = std('probe.mast', { color: 0x1e2a26, rough: 0.5 });
+const kran = std('probe.kran', { color: 0x50627a, rough: 1 });
+// Häuser wie im Bauplan: Eck 24 (Terrakotta), Nachbarn in Putz, eines 12 m hoch
+starr.add(box(12, 9.35, 12, terrakotta, 6, 4.675, -6));
+starr.add(box(12.4, 0.35, 12.4, sandstein, 6, 9.5, -6));
+starr.add(box(11, 2.6, 11, schiefer, 6, 10.9, -6));
+starr.add(box(12, 6, 12, putz, -9, 3, -6));
+starr.add(box(12, 9, 12, putz, -21, 4.5, -6));
+starr.add(box(12, 12, 12, putz, 18, 6, -6));
+starr.add(box(12.2, 0.3, 0.5, sandstein, 6, 3.3, 0.2));
+starr.add(box(8, 0.12, 1.6, markise, 4, 2.75, 0.85));
+starr.add(box(0.7, 0.5, 0.5, holz, 6.6, 0.25, 0.6)); starr.add(box(0.7, 0.5, 0.5, holz, 6.6, 0.75, 0.6)); starr.add(box(0.7, 0.5, 0.5, holz, 7.4, 0.25, 0.7));
+// Laterne
+starr.add(box(0.14, 4.2, 0.14, mast, -2, 2.1, 5.2)); starr.add(box(0.14, 4.2, 0.14, mast, -18, 2.1, 5.2));
+// Kräne in der Ferne (Nebelprobe, Westen = Hafen)
+for (const [x, z, h] of [[-70, 22, 26], [-110, 30, 34], [-150, 14, 40]]) {
+  const k = box(1.6, h, 1.6, kran, x, h / 2, z); k.userData.cast = false; starr.add(k);
+  const a = box(18, 1.2, 1.2, kran, x - 6, h - 2, z); a.userData.cast = false; starr.add(a);
+}
+// Probe-Raum im Erdgeschoss (für innen=1): Innenflächen
+const raum = new THREE.Mesh(new THREE.BoxGeometry(7.7, 2.8, 11.7), std('probe.raum', { color: 0xefe2c6, rough: 0.9, side: THREE.BackSide }));
+raum.position.set(4, 1.4, -6); raum.userData.cast = false; starr.add(raum);
+starr.add(box(7.6, 0.04, 11.6, std('probe.dielen', { color: 0x6e4f3a, rough: 0.65 }), 4, 0.02, -6));
+starr.add(box(2.6, 1.0, 0.7, std('probe.theke', { color: 0x1f4338, rough: 0.6 }), 2.2, 0.5, -8.5));
+starr.add(box(1.2, 2.0, 0.4, std('probe.regal', { color: 0x9b6b3a, rough: 0.65 }), 0.5, 1.0, -5.0));
+stage.scene.add(bake(starr, 'probe'));
+
+// Leuchtende Teile: Schaufenster (immer an, mindestens 0,35), Fenster im OG und Lampen folgen glow
+const fensterMat = std('probe.fenster', { color: 0x2b3a40, rough: 0.2, emissive: 0xffe3aa, emissiveIntensity: 0 });
+const schauMat = std('probe.schaufenster', { color: 0xe8a552, rough: 0.5, emissive: 0xffe3aa, emissiveIntensity: 0.4 });
+const lampeMat = std('probe.lampe', { color: 0xffe9c0, rough: 0.4, emissive: PAL.laterne, emissiveIntensity: 0 });
+const leucht = new THREE.Group();
+for (const x of [1.65, 6.35]) { const m = box(2.5, 2.0, 0.06, schauMat, x, 1.5, 0.02); leucht.add(m); }
+for (const x of [1.5, 4.5, 7.5, 10.5]) for (const y of [5.0, 8.0]) leucht.add(box(1.2, 1.8, 0.06, fensterMat, x, y, 0.02));
+for (const x of [-12, -9, -6]) leucht.add(box(1.2, 1.8, 0.06, fensterMat, x, 4.2, 0.02));
+for (const x of [-2, -18]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), lampeMat); l.position.set(x, 4.35, 5.2); leucht.add(l); }
+leucht.traverse(o => { o.castShadow = false; });
+stage.scene.add(leucht);
+
+// Figur 1,8 m (beweglich)
+const figur = new THREE.Group(); figur.userData.keep = true;
+const stoff = std('probe.figur', { color: 0x3f5546, rough: 0.85 }), haut = std('probe.haut', { color: 0xc98f6b, rough: 0.7 });
+const rumpf = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 1.0, 6, 14), stoff); rumpf.position.y = 0.78;
+const kopf = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), haut); kopf.position.y = 1.66;
+for (const m of [rumpf, kopf]) { m.castShadow = true; m.receiveShadow = true; figur.add(m); }
+stage.scene.add(figur);
+
+function stelle() {
+  if (innen) { figur.position.set(3.2, 0.04, -6.5); stage.camera.position.set(6.6, 1.6, -1.6); stage.camera.lookAt(1.6, 1.1, -9); }
+  else {
+    figur.position.set(8, 0, 3.4);
+    if (blick === 'o') { stage.camera.position.set(-12, 1.65, 3.0); stage.camera.lookAt(20, 6, 2); }
+    else if (blick === 's') { stage.camera.position.set(4, 1.65, 1.2); stage.camera.lookAt(-2, 7, 16); }
+    else if (blick === 'hoch') { stage.camera.position.set(4, 1.65, 6); stage.camera.lookAt(10, 14, 14); }
+    else { stage.camera.position.set(15, 1.65, 2.7); stage.camera.lookAt(-25, 4.4, 0.9); }
+  }
+}
+stelle();
+
+/* ---- Messpunkte: Farbe im Bild an bekannten Weltpunkten (Eichung gegen die Tabelle) ---- */
+const PUNKTE = { boden: [11, 0, 5.2], bodenFern: [-6, 0, 3.2], schatten: [3.5, 0, 1.0], terrakotta: [3.2, 3.9, 0], putz: [-9.5, 2.4, 0] };
+const gl = stage.renderer.getContext(); const px = new Uint8Array(5 * 5 * 4); const v = new THREE.Vector3();
+function messe() {
+  const out = {}; const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  for (const [name, p] of Object.entries(PUNKTE)) {
+    v.set(p[0], p[1], p[2]).project(stage.camera);
+    if (v.z > 1 || Math.abs(v.x) > 0.98 || Math.abs(v.y) > 0.98) { out[name] = null; continue; }
+    const x = Math.round((v.x * 0.5 + 0.5) * w) - 2, y = Math.round((v.y * 0.5 + 0.5) * h) - 2;
+    gl.readPixels(x, y, 5, 5, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let r = 0, g = 0, b = 0; for (let i = 0; i < 25; i++) { r += px[i * 4]; g += px[i * 4 + 1]; b += px[i * 4 + 2]; }
+    out[name] = '#' + [r, g, b].map(c => Math.round(c / 25).toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+  return out;
+}
+
+const info = document.getElementById('info'); if (P.get('info') === '0') info.style.display = 'none';
+const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+const hx = n => '#' + n.toString(16).padStart(6, '0').toUpperCase();
+const A = ambience(minute, wetter); const farbe = new THREE.Color(); const grund = new THREE.Color(0xb8ab98);
+let bilder = 0, zuletzt = performance.now(), zeit = 0, qWahl = 0;
+function bild() {
+  const jetzt = performance.now(); const dt = Math.min(0.05, (jetzt - zuletzt) / 1000); zuletzt = jetzt; zeit += dt;
+  if (lauf) minute = (minute + lauf * dt) % 1440;
+  stage.setAmbience(minute, wetter, innen, dt);
+  stage.setFocus(figur.position);
+  ambience(minute, stage.wet > 0.5 && wetter === 'regen' ? 1 : wetter === 'regen' ? 1 : 0, A);
+  // Leuchtmaterialien und Nässe so, wie Block/Requisiten es später tun
+  fensterMat.emissive.setHex(A.window); fensterMat.emissiveIntensity = stage.glow * 1.1;
+  schauMat.emissive.setHex(A.window); schauMat.emissiveIntensity = 0.35 + 0.55 * stage.glow;
+  lampeMat.emissiveIntensity = stage.glow * 1.6;
+  gehweg.roughness = 0.85 - 0.5 * stage.wet; gehweg.color.copy(grund).multiplyScalar(1 - 0.25 * stage.wet);
+  stage.update(dt, { time: zeit, cameraPos: stage.camera.position, playerPos: figur.position, innen, zone: innen ? 'laden' : 'strasse',
+    quality: stage.info().quality, glow: stage.glow, wet: stage.wet, minute, weather: wetter, state: null, doorOpen: () => false });
+  stage.render(dt);
+  bilder++;
+  if (bilder === 4 || (window.__bereit && bilder % 30 === 0)) {
+    window.__mess = messe(); window.__info = stage.info(); window.__zahl = count(stage.scene);
+    window.__licht = { minute, wetter, innen, sky: hx(A.sky), street: hx(A.street), sunI: +A.sunI.toFixed(2), hemiI: +A.hemiI.toFixed(2), glow: +stage.glow.toFixed(2), wet: +stage.wet.toFixed(2) };
+    window.__bereit = true;
+  }
+  if (bilder % 15 === 0) {
+    const i = stage.info();
+    info.textContent = `${hhmm(minute)} ${wetter}${innen ? ' innen' : ''}  glow ${stage.glow.toFixed(2)} nass ${stage.wet.toFixed(2)}\n` +
+      `${i.fps} B/s  ${i.frameMs} ms (95 %: ${i.p95Ms})  PR ${i.pixelRatio}  Q${i.quality}\n${i.tris} Dreiecke  ${i.calls} Aufrufe`;
+  }
+  requestAnimationFrame(bild);
+}
+requestAnimationFrame(bild);
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') minute = (minute + 30) % 1440; else if (e.key === 'ArrowLeft') minute = (minute + 1410) % 1440;
+  else if (e.key === 'r') wetter = wetter === 'regen' ? 'klar' : 'regen'; else if (e.key === 'i') { innen = !innen; stelle(); }
+  else if (e.key === 'q') { const w = ['auto', 2, 1, 0][qWahl++ % 4]; stage.setQuality(w); } else if (e.key === 'l') lauf = lauf ? 0 : 20;
+});
+window.__stage = stage; window.__setze = (m, w, i) => { minute = m; if (w) wetter = w; if (i !== undefined) { innen = i; stelle(); } };
+</script>
+</body>
+</html>

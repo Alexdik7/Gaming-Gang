@@ -1,0 +1,104 @@
+/* Krautkiez – Grundlage der Oberfläche. Token aus docs/STIL-UI.md (Baubuch Kapitel 2). Nur die Projektleitung ändert diese Datei. */
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("/assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("/assets/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("/assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("/assets/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url("/assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("/assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  /* Farben – Baubuch Z. 47–52 */
+  --c-bg: #102C30;            /* Hintergrund (Bild: #09282D) */
+  --c-bg-aktiv: #104C38;      /* aktive Fläche, gewählter Zustand */
+  --c-karte: #144044;         /* Zeile/Kachel/Zurück-Kreis – aus 05-06/05-07 gemessen */
+  --c-karte-druck: #1B4E52;   /* Karte gedrückt – abgeleitet */
+  --c-chip: rgba(16, 44, 48, .90);   /* HUD-Chips über der 3D-Welt (Bild #0C2A2C) */
+  --c-schleier: rgba(16, 44, 48, .72); /* Abdunklung hinter Blättern */
+  --c-text: #FFF3D6;          /* Text und Symbole */
+  --c-text2: #B8D4D2;         /* Unterzeile – aus 05-07 gemessen (#B2D5D7) */
+  --c-gold: #EFC14E;          /* Geld, Bestätigung (Bild #ECC04C) */
+  --c-gold-text: #102C30;     /* Schrift auf Gold */
+  --c-ziel: #94E8B4;          /* Ziel, Interaktion, Oberzeile, Pfeile, Werte */
+  --c-warn: #F57963;          /* Warnung, Fehler */
+  --c-inaktiv: #54748A;       /* gesperrt, immer mit Schloss + Grund */
+  --c-kontur: rgba(148, 232, 180, .35); /* 1,5 px Kontur an Chips (02-AB) */
+  /* Marke – aus 03-E gemessen */
+  --c-tanne: #023E24; --c-muetze: #FEC119; --c-feder: #FEF2DA; --c-linie: #02232A; --c-wortschatten: #CE9700;
+  /* Schrift – Baubuch Z. 54, lokale WOFF2 + OFL-Datei */
+  --f-titel: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-text: "Inter", system-ui, sans-serif;
+  --fs-titel: 32px;    /* Barlow Condensed 700, Zeilenhöhe 36 */
+  --fs-abschnitt: 24px;/* Barlow Condensed 600, Zeilenhöhe 28 */
+  --fs-zahl: 18px;     /* Inter 700, tabular-nums */
+  --fs-dialog: 17px;   /* Inter 500, Zeilenhöhe 24 – auch Zeilentitel (dort 600) */
+  --fs-taste: 16px;    /* Inter 600 */
+  --fs-zusatz: 14px;   /* Inter 400, Zeilenhöhe 20 */
+  --fs-oberzeile: 13px;/* Inter 700, Versalien, letter-spacing .02em – aus Bild abgeleitet */
+  /* Maße – Baubuch Z. 56 */
+  --rand: 16px; --abstand: 12px; --ziel-min: 44px;
+  --r-panel: 18px; --r-pille: 999px; --r-klein: 10px;
+  --g-aktion: 72px; --g-telefon: 52px; --g-kamera: 48px; --g-zurueck: 48px;
+  --h-zeile: 77px; --h-haupt: 56px; --h-chip: 46px; --g-kachel: 108px; --strich: 2.5px;
+  --stick: 120px; --stick-knopf: 48px; --stick-tot: 10px;
+  --safe-o: env(safe-area-inset-top, 0px); --safe-u: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  /* Zeiten – Baubuch Z. 56, 73 */
+  --t-tipp: 80ms; --t-menue: 220ms; --t-telefon: 350ms; --t-greifen: 400ms; --t-geld: 450ms;
+  --t-abschluss: 1200ms; --t-rang: 2500ms; --t-kamera: 450ms; --t-gespraech: 500ms; --t-rueck: 350ms; --t-tuer: 400ms;
+  --kurve: cubic-bezier(.2, .8, .2, 1);
+}
+.taste:active { transform: scale(.94); transition: transform var(--t-tipp); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition-property: opacity !important; } }
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-bg); color: var(--c-text); font: 400 var(--fs-zusatz)/1.43 var(--f-text);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; touch-action: none; -webkit-text-size-adjust: 100%; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+/* Die Oberfläche liegt über der Welt und fängt nur an Bedienelementen Eingaben ab. */
+#ui { position: fixed; left: 0; top: 0; width: 100%; height: var(--app-h, 100%); pointer-events: none; overflow: hidden; }
+#ui > * { pointer-events: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+.aus { display: none !important; }
+
+/* ---------- Bausteine (Klassen sind fest, Bildschirme setzen sie nur zusammen) ---------- */
+.taste { pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-width: var(--ziel-min); min-height: var(--ziel-min); }
+.kreis { border-radius: 50%; background: rgba(16, 44, 48, .92); border: var(--strich) solid var(--c-kontur); color: var(--c-text); }
+.haupt { pointer-events: auto; display: flex; align-items: center; justify-content: center; width: 100%; height: var(--h-haupt); border-radius: var(--r-panel);
+  background: var(--c-gold); color: var(--c-gold-text); font: 600 var(--fs-taste)/1 var(--f-text); }
+.haupt:active { transform: scale(.94); transition: transform var(--t-tipp); }
+.haupt[disabled], .haupt.gesperrt { background: var(--c-inaktiv); color: var(--c-text); }
+.neben { pointer-events: auto; display: flex; align-items: center; justify-content: center; width: 100%; height: var(--h-haupt); border-radius: var(--r-panel);
+  border: var(--strich) solid var(--c-kontur); color: var(--c-text); font: 600 var(--fs-taste)/1 var(--f-text); }
+.chip { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; height: var(--h-chip); padding: 0 16px; border-radius: var(--r-pille);
+  background: var(--c-chip); border: 1.5px solid var(--c-kontur); font: 700 var(--fs-zahl)/1 var(--f-text); font-variant-numeric: tabular-nums; color: var(--c-text); }
+/* Vollbild-Blatt (Menü, Handy-App): deckt die Welt ganz ab */
+.blatt { pointer-events: auto; position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--c-bg);
+  padding: calc(var(--safe-o) + var(--rand)) calc(var(--safe-r) + var(--rand)) calc(var(--safe-u) + var(--rand)) calc(var(--safe-l) + var(--rand)); }
+/* Fokus-Blatt: oben bleibt die 3D-Welt sichtbar (52 %), unten Text und Tasten */
+.fokus { pointer-events: none; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.fokus > .unten { pointer-events: auto; background: linear-gradient(transparent, var(--c-bg) 56px); padding: 72px calc(var(--safe-r) + var(--rand)) calc(var(--safe-u) + var(--rand)) calc(var(--safe-l) + var(--rand)); display: flex; flex-direction: column; gap: var(--abstand); }
+.kopf { display: flex; align-items: center; gap: 14px; flex: none; }
+.zurueck { pointer-events: auto; width: var(--g-zurueck); height: var(--g-zurueck); border-radius: 50%; background: var(--c-karte); color: var(--c-text); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.zurueck.pille { width: auto; padding: 0 16px 0 10px; border-radius: var(--r-pille); gap: 4px; font: 600 var(--fs-taste)/1 var(--f-text); background: var(--c-chip); border: 1.5px solid var(--c-kontur); }
+.oberzeile { font: 700 var(--fs-oberzeile)/1 var(--f-text); letter-spacing: .02em; text-transform: uppercase; color: var(--c-ziel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titel { font: 700 var(--fs-titel)/36px var(--f-titel); margin: 20px 0 0; color: var(--c-text); }
+.abschnitt { font: 600 var(--fs-abschnitt)/28px var(--f-titel); margin: 0; color: var(--c-text); }
+.unterzeile { font: 400 var(--fs-zusatz)/20px var(--f-text); color: var(--c-text2); margin: 0; }
+.bild { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--c-karte); margin-top: 28px; flex: none; display: block; }
+.liste { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; display: flex; flex-direction: column; gap: var(--abstand); margin: 22px 0 var(--abstand); padding: 0; }
+.zeile { pointer-events: auto; position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--h-zeile); padding: 0 16px; border-radius: var(--r-panel); background: var(--c-karte); text-align: left; width: 100%; flex: none; color: var(--c-text); }
+.zeile:active { background: var(--c-karte-druck); }
+.zeile.gewaehlt { background: var(--c-bg-aktiv); }
+.zeile > .txt { flex: 1 1 auto; min-width: 0; }
+.zeile .zt { font: 600 var(--fs-dialog)/22px var(--f-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.zeile .zu { font: 400 var(--fs-zusatz)/20px var(--f-text); color: var(--c-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.zeile .wert { font: 700 var(--fs-zahl)/1 var(--f-text); color: var(--c-ziel); font-variant-numeric: tabular-nums; flex: none; }
+.zeile .status { font: 600 var(--fs-taste)/1 var(--f-text); color: var(--c-ziel); flex: none; }
+.zeile .winkel { color: var(--c-ziel); flex: none; display: inline-flex; }
+.zeile.gesperrt { color: var(--c-inaktiv); } .zeile.gesperrt .zu { color: var(--c-inaktiv); }
+.sym { width: 24px; height: 24px; flex: none; display: inline-block; }
+.sym svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: var(--strich); stroke-linecap: round; stroke-linejoin: round; }
+.ein { animation: ein var(--t-menue) var(--kurve) both; }
+.ein-unten { animation: einUnten var(--t-telefon) var(--kurve) both; }
+@keyframes ein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes einUnten { from { transform: translateY(100%); } to { transform: none; } }

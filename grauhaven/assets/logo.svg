@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Krautkiez – Möwe Kalle">
+  <!-- Marke von Krautkiez: Möwe Kalle mit Hafenmütze. Eigene Zeichnung, von Hand gesetzt (Maße: docs/STIL-UI.md, Abschnitt 5). -->
+  <!-- tools/icons.mjs macht daraus die App-Symbole: Kachel ohne Rundung, Kopf (Gruppe "kalle") je nach Symbol verkleinert. -->
+  <rect id="kachel" width="100" height="100" rx="23" fill="#023E24"/>
+  <g id="kalle">
+    <!-- Kopf und Hals -->
+    <path fill="#FEF2DA" d="M21 51L12.5 66L26 68.5L15 74.5L24 76L13 93H69.5C66.2 86.5 62.4 79.5 60 70.5C59.6 68.8 60.4 67.6 62 67L70 61L74.6 46.5L72 35L66 28L20 45Z"/>
+    <!-- Mützenkuppel mit fünf Rippen -->
+    <path fill="#FEC119" d="M15 34C15.6 19.5 27 7.5 40 7.5C49.6 7.5 58.2 11.3 63 17.5C64.8 19.8 65.8 22.4 66 25.5L65 28L14 44Z"/>
+    <g fill="#023E24">
+      <path d="M36.2 9.6Q23.4 16.5 19.9 36L22.1 36Q24.8 17 37 9.9Z"/>
+      <path d="M38.2 9Q30.2 16.5 28.9 32.5L31.1 32.5Q31.6 17 39 9.2Z"/>
+      <path d="M40.1 8.9Q39.2 18 38.9 29.5L41.1 29.5Q40.6 18 40.9 8.9Z"/>
+      <path d="M42.1 9.2Q47.3 15.5 49.4 26.5L51.6 26.5Q48.6 15 42.9 9.1Z"/>
+      <path d="M44.1 9.9Q54.2 14.5 58.9 24L61.1 24Q55.6 13.6 44.9 9.6Z"/>
+    </g>
+    <!-- Mützenbund: grüner Rand als Spalt, darüber das goldene Band mit neun Rippen -->
+    <path fill="none" stroke="#023E24" stroke-width="17.2" stroke-linecap="round" d="M10 47Q41 32.5 74.5 27"/>
+    <path fill="none" stroke="#FEC119" stroke-width="14" stroke-linecap="round" d="M10 47Q41 32.5 74.5 27"/>
+    <path fill="none" stroke="#023E24" stroke-width="1.5" stroke-linecap="round" d="M15.3 38.7L19.7 47.3M21.4 36.2L25.6 44.8M27.7 33.8L31.7 42.5M33.9 31.6L37.6 40.4M40.3 29.5L43.8 38.5M46.6 27.7L49.8 36.7M53.1 25.9L56.1 35.1M59.5 24.4L62.2 33.6M66.1 23L68.6 32.3"/>
+    <!-- Schnabel: oben mit Haken, unten schmale Sichel, gelber Streifen läuft als Mundwinkel in die Wange -->
+    <path fill="#FEC119" d="M66 49.5C73 45.4 83 46 88 50C92.6 53.6 95 59 94.5 65.5C93 63.6 91 62.6 89 62.4C80 66.4 66 66.2 55 63.2L50 60.4L46 59.4C54 58.2 61.5 56 66 49.5Z"/>
+    <!-- Grinsen und Trennlinie im Schnabel -->
+    <path fill="none" stroke="#02232A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M44 55C41.6 56.4 41 59 43.4 60C45.6 60.8 48 60 50.2 60.6C62 63.6 76 63.4 89 62"/>
+    <!-- Auge, Braue, Unterlid -->
+    <ellipse cx="52" cy="46.5" rx="4" ry="5.3" fill="#02232A"/>
+    <path fill="#02232A" d="M42.4 43.4C47 39.6 56 38.9 62 39.7C65.2 40.1 68.2 39.9 70.4 38.6C70.4 41.6 67.6 43.2 63.6 43C56.6 42.6 49.6 42.8 42.4 43.4Z"/>
+    <path fill="none" stroke="#02232A" stroke-width="1.8" stroke-linecap="round" d="M69 42C68.6 47 66.2 51 63 53C60 54.8 56 55.3 53 55"/>
+  </g>
+</svg>

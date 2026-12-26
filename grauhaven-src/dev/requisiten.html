@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Requisiten · Probe</title>
+<style>
+  html,body{margin:0;height:100%;background:#101f39;overflow:hidden}
+  canvas{position:fixed;inset:0;display:block;touch-action:none}
+  #info{position:fixed;left:8px;bottom:8px;font:12px/1.35 ui-monospace,Menlo,monospace;color:#fff3d6;background:rgba(2,62,36,.72);padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"></div>
+<script type="module">
+/* Probe der Requisiten, der Flora 001 und der Möwe Kalle.
+   ?v=toepfe|topf1|topf2|topf3|topfboden|tisch|dinge|briefkasten|kalle|kalleflug
+   &t=<hh:mm> (Standard 15:00) &st=<Stufen, z. B. 123> &pf=1 (Glocke gepflückt) &brot=1 (Kalle trägt) &g=<Geste>
+   &vor=<Sekunden vorspulen> &info=0. Zeit läuft in festen Schritten (gleiche Eingabe = gleiches Bild). */
+import * as THREE from 'three';
+import { createStage } from '/src/render/stage.ts';
+import { std, box, boxAt, bake, count } from '/src/render/kit.ts';
+import { POINTS, FURNITURE, NAV_NODES } from '/src/world/layout.ts';
+import { SIM } from '/src/domain/sim.ts';
+import { createProps } from '/src/render/props/index.ts';
+import { createKalle } from '/src/render/figures/kalle.ts';
+
+const Q = new URLSearchParams(location.search);
+const v = Q.get('v') || 'toepfe';
+const minuteAus = s => { if (!s) return 15 * 60; const [h, m] = s.split(':').map(Number); return h * 60 + (m || 0); };
+const minute = minuteAus(Q.get('t'));
+const stage = createStage(document.getElementById('c'));
+stage.setQuality(2);
+const knoten = id => NAV_NODES.find(n => n.id === id).pos;
+const moebel = id => FURNITURE.find(f => f.id === id);
+
+/* ---- Attrappe der Dachwohnung: Westwand mit Fenster, Fensterbank, Küche, Tisch, Boden ---- */
+const starr = new THREE.Group();
+const putz = std('probe.putz', { color: 0xead9b8, rough: 0.92 });
+const holz = std('probe.holz', { color: 0x7a5a3e, rough: 0.65 });
+const holzH = std('probe.holzhell', { color: 0xb08a5e, rough: 0.6 });
+const weissL = std('probe.lack', { color: 0xf1e8d6, rough: 0.5 });
+const dunkel = std('probe.kueche', { color: 0x24433a, rough: 0.6 });
+const metall = std('probe.kasten', { color: 0x3c5a4c, rough: 0.5, metal: 0.3 });
+const fb = moebel('m:fensterbank'), ti = moebel('m:tisch'), ku = moebel('m:kueche');
+const B = (x0, x1, y0, y1, z0, z1, m) => boxAt({ x0, x1, y0, y1, z0, z1 }, m);
+starr.add(B(0, 8, 8.9, 9, -7, -3, holz));                                  // Dielen
+starr.add(B(-0.15, 0.15, 9, 9.9, -7, -3, putz));                           // Brüstung
+starr.add(B(-0.15, 0.15, 9.9, 12, -7, -6.25, putz)); starr.add(B(-0.15, 0.15, 9.9, 12, -4.2, -3, putz));
+starr.add(B(-0.15, 0.15, 11.45, 12, -6.25, -4.2, putz));
+starr.add(B(0, 8, 9, 12, -7.15, -6.85, putz));                             // Nordwand
+// Fensterrahmen und Sprossen
+for (const z of [-6.25, -5.225, -4.2]) starr.add(B(-0.05, 0.03, 9.9, 11.45, z - 0.03, z + 0.03, weissL));
+starr.add(B(-0.05, 0.03, 11.39, 11.45, -6.25, -4.2, weissL)); starr.add(B(-0.05, 0.03, 9.9, 9.94, -6.25, -4.2, weissL));
+// Fensterbank: Heizkörper darunter, Brett obenauf (Oberkante = Y der Töpfe)
+starr.add(B(fb.x0, fb.x1 - 0.12, fb.y0 + 0.12, fb.y1 - 0.12, fb.z0 + 0.2, fb.z1 - 0.2, weissL));
+starr.add(B(fb.x0 - 0.02, fb.x1, fb.y1 - 0.04, fb.y1, fb.z0, fb.z1, holzH));
+// Küchenzeile und Arbeitstisch
+starr.add(boxAt({ ...ku, y1: ku.y1 - 0.04 }, dunkel)); starr.add(B(ku.x0, ku.x1 + 0.02, ku.y1 - 0.04, ku.y1, ku.z0, ku.z1 + 0.02, holzH));
+starr.add(B(ti.x0, ti.x1, ti.y1 - 0.04, ti.y1, ti.z0, ti.z1, holzH));
+for (const x of [ti.x0 + 0.05, ti.x1 - 0.05]) for (const z of [ti.z0 + 0.05, ti.z1 - 0.05]) starr.add(B(x - 0.03, x + 0.03, 9, ti.y1 - 0.04, z - 0.03, z + 0.03, holz));
+// Briefkasten an der Ostwand des Flurs (Schlitz zeigt nach Westen)
+const bk = POINTS['p:briefkasten'];
+starr.add(B(bk.x + 0.14, bk.x + 0.4, 0, 2.6, bk.z - 1.2, bk.z + 1.2, putz));
+starr.add(B(bk.x - 0.02, bk.x + 0.14, bk.y - 0.3, bk.y + 0.1, bk.z - 0.17, bk.z + 0.17, metall));
+starr.add(B(bk.x - 0.025, bk.x - 0.015, bk.y + 0.012, bk.y + 0.03, bk.z - 0.12, bk.z + 0.12, std('probe.schlitz', { color: 0x10201a, rough: 0.8 })));
+starr.add(B(bk.x - 2, bk.x + 0.4, -0.1, 0, bk.z - 1.2, bk.z + 1.2, holz));
+// Schautisch für die Einzelstücke (liegt abseits bei X = 20)
+starr.add(B(0.15, 0.5, 10.53, 10.57, -6.25, -5.6, holzH));                       // Probe-Brett für die zweite Möwe
+starr.add(B(19, 21.6, 0.96, 1, -1.4, 0.4, holzH)); starr.add(B(19, 21.6, 1, 2.6, -1.5, -1.4, putz));
+stage.scene.add(bake(starr, 'probe'));
+
+/* ---- Spielstand ---- */
+const s = SIM.newGame(7, 'probe');
+const st = (Q.get('st') || '123').split('').map(Number);
+s.pots.forEach((p, i) => { p.stage = st[i] ?? 3; p.zeichen = i + 1; p.gepflueckt = Q.get('pf') === '1' && p.stage === 3; });
+s.clock.minute = minute; s.weather = 'klar';
+if (v === 'tisch') { s.mission.step = 'm05.tisch'; s.mission.done = ['M01', 'M02', 'M03', 'M04']; s.inventory.glocke001 = 1; s.pots[2].gepflueckt = true; }
+else if (v === 'briefkasten') { s.mission.step = 'm01.haustuer'; }
+else { s.mission.step = 'm03.fenster'; s.mission.done = ['M01', 'M02']; }
+
+const props = createProps(); stage.scene.add(props.root);
+props.sync(s);
+const kalles = [];
+const neuerKalle = () => { const k = createKalle(); stage.scene.add(k.root); kalles.push(k); return k; };
+
+/* ---- Blicke ---- */
+const cam = stage.camera; let innen = true; let fokus = POINTS['p:topf2'];
+const auge = id => { const k = knoten(id); return new THREE.Vector3(k.x, k.y + 1.6, k.z); };
+const schau = (pos, ziel, fov) => { cam.position.copy(pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(ziel.x, ziel.y, ziel.z); fokus = ziel; };
+const hand = (x, y, z, ry = 0) => { const h = new THREE.Group(); h.position.set(x, y, z); h.rotation.y = ry; stage.scene.add(h); return h; };
+let vor = Number(Q.get('vor') ?? 1.2);
+const danach = [];   // Aktionen nach dem Vorspulen
+
+if (v === 'toepfe') {
+  const f = props.focusPoint('fensterbank');
+  schau(new THREE.Vector3(3.25, 10.5, -5.0), { x: f.x, y: f.y - 0.62, z: f.z }, 60);
+} else if (/^topf[123]$/.test(v)) {
+  const f = props.focusPoint(v); const a = auge('k:fenster');
+  schau(new THREE.Vector3(a.x + 0.02, f.y + 0.22, f.z + 0.02), { x: f.x, y: f.y - 0.1, z: f.z }, 50);
+} else if (v === 'topfboden') {
+  const wer = Q.get('topf') || 'topf2';
+  props.turnPot(wer, true); vor = 0.8;
+  const a = auge('k:fenster'); const f = props.focusPoint(wer);
+  schau(new THREE.Vector3(a.x, f.y + 0.1, a.z), { x: f.x, y: f.y - 0.12, z: f.z }, 46);
+} else if (v === 'tisch') {
+  props.on({ t: 'item', item: 'muster001', delta: 1 });       // fertige Schachtel steht kurz auf dem Tisch
+  const f = props.focusPoint('tisch');
+  schau(new THREE.Vector3(f.x - 0.06, f.y + 0.4, f.z + 0.62), { x: f.x - 0.055, y: f.y - 0.12, z: f.z + 0.02 }, 46);
+  vor = 0.6;
+} else if (v === 'briefkasten') {
+  innen = false;
+  const f = props.focusPoint('briefkasten');
+  schau(new THREE.Vector3(f.x - 0.95, f.y + 0.22, f.z + 0.35), { x: f.x, y: f.y - 0.16, z: f.z }, 46);
+} else if (v === 'dinge') {
+  innen = true;
+  // alle tragbaren Dinge hängen an Probe-Händen über dem Schautisch; feste Stücke liegen daneben
+  const y = 1.0;
+  props.carry('koffer', hand(20.3, y + 0.5, -1.05, Math.PI / 2 + 0.25));
+  props.carry('pizza', hand(20.14, y, -0.5, Math.PI + 0.2));
+  const hh = hand(20.47, y + 0.09, -0.5, 0.15); hh.rotation.x = -0.3; props.carry('handy', hh);
+  const hb = hand(20.62, y + 0.085, -0.52, -0.2); hb.rotation.x = -0.3; props.carry('brief', hb);
+  props.carry('schachtel', hand(20.02, y, -0.12, Math.PI - 0.4));
+  props.carry('broetchen', hand(20.2, y + 0.02, -0.1, 0.6));
+  props.carry('schluessel', hand(20.36, y + 0.085, -0.1, 0.5));
+  // Umschlag und lose Glocke über eigene Bauer (im Spiel liegen sie fest an ihrem Platz)
+  import('/src/render/props/dinge.ts').then(d => {
+    const u = d.baueUmschlag(); u.position.set(20.56, y + 0.004, -0.1); u.rotation.y = 1.2; stage.scene.add(u);
+    const g = d.baueGlockeLose(); g.position.set(20.2, y, 0.14); g.rotation.y = -1.5; stage.scene.add(g);
+  });
+  schau(new THREE.Vector3(20.3, 1.95, 1.0), { x: 20.3, y: 1.02, z: -0.5 }, 60);
+} else if (v === 'kalle') {
+  const sims = POINTS['n:kalle_sims'];
+  // unten: sitzt und schaut zur Kamera; oben (auf einem Probe-Brett): mit dem halben Brötchen im Schnabel
+  const k = neuerKalle(); k.perch(sims, Math.PI / 2 - 0.85);
+  if (Q.get('brot') === '1') k.carry(true);
+  const g = Q.get('g'); if (g) danach.push(() => { k.play(g); });
+  const k2 = neuerKalle(); k2.perch({ x: sims.x + 0.02, y: sims.y + 0.64, z: sims.z + 0.02 }, Math.PI / 2 + 1.0); k2.carry(Q.get('brot') !== '0');
+  if (Q.get('blick') !== '0') { k.lookAt({ x: 1.75, y: 10.45, z: -5.9 }); k2.lookAt({ x: 1.75, y: 10.9, z: -5.2 }); }
+  schau(new THREE.Vector3(1.78, 10.52, -5.86), { x: sims.x, y: sims.y + 0.5, z: sims.z + 0.02 }, 50);
+  vor = Number(Q.get('vor') ?? 1.0);
+} else if (v === 'kalleflug') {
+  innen = false;
+  // drei Möwen in drei Abschnitten desselben Flugs (Abheben, Schlag, Gleiten) – jede startet später
+  const a = { x: 30.9, y: 12, z: 0 }, b = { x: 32.5, y: 12.15, z: -0.3 };
+  const stufen = [[0.5, 0.0], [1.2, 0.95], [2.05, 1.9]];
+  for (const [zeit, hoch] of stufen) {
+    const k = neuerKalle(); k.perch({ x: a.x, y: a.y + hoch, z: a.z }, Math.PI / 2);
+    k.__start = 2.4 - zeit; k.__ziel = { x: b.x, y: b.y + hoch, z: b.z };
+  }
+  if (Q.get('brot') === '1') kalles.forEach(k => k.carry(true));
+  vor = 2.4;
+  schau(new THREE.Vector3(33.3, 13.5, 3.3), { x: 31.75, y: 13.2, z: -0.1 }, 52);
+}
+
+/* ---- Bildschleife mit festem Zeitschritt ---- */
+const info = document.getElementById('info'); if (Q.get('info') === '0') info.style.display = 'none';
+const DT = 1 / 30; let zeit = 0, bilder = 0, fertigBei = -1;
+const ctx = () => ({ state: s, time: zeit, cameraPos: cam.position, playerPos: fokus, innen, zone: innen ? 'wohnung' : 'strasse',
+  quality: 2, glow: stage.glow, wet: stage.wet, minute, weather: 'klar', doorOpen: () => false });
+function schritt(dt) {
+  zeit += dt;
+  for (const k of kalles) {
+    if (k.__start !== undefined && zeit >= k.__start && !k.__los) { k.__los = true; k.flyTo(k.__ziel, Math.PI / 2, 2.6); }
+    k.update(dt);
+  }
+  props.update(dt, ctx());
+}
+function bild() {
+  stage.setAmbience(minute, 'klar', innen, DT);
+  stage.setFocus(fokus);
+  if (zeit < vor) { while (zeit < vor) schritt(DT); for (const f of danach) f(); const nach = Number(Q.get('nach') || 0); let n = 0; while (n < nach) { schritt(DT); n += DT; } }
+  else if (Q.get('lauf') === '1') schritt(DT);
+  stage.update(DT, ctx());
+  stage.render(DT);
+  bilder++;
+  if (bilder === 4) {
+    const r = stage.renderer.info.render;
+    const zahlK = kalles.length ? count(kalles[0].root) : null;
+    // eigener Anteil an Zeichenaufrufen und Dreiecken: ein Bild ohne, eins mit Requisiten und Möwen (Schatten-Durchlauf zählt mit)
+    const ri = stage.renderer.info; const mess = an => { props.root.visible = an; for (const k of kalles) k.root.visible = an; ri.reset(); stage.render(DT); return { calls: ri.render.calls, tris: ri.render.triangles }; };
+    const ohne = mess(false), mit = mess(true);
+    window.__zahl = { requisiten: count(props.root), kalle: zahlK, bild: stage.info(), anteil: { aufrufe: mit.calls - ohne.calls, dreiecke: mit.tris - ohne.tris } };
+    window.__bereit = true;
+    const i = stage.info();
+    info.textContent = `${v}  Requisiten ${window.__zahl.requisiten.tris} Dr. / ${window.__zahl.requisiten.meshes} Meshes` +
+      (zahlK ? `\nKalle ${zahlK.tris} Dr. / ${zahlK.meshes} Meshes` : '') + `\nBild ${i.tris} Dr. / ${i.calls} Aufrufe`;
+  }
+  requestAnimationFrame(bild);
+}
+requestAnimationFrame(bild);
+window.__props = props; window.__kalles = kalles; window.__stage = stage; window.__s = s;
+</script>
+</body>
+</html>

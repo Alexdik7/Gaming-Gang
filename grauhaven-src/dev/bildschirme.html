@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Bildschirme · Probe</title>
+<style>
+  #hinten { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  #probe { position: fixed; left: 8px; top: 50%; z-index: 99; font: 12px/1.3 ui-monospace, Menlo, monospace; color: #fff3d6; background: rgba(2, 62, 36, .8); padding: 4px 6px; border-radius: 6px; pointer-events: none; max-width: 60%; white-space: pre-wrap; }
+  #probe:empty { display: none; }
+  .dev-toast { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); z-index: 90; }
+</style>
+</head>
+<body>
+<img id="hinten" alt="">
+<div id="ui"></div>
+<div id="probe"></div>
+<script type="module">
+/* Probe der Bildschirme mit Attrappen-Host und Beispiel-Zustand (kein Spiel, kein WebGL).
+   Parameter: ?s=<Bildschirm>&z=<Lage>&arg=<Text>&bild=<Referenzbild-ID>&fehler=1 (Befehle werden abgelehnt)&update=1&leer=1 (kein Spiel)&probe=0
+   Lagen: start | m01 | m02 | m04 | m04b | m04c | m05 | m05t | m05x | m06 | m06a | m06k | frei | arm */
+import '/src/ui/base.css';
+import { SCREENS } from '/src/ui/screens/index.ts';
+import { h } from '/src/ui/dom.ts';
+
+const P = new URLSearchParams(location.search);
+const name = P.get('s') || 'start';
+const lage = P.get('z') || (name === 'start' ? 'start' : 'm01');
+const BILD = { start: '01-C', editor: '04-B', fensterbank: '05-03', tisch: '05-04', uebergabe: '05-05', shop: '02-AB', brief: '02-AB', bett: '02-CD', pause: '02-AB', tagesbericht: '02-AB', einstellungen: '02-AB' };
+document.getElementById('hinten').src = '/referenz/Bilder/' + (P.get('bild') || BILD[name] || '01-C') + '.jpg';
+
+/* ---------- Beispiel-Zustand nach src/domain/types.ts ---------- */
+const topf = (id, stage, zeichen, mehr = {}) => ({ id, flora: '001', stage, zeichen, untersucht: false, fotografiert: false, gepflueckt: false, ...mehr });
+const LOOK = { template: 'C', name: 'Lina', anrede: 'sie', haut: 3, frisur: 'dutt', haarfarbe: 0, augen: 0, bart: 'kein', brille: false, statur: 0, groesse: 1.7, jacke: 1, hose: 1, schuhe: 1 };
+const UMSCHLAG = { id: 'rcpt:m01:umschlag', cent: 8000, text: 'Wilhelms Umschlag', day: 1, minute: 1045 };
+const AUFTRAG = { id: 'order:benno-001', von: 'benno', item: 'muster001', menge: 1, preisCent: 1300, ort: 'hof', status: 'aktiv' };
+function zustand(l) {
+  const s = {
+    schemaVersion: 1, worldId: 'grauhaven-lokal', slotId: 'probe', mode: 'einzel', revision: 1, seed: 7,
+    clock: { day: 1, minute: 17 * 60 + 20, total: 0 }, weather: 'regen',
+    player: { pos: { x: 4, y: 0, z: 4 }, yaw: 0, safe: { x: 4, y: 0, z: 4 }, zone: 'strasse', look: null, origin: null },
+    camera: 'schulter', cent: 0, inventory: {}, pots: [topf('topf1', 1, 1), topf('topf2', 2, 2), topf('topf3', 3, 3)],
+    mission: { current: 'M01', step: 'm01.brief', done: [], hofWeg: null }, flags: {}, contacts: [], messages: [], orders: [], receipts: [],
+    seenCommands: [], album: [], phone: { freigeschaltet: false, apps: [] }, today: { start: 0, einnahmen: 0, ausgaben: 0, uebergaben: 0 },
+    stats: { schritte: 0, spielSek: 0 }, settings: { musik: 0.7, stimmen: 1, umgebung: 0.55, untertitel: true, wenigerBewegung: false, testmodus: P.get('test') === '1' },
+  };
+  const nachBrief = () => { s.cent = 8000; s.inventory = { brief: 1, schluessel: 1 }; s.receipts = [UMSCHLAG]; s.today.einnahmen = 8000; };
+  const figur = () => { nachBrief(); s.player.look = { ...LOOK }; s.player.origin = l === 'm06k' ? 'kiezkind' : 'neuanfang'; s.weather = 'klar'; s.phone = { freigeschaltet: true, apps: ['chat', 'einstellungen'] }; };
+  const fertig = (...m) => { s.mission.done = m; };
+  if (l === 'm02') { nachBrief(); fertig('M01'); s.mission = { ...s.mission, current: 'M02', step: 'm02.spiegel' }; }
+  if (l.startsWith('m04')) {
+    figur(); fertig('M01', 'M02', 'M03'); s.mission = { ...s.mission, current: 'M04', step: 'm04.toepfe' }; s.clock.minute = 17 * 60 + 52;
+    if (l === 'm04b') { s.pots[0].untersucht = true; }
+    if (l === 'm04c') { s.pots[0].untersucht = s.pots[0].fotografiert = true; s.pots[1].untersucht = s.pots[1].fotografiert = true; s.pots[2].untersucht = true; }
+  }
+  if (l.startsWith('m05') || l.startsWith('m06') || l === 'frei' || l === 'arm') {
+    figur(); fertig('M01', 'M02', 'M03', 'M04'); s.pots.forEach(p => { p.untersucht = p.fotografiert = true; }); s.clock.minute = 18 * 60 + 10;
+    s.mission = { ...s.mission, current: 'M05', step: 'm05.glocke' };
+  }
+  if (l === 'm05t') { s.mission.step = 'm05.tisch'; s.pots[2].gepflueckt = true; s.inventory.glocke001 = 1; }
+  if (l.startsWith('m06') || l === 'frei' || l === 'arm') {
+    fertig('M01', 'M02', 'M03', 'M04', 'M05'); s.pots[2].gepflueckt = true; s.inventory.muster001 = 1; s.clock.minute = 18 * 60 + 40;
+    s.mission = { ...s.mission, current: 'M06', step: 'm06.benno', hofWeg: 'laden' }; s.orders = [{ ...AUFTRAG }];
+  }
+  if (l === 'm05x') { fertig('M01', 'M02', 'M03', 'M04', 'M05'); s.mission = { ...s.mission, current: 'M06', step: 'm06.hof' }; s.pots[2].gepflueckt = true; s.orders = [{ ...AUFTRAG }]; }
+  if (l === 'm06a') { s.orders[0].status = 'angeboten'; s.mission.step = 'm06.auftrag'; }
+  if (l === 'frei' || l === 'arm') {
+    fertig('M01', 'M02', 'M03', 'M04', 'M05', 'M06'); s.mission = { current: null, step: 'frei', done: s.mission.done, hofWeg: 'laden' };
+    s.orders[0].status = 'erledigt'; s.inventory.muster001 = 0; s.cent = 9300; s.today = { start: 0, einnahmen: 9300, ausgaben: 0, uebergaben: 1 };
+    s.receipts.push({ id: 'rcpt:order:benno-001', cent: 1300, text: 'Benno · 1 Muster', day: 1, minute: 1125 }); s.clock.minute = 21 * 60 + 35;
+  }
+  if (l === 'arm') { s.cent = 500; }
+  return s;
+}
+let S = P.get('leer') === '1' || lage === 'start' ? null : zustand(lage);
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const horcher = [];
+let nr = 0;
+
+/* ---------- Attrappen-Sitzung: kleinste Regeln, damit sich die Abläufe durchspielen lassen ---------- */
+async function send(b) {
+  await warte(Number(P.get('dauer') || 220));
+  if (P.get('fehler') === '1' && !['SetSetting', 'SetCamera'].includes(b.t)) return { ok: false, reason: 'zu_weit', hint: 'Du stehst zu weit weg. Geh näher ran und versuch es noch einmal.', events: [] };
+  const ev = []; const s = S; const no = (reason, hint) => ({ ok: false, reason, hint, events: [] });
+  const buche = (id, cent, text) => { s.cent += cent; s.receipts.push({ id, cent, text, day: s.clock.day, minute: s.clock.minute }); if (cent > 0) s.today.einnahmen += cent; else s.today.ausgaben += -cent; ev.push({ t: 'money', delta: cent, total: s.cent, receipt: id }); };
+  const pot = () => s.pots.find(p => p.id === b.pot);
+  switch (b.t) {
+    case 'OpenEnvelope': if (s.receipts.some(r => r.id === UMSCHLAG.id)) return { ok: true, repeated: true, events: [] }; buche(UMSCHLAG.id, 8000, 'Wilhelms Umschlag'); s.inventory.brief = 1; s.inventory.schluessel = 1; s.mission.step = 'm01.dach'; ev.push({ t: 'letter' }); break;
+    case 'ConfirmCharacter': if (s.player.origin && s.player.origin !== b.origin) return no('ungueltig', 'Die Herkunft steht fest.'); s.player.look = b.look; s.player.origin = b.origin; if (!s.mission.done.includes('M02')) s.mission.done.push('M02'); ev.push({ t: 'character' }); break;
+    case 'ExaminePot': pot().untersucht = true; break;
+    case 'PhotographPot': pot().fotografiert = true; ev.push({ t: 'photo', pot: b.pot, n: s.pots.filter(p => p.fotografiert).length }); if (s.pots.every(p => p.fotografiert)) s.mission.step = 'm04.paula'; break;
+    case 'PickBell': if (pot().stage !== 3) return no('nicht_reif'); pot().gepflueckt = true; s.inventory.glocke001 = 1; s.mission.step = 'm05.tisch'; break;
+    case 'PackSample': if (!s.inventory.glocke001) return no('fehlt', 'Dir fehlt die blaue Glocke.'); s.inventory.glocke001 = 0; s.inventory.muster001 = 1; s.mission.done.push('M05'); s.mission.step = 'm06.auftrag'; break;
+    case 'ReplaceSample': s.inventory.muster001 = 1; break;
+    case 'DeliverSample': { const o = s.orders.find(x => x.id === b.order); if (!o || o.status !== 'aktiv') return no('falscher_schritt'); if (!s.inventory.muster001) return no('fehlt'); s.inventory.muster001 = 0; o.status = 'erledigt'; buche('rcpt:order:benno-001', o.preisCent, 'Benno · 1 Muster'); s.today.uebergaben++; ev.push({ t: 'delivered', order: o.id, cent: o.preisCent, npc: 'benno' }); s.mission.step = 'frei'; s.mission.done.push('M06'); break; }
+    case 'BuyItem': if (s.cent < 800) return no('kein_geld'); s.inventory.topf = (s.inventory.topf || 0) + 1; buche('rcpt:shop:topf:' + s.inventory.topf, -800, 'Eck 24 · Terrakottatopf'); ev.push({ t: 'bought', item: 'topf', cent: -800 }); break;
+    case 'Sleep': ev.push({ t: 'day', day: s.clock.day, report: { ...s.today, ende: s.cent } }); s.clock.day++; s.clock.minute = 8 * 60; s.today = { start: s.cent, einnahmen: 0, ausgaben: 0, uebergaben: 0 }; break;
+    case 'SetSetting': s.settings[b.key] = b.value; break;
+    case 'SetCamera': s.camera = b.choice; break;
+    default: return no('unbekannt');
+  }
+  s.revision++;
+  for (const e of ev) for (const f of horcher) f(e);
+  requestAnimationFrame(auffrischen);
+  return { ok: true, events: ev };
+}
+const session = {
+  get state() { return S; }, world: null, send, step() {}, on(fn) { horcher.push(fn); return () => horcher.splice(horcher.indexOf(fn), 1); }, pause() {}, paused: true,
+  async save() { await warte(200); return P.get('fehler') !== '1'; },
+  exportJson() { return JSON.stringify({ schemaVersion: 1, app: 'krautkiez', state: S }, null, 1); },
+  async importJson(text) { await warte(200); try { const o = JSON.parse(text); if (!o.state || o.schemaVersion !== 1) return { ok: false, fehler: 'Der Stand hat Schema-Version ' + o.schemaVersion + ', diese App kennt nur Version 1.' }; S = o.state; return { ok: true }; } catch { return { ok: false, fehler: 'Kein gültiges JSON.' }; } },
+  setPlayerPose() {},
+};
+const protokoll = [];
+const notiere = t => { protokoll.push(t); if (P.get('probe') !== '0') document.getElementById('probe').textContent = protokoll.slice(-4).join('\n'); };
+const host = {
+  session() { if (!S) throw new Error('Es läuft noch kein Spiel.'); return session; },
+  previewLook(l) { window.__look = l; }, focus(w, a) { notiere('focus ' + w + (a ? ' ' + a : '')); },
+  async turnPot(p, an) { notiere('turnPot ' + p + ' ' + an); await warte(250); },
+  async portrait() { throw new Error('kein Brustbild in der Probe'); }, snapshot() { return ''; },
+  sound(n) { window.__ton = (window.__ton || []).concat(n); }, setVolume(k, v) { notiere('setVolume ' + k + ' ' + v); }, setQuality(q) { notiere('setQuality ' + q); },
+  perf() { return { fps: 58.4, frameMs: 17.1, p95Ms: 21.6, tris: 184000, calls: 96, pixelRatio: 1.5, quality: 2 }; },
+  async startGame(m) { notiere('startGame ' + m); await warte(400); if (P.get('fehler') === '1') throw new Error('Der Spielstand ließ sich nicht öffnen.'); S = zustand('m01'); },
+  appVersion: '0.1.0', updateReady() { return P.get('update') === '1'; }, async applyUpdate() { notiere('applyUpdate'); await warte(300); },
+  mapData() { return { du: { x: 0, y: 0, z: 0 }, ziel: null, route: [] }; },
+};
+
+/* ---------- kleinste Bühne: Stapel aus Bildschirmen, Zurück mit Esc ---------- */
+const ui = document.getElementById('ui');
+const stapel = [];
+function auffrischen() { if (S) for (const e of stapel) e.view.refresh?.(S); }
+function oeffne(id, arg) {
+  return new Promise(fertig => {
+    const eintrag = { id, view: null };
+    const ctx = {
+      host, state: () => { if (!S) throw new Error('kein Spiel'); return S; },
+      close(r) { const i = stapel.indexOf(eintrag); if (i < 0) return; stapel.splice(i, 1); eintrag.view.dispose?.(); eintrag.view.el.remove(); notiere('zu: ' + id + ' → ' + JSON.stringify(r ?? null)); fertig(r); },
+      toast(t, art) { const el = h('div', { class: 'chip dev-toast' }, t); ui.append(el); notiere('toast(' + (art || 'info') + '): ' + t); setTimeout(() => el.remove(), 2400); },
+      say: async l => { notiere('say ' + l.name + ': ' + l.text); }, openPhone(a) { notiere('openPhone ' + (a || '')); }, open: (i, a) => oeffne(i, a),
+    };
+    eintrag.view = SCREENS[id](ctx, arg);
+    eintrag.view.el.style.zIndex = String(20 + stapel.length);
+    stapel.push(eintrag); ui.append(eintrag.view.el);
+    eintrag.nr = ++nr;
+  });
+}
+function zurueck() {
+  const e = stapel[stapel.length - 1]; if (!e) return false;
+  if (e.view.onBack?.()) return true;
+  if (e.view.closable === false) return true;
+  e.view.el.querySelector('.zurueck')?.dispatchEvent(new Event('dev-zu'));
+  return false;
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') zurueck(); });
+setInterval(auffrischen, 1000);
+window.__probe = { oeffne, zurueck, stapel, host, get S() { return S; }, protokoll, send };
+const META = JSON.stringify({ slotId: 'a', revision: 12, day: 1, minute: 18 * 60 + 45, cent: 9300, mission: 'M06', name: 'Lina', savedAt: Date.now(), schemaVersion: 1 });
+oeffne(name, P.get('arg') ?? (name === 'start' && P.get('stand') === '1' ? META : undefined));
+document.fonts.ready.then(() => { window.__bereit = true; });
+</script>
+</body>
+</html>
