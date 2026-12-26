@@ -96,7 +96,7 @@ export const wald = {
     const K = t.st.hecke; if (!t.hk || t.hk.length !== K.n || t.hk.R !== t.st.R) { const L = this.strecke(t), alt = t.hk; if (!L.length) return; t.hk = Array.from({ length: K.n }, (_, i) => { const s = L[Math.min(L.length - 1, Math.floor(L.length * (i + .5) / K.n))], q = this.P.at(s, {}); return { id: this.seq++, s, x: q.x, y: q.y, n: K.stiche, z: 0, ab: T, L: K.L, gr: t.tiers[0] }; }); t.hk.R = t.st.R; this.emit('hecke', { t, alt }); }
     for (const h of t.hk) {
       if (h.n <= 0) { if (T >= h.ab) { h.n = K.stiche; this.emit('waechst', { t, h }); } else continue; } if (--h.z > 0) continue; h.z = Math.max(4, Math.round(K.gap / (1 + this.eile(t)))); let n = 0;
-      for (const g of this.gels) { if (g.dead || h.n <= 0 || g.zug?.luft || Math.abs(g.s - h.s) > h.L + big(g) * 14) continue; h.n--; n++; this.hit(g, K.D, t, { by: 'dorn', dt: 0, bx: K.bx }); } if (n) this.emit('sticht', { h }); if (h.n <= 0) { h.ab = T + K.nach; this.emit('welkt', { h }); } this.sweep();
+      for (const g of this.gels) { if (g.dead || h.n <= 0 || g.zug?.luft || Math.abs(this.P.kan(g.s) - this.P.kan(h.s)) > h.L + big(g) * 14) continue; h.n--; n++; this.hit(g, K.D, t, { by: 'dorn', dt: 0, bx: K.bx }); } if (n) this.emit('sticht', { h }); if (h.n <= 0) { h.ab = T + K.nach; this.emit('welkt', { h }); } this.sweep();
     }
   },
   // Würgeranken: packen das stärkste Gelee und drücken es platt. Große Brocken brauchen viel länger.
@@ -150,7 +150,7 @@ export const wald = {
     this.emit('biene', { t, L }); for (const g of L) { this.kleb(t, t.st, g, 1); this.hit(g, K.D, t, { by: 'biene', dt: 0, bx: K.bx }); } this.sweep();
   },
   kugeln(T) {
-    for (const k of this.kug) { if (T >= k.bis) { k.weg = 1; continue; } if (T < k.ab) continue; const a = this.P.von(k.s), b = this.P.bis(k.s); k.s += k.dir * 560 / HZ; if (k.s >= b) { k.s = b; k.dir = -1; } else if (k.s <= a) { k.s = a; k.dir = 1; } this.P.at(k.s, k); for (const g of this.gels) { if (g.dead || Math.abs(g.s - k.s) > 16 + big(g) * 12 || k.hit.get(g) > T) continue; k.hit.set(g, T + tk(.6)); this.hit(g, k.D, k.t, { by: 'blitz', dt: 0, bx: 3 }); } }
+    for (const k of this.kug) { if (T >= k.bis) { k.weg = 1; continue; } if (T < k.ab) continue; const a = this.P.von(k.s), b = this.P.bis(k.s); k.s += k.dir * 560 / HZ; if (k.s >= b) { k.s = b; k.dir = -1; } else if (k.s <= a) { k.s = a; k.dir = 1; } this.P.at(k.s, k); for (const g of this.gels) { if (g.dead || Math.abs(this.P.auf(g.s, k.s) - k.s) > 16 + big(g) * 12 || k.hit.get(g) > T) continue; k.hit.set(g, T + tk(.6)); this.hit(g, k.D, k.t, { by: 'blitz', dt: 0, bx: 3 }); } }
     if (this.kug.some(k => k.weg)) this.kug = this.kug.filter(k => !k.weg); this.sweep();
   },
   // Verzögerte Treffer. Liefert true, wenn der Eintrag hierher gehört.

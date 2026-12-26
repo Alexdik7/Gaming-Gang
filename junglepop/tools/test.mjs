@@ -1,5 +1,5 @@
 // node --test tools/test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs'; import test from 'node:test'; import assert from 'node:assert/strict';
 import { World } from '../js/sim/world.js'; import { BAL, GELS, DIFF, tk } from '../js/config.js'; import { ROUNDS, FIRST } from '../js/data/rounds.js'; import { S, E, I, H, M, EXTRA, hpOf, layers } from '../js/data/gels.js';
 import { HEROES, HERO_IDS, needXp, roundXp, stage } from '../js/data/heroes.js'; import { zieh, karteOf, fuerSieg, SELTEN_IDS } from '../js/data/sofort.js'; import { ALT, ALT_V } from './alt-runden.mjs';
 import { TOWERS, TOWER_IDS, HELFER, ABIL, abilOf, abilsOf, slotOf, stats, blockReason, totalCost } from '../js/data/towers.js'; import { FORMS, look, LOOK, gradOf, points, HALT } from '../js/data/endformen.js'; import { Profil, epRunde, epKosten } from '../js/data/erfahrung.js'; import { MAPS, MAP_IDS, mapOf, BAHN, vor } from '../js/data/map.js'; import { REGELN, REGEL_IDS, medaille, klasseOf, KLASSEN } from '../js/data/regeln.js'; import { play, REF } from './bot.mjs';
@@ -211,11 +211,24 @@ test('Technik-Affen: Laden mitten in der Partie ergibt dasselbe wie Durchspielen
 });
 // ───── Karten und Wasser ─────
 test('Karten: Weg von Rand zu Rand, gute Plätze frei, genug Platz an Land und auf dem Wasser', () => {
-  assert.deepEqual(MAP_IDS, ['lichtung', 'strand', 'dorf', 'fluss', 'tempel', 'pilz', 'wasserfall', 'vulkan', 'sumpf', 'hoehle']); assert.equal(mapOf('gibtsnicht').id, 'lichtung');
-  for (const id of MAP_IDS) { const M = MAPS[id], w = W({ map: id }), rand = ([x, y]) => x === 0 || y === 0 || x === M.w || y === M.h, WG = M.pts2 ? [M.pts, M.pts2] : [M.pts]; for (const T of WG) assert.ok(rand(T[0]) && rand(T.at(-1)), id); assert.equal(M.path.n, WG.length); assert.equal(M.path.bogen.length, WG.reduce((s, T) => s + T.length - 2, 0)); assert.ok(M.path.bogen.every((s, i, L) => s > M.path.von(s) && s < M.path.bis(s) && (!i || s > L[i - 1])));
+  assert.deepEqual(MAP_IDS, ['lichtung', 'strand', 'dorf', 'schnecke', 'zucker', 'fluss', 'tempel', 'pilz', 'brezel', 'wasserfall', 'vulkan', 'sumpf', 'hoehle']); assert.equal(mapOf('gibtsnicht').id, 'lichtung');
+  for (const id of MAP_IDS) { const M = MAPS[id], w = W({ map: id }), rand = ([x, y]) => x === 0 || y === 0 || x === M.w || y === M.h, WG = M.pts2 ? [M.pts, M.pts2] : [M.pts]; for (const T of WG) assert.ok(rand(T[0]) && rand(T.at(-1)) !== !!M.mitte, id); assert.equal(M.path.n, WG.length); assert.equal(M.path.bogen.length, WG.reduce((s, T) => s + T.length - 2, 0)); assert.ok(M.path.bogen.every((s, i, L) => s > M.path.von(s) && s < M.path.bis(s) && (!i || s > L[i - 1])));
     for (const k in M.spots) assert.equal(w.why(...M.spots[k]), '', `${id} ${k}`); assert.ok(M.name && M.stufe && M.info); let land = 0, see = 0; for (let y = 32; y < 560; y += 20) for (let x = 32; x < 1000; x += 20) { land += w.canPlace(x, y); see += w.canPlace(x, y, 'kapitaen'); if (w.canPlace(x, y) || w.canPlace(x, y, 'kapitaen')) assert.ok(w.canPlace(x, y, 'angler'), 'Angler darf überall hin'); assert.ok(!(w.canPlace(x, y) && w.canPlace(x, y, 'kapitaen'))); } assert.ok(land > 150, id + land); assert.ok(M.nass ? see > 90 : !see, id + see);
     const g = gel(w, 1, 0); g.s = 0; run(w, 60); assert.ok(g.leak, 'läuft bis zum Ausgang'); const v = World.load(JSON.parse(JSON.stringify(w.save()))); assert.equal(v.map.id, id); }
   const alt = W().save(); delete alt.map; assert.equal(World.load(alt).map.id, 'lichtung', 'Stände von früher'); assert.ok(MAPS.strand.path.len > MAPS.lichtung.path.len && MAPS.fluss.path.len < MAPS.lichtung.path.len && MAPS.wasserfall.path.len < MAPS.fluss.path.len, 'schwerer = kürzer');
+});
+test('Gemeinsame Wegstücke: Was dort liegt, trifft die Gelees beider Wege, am Ausgang zählt es einmal', () => {
+  const w = W({ map: 'zucker' }), P = w.P, q = {}, z = {}, gleich = (a, b) => { P.at(a, q); P.at(b, z); return Math.hypot(q.x - z.x, q.y - z.y) < 2; }; assert.equal(P.n, 2); assert.ok(P.gem); assert.deepEqual(P.aus, [0]); assert.ok(!MAPS.pilz.path.gem && MAPS.pilz.path.aus.length === 2);
+  const L = P.teile[1].len, vor = P.ab[1] + 900, ende = P.ab[1] + L - 40, mitte = P.ab[1] + 2500; assert.ok(P.kan(vor) < BAHN && gleich(vor, P.kan(vor)), 'große Runde'); assert.ok(P.kan(ende) < BAHN && gleich(ende, P.kan(ende)), 'Ausgang'); assert.equal(P.kan(mitte), mitte, 'an der Torte getrennt'); assert.ok(P.auf(2500, mitte) < 0); assert.ok(Math.abs(P.auf(900, vor) - vor) < 1e-6);
+  const f = B(w, 'falle', ...MAPS.zucker.spots.trommel, 0); assert.ok(f); f.cool = 1e9; for (const [s, n] of [[900, 2], [2500, 1]]) { const v = W({ map: 'zucker' }), t = B(v, 'falle', 40, 370, 0); t.cool = 1e9; v.haufen(t, s, 9); for (const a of P.ab) gel(v, 1, a + s - 40); run(v, 1.2); assert.equal(v.gels.filter(g => !g.dead).length, 2 - n, `Stacheln bei ${s}`); }
+  const r = W({ map: 'zucker', regel: 'rueck', diff: 'schwer' }); assert.ok(r.P.gem && r.P.aus.length === 1);
+});
+test('Karten nach Zeichnungen: Brücken liegen auf Kreuzungen, das Ziel darf in der Mitte liegen, alle Bilder sind da', () => {
+  for (const id of MAP_IDS) { const M = MAPS[id]; if (!M.bild) continue; for (const e of ['', '-rand']) assert.ok(existsSync(new URL(`../assets/boden/${id}${e}.webp`, import.meta.url)), id + e); assert.ok(M.gap && M.pts.length > 30); }
+  const hud = readFileSync(new URL('../js/ui/hud.js', import.meta.url), 'utf8').match(/VORSCHAU = \[([^\]]+)/)[1]; for (const id of MAP_IDS) assert.ok(hud.includes(`'${id}'`), id + ' fehlt in der Kartenauswahl');
+  const P = MAPS.brezel.path, a = {}, b = {}, kr = []; for (const [s, w] of MAPS.brezel.bruecke) { P.at(s, a); let n = 0; for (let t = 0; t < P.len; t += 4) { if (Math.abs(t - s) < 150) continue; P.at(t, b); if (Math.hypot(a.x - b.x, a.y - b.y) < 6) { n = 1; kr.push(t); assert.ok(MAPS.brezel.bruecke.every(([u, v]) => Math.abs(u - t) > v), 'der untere Weg hat dort keine Brücke'); } } assert.ok(n, `Kreuzung bei ${s}`); }
+  const R = mapOf('brezel', true); R.path.at(R.bruecke[0][0], a); P.at(MAPS.brezel.bruecke[0][0], b); assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 2, 'rückwärts am selben Ort');
+  const w = W({ map: 'schnecke' }); assert.equal(w.why(512, 252), MAPS.schnecke.sagt.fels); assert.ok(w.vf > W().vf, 'lange Wege, schnellere Gelees'); const g = gel(w, 1, w.P.len - 80), l = w.lives; run(w, 3); assert.ok(g.leak && w.lives === l - 1);
 });
 test('Zwei Wege: abwechselnd besetzt, jeder läuft seinen eigenen bis zum Ende, wer weiter ist, zählt', () => {
   const w = W({ map: 'pilz' }), P = w.P, q = {}; assert.equal(P.n, 2); for (const [i, T] of [MAPS.pilz.pts, MAPS.pilz.pts2].entries()) { P.at(P.ab[i], q); assert.deepEqual([q.x, q.y], T[0]); P.at(P.bis(P.ab[i]), q); assert.deepEqual([q.x, q.y], T.at(-1)); } assert.ok(P.dist(...MAPS.pilz.kreuz) < 2);
@@ -397,7 +410,7 @@ test('Aufbaukurs Helfer: Frühe Ernte, Vitamine, Lange Stacheln, Nachbarschaft, 
   const v = mitW(['f22'], { lives: 50 }), t = B(v, 'obst', 357, 235); for (let i = 0; i < 10; i++) { v.reife(t); if (i === 9) assert.equal(v.lives, 50); v.nimm(v.korb.at(-1)); } assert.equal(v.lives, 51); assert.equal(World.load(JSON.parse(JSON.stringify(v.save()))).mal.kz, 10);
   const S = L => { const w = mitW(L), t = B(w, 'falle', 357, 235), m = gel(w, 12, w.P.len / 2), h = m.hp; w.haufen(t, w.P.len / 2, 5, {}); w.stich(w.dorn.at(-1), m); return h - m.hp; }; assert.ok(S(['f30']) > S([]), S(['f30']) + ' statt ' + S([]));
   const N = L => { const d = mitW(L), n = B(d, 'nuss', 151, 228); return [1, 2].map(() => { nah(d, 'dorf', 151, 228); return n.eil; }); }, n0 = N([]), n1 = N(['f32']); assert.equal(n1[0], n0[0]); assert.ok(Math.abs(n1[1] - n0[1] - .03) < 1e-9, n0 + ' ' + n1);
-  for (const id of MAP_IDS) { const w = mitW(['fK'], { map: id }); w.do({ a: 'start' }); assert.equal(w.dorn.filter(p => p.saat).length, w.P.ab.length, id); assert.ok(w.dorn.every(p => p.n === 5)); }
+  for (const id of MAP_IDS) { const w = mitW(['fK'], { map: id }); w.do({ a: 'start' }); assert.equal(w.dorn.filter(p => p.saat).length, w.P.aus.length, id); assert.ok(w.dorn.every(p => p.n === 5)); }
   const l = mitW(['fK']); l.do({ a: 'start' }); l.spawns = [{ at: 1e9, c: 1 }]; l.si = 0; l.gels = []; const g = gel(l, 1, l.P.len - 80); lauf(l, 60); assert.ok(g.dead && !g.leak); assert.doesNotThrow(() => World.load(JSON.parse(JSON.stringify(l.save()))));
 });
 test('Aufbaukurs Helden: gleich bereit, Aussicht, Dickschädel, saubere Arbeit, Ansporn, Adlerblick, Gedächtnis', () => {

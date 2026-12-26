@@ -2,6 +2,23 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.21.0: Schneckenhaus, Zuckerbäckerei, Brezelbahn
+
+Planer mit Kiko ohne Wissen (`KARTE=schnecke PLAN=1 node tools/balance.mjs 24 0/2 schwer`), die beiden alten Karten zum Vergleich am selben Tag:
+
+| Karte | Stufe | Weg | Schwer | Mittel | Affen haben Platz |
+|---|---|---:|---:|---:|---:|
+| Schneckenhaus | Anfänger | 3.287 | 17/24 | 12/12 | etwa 46 |
+| Zuckerbäckerei | Anfänger | 3.129 | 14/24 | 12/12 | etwa 38 |
+| Brezelbahn | Fortgeschritten | 2.857 | 17/24 | 12/12 | etwa 60 |
+| Lichtung | Anfänger | 1.653 | 15/24 | – | etwa 70 |
+| Pilzwald | Fortgeschritten | 1.758 | 4/24 | – | etwa 60 |
+
+- Die Wege sind fast doppelt so lang. Damit sich die Runden nicht ziehen, laufen die Gelees dort 15 % schneller (`tempo: 1.15`). Auf Schwer kostet das höchstens ein paar Siege: Schneckenhaus 20 → 17, Zuckerbäckerei 16 → 14, Brezelbahn 17 → 17 von 24 (bei 24 Partien ist das kaum mehr als Zufall).
+- **Ehrlich:** Die Brezelbahn ist für „Fortgeschritten“ eher leicht, weil fast jeder Platz den Weg zweimal erreicht. Der Pilzwald ist für den Bot dagegen sehr schwer.
+- Der Abstand zum Weg ist auf diesen Karten 60 statt 66, weil die gezeichneten Wege schmaler sind.
+- „Mittel“ ist ohne das höhere Tempo gemessen, „Schwer“ damit.
+
 ## v0.20.0: Meisterkurs
 
 Planer mit Kiko auf Schwer (`KARTE=sumpf WISSEN=alle PLAN=1 node tools/balance.mjs 40 0/2 schwer`). „nichts“ und „Aufbaukurs“ auf Sumpf, Vulkan und Höhle mit 16 Partien, der Rest mit 20:

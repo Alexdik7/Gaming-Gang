@@ -146,14 +146,14 @@ Vom Nutzer am 25.12. freigegeben (Vergleich in `VERGLEICH-BEDIENUNG.md`), eingeb
 
 | Schwierigkeit | Karten |
 |---|---|
-| Anfänger | Lichtung · Bananenstrand · Baumhausdorf |
-| Fortgeschritten | Flussschleife · Alter Tempel · Pilzwald |
-| Schwer | Wasserfall · Vulkanhang · Nebelsumpf |
-| Experte | Kristallhöhle · Wipfelbrücken · Gelee-Fabrik |
+| Anfänger | Lichtung · Bananenstrand · Baumhausdorf · Schneckenhaus · Zuckerbäckerei |
+| Fortgeschritten | Flussschleife · Alter Tempel · Pilzwald · Brezelbahn · Weichenbahnhof · Piratenbucht |
+| Schwer | Wasserfall · Vulkanhang · Nebelsumpf · Maulwurfshügel · Gletschergipfel |
+| Experte | Kristallhöhle · Vier Winde · Wipfelbrücken · Gelee-Fabrik |
 
-Fertig: Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle.
+Fertig: Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle, Schneckenhaus, Zuckerbäckerei, Brezelbahn.
 
-Besonderheiten: Wasserflächen (✅), wegräumbare Hindernisse gegen Geld (✅), mehrere Wege (✅), Sichtblocker (✅), Lava (✅), Nebel als Tarnung (✅).
+Besonderheiten: Wasserflächen (✅), wegräumbare Hindernisse gegen Geld (✅), mehrere Wege (✅), Sichtblocker (✅), Lava (✅), Nebel als Tarnung (✅), Brücken über den eigenen Weg (✅), Ziel mitten auf der Karte (✅), gemeinsame Wegstücke (✅).
 
 **Sonderregeln (✅ v0.12.0, je Karte eine Medaille):** Nur eine Klasse · Volle Kasse (festes Startgeld ohne Einnahmen) · Rückwärts · Gemischte Runden (schwere Gelees früher) · Knappe Kasse · Zähe Brocken (doppelt) · Ein Leben (kein Verkaufen, kein Held, kein Wissen)
 
