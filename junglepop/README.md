@@ -3,7 +3,7 @@
 Eigenes Tower-Defense: freche Affen gegen Gelee-Monster in Schichten. Querformat, iPhone zuerst.
 Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.md` · Balance und Prüfergebnisse: `docs/BALANCE.md`
 
-**Stand v0.15.0 = Schritt 7, Etappe 2. Neu: die letzten vier Helden Bruno Brocken, Suri, Luna sowie Pip und Pop. Damit sind alle 22 Affen und alle 10 Helden da:** sieben Karten (Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall), Leicht 40 / Mittel 60 / Schwer 80 Runden, 22 Affen mit 330 Ausbauten, 10 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 44 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
+**Stand v0.16.0 = Schritt 7 fertig. Neu: die Karten Vulkanhang, Nebelsumpf und Kristallhöhle.** Zehn Karten (Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle), Leicht 40 / Mittel 60 / Schwer 80 Runden, 22 Affen mit 330 Ausbauten, 10 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 44 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
 
 ## Bedienung
 - **Eine Zeile unten:** links die Fähigkeiten, rechts Leben, Münzen, Runde und Pause. Auf der Karte liegt nichts, das prüft der Browsertest auf fünf Größen.
@@ -14,6 +14,8 @@ Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.m
 - **Pip und Pop:** Erst Pip aufstellen, dann in den Kreis tippen oder ziehen, wo Pop stehen soll. Das Lichtseil zwischen beiden trifft Gelees, die darunter durchlaufen. Später geht das über den Knopf „Pop umstellen“ im Fenster.
 - **Held:** Karte ganz oben in der Leiste, einer pro Partie. Danach zeigt sie sein Level und öffnet sein Fenster. Erfahrung gibt es nach jeder Runde (`40 + 12 × Runde`), das nächste Level lässt sich auch kaufen.
 - **Karte und Schwierigkeit:** erst die Karte, dann Leicht, Mittel oder Schwer. Alles ist von Anfang an offen. Drei Sterne je Karte zeigen, was geschafft ist. Jede Karte merkt sich ihre eigene Partie, „Fortsetzen“ auf dem Titel nimmt die zuletzt gespielte.
+- **Nebel (Nebelsumpf):** Im Dunst sind alle Gelees getarnt, nur Affen mit scharfen Augen treffen sie dort. Wer die Nebelblume gegen Münzen wegräumt, löst diesen Nebel für die ganze Partie auf.
+- **Lava (Vulkanhang)** ist kein Bauplatz, auch nicht für den Angler. Der Vulkan und große Kristalle versperren die Sicht wie Mauern.
 - **Neue Gelees** stellt ein Hinweis in der Pause davor vor. Der Autostart wartet so lange.
 - **Mehr Fähigkeiten als Platz:** ein Pfeilknopf blättert weiter und zeigt, wie viele auf den anderen Seiten bereit sind.
 - **Fähigkeiten:** Affe ab Stufe 4 im mittleren Pfad, Helden mit Level 3 und 10. Tippen löst aus (nur in der Runde), 0,3 s halten zeigt die Affen dazu. Feste Plätze in der Reihenfolge des Freischaltens. Haben mehrere Affen dieselbe, zählt jeder eigene Wartezeit, der am längsten bereite ist zuerst dran.
@@ -21,7 +23,7 @@ Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.m
 - **Erfahrung (EP):** Am Anfang sind alle Ausbauten gesperrt. Jede geschaffte Runde gibt eine feste Menge EP, verteilt nach dem Geld, das in den Affenarten steckt. Damit wird jede Stufe einmal freigeschaltet, im Ausbau-Fenster (blauer Knopf, blauer Stern über dem Affen) oder auf dem Titel unter „Affen“. Freigeschaltet bleibt freigeschaltet, gekauft wird danach wie immer mit Münzen. Helden sammeln keine EP.
 - **Hauptmenü:** oben links das Level mit Balken (antippen zeigt, wie viel noch fehlt), oben rechts Goldnüsse und Einstellungen, unten Affen, Helden, Wissen und Spielen.
 - **Spieler-Level:** Jede geschaffte Runde gibt Erfahrung, auch wenn die Partie später verloren geht. Jedes Level bringt einen Wissenspunkt und 20 Goldnüsse. Level sperren nichts.
-- **Goldnüsse:** dauerhafte Währung, getrennt von den Münzen in der Partie, nur erspielt. Ein Sieg bringt 100, 200 oder 300 (Flussschleife mal 1,5, Wasserfall mal 2), ab dem zweiten Sieg ein Viertel. Was es gibt, steht vor der Partie auf jeder Schwierigkeit.
+- **Goldnüsse:** dauerhafte Währung, getrennt von den Münzen in der Partie, nur erspielt. Ein Sieg bringt 100, 200 oder 300 (Fortgeschritten mal 1,5, Schwer mal 2, Experte mal 2,5), ab dem zweiten Sieg ein Viertel. Was es gibt, steht vor der Partie auf jeder Schwierigkeit.
 - **Wissensbaum:** sechs Äste mit je sieben Feldern (Dschungel, Technik, Magie, Helfer, Helden, Vorrat). Jedes Feld kostet einen Punkt und Goldnüsse und wirkt ab sofort in jeder Partie, auch in einer offenen. Startmünzen und Startleben zählen erst ab der nächsten neuen Partie.
 - **Tempo der Gelees:** Jede Farbe hat ihr eigenes Tempo, gemessen an Kirsche: Orange 1,4 · Zitrone 1,8 · Limette 3,2 · Blaubeere und Traube 3,5. Schnelle Gelees neigen sich nach vorn und ziehen Wölkchen nach.
 - **Gelees ohne Lebensbalken:** Farbe = Schichten. Große Brocken zeigen den Schaden in vier Zuständen, bei 75, 50 und 25 % bricht ein Stück heraus. Kandis und Dose bekommen Risse.
@@ -51,11 +53,11 @@ Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.m
 
 ## Prüfen
 - `node --test tools/test.mjs`
-- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–33, höchstens vier gleichzeitig, rund 4 Minuten)
+- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–36, höchstens vier gleichzeitig, rund 4 Minuten)
 - `node tools/balance.mjs 12 0/4` (Leicht, Teil 0–3 parallel rund 35 s), `… 12 0/4 mittel` oder `schwer` (planender Bot), `… 20 0/4 schwer anf` (Anfänger), `NEU=1 …` (Planer nur mit den Affen aus Schritt 5) oder `NEU=2 …` (gemischt), `KARTE=fluss …` (andere Karte), `NEU=3 …` (mit Kapitän und Angler), `HELD=pepita …` (anderer Held; bei Mambo kauft der Bot ein, `LADEN=0` schaltet das ab), `MIT="dorf:0:1@4" …` (Helfer an dieser Stelle in den Plan), `HOF=0:1:6:.35:2 …` (Obstbauern ab Runde 6 mit 35 % der Ausgaben), `WISSEN=alle …` oder `WISSEN=halb …` (mit gelerntem Wissen), `HIM=1 … 12 0/4 schwer` (Bot mit Ziel Himmelsweber), `EP=1 … 6 0/4 weg` (sechs Partien hintereinander mit Freischalten)
 - Neuer Affe oder Held: Daten in `js/data/`, Figur `MAKE.<id>` und Haltung in `monkeys4.js`, Ereignisse in `view.on`, Ton in `main.js` `sound(e)`, Bild in `assets/cards.jpg`
 - Neues Wissen: Feld in `BAUM` in `js/data/wissen.js`, Wirkung in `WERT` oder über `w.hat(id)` in `world.js`. Ein Test prüft, dass jedes Feld wirklich etwas ändert
-- Neue Karte: Eintrag in `js/data/map.js` (Weg, `wasser`, `fels`, gute Plätze), Aussehen über die Kennung in `LOOK`, `MALE` und `BAU` in `landschaft.js`, Vorschaubild in `assets/karten.jpg`. Einzelbild: `tools/szene.html?map=strand&t=0`
+- Neue Karte: Eintrag in `js/data/map.js` (Weg, `wasser`, `lava`, `nebel`, `fels`, gute Plätze), Aussehen über die Kennung in `LOOK2`, `MALE2`, `BAU2` und `HIND2` in `landschaft2.js` (die ersten sieben in `landschaft.js`), Vorschaubild in `assets/karten.jpg` (ein Feld je Karte, dazu `1000%` in style.css). Einzelbild: `tools/szene.html?map=strand&t=0`
 - `tools/alt-runden.mjs`: Runden aus v0.2.0. Ein Test spielt sie nach und fällt auf, wenn sich die ersten vier Affen ungewollt ändern
 - Ansehen: `tools/gallery.html?set=nuss:500,trommel:050,kiko:400,himmel:300,rochen:1`, `tools/szene.html?r=30&t=9&set=nuss:300@151,228`
 - Test-Zugriff im Browser: `window.JPD` (`JPD.app.manual = 1`, dann `JPD.step(Sekunden)`)

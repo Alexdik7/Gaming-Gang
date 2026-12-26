@@ -1,0 +1,91 @@
+# BILDER-AUFTRAG 3 FÜR CHATGPT: STARTMENÜ, AKADEMIE, SOFORT-AFFEN UND NEUE KARTEN
+
+Hallo ChatGPT. Du hast für mein Handyspiel „Jungle Pop Defense“ alle Affen, Helden und Endformen gezeichnet, und sie sind im Spiel. Jetzt brauche ich ein schöneres Startmenü mit einzelnen Bereichen und neue, ausgefallene Karten. Zusammen sind es 20 Bilder. Claude Code baut alles danach ein.
+
+Dieser Datei liegt das Bild `STAND-HEUTE.jpg` bei. Es zeigt das heutige Startmenü, das Wissen, die Heldenwahl, eine laufende Partie und die drei neuesten Karten. **Die Figuren und die Farbwelt bleiben, das Menü soll deutlich schöner werden.**
+
+## TEIL A: SO ARBEITEST DU
+
+- Lies die ganze Datei. Arbeite die Bilder danach **in der Reihenfolge der Liste ohne Rückfragen** ab.
+- Erzeuge in einer Antwort so viele Bilder, wie du kannst. Kommst du an eine Grenze, schreib nur „Weiter mit Bild X“. Wenn ich „weiter“ schreibe, machst du genau dort weiter.
+- Ein Bild je Nummer. Fass nie zwei Nummern zusammen.
+- Nach jedem Block: Pack die Bilder in voller Auflösung mit den angegebenen Dateinamen in eine ZIP-Datei. Geht das nicht, sag es mir, dann speichere ich sie einzeln.
+- Hast du eine bessere Idee, zeichne trotzdem zuerst meine Version und schreib deinen Vorschlag am Ende des Blocks dazu, höchstens fünf Stück.
+
+## TEIL B: REGELN FÜR ALLE BILDER
+
+- Hochwertiger 3D-Cartoon, hell, bunt und freundlich, wie deine bisherigen Bilder. Dschungel, warmes Tageslicht, saftiges Grün, Gold und Holz.
+- Das Spiel läuft **nur im Querformat auf dem iPhone** (Seitenverhältnis etwa 19,5 zu 9). Format der Bilder: quer, so breit wie möglich, höchste Auflösung, PNG.
+- Links und rechts liegen je rund 6 % der Breite unter Kamera und runden Ecken. Dort nichts Wichtiges.
+- Knöpfe sind groß und mit dem Daumen gut zu treffen, jeder mindestens ein Achtel der Bildhöhe.
+- **Eigenständig:** keine Ähnlichkeit mit Bloons, anderen Spielen, Filmen oder Marken. Keine Ballons.
+- **Freundlich:** kein Blut, keine Verletzungen, keine echten Schusswaffen.
+- Es gibt drei Arten von Bildern. Die Art steht bei jeder Nummer:
+  - **ENTWURF:** ein fertiger Bildschirm mit Knöpfen und kurzen deutschen Beschriftungen. Er zeigt mir Anordnung und Stil.
+  - **HINTERGRUND:** nur das Bild, ohne Knöpfe, ohne Text, ohne Figuren im Vordergrund.
+  - **BAUTEILE:** einzelne Teile mit Abstand auf durchsichtigem Hintergrund, ohne Text. Geht durchsichtig nicht, nimm reines Magenta (#FF00FF). Ich schneide sie einzeln aus.
+
+## TEIL C: BLOCK 1, MENÜ (Bild 45 bis 54)
+
+**45 · ENTWURF · Startmenü** · `45-Startmenue-Entwurf.png`
+Lebendiges Affendorf auf einer Dschungel-Lichtung. Der Titel „JUNGLE POP DEFENSE“ steht oben in der Mitte. Oben links Level mit Fortschrittsbalken, oben rechts Goldnüsse (goldene Eichel mit Zahl) und Einstellungen. Unten rechts ein sehr großer grüner Knopf „Spielen“. Unten links fünf Bereiche als Reiter: Affen, Helden, Akademie, Sammlung, Laden. Vorn links steht der gewählte Held groß im Bild. Rechts schauen ein paar freche Gelees aus dem Gebüsch.
+
+**46 · HINTERGRUND · Startmenü** · `46-Startmenue-Hintergrund.png`
+Dasselbe Dorf ohne Titel, Knöpfe und Figuren. Unten und oben etwas ruhiger, damit Knöpfe gut lesbar bleiben.
+
+**47 · ENTWURF · Akademie** · `47-Akademie-Entwurf.png`
+Eine Schule der Affen in einem riesigen hohlen Baum mit Bücherregalen, Lianen und leuchtenden Schriftrollen. Links sechs Reiter für die Äste: Dschungel, Technik, Magie, Helfer, Helden, Vorrat, jeder mit eigener Farbe. In der Mitte ein Wissensbaum mit sieben runden Feldern: zwei Reihen mit je drei Feldern, rechts läuft beides in einer großen Krone zusammen. Gelernte Felder leuchten golden, das nächste mögliche pulsiert, gesperrte sind grau mit Schloss. Rechts eine Tafel mit Name, Wirkung, Preis und dem Knopf „Lernen“. Oben rechts zwei Zahlen: Weisheiten (Schriftrolle) und Goldnüsse.
+
+**48 · HINTERGRUND · Akademie** · `48-Akademie-Hintergrund.png`
+Derselbe Raum leer, ohne Felder, Tafeln und Knöpfe.
+
+**49 · ENTWURF · Sammlung der Sofort-Affen** · `49-Sammlung-Entwurf.png`
+Ein Sofort-Affe ist eine Sammelkarte mit einem fertig ausgebauten Affen. Zeig ein großes Sammelalbum aus Blättern und Leder mit acht Karten in zwei Reihen. Jede Karte: Bild eines Affen, darunter drei kleine Zahlen wie 4-0-2, eine Ecke mit der Anzahl. Vier Seltenheiten: Bronze, Silber, Gold, Kristall. Zwei Karten sind noch leer und nur als Schatten zu sehen.
+
+**50 · ENTWURF · Belohnung** · `50-Belohnung-Entwurf.png`
+Nach einem Sieg: Eine Schatztruhe aus Holz und Kokosfaser springt auf. Eine goldene Sofort-Affen-Karte schwebt heraus und leuchtet, Goldnüsse fliegen. Oben steht „Geschafft!“, unten der Knopf „Einsammeln“.
+
+**51 · ENTWURF · Heldenhalle** · `51-Heldenhalle-Entwurf.png`
+Zehn Podeste im Halbkreis in einer Tempelhalle mit Sonnenstrahlen. Der gewählte Held steht groß in der Mitte. Freigeschaltete Helden sind farbig, gesperrte als dunkle Umrisse mit Schloss und Preis in Goldnüssen. Rechts eine Tafel mit Name, zwei Fähigkeiten und dem Knopf „Freischalten“.
+
+**52 · BAUTEILE · Knöpfe und Rahmen** · `52-Knoepfe-und-Rahmen.png`
+Alles leer, ohne Text: großer grüner Knopf, mittlerer Knopf in Orange, Blau, Rot und Grau, runder Knopf, Reiter aktiv und nicht aktiv, breite Holztafel, Pergamenttafel, Schriftband, Fortschrittsbalken leer und voll, vier Kartenrahmen (Bronze, Silber, Gold, Kristall).
+
+**53 · BAUTEILE · Symbole** · `53-Symbole.png`
+16 Symbole im Raster 4 mal 4, dick umrandet und auch winzig erkennbar: Goldnuss, Schriftrolle, Sammelkarte, Truhe zu, Truhe offen, Akademie-Baum, Heldenhelm, Affenkopf, Landkarte, Laden, Zahnrad, Medaille, Stern, Schloss, Zurück-Pfeil, Haken.
+
+**54 · BAUTEILE · Blätter-Vorhang** · `54-Blaetter-Vorhang.png`
+Für den Übergang zwischen den Bereichen: zwei dichte Vorhänge aus großen Dschungelblättern und Blüten. Der linke wächst vom linken Rand herein, der rechte vom rechten. Beide sind so hoch wie das Bild und haben eine lebendige, unregelmäßige Innenkante. In der Mitte bleibt ein durchsichtiger Spalt.
+
+## TEIL D: BLOCK 2, NEUE KARTEN (Bild 55 bis 64)
+
+Für jede Karte gilt:
+- **Blick steil von oben**, fast wie eine Landkarte. Die ganze Karte ist zu sehen, Seitenverhältnis 16 zu 9.
+- **Der Weg ist das Wichtigste.** Er ist überall gleich breit (etwa ein Zwölftel der Bildhöhe), gut vom Boden zu unterscheiden und nirgends verdeckt. Eingang und Ausgang liegen am Bildrand, außer es steht anders da.
+- Neben dem Weg bleibt viel freie, ruhige Fläche zum Aufstellen der Affen, mindestens die Hälfte des Bildes.
+- Hohe Dinge stehen am Rand oder dort, wo der Weg nicht läuft.
+- Keine Affen, keine Gelees, kein Text, keine Pfeile. Jede Karte hat eine eigene Farbstimmung und ein großes Merkmal, an dem man sie sofort erkennt.
+
+**55 · Schneckenhaus** · `55-Schneckenhaus.png` · Der Weg beginnt links am Rand, läuft als Spirale in zweieinhalb Windungen nach innen und endet in der Mitte in einem großen bunten Schneckenhaus. Blumenwiese am Morgen.
+
+**56 · Zuckerbäckerei** · `56-Zuckerbaeckerei.png` · Der Weg kommt von links, läuft in zwei Ringen um eine riesige Torte und geht rechts hinaus. Boden aus Keks und Zuckerguss, Bäume aus Zuckerwatte.
+
+**57 · Brezelbahn** · `57-Brezelbahn.png` · Der Weg hat die Form einer Brezel und führt an drei Stellen auf kleinen Holzbrücken über sich selbst. Eingang unten links, Ausgang unten rechts. Herbstwald mit warmem Licht.
+
+**58 · Weichenbahnhof** · `58-Weichenbahnhof.png` · Schienen sind der Weg. Links ein Eingang, dann eine große Weiche mit Hebel. Eine Strecke läuft im Bogen oben herum, die andere unten. Beide treffen sich vor dem Ausgang rechts. Kleiner Dschungelbahnhof mit Wasserturm.
+
+**59 · Piratenbucht** · `59-Piratenbucht.png` · Der Weg läuft über den Strand, eine Rampe hinauf quer über das Deck eines gestrandeten Schiffs und über eine Planke zurück an den Strand. Rundherum türkises Wasser mit Platz für Boote.
+
+**60 · Maulwurfshügel** · `60-Maulwurfshuegel.png` · Der Weg verschwindet dreimal in einem Erdloch und kommt an anderer Stelle wieder heraus. Tunneleingänge aus Holzbalken mit Laternen. Hügelige Wiese in der Dämmerung.
+
+**61 · Gletschergipfel** · `61-Gletschergipfel.png` · Serpentinen einen verschneiten Berg hinab. Drei Wegstücke sind spiegelglattes blaues Eis, der Rest ist Schnee. Tannen, Eiszapfen, ein gefrorener See.
+
+**62 · Vier Winde** · `62-Vier-Winde.png` · Vier Eingänge, einer an jeder Bildseite. Alle Wege treffen sich auf einem runden Platz mit einem großen Windrad und verschwinden dort in einem Strudel. Weite Steppe mit bunten Windfahnen.
+
+**63 · Wipfelbrücken** · `63-Wipfelbruecken.png` · Hoch in den Baumkronen: Zwei Wege aus Hängebrücken kreuzen sich übereinander. Gebaut wird auf großen runden Plattformen und Blätterdächern. Tief unten Nebel.
+
+**64 · Gelee-Fabrik** · `64-Gelee-Fabrik.png` · Förderbänder sind der Weg, zwei Eingänge aus großen Rohren, dazwischen Kessel mit buntem Gelee. Glänzender Fliesenboden, fröhlich und sauber.
+
+## ZUM SCHLUSS
+
+Pack alle Bilder von Block 1 und Block 2 in je eine ZIP-Datei. Schreib danach in höchstens zehn Sätzen, wie du dir die Übergänge zwischen den Bereichen vorstellst: was bewegt sich, wohin, wie schnell.

@@ -43,7 +43,7 @@ export const helfer = {
 
   // ───── Obstbauer ─────
   reife(t) {
-    const K = t.st.korb, n = t.cnt++, M = this.map; if (!K) return; let x = t.x, y = t.y; for (let i = 0; i < 12; i++) { const a = n * 2.4 + i * .83, r = 58 + (n * 37 + i * 13) % 34; x = Math.round(t.x + Math.cos(a) * r); y = Math.round(t.y + Math.sin(a) * r * .86 + 8); if (x > 26 && y > 34 && x < M.w - 26 && y < M.h - 18 && !(M.nass && M.see(x, y) < 12) && !this.towers.some(o => d2(o.x, o.y, x, y) < 46 * 46)) break; }
+    const K = t.st.korb, n = t.cnt++, M = this.map; if (!K) return; let x = t.x, y = t.y; for (let i = 0; i < 12; i++) { const a = n * 2.4 + i * .83, r = 58 + (n * 37 + i * 13) % 34; x = Math.round(t.x + Math.cos(a) * r); y = Math.round(t.y + Math.sin(a) * r * .86 + 8); if (x > 26 && y > 34 && x < M.w - 26 && y < M.h - 18 && M.tief(x, y) >= 12 && !this.towers.some(o => d2(o.x, o.y, x, y) < 46 * 46)) break; }
     x = clamp(x, 26, M.w - 26); y = clamp(y, 34, M.h - 18); const q = { id: this.nextId++, t, x, y, m: K.m, gold: K.gold, ab: this.tick, bis: this.tick + LIEGT * t.st.lang }; this.korb.push(q); this.emit('korb', { t, q });
   },
   koerbe(T, sofort) { const H = this.towers.filter(t => t.st.sammel), L = this.korb; for (const q of L) { if (H.length && (sofort || T - q.ab >= ZU)) { const h = H.find(t => d2(t.x, t.y, q.x, q.y) <= t.st.R ** 2); if (h) { this.nimm(q, h); continue; } } if (T > q.bis) { q.weg = 1; this.emit('faul', { q }); } } if (L.some(q => q.weg)) this.korb = L.filter(q => !q.weg); },
@@ -94,7 +94,7 @@ export const helfer = {
   // ───── Bastler ─────
   bauen(t, T) {
     if ((t.gb = (t.gb || 0) - 1) > 0) return; const B = t.st.bau; if (!this.gels.length) { t.gb = 5; return; } t.gb = Math.round(B.I / (1 + this.eile(t)));
-    for (let i = 0; i < B.n; i++) { const k = t.bn = (t.bn || 0) + 1, art = B.L[k % B.L.length], wa = k * 2.4 + i * Math.PI; let x = t.x, y = t.y; for (let j = 0; j < 14; j++) { const a = wa + j * .7, r = 58 + (k * 29 + j * 17) % 38; x = t.x + Math.cos(a) * r; y = t.y + Math.sin(a) * r * .9; if (x > 24 && y > 34 && x < this.map.w - 24 && y < this.map.h - 20 && this.P.dist(x, y) > 40 && !(this.map.nass && this.map.see(x, y) < 14) && !this.towers.some(o => d2(o.x, o.y, x, y) < 44 * 44) && !this.gesch.some(q => d2(q.x, q.y, x, y) < 26 * 26)) break; }
+    for (let i = 0; i < B.n; i++) { const k = t.bn = (t.bn || 0) + 1, art = B.L[k % B.L.length], wa = k * 2.4 + i * Math.PI; let x = t.x, y = t.y; for (let j = 0; j < 14; j++) { const a = wa + j * .7, r = 58 + (k * 29 + j * 17) % 38; x = t.x + Math.cos(a) * r; y = t.y + Math.sin(a) * r * .9; if (x > 24 && y > 34 && x < this.map.w - 24 && y < this.map.h - 20 && this.P.dist(x, y) > 40 && this.map.tief(x, y) >= 14 && !this.towers.some(o => d2(o.x, o.y, x, y) < 44 * 44) && !this.gesch.some(q => d2(q.x, q.y, x, y) < 26 * 26)) break; }
       const q = { id: -(this.nextId++), chef: t, type: 'bastler', art, x, y, wa, st: B.G[art], tiers: t.tiers, mode: 'first', pops: 0, cool: tk(.5), cnt: 0, beat: 0, dir: 0, bis: T + B.T }; this.gesch.push(q); this.emit('gbau', { t, q }); }
   },
   // Glas auf dem Weg: saugt ein Gelee nach dem anderen ein, bis es voll ist

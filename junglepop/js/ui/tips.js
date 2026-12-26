@@ -5,6 +5,7 @@ import { FIRST } from '../data/rounds.js';
 import { HEROES } from '../data/heroes.js';
 const KARTE = id => id === 'held' ? '.card.hero' : `.card[data-t="${id}"]`;
 const $ = s => document.querySelector(s);
+const HI = a => (a.w.map.hind || []).find(h => h.e && !h.nebel && a.w.steht(h) && a.w.coins >= a.w.price(h.c)), NB = a => (a.w.map.nebel || []).find(n => a.w.map.hind.some(h => h.nebel === n.id && a.w.steht(h))); // bezahlbares Hindernis, Nebel mit Blume
 const s3 = a => { const t = a.w.tower(a.hud.tid); return t ? t.tiers.findIndex((n, p) => n === 2 && !a.w.upBlock(t, p) && a.w.coins >= a.w.upCost(t, p)) : -1; }; // bezahlbare dritte Stufe
 // Bild eines Gelees aus dem Atlas (gleiche Aufteilung wie in render/fx.js), o = zweite Lage darüber
 const at = c => { const g = c < 12 ? 6 : 3, x = c < 12 ? c % 6 : (c - 12) % 3, y = c < 12 ? c / 6 | 0 : 1 + ((c - 11.5) / 3 | 0); return `url(assets/gels.webp) ${x / (g - 1) * 100}% ${y / (g - 1) * 100}% / ${g * 100}%`; };
@@ -15,8 +16,9 @@ const NEU = Object.entries(FIRST).flatMap(([r, L]) => L.map(k => { const n = LEA
 const T = [...NEU, // [Kennung, Bedingung, Text, Anker, fertig, Dauer]
   ['zieh', a => a.w.round === 1 && !a.w.towers.length, 'Zieh mich auf die Wiese.', { card: 'nuss', spot: 'nuss' }, a => a.w.towers.length, 1e9],
   ['wege', a => a.w.map.pts2 && !a.w.towers.length, 'Hier gibt es zwei Wege. An den Kreuzungen trifft ein Affe beide.', { map: a => [a.w.map.kreuz[0], a.w.map.kreuz[1], 20] }, a => a.w.towers.length || a.w.phase !== 'build', 9],
-  ['hind', a => a.w.phase === 'build' && !a.hud.tid && (a.w.map.hind || []).some(h => h.e && a.w.steht(h) && a.w.coins >= a.w.price(h.c)) && a.w.towers.length, 'Das hier liegt im Weg. Tippe darauf, um es für Münzen wegzuräumen.', { map: a => { const h = a.w.map.hind.find(h => h.e && a.w.steht(h)); return h ? [h.e[0], h.e[1], 40] : null; } }, a => a.w.weg.size || a.hud.tid || a.w.phase !== 'build', 8],
-  ['mauer', a => a.w.tower(a.hud.tid)?.sm?.includes(0), 'Durch Mauern sehe ich nicht. Die dunklen Stellen im Kreis sind verdeckt.', { panel: 1 }, a => !a.hud.tid, 8],
+  ['nebel', a => a.w.phase === 'build' && !a.hud.tid && a.w.towers.length && NB(a), 'Im Nebel sind alle Gelees getarnt. Räum die Nebelblume weg oder hol Affen mit scharfen Augen.', { map: a => { const n = NB(a); return n ? [n.e[0], n.e[1], 60] : null; } }, a => a.hud.tid || a.w.phase !== 'build' || !NB(a), 10],
+  ['hind', a => a.w.phase === 'build' && !a.hud.tid && HI(a) && a.w.towers.length, 'Das hier liegt im Weg. Tippe darauf, um es für Münzen wegzuräumen.', { map: a => { const h = HI(a); return h ? [h.e[0], h.e[1], 40] : null; } }, a => a.w.weg.size || a.hud.tid || a.w.phase !== 'build', 8],
+  ['mauer', a => a.w.tower(a.hud.tid)?.sm?.includes(0), a => `${a.w.map.sagt?.sicht || 'Durch Mauern'} sehe ich nicht. Die dunklen Stellen im Kreis sind verdeckt.`, { panel: 1 }, a => !a.hud.tid, 8],
   ['start', a => a.w.towers.length && a.w.phase === 'build' && a.w.round === 1 && !a.hud.tid, 'Los geht’s! Hier startest du die Runde.', { go: 1 }, a => a.w.phase === 'fight' || a.hud.tid, 1e9],
   ['seiten', a => !a.hud.tid && a.w.coins >= TOWERS.trommel.cost && !a.w.towers.some(t => t.type === 'trommel') && a.w.canPlace(...a.w.map.spots.trommel), 'Hier trifft der Trommler beide Seiten.', { card: 'trommel', spot: 'trommel' }, a => a.hud.tid || a.w.towers.some(t => t.type === 'trommel') || !a.w.canPlace(...a.w.map.spots.trommel), 9],
   ['held', a => a.w.phase === 'build' && a.w.round >= 3 && !a.w.hero() && !a.hud.tid && a.w.coins >= a.cost(a.w.held), a => `Dein Held ist da: ${HEROES[a.w.held].name}. Mit jeder Runde steigt das Level.`, { card: 'held' }, a => a.w.hero() || a.w.phase !== 'build', 8],

@@ -32,7 +32,11 @@ export class World {
   lerne(L) { if (this.regel === 'pur') return; this.wis = new Set(L); this.alle(); }
   // ───────── Karte: Mauern und Hindernisse ─────────
   steht(h) { return !this.weg.has(h.id); }
-  mauern() { const M = this.map, L = [...(M.mauer || []), ...(M.hind || []).filter(h => h.mauer && this.steht(h))]; this.sicht = L.length ? feld(L, 1) : null; }
+  mauern() { const M = this.map, L = [...(M.mauer || []), ...(M.hind || []).filter(h => h.mauer && this.steht(h))]; this.sicht = L.length ? feld(L, 1) : null; this.schwaden(); }
+  // Nebel: dst merkt je Wegstelle, ob sie im Dunst liegt. Ohne Nebel auf der Karte bleibt es null und kostet nichts.
+  schwaden() { const M = this.map, zu = new Set((M.hind || []).filter(h => h.nebel && !this.steht(h)).map(h => h.nebel)), L = (M.nebel || []).filter(n => !zu.has(n.id)); if (!M.nebel) { this.dst = null; return; } const F = feld(L), S = this.dst = new Uint8Array(BAHN * this.P.n / 4), q = {}; for (let i = 0; i < S.length; i++) { const s = i * 4; if (s < this.P.von(s) || s > this.P.bis(s)) continue; this.P.at(s, q); S[i] = F(q.x, q.y) < 0 ? 1 : 0; } }
+  // Im Nebel gilt jedes Gelee als getarnt, danach wieder wie vorher. Wer es im Nebel enttarnt, sieht es bis zum nächsten.
+  dunstig(g) { const i = this.dst[g.s / 4 | 0]; if (i && !g.neb) { g.neb = 1; if (!g.cam) g.cam = g.nb = true; } else if (!i && g.neb) { g.neb = 0; if (g.nb) g.cam = g.nb = false; } }
   // Freie Bahn zwischen zwei Punkten? Mörser und Flieger kommen immer hinüber.
   freieBahn(ax, ay, bx, by) { const F = this.sicht; if (!F) return true; const l = Math.hypot(bx - ax, by - ay); for (let d = 0; d < l;) { const f = F(ax + (bx - ax) * d / l, ay + (by - ay) * d / l); if (f < 0) return false; d += Math.max(3, f); } return true; }
   blick(t) { if (!this.sicht || t.st.kind === 'mortar' || t.st.kind === 'plane') { t.sm = null; return; } if (t.sm?.n === this.weg.size) return; const S = t.sm = new Uint8Array(BAHN * this.P.n / 4), q = {}; S.n = this.weg.size; for (let i = 0; i < S.length; i++) { const s = i * 4; if (s > this.P.bis(s)) continue; this.P.at(s, q); S[i] = this.freieBahn(t.x, t.y, q.x, q.y) ? 1 : 0; } }
@@ -68,7 +72,7 @@ export class World {
   // Warum geht der Platz nicht? '' = frei. Jede Art hat ihren Grund: Land (ohne Angabe), 'see' nur Wasser, 'ufer' beides.
   why(x, y, type, ohne) {
     const M = this.map, R = BAL.towerR, wo = wohin(type); if (x < R || y < R || x > M.w - R || y > M.h - R) return 'Zu nah am Rand'; if (this.P.dist(x, y) < BAL.pathGap - 1e-6) return 'Zu nah am Weg';
-    if (M.fels && M.stein(x, y) < R * .6) return M.id === 'pilz' ? 'Hier wächst ein Pilz' : M.id === 'dorf' ? 'Hier steht ein Baumhaus' : 'Hier ist Fels'; if (M.mauer && M.wand(x, y) < R * .6) return 'Hier steht eine Mauer'; if (M.hind) for (const h of M.hind) if (this.steht(h) && h.f(x, y) < R * .6) return h.n + ' im Weg'; const n = M.nass ? M.see(x, y) : 1e3; if (wo === 'see' ? n > -SEE : !wo && n < LAND) return wo ? 'Nur auf Wasser' : n < 0 ? 'Hier ist Wasser' : 'Zu nah am Wasser';
+    if (M.fels && M.stein(x, y) < R * .6) return M.sagt?.fels || 'Hier ist Fels'; if (M.mauer && M.wand(x, y) < R * .6) return M.sagt?.mauer || 'Hier steht eine Mauer'; if (M.lava) { const l = M.glut(x, y); if (l < LAND) return l < 0 ? 'Hier fließt Lava' : 'Zu nah an der Lava'; } if (M.hind) for (const h of M.hind) if (this.steht(h) && h.f(x, y) < R * .6) return h.n + ' im Weg'; const n = M.nass ? M.see(x, y) : 1e3; if (wo === 'see' ? n > -SEE : !wo && n < LAND) return wo ? 'Nur auf Wasser' : n < 0 ? 'Hier ist Wasser' : 'Zu nah am Wasser';
     for (const t of this.towers) if (t !== ohne && (d2(t.x, t.y, x, y) < BAL.towerGap * BAL.towerGap - 1e-6 || (t.st.kind === 'seil' && d2(t.ax, t.ay, x, y) < BAL.towerGap * BAL.towerGap - 1e-6))) return 'Zu nah an einem Affen';
     return '';
   }
@@ -437,7 +441,7 @@ export class World {
     if (this.rolls.length) this.rolls = this.rolls.filter(r => !r.done);
     this.sweep(); this.hStep(T); this.wStep(T); this.gStep(T);
     for (const t of this.towers) { if (t.cool > 0) t.cool--; if (t.cool <= 0 && this.gels.length && !t.st.ruhig) { this.attack(t); this.sweep(); } }
-    let lost = 0; for (const g of this.gels) { if (g.zug) { const Z = g.zug; g.moving = false; g.s = Math.max(Z.to, g.s - Z.v / HZ); this.P.at(g.s, g); if (g.s <= Z.to) { g.zug = null; if (Z.luft) this.emit('platsch', { x: g.x, y: g.y }); } continue; } g.moving = T >= g.stopT; if (g.moving) { if (g.slow.length) g.slow = g.slow.filter(o => o.until > T); g.sl = this.slowOf(g); if (g.re && g.c < g.top && T >= g.grT) { g.c++; g.grT = T + tk(BAL.grow); this.emit('grow', { g }); } g.s += GELS[g.c].v * this.vf / HZ * (1 - g.sl); if (g.s >= this.P.bis(g.s) && !this.heim(g)) { g.dead = g.leak = true; lost += layers(g.c, g.fo, g.hp); } this.P.at(g.s, g); } if (g.mark && g.mark.until <= T) g.mark = null; }
+    let lost = 0; for (const g of this.gels) { if (this.dst) this.dunstig(g); if (g.zug) { const Z = g.zug; g.moving = false; g.s = Math.max(Z.to, g.s - Z.v / HZ); this.P.at(g.s, g); if (g.s <= Z.to) { g.zug = null; if (Z.luft) this.emit('platsch', { x: g.x, y: g.y }); } continue; } g.moving = T >= g.stopT; if (g.moving) { if (g.slow.length) g.slow = g.slow.filter(o => o.until > T); g.sl = this.slowOf(g); if (g.re && g.c < g.top && T >= g.grT) { g.c++; g.grT = T + tk(BAL.grow); this.emit('grow', { g }); } g.s += GELS[g.c].v * this.vf / HZ * (1 - g.sl); if (g.s >= this.P.bis(g.s) && !this.heim(g)) { g.dead = g.leak = true; lost += layers(g.c, g.fo, g.hp); } this.P.at(g.s, g); } if (g.mark && g.mark.until <= T) g.mark = null; }
     if (lost && this.schild) { const n = Math.min(lost, this.schild); this.schild -= n; lost -= n; this.emit('schild', { n }); this.sweep(); } if (lost && this.rett) { lost = this.retten(lost); this.sweep(); } if (lost && this.amu) { lost = this.schuetzt(lost); this.sweep(); }
     if (lost) { this.rl += lost; this.lives = Math.max(0, this.lives - lost); this.emit('leak', { n: lost }); this.sweep(); }
     if (this.lives <= 0) { this.phase = 'lost'; this.clear(); this.emit('lost', {}); }

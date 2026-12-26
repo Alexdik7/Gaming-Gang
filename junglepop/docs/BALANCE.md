@@ -2,6 +2,22 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.16.0: Vulkanhang, Nebelsumpf und Kristallhöhle
+
+Siege des Planers mit Kiko, je 8 Partien. Der Planer kennt den Nebel nicht und räumt keine Nebelblumen weg.
+
+| Karte | Stufe | Weg | Leicht | Mittel | Schwer |
+|---|---|---:|---:|---:|---:|
+| Wasserfall (zum Vergleich) | Schwer | 1.105 | – | 6/8 | 5/18 (v0.8.0) |
+| Vulkanhang | Schwer | 1.267 | 8/8 | 4/8 | 2/8 |
+| Nebelsumpf | Schwer | 1.295 | 8/8 | 6/8 | 2/8 |
+| Kristallhöhle | Experte | 2 × 1.021 | 5/8 | 2/8 | 2/8 |
+
+- Die Kristallhöhle ist die schwerste Karte bisher: zwei Eingänge und kurze Wege. Wer verliert, verliert dort oft früh (auf Schwer mehrfach schon in Runde 9 und 10).
+- 42 % des Wegs im Nebelsumpf liegen im Nebel. Eine Nebelblume wegzuräumen kostet 850 Münzen auf Leicht.
+- Acht Partien je Fall zeigen nur die Richtung. Was ein Mensch daraus macht, zeigen die Bots nicht.
+- Zeichenlast: Vulkanhang 24.000, Kristallhöhle 32.000, Nebelsumpf 92.000 Dreiecke für die Landschaft. Der Pilzwald hat 61.000.
+
 ## v0.15.0: Bruno, Suri, Luna, Pip und Pop
 
 Siege des Planers. Schwer auf der Lichtung.

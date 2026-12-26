@@ -151,9 +151,9 @@ Vom Nutzer am 25.12. freigegeben (Vergleich in `VERGLEICH-BEDIENUNG.md`), eingeb
 | Schwer | Wasserfall · Vulkanhang · Nebelsumpf |
 | Experte | Kristallhöhle · Wipfelbrücken · Gelee-Fabrik |
 
-Fertig: Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall.
+Fertig: Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle.
 
-Besonderheiten: Wasserflächen (✅), wegräumbare Hindernisse gegen Geld (✅), mehrere Wege (✅), Sichtblocker (✅).
+Besonderheiten: Wasserflächen (✅), wegräumbare Hindernisse gegen Geld (✅), mehrere Wege (✅), Sichtblocker (✅), Lava (✅), Nebel als Tarnung (✅).
 
 **Sonderregeln (✅ v0.12.0, je Karte eine Medaille):** Nur eine Klasse · Volle Kasse (festes Startgeld ohne Einnahmen) · Rückwärts · Gemischte Runden (schwere Gelees früher) · Knappe Kasse · Zähe Brocken (doppelt) · Ein Leben (kein Verkaufen, kein Held, kein Wissen)
 
@@ -176,10 +176,10 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
    - ✅ Etappe 1 (v0.11.0): Obstbauer, Fallensteller, Dorfältester und Bastler mit allen 60 Ausbauten und vier Fähigkeiten, Körbe einsammeln, Sparkasse
    - ✅ Etappe 2 (v0.12.0): Baumhausdorf (Hindernisse), Alter Tempel (Mauern) und Pilzwald (zwei Wege), sieben Sonderregeln und Medaillen
    - ✅ Etappe 3 (v0.13.0): Mambo mit Laden (acht Gegenstände) und Echo mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, Wissens-Ast „Helfer“ (sieben Felder)
-7. **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten (Zeichnungen: Bild 28–37)
+7. ✅ **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten (Zeichnungen: Bild 28–37)
    - ✅ Etappe 1 (v0.14.0): Zwillenschütze, Honigsammler, Blitzschamane, Braumeister, Rankenflüsterer und Titan-Gorilla mit allen 90 Ausbauten und sechs Fähigkeiten
    - ✅ Etappe 2 (v0.15.0): Bruno Brocken, Suri, Luna, Pip und Pop mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, Pop bekommt einen eigenen Platz
-   - Etappe 3: Vulkanhang, Nebelsumpf, Kristallhöhle
+   - ✅ Etappe 3 (v0.16.0): Vulkanhang (Lava, Berg versperrt die Sicht), Nebelsumpf (Gelees im Nebel getarnt, Nebelblumen wegräumbar), Kristallhöhle (zwei Seiten, großer Kristall), Kartenwahl mit zehn Karten
 8. **Voller Umfang:** restliche Endformen, 2 Karten, Aussehen-Laden, Feinschliff
 9. **Koop** mit Freunden (braucht einen Server)
 

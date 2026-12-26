@@ -6,7 +6,7 @@ export const MAXL = 100, LEVEL_NUSS = 20;
 export const lvEp = l => 1500 * (l - 1) + 450 * (l - 1) * (l - 2);   // Erfahrung insgesamt für Level l
 export const levelOf = sp => { let l = 1; while (l < MAXL && sp >= lvEp(l + 1)) l++; return l; };
 // Goldnüsse für einen Sieg: beim ersten Mal voll, danach ein Viertel. Schwerere Karten zahlen mehr.
-const LOHN = { leicht: 100, mittel: 200, schwer: 300 }, STUFE = { Anfänger: 1, Fortgeschritten: 1.5, Schwer: 2 };
+const LOHN = { leicht: 100, mittel: 200, schwer: 300 }, STUFE = { Anfänger: 1, Fortgeschritten: 1.5, Schwer: 2, Experte: 2.5 };
 export const lohn = (M, diff, erst) => Math.round((LOHN[diff] || 0) * (STUFE[M.stufe] || 1) * (erst ? 1 : .25) / 5) * 5;
 export const DSCHUNGEL = new Set(['nuss', 'trommel', 'boeller', 'eis', 'zwille', 'honig']);
 export const AESTE = {
