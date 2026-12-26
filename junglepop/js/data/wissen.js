@@ -2,7 +2,7 @@
 // Jede geschaffte Runde gibt Spieler-Erfahrung, jedes Level einen Wissenspunkt. Goldnüsse gibt es für Siege und Level.
 import { tk } from '../config.js';
 import { TECHNIK } from './towers.js';
-export const MAXL = 100, LEVEL_NUSS = 20;
+export const MAXL = 100, LEVEL_NUSS = 50, RUNDE_NUSS = { leicht: 1, mittel: 2, schwer: 3 };   // Goldnüsse je Level und je geschaffter Runde
 export const lvEp = l => 1500 * (l - 1) + 450 * (l - 1) * (l - 2);   // Erfahrung insgesamt für Level l
 export const levelOf = sp => { let l = 1; while (l < MAXL && sp >= lvEp(l + 1)) l++; return l; };
 // Goldnüsse für einen Sieg: beim ersten Mal voll, danach ein Viertel. Schwerere Karten zahlen mehr.

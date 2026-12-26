@@ -72,7 +72,7 @@ Dazu kommen die beiden schon geplanten: Wipfelbrücken und Gelee-Fabrik (beide E
 
 ## 7. Reihenfolge
 
-1. Goldnüsse je Runde, Helden freikaufen, Sofort-Affen, danach die Akademie mit 120 neuen Feldern in zwei Etappen (Aufbaukurs, Meisterkurs), alles erst mit einfachem Aussehen
+1. ✅ Goldnüsse je Runde, Helden freikaufen, Sofort-Affen (v0.17.0), danach die Akademie mit 120 neuen Feldern in zwei Etappen (Aufbaukurs, Meisterkurs), alles erst mit einfachem Aussehen
 2. Startmenü, Reiter und Übergänge nach den Zeichnungen (Bild 45 bis 54) und Symbole der Akademie (Bild 65 bis 72)
 3. Neue Karten in drei Etappen nach den Zeichnungen (Bild 55 bis 64)
 4. Danach weiter mit Schritt 8 (restliche Endformen, Aussehen-Laden, Feinschliff) und Schritt 9 (Koop)

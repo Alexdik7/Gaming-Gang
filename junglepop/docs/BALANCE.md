@@ -2,6 +2,22 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.17.0: Sofort-Affen, Goldnüsse je Runde, Helden freikaufen
+
+**Sofort-Affen:** Planer auf Schwer, Lichtung, mit Kiko: 5 von 8 Siegen ohne, 6 von 8 mit drei Goldkarten gleich zu Beginn (`SOFORT='boeller:402 trommel:240 nuss:402' PLAN=1 node tools/balance.mjs 8 0/2 schwer`). Sie machen den Anfang leichter, entscheiden aber nicht das Ende. Acht Partien sind wenig, der Unterschied kann auch Zufall sein.
+
+| Woher | Karte |
+|---|---|
+| jedes Level | Bronze (Stufe 1–2) |
+| jedes fünfte Level | Silber (Stufe 3) |
+| Sieg Leicht | Bronze oder Silber, je zur Hälfte |
+| Sieg Mittel | Silber |
+| Sieg Schwer | Gold (Stufe 4), auf Karten der Stufe Schwer oder Experte zu 25 % Kristall (Stufe 5) |
+
+Der erste Sieg je Karte und Schwierigkeit und jede neue Medaille geben immer eine Karte, danach jeder dritte Sieg.
+
+**Goldnüsse:** 50 je Level (vorher 20), dazu je Runde 1 / 2 / 3. Eine ganze Partie bringt so 40, 120 oder 240 zusätzlich. Die sieben Helden kosten zusammen 6.000.
+
 ## v0.16.0: Vulkanhang, Nebelsumpf und Kristallhöhle
 
 Siege des Planers mit Kiko, je 8 Partien. Der Planer kennt den Nebel nicht und räumt keine Nebelblumen weg.
