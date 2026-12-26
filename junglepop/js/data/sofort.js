@@ -17,7 +17,10 @@ export const karteOf = key => { const [ty, s = ''] = String(key).split(':'), tie
 // Woher welche Seltenheit kommt: jedes Level, jedes fünfte Level, Siege nach Schwierigkeit und Karte
 export const fuerLevel = l => l % 5 ? 'bronze' : 'silber';
 export const fuerSieg = (diff, M, rnd = Math.random) => diff === 'schwer' ? (M.stufe === 'Schwer' || M.stufe === 'Experte') && rnd() < .25 ? 'kristall' : 'gold' : diff === 'mittel' || rnd() < .5 ? 'silber' : 'bronze';
-export const NOCHMAL = 1 / 3;   // Chance auf eine Karte, wenn der Sieg nicht der erste ist
+export const NOCHMAL = 1 / 3;   // Chance auf eine Karte, wenn der Sieg nicht der erste ist. Mit „Glückspfote“ die Hälfte
+export const nochmal = W => W?.has('v41') ? .5 : NOCHMAL;
+// Welche der eingesetzten Karten ist die beste? (Rückfahrschein)
+export const beste = L => [...L].sort((a, b) => { const A = karteOf(a), B = karteOf(b); return SELTEN_IDS.indexOf(A.sel) - SELTEN_IDS.indexOf(B.sel) || B.tiers.reduce((s, n) => s + n, 0) - A.tiers.reduce((s, n) => s + n, 0); })[0];
 const wurf = (sel, rnd) => {
   let ty; do ty = TOWER_IDS[Math.floor(rnd() * TOWER_IDS.length)]; while (ty === 'titan' && rnd() < .5);   // der Titan ist der teuerste und darum halb so oft
   const m = sel === 'bronze' ? rnd() < .3 ? 1 : 2 : SELTEN[sel].st, p = Math.floor(rnd() * 3), q = (p + (rnd() < .5 ? 1 : 2)) % 3, u = rnd(), T = [0, 0, 0]; T[p] = m;

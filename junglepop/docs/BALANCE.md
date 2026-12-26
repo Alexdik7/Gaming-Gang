@@ -2,6 +2,22 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.20.0: Meisterkurs
+
+Planer mit Kiko auf Schwer (`KARTE=sumpf WISSEN=alle PLAN=1 node tools/balance.mjs 40 0/2 schwer`). „nichts“ und „Aufbaukurs“ auf Sumpf, Vulkan und Höhle mit 16 Partien, der Rest mit 20:
+
+| Karte | nichts gelernt | Grund- und Aufbaukurs (84) | alle 162 Felder |
+|---|---:|---:|---:|
+| Lichtung | 12/20 | 17/20 | 20/20 |
+| Vulkanhang | 2/16 | 12/16 | 20/20 |
+| Nebelsumpf | 3/16 | 11/16 | 20/20 |
+| Kristallhöhle | 0/16 | 10/16 | 18/20 |
+
+- **Gedämpft:** Der Meisterkurs „Helden“ allein hob den Bot auf 28 von 28 Siegen, die anderen fünf Äste einzeln änderten wenig. Deshalb: Meilenstein gibt ein halbes statt ein ganzes Level, Altmeister spart 25 statt 50 %, Rampenlicht bringt 15 statt 25 %. Danach 36 von 40.
+- **Ehrlich:** Wer wirklich alle 162 Felder hat, gewinnt Schwer als guter Planer fast immer. Dafür braucht man 162 Weisheiten und 27.900 Goldnüsse. „Ein Leben“ bleibt ohne Wissen, „Zähe Brocken“ in der Kristallhöhle verliert der Bot auch dann noch in 3 von 14 Partien (gemessen vor der Dämpfung).
+- An den Einmal-Knöpfen liegt es nicht: Auf der Lichtung gewann der Bot auch ohne sie 40 von 40 (`TRUMPF=0`, gemessen vor der Dämpfung).
+- Der Bot baut besser als die meisten Menschen. Mit echten Spielern nicht gemessen.
+
 ## v0.18.0: Akademie mit Aufbaukurs
 
 Planer mit Kiko auf der Lichtung, Schwer, je 40 Partien (`WISSEN=grund PLAN=1 node tools/balance.mjs 40 0/2 schwer`, dazu `1/2`):

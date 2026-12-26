@@ -3,7 +3,7 @@
 Eigenes Tower-Defense: freche Affen gegen Gelee-Monster in Schichten. Querformat, iPhone zuerst.
 Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.md` · Balance und Prüfergebnisse: `docs/BALANCE.md`
 
-**Stand v0.19.1 (behebt: Spiel blieb stehen, wenn der Held mit gelerntem „Ansporn“ aufstieg). Neu: das Menü nach den Zeichnungen 45 bis 54 (Dorf mit dem gewählten Helden in 3D, Blättervorhang, Heldenhalle, Sammelalbum, Truhe, Kamerafahrt).** Zehn Karten (Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle), Leicht 40 / Mittel 60 / Schwer 80 Runden, 22 Affen mit 330 Ausbauten, 10 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 44 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
+**Stand v0.20.0. Neu: der Meisterkurs der Akademie mit 78 Feldern (jetzt 162), ein goldener Stern für alles, was es je Partie nur einmal gibt, Heldenwechsel und Kartenwahl in der Truhe.** Zehn Karten (Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle), Leicht 40 / Mittel 60 / Schwer 80 Runden, 22 Affen mit 330 Ausbauten, 10 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 44 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
 
 ## Bedienung
 - **Eine Zeile unten:** links die Fähigkeiten, rechts Leben, Münzen, Runde und Pause. Auf der Karte liegt nichts, das prüft der Browsertest auf fünf Größen.
@@ -56,7 +56,7 @@ Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.m
 
 ## Prüfen
 - `node --test tools/test.mjs`
-- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–39, höchstens vier gleichzeitig, rund 4 Minuten)
+- `python3 -m http.server 8071` starten, dann `PART=1 node tools/e2e.cjs [Bildordner]` (Teile 1–51, höchstens vier gleichzeitig, rund 6 Minuten)
 - `node tools/balance.mjs 12 0/4` (Leicht, Teil 0–3 parallel rund 35 s), `… 12 0/4 mittel` oder `schwer` (planender Bot), `… 20 0/4 schwer anf` (Anfänger), `NEU=1 …` (Planer nur mit den Affen aus Schritt 5) oder `NEU=2 …` (gemischt), `KARTE=fluss …` (andere Karte), `NEU=3 …` (mit Kapitän und Angler), `HELD=pepita …` (anderer Held; bei Mambo kauft der Bot ein, `LADEN=0` schaltet das ab), `MIT="dorf:0:1@4" …` (Helfer an dieser Stelle in den Plan), `HOF=0:1:6:.35:2 …` (Obstbauern ab Runde 6 mit 35 % der Ausgaben), `WISSEN=alle …` oder `WISSEN=halb …` (mit gelerntem Wissen), `HIM=1 … 12 0/4 schwer` (Bot mit Ziel Himmelsweber), `EP=1 … 6 0/4 weg` (sechs Partien hintereinander mit Freischalten)
 - Neuer Affe oder Held: Daten in `js/data/`, Figur `MAKE.<id>` und Haltung in `monkeys4.js`, Ereignisse in `view.on`, Ton in `main.js` `sound(e)`, Bild in `assets/cards.jpg`
 - Neues Wissen: Feld in `BAUM` in `js/data/wissen.js`, Wirkung in `WERT` oder über `w.hat(id)` in `world.js`. Ein Test prüft, dass jedes Feld wirklich etwas ändert

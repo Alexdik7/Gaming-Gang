@@ -56,7 +56,7 @@ export const laden = {
   // Klangwelle: trifft die vordersten Gelees im Kreis
   klangwelle(t, st) {
     const m = this.target(t, st.R); if (!m) return; t.beat++; t.dir = Math.atan2(m.y - t.y, m.x - t.x); this.emit('wave', { t, x: t.x, y: t.y, R: st.R, echo: 1 });
-    for (const q of this.area(t.x, t.y, st.R, st.Z, m, null, st, t)) { const no = this.imm(q, st.dt) && !this.offen(t); this.hit(q, st.D, t, { by: 'echo', dt: st.dt, bx: st.bx }); if (no || q.dead) continue; if (st.enth) q.cam = false; if (st.slow) this.slow(q, st.slow); }
+    for (const q of this.area(t.x, t.y, st.R, st.Z, m, null, st, t)) { const no = this.imm(q, st.dt) && !this.offen(t); this.hit(q, st.D, t, { by: 'echo', dt: st.dt, bx: st.bx }); if (no || q.dead) continue; if (st.enth) q.cam = q.wt = false; if (st.slow) this.slow(q, st.slow); }
   },
   // Spielstand
   lSave() { return { ...(this.amu ? { amu: this.amu } : {}), ...(this.ang ? { ang: this.ang } : {}) }; },

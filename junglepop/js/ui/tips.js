@@ -5,7 +5,7 @@ import { FIRST } from '../data/rounds.js';
 import { HEROES } from '../data/heroes.js';
 const KARTE = id => id === 'held' ? '.card.hero' : `.card[data-t="${id}"]`;
 const $ = s => document.querySelector(s);
-const HI = a => (a.w.map.hind || []).find(h => h.e && !h.nebel && a.w.steht(h) && a.w.coins >= a.w.price(h.c)), NB = a => (a.w.map.nebel || []).find(n => a.w.map.hind.some(h => h.nebel === n.id && a.w.steht(h))); // bezahlbares Hindernis, Nebel mit Blume
+const HI = a => (a.w.map.hind || []).find(h => h.e && !h.nebel && a.w.steht(h) && a.w.coins >= a.w.raeumPreis(h)), NB = a => (a.w.map.nebel || []).find(n => a.w.map.hind.some(h => h.nebel === n.id && a.w.steht(h))); // bezahlbares Hindernis, Nebel mit Blume
 const s3 = a => { const t = a.w.tower(a.hud.tid); return t ? t.tiers.findIndex((n, p) => n === 2 && !a.w.upBlock(t, p) && a.w.coins >= a.w.upCost(t, p)) : -1; }; // bezahlbare dritte Stufe
 // Bild eines Gelees aus dem Atlas (gleiche Aufteilung wie in render/fx.js), o = zweite Lage darüber
 const at = c => { const g = c < 12 ? 6 : 3, x = c < 12 ? c % 6 : (c - 12) % 3, y = c < 12 ? c / 6 | 0 : 1 + ((c - 11.5) / 3 | 0); return `url(assets/gels.webp) ${x / (g - 1) * 100}% ${y / (g - 1) * 100}% / ${g * 100}%`; };

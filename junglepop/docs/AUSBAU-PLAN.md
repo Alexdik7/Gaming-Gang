@@ -77,6 +77,6 @@ Dazu kommen die beiden schon geplanten: Wipfelbrücken und Gelee-Fabrik (beide E
 2. ✅ v0.18.0: Akademie mit Aufbaukurs (42 Felder), Bildschirm nach Bild 47 und 48, Lernen und Kurswechsel animiert (Nr. 3 und 4 in `ANIMATIONEN.md`)
 3. ✅ v0.19.0: Startmenü, Album, Heldenhalle, Belohnung und Übergänge nach Bild 45 bis 54 (Nr. 1, 2, 5 bis 8 in `ANIMATIONEN.md`). Der Reiter „Laden“ fehlt noch, er kommt mit dem Aussehen-Laden in Schritt 8
 4. Ausbaufenster, Affenleiste und untere Zeile neu, sobald die Zeichnungen 73 bis 80 da sind (`BILDER-AUFTRAG-4.txt`)
-5. v0.20.0: Meisterkurs (78 Felder), Symbole der Akademie (Bild 65 bis 72), sobald sie da sind
+5. ✅ v0.20.0: Meisterkurs (78 Felder) mit fünf Knöpfen, die es je Partie einmal gibt, Heldenwechsel und Kartenwahl in der Truhe. Die Symbole der Akademie (Bild 65 bis 72) kommen, sobald die Zeichnungen da sind
 6. Neue Karten in drei Etappen nach Bild 55 bis 64
 7. Danach weiter mit Schritt 8 (restliche Endformen, Aussehen-Laden, Feinschliff) und Schritt 9 (Koop)

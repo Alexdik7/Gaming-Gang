@@ -1,6 +1,6 @@
 // Regeln für das Wissen aus dem Aufbaukurs der Akademie. Wird in world.js in die Klasse World gemischt.
 // w.mal = was es nur einmal oder abgezählt je Partie gibt: nuss (erster Nusswerfer gebaut), luft, held (verkaufter Held), kz (Körbe), gz (Gelees)
-// t.bund = 1 Rudelruf, 2 Zauberkreis. t.rd = geschaffte Runden (Eingespielt), t.vor = angefeuert bis Schritt (Ansporn)
+// t.bund = 1 Rudelruf, 2 Zauberkreis, aus dem Meisterkurs 3 Flottille, 4 Tanzfieber, 5 Einzelgänger. t.rd = geschaffte Runden (Eingespielt), t.vor = angefeuert bis Schritt (Ansporn)
 import { BAL, GELS, HZ, tk } from '../config.js';
 import { TECHNIK, HELFER, stats } from '../data/towers.js';
 import { HEROES } from '../data/heroes.js';
@@ -22,10 +22,10 @@ export const akademie = {
     if (frei && DSCHUNGEL.has(ty) && this.hat('dK')) { let n = 0; for (const o of this.towers) if (o !== t && DSCHUNGEL.has(o.type) && nah(o, NAH)) n++; if (n >= 2) { e += .05; t.bund = 1; } }
     if (frei && MAGIE.has(ty) && this.hat('mK')) { const S = new Set([ty]); for (const o of this.towers) if (o !== t && MAGIE.has(o.type) && nah(o, NAH)) S.add(o.type); if (S.size > 2) { auge(st); t.bund = 2; } }
     if (this.hat('f32')) { let n = 0; for (const o of this.towers) if (o !== t && o.type === 'dorf' && o.st && nah(o, o.st.R)) n++; if (n > 1) e += .03; }
-    return e;
+    return e + this.zugabe2(t, st);
   },
   // Muss nach dem Bauen oder Verkaufen jeder neu gerechnet werden?
-  gemein() { return this.hat('dK') || this.hat('mK'); },
+  gemein() { return ['dK', 'mK', 'd50', 'm50', 't61'].some(k => this.hat(k)); },
   // Neue Bünde melden, damit man sieht, dass sich drei gefunden haben
   buende(still) { for (const t of this.towers) { if (t.bund && t.bund !== t.b0 && !still) this.emit('bund', { t, art: t.bund }); t.b0 = t.bund; } },
 
@@ -38,7 +38,7 @@ export const akademie = {
   kostet(g) { const n = layers(g.c, g.fo, g.hp); return GELS[g.c].big && this.hat('v32') ? Math.ceil(n * .9) : n; },
   luft() { if (this.lives >= 10 || this.mal.luft || !this.hat('v31')) return; this.mal.luft = 1; this.heil(25); this.emit('luft', {}); },
   // Kleingeld: ein Gelee ist ganz weg
-  zaehl(g) { if (!this.hat('v21')) return; if ((this.mal.gz = (this.mal.gz || 0) + 1) % 50 === 0) { this.geld(5); this.emit('klein', { x: g.x, y: g.y }); } },
+  zaehl(g) { this.klebt(g); if (!this.hat('v21')) return; if ((this.mal.gz = (this.mal.gz || 0) + 1) % 50 === 0) { this.geld(5); this.emit('klein', { x: g.x, y: g.y }); } },
   // Vitamine: jeder zehnte Korb
   vitamin(q) { if (!this.hat('f22') || (this.mal.kz = (this.mal.kz || 0) + 1) % 10) return; this.heil(1); this.emit('vitamin', { x: q.x, y: q.y }); },
 
@@ -50,7 +50,7 @@ export const akademie = {
   // Nach dem Treffer eines Wurfs: p.weit = Pfeil fliegt weiter, p.teil = Stern zerfällt, st.msk = Maske ab
   nachher(p, m, x, y) {
     const { t, st } = p; if (p.weit) { const q = this.naechstes(x, y, 150, new Set([m]), st); if (q) this.weiter(t, st, x, y, q, st.D, 'pfeil'); } if (p.teil) this.teilen(t, x, y, m);
-    if (st.msk && (t.mk = (t.mk || 0) + 1) % st.msk === 0) { let q = !m.dead && m.cam ? m : null, bd = 90 * 90; if (!q) for (const g of this.gels) { const d = d2(g.x, g.y, x, y); if (!g.dead && g.cam && d < bd) { bd = d; q = g; } } if (q) { q.cam = false; this.emit('maske', { g: q, x: q.x, y: q.y }); } }
+    if (st.msk && (t.mk = (t.mk || 0) + 1) % st.msk === 0) { let q = !m.dead && m.cam ? m : null, bd = 90 * 90; if (!q) for (const g of this.gels) { const d = d2(g.x, g.y, x, y); if (!g.dead && g.cam && d < bd) { bd = d; q = g; } } if (q) { q.cam = q.wt = false; this.emit('maske', { g: q, x: q.x, y: q.y }); } }
   },
   aExec(p) { if (p.f !== 'weiter') return false; const { t, st, g } = p; if (!g.dead && !g.leak) this.hit(g, p.D, t, { by: t.type, dt: st.dt, bx: st.bx }); return true; },
   // Saftspur: eine Pfütze je Stelle, neue Böller verlängern sie

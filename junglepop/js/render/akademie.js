@@ -1,7 +1,7 @@
-// Bild zum Wissen aus dem Aufbaukurs: Bünde, Saftspur, weiterfliegende Geschosse, Ansporn und kleine Belohnungen. Wird in View gemischt.
+// Bild zum Wissen aus Aufbau- und Meisterkurs: Bünde, Saftspur, weiterfliegende Geschosse, Ansporn und kleine Belohnungen. Wird in View gemischt.
 import { SH, DE, rgb } from './fx.js';
-const { sin, cos, random, PI: pi } = Math, W3 = rgb('#ffffff');
-const C = { gold: rgb('#ffd23a'), blatt: rgb('#8be04a'), lila: rgb('#c58aff'), mond: rgb('#a9d8ff'), saft: rgb('#ff5a7a'), mint: rgb('#3fe0b0'), dust: rgb('#e8cc98'), rot: rgb('#ff6a7a'), smoke: rgb('#f3e6d6') }, BUND = [null, rgb('#ffb52e'), C.lila];
+const { sin, cos, random, min, max, PI: pi } = Math, W3 = rgb('#ffffff');
+const C = { gold: rgb('#ffd23a'), blatt: rgb('#8be04a'), lila: rgb('#c58aff'), mond: rgb('#a9d8ff'), saft: rgb('#ff5a7a'), mint: rgb('#3fe0b0'), dust: rgb('#e8cc98'), rot: rgb('#ff6a7a'), smoke: rgb('#f3e6d6'), eis: rgb('#bdf1ff'), blitz: rgb('#8fd0ff'), wasser: rgb('#3fc3ff') }, BUND = [null, rgb('#ffb52e'), C.lila, C.wasser, C.rot, C.mond];
 
 export const akademieBild = {
   // Sterne steigen in einem Kreis auf
@@ -16,7 +16,25 @@ export const akademieBild = {
     if (k === 'saft') { const z = e.z; this.marks.push({ ty: DE.splat, x: z.x, y: z.y, w: z.F * 2.3, h: z.F * 1.7, c: C.saft, T: sec(z.dur), t: 0, a: .88, rot: random() * 6, hold: 1, own: t?.id ?? z.t.id }); return true; }
     if (k === 'maske') { const g = e.g._a || e; this.part(SH.puff, g.x, g.y, 26, C.mint, { T: .3, s0: 30, s1: 62, a: .8 }); for (let i = 0; i < 5; i++) this.part(SH.leaf, g.x, g.y, 30, i % 2 ? C.mint : W3, { vx: (random() - .5) * 150, vy: (random() - .5) * 60, vh: 110 + random() * 60, g: 330, T: .55, s0: 14, s1: 8, vr: 8 }); return true; }
     if (k === 'reihe') { this.burst(spar ? 4 : 8, SH.puff, e.x, e.y, 6, C.dust, 70, { T: .4, s0: 18, s1: 5, g: 40 }); this.mark(DE.wave, e.x, e.y, 70, C.gold, .4); return true; }
-    if (k === 'klein') { this.muenzen(e.x, e.y, 3); return true; }
+    if (k === 'klein') { this.muenzen(e.x, e.y, e.n || 3); return true; }
+    // ── Meisterkurs ──
+    if (k === 'blitzst') { this.mark(DE.wave, t.x, t.y, 62, C.gold, .35); for (let i = 0; i < 5; i++) this.after(i * .9, () => { if (!this.M.has(t.id)) return; for (const s of [-1, 1]) this.part(SH.star, t.x + s * 22, t.y + 6, 12, C.gold, { rt: 1, vh: 80, T: .4, s0: 13, s1: 4 }); }); return true; }
+    if (k === 'wache') { for (const [r, c, d] of [[1, C.gold, 0], [.72, W3, .1]]) this.mark(DE.wave, t.x, t.y, t.st.R * r, c, .7, { d }); this.part(SH.glow, t.x, t.y, 60, C.gold, { T: .6, s0: 60, s1: 140, a: .7 }); return true; }
+    if (k === 'gewitter') { const A = m ? [t.x, t.y - 6, 84] : [e.x, e.y, 200]; for (const [w0, c] of [[58, C.blitz], [30, W3]]) this.arcs.push({ A: [e.x + 26, e.y - 30, 190], B: [e.x, e.y, 8], c, w: w0, t: 0, T: .28, z: 1 }); this.arcs.push({ A, B: [e.x + 26, e.y - 30, 190], c: C.blitz, w: 14, t: 0, T: .22, z: 1 }); this.mark(DE.wave, e.x, e.y, 70, C.blitz, .35); this.burst(spar ? 4 : 9, SH.star, e.x, e.y, 14, C.blitz, 150, { T: .35, s0: 15, s1: 4, vh: 110, g: 300 }); return true; }
+    if (k === 'trotz') { this.mark(DE.wave, t.x, t.y, 130, C.rot, .55); this.mark(DE.wave, t.x, t.y, 92, C.gold, .45, { d: .1 }); this.kranz(t.x, t.y, C.rot, spar ? 7 : 14, 30, { vh: 150 }); m?.bounce('up'); return true; }
+    if (k === 'hand') { const g = e.g, A = this.path.at(this.path.von(g.s) + 14, {}), P = [e.x, e.y].map((v, i) => min([w.map.w, w.map.h][i] - 24, max(26, v))), Q = [A.x, A.y].map((v, i) => min([w.map.w, w.map.h][i] - 24, max(26, v))); for (const [x, y] of [P, Q]) { this.mark(DE.wave, x, y, 80, C.gold, .5); this.kranz(x, y, C.gold, spar ? 5 : 10, 26); } for (let i = 1; i < 9; i++) { const u = i / 9; this.part(SH.star, P[0] + (Q[0] - P[0]) * u, P[1] + (Q[1] - P[1]) * u, 20 + sin(u * pi) * 90, i % 2 ? C.gold : W3, { rt: 1, T: .5, s0: 24, s1: 6, d: u * .4, vr: 6 }); } m?.hit(); if (m) this.aim(t, { x: P[0], y: P[1] }); return true; }
+    if (k === 'leitet') { const g = e.g._a || e; this.burst(spar ? 2 : 4, SH.star, g.x, g.y, 20, C.blitz, 120, { T: .25, s0: 12, s1: 3 }); this.mark(DE.wave, g.x, g.y, 30, C.wasser, .22); return true; }
+    if (k === 'entlarvt') { const g = e.g._a || e; this.mark(DE.wave, g.x, g.y, 34, C.gold, .35); this.part(SH.puff, g.x, g.y, 24, C.mint, { T: .25, s0: 26, s1: 54, a: .7 }); return true; }
+    if (k === 'taut') { const g = e.g._a || e; this.burst(spar ? 3 : 6, SH.star, g.x, g.y, 20, C.eis, 120, { T: .35, s0: 14, s1: 6, vh: 90, g: 320 }); return true; }
+    if (k === 'nachlad') { this.mark(DE.wave, t.x, t.y, 56, C.gold, .3); this.part(SH.star, t.x, t.y, 60, C.gold, { T: .3, s0: 14, s1: 40 }); m?.bounce('up'); return true; }
+    if (k === 'licht') { const n = Math.round(sec(e.dur) / .6); for (let i = 0; i < n; i++) this.after(i * .6, () => { if (this.M.has(t.id)) this.mark(DE.wave, t.x, t.y, 70, C.gold, .6, { a: .7 }); }); this.kranz(t.x, t.y, C.gold, spar ? 5 : 9, 26); return true; }
+    if (k === 'geschenkt') { this.mark(DE.wave, t.x, t.y, 110, C.rot, .6); this.kranz(t.x, t.y, C.rot, spar ? 8 : 16, 30, { vh: 150 }); this.burst(spar ? 6 : 14, SH.leaf, t.x, t.y, 60, C.blatt, 130, { rt: 1, T: .9, s0: 16, s1: 10, vh: 120, g: 180, vr: 6 }); return true; }
+    if (k === 'dank') { if (t) { this.muenzen(t.x, t.y, spar ? 6 : 14); this.mark(DE.wave, t.x, t.y, 90, C.gold, .6); } return true; }
+    if (k === 'groschen') { this.flash = .18; this.flashC = C.gold; for (let i = 0; i < (spar ? 10 : 26); i++) this.part(SH.coin, w.map.w * (.2 + random() * .6), w.map.h * (.25 + random() * .5), 150 + random() * 90, C.gold, { rt: 1, vh: -40, g: 260, T: .9 + random() * .3, s0: 24, s1: 20, d: random() * .3 }); return true; }
+    if (k === 'schalter') { this.flash = .16; this.flashC = C.gold; e.L.forEach((o, i) => this.after(i * .05, () => { this.mark(DE.wave, o.x, o.y, 88, C.gold, .5); this.mark(DE.wave, o.x, o.y, 60, W3, .4, { d: .08 }); this.kranz(o.x, o.y, C.gold, spar ? 4 : 8, 24); this.M.get(o.id)?.bounce('up'); })); return true; }
+    if (k === 'still') { this.flash = .35; this.flashC = C.lila; for (const [r, c, d] of [[620, C.lila, 0], [460, W3, .08], [300, C.lila, .16]]) this.mark(DE.wave, w.map.w / 2, w.map.h / 2, r, c, .8, { d }); let n = 0; for (const g of w.gels) { if (g.dead || n++ > (spar ? 12 : 30)) continue; this.mark(DE.wave, g.x, g.y, 38, C.lila, .5); this.part(SH.star, g.x, g.y, 34, C.lila, { rt: 1, T: .6, s0: 16, s1: 5, vh: 40, d: random() * .2 }); } return true; }
+    if (k === 'rettet') { this.flash = .55; this.flashC = W3; this.shake = max(this.shake || 0, .35); for (const [r, c, d] of [[700, C.gold, 0], [560, C.rot, .07], [420, W3, .14], [260, C.blatt, .21]]) this.mark(DE.wave, w.map.w / 2, w.map.h / 2, r, c, .9, { d }); return true; }
+    if (k === 'wechsel') { this.on({ k: 'sell', t: e.alt, still: 1 }, w); this.on({ k: 'build', t }, w); this.mark(DE.wave, t.x, t.y, 120, C.gold, .7); this.part(SH.glow, t.x, t.y, 40, C.gold, { T: .5, s0: 130, s1: 40, a: .9 }); this.burst(spar ? 6 : 12, SH.puff, t.x, t.y, 30, C.smoke, 90, { rt: 1, T: .5, s0: 30, s1: 60, a: .8, g: 0 }); this.kranz(t.x, t.y, C.gold, spar ? 7 : 14, 32, { vh: 150 }); return true; }
     if (k === 'vitamin') { this.mark(DE.wave, e.x, e.y, 54, C.blatt, .45); this.kranz(e.x, e.y, C.rot, 6, 14); return true; }
     if (k === 'luft') { this.flash = .4; this.flashC = C.blatt; for (const a of w.P.ab) { const q = w.P.at(w.P.bis(a) - 30, {}); for (const [r, c, d] of [[230, W3, 0], [190, C.blatt, .1], [130, W3, .22], [90, C.rot, .3]]) this.mark(DE.wave, q.x, q.y, r, c, .9, { d }); this.kranz(q.x, q.y, C.blatt, spar ? 10 : 20, 46, { vh: 170 }); } return true; }
     if (k === 'geuebt') { this.mark(DE.wave, t.x, t.y, 60 + e.n * 3, C.gold, .55); this.burst(e.n > 5 ? 12 : 7, SH.star, t.x, t.y, 46, C.gold, 70, { T: .6, s0: 13, s1: 3, vh: 70 }); m?.bounce('up'); return true; }
@@ -24,5 +42,5 @@ export const akademieBild = {
     return false;
   },
   // Ist ein Affe aus einem Bund angetippt, zeigen sich seine Freunde
-  aBild(w, D, rt) { const s = this.sel && w.tower(this.sel), b = s?.bund; if (!b) return; for (const o of w.towers) if (o.bund === b && Math.hypot(o.x - s.x, o.y - s.y) <= 130) D.put(DE.range, o.x, o.y, 82 + sin(rt * 5) * 4, 82 + sin(rt * 5) * 4, BUND[b], 1); },
+  aBild(w, D, rt) { const s = this.sel && w.tower(this.sel), b = s?.bund; if (!b) return; for (const o of w.towers) if ((o.bund === b || (b === 4 && o.type === 'trommel')) && Math.hypot(o.x - s.x, o.y - s.y) <= 130) D.put(DE.range, o.x, o.y, 82 + sin(rt * 5) * 4, 82 + sin(rt * 5) * 4, BUND[b], 1); },
 };
