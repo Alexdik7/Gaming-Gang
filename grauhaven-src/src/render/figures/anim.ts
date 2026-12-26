@@ -92,6 +92,7 @@ export type ClipId = keyof typeof CLIP;
 /** Clip, der die Grundhaltung im Stand trägt. */
 export const BASIS_CLIP: Record<BasePose, ClipId> = {
   stehen: 'idle', lehnen: 'verschraenkt', koffer: 'idle', pizza: 'idle', sitzen: 'sitzen', schlafen: 'liegen',
+  rad: 'sitzen', schieben: 'idle',
 };
 
 /**
@@ -129,4 +130,9 @@ export const GESTEN: Record<Gesture, GesteDef> = {
 /** Dauerhafte Handziele einer Grundhaltung (gleiche Angaben wie bei Gesten). */
 export const BASIS_HAND: Partial<Record<BasePose, { r?: HandZiel; l?: HandZiel }>> = {
   pizza: { r: { x: 0.14, y: 1.12, z: 0.36, ...OBEN }, l: { x: 0.14, y: 1.12, z: 0.36, ...OBEN } },
+  // Rad: beide Hände am Lenker (Figur sitzt um RAD_SITZ angehoben); Schieben: rechte Hand am linken Lenkergriff
+  rad: { r: { x: 0.25, y: 0.62, z: 0.5 }, l: { x: 0.25, y: 0.62, z: 0.5 } },
+  schieben: { r: { x: 0.24, y: 0.99, z: 0.34 } },
 };
+/** So hoch sitzt die Figur auf dem Sattel über ihrer Sitzhöhe im Clip (m bei 1,80 m). */
+export const RAD_SITZ = 0.4;

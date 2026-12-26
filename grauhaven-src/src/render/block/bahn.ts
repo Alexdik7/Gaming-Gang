@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { bake, canvasTex, mat, rng, std } from '../kit';
-import { B } from '../../world/layout';
+import { B, HALT_OST } from '../../world/layout';
 import type { FrameCtx, TramApi } from '../../app/contracts';
 import type { Vec3 } from '../../domain/types';
 import { am } from './aussen-material';
@@ -159,8 +159,9 @@ export function createTram(): Bahn {
   let modus: 'aus' | 'ein' | 'halt' | 'ab' | 'durch' = 'aus';
   let t = 0, dauer = 1, tuer = 0, tuerZiel = 0, fertig: (() => void) | null = null;
   let pause = 150, tempo = 0;
-  const stelle = (x: number, z: number, rueck: boolean) => {
-    root.position.set(x, 0, z); root.rotation.y = rueck ? Math.PI : 0; const s = rueck ? -1 : 1;
+  let ost = 0;
+  const stelle = (xl: number, z: number, rueck: boolean) => {
+    const x = xl + ost; root.position.set(x, 0, z); root.rotation.y = rueck ? Math.PI : 0; const s = rueck ? -1 : 1;
     seatCam.pos.x = x + SITZ_POS.x * s; seatCam.pos.y = SITZ_POS.y; seatCam.pos.z = z + SITZ_POS.z * s;
     seatCam.look.x = x + SITZ_BLICK.x * s; seatCam.look.y = SITZ_BLICK.y; seatCam.look.z = z + SITZ_BLICK.z * s;
   };
@@ -170,6 +171,7 @@ export function createTram(): Bahn {
 
   return {
     root, seatCam,
+    setOst(x: number): void { if (x === ost) return; const alt = root.position.x - ost; ost = x; root.position.x = alt + ost; if (modus === 'durch') { modus = 'aus'; root.visible = false; pause = 60; } },
     arrive(sec: number): Promise<void> {
       schluss(); modus = 'ein'; t = 0; dauer = Math.max(0.01, sec); tuerZiel = 0; tuer = 0; tuerStellen(); root.visible = true; stelle(START_X, halt.z, false);
       return new Promise<void>(res => { fertig = res; });
@@ -188,6 +190,7 @@ export function createTram(): Bahn {
         if (f.state.mission.done.indexOf('M01') < 0) return;
         pause -= dt; if (pause > 0) return;
         const pz = f.playerPos.z; if (pz > B.gleisbett.z0 - 0.3 && pz < B.gleisbett.z1 + 0.3) return;
+        ost = f.playerPos.x > 150 ? HALT_OST.nordmarkt : 0;
         modus = 'durch'; tempo = 9; tuer = tuerZiel = 0; tuerStellen(); root.visible = true; stelle(78, z2, true); return;
       }
       const g = f.glow < 0 ? 0 : f.glow > 1 ? 1 : f.glow; lack.emissiveIntensity = 0.06 + 0.3 * g; schein.opacity = 0.12 + 0.4 * g;
@@ -201,7 +204,7 @@ export function createTram(): Bahn {
         t += dt; const u = Math.min(1, t / dauer); stelle(halt.x + AB_WEG * Math.pow(u, 2.2), halt.z, false);
         if (u >= 1) { modus = 'halt'; schluss(); }
       } else if (modus === 'durch') {
-        const x = root.position.x; const px = f.playerPos.x, pz = f.playerPos.z;
+        const x = root.position.x - ost; const px = f.playerPos.x - ost, pz = f.playerPos.z;
         const imWeg = pz > z2 - 1.7 && pz < z2 + 1.7 && x - px > -1 && x - px < 17;
         const ziel = imWeg ? 0 : 9; const dv = ziel - tempo; tempo += dv > 0 ? Math.min(dv, 2.5 * dt) : Math.max(dv, -7 * dt);
         stelle(x - tempo * dt, z2, true);

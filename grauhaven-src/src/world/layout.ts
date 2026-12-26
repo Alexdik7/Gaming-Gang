@@ -86,6 +86,23 @@ export const B = {
 } as const;
 
 /**
+ * Nordmarkt (Etappe 2): eigener Stadtteil, 300 m östlich im selben Koordinatenraum. Man erreicht ihn nur mit der Kiezbahn 1.
+ * Straße und Gleise liegen wie in der Kiezstraße (Z 0 … 12,5), der Marktplatz nördlich davon.
+ */
+export const NM = {
+  x: 300,
+  strasse: { x0: 270, x1: 330 },
+  platz: { x0: 280, x1: 320, z0: -24, z1: 0 },
+  /** Fassaden am Platz: Café und Markthalle im Norden, Bäckerei im Westen */
+  cafe: { x0: 284, x1: 300, tuer: 292.5, wand: 295.4 },
+  halle: { x0: 300, x1: 320, tor: 310 },
+  baeckerei: { z: -10 },
+  uhr: { x: 300, z: -12 },
+} as const;
+/** So weit liegt die Haltestelle eines Stadtteils östlich der Kiezstraße (für die Bahn). */
+export const HALT_OST: Record<'kiezstrasse' | 'nordmarkt', number> = { kiezstrasse: 0, nordmarkt: NM.x };
+
+/**
  * Treppenhaus (Schema aus STIL-BLOCK 2.4): je Geschoss Flur im Süden, Lauf 1 an der Ostwand nach Norden hoch,
  * Zwischenpodest im Norden, Lauf 2 in der Mitte nach Süden hoch, Galerie im Westen (führt oben zur Wohnungstür).
  */
@@ -166,6 +183,10 @@ for (let g = 0; g <= STAIR.geschosse; g++) {
   S({ id: `f:lauf2_${g}`, x0: STAIR.l2x0, x1: STAIR.l2x1, z0: STAIR.laufZ0, z1: STAIR.laufZ1, y: y + 1.5, ramp: { zA: STAIR.laufZ0, yA: y + 1.5, zB: STAIR.laufZ1, yB: y + 3 }, mat: 'holz', zone: 'treppenhaus' });
 }
 S({ id: 'f:wohnung', x0: 0.15, x1: 8.1, z0: -6.85, z1: -3.15, y: 9, mat: 'holz', zone: 'wohnung' });
+// Nordmarkt
+S({ id: 'f:nm_gehweg', x0: NM.strasse.x0, x1: NM.strasse.x1, z0: -0.2, z1: 6.5, y: 0, mat: 'gehweg', zone: 'nordmarkt' });
+S({ id: 'f:nm_gleis', x0: NM.strasse.x0, x1: NM.strasse.x1, z0: 6.5, z1: 12.5, y: 0, mat: 'pflaster', zone: 'nordmarkt' });
+S({ id: 'f:nm_platz', x0: NM.platz.x0, x1: NM.platz.x1, z0: NM.platz.z0, z1: 0.2, y: 0, mat: 'pflaster', zone: 'nordmarkt' });
 
 /* ------------------------------- Wände ------------------------------- */
 
@@ -204,6 +225,15 @@ Bk({ id: 'w:werkstatt_rueck', x0: 0, x1: 8, z0: -23.2, z1: -22.9, y0: 0, y1: 4.5
 Bk({ id: 'z:bau_west', x0: -30.2, x1: -29.8, z0: -0.2, z1: 16.2, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
 Bk({ id: 'z:bau_ost', x0: 29.8, x1: 30.2, z0: -0.2, z1: 16.2, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
 Bk({ id: 'z:kai', x0: -30, x1: 30, z0: 15.8, z1: 16.2, y0: 0, y1: 1.0, kind: 'zaun', cam: false });
+// Nordmarkt: Häuser um den Platz, Parkmauer südlich der Gleise, Bauzäune an den Straßenenden
+wallX('w:nm_west_s', 0, NM.strasse.x0, NM.platz.x0, 0, 9);
+wallX('w:nm_ost_s', 0, NM.platz.x1, NM.strasse.x1, 0, 9);
+wallZ('w:nm_west', NM.platz.x0, NM.platz.z0, 0, 0, 9);
+wallZ('w:nm_ost', NM.platz.x1, NM.platz.z0, 0, 0, 9);
+wallX('w:nm_nord', NM.platz.z0, NM.platz.x0, NM.platz.x1, 0, 7);
+Bk({ id: 'w:nm_park', x0: NM.strasse.x0, x1: NM.strasse.x1, z0: 12.5, z1: 12.9, y0: 0, y1: 2.2, kind: 'wand', cam: false });
+Bk({ id: 'z:nm_bau_west', x0: NM.strasse.x0 - 0.2, x1: NM.strasse.x0 + 0.2, z0: -0.2, z1: 12.7, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
+Bk({ id: 'z:nm_bau_ost', x0: NM.strasse.x1 - 0.2, x1: NM.strasse.x1 + 0.2, z0: -0.2, z1: 12.7, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
 
 /* ------------------------------- Möbel ------------------------------- */
 
@@ -242,6 +272,25 @@ export const FURNITURE: Furniture[] = [
   { id: 'm:baum_w', x0: -9.25, x1: -8.75, z0: 5.05, z1: 5.55, y0: 0, y1: 8, art: 'strassenbaum' },
   { id: 'm:baum_o', x0: 14.75, x1: 15.25, z0: 5.05, z1: 5.55, y0: 0, y1: 8, art: 'strassenbaum' },
   { id: 'm:haltestelle', x0: -2.15, x1: -1.85, z0: 5.9, z1: 6.2, y0: 0, y1: 2.8, art: 'haltestellenschild' },
+  // Nordmarkt (eigene Arten mit „nm_“: gebaut in render/block/nordmarkt.ts)
+  { id: 'm:nm_uhr', x0: NM.uhr.x - 0.3, x1: NM.uhr.x + 0.3, z0: NM.uhr.z - 0.3, z1: NM.uhr.z + 0.3, y0: 0, y1: 5.2, art: 'nm_uhr' },
+  { id: 'm:nm_stand1', x0: 285, x1: 288, z0: -8.5, z1: -6.9, y0: 0, y1: 1.0, art: 'nm_stand' },
+  { id: 'm:nm_stand2', x0: 285, x1: 288, z0: -17.5, z1: -15.9, y0: 0, y1: 1.0, art: 'nm_stand' },
+  { id: 'm:nm_stand3', x0: 312, x1: 315, z0: -8.5, z1: -6.9, y0: 0, y1: 1.0, art: 'nm_stand' },
+  { id: 'm:nm_stand4', x0: 312, x1: 315, z0: -17.5, z1: -15.9, y0: 0, y1: 1.0, art: 'nm_stand' },
+  { id: 'm:nm_bank1', x0: 294.5, x1: 296.3, z0: -5.4, z1: -4.9, y0: 0, y1: 0.5, art: 'nm_bank' },
+  { id: 'm:nm_bank2', x0: 303.7, x1: 305.5, z0: -5.4, z1: -4.9, y0: 0, y1: 0.5, art: 'nm_bank' },
+  { id: 'm:nm_baum1', x0: 290.75, x1: 291.25, z0: -3.25, z1: -2.75, y0: 0, y1: 8, art: 'nm_baum' },
+  { id: 'm:nm_baum2', x0: 308.75, x1: 309.25, z0: -3.25, z1: -2.75, y0: 0, y1: 8, art: 'nm_baum' },
+  { id: 'm:nm_baum3', x0: 316.75, x1: 317.25, z0: -21.25, z1: -20.75, y0: 0, y1: 8, art: 'nm_baum' },
+  { id: 'm:nm_laterne1', x0: 283.85, x1: 284.15, z0: 4.55, z1: 4.85, y0: 0, y1: 5.5, art: 'nm_laterne' },
+  { id: 'm:nm_laterne2', x0: 315.85, x1: 316.15, z0: 4.55, z1: 4.85, y0: 0, y1: 5.5, art: 'nm_laterne' },
+  { id: 'm:nm_laterne3', x0: 283.85, x1: 284.15, z0: -20.15, z1: -19.85, y0: 0, y1: 5.5, art: 'nm_laterne' },
+  { id: 'm:nm_laterne4', x0: 306.85, x1: 307.15, z0: -20.65, z1: -20.35, y0: 0, y1: 5.5, art: 'nm_laterne' },
+  { id: 'm:nm_halt', x0: 297.85, x1: 298.15, z0: 5.9, z1: 6.2, y0: 0, y1: 2.8, art: 'nm_halt' },
+  { id: 'm:nm_tisch1', x0: 286.6, x1: 287.4, z0: -22.6, z1: -21.8, y0: 0, y1: 0.75, art: 'nm_tisch' },
+  { id: 'm:nm_tisch2', x0: 289.2, x1: 290.0, z0: -22.6, z1: -21.8, y0: 0, y1: 0.75, art: 'nm_tisch' },
+  { id: 'm:nm_tisch3', x0: 297.4, x1: 298.2, z0: -22.6, z1: -21.8, y0: 0, y1: 0.75, art: 'nm_tisch' },
 ];
 for (const m of FURNITURE) Bk({ id: m.id, x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1, y0: m.y0, y1: m.y1, kind: 'moebel', cam: m.y1 - m.y0 > 1.6 });
 
@@ -258,6 +307,7 @@ export const ZONES: Zone[] = [
   { id: 'hof', name: 'Innenhof', x0: -3, x1: 12, z0: -20, z1: -12, y0: -1, y1: 8, innen: false },
   { id: 'gasse', name: 'Seitengasse', x0: -3, x1: 0, z0: -12, z1: 0, y0: -1, y1: 8, innen: false },
   { id: 'strasse', name: 'Kiezstraße', x0: -30, x1: 30, z0: 0, z1: 16, y0: -1, y1: 8, innen: false },
+  { id: 'nordmarkt', name: 'Nordmarkt', x0: NM.strasse.x0 - 2, x1: NM.strasse.x1 + 2, z0: NM.platz.z0 - 10, z1: 16, y0: -1, y1: 8, innen: false },
 ];
 
 /* ------------------------- Punkte (stabile IDs) ------------------------- */
@@ -278,10 +328,23 @@ export const POINTS: Record<string, Vec3> = {
   'p:koffer': { x: 7.3, y: 9, z: -4.0 },
   'p:kasse': { x: 2.55, y: 1.05, z: -6.0 },
   'p:werkstatt_tor': { x: 4, y: 1.2, z: -19.9 },
+  // Etappe 2 Teil 1
+  'p:rad_werkstatt': { x: 3.1, y: 0, z: -18.7 },
+  'p:halt': { x: -2, y: 1.6, z: 5.75 },
+  'p:verkleidung': { x: 3.65, y: 10.0, z: -6.8 },
+  'p:halt_nord': { x: 298, y: 1.6, z: 5.75 },
+  'p:ankunft_nord': { x: NM.x + 4, y: 0, z: 4.2 },
+  'p:fotowand': { x: NM.cafe.wand, y: 1.5, z: NM.platz.z0 + 0.2 },
+  'p:cafe_tuer': { x: NM.cafe.tuer, y: 1.2, z: NM.platz.z0 + 0.15 },
+  'p:markthalle': { x: NM.halle.tor, y: 1.4, z: NM.platz.z0 + 0.15 },
+  'p:baeckerei': { x: NM.platz.x0 + 0.15, y: 1.2, z: NM.baeckerei.z },
   // Personen und Kalle
   'n:benno': { x: 5.0, y: 0, z: -16.0 },
   'n:mo_tuer': { x: 8.85, y: 9, z: -5.0 },
   'n:mo_wohnung': { x: 3.45, y: 9, z: -6.0 },
+  'n:mo_halt': { x: 1.0, y: 0, z: 5.3 },
+  'n:mira': { x: 4.9, y: 0, z: -19.15 },
+  'n:else': { x: 302.0, y: 0, z: -11.6 },
   'n:kalle_aussen': { x: -0.22, y: 9.9, z: -5.3 },
   'n:kalle_sims': { x: 0.3, y: 9.93, z: -5.92 },
   'n:kalle_fluegel': { x: 0.05, y: 10.75, z: -3.95 },   // sitzt auf dem offenen Fensterflügel, schaut zur Tür
@@ -294,6 +357,9 @@ export const NPC_YAW: Record<string, number> = {
   'n:benno': Math.PI,
   'n:mo_tuer': -Math.PI / 2,
   'n:mo_wohnung': Math.PI * 0.62,
+  'n:mo_halt': Math.PI * 1.6,
+  'n:mira': Math.PI,
+  'n:else': Math.PI,
 };
 
 /* --------------------------- Wegenetz (Routen) --------------------------- */
@@ -344,6 +410,16 @@ E('k:galerie', 'k:wohnung_tuer', 'tuer:dach'); E('k:wohnung_tuer', 'k:wohnung_m'
 E('k:wohnung_m', 'k:spiegel'); E('k:wohnung_m', 'k:fenster'); E('k:wohnung_m', 'k:tisch'); E('k:wohnung_m', 'k:bett');
 E('k:wohnung_m', 'k:kueche'); E('k:fenster', 'k:kueche'); E('k:fenster', 'k:bett'); E('k:tisch', 'k:spiegel');
 
+N('k:verkleidung', 3.65, 9, -5.75); E('k:wohnung_m', 'k:verkleidung'); E('k:kueche', 'k:verkleidung');
+N('k:halt', -1.2, 0, 4.4); E('k:gasse_s', 'k:halt'); E('k:start', 'k:halt');
+// Nordmarkt (keine Verbindung zur Kiezstraße: dazwischen fährt die Bahn)
+N('k:nm_halt', NM.x + 4, 0, 4.2); N('k:nm_schild', 298.9, 0, 4.9); N('k:nm_platz_s', 300, 0, -3); N('k:nm_uhr', 302.0, 0, -10.2);
+N('k:nm_mitte_w', 296, 0, -14); N('k:nm_mitte_o', 306, 0, -14); N('k:nm_cafe', 294.9, 0, -22.3); N('k:nm_cafe_t', 292.6, 0, -22.6); N('k:nm_halle', 310, 0, -22.2);
+N('k:nm_west', 281.6, 0, -10.6); N('k:nm_ost', 317.5, 0, -12);
+E('k:nm_halt', 'k:nm_schild'); E('k:nm_halt', 'k:nm_platz_s'); E('k:nm_schild', 'k:nm_platz_s'); E('k:nm_platz_s', 'k:nm_uhr');
+E('k:nm_platz_s', 'k:nm_mitte_w'); E('k:nm_platz_s', 'k:nm_mitte_o'); E('k:nm_uhr', 'k:nm_mitte_o'); E('k:nm_mitte_w', 'k:nm_cafe'); E('k:nm_cafe', 'k:nm_cafe_t');
+E('k:nm_mitte_o', 'k:nm_halle'); E('k:nm_mitte_w', 'k:nm_west'); E('k:nm_mitte_o', 'k:nm_ost'); E('k:nm_mitte_w', 'k:nm_mitte_o');
+
 export const NAV_NODES: readonly NavNode[] = nodes;
 export const NAV_EDGES: readonly NavEdge[] = edges;
 
@@ -352,6 +428,8 @@ export const STAND: Record<string, string> = {
   'p:briefkasten': 'k:flur0', 'p:dachtuer': 'k:galerie', 'p:spiegel': 'k:spiegel', 'p:fenster': 'k:fenster',
   'p:topf1': 'k:fenster', 'p:topf2': 'k:fenster', 'p:topf3': 'k:fenster', 'p:tisch': 'k:tisch', 'p:bett': 'k:bett',
   'p:kasse': 'k:laden_kasse', 'n:benno': 'k:benno', 'p:werkstatt_tor': 'k:werkstatt', 'n:mo_wohnung': 'k:kueche',
+  'n:mira': 'k:werkstatt', 'p:verkleidung': 'k:verkleidung', 'p:halt': 'k:halt', 'p:halt_nord': 'k:nm_schild', 'n:else': 'k:nm_uhr',
+  'p:fotowand': 'k:nm_cafe', 'p:cafe_tuer': 'k:nm_cafe_t', 'p:markthalle': 'k:nm_halle', 'p:baeckerei': 'k:nm_west',
 };
 
 export function shopOpenAt(minuteOfDay: number): boolean {

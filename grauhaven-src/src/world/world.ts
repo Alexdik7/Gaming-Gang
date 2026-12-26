@@ -13,12 +13,15 @@ import { route } from './wege';
 /** Reihenfolge der Schritte – für „vor“, „während“ und „nach“ einem Schritt. */
 const SCHRITTE: readonly StepId[] = [
   'm01.bahn', 'm01.haustuer', 'm01.brief', 'm01.dach', 'm02.spiegel', 'm03.fenster', 'm03.blick', 'm03.tuer',
-  'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno', 'frei',
+  'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno',
+  'm07.mira', 'm07.rad', 'm08.fahrt', 'm08.else', 'm08.cafe', 'm09.heim', 'm09.verkleidung', 'm09.foto', 'm10.benno', 'frei',
 ];
 const nr = (step: StepId) => SCHRITTE.indexOf(step);
 const NR_BLICK = nr('m03.blick');
 const NR_TUER = nr('m03.tuer');
 const NR_TISCH = nr('m05.tisch');
+const NR_MIRA = nr('m07.mira');
+const NR_RAD = nr('m07.rad');
 
 /** Halbe Kantenlänge und Höhe des Quaders, mit dem eine stehende Person die Spielfigur aufhält. */
 export const NPC_HALB = 0.2;
@@ -57,8 +60,14 @@ export function npcPos(npc: NpcId, s: GameState): Vec3 | null {
   const i = nr(s.mission.step);
   switch (npc) {
     case 'benno': return pointPos('n:benno');
+    case 'mira': return i >= NR_MIRA ? pointPos('n:mira') : null;
+    case 'else': return pointPos('n:else');
     case 'mo': {
       if (i === NR_TUER) return pointPos('n:mo_tuer');
+      // M07: Mo wartet an der Haltestelle, bis das Rad da ist
+      if (i === NR_RAD || i === NR_RAD + 1) return pointPos('n:mo_halt');
+      // danach ist Mo unterwegs (er schreibt dir) – erst nach dem Ankerschlüssel sitzt er wieder oben
+      if (i > NR_RAD + 1 && i < SCHRITTE.length - 1) return null;
       // nach dem Gespräch bleibt Mo, solange M04/M05 laufen – und am ersten Tag, bis du schläfst (Schlafen zählt den Tag hoch)
       if (i > NR_TUER && (i <= NR_TISCH || s.clock.day <= 1)) return pointPos('n:mo_wohnung');
       return null;
@@ -75,7 +84,7 @@ export function npcPos(npc: NpcId, s: GameState): Vec3 | null {
 /** Quader der Personen, die gerade in der Welt stehen (Kalle ist ein Vogel und sperrt nichts). */
 function npcBoxes(s: GameState): Box[] {
   const out: Box[] = [];
-  for (const id of ['benno', 'mo'] as const) {
+  for (const id of ['benno', 'mo', 'mira', 'else'] as const) {
     const p = npcPos(id, s);
     if (p) out.push({ x0: p.x - NPC_HALB, x1: p.x + NPC_HALB, z0: p.z - NPC_HALB, z1: p.z + NPC_HALB, y0: p.y, y1: p.y + NPC_HOCH });
   }

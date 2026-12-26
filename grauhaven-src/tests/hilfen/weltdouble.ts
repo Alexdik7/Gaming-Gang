@@ -40,8 +40,11 @@ export function weltDouble(): WeltDouble {
     npcPos(npc: NpcId, s: GameState): Vec3 | null {
       const i = nr(s);
       if (npc === 'benno') return { ...POINTS['n:benno'] };
+      if (npc === 'mira') return i >= schrittIndex('m07.mira') ? { ...POINTS['n:mira'] } : null;
+      if (npc === 'else') return { ...POINTS['n:else'] };
       if (npc === 'mo') {
         if (i === schrittIndex('m03.tuer')) return { ...POINTS['n:mo_tuer'] };
+        if (i === schrittIndex('m07.rad') || i === schrittIndex('m08.fahrt')) return { ...POINTS['n:mo_halt'] };
         if (i > schrittIndex('m03.tuer') && (i <= schrittIndex('m05.tisch') || START_MINUTE + s.clock.total < 1440)) return { ...POINTS['n:mo_wohnung'] };
         return null;
       }
@@ -144,6 +147,18 @@ function spieleSchritt(s: GameState, w: WorldQuery, o: Lauf, ids: { n: number })
       else { geh(knoten('k:gasse_s')); geh(knoten('k:gasse_m')); geh(knoten('k:gasse_n')); }
       return;
     case 'm06.benno': geh(standplatz('n:benno')); tu({ t: 'DeliverSample', order: AUFTRAG_BENNO.id }); tu({ t: 'FinishScene', scene: 's06_benno' }); return;
+    // Etappe 2 Teil 1
+    case 'm07.mira': geh(standplatz('n:mira')); tu({ t: 'MeetMira' }); tu({ t: 'FinishScene', scene: 's07_mira' }); return;
+    case 'm07.rad': tu({ t: 'Bike', tun: 'nehmen' }); geh(standplatz('p:halt')); tu({ t: 'FinishScene', scene: 's07_mo' }); return;
+    case 'm08.fahrt': tu({ t: 'RideTram', nach: 'nordmarkt' }); tu({ t: 'FinishScene', scene: 's_fahrt' }); geh(s.player.pos); return;
+    case 'm08.else': geh(standplatz('n:else')); tu({ t: 'MeetElse' }); tu({ t: 'FinishScene', scene: 's08_else' }); return;
+    case 'm08.cafe': geh(standplatz('p:fotowand')); tu({ t: 'HangFrame' }); return;
+    case 'm09.heim':
+      geh(standplatz('p:halt_nord')); tu({ t: 'RideTram', nach: 'kiezstrasse' }); tu({ t: 'FinishScene', scene: 's_fahrt' });
+      tu({ t: 'Bike', tun: 'abstellen' }); geh(standplatz('p:verkleidung')); return;
+    case 'm09.verkleidung': tu({ t: 'OpenPanel' }); return;
+    case 'm09.foto': tu({ t: 'TurnPhoto' }); return;
+    case 'm10.benno': geh(standplatz('n:benno')); tu({ t: 'AcceptAnchorKey' }); tu({ t: 'FinishScene', scene: 's10_benno' }); return;
     case 'frei': return;
   }
 }

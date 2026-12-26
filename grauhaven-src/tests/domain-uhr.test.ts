@@ -178,7 +178,7 @@ describe('Eck 24: 6 bis 2 Uhr', () => {
 
 describe('Schlafen und Tagesbericht', () => {
   it('80 + 13 = 93: der Bericht stimmt mit dem Kontostand überein', () => {
-    const { s, w } = spieleBis('frei');
+    const { s, w } = spieleBis('m07.mira');
     ticke(s, w, 750);                               // 20 Spielminuten später
     stelle(s, w, standplatz('p:tisch'));
     const fern = befehl(s, w, { t: 'Sleep' });
@@ -205,7 +205,7 @@ describe('Schlafen und Tagesbericht', () => {
   });
 
   it('mit Topfkauf: 80 + 13 − 8 = 85', () => {
-    const { s, w } = spieleBis('frei', { vorkauf: true });
+    const { s, w } = spieleBis('m07.mira', { vorkauf: true });
     stelle(s, w, standplatz('p:bett'));
     const r = muss(s, w, { t: 'Sleep' });
     expect(r.events).toEqual([{ t: 'day', day: 2, report: { start: 8000, einnahmen: 1300, ausgaben: 800, uebergaben: 1, ende: 8500 } }]);

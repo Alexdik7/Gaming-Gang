@@ -1,20 +1,21 @@
 /**
- * SIMULATION der Etappe 1 (Missionen M01–M06). Rein: kein DOM, kein Three, kein Date.now, kein Math.random.
+ * SIMULATION der Etappen 1 und 2 Teil 1 (Missionen M01–M10). Rein: kein DOM, kein Three, kein Date.now, kein Math.random.
  * Zeit kommt nur aus state.clock, Zufall nur aus state.seed. Jede Änderung läuft über apply() oder tick().
  * apply() prüft zuerst alles und ändert erst danach – bei einer Ablehnung bleibt der Zustand unberührt.
  */
 import type {
   CmdResult, Command, CommandBody, GameEvent, GameState, ItemId, MissionId, MoveInput, NpcId, PhoneApp, Reason,
-  SceneId, StepId, Target, Vec3, Waypoint, WorldQuery, IconId, TargetAction, TargetKind, HofWeg,
+  SceneId, StepId, Target, Vec3, Waypoint, WorldQuery, IconId, TargetAction, TargetKind, HofWeg, StopId,
 } from './types';
 import { SCHEMA_VERSION, STEP, WORLD_ID } from './types';
 import type { GoalInfo, SimApi } from '../app/contracts';
 import { FLAG_DACH_OFFEN } from './tueren';
-import { DOORS, NAV_NODES, POINTS, shopOpenAt } from '../world/layout';
+import { DOORS, NAV_NODES, POINTS, ZONES, shopOpenAt } from '../world/layout';
 import { buchbar, buche } from './geld';
 import {
   FLAG, GEH_TEMPO, MAX_GESEHEN, REICHWEITE_KALLE, REICHWEITE_OBJEKT, REICHWEITE_PERSON, SCHRITTE_JE_2_MIN, SCHRITT_LAENGE,
   SPRINT_TEMPO, START_MINUTE, TUER_ABSTAND, WECK_MINUTE, abstand, augen, hat, inReichweite, quittung, szeneOffen, zahl,
+  BAHN_MINUTEN, HALT_NAH, RAD, radModus, radOrt,
 } from './regeln';
 import { validate } from './pruefung';
 import { MISSIONEN, SCHRITTE, ZIEL_SONDER, missionVon, schrittIndex } from '../content/missionen';
@@ -23,7 +24,7 @@ import { AUFTRAG_BENNO, QUITTUNG, SHOP, neuerAuftragBenno } from '../content/sho
 import { KONTAKTE } from '../content/kontakte';
 import { istHerkunft } from '../content/herkunft';
 import { pruefeLook } from '../content/editor';
-import { HINWEIS, NACHRICHTEN, SZENEN_IDS, ZEILEN, ZIEL_TEXT, gespraech } from '../content/texte';
+import { FINISH, HALTE, HINWEIS, NACHRICHTEN, RAENGE, SZENEN_IDS, ZEILEN, ZIEL_TEXT, gespraech } from '../content/texte';
 import type { NachrichtDef, NachrichtId, ZeilenKey } from '../content/texte';
 
 /* ------------------------------ Bausteine ------------------------------ */
@@ -126,6 +127,30 @@ const bennoAuftrag = (s: GameState) => s.orders.find(o => o.id === AUFTRAG_BENNO
 /** Das Muster fehlt, obwohl M06 es noch braucht (M05 fertig, M06 offen). */
 const musterFehlt = (s: GameState): boolean => fertig(s, 'M05') && !fertig(s, 'M06') && hat(s, 'muster001') < 1;
 
+/* ------------------------- Etappe 2: Rad und Bahn ------------------------- */
+
+const istInnen = (zone: string): boolean => ZONES.some(z => z.id === zone && z.innen);
+/** Haltestelle des Stadtteils, in dem ein Punkt liegt. */
+const halteVon = (p: Vec3): StopId => (p.x > 150 ? 'nordmarkt' : 'kiezstrasse');
+const HALT_PUNKT: Record<StopId, { schild: string; ankunft: string }> = {
+  kiezstrasse: { schild: 'p:halt', ankunft: 'p:start' }, nordmarkt: { schild: 'p:halt_nord', ankunft: 'p:ankunft_nord' },
+};
+const radDabei = (s: GameState): boolean => { const m = radModus(s); return m === 'schiebt' || m === 'faehrt'; };
+function setzeRad(s: GameState, mode: 'steht' | 'schiebt' | 'faehrt', ev: GameEvent[]): void {
+  s.flags[FLAG.rad] = mode; s.flags[FLAG.radTempo] = 0;
+  ev.push({ t: 'bike', mode });
+}
+/** Stellt das Rad rechts neben die Figur. */
+function parkeRad(s: GameState, ev: GameEvent[]): void {
+  const p = s.player.pos, y = s.player.yaw;
+  s.flags[FLAG.radX] = p.x + Math.cos(y) * RAD.seite; s.flags[FLAG.radY] = p.y; s.flags[FLAG.radZ] = p.z + Math.sin(y) * RAD.seite; s.flags[FLAG.radYaw] = y;
+  setzeRad(s, 'steht', ev);
+}
+function einmal(s: GameState, flag: string, text: string, ev: GameEvent[]): void {
+  if (s.flags[flag]) return;
+  s.flags[flag] = true; ev.push({ t: 'hint', text, key: flag });
+}
+
 /* ------------------------------ Neues Spiel ------------------------------ */
 
 function newGame(seed: number, slotId: string): GameState {
@@ -191,6 +216,15 @@ function fuehreAus(s: GameState, c: CommandBody, w: WorldQuery): CmdResult {
     case 'BuyItem': return buyItem(s, w, c.item);
     case 'Talk': return talk(s, w, c.npc);
     case 'Sleep': return sleep(s, w);
+    case 'MeetMira': return meetMira(s, w);
+    case 'Bike': return bike(s, w, c.tun);
+    case 'RideTram': return rideTram(s, w, c.nach);
+    case 'MeetElse': return meetElse(s, w);
+    case 'HangFrame': return hangFrame(s, w);
+    case 'OpenPanel': return openPanel(s, w);
+    case 'TurnPhoto': return turnPhoto(s, w);
+    case 'ChooseFinish': return chooseFinish(s, c.farbe);
+    case 'AcceptAnchorKey': return acceptAnchorKey(s, w);
     case 'SetCamera': return setCamera(s, c.choice);
     case 'SetSetting': return setSetting(s, c.key, c.value);
     default: return nein('unbekannt', HINWEIS.unbekannt);
@@ -233,6 +267,12 @@ function finishScene(s: GameState, scene: SceneId): CmdResult {
     }
     case 's06_benno': {
       if (offen !== 's06_benno') return fertig(s, 'M06') ? schon() : nein('falscher_schritt', HINWEIS.szeneNochNicht);
+      s.flags[FLAG.szene] = '';
+      return ja(ev);
+    }
+    default: {
+      // Etappe 2: Die Wirkung steht schon im Zustand, die Szene gibt nur die Steuerung zurück.
+      if (offen !== scene) return offen === '' ? schon() : nein('falscher_schritt', HINWEIS.szeneNochNicht);
       s.flags[FLAG.szene] = '';
       return ja(ev);
     }
@@ -516,9 +556,10 @@ function deliverSample(s: GameState, w: WorldQuery, order: string): CmdResult {
   if (s.mission.hofWeg === null) s.mission.hofWeg = hofWegAus(s.flags[FLAG.vorZone]);
   sende(s, 'msg:benno:2', true, ev);
   if (s.player.origin === 'kiezkind') sende(s, 'msg:benno:3', true, ev);
+  sende(s, 'msg:mo:rad', false, ev);
   if (s.player.origin === 'unternehmer' && !s.flags[FLAG.kassenbon]) { s.flags[FLAG.kassenbon] = true; sende(s, 'msg:mo:unternehmer', false, ev); }
   schliesseAb(s, 'M06', ev);
-  setzeSchritt(s, 'frei', ev);
+  setzeSchritt(s, 'm07.mira', ev);
   s.flags[FLAG.szene] = 's06_benno';
   ev.push({ t: 'scene', scene: 's06_benno' });
   return ja(ev);
@@ -545,7 +586,7 @@ function buyItem(s: GameState, w: WorldQuery, item: string): CmdResult {
 
 function talk(s: GameState, w: WorldQuery, npc: NpcId): CmdResult {
   const g = sperre(s); if (g) return g;
-  if (npc !== 'mo' && npc !== 'benno' && npc !== 'kalle') return nein('unbekannt', HINWEIS.personStumm);
+  if (npc !== 'mo' && npc !== 'benno' && npc !== 'kalle' && npc !== 'mira' && npc !== 'else') return nein('unbekannt', HINWEIS.personStumm);
   if (npc === 'mo' && s.mission.step === 'm03.tuer') return nein('falscher_schritt', HINWEIS.moKlopft);
   const name = KONTAKTE[npc].name;
   const n = beiPerson(s, w, npc, HINWEIS.personWeit(name), HINWEIS.personSicht(name)); if (n) return n;
@@ -556,6 +597,161 @@ function talk(s: GameState, w: WorldQuery, npc: NpcId): CmdResult {
   const z = gespraech(npc, lage, mal + (s.seed % 7));
   s.flags[merker] = mal + 1;
   return ja([{ t: 'line', sprecher: z.sprecher, text: z.text, key: `rede.${npc}.${lage}.${mal}` }]);
+}
+
+/* ------------------------ Etappe 2 Teil 1: Befehle ------------------------ */
+
+function meetMira(s: GameState, w: WorldQuery): CmdResult {
+  const g = sperre(s); if (g) return g;
+  if (idx(s.mission.step) > idx('m07.mira')) return schon();
+  if (s.mission.step !== 'm07.mira') return nein('falscher_schritt', HINWEIS.miraNochNicht);
+  const n = beiPerson(s, w, 'mira', HINWEIS.miraWeit, HINWEIS.miraSicht); if (n) return n;
+  const ev: GameEvent[] = [];
+  kenne(s, 'mira', ev);
+  const p = punkt(w, 'p:rad_werkstatt') ?? s.player.pos;
+  s.flags[FLAG.radX] = p.x; s.flags[FLAG.radY] = p.y; s.flags[FLAG.radZ] = p.z; s.flags[FLAG.radYaw] = Math.PI / 2;
+  setzeRad(s, 'steht', ev);
+  setzeSchritt(s, 'm07.rad', ev);
+  s.flags[FLAG.szene] = 's07_mira'; ev.push({ t: 'scene', scene: 's07_mira' });
+  return ja(ev);
+}
+
+function bike(s: GameState, w: WorldQuery, tun: unknown): CmdResult {
+  const g = sperre(s); if (g) return g;
+  const m = radModus(s);
+  if (m === '') return nein('fehlt', HINWEIS.radKeins);
+  const ev: GameEvent[] = [];
+  switch (tun) {
+    case 'nehmen': {
+      if (m !== 'steht') return nein('schon_erledigt', HINWEIS.radSchon);
+      const o = radOrt(s);
+      if (Math.abs(o.y - s.player.pos.y) > 1.2 || abstand(s.player.pos, o) > RAD.greif) return nein('zu_weit', HINWEIS.radWeit);
+      if (istInnen(w.zoneAt(s.player.pos))) return nein('zu_weit', HINWEIS.radDrinnen);
+      setzeRad(s, 'schiebt', ev);
+      einmal(s, FLAG.erklaertAuf, HINWEIS.radAufsteigen, ev);
+      return ja(ev);
+    }
+    case 'auf': {
+      if (m === 'faehrt') return schon();
+      if (m !== 'schiebt') return nein('fehlt', HINWEIS.radNichtDabei);
+      setzeRad(s, 'faehrt', ev);
+      einmal(s, FLAG.erklaertBremse, HINWEIS.radBremsen, ev);
+      return ja(ev);
+    }
+    case 'ab': {
+      if (m === 'schiebt') return schon();
+      if (m !== 'faehrt') return nein('fehlt', HINWEIS.radNichtDabei);
+      setzeRad(s, 'schiebt', ev);
+      einmal(s, FLAG.erklaertAb, HINWEIS.radAbstellen, ev);
+      return ja(ev);
+    }
+    case 'abstellen': {
+      if (m === 'steht') return schon();
+      parkeRad(s, ev);
+      ev.push({ t: 'hint', text: HINWEIS.radSteht, key: 'rad.steht' });
+      return ja(ev);
+    }
+    default: return nein('ungueltig', HINWEIS.befehlKaputt);
+  }
+}
+
+function rideTram(s: GameState, w: WorldQuery, nach: unknown): CmdResult {
+  const g = sperre(s); if (g) return g;
+  if (nach !== 'kiezstrasse' && nach !== 'nordmarkt') return nein('unbekannt', HINWEIS.bahnUnbekannt);
+  if (idx(s.mission.step) < idx('m08.fahrt')) return nein('falscher_schritt', HINWEIS.bahnNochNicht);
+  const von = halteVon(s.player.pos);
+  if (von === nach) return nein('schon_erledigt', HINWEIS.bahnHier);
+  const schild = punkt(w, HALT_PUNKT[von].schild), ziel = punkt(w, HALT_PUNKT[nach].ankunft);
+  if (!schild || !ziel) return nein('unbekannt', HINWEIS.unbekannt);
+  if (Math.abs(s.player.pos.y) > 1 || abstand(s.player.pos, schild) > HALT_NAH + 2) return nein('zu_weit', HINWEIS.bahnWeit);
+  const ev: GameEvent[] = [];
+  // Das Rad kommt mit, wenn du es in der Hand hast; ein abgestelltes Rad bleibt, wo es steht.
+  if (radModus(s) === 'faehrt') setzeRad(s, 'schiebt', ev);
+  s.player.pos = kopie(ziel); s.player.safe = kopie(ziel); s.player.yaw = 0;
+  if (s.flags[FLAG.uhr] === true) { s.clock.minute = (s.clock.minute + BAHN_MINUTEN) % 1440; s.clock.total += BAHN_MINUTEN; }
+  ev.push({ t: 'tram', von, nach });
+  s.flags[FLAG.szene] = 's_fahrt'; ev.push({ t: 'scene', scene: 's_fahrt' });
+  return ja(ev);
+}
+
+function meetElse(s: GameState, w: WorldQuery): CmdResult {
+  const g = sperre(s); if (g) return g;
+  if (idx(s.mission.step) > idx('m08.else')) return schon();
+  if (s.mission.step !== 'm08.else') return nein('falscher_schritt', HINWEIS.elseNochNicht);
+  const n = beiPerson(s, w, 'else', HINWEIS.elseWeit, HINWEIS.elseSicht); if (n) return n;
+  const ev: GameEvent[] = [];
+  kenne(s, 'else', ev);
+  gib(s, 'rahmen', 1, ev);
+  setzeSchritt(s, 'm08.cafe', ev);
+  s.flags[FLAG.szene] = 's08_else'; ev.push({ t: 'scene', scene: 's08_else' });
+  return ja(ev);
+}
+
+function hangFrame(s: GameState, w: WorldQuery): CmdResult {
+  if (quittung(s, QUITTUNG.rahmen.id)) return schon();
+  const g = sperre(s); if (g) return g;
+  if (s.mission.step !== 'm08.cafe') return idx(s.mission.step) > idx('m08.cafe') ? schon() : zuFrueh(s, HINWEIS.rahmenFehlt);
+  const n = nah(s, w, 'p:fotowand', HINWEIS.cafeWeit); if (n) return n;
+  if (hat(s, 'rahmen') < 1) return nein('fehlt', HINWEIS.rahmenFehlt);
+  if (buchbar(s, QUITTUNG.rahmen.id, QUITTUNG.rahmen.cent)) return nein('ungueltig', HINWEIS.rahmenSchon);
+  const ev: GameEvent[] = [];
+  gib(s, 'rahmen', -1, ev);
+  const b = buche(s, QUITTUNG.rahmen.id, QUITTUNG.rahmen.cent, QUITTUNG.rahmen.text);
+  if (b.ok) ev.push(b.event);
+  s.flags[FLAG.rahmen] = true;
+  sende(s, 'msg:else:1', false, ev);
+  schliesseAb(s, 'M08', ev);
+  setzeSchritt(s, 'm09.heim', ev);
+  return ja(ev);
+}
+
+function openPanel(s: GameState, w: WorldQuery): CmdResult {
+  if (s.flags[FLAG.fach] === true) return schon();
+  const g = sperre(s); if (g) return g;
+  if (s.mission.step !== 'm09.verkleidung') return nein('falscher_schritt', HINWEIS.verkleidungNochNicht);
+  const n = nah(s, w, 'p:verkleidung', HINWEIS.verkleidungWeit); if (n) return n;
+  const ev: GameEvent[] = [];
+  s.flags[FLAG.fach] = true; ev.push({ t: 'panel' });
+  setzeSchritt(s, 'm09.foto', ev);
+  return ja(ev);
+}
+
+function turnPhoto(s: GameState, w: WorldQuery): CmdResult {
+  if (fertig(s, 'M09')) return schon();
+  const g = sperre(s); if (g) return g;
+  if (s.mission.step !== 'm09.foto') return nein('falscher_schritt', HINWEIS.fotoNochNicht);
+  const n = nah(s, w, 'p:verkleidung', HINWEIS.verkleidungWeit); if (n) return n;
+  const ev: GameEvent[] = [];
+  gib(s, 'gruenderfoto', 1, ev);
+  ev.push(zeile('m09.du.kern'));
+  sende(s, 'msg:mo:foto', false, ev);
+  schliesseAb(s, 'M09', ev);
+  setzeSchritt(s, 'm10.benno', ev);
+  return ja(ev);
+}
+
+function chooseFinish(s: GameState, farbe: unknown): CmdResult {
+  if (typeof farbe !== 'string' || !Object.prototype.hasOwnProperty.call(FINISH, farbe)) return nein('unbekannt', HINWEIS.finishUnbekannt);
+  const g = sperre(s); if (g) return g;
+  if (!fertig(s, 'M09')) return nein('falscher_schritt', HINWEIS.finishNochNicht);
+  if (s.player.zone !== 'wohnung') return nein('zu_weit', HINWEIS.verkleidungWeit);
+  s.flags[FLAG.wand] = farbe;
+  return ja([{ t: 'finish', farbe: farbe as keyof typeof FINISH }]);
+}
+
+function acceptAnchorKey(s: GameState, w: WorldQuery): CmdResult {
+  if (hat(s, 'ankerschluessel') > 0 || fertig(s, 'M10')) return schon();
+  const g = sperre(s); if (g) return g;
+  if (s.mission.step !== 'm10.benno') return nein('falscher_schritt', HINWEIS.ankerNochNicht);
+  const n = beiPerson(s, w, 'benno', HINWEIS.bennoWeit, HINWEIS.bennoSicht); if (n) return n;
+  if (hat(s, 'gruenderfoto') < 1) return nein('fehlt', HINWEIS.fotoFehlt);
+  const ev: GameEvent[] = [];
+  gib(s, 'ankerschluessel', 1, ev);
+  s.flags[FLAG.rang] = 2; ev.push({ t: 'rank', rang: 2, titel: RAENGE[1] });
+  schliesseAb(s, 'M10', ev);
+  setzeSchritt(s, 'frei', ev);
+  s.flags[FLAG.szene] = 's10_benno'; ev.push({ t: 'scene', scene: 's10_benno' });
+  return ja(ev);
 }
 
 function sleep(s: GameState, w: WorldQuery): CmdResult {
@@ -622,6 +818,8 @@ function tick(s: GameState, world: WorldQuery, dt: number, move: MoveInput | nul
   if (!paused) s.stats.spielSek += dt;
 
   // Bewegung: Eingabe (x = rechts, z = vorwärts) gedreht um die Blickrichtung der Kamera.
+  const rad = radModus(s);
+  let rx = 0, rz = 0, schub = 0, eile = false;
   if (move && s.mission.step !== 'm01.bahn') {
     let mx = Number.isFinite(move.x) ? move.x : 0, mz = Number.isFinite(move.z) ? move.z : 0;
     const len = Math.hypot(mx, mz);
@@ -629,18 +827,49 @@ function tick(s: GameState, world: WorldQuery, dt: number, move: MoveInput | nul
       const k = Math.min(1, len) / len; mx *= k; mz *= k;
       const yaw = Number.isFinite(moveYaw) ? moveYaw : 0;
       const sin = Math.sin(yaw), cos = Math.cos(yaw);
-      const rx = mx * cos + mz * sin, rz = mx * sin - mz * cos;
-      const tempo = move.sprint ? SPRINT_TEMPO : GEH_TEMPO;
-      const von = s.player.pos;
-      const nach = world.move(von, rx * tempo * dt, rz * tempo * dt, s);
-      const weg = Math.hypot(nach.x - von.x, nach.z - von.z);
-      s.player.pos = kopie(nach);
-      s.player.yaw = dreh(s.player.yaw, Math.atan2(rx, -rz), DREH_TEMPO * dt);
-      const rest = zahl(s, WEG_REST) + weg;
-      const schritte = Math.floor(rest / SCHRITT_LAENGE);
-      if (schritte > 0) s.stats.schritte += schritte;
-      s.flags[WEG_REST] = rest - schritte * SCHRITT_LAENGE;
+      rx = mx * cos + mz * sin; rz = mx * sin - mz * cos; schub = Math.min(1, len); eile = !!move.sprint;
     }
+  }
+  /** Mit dem Rad geht es nicht ins Haus: Schritt zurücknehmen und (höchstens alle 4 s) sagen, warum. */
+  const draussen = (von: Vec3, nach: Vec3): Vec3 => {
+    if (!istInnen(world.zoneAt(nach))) return nach;
+    s.flags[FLAG.radTempo] = 0;
+    if (s.stats.spielSek - zahl(s, FLAG.radHinweis) > 4 || zahl(s, FLAG.radHinweis) === 0) { s.flags[FLAG.radHinweis] = s.stats.spielSek || 0.01; ev.push({ t: 'hint', text: HINWEIS.radDrinnen, key: 'rad.drinnen' }); }
+    return von;
+  };
+  if (rad === 'faehrt' && s.mission.step !== 'm01.bahn' && !szeneOffen(s)) {
+    // Rad: lenken in Richtung der Eingabe, Tempo baut sich auf, rollt aus oder wird gebremst (Eingabe nach hinten).
+    let v = zahl(s, FLAG.radTempo); let yaw = s.player.yaw;
+    if (schub > 0) {
+      const ziel = Math.atan2(rx, -rz); let d = ziel - yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) > 2.2 && v > 0.6) v = Math.max(0, v - RAD.bremse * dt);
+      else {
+        yaw = dreh(yaw, ziel, (RAD.lenk - 0.12 * v) * dt * (v < 0.6 ? 1.6 : 1));
+        const max = (eile ? RAD.eile : RAD.tempo) * (0.45 + 0.55 * schub) * (Math.abs(d) > 1.2 ? 0.5 : 1);
+        v = v < max ? Math.min(max, v + RAD.schub * dt) : Math.max(max, v - RAD.rollen * 2 * dt);
+      }
+    } else v = Math.max(0, v - RAD.rollen * dt);
+    if (v > 0.01) {
+      const von = s.player.pos; const soll = v * dt;
+      const nach = draussen(von, world.move(von, Math.sin(yaw) * soll, -Math.cos(yaw) * soll, s));
+      const weg = Math.hypot(nach.x - von.x, nach.z - von.z);
+      if (nach === von) v = 0; else if (weg < soll * 0.4) v = Math.min(v, 1.2);
+      s.player.pos = kopie(nach);
+    }
+    s.player.yaw = yaw; s.flags[FLAG.radTempo] = v;
+  } else if (schub > 0) {
+    const schieben = rad === 'schiebt';
+    const tempo = schieben ? (eile ? RAD.schiebenEile : RAD.schieben) : eile ? SPRINT_TEMPO : GEH_TEMPO;
+    const von = s.player.pos;
+    let nach = world.move(von, rx * tempo * dt, rz * tempo * dt, s);
+    if (schieben) nach = draussen(von, nach);
+    const weg = Math.hypot(nach.x - von.x, nach.z - von.z);
+    s.player.pos = kopie(nach);
+    s.player.yaw = dreh(s.player.yaw, Math.atan2(rx, -rz), (schieben ? 5 : DREH_TEMPO) * dt);
+    const rest = zahl(s, WEG_REST) + weg;
+    const schritte = Math.floor(rest / SCHRITT_LAENGE);
+    if (schritte > 0) s.stats.schritte += schritte;
+    s.flags[WEG_REST] = rest - schritte * SCHRITT_LAENGE;
   }
 
   // Zone nachführen (auch wenn die Figur von außen versetzt wurde) und Auslöser prüfen.
@@ -656,7 +885,20 @@ function tick(s: GameState, world: WorldQuery, dt: number, move: MoveInput | nul
     else if (s.mission.step === 'm06.hof' && s.player.zone === 'hof') {
       s.mission.hofWeg = hofWegAus(s.flags[FLAG.vorZone]);
       setzeSchritt(s, 'm06.benno', ev);
-    }
+    } else if (s.mission.step === 'm07.mira') {
+      // auch für Spielstände aus Etappe 1, die hier weitermachen
+      if (!s.messages.some(m => m.id === 'msg:mo:rad')) sende(s, 'msg:mo:rad', false, ev);
+    } else if (s.mission.step === 'm07.rad') {
+      const h = punkt(world, 'p:halt');
+      if (h && radDabei(s) && s.player.zone === 'strasse' && abstand(s.player.pos, h) <= HALT_NAH) {
+        if (radModus(s) === 'faehrt') setzeRad(s, 'schiebt', ev);
+        gib(s, 'rad', 1, ev);
+        schliesseAb(s, 'M07', ev);
+        setzeSchritt(s, 'm08.fahrt', ev);
+        s.flags[FLAG.szene] = 's07_mo'; ev.push({ t: 'scene', scene: 's07_mo' });
+      }
+    } else if (s.mission.step === 'm08.fahrt' && s.player.zone === 'nordmarkt') setzeSchritt(s, 'm08.else', ev);
+    else if (s.mission.step === 'm09.heim' && s.player.zone === 'wohnung') setzeSchritt(s, 'm09.verkleidung', ev);
   }
 
   // Sichere Position für Speichern und Laden.
@@ -731,13 +973,46 @@ function targets(s: GameState, world: WorldQuery): Target[] {
       }
       break;
     case 'm05.tisch': objekt('ziel:tisch', 'p:tisch', ZIEL_TEXT.tisch, 'tisch', { do: 'ui', screen: 'tisch' }, true); break;
+    case 'm08.cafe': objekt('ziel:fotowand', 'p:fotowand', ZIEL_TEXT.fotowand, 'foto', cmd({ t: 'HangFrame' }), true); break;
+    case 'm09.verkleidung':
+    case 'm09.foto': objekt('ziel:verkleidung', 'p:verkleidung', ZIEL_TEXT.verkleidung, 'hand', { do: 'ui', screen: 'bau' }, true); break;
     default: break;
   }
+
+  // --- Etappe 2 Teil 1: Mira, Rad, Bahn, Nordmarkt ---
+  const hier = halteVon(s.player.pos);
+  const mira = world.npcPos('mira', s);
+  if (mira) {
+    if (st === 'm07.mira') add('ziel:mira', 'person', mira, REICHWEITE_PERSON, ZIEL_TEXT.mira, 'sprechen', cmd({ t: 'MeetMira' }), true, true);
+    else add('ziel:mira', 'person', mira, REICHWEITE_PERSON, ZIEL_TEXT.mira, 'sprechen', cmd({ t: 'Talk', npc: 'mira' }), false, true);
+  }
+  if (radModus(s) === 'steht') {
+    const o = radOrt(s);
+    if (halteVon(o) === hier) add('ziel:rad', 'objekt', { x: o.x, y: o.y + 0.9, z: o.z }, RAD.greif, ZIEL_TEXT.radNehmen, 'rad', cmd({ t: 'Bike', tun: 'nehmen' }), st === 'm07.rad');
+  }
+  if (i >= idx('m07.mira')) {
+    const bahn: TargetAction = i >= idx('m08.fahrt') ? { do: 'ui', screen: 'bahn' } : { do: 'hint', text: HINWEIS.bahnNochNicht };
+    const zurBahn = st === 'm08.fahrt' || ((st === 'm09.heim' || st === 'm10.benno') && hier === 'nordmarkt');
+    add('ziel:halt', 'objekt', punkt(world, HALT_PUNKT[hier].schild), 3.4, ZIEL_TEXT.halt, 'bahn', bahn, zurBahn);
+  }
+  if (hier === 'nordmarkt') {
+    const el = world.npcPos('else', s);
+    if (el) {
+      if (st === 'm08.else') add('ziel:else', 'person', el, REICHWEITE_PERSON, ZIEL_TEXT.else, 'sprechen', cmd({ t: 'MeetElse' }), true, true);
+      else add('ziel:else', 'person', el, REICHWEITE_PERSON, ZIEL_TEXT.else, 'sprechen', cmd({ t: 'Talk', npc: 'else' }), false, true);
+    }
+    if (st !== 'm08.cafe') objekt('ziel:fotowand', 'p:fotowand', ZIEL_TEXT.fotowandFrei, 'foto', { do: 'hint', text: HINWEIS.fotowand });
+    objekt('ziel:cafe', 'p:cafe_tuer', ZIEL_TEXT.cafe, 'tuer', { do: 'hint', text: HINWEIS.cafeTuer }, false, 'tuer');
+    objekt('ziel:markthalle', 'p:markthalle', ZIEL_TEXT.markthalle, 'tuer', { do: 'hint', text: HINWEIS.marktZu }, false, 'tuer');
+    objekt('ziel:baeckerei', 'p:baeckerei', ZIEL_TEXT.baeckerei, 'tuer', { do: 'hint', text: HINWEIS.baeckerei }, false, 'tuer');
+  }
+  if (fertig(s, 'M09')) objekt('ziel:verkleidung', 'p:verkleidung', ZIEL_TEXT.wand, 'hand', { do: 'ui', screen: 'bau', arg: 'wand' });
 
   // --- Benno im Hof ---
   const benno = world.npcPos('benno', s);
   if (benno) {
-    if (auftrag && auftrag.status === 'aktiv' && !ohneMuster) {
+    if (st === 'm10.benno') add('ziel:benno', 'person', benno, REICHWEITE_PERSON, ZIEL_TEXT.bennoFoto, 'foto', { do: 'ui', screen: 'vergleich' }, true, true);
+    else if (auftrag && auftrag.status === 'aktiv' && !ohneMuster) {
       add('ziel:benno', 'person', benno, REICHWEITE_PERSON, ZIEL_TEXT.benno, 'paket', { do: 'ui', screen: 'uebergabe', arg: auftrag.id }, true, true);
     } else {
       add('ziel:benno', 'person', benno, REICHWEITE_PERSON, ZIEL_TEXT.benno, 'sprechen', cmd({ t: 'Talk', npc: 'benno' }), false, true);
@@ -766,7 +1041,7 @@ function targets(s: GameState, world: WorldQuery): Target[] {
       }
     }
   }
-  objekt('ziel:werkstatt', 'p:werkstatt_tor', ZIEL_TEXT.werkstatt, 'tuer', { do: 'hint', text: HINWEIS.werkstatt }, false, 'tuer');
+  if (i < idx('m07.mira')) objekt('ziel:werkstatt', 'p:werkstatt_tor', ZIEL_TEXT.werkstatt, 'tuer', { do: 'hint', text: HINWEIS.werkstatt }, false, 'tuer');
   return out;
 }
 
@@ -776,7 +1051,17 @@ function waypoint(s: GameState, world: WorldQuery): Waypoint | null {
   const st = s.mission.step;
   if (st === 'm01.bahn' || st === 'frei' || szeneOffen(s)) return null;
   const text = SCHRITTE[st].weg;
-  const an = (p: Vec3 | null, zone: string, t = text): Waypoint | null => (p ? { text: t, pos: kopie(p), zone } : null);
+  const stadtteil = halteVon(s.player.pos);
+  /** Liegt das Ziel im anderen Stadtteil, zeigt der Wegpunkt zur Haltestelle. */
+  const an = (p: Vec3 | null, zone: string, t = text): Waypoint | null => {
+    if (!p) return null;
+    const dort = halteVon(p);
+    if (dort !== stadtteil) {
+      const h = punkt(world, HALT_PUNKT[stadtteil].schild);
+      return h ? { text: `Fahr mit der Kiezbahn 1: ${HALTE[dort].name}`, pos: kopie(h), zone: stadtteil === 'nordmarkt' ? 'nordmarkt' : 'strasse' } : null;
+    }
+    return { text: t, pos: kopie(p), zone };
+  };
   const hier = (t = text): Waypoint => ({ text: t, pos: kopie(s.player.pos), zone: s.player.zone });
   switch (st) {
     case 'm01.haustuer': return an(knoten('k:flur0') ?? punkt(world, 'p:briefkasten'), 'treppenhaus');
@@ -803,6 +1088,15 @@ function waypoint(s: GameState, world: WorldQuery): Waypoint | null {
       const zu = st === 'm06.hof' && !shopOpenAt(s.clock.minute);
       return an(world.npcPos('benno', s) ?? punkt(world, 'n:benno'), 'hof', zu ? ZIEL_SONDER.ladenZu.weg : text);
     }
+    case 'm07.mira': return an(world.npcPos('mira', s) ?? punkt(world, 'n:mira'), 'hof');
+    case 'm07.rad': return radModus(s) === 'steht' ? an(radOrt(s), 'hof', ZIEL_SONDER.radHolen.weg) : an(punkt(world, 'p:halt'), 'strasse');
+    case 'm08.fahrt': return an(punkt(world, 'p:halt'), 'strasse');
+    case 'm08.else': return an(world.npcPos('else', s) ?? punkt(world, 'n:else'), 'nordmarkt');
+    case 'm08.cafe': return an(punkt(world, 'p:fotowand'), 'nordmarkt');
+    case 'm09.heim': return an(knoten('k:wohnung_m') ?? punkt(world, 'p:dachtuer'), 'wohnung');
+    case 'm09.verkleidung':
+    case 'm09.foto': return an(punkt(world, 'p:verkleidung'), 'wohnung');
+    case 'm10.benno': return an(world.npcPos('benno', s) ?? punkt(world, 'n:benno'), 'hof');
     default: return null;
   }
 }
@@ -817,6 +1111,7 @@ function goal(s: GameState): GoalInfo {
   if (offen === 's03_mo') return { mission: m, titel, text: ZIEL_SONDER.moZuhoeren.ziel };
   if ((st === 'm06.hof' || st === 'm06.benno') && musterFehlt(s)) return { mission: m, titel, text: ZIEL_SONDER.musterFehlt.ziel };
   if (st === 'm06.hof' && !shopOpenAt(s.clock.minute)) return { mission: m, titel, text: ZIEL_SONDER.ladenZu.ziel };
+  if (st === 'm07.rad' && radModus(s) === 'steht' && abstand(s.player.pos, radOrt(s)) > 12) return { mission: m, titel, text: ZIEL_SONDER.radHolen.ziel };
   if (st === 'm04.toepfe') return { mission: m, titel, text: SCHRITTE[st].ziel, fortschritt: `${s.pots.filter(p => p.fotografiert).length}/${s.pots.length}` };
   return { mission: m, titel, text: SCHRITTE[st].ziel };
 }

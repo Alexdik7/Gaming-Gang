@@ -12,5 +12,8 @@ import { bett } from './bett';
 import { tagesbericht } from './tagesbericht';
 import { einstellungen } from './einstellungen';
 import { pause } from './pause';
+import { bahn } from './bahn';
+import { bau } from './bau';
+import { vergleich } from './vergleich';
 
-export const SCREENS: ScreenTable = { start, brief, editor, fensterbank, tisch, uebergabe, shop, bett, tagesbericht, einstellungen, pause };
+export const SCREENS: ScreenTable = { start, brief, editor, fensterbank, tisch, uebergabe, shop, bett, tagesbericht, einstellungen, pause, bahn, bau, vergleich };

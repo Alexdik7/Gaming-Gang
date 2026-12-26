@@ -39,7 +39,11 @@ export function zieleApp(s: GameState): ZielZeile[] {
       out.push(z);
     }
   }
-  out.push({ id: AUSBLICK.id, titel: AUSBLICK.titel, text: s.mission.step === 'frei' ? AUSBLICK.grund : AUSBLICK.unterzeile, status: 'gesperrt' });
+  // gesperrt darunter: die nächste Mission, am Ende der Ausblick auf den nächsten Teil
+  const i = s.mission.current ? MISSION_FOLGE.indexOf(s.mission.current) : -1;
+  const next = i >= 0 ? MISSION_FOLGE[i + 1] : undefined;
+  if (next) out.push({ id: next, titel: MISSIONEN[next].titel, text: 'Kommt als Nächstes.', status: 'gesperrt' });
+  else out.push({ id: AUSBLICK.id, titel: AUSBLICK.titel, text: s.mission.step === 'frei' ? AUSBLICK.grund : AUSBLICK.unterzeile, status: 'gesperrt' });
   return out;
 }
 
@@ -78,7 +82,7 @@ export function auftraegeApp(s: GameState): AuftragZeile[] {
 
 /** Rucksack: Gegenstände mit Name, Verwendung und Menge. Nichts davon ist in Etappe 1 verkäuflich. */
 export function rucksackApp(s: GameState): Array<{ item: ItemId; name: string; text: string; menge: number; verkaeuflich: boolean }> {
-  const folge: ItemId[] = ['muster001', 'glocke001', 'schluessel', 'brief', 'broetchen', 'topf'];
+  const folge: ItemId[] = ['muster001', 'glocke001', 'rahmen', 'ankerschluessel', 'schluessel', 'gruenderfoto', 'brief', 'rad', 'broetchen', 'topf'];
   return folge.filter(i => (s.inventory[i] ?? 0) > 0).map(i => ({ item: i, name: DINGE[i].name, text: DINGE[i].text, menge: s.inventory[i] ?? 0, verkaeuflich: DINGE[i].verkaeuflich }));
 }
 

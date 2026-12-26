@@ -105,13 +105,14 @@ function werkstatt(ctx: BauCtx): void {
     for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) kasten(fl, 0.33 + i * 0.54, 1.18 + j * 0.245, 0, 0.44, 0.2, 0.058, torglas);
     kasten(fl, li ? 1.08 : 0.12, 1.02, 0.05, 0.03, 0.16, 0.04, m.messing);
   }
-  // Kette mit Zettel (z:werkstatt_kette)
+  // Kette mit Zettel (z:werkstatt_kette) – eigene Gruppe, verschwindet nach M06
+  const kg = ctx.kette;
   const yk = (x: number) => 0.98 - 0.2 * (1 - ((x - tm) / halb) ** 2);
-  for (let i = 0; i < 12; i++) { const xa2 = ta + (tb - ta) * i / 12, xb2 = ta + (tb - ta) * (i + 1) / 12; stab(g, xa2, yk(xa2), zf, xb2, yk(xb2), zf, i % 2 ? 0.035 : 0.026, m.eisen); }
-  for (const x of [ta + 0.02, tb - 0.02]) kasten(g, x, 0.92, zf, 0.05, 0.12, 0.08, m.eisen);
-  kasten(g, tm, 0.3, zf + 0.008, 0.86, 0.44, 0.016, m.rohholz);
-  schild(g, 'mira', 'S', zf, tm - 0.4, tm + 0.4, 0.32, 0.72, 0.02); schild(g, 'mira', 'N', zf, tm - 0.4, tm + 0.4, 0.32, 0.72, 0.004);
-  for (const dx of [-0.33, 0.33]) stab(g, tm + dx, 0.73, zf + 0.01, tm + dx * 1.1, yk(tm + dx * 1.1), zf, 0.012, m.eisen);
+  for (let i = 0; i < 12; i++) { const xa2 = ta + (tb - ta) * i / 12, xb2 = ta + (tb - ta) * (i + 1) / 12; stab(kg, xa2, yk(xa2), zf, xb2, yk(xb2), zf, i % 2 ? 0.035 : 0.026, m.eisen); }
+  for (const x of [ta + 0.02, tb - 0.02]) kasten(kg, x, 0.92, zf, 0.05, 0.12, 0.08, m.eisen);
+  kasten(kg, tm, 0.3, zf + 0.008, 0.86, 0.44, 0.016, m.rohholz);
+  schild(kg, 'mira', 'S', zf, tm - 0.4, tm + 0.4, 0.32, 0.72, 0.02); schild(kg, 'mira', 'N', zf, tm - 0.4, tm + 0.4, 0.32, 0.72, 0.004);
+  for (const dx of [-0.33, 0.33]) stab(kg, tm + dx, 0.73, zf + 0.01, tm + dx * 1.1, yk(tm + dx * 1.1), zf, 0.012, m.eisen);
   boden(g, ta, tb, zf - A - 0.02, zf + A + 0.02, 0.006, m.granit);
   // Hängelampe über dem Bogen
   wandlampe(ctx, tm, 3.5, zf + A, 0, 1, 2.8);

@@ -8,7 +8,15 @@ import { createKalle } from './kalle';
 import { Mensch, type Bestand, type FigurId } from './mensch';
 
 type Wer = NpcId | 'du';
-const FIGUR: Partial<Record<Wer, FigurId>> = { mo: 'mo', benno: 'benno', paula: 'paula' };
+const FIGUR: Partial<Record<Wer, FigurId>> = { mo: 'mo', benno: 'benno', paula: 'paula', mira: 'spieler_c', else: 'spieler_c' };
+
+/** Mira und Else haben (noch) kein eigenes Modell: Vorlage C mit eigener Kleidung, Frisur und Größe. */
+export const LEIH: Record<'mira' | 'else', { look: Appearance; farben: Record<string, string> }> = {
+  mira: { look: { template: 'C', name: 'Mira', anrede: 'sie', haut: 2, frisur: 'geschoren', haarfarbe: 2, augen: 0, bart: 'kein', brille: false, statur: 0.3, groesse: 1.74, jacke: 1, hose: 1, schuhe: 1 },
+    farben: { jacke: '#295357', hose: '#2f5a5e', haar: '#6b2f1c', schuhe: '#3a2c22' } },
+  else: { look: { template: 'C', name: 'Else', anrede: 'sie', haut: 1, frisur: 'dutt', haarfarbe: 0, augen: 0, bart: 'kein', brille: true, statur: 0.6, groesse: 1.6, jacke: 1, hose: 1, schuhe: 1 },
+    farben: { jacke: '#A47791', hose: '#5b5560', haar: '#c9c4bb', schuhe: '#4a3a30' } },
+};
 
 function verlauf(c: CanvasRenderingContext2D, px: number): void {
   const g = c.createRadialGradient(px * 0.5, px * 0.42, px * 0.05, px * 0.5, px * 0.5, px * 0.78);
@@ -64,6 +72,7 @@ export function erzeugePortraits(bestand: Bestand, bereit: () => Promise<void>, 
     if (figur) {
       mensch = new Mensch(bestand, figur, { saat: 3, ohneSchatten: true });
       if (id === 'du') mensch.setLook(look);
+      else if (id === 'mira' || id === 'else') { mensch.setLook(LEIH[id].look); mensch.faerbe(LEIH[id].farben); }
       const k = mensch.k, h = k.mass.hoehe * k.skala, auge = k.mass.augenHoehe * k.skala;
       mensch.setPose({ x: 0, y: 0, z: 0 }, Math.PI - 0.32);          // leicht abgewandt, Blick zur Kamera
       cam.position.set(0.06, auge - 0.03, 1.5 * h / 1.78); cam.lookAt(0, auge - 0.085 * h / 1.78, 0);

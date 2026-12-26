@@ -3,7 +3,7 @@
  * Kanten mit Tür gelten nur, solange die Tür aufgeht. Ein- und Ausstieg über die nächsten frei erreichbaren Knoten.
  */
 import type { GameState, Vec3 } from '../domain/types';
-import { NAV_EDGES, NAV_NODES, type NavNode } from './layout';
+import { NAV_EDGES, NAV_NODES, ZONES, type NavNode } from './layout';
 import { groundNear, groundStep, isOpen, segmentClear as streckeFrei, settle, type Box } from './kollision';
 
 /** Stehende Personen der laufenden Anfrage (route setzt sie; die Suche läuft in einem Stück, ohne Unterbrechung). */
@@ -123,14 +123,20 @@ function anschluesse(p: Vec3, s: GameState | null, hin: boolean): Anschluss[] {
 }
 
 /** Kürzeste Knotenfolge zwischen Ein- und Ausstiegen (A*, Schätzung = Luftlinie zum Ziel). */
+/** Liegt der Punkt in einem Innenraum (Laden, Treppenhaus, Wohnung)? */
+const drinnen = (p: Vec3): boolean => ZONES.some(z => z.innen && p.x >= z.x0 && p.x <= z.x1 && p.z >= z.z0 && p.z <= z.z1 && p.y >= z.y0 && p.y <= z.y1);
+const INNEN: boolean[] = NODES.map(k => drinnen(k.pos));
+
 function suche(ein: Anschluss[], aus: Anschluss[], ziel: Vec3, s: GameState | null): number[] | null {
   const n = NODES.length;
+  // Mit dem Rad in der Hand führt kein Weg durchs Haus (außer das Ziel liegt selbst drinnen: dann wird es vorher abgestellt)
+  const rad = !!s && (s.flags['radModus'] === 'schiebt' || s.flags['radModus'] === 'faehrt') && !drinnen(ziel);
   const g = new Float64Array(n).fill(Infinity);
   const vor = new Int32Array(n).fill(-1);
   const fertig = new Uint8Array(n);
   const rest = new Float64Array(n).fill(-1);
   for (const a of aus) rest[a.knoten] = a.len;
-  for (const e of ein) if (e.len < g[e.knoten]) g[e.knoten] = e.len;
+  for (const e of ein) if (e.len < g[e.knoten] && !(rad && INNEN[e.knoten])) g[e.knoten] = e.len;
   const offen = new Map<string, boolean>();
   const tuer = (id: string) => {
     let o = offen.get(id);
@@ -151,6 +157,7 @@ function suche(ein: Anschluss[], aus: Anschluss[], ziel: Vec3, s: GameState | nu
     for (const k of NACHBARN[u]) {
       if (fertig[k.zu]) continue;
       if (k.door && !tuer(k.door)) continue;
+      if (rad && INNEN[k.zu]) continue;
       const neu = g[u] + k.len;
       if (neu < g[k.zu]) { g[k.zu] = neu; vor[k.zu] = u; }
     }

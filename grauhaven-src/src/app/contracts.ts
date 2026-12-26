@@ -138,6 +138,8 @@ export interface TramApi {
   /** steht an der Haltestelle (Türen offen/zu) */
   park(doorsOpen: boolean): void;
   hide(): void;
+  /** verschiebt die Haltestelle nach Osten (0 = Kiezstraße, 300 = Nordmarkt) */
+  setOst(x: number): void;
   /** Sitzplatz-Kamera für die Anfangsszene (Blick durchs nasse Fenster) */
   readonly seatCam: { pos: Vec3; look: Vec3 };
 }
@@ -157,7 +159,7 @@ export interface BlockApi {
 export type Gesture =
   | 'greifen' | 'uebergeben' | 'nehmen' | 'nicken' | 'winken' | 'schulterzucken' | 'lesen' | 'handy' | 'tuer'
   | 'foto' | 'zeigen' | 'lachen';
-export type BasePose = 'stehen' | 'lehnen' | 'koffer' | 'pizza' | 'sitzen' | 'schlafen';
+export type BasePose = 'stehen' | 'lehnen' | 'koffer' | 'pizza' | 'sitzen' | 'schlafen' | 'rad' | 'schieben';
 
 export interface FigureApi {
   readonly root: THREE.Object3D;
@@ -200,7 +202,7 @@ export interface FiguresApi {
   preload(): Promise<void>;
   /** look = null → Ankunft: Regenjacke mit Kapuze (Figur noch nicht gewählt) */
   createPlayer(look: Appearance | null): FigureApi;
-  createNpc(id: 'mo' | 'benno'): FigureApi;
+  createNpc(id: 'mo' | 'benno' | 'mira' | 'else'): FigureApi;
   createKalle(): KalleApi;
   /** Brustbild als Bild-URL (für Kontakte, Chat, Übergabe). 'du' braucht look. */
   portrait(id: NpcId | 'du', px: number, look?: Appearance | null): Promise<string>;
@@ -266,7 +268,8 @@ export interface InputApi {
 
 /* ================================ Oberfläche ================================ */
 
-export type ScreenId = 'start' | 'brief' | 'editor' | 'fensterbank' | 'tisch' | 'uebergabe' | 'shop' | 'bett' | 'tagesbericht' | 'einstellungen' | 'pause';
+export type ScreenId = 'start' | 'brief' | 'editor' | 'fensterbank' | 'tisch' | 'uebergabe' | 'shop' | 'bett' | 'tagesbericht' | 'einstellungen' | 'pause'
+  | 'bahn' | 'bau' | 'vergleich';
 
 export interface Marker { id: string; x: number; y: number; dist: number; ziel: boolean; sichtbar: boolean; label: string; hinten: boolean }
 
@@ -276,7 +279,7 @@ export interface UiHost {
   /** Figur im Spiegel live anpassen (Editor) */
   previewLook(look: Appearance): void;
   /** Kamera auf einen Fokus richten bzw. lösen (Fensterbank, Tisch, Übergabe, Spiegel) */
-  focus(what: 'fensterbank' | 'tisch' | 'spiegel' | 'briefkasten' | 'benno' | 'kasse' | 'bett' | null, arg?: string): void;
+  focus(what: 'fensterbank' | 'tisch' | 'spiegel' | 'briefkasten' | 'benno' | 'kasse' | 'bett' | 'verkleidung' | null, arg?: string): void;
   turnPot(pot: string, on: boolean): Promise<void>;
   portrait(id: NpcId | 'du'): Promise<string>;
   /** Standbild der aktuellen 3D-Ansicht als Bild-URL (Fotos im Album) */
@@ -312,6 +315,9 @@ export interface UiApi {
     onAction(fn: () => void): void;
     onCamera(fn: () => void): void;
     onPhone(fn: () => void): void;
+    /** Zusatztasten über der Aktionstaste (Rad: Aufsteigen, Abstellen) */
+    setExtra(list: ReadonlyArray<{ id: string; label: string; icon: IconId }>): void;
+    onExtra(fn: (id: string) => void): void;
   };
   /** Untertitel mit Sprechername über der Welt; erfüllt sich nach der Lesezeit oder beim Antippen */
   say(line: DialogLine, sek?: number): Promise<void>;

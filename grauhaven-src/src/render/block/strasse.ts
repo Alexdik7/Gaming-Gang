@@ -4,6 +4,7 @@
  * Dazu die geteilten Kleinteile (Kisten, Bank, Fahrrad, Baum), die auch der Hof benutzt.
  */
 import * as THREE from 'three';
+import type { SchildId } from './aussen-material';
 import { rng } from '../kit';
 import { B, FURNITURE, type Furniture } from '../../world/layout';
 import { am } from './aussen-material';
@@ -78,7 +79,7 @@ export function baum(g: THREE.Object3D, x: number, z: number, o: { h: number; r:
   }
 }
 
-function laterne(ctx: BauCtx, x: number, z: number): void {
+export function laterne(ctx: BauCtx, x: number, z: number): void {
   const m = am(); const g = ctx.roh; const zy = (r0: number, r1: number, y0: number, y1: number, seg: number, mm: THREE.Material) => {
     const me = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, y1 - y0, seg), mm); me.position.set(x, (y0 + y1) / 2, z); g.add(me); return me;
   };
@@ -89,17 +90,17 @@ function laterne(ctx: BauCtx, x: number, z: number): void {
   ctx.lichter.push({ x, z: z + 0.4, laden: false });
 }
 
-function haltestelle(g: THREE.Object3D, x: number, z: number): void {
+export function haltestelle(g: THREE.Object3D, x: number, z: number, linie: SchildId = 'linie'): void {
   const m = am(); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 6), m.eisen); p.position.set(x, 1.4, z); g.add(p);
   for (const s of ['O', 'W'] as const) {
     flaeche(g, s, x, z - 0.6, z - 0.06, 2.24, 2.78, 0.012, m.schild, schildUV('halt'));
-    flaeche(g, s, x, z - 0.6, z - 0.06, 1.9, 2.17, 0.012, m.schild, schildUV('linie'));
+    flaeche(g, s, x, z - 0.6, z - 0.06, 1.9, 2.17, 0.012, m.schild, schildUV(linie));
   }
   kasten(g, x, 1.9, z - 0.33, 0.016, 0.27, 0.54, m.eisen);
 }
 
-function bauende(ctx: BauCtx, x: number, r: () => number): void {
-  const m = am(); const g = ctx.roh; const aus = x < 0 ? -1 : 1; const S = B.strasse; const n = 5, l = (S.z1 - S.z0) / n;
+export function bauende(ctx: BauCtx, x: number, r: () => number, seite?: -1 | 1): void {
+  const m = am(); const g = ctx.roh; const aus = seite ?? (x < 0 ? -1 : 1); const S = B.strasse; const n = 5, l = (S.z1 - S.z0) / n;
   for (let i = 0; i < n; i++) {
     const z0 = S.z0 + i * l + 0.05, z1 = z0 + l - 0.1, zm = (z0 + z1) / 2;
     const netz = new THREE.Mesh(new THREE.PlaneGeometry(z1 - z0, 1.85), m.zaun); netz.rotation.y = Math.PI / 2; netz.position.set(x, 1.075, zm);

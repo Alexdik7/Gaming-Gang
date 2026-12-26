@@ -97,7 +97,7 @@ describe('Route · Grundregeln', () => {
   it('Ziel an einem Möbel: der Weg endet am Standplatz davor', () => {
     for (const [ziel, knoten] of Object.entries(STAND)) {
       const p = POINTS[ziel];
-      const r = w.route(POINTS['p:start'], k(knoten), s);
+      const r = w.route(POINTS[p.x > 150 ? 'p:ankunft_nord' : 'p:start'], k(knoten), s);
       expect(r, ziel).not.toBeNull();
       const ende = r![r!.length - 1];
       expect(Math.hypot(ende.x - p.x, ende.z - p.z), ziel).toBeLessThan(1.9);

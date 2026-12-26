@@ -10,7 +10,8 @@ import { zustand } from './world-hilfe';
 const w = createWorld();
 const ALLE: StepId[] = [
   'm01.bahn', 'm01.haustuer', 'm01.brief', 'm01.dach', 'm02.spiegel', 'm03.fenster', 'm03.blick', 'm03.tuer',
-  'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno', 'frei',
+  'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno',
+  'm07.mira', 'm07.rad', 'm08.fahrt', 'm08.else', 'm08.cafe', 'm09.heim', 'm09.verkleidung', 'm09.foto', 'm10.benno', 'frei',
 ];
 
 describe('Zonen', () => {
@@ -23,6 +24,10 @@ describe('Zonen', () => {
       // Kalle sitzt außen am Giebel bzw. auf dem Dach: keine Zone passt genau, die nächstgelegene gilt
       'n:kalle_aussen': 'wohnung', 'n:kalle_sims': 'wohnung', 'n:kalle_fluegel': 'wohnung', 'n:kalle_dach': 'wohnung',
       'n:kalle_laterne': 'strasse',
+      // Etappe 2 Teil 1
+      'p:rad_werkstatt': 'hof', 'p:halt': 'strasse', 'p:verkleidung': 'wohnung', 'n:mo_halt': 'strasse', 'n:mira': 'hof',
+      'p:halt_nord': 'nordmarkt', 'p:ankunft_nord': 'nordmarkt', 'p:fotowand': 'nordmarkt', 'p:cafe_tuer': 'nordmarkt',
+      'p:markthalle': 'nordmarkt', 'p:baeckerei': 'nordmarkt', 'n:else': 'nordmarkt',
     };
     expect(Object.keys(soll).sort()).toEqual(Object.keys(POINTS).sort());
     for (const [id, zone] of Object.entries(soll)) expect(w.zoneAt(POINTS[id]), id).toBe(zone);

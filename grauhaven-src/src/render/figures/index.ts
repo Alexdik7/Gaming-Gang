@@ -9,7 +9,7 @@ import type { Appearance, NpcId } from '../../domain/types';
 import { GANG_ANKER, GANG_EIGEN, ankerAus, type GangMass } from './anim';
 import { createKalle } from './kalle';
 import { Koerper, Mensch, messeEigentempo, type Bestand, type FigurId, type FigurMass, type Vorlage } from './mensch';
-import { erzeugePortraits } from './portrait';
+import { erzeugePortraits, LEIH } from './portrait';
 
 /** Zusatz für Testseiten: gemessenes Eigentempo der Gang-Clips und Nachladen einzelner Figuren. */
 export interface FigurenIntern extends FiguresApi {
@@ -73,7 +73,12 @@ export function createFigures(): FigurenIntern {
     m.setLook(look);
     return m;
   }
-  function createNpc(id: 'mo' | 'benno'): FigureApi { return erzeuge(id); }
+  function createNpc(id: 'mo' | 'benno' | 'mira' | 'else'): FigureApi {
+    if (id === 'mo' || id === 'benno') return erzeuge(id);
+    const m = new Mensch(bestand, 'spieler_c', { saat: saat += 17 });
+    m.setLook(LEIH[id].look); m.faerbe(LEIH[id].farben);
+    return m;
+  }
 
   const bilder = erzeugePortraits(bestand, () => preload(), lade);
 

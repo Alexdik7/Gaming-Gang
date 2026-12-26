@@ -18,7 +18,7 @@ describe('validate', () => {
   it('nimmt jeden Zwischenstand eines kompletten Durchlaufs an (JSON hin und zurück)', () => {
     for (const lauf of [{ hofWeg: 'laden' as const, vorkauf: true, origin: 'kiezkind' as const }, { hofWeg: 'gasse' as const, kamera: 'schulter' as const, origin: 'unternehmer' as const }]) {
       let n = 0; const schritte = new Set<string>();
-      spieleBis('frei', {
+      spieleBis('m07.mira', {
         ...lauf,
         nach: (s) => {
           const text = JSON.stringify(s);
@@ -58,7 +58,7 @@ describe('validate', () => {
   });
 
   it('lehnt negatives Geld, unbekannte Schritte und unpassende Quittungen ab', () => {
-    const { s } = spieleBis('frei', { vorkauf: true });
+    const { s } = spieleBis('m07.mira', { vorkauf: true });
     expect(kaputt(s, r => { r.cent = -1; })).toMatch(/cent/);
     expect(kaputt(s, r => { r.cent = 85.5; })).toMatch(/cent/);
     expect(kaputt(s, r => { r.mission.step = 'm99.mond'; })).toMatch(/mission\.step/);

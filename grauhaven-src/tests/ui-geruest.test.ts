@@ -134,15 +134,15 @@ describe('Untertitel und Szenentaste', () => {
 });
 
 describe('Symbole', () => {
-  it('zeichnet alle 47 Namen im 24er-Raster mit Strich 2,5 und ohne Fremdzeichen', () => {
-    expect(ICON_NAMES.length).toBe(47);
+  it('zeichnet alle 50 Namen im 24er-Raster mit Strich 2,5 und ohne Fremdzeichen', () => {
+    expect(ICON_NAMES.length).toBe(50);
     for (const n of ICON_NAMES) {
       const svg = iconSvg(n);
       expect(svg).toContain('viewBox="0 0 24 24"'); expect(svg).toContain('stroke-width="2.5"');
       expect(svg.length).toBeGreaterThan(150);
       expect(/<text|<image|href=|[\u{1F000}-\u{1FFFF}]/u.test(svg)).toBe(false);
     }
-    expect(new Set(ICON_NAMES.map(n => iconSvg(n))).size).toBe(47);
+    expect(new Set(ICON_NAMES.map(n => iconSvg(n))).size).toBe(50);
   });
   it('hält alle Koordinaten der Strichsymbole im Raster', () => {
     for (const n of ICON_NAMES) {

@@ -80,6 +80,8 @@ export const SCHILD = {
   weg: [192, 336, 432, 144], mira: [192, 480, 288, 144], klingel: [480, 480, 96, 144], halt: [624, 336, 160, 160],
   ziel: [624, 496, 384, 96], bau: [0, 624, 320, 224], bake: [320, 624, 64, 256], nummer: [784, 336, 96, 96],
   linie: [384, 624, 256, 128],
+  // Nordmarkt
+  linieNord: [384, 752, 256, 128], halle: [640, 624, 384, 128], baecker: [640, 752, 384, 128], cafe: [0, 880, 640, 144], fotowand: [640, 880, 384, 144],
 } as const;
 export type SchildId = keyof typeof SCHILD;
 
@@ -125,8 +127,8 @@ function zeichneAtlas(c: C2, w: number, h: number): void {
   c.fillStyle = '#f2c230'; c.beginPath(); c.arc(704, 416, 78, 0, 7); c.fill(); c.strokeStyle = '#1e5a3a'; c.lineWidth = 12; c.beginPath(); c.arc(704, 416, 64, 0, 7); c.stroke();
   c.fillStyle = '#1e5a3a'; c.font = F(104); c.fillText('H', 704, 422);
   // Zielanzeige der Bahn
-  c.fillStyle = '#16181a'; c.fillRect(624, 496, 384, 96); c.fillStyle = '#ffc45c'; c.fillRect(638, 508, 72, 72); c.fillStyle = '#16181a'; c.font = F(70); c.fillText('3', 674, 548);
-  c.fillStyle = '#ffc45c'; c.font = F(72, 600); sp('3px'); c.fillText('Hafen', 866, 548); sp('0px');
+  c.fillStyle = '#16181a'; c.fillRect(624, 496, 384, 96); c.fillStyle = '#ffc45c'; c.fillRect(638, 508, 72, 72); c.fillStyle = '#16181a'; c.font = F(70); c.fillText('1', 674, 548);
+  c.fillStyle = '#ffc45c'; c.font = F(60, 600); sp('2px'); c.fillText('Kiezbahn', 866, 548); sp('0px');
   // Baustellenschild
   c.fillStyle = '#f4f0e6'; c.fillRect(0, 624, 320, 224); c.strokeStyle = '#c0392b'; c.lineWidth = 12; c.strokeRect(8, 632, 304, 208);
   c.fillStyle = '#22262a'; c.font = F(60); sp('2px'); c.fillText('BAUSTELLE', 160, 690); sp('0px'); c.font = F(34, 600); c.fillText('Kiezstraße wird erneuert', 160, 752); c.fillText('Kein Durchgang', 160, 798);
@@ -138,7 +140,25 @@ function zeichneAtlas(c: C2, w: number, h: number): void {
   c.fillStyle = '#f1e9d8'; c.fillRect(784, 336, 96, 96); c.strokeStyle = '#174C40'; c.lineWidth = 5; c.strokeRect(790, 342, 84, 84); c.fillStyle = '#174C40'; c.font = F(64); c.fillText('24', 832, 388);
   // Linientafel unter dem Haltestellenschild
   c.fillStyle = '#f1e9d8'; c.fillRect(384, 624, 256, 128); c.fillStyle = '#1e5a3a'; c.fillRect(384, 624, 256, 44); c.fillStyle = '#f1e9d8'; c.font = F(34, 600); c.fillText('Kiezstraße', 512, 648);
-  c.fillStyle = '#22262a'; c.font = F(44); c.fillText('3   Hafen', 512, 712);
+  c.fillStyle = '#22262a'; c.font = F(44); c.fillText('1   Kiezbahn', 512, 712);
+  // Nordmarkt: Linientafel, Markthalle, Bäckerei, Café, Fotowand
+  c.fillStyle = '#f1e9d8'; c.fillRect(384, 752, 256, 128); c.fillStyle = '#1e5a3a'; c.fillRect(384, 752, 256, 44); c.fillStyle = '#f1e9d8'; c.font = F(34, 600); c.fillText('Nordmarkt', 512, 776);
+  c.fillStyle = '#22262a'; c.font = F(44); c.fillText('1   Kiezbahn', 512, 840);
+  c.fillStyle = '#2b4a3d'; c.fillRect(640, 624, 384, 128); c.strokeStyle = '#E8C36A'; c.lineWidth = 5; c.strokeRect(650, 634, 364, 108);
+  c.fillStyle = '#E8C36A'; c.font = F(66); sp('5px'); c.fillText('MARKTHALLE', 834, 692); sp('0px');
+  c.fillStyle = '#f4ead4'; c.fillRect(640, 752, 384, 128); c.strokeStyle = '#8a5a2b'; c.lineWidth = 5; c.strokeRect(650, 762, 364, 108);
+  c.fillStyle = '#6e4420'; c.font = F(52, 600); sp('1px'); c.fillText('Bäckerei am Markt', 832, 820); sp('0px');
+  c.fillStyle = '#7b2f2a'; c.fillRect(0, 880, 640, 144); c.strokeStyle = '#f3e3c2'; c.lineWidth = 5; c.strokeRect(12, 892, 616, 120);
+  c.fillStyle = '#f3e3c2'; c.font = F(84, 600); sp('3px'); c.fillText('Café Milchschaum', 320, 956); sp('0px');
+  // Fotowand: Korkbrett mit vielen kleinen Rahmen, in der Mitte ein freier Platz
+  c.fillStyle = '#b08a5a'; c.fillRect(640, 880, 384, 144); c.strokeStyle = '#5d4126'; c.lineWidth = 8; c.strokeRect(644, 884, 376, 136);
+  const fr = rng(57); const ton = ['#d9c7a2', '#c4b08a', '#e6d9bd', '#b9c4c9', '#cbb79a'];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++) {
+    if (j === 1 && (i === 3 || i === 4)) continue;
+    const x = 660 + i * 44 + fr() * 6, y = 894 + j * 42 + fr() * 5, w = 30 + fr() * 8, h2 = 28 + fr() * 6;
+    c.fillStyle = '#3d2c1c'; c.fillRect(x - 3, y - 3, w + 6, h2 + 6); c.fillStyle = ton[Math.floor(fr() * 5)]!; c.fillRect(x, y, w, h2);
+    c.fillStyle = 'rgba(60,45,30,0.5)'; c.fillRect(x + w * 0.2, y + h2 * 0.45, w * 0.22, h2 * 0.5); c.fillRect(x + w * 0.55, y + h2 * 0.35, w * 0.22, h2 * 0.6);
+  }
 }
 
 /** Vier Fenster-Varianten nebeneinander (Rahmen, Kämpfer, Flügel, Vorhänge); leucht = Maske für das Fensterlicht. */

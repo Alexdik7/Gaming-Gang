@@ -1,5 +1,5 @@
 /**
- * KERNVERTRAG der Simulation (Etappe 1).
+ * KERNVERTRAG der Simulation (Etappe 1 und Etappe 2 Teil 1: M01–M10).
  * Diese Datei kennt weder Three.js noch DOM, Speicher oder Netz.
  * Ablauf: Eingabe → Befehl → geprüfte Zustandsänderung → Ereignisse → Ansicht.
  * Geld immer in ganzen Cent. IDs sind stabil und dürfen nie umbenannt werden.
@@ -15,8 +15,8 @@ export const GAME_MIN_PER_SEC = 48 / 60;
 
 export interface Vec3 { x: number; y: number; z: number }
 
-export type MissionId = 'M01' | 'M02' | 'M03' | 'M04' | 'M05' | 'M06';
-/** Teilschritte in fester Reihenfolge. 'frei' = Etappe 1 abgeschlossen, freies Erkunden. */
+export type MissionId = 'M01' | 'M02' | 'M03' | 'M04' | 'M05' | 'M06' | 'M07' | 'M08' | 'M09' | 'M10';
+/** Teilschritte in fester Reihenfolge. 'frei' = alle gebauten Missionen abgeschlossen, freies Erkunden. */
 export type StepId =
   | 'm01.bahn'      // Szene: Bahn im Regen (überspringbar)
   | 'm01.haustuer'  // zur Haustür neben dem Späti gehen
@@ -33,6 +33,15 @@ export type StepId =
   | 'm06.auftrag'   // Bennos Nachricht öffnen, Auftrag annehmen
   | 'm06.hof'       // durch Eck 24 oder die Seitengasse in den Hof
   | 'm06.benno'     // Benno ansprechen, Muster übergeben
+  | 'm07.mira'      // zur Hofwerkstatt, Mira ansprechen (sie gibt das Rad und den Schlüssel)
+  | 'm07.rad'       // Rad fahren oder schieben bis zur Haltestelle (Mo wartet dort)
+  | 'm08.fahrt'     // mit der Kiezbahn 1 zum Nordmarkt
+  | 'm08.else'      // Else an der grünen Uhr ansprechen (Bilderrahmen)
+  | 'm08.cafe'      // Rahmen an die Fotowand im Café Milchschaum hängen (+25 € einmalig)
+  | 'm09.heim'      // zurück in die Dachwohnung
+  | 'm09.verkleidung' // im Baumodus die lose Verkleidung wählen, Fach öffnen
+  | 'm09.foto'      // Rückseite des Gründerfotos ansehen
+  | 'm10.benno'     // Benno das Foto zeigen, Tor und Zweitschlüssel vergleichen, Schlüssel annehmen
   | 'frei';
 
 export type CameraChoice = 'schulter' | 'ich';
@@ -41,9 +50,14 @@ export type TemplateId = 'A' | 'C';
 export type Weather = 'regen' | 'klar';
 export type DayPhase = 'morgen' | 'tag' | 'abend' | 'nacht';
 export type HofWeg = 'laden' | 'gasse';
-export type NpcId = 'mo' | 'benno' | 'kalle' | 'paula' | 'wilhelm';
-export type ItemId = 'schluessel' | 'brief' | 'broetchen' | 'glocke001' | 'muster001' | 'topf';
-export type SceneId = 's01_bahn' | 's03_kalle' | 's03_mo' | 's06_benno';
+export type NpcId = 'mo' | 'benno' | 'kalle' | 'paula' | 'wilhelm' | 'mira' | 'else';
+export type ItemId = 'schluessel' | 'brief' | 'broetchen' | 'glocke001' | 'muster001' | 'topf' | 'rad' | 'rahmen' | 'gruenderfoto' | 'ankerschluessel';
+export type SceneId = 's01_bahn' | 's03_kalle' | 's03_mo' | 's06_benno' | 's07_mira' | 's07_mo' | 's08_else' | 's10_benno' | 's_fahrt';
+/** Haltestellen der Kiezbahn 1, die schon gebaut sind. */
+export type StopId = 'kiezstrasse' | 'nordmarkt';
+/** Rad: steht irgendwo, wird geschoben oder gefahren. '' = noch keins. */
+export type BikeMode = '' | 'steht' | 'schiebt' | 'faehrt';
+export type FinishId = 'kalk' | 'salbei' | 'ocker' | 'hafenblau';
 export type PotStage = 1 | 2 | 3;
 export type ShopItemId = 'topf';
 export type PhoneApp = 'chat' | 'auftraege' | 'kontakte' | 'ziele' | 'rucksack' | 'album' | 'karte' | 'einstellungen';
@@ -180,6 +194,15 @@ export type CommandBody =
   | { t: 'BuyItem'; item: ShopItemId }
   | { t: 'Talk'; npc: NpcId }
   | { t: 'Sleep' }
+  | { t: 'MeetMira' }
+  | { t: 'Bike'; tun: 'nehmen' | 'auf' | 'ab' | 'abstellen' }
+  | { t: 'RideTram'; nach: StopId }
+  | { t: 'MeetElse' }
+  | { t: 'HangFrame' }
+  | { t: 'OpenPanel' }
+  | { t: 'TurnPhoto' }
+  | { t: 'ChooseFinish'; farbe: FinishId }
+  | { t: 'AcceptAnchorKey' }
   | { t: 'SetCamera'; choice: CameraChoice }
   | { t: 'SetSetting'; key: keyof GameState['settings']; value: number | boolean };
 
@@ -215,6 +238,11 @@ export type GameEvent =
   | { t: 'day'; day: number; report: DayStats & { ende: Cent } }
   | { t: 'zone'; zone: string; from: string }
   | { t: 'hint'; text: string; key: string }
+  | { t: 'bike'; mode: BikeMode }
+  | { t: 'tram'; von: StopId; nach: StopId }
+  | { t: 'panel' }
+  | { t: 'finish'; farbe: FinishId }
+  | { t: 'rank'; rang: number; titel: string }
   | { t: 'save'; grund: string };
 
 export interface CmdResult {
@@ -247,12 +275,12 @@ export interface MoveInput { x: number; z: number; sprint: boolean }
 export type TargetKind = 'person' | 'objekt' | 'tuer' | 'ort';
 export type IconId =
   | 'hand' | 'sprechen' | 'kamera' | 'tuer' | 'brief' | 'fenster' | 'spiegel' | 'bett' | 'tisch'
-  | 'pflanze' | 'kasse' | 'schluessel' | 'paket';
+  | 'pflanze' | 'kasse' | 'schluessel' | 'paket' | 'rad' | 'bahn' | 'foto';
 
 /** Was beim Auslösen passiert: ein Befehl direkt oder ein Bildschirm, der seinerseits Befehle sendet. */
 export type TargetAction =
   | { do: 'cmd'; cmd: CommandBody }
-  | { do: 'ui'; screen: 'brief' | 'editor' | 'fensterbank' | 'tisch' | 'uebergabe' | 'shop' | 'bett'; arg?: string }
+  | { do: 'ui'; screen: 'brief' | 'editor' | 'fensterbank' | 'tisch' | 'uebergabe' | 'shop' | 'bett' | 'bahn' | 'bau' | 'vergleich'; arg?: string }
   | { do: 'hint'; text: string };
 
 export interface Target {

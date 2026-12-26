@@ -70,6 +70,16 @@ export function installDev(app: App, o: { snap(): void; version: string; start(m
         ['m06.auftrag', async () => { await need().send({ t: 'AcceptOrder', order: 'order:benno-001' }); }],
         ['m06.hof', async () => { ort('k:hof_tuer'); need().step(STEP, null, 0); ort('k:benno'); need().step(STEP, null, 0); }],
         ['m06.benno', async () => { await need().send({ t: 'DeliverSample', order: 'order:benno-001' }); await szene(); }],
+        // Etappe 2 Teil 1
+        ['m07.mira', async () => { ort('k:werkstatt'); await need().send({ t: 'MeetMira' }); await szene(); }],
+        ['m07.rad', async () => { await need().send({ t: 'Bike', tun: 'nehmen' }); ort('k:halt'); need().step(STEP, null, 0); await szene(); }],
+        ['m08.fahrt', async () => { await need().send({ t: 'RideTram', nach: 'nordmarkt' }); await szene(); need().step(STEP, null, 0); }],
+        ['m08.else', async () => { ort('k:nm_uhr'); await need().send({ t: 'MeetElse' }); await szene(); }],
+        ['m08.cafe', async () => { ort('k:nm_cafe'); await need().send({ t: 'HangFrame' }); }],
+        ['m09.heim', async () => { ort('k:nm_schild'); await need().send({ t: 'RideTram', nach: 'kiezstrasse' }); await szene(); await need().send({ t: 'Bike', tun: 'abstellen' }); ort('k:verkleidung'); need().step(STEP, null, 0); }],
+        ['m09.verkleidung', async () => { await need().send({ t: 'OpenPanel' }); }],
+        ['m09.foto', async () => { await need().send({ t: 'TurnPhoto' }); }],
+        ['m10.benno', async () => { ort('k:benno'); await need().send({ t: 'AcceptAnchorKey' }); await szene(); }],
       ];
       for (const [von, tu] of weg) { const st = need().state.mission.step; if (st === ziel) break; if (st === von) await tu(); }
       app.ui.closeAll(); o.snap(); return need().state.mission.step;

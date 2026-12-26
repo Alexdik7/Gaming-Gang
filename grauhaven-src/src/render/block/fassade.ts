@@ -10,7 +10,7 @@ export type Seite = 'S' | 'N' | 'W' | 'O';
 /** Lichtquelle am Boden (für Lichtstreifen bei Nässe): laden = leuchtet immer, sonst mit den Laternen. */
 export interface Licht { x: number; z: number; laden: boolean }
 /** Sammelstelle beim Bauen: rohe Meshes (werden am Ende gemeinsam gebacken), Dachkörper Eck 24, Lichter, Blätterschatten-Flächen. */
-export interface BauCtx { roh: THREE.Group; dach: THREE.Group; lichter: Licht[]; flecken: Array<readonly [number, number, number, number]> }
+export interface BauCtx { roh: THREE.Group; dach: THREE.Group; kette: THREE.Group; lichter: Licht[]; flecken: Array<readonly [number, number, number, number]> }
 
 /** Stab zwischen zwei Punkten (Quader mit quadratischem Querschnitt). */
 const VZ = new THREE.Vector3(0, 0, 1);

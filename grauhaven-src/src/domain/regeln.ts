@@ -31,7 +31,30 @@ export const FLAG = {
   ersatz: 'ersatzMuster',     // Zähler ersetzter Muster
   preisFest: 'preisFest',     // true: Auftragspreis ist eingefroren
   kassenbon: 'kassenbon',     // true: Herkunft-Nachricht zum ersten Kassenbon ist verschickt
+  // Etappe 2 Teil 1
+  rad: 'radModus',            // BikeMode: '' | 'steht' | 'schiebt' | 'faehrt'
+  radX: 'radX', radY: 'radY', radZ: 'radZ', radYaw: 'radYaw',   // Standplatz, solange das Rad steht
+  radTempo: 'radTempo',       // m/s beim Fahren
+  radHinweis: 'radHinweis',   // Spielsekunde des letzten „Rad bleibt draußen“
+  erklaertAuf: 'erklaertAuf', erklaertBremse: 'erklaertBremse', erklaertAb: 'erklaertAb',   // je nur einmal erklärt
+  rahmen: 'rahmenHaengt',     // true: Elses Rahmen hängt an der Fotowand
+  fach: 'fachOffen',          // true: Fach hinter der Verkleidung ist offen
+  wand: 'wand',               // FinishId der Wandfarbe in der Dachwohnung ('' = wie vorgefunden)
+  rang: 'rang',               // 2 ab M10
 } as const;
+
+/** Rad: Höchsttempo, Beschleunigung, Ausrollen, Bremse (m/s, m/s²) und Lenkrate (rad/s). */
+export const RAD = { tempo: 6.4, eile: 7.8, schub: 3.6, rollen: 1.5, bremse: 9, lenk: 2.7, schieben: 1.6, schiebenEile: 2.7, greif: 2.4, seite: 0.48 } as const;
+/** Fahrzeit der Kiezbahn zwischen zwei Haltestellen in Spielminuten. */
+export const BAHN_MINUTEN = 14;
+/** So nah an der Haltestelle (m) darf man einsteigen; so nah endet M07. */
+export const HALT_NAH = 5.5;
+export function radModus(s: GameState): import('./types').BikeMode {
+  const v = s.flags[FLAG.rad]; return v === 'steht' || v === 'schiebt' || v === 'faehrt' ? v : '';
+}
+export function radOrt(s: GameState): Vec3 { return { x: zahl(s, FLAG.radX), y: zahl(s, FLAG.radY), z: zahl(s, FLAG.radZ) }; }
+/** Rang nach dem Stand der Missionen: 0 vor M06, 1 Balkongärtner, 2 ab M10. */
+export function rang(s: GameState): number { return Math.max(zahl(s, FLAG.rang), s.mission.done.includes('M06') ? 1 : 0); }
 
 export function abstand(a: Vec3, b: Vec3): number { return Math.hypot(a.x - b.x, a.z - b.z); }
 

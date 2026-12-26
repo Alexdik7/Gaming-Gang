@@ -8,6 +8,7 @@ import type { FrameCtx } from '../../app/contracts';
 import { DOORS, FLOOR_H, STAIR } from '../../world/layout';
 import type { InnenApi } from './teile';
 import { mTag } from './innen-material';
+import { FINISH } from '../../content/texte';
 import { buildLaden } from './laden';
 import { buildTreppenhaus, TREPPE_DECKE } from './treppenhaus';
 import { buildWohnung } from './wohnung';
@@ -23,7 +24,8 @@ const STARK = { laden: 5, treppe: 3.6, wohnung: 3.6 } as const;
 export function buildInnen(): InnenApi {
   const root = new THREE.Group(); root.name = 'innen';
   const laden = buildLaden(), treppe = buildTreppenhaus(), wohnung = buildWohnung(), tueren = buildTueren();
-  root.add(laden, treppe, wohnung.root, wohnung.fenster, tueren.immer, tueren.dach);
+  root.add(laden, treppe, wohnung.root, wohnung.fenster, wohnung.fach, tueren.immer, tueren.dach);
+  let fachSig = '';
 
   // Zwei warme Punktlichter ohne Schatten; sie wandern in den Raum der Kamera (feste Anzahl = kein Umschalten der Shader).
   const l1 = new THREE.PointLight(WARM, 0, 16, 1.1), l2 = new THREE.PointLight(WARM, 0, 14, 1.1);
@@ -54,7 +56,12 @@ export function buildInnen(): InnenApi {
       const nahHaus = dx * dx + dz * dz < 36 && p.y < 2.5;
       const sichtWohnung = z === 'wohnung' || (z === 'treppenhaus' && cy > 7);
       const sichtTreppe = z === 'treppenhaus' || z === 'wohnung' || nahHaus;
-      wohnung.root.visible = sichtWohnung; treppe.visible = sichtTreppe; tueren.dach.visible = sichtWohnung || sichtTreppe;
+      wohnung.root.visible = sichtWohnung; wohnung.fach.visible = sichtWohnung; treppe.visible = sichtTreppe;
+      { // Verkleidung und Wandfarbe folgen dem Spielstand
+        const fl = f.state.flags; const wand = typeof fl['wand'] === 'string' ? fl['wand'] as string : '';
+        const sig = `${fl['fachOffen'] === true ? 1 : 0}${(f.state.inventory.gruenderfoto ?? 0) > 0 ? 1 : 0}${wand}`;
+        if (sig !== fachSig) { fachSig = sig; wohnung.setFach(sig[0] === '1', sig[1] === '0'); wohnung.setWand(wand in FINISH ? FINISH[wand as keyof typeof FINISH].hex : ''); }
+      } tueren.dach.visible = sichtWohnung || sichtTreppe;
 
       tueren.update(dt, f);
       if (fensterK !== fensterZiel) {

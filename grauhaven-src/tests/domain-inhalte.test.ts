@@ -53,7 +53,8 @@ describe('Daten aus dem Baubuch', () => {
 describe('Regie-Listen der vier Szenen', () => {
   it.each(SZENEN_IDS.map(x => [x] as const))('%s: Folge in der Zeit, bekannte Stichworte, vollständige Zeilen', (id: SceneId) => {
     const sz = szene(id, null);
-    expect(sz.schritte.length).toBeGreaterThanOrEqual(5);
+    // die vier Szenen aus Etappe 1 haben Kamera- und Tonstichworte, die Gespräche aus Etappe 2 nur ihre Zeilen
+    expect(sz.schritte.length).toBeGreaterThanOrEqual(/^s0[136]_/.test(id) ? 5 : 1);
     let letzte = -1;
     for (const r of sz.schritte) {
       expect(STICHWORTE[id] as readonly string[]).toContain(r.stichwort);
@@ -65,7 +66,7 @@ describe('Regie-Listen der vier Szenen', () => {
         letzte = r.ab + r.sek;
       }
     }
-    expect(szenenZeilen(id).length).toBeGreaterThanOrEqual(1);
+    expect(szenenZeilen(id).length).toBeGreaterThanOrEqual(id === 's_fahrt' ? 0 : 1);   // in der Bahn wird nicht gesprochen
   });
 
   it('enthält die Kernzeilen wörtlich', () => {
@@ -184,11 +185,13 @@ describe('Ziele, Wegpunkt und Missionsziel', () => {
     }
     if (step === 'frei') {
       expect(aktuell).toEqual([]); expect(weg).toBeNull();
-      expect(ziele.map(z => z.id)).toEqual(expect.arrayContaining(['ziel:benno', 'ziel:mo', 'ziel:bett', 'ziel:kasse', 'ziel:fensterbank', 'ziel:werkstatt', 'ziel:spiegel', 'ziel:tisch']));
+      expect(ziele.map(z => z.id)).toEqual(expect.arrayContaining(['ziel:benno', 'ziel:mo', 'ziel:bett', 'ziel:kasse', 'ziel:fensterbank', 'ziel:mira', 'ziel:verkleidung', 'ziel:halt', 'ziel:spiegel', 'ziel:tisch']));
       expect(ziele.find(z => z.id === 'ziel:benno')?.action).toEqual({ do: 'cmd', cmd: { t: 'Talk', npc: 'benno' } });
       expect(ziele.find(z => z.id === 'ziel:bett')?.action).toEqual({ do: 'ui', screen: 'bett' });
       expect(ziele.find(z => z.id === 'ziel:kasse')?.action).toEqual({ do: 'ui', screen: 'shop' });
-      expect(ziele.find(z => z.id === 'ziel:werkstatt')?.action).toEqual({ do: 'hint', text: 'Hofwerkstatt · Mira ist morgen wieder da' });
+      expect(ziele.find(z => z.id === 'ziel:werkstatt')).toBeUndefined();   // das Tor ist offen, Mira steht davor
+      expect(ziele.find(z => z.id === 'ziel:verkleidung')?.action).toEqual({ do: 'ui', screen: 'bau', arg: 'wand' });
+      expect(ziele.find(z => z.id === 'ziel:halt')?.action).toEqual({ do: 'ui', screen: 'bahn' });
       expect(g).toMatchObject({ mission: '', titel: 'Zuhause' });
     } else {
       const m = SCHRITTE[step].mission!;
@@ -232,9 +235,14 @@ describe('Kiezphone', () => {
     expect(auftraegeApp(s)).toMatchObject([{ titel: 'Der kurze Weg', preisCent: 1300, taste: 'unterwegs', treffpunkt: 'Innenhof hinter dem Späti' }]);
     expect(rucksackApp(s).map(r => [r.item, r.menge, r.verkaeuflich])).toEqual([['muster001', 1, false], ['schluessel', 1, false], ['brief', 1, false]]);
     expect(berichtApp(s)).toMatchObject({ start: 8000, einnahmen: 0, ausgaben: 0, ende: 8000, tag: 1 });
-    const ende = spieleBis('frei').s;
+    const ende = spieleBis('m07.mira').s;
     expect(kontakteApp(ende)[0]).toMatchObject({ id: 'benno', stamm: true });
-    expect(zieleApp(ende).filter(z => z.status === 'aktiv')).toEqual([]);
+    expect(zieleApp(ende).filter(z => z.status === 'aktiv').map(z => z.id)).toEqual(['M07']);
+    const fertig = spieleBis('frei').s;
+    expect(zieleApp(fertig).filter(z => z.status === 'aktiv')).toEqual([]);
+    expect(zieleApp(fertig).filter(z => z.status === 'erledigt')).toHaveLength(10);
+    expect(rucksackApp(fertig).map(r => r.item)).toEqual(expect.arrayContaining(['rad', 'gruenderfoto', 'ankerschluessel']));
+    expect(berichtApp(fertig).ende).toBe(11800);
     expect(berichtApp(ende)).toMatchObject({ start: 8000, einnahmen: 1300, ende: 9300 });
     expect(berichtApp(ende).buchungen.map(q => q.id)).toEqual(['rcpt:m01:umschlag', 'rcpt:order:benno-001']);
   });

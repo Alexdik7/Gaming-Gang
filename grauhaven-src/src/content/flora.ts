@@ -75,4 +75,8 @@ export const DINGE: Record<string, { name: string; text: string; verkaeuflich: b
   glocke001: { name: 'Blaue Glocke', text: 'Kiez Kush · frisch gepflückt', verkaeuflich: false },
   muster001: { name: 'Kiez Kush', text: 'Muster für Benno', verkaeuflich: false },
   topf: { name: 'Terrakottatopf', text: 'Leer. Platz für die nächste Pflanze', verkaeuflich: false },
+  rad: { name: 'Gebrauchtes Rad', text: 'Wilhelms Drahtesel · von Mira geflickt', verkaeuflich: false },
+  rahmen: { name: 'Elses Bilderrahmen', text: 'Für die Fotowand im Café Milchschaum', verkaeuflich: false },
+  gruenderfoto: { name: 'Gründerfoto', text: 'Fünf vor dem Hoftor · „G. A. 1991“', verkaeuflich: false },
+  ankerschluessel: { name: 'Ankerschlüssel', text: 'Zweitschlüssel mit Anker am Griff', verkaeuflich: false },
 };

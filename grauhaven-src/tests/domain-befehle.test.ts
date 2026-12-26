@@ -102,7 +102,7 @@ describe('Befehle im falschen Schritt', () => {
     OpenEnvelope: 'm01.brief', OpenAtticDoor: 'm01.dach', ConfirmCharacter: 'm02.spiegel', OpenWindow: 'm03.fenster', FollowGaze: 'm03.blick',
     OpenDoorForMo: 'm03.tuer', ExaminePot: 'm04.toepfe', PhotographPot: 'm04.toepfe', ReadMessage: 'm04.paula', PickBell: 'm05.glocke',
     PackSample: 'm05.tisch', ReplaceSample: 'm06.auftrag', AcceptOrder: 'm06.auftrag', DeliverSample: 'm06.hof', Sleep: 'm04.toepfe',
-    'FinishScene s03_kalle': 'm03.blick', 'FinishScene s03_mo': 'm04.toepfe', 'FinishScene s06_benno': 'frei',
+    'FinishScene s03_kalle': 'm03.blick', 'FinishScene s03_mo': 'm04.toepfe', 'FinishScene s06_benno': 'm07.mira',
   };
 
   it.each(SCHRITT_FOLGE.map(x => [x] as const))('im Schritt %s ändern unpassende Befehle nichts', (step) => {
@@ -128,7 +128,8 @@ describe('Befehle im falschen Schritt', () => {
       }
       geprueft++;
     }
-    expect(geprueft).toBeGreaterThanOrEqual(13);
+    // auf dem Heimweg schaltet schon das Betreten der Wohnung weiter: dort bleiben nur die Ziele außerhalb übrig
+    expect(geprueft).toBeGreaterThanOrEqual(step === 'm09.heim' ? 3 : 13);
   });
 
   it('während der Bahnfahrt geht nichts außer Szene, Kamera und Einstellungen', () => {
@@ -400,7 +401,7 @@ describe('M06: Auftrag und Übergabe', () => {
     expect(s.receipts).toHaveLength(1);
     abgelehnt(s, w, { t: 'ReplaceSample' }, 'schon_erledigt');
 
-    const ende = spieleBis('frei');
+    const ende = spieleBis('m07.mira');
     stelle(ende.s, ende.w, standplatz('p:tisch'));
     expect(ende.s.inventory.muster001).toBeUndefined();
     abgelehnt(ende.s, ende.w, { t: 'ReplaceSample' }, 'schon_erledigt');
@@ -409,14 +410,14 @@ describe('M06: Auftrag und Übergabe', () => {
   });
 
   it('Herkunft färbt den Einstieg: Kiezkind, Rückkehrer, Unternehmer', () => {
-    const kiez = spieleBis('frei', { origin: 'kiezkind' }).s;
+    const kiez = spieleBis('m07.mira', { origin: 'kiezkind' }).s;
     expect(kiez.messages.map(m => m.id)).toContain('msg:benno:3');
     const rueck = spieleBis('m05.glocke', { origin: 'rueckkehrer' }).s;
     expect(rueck.messages.map(m => m.id)).toContain('msg:mo:rueckkehrer');
-    const firma = spieleBis('frei', { origin: 'unternehmer' }).s;
+    const firma = spieleBis('m07.mira', { origin: 'unternehmer' }).s;
     expect(firma.messages.map(m => m.id)).toContain('msg:mo:unternehmer');
-    const neu = spieleBis('frei', { origin: 'neuanfang' }).s;
-    expect(neu.messages.map(m => m.id)).toEqual(['msg:mo:1', 'msg:mo:2', 'msg:du:1', 'msg:paula:1', 'msg:du:2', 'msg:paula:2', 'msg:benno:1', 'msg:benno:2']);
+    const neu = spieleBis('m07.mira', { origin: 'neuanfang' }).s;
+    expect(neu.messages.map(m => m.id)).toEqual(['msg:mo:1', 'msg:mo:2', 'msg:du:1', 'msg:paula:1', 'msg:du:2', 'msg:paula:2', 'msg:benno:1', 'msg:benno:2', 'msg:mo:rad']);
   });
 });
 
@@ -448,7 +449,7 @@ describe('Vertrauenskasse', () => {
 describe('Determinismus', () => {
   it('gleicher Seed und gleiche Befehle ergeben denselben Zustand', () => {
     const lauf = (seed: number) => {
-      const { s, w } = spieleBis('frei', { seed, hofWeg: 'gasse', vorkauf: true, origin: 'kiezkind' });
+      const { s, w } = spieleBis('m07.mira', { seed, hofWeg: 'gasse', vorkauf: true, origin: 'kiezkind' });
       const zeilen: string[] = [];
       for (let i = 0; i < 4; i++) {
         const r = SIM.apply(s, { t: 'Talk', npc: 'benno', id: `rede-${i}` }, w);

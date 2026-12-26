@@ -19,6 +19,10 @@ import { bindLifecycle } from '../session/lebenszyklus';
 import { grafikWahl } from '../ui/screens/einstellungen';
 import { createStage } from '../render/stage';
 import { createBlock } from '../render/block/index';
+import { buildRad } from '../render/block/rad';
+import { RAD_SITZ } from '../render/figures/anim';
+import { radModus, radOrt, zahl, FLAG } from '../domain/regeln';
+import { HINWEIS } from '../content/texte';
 import { createFigures } from '../render/figures/index';
 import { createProps } from '../render/props/index';
 import { createCameraRig } from '../camera/rig';
@@ -31,14 +35,14 @@ import { createHost } from './host';
 import { installDev } from './dev';
 import { showBoot, showFatal } from './boot';
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 
 /** Alles, was die Regie und die Hilfsdateien der App brauchen. */
 export interface App {
   stage: StageApi; block: BlockApi; figures: FiguresApi; props: PropsApi; rig: CameraRigApi; input: InputApi; ui: UiApi;
   audio: AudioApi; world: World;
   session: SessionApi | null;
-  player: FigureApi | null; mo: FigureApi; benno: FigureApi; kalle: KalleApi;
+  player: FigureApi | null; mo: FigureApi; benno: FigureApi; mira: FigureApi; els: FigureApi; kalle: KalleApi;
   /** Figuren, die gerade von einer Szene geführt werden (die Schleife lässt sie in Ruhe) */
   gefuehrt: Set<string>;
   /** Blick der Spielfigur (yaw) im Bild; die Schleife setzt ihn, Szenen dürfen ihn übersteuern */
@@ -72,8 +76,9 @@ async function start(): Promise<void> {
   boot.text('Figuren werden geladen …');
   await figures.preload();
   const mo = figures.createNpc('mo'); const benno = figures.createNpc('benno'); const kalle = figures.createKalle();
-  stage.scene.add(mo.root, benno.root, kalle.root);
-  mo.setVisible(false);
+  const mira = figures.createNpc('mira'); const els = figures.createNpc('else'); const rad = buildRad();
+  stage.scene.add(mo.root, benno.root, kalle.root, mira.root, els.root, rad.root);
+  mo.setVisible(false); mira.setVisible(false); els.setVisible(false);
   const rig = createCameraRig(stage.camera, world);
   const input = createInput(canvas, uiRoot);
   const ui = createUi();
@@ -81,7 +86,7 @@ async function start(): Promise<void> {
   const sessionBoot = createBoot({ sim: SIM, world, store });
 
   const app: App = {
-    stage, block, figures, props, rig, input, ui, audio, world, session: null, player: null, mo, benno, kalle,
+    stage, block, figures, props, rig, input, ui, audio, world, session: null, player: null, mo, benno, mira, els, kalle,
     gefuehrt: new Set(), regie: null as unknown as Regie, titel: true,
     setPlayerLook, send, walkTo, stopWalk, snap,
     stelle(p: Vec3 | null, yaw = 0) { figurOrt = p ? { ...p } : null; figurYaw = yaw; if (p && app.player) app.player.setPose(p, yaw); },
@@ -129,6 +134,10 @@ async function start(): Promise<void> {
       case 'window': block.setWindowOpen(true, true); break;
       case 'money': audio.play(e.delta < 0 ? 'kasse' : 'geld'); break;
       case 'door': audio.play(e.open ? 'schluessel' : 'tuer'); break;
+      case 'bike': audio.play(e.mode === 'faehrt' ? 'klingel' : 'tipp'); break;
+      case 'panel': audio.play('tuer'); break;
+      case 'finish': audio.play('bestaetigt'); break;
+      case 'rank': ui.hud.toast(HINWEIS.rang(e.titel), 'gut'); break;
       default: break;
     }
     app.regie.on(e);
@@ -263,6 +272,16 @@ async function start(): Promise<void> {
   }
   function doAction(): void { if (nah) void trigger(nah); }
   ui.hud.onAction(doAction); input.on('action', doAction);
+  // Rad: Aufsteigen/Absteigen und Abstellen als eigene Tasten über der Aktionstaste
+  ui.hud.onExtra(id => {
+    if (beschaeftigt || ui.modal || app.regie.laeuft) return;
+    if (id === 'auf' || id === 'ab' || id === 'abstellen') { stopWalk(); void send({ t: 'Bike', tun: id }); }
+  });
+  const RAD_TASTEN = {
+    schiebt: [{ id: 'abstellen', label: 'Abstellen', icon: 'hand' as const }, { id: 'auf', label: 'Aufsteigen', icon: 'rad' as const }],
+    faehrt: [{ id: 'ab', label: 'Absteigen', icon: 'rad' as const }],
+    leer: [] as Array<{ id: string; label: string; icon: 'rad' | 'hand' }>,
+  };
 
   const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
   function groundHit(x: number, y: number, s: GameState): Vec3 | null {
@@ -346,17 +365,37 @@ async function start(): Promise<void> {
         const q = session.state.player.pos; const d = Math.hypot(q.x - prev.x, q.z - prev.z);
         speed += (d / STEP - speed) * 0.35; slope = q.y - prev.y > 0.004 ? 1 : q.y - prev.y < -0.004 ? -1 : 0;
         schritt += d; const weit = speed > 3 ? 1.25 : 0.72;
-        if (schritt > weit) { schritt = 0; audio.step(world.matAt(q), speed > 3); }
+        if (schritt > weit) { schritt = 0; if (radModus(session.state) !== 'faehrt') audio.step(world.matAt(q), speed > 3); }
       }
       if (acc > STEP) acc = 0;
       const st = session.state; const a = acc / STEP; const p = st.player.pos;
       cur.x = prev.x + (p.x - prev.x) * a; cur.y = prev.y + (p.y - prev.y) * a; cur.z = prev.z + (p.z - prev.z) * a;
       const pl = app.player;
       if (pl && !app.gefuehrt.has('du')) {
-        const yaw = rig.firstPerson && !rig.busy ? rig.moveYaw : lerpAngle(prev.yaw, st.player.yaw, a);
-        pl.setPose(cur, yaw); pl.setMotion(speed < 0.08 ? 0 : speed, speed > 3, slope);
-        const koffer = st.mission.current === 'M01' && st.mission.step !== 'm01.bahn' ? 'koffer' : '';
-        if (koffer !== trage) { trage = koffer; pl.setBase(koffer ? 'koffer' : 'stehen'); props.carry('koffer', koffer ? pl.hand('r') : null); if (!koffer) props.sync(st); }
+        const rm = radModus(st); const faehrt = rm === 'faehrt';
+        const yaw = rig.firstPerson && !rig.busy && rm === '' ? rig.moveYaw : lerpAngle(prev.yaw, st.player.yaw, a);
+        if (faehrt) { sitz.x = cur.x; sitz.y = cur.y + RAD_SITZ; sitz.z = cur.z; pl.setPose(sitz, yaw); pl.setMotion(0, false, 0); }
+        else { pl.setPose(cur, yaw); pl.setMotion(speed < 0.08 ? 0 : speed, speed > 3, slope); }
+        const koffer = st.mission.current === 'M01' && st.mission.step !== 'm01.bahn' ? 'koffer' : faehrt ? 'rad' : rm === 'schiebt' ? 'schieben' : '';
+        if (koffer !== trage) {
+          const war = trage; trage = koffer; pl.setBase(koffer === '' ? 'stehen' : koffer);
+          if (koffer === 'koffer' || war === 'koffer') { props.carry('koffer', koffer === 'koffer' ? pl.hand('r') : null); if (koffer !== 'koffer') props.sync(st); }
+        }
+        radYaw = yaw;
+      }
+      // Rad: steht am Platz, wird rechts geschoben oder gefahren (dann neigt es sich in die Kurve)
+      {
+        const rm = radModus(st); const hier = cur.x > 150;
+        if (rm === '' || st.flags[FLAG.szene] === 's_fahrt') rad.root.visible = false;
+        else if (rm === 'steht') { const o = radOrt(st); rad.root.visible = (o.x > 150) === hier; rad.setze(o.x, o.y, o.z, zahl(st, FLAG.radYaw), 0.14); radNeig = 0; }
+        else {
+          rad.root.visible = true;
+          const dreh = dt > 0 ? Math.atan2(Math.sin(radYaw - radVor), Math.cos(radYaw - radVor)) / dt : 0; radVor = radYaw;
+          const soll = rm === 'faehrt' ? Math.max(-0.3, Math.min(0.3, -dreh * speed * 0.035)) : 0; radNeig += (soll - radNeig) * Math.min(1, dt * 6);
+          const s2 = rm === 'schiebt' ? 0.48 : 0; const vor = rm === 'faehrt' ? 0.22 : 0;
+          rad.setze(cur.x + Math.cos(radYaw) * s2 + Math.sin(radYaw) * vor, cur.y, cur.z + Math.sin(radYaw) * s2 - Math.cos(radYaw) * vor, radYaw, radNeig);
+        }
+        ui.hud.setExtra(frei ? (rm === 'schiebt' ? RAD_TASTEN.schiebt : rm === 'faehrt' ? RAD_TASTEN.faehrt : RAD_TASTEN.leer) : RAD_TASTEN.leer);
       }
       if (pl) {
         pl.eyePos(eye);
@@ -377,7 +416,7 @@ async function start(): Promise<void> {
         }
       }
       // Nachbarn: stehen, wo die Welt sie hinstellt, und schauen her
-      place(benno, 'benno', st, 'lehnen'); place(mo, 'mo', st, 'stehen');
+      place(benno, 'benno', st, 'lehnen'); place(mo, 'mo', st, 'stehen'); place(mira, 'mira', st, 'lehnen'); place(els, 'else', st, 'stehen');
       if (!app.gefuehrt.has('kalle')) { const kp = world.npcPos('kalle', st); kalle.setVisible(!!kp); if (kp && (kp.x !== kalleP.x || kp.y !== kalleP.y || kp.z !== kalleP.z)) { kalleP.x = kp.x; kalleP.y = kp.y; kalleP.z = kp.z; kalle.perch(kp, kp.x < 0.2 && kp.y < 10.2 ? Math.PI / 2 : Math.PI * 0.6); } }
       zielT -= dt; if (zielT <= 0) { zielT = 0.12; updateTargets(st); }
       updateMarkers(st);
@@ -396,17 +435,19 @@ async function start(): Promise<void> {
     frame.glow = stage.glow; frame.wet = stage.wet; frame.minute = s.clock.minute; frame.weather = s.weather;
     stage.setFocus(session ? cur : POINTS['p:start']);
     block.update(dt, frame); props.update(dt, frame); stage.update(dt, frame);
-    app.player?.update(dt); if (bennoDa) benno.update(dt); if (moDa) mo.update(dt); kalle.update(dt);
+    app.player?.update(dt); if (da.benno) benno.update(dt); if (da.mo) mo.update(dt); if (da.mira) mira.update(dt); if (da.else) els.update(dt); kalle.update(dt);
     stage.render(dt);
   }
-  const kalleP = { x: NaN, y: 0, z: 0 }; let bennoDa = false, moDa = false; const kopf = { x: 0, y: 0, z: 0 };
-  function place(f: FigureApi, id: 'mo' | 'benno', st: GameState, base: 'lehnen' | 'stehen'): void {
-    if (app.gefuehrt.has(id)) { if (id === 'mo') moDa = true; else bennoDa = true; return; }
-    const p = world.npcPos(id, st); const da = !!p && Math.abs(p.y - cur.y) < 6 && Math.hypot(p.x - cur.x, p.z - cur.z) < 40;
-    if (id === 'mo') moDa = da; else bennoDa = da;
-    f.setVisible(da); if (!p || !da) return;
-    const key = id === 'benno' ? 'n:benno' : p.x > 8 ? 'n:mo_tuer' : 'n:mo_wohnung';
-    f.setPose(p, NPC_YAW[key] ?? 0); f.setBase(base); f.setMotion(0, false, 0);
+  const kalleP = { x: NaN, y: 0, z: 0 }; const da = { mo: false, benno: false, mira: false, else: false }; const kopf = { x: 0, y: 0, z: 0 };
+  const sitz = { x: 0, y: 0, z: 0 }; let radYaw = 0, radVor = 0, radNeig = 0;
+  /** Blickrichtung eines Standplatzes: der Punkt aus dem Bauplan, an dem die Figur steht. */
+  const yawAm = (p: Vec3): number => { for (const k in NPC_YAW) { const q = POINTS[k]; if (q && Math.abs(q.x - p.x) < 0.05 && Math.abs(q.z - p.z) < 0.05 && Math.abs(q.y - p.y) < 0.5) return NPC_YAW[k] ?? 0; } return 0; };
+  function place(f: FigureApi, id: 'mo' | 'benno' | 'mira' | 'else', st: GameState, base: 'lehnen' | 'stehen'): void {
+    if (app.gefuehrt.has(id)) { da[id] = true; return; }
+    const p = world.npcPos(id, st); const hier = !!p && Math.abs(p.y - cur.y) < 6 && Math.hypot(p.x - cur.x, p.z - cur.z) < 40;
+    da[id] = hier;
+    f.setVisible(hier); if (!p || !hier) return;
+    f.setPose(p, yawAm(p)); f.setBase(base); f.setMotion(0, false, 0);
     const d = Math.hypot(p.x - cur.x, p.z - cur.z);
     if (d < 5) { kopf.x = cur.x; kopf.y = cur.y + 1.6; kopf.z = cur.z; f.lookAt(kopf); } else f.lookAt(null);
   }

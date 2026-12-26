@@ -1,5 +1,5 @@
 /**
- * Missionen M01–M06 (Etappe 1) als Daten. Titel, Ziel, Kernzeile und Abschluss stehen wörtlich so in
+ * Missionen M01–M10 (Etappe 1 und Etappe 2 Teil 1) als Daten. Titel, Ziel, Kernzeile und Abschluss stehen wörtlich so in
  * referenz/Daten/Missionen.json und im Baubuch Kapitel 8. Die Schritt-Texte (Wegpunkt, Zieltext) sind eigene,
  * kurze Anweisungen in du-Form.
  */
@@ -49,13 +49,33 @@ export const MISSIONEN: Record<MissionId, MissionDef> = {
     ziel: 'Geh durch den Späti oder über die Gasse in den Hof. Übergib Benno das Muster und hör ihm zu.',
     sprecher: 'benno', dialog: 'Dein Opa hat immer aufgerundet. Beim Wechselgeld, meine ich.', abschluss: '13 €, Benno als Stammkunde',
   },
+  M07: {
+    id: 'M07', kapitel: 1, titel: 'Platter Hinterreifen', voraussetzung: 'M06', ausloeser: 'Hofwerkstatt',
+    ziel: 'Hol den alten Drahtesel ab und fahr oder schiebe ihn bis zur Haltestelle.',
+    sprecher: 'mo', dialog: 'Die Klingel funktioniert. Die hat er sich fürs Finale aufgehoben.', abschluss: 'Gebrauchtes Rad',
+  },
+  M08: {
+    id: 'M08', kapitel: 1, titel: 'Unter der Uhr', voraussetzung: 'M07', ausloeser: 'Nordmarkt',
+    ziel: 'Finde Else an der grünen Uhr. Bring ihren Bilderrahmen zum Café.',
+    sprecher: 'else', dialog: 'Die am Rand sind die Interessanten. In der Mitte steht jeder gern.', abschluss: 'Hinweis auf Fotowand, 25 €',
+  },
+  M09: {
+    id: 'M09', kapitel: 1, titel: 'Hinterm Holz', voraussetzung: 'M08', ausloeser: 'Dachwohnung',
+    ziel: 'Wähle im Baumodus die lose Verkleidung. Öffne das Fach und betrachte die Rückseite des Fotos.',
+    sprecher: 'du', dialog: 'Ede hatte damals schon diesen Blick.', abschluss: 'Gründerfoto, kostenloses Wandfinish',
+  },
+  M10: {
+    id: 'M10', kapitel: 1, titel: 'G. A. 1991', voraussetzung: 'M09', ausloeser: 'Foto bei Benno',
+    ziel: 'Vergleiche das Tor mit dem alten Zweitschlüssel im Eck 24. Nimm ihn an.',
+    sprecher: 'benno', dialog: 'Der hing hier länger als mein Gewerbeschein.', abschluss: 'Ankerschlüssel, Rang 2 als Mindeststand',
+  },
 };
 
-export const MISSION_FOLGE: readonly MissionId[] = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06'];
+export const MISSION_FOLGE: readonly MissionId[] = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10'];
 
-/** Ausblick für die Ziele-App: M07 ist sichtbar, aber gesperrt (Hinweis statt totem Knopf). */
+/** Ausblick für die Ziele-App: M11 ist sichtbar, aber gesperrt (Hinweis statt totem Knopf). */
 export const AUSBLICK = {
-  id: 'M07', titel: 'Platter Hinterreifen', unterzeile: 'Danach zur Hofwerkstatt', grund: 'Folgt in der nächsten Etappe',
+  id: 'M11', titel: 'Zwei linke Hände', unterzeile: 'Danach mit Mo in den Hof', grund: 'Folgt im nächsten Teil',
 } as const;
 
 export const KAPITEL = { nr: 1, titel: 'Drei Töpfe und ein Traum', missionen: 10 } as const;
@@ -73,7 +93,8 @@ export interface SchrittDef {
 /** Alle Teilschritte in fester Reihenfolge (StepId aus domain/types). */
 export const SCHRITT_FOLGE: readonly StepId[] = [
   'm01.bahn', 'm01.haustuer', 'm01.brief', 'm01.dach', 'm02.spiegel', 'm03.fenster', 'm03.blick', 'm03.tuer',
-  'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno', 'frei',
+  'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno',
+  'm07.mira', 'm07.rad', 'm08.fahrt', 'm08.else', 'm08.cafe', 'm09.heim', 'm09.verkleidung', 'm09.foto', 'm10.benno', 'frei',
 ];
 
 export const SCHRITTE: Record<StepId, SchrittDef> = {
@@ -92,7 +113,16 @@ export const SCHRITTE: Record<StepId, SchrittDef> = {
   'm06.auftrag': { mission: 'M06', ziel: 'Benno hat geschrieben. Öffne seine Nachricht am Handy und nimm den Auftrag an.', weg: 'Öffne Bennos Nachricht am Handy', kurz: 'Bennos Nachricht öffnen' },
   'm06.hof': { mission: 'M06', ziel: 'Geh in den Innenhof. Du kommst durch Eck 24 oder über die Seitengasse hin.', weg: 'Geh durch Eck 24 oder die Gasse in den Hof', kurz: 'Benno im Innenhof treffen' },
   'm06.benno': { mission: 'M06', ziel: 'Sprich Benno an und übergib ihm das Muster.', weg: 'Übergib Benno das Muster', kurz: 'Benno im Innenhof treffen' },
-  'frei': { mission: null, ziel: 'Sieh dich frei im Block um. Die Hofwerkstatt öffnet in der nächsten Etappe.', weg: 'Sieh dich frei um', kurz: 'Freies Erkunden' },
+  'm07.mira': { mission: 'M07', ziel: 'Mira ist zurück. Geh zur Hofwerkstatt hinter dem Innenhof und frag nach Wilhelms altem Rad.', weg: 'Geh zu Mira in die Hofwerkstatt', kurz: 'Mira an der Hofwerkstatt' },
+  'm07.rad': { mission: 'M07', ziel: 'Nimm den alten Drahtesel. Fahr oder schieb ihn durch die Seitengasse bis zur Haltestelle.', weg: 'Bring das Rad zur Haltestelle', kurz: 'Mit dem Rad zur Haltestelle' },
+  'm08.fahrt': { mission: 'M08', ziel: 'Steig an der Haltestelle in die Kiezbahn 1 und fahr zum Nordmarkt. Das Rad darf mit.', weg: 'Fahr mit der Kiezbahn zum Nordmarkt', kurz: 'Kiezbahn 1 zum Nordmarkt' },
+  'm08.else': { mission: 'M08', ziel: 'Finde Else. Sie steht auf dem Nordmarkt unter der grünen Uhr.', weg: 'Finde Else an der grünen Uhr', kurz: 'Else an der grünen Uhr' },
+  'm08.cafe': { mission: 'M08', ziel: 'Bring Elses Bilderrahmen zum Café Milchschaum und häng ihn an die Fotowand.', weg: 'Bring den Rahmen zum Café Milchschaum', kurz: 'Rahmen an die Fotowand' },
+  'm09.heim': { mission: 'M09', ziel: 'Fahr zurück zur Kiezstraße und geh hoch in die Dachwohnung.', weg: 'Zurück in die Dachwohnung', kurz: 'Zurück in die Dachwohnung' },
+  'm09.verkleidung': { mission: 'M09', ziel: 'Sieh dir die Holzverkleidung an der Nordwand an. Wähl im Baumodus das lose Brett.', weg: 'Sieh dir die Holzverkleidung an', kurz: 'Lose Verkleidung finden' },
+  'm09.foto': { mission: 'M09', ziel: 'Im Fach liegt ein altes Foto. Dreh es um und sieh dir die Rückseite an.', weg: 'Dreh das Foto um', kurz: 'Rückseite des Fotos' },
+  'm10.benno': { mission: 'M10', ziel: 'Zeig Benno das Foto. Vergleich das Tor mit dem alten Zweitschlüssel und nimm ihn an.', weg: 'Zeig Benno das Foto', kurz: 'Foto bei Benno' },
+  'frei': { mission: null, ziel: 'Kapitel 1 ist geschafft. Sieh dich frei um: Kiezstraße, Nordmarkt, dein Rad und die Kiezbahn gehören dir. Mo wartet im nächsten Teil.', weg: 'Sieh dich frei um', kurz: 'Freies Erkunden' },
 };
 
 /** Sondertexte, die nicht an einem einzelnen Schritt hängen. */
@@ -101,6 +131,8 @@ export const ZIEL_SONDER = {
   musterFehlt: { ziel: 'Dir fehlt das Muster. Am Arbeitstisch in der Dachwohnung bekommst du kostenlos ein neues.', weg: 'Hol dir am Arbeitstisch ein neues Muster' },
   ladenZu: { ziel: 'Eck 24 hat zu. Nimm die Seitengasse links vom Laden in den Innenhof.', weg: 'Eck 24 hat zu. Nimm die Seitengasse in den Hof' },
   freiTitel: 'Zuhause',
+  radHolen: { ziel: 'Dein Rad steht noch woanders. Hol es und bring es zur Haltestelle.', weg: 'Hol dein Rad' },
+  bahnZurueck: { weg: 'Fahr mit der Kiezbahn zur Kiezstraße' },
 } as const;
 
 export function missionVon(step: StepId): MissionId | null { return SCHRITTE[step].mission; }

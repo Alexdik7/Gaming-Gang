@@ -4,4 +4,4 @@ export type IconName =
   | 'kontakte' | 'ziele' | 'album' | 'zurueck' | 'schliessen' | 'speichern' | 'fehler' | 'ok' | 'winkel' | 'schloss'
   | 'wuerfel' | 'rueckgaengig' | 'einstellungen' | 'bericht' | 'auge' | 'schulter' | 'plus' | 'minus' | 'pflanze' | 'tuer'
   | 'brief' | 'fenster' | 'spiegel' | 'bett' | 'tisch' | 'kasse' | 'schluessel' | 'paket' | 'pfeil_l' | 'pfeil_r' | 'ton'
-  | 'export' | 'import' | 'pause' | 'weiter' | 'drehen';
+  | 'export' | 'import' | 'pause' | 'weiter' | 'drehen' | 'rad' | 'bahn' | 'foto';

@@ -3,9 +3,10 @@
  * Jede Szene ist überspringbar und endet IMMER mit demselben Spielzustand (FinishScene), egal ob gespielt oder übersprungen.
  */
 import type { GameEvent, GameState, NpcId, SceneId, Vec3 } from '../domain/types';
-import { POINTS, NAV_NODES, B } from '../world/layout';
+import { POINTS, NAV_NODES, B, HALT_OST } from '../world/layout';
 import type { App } from './main';
 import { zeilen, missionsTitel, sprecherName, offeneSzene } from './inhalt';
+import { BANNER } from '../content/texte';
 
 export interface Regie {
   readonly laeuft: boolean;
@@ -38,7 +39,7 @@ export function createRegie(app: App): Regie {
   });
   /** Versprechen einer Fahrt/Geste, das beim Überspringen nicht aufhält */
   const bis = <T>(p: Promise<T>, maxSek = 12) => Promise.race([p.then(() => undefined, () => undefined), new Promise<void>(res => { if (skip) res(); else { warten.push(res); setTimeout(res, maxSek * 1000); } })]);
-  const figur = (wer: NpcId | 'du') => (wer === 'du' ? app.player : wer === 'mo' ? app.mo : wer === 'benno' ? app.benno : null);
+  const figur = (wer: NpcId | 'du') => (wer === 'du' ? app.player : wer === 'mo' ? app.mo : wer === 'benno' ? app.benno : wer === 'mira' ? app.mira : wer === 'else' ? app.els : null);
 
   async function sag(wer: NpcId | 'du', text: string, sek?: number): Promise<void> {
     if (skip) return;
@@ -197,7 +198,72 @@ export function createRegie(app: App): Regie {
     await bis(be.play('lachen'), 2);
   }, () => { app.props.carry('schachtel', null); app.player?.lookAt(null); app.benno.setBase('lehnen'); });
 
-  const SZENEN: Record<SceneId, () => Promise<void>> = { s01_bahn: s01, s03_kalle: s03k, s03_mo: s03m, s06_benno: s06 };
+  /* ------------------- Etappe 2 Teil 1: Gespräche und Bahnfahrt ------------------- */
+  /** Zwei stehen sich gegenüber, die Kamera schaut von der Seite (wie bei Bennos Übergabe). */
+  const zwei = (id: SceneId, wer: 'mo' | 'benno' | 'mira' | 'else', ort: string, ruhe: 'stehen' | 'lehnen', danach?: () => Promise<void>) => () => szene(id, async () => {
+    const pl = app.player!; const f = figur(wer)!; const b = POINTS[ort]!; const se = app.session!; const p = { ...se.state.player.pos };
+    // nicht ineinander stehen: mindestens 1,3 m Abstand halten
+    const dx = p.x - b.x, dz = p.z - b.z; const d = Math.hypot(dx, dz) || 1;
+    if (d < 1.3) { const q = { x: b.x + (dx / d) * 1.3, y: p.y, z: b.z + (dz / d) * 1.3 }; const r = app.world.move(p, q.x - p.x, q.z - p.z, se.state); p.x = r.x; p.z = r.z; }
+    const yaw = Math.atan2(b.x - p.x, -(b.z - p.z));
+    se.setPlayerPose(p, yaw); app.snap();
+    app.gefuehrt.add('du'); app.gefuehrt.add(wer);
+    pl.setVisible(true); pl.setFirstPerson(false); pl.setMotion(0, false, 0); pl.setPose(p, yaw); pl.lookAt({ x: b.x, y: b.y + 1.6, z: b.z });
+    f.setVisible(true); f.setBase('stehen'); f.setMotion(0, false, 0); f.setPose(b, Math.atan2(p.x - b.x, -(p.z - b.z))); f.lookAt({ x: p.x, y: p.y + 1.6, z: p.z });
+    const mx = (p.x + b.x) / 2, mz = (p.z + b.z) / 2; const nx = -(b.z - p.z) / (Math.hypot(b.z - p.z, b.x - p.x) || 1), nz = (b.x - p.x) / (Math.hypot(b.z - p.z, b.x - p.x) || 1);
+    const frei = (zu: Vec3): number => app.world.castCamera({ x: mx, y: p.y + 1.45, z: mz }, zu, 0.12, se.state);
+    if (app.stage.camera.aspect < 1) {
+      // Hochformat: Das Bild ist schmal – über deine Schulter auf das Gegenüber, statt beide von der Seite
+      const vx = (b.x - p.x) / (Math.hypot(b.x - p.x, b.z - p.z) || 1), vz = (b.z - p.z) / (Math.hypot(b.x - p.x, b.z - p.z) || 1);
+      let s = 1; let zu = { x: p.x - vx * 1.25 + nx * 0.5, y: p.y + 1.66, z: p.z - vz * 1.25 + nz * 0.5 };
+      if (frei(zu) < 0.98) { s = -1; zu = { x: p.x - vx * 1.25 - nx * 0.5, y: p.y + 1.66, z: p.z - vz * 1.25 - nz * 0.5 }; }
+      const k = Math.min(1, frei(zu)) * (frei(zu) < 0.98 ? 0.9 : 1);
+      void app.rig.shot({ x: mx + (zu.x - mx) * k, y: zu.y, z: mz + (zu.z - mz) * k }, { x: b.x - s * nx * 0.12, y: b.y + 1.42, z: b.z - s * nz * 0.12 }, 46, 0.7);
+    } else {
+      let s = 1; if (frei({ x: mx + nx * 2.3, y: p.y + 1.5, z: mz + nz * 2.3 }) < 0.98) s = -1;
+      const zu = { x: mx + s * nx * 2.3, y: p.y + 1.5, z: mz + s * nz * 2.3 }; const k = Math.min(1, frei(zu)) * (frei(zu) < 0.98 ? 0.9 : 1);
+      void app.rig.shot({ x: mx + (zu.x - mx) * k, y: zu.y, z: mz + (zu.z - mz) * k }, { x: mx, y: p.y + 1.25, z: mz }, 42, 0.7);
+    }
+    await wait(0.5);
+    await alle(id);
+    if (danach) await danach();
+  }, () => { app.player?.lookAt(null); figur(wer)?.lookAt(null); figur(wer)?.setBase(ruhe); });
+
+  const s07mira = zwei('s07_mira', 'mira', 'n:mira', 'lehnen');
+  const s07mo = zwei('s07_mo', 'mo', 'n:mo_halt', 'stehen', async () => { if (!skip) app.audio.play('klingel'); await wait(0.5); });
+  const s08else = zwei('s08_else', 'else', 'n:else', 'stehen', async () => { if (!skip) app.audio.play('papier'); await bis(app.els.play('uebergeben'), 2); });
+  const s10benno = zwei('s10_benno', 'benno', 'n:benno', 'lehnen', async () => { if (!skip) app.audio.play('schluessel'); await bis(app.benno.play('lachen'), 2); });
+
+  /** Bahnfahrt: Die Simulation hat dich schon an die andere Haltestelle gesetzt; hier fährt die Bahn dort ein. */
+  const fahrt = () => szene('s_fahrt', async () => {
+    const tram = app.block.tram; const pl = app.player!; const se = app.session!; const ziel = { ...se.state.player.pos };
+    const ost = ziel.x > 150 ? HALT_OST.nordmarkt : 0;
+    app.snap(); app.gefuehrt.add('du'); pl.setVisible(false);
+    tram.hide(); tram.setOst(ost);
+    const cam = app.stage.camera;
+    kam = () => { const sc = tram.seatCam; cam.position.set(sc.pos.x, sc.pos.y, sc.pos.z); cam.fov = 54; cam.updateProjectionMatrix(); cam.lookAt(sc.look.x, sc.look.y, sc.look.z); };
+    app.audio.play('bahn_kommt');
+    const an = tram.arrive(6.5);
+    await wait(4.6); if (!skip) app.audio.play('bahn_bremse');
+    await bis(an, 8);
+    tram.park(true); if (!skip) app.audio.play('tuer');
+    kam = null;
+    const tuer = { x: B.bahnHalt.x + ost, y: 0, z: 6.3 };
+    pl.setVisible(true); pl.setFirstPerson(false); pl.setPose(tuer, NORD);
+    void app.rig.shot({ x: ziel.x + 3.6, y: 1.6, z: ziel.z - 2.2 }, { x: ziel.x, y: 1.25, z: ziel.z + 1.0 }, 48, 0.01);
+    await laufe('du', [tuer, { x: ziel.x, y: 0, z: ziel.z }], 1.3, NORD);
+    await wait(0.5);
+  }, () => {
+    const tram = app.block.tram; tram.park(false);
+    void tram.depart(7).then(() => tram.hide());
+    const se = app.session!; se.setPlayerPose(se.state.player.pos, NORD); app.rig.setYaw(NORD, 0.05);
+    app.player?.setVisible(true);
+  });
+
+  const SZENEN: Record<SceneId, () => Promise<void>> = {
+    s01_bahn: s01, s03_kalle: s03k, s03_mo: s03m, s06_benno: s06,
+    s07_mira: s07mira, s07_mo: s07mo, s08_else: s08else, s10_benno: s10benno, s_fahrt: fahrt,
+  };
   const spiele = (id: SceneId) => { kette = kette.then(async () => { while (app.ui.modal) await new Promise(r => setTimeout(r, 120)); await SZENEN[id](); }); };
 
   /* ------------------- Zeilen und Titel außerhalb von Szenen ------------------- */
@@ -216,7 +282,12 @@ export function createRegie(app: App): Regie {
       if (e.t === 'scene') spiele(e.scene);
       else if (e.t === 'line') zeile(e);
       else if (e.t === 'missionDone' && e.mission !== 'M03') {
-        const m = e.mission; kette = kette.then(async () => { while (app.ui.modal || laeuft) await new Promise(r => setTimeout(r, 150)); await app.ui.banner(missionsTitel(m), 'Mission abgeschlossen', 2.4); });
+        const m = e.mission; kette = kette.then(async () => {
+          while (app.ui.modal || laeuft) await new Promise(r => setTimeout(r, 150));
+          await app.ui.banner(missionsTitel(m), 'Mission abgeschlossen', 2.4);
+          // nach der letzten Mission dieses Teils: sagen, dass hier vorerst Schluss ist
+          if (m === 'M10') { await new Promise(r => setTimeout(r, 500)); await app.ui.banner(BANNER.etappeEnde.titel, BANNER.etappeEnde.unterzeile, 3.6); }
+        });
       } else if (e.t === 'step' && e.step === 'm03.tuer') {
         // Es klopft: kurzer Blick zur Tür
         app.audio.play('klingel'); const d = POINTS['p:dachtuer'];

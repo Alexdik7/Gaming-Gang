@@ -49,7 +49,7 @@ describe('Abnahme M01 bis M06', () => {
       expect(s.receipts.filter(q => q.id === QUITTUNG.benno.id)).toHaveLength(f.erwartet.auszahlungen);
       expect(s.receipts.filter(q => q.cent > 0 && q.id !== QUITTUNG.umschlag.id)).toHaveLength(f.erwartet.auszahlungen);
       expect(s.mission.done).toContain(f.erwartet.abgeschlossen);
-      expect(s.mission.step).toBe('frei');
+      expect(s.mission.step).toBe('m07.mira');
       expect(s.orders.find(o => o.id === AUFTRAG_BENNO.id)?.status).toBe('erledigt');
       expect(s.contacts.find(c => c.id === 'benno')).toEqual({ id: 'benno', bekannt: true, stamm: true });
       expect(s.receipts.reduce((a, q) => a + q.cent, 0)).toBe(s.cent);

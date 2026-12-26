@@ -58,6 +58,22 @@ In Three.js heißt das: Figur schaut bei yaw 0 nach −Z; `rotation.y = -yaw` (b
 
 Wer vor `AcceptOrder` schon im Hof steht: Schritt bleibt `m06.auftrag`, Benno verweist freundlich aufs Handy; nach dem Annehmen springt der Schritt direkt auf `m06.benno`, wenn die Figur schon im Hof ist.
 
+### Etappe 2 Teil 1 (M07–M10)
+| Schritt | Abschluss durch | Wirkung |
+|---|---|---|
+| `m07.mira` | `MeetMira` am Werkstatttor | Szene `s07_mira`, Rad steht bei `p:rad_werkstatt` |
+| `m07.rad` | Figur mit Rad in der Hand ≤ 5,5 m vor `p:halt` (Zone `strasse`) | Gegenstand `rad`, M07 fertig, Szene `s07_mo` |
+| `m08.fahrt` | `RideTram {nach: 'nordmarkt'}` an der Haltestelle, dann Zone `nordmarkt` | +14 min, Szene `s_fahrt` |
+| `m08.else` | `MeetElse` an der grünen Uhr | Gegenstand `rahmen`, Szene `s08_else` |
+| `m08.cafe` | `HangFrame` an `p:fotowand` | Rahmen weg, +25 € (Quittung `rcpt:m08:rahmen`, genau einmal), M08 fertig |
+| `m09.heim` | Figur betritt Zone `wohnung` | – |
+| `m09.verkleidung` | `OpenPanel` an `p:verkleidung` (Bildschirm `bau`) | `flags.fachOffen` |
+| `m09.foto` | `TurnPhoto` | Gegenstand `gruenderfoto`, Mo schreibt, M09 fertig; `ChooseFinish` ab jetzt frei |
+| `m10.benno` | `AcceptAnchorKey` bei Benno (Bildschirm `vergleich`) | `ankerschluessel`, `flags.rang` 2, M10 fertig, Szene `s10_benno`, danach `frei` |
+
+`Bike` (nehmen/auf/ab/abstellen) geht ab `m07.rad` jederzeit außerhalb von Szenen. Neue Zustände stehen nur in `flags`
+(Namen in `FLAG`, `src/domain/regeln.ts`), `SCHEMA_VERSION` bleibt 1.
+
 ## Bauteile und Besitzer (Ordner)
 | Bauteil | Ordner | Schnittstelle |
 |---|---|---|

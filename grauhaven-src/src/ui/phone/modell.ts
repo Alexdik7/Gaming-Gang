@@ -11,13 +11,15 @@ export type AppId = 'auftraege' | 'ziele' | 'rucksack' | 'kontakte' | 'album' | 
 
 export interface Kachel { id: AppId; name: string; icon: IconName; punkt: boolean }
 
-export const NPC_NAME: Record<NpcId | 'du', string> = { mo: 'Mo', benno: 'Benno', kalle: 'Kalle', paula: 'Paula', wilhelm: 'Wilhelm', du: 'Du' };
+export const NPC_NAME: Record<NpcId | 'du', string> = { mo: 'Mo', benno: 'Benno', kalle: 'Kalle', paula: 'Paula', wilhelm: 'Wilhelm', mira: 'Mira', else: 'Else', du: 'Du' };
 /** Unterzeile im Kontakt, solange es noch keine Nachricht gibt. */
 export const NPC_ORT: Record<NpcId, string> = {
   mo: 'Kiezstraße · Nachbar', benno: 'Eck 24 · Innenhof', kalle: 'Dachfenster · Möwe', paula: 'Gartenfeld · Kontakt von Mo', wilhelm: 'Dein Großvater',
+  mira: 'Hofwerkstatt · Kiezstraße', else: 'Nordmarkt · Grüne Uhr',
 };
 export const ITEM_NAME: Record<ItemId, string> = {
   schluessel: 'Schlüssel', brief: 'Wilhelms Brief', broetchen: 'Halbes Brötchen', glocke001: 'Blaue Glocke', muster001: 'Muster 001', topf: 'Topf',
+  rad: 'Gebrauchtes Rad', rahmen: 'Elses Bilderrahmen', gruenderfoto: 'Gründerfoto', ankerschluessel: 'Ankerschlüssel',
 };
 export const ITEM_TEXT: Record<ItemId, string> = {
   schluessel: 'Öffnet die Dachwohnung in der Kiezstraße 24.',
@@ -26,9 +28,14 @@ export const ITEM_TEXT: Record<ItemId, string> = {
   glocke001: 'Frisch gepflückt vom reifen Topf, bereit für die Schachtel.',
   muster001: 'Kiez Kush in der Originalschachtel, ohne Aroma.',
   topf: 'Ein leerer Topf aus dem Eck 24.',
+  rad: 'Wilhelms alter Drahtesel. Mira hat ihn wieder flott gemacht. Die Klingel funktioniert.',
+  rahmen: 'Gehört an die Fotowand im Café Milchschaum.',
+  gruenderfoto: 'Vier junge Leute vor einem Hoftor. Auf der Rückseite steht: G. A. 1991.',
+  ankerschluessel: 'Alter Zweitschlüssel mit Anker am Griff. Hing jahrelang im Eck 24.',
 };
 export const ITEM_ICON: Record<ItemId, IconName> = {
   schluessel: 'schluessel', brief: 'brief', broetchen: 'hand', glocke001: 'pflanze', muster001: 'paket', topf: 'pflanze',
+  rad: 'rad', rahmen: 'foto', gruenderfoto: 'foto', ankerschluessel: 'schluessel',
 };
 
 const APP_INFO: Record<AppId, { name: string; icon: IconName }> = {
@@ -127,6 +134,7 @@ export function auftragsKarten(s: GameState): AuftragKarte[] {
 
 export const MISSION_TITEL: Record<MissionId, string> = {
   M01: 'Ankunft', M02: 'Wer bist du?', M03: 'Halbes Brötchen', M04: 'Drei Töpfe', M05: 'Das erste Glöckchen', M06: 'Der kurze Weg',
+  M07: 'Platter Hinterreifen', M08: 'Unter der Uhr', M09: 'Hinterm Holz', M10: 'G. A. 1991',
 };
 const SCHRITTE: Array<{ id: Exclude<StepId, 'frei'>; mission: MissionId; text: string }> = [
   { id: 'm01.bahn', mission: 'M01', text: 'Mit der Bahn am Eck 24 ankommen' },
@@ -180,7 +188,7 @@ export function zielSicht(s: GameState): ZielSicht {
 export interface RucksackZeile { id: ItemId; name: string; anzahl: number; text: string; icon: IconName }
 
 export function rucksack(s: GameState): RucksackZeile[] {
-  const folge: ItemId[] = ['muster001', 'glocke001', 'schluessel', 'brief', 'broetchen', 'topf'];
+  const folge: ItemId[] = ['muster001', 'glocke001', 'rahmen', 'ankerschluessel', 'schluessel', 'gruenderfoto', 'brief', 'rad', 'broetchen', 'topf'];
   return folge.filter(id => (s.inventory[id] ?? 0) > 0)
     .map(id => ({ id, name: ITEM_NAME[id], anzahl: s.inventory[id] ?? 0, text: ITEM_TEXT[id], icon: ITEM_ICON[id] }));
 }

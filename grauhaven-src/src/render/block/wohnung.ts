@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import { bake } from '../kit';
-import { B, DOORS, FURNITURE, T } from '../../world/layout';
+import { B, DOORS, FURNITURE, POINTS, T } from '../../world/layout';
 import {
   art, bild, ebene, flaeche, mDielenDach, mGlas, mPutzAlt, mSpiegel, pendel, prisma, q, wand, zarge, zyl,
   WUV_DIELEN_DACH, WUV_PUTZ_ALT, type Farbe,
@@ -28,6 +28,11 @@ export interface WohnungTeile {
   readonly fenster: THREE.Group;
   /** Öffnung 0 (zu) … 1 (ganz offen, nach innen) */
   setFenster(k: number): void;
+  /** Verkleidung an der Nordwand: lose Latte ab, Fach offen, Foto noch drin */
+  readonly fach: THREE.Group;
+  setFach(offen: boolean, foto: boolean): void;
+  /** Wandfarbe ('' = alter Putz) */
+  setWand(hex: string): void;
 }
 
 /** Ein Fensterflügel mit 2×3 Scheiben. Angel bei Z = 0, Breite b entlang dir·Z, Unterkante Y = 0. */
@@ -195,8 +200,39 @@ export function buildWohnung(): WohnungTeile {
   const sued = new THREE.Group(); sued.position.set(0.08, f0 + 0.04, F.z1 - 0.05); sued.add(fluegel(fb, fh, -1));
   fenster.add(nord, sued);
 
+  /* ---------------- Verkleidung mit loser Latte (M09) ---------------- */
+  const fach = new THREE.Group(); fach.name = 'wohnung.fach';
+  const vp = POINTS['p:verkleidung']; const vx = vp.x, v0 = Y + 0.1, v1 = Y + 1.32, lb = 0.2;
+  // sieben stehende Latten, die mittlere ist lose (heller, steht einen Fingerbreit vor)
+  for (let i = -3; i <= 3; i++) {
+    if (i === 0) continue;
+    q(g, i % 2 ? 'rohholzDunkel' : 'regal', vx + i * lb - lb / 2 + 0.006, vx + i * lb + lb / 2 - 0.006, v0, v1, ZN, ZN + 0.022);
+  }
+  q(g, 'balkenHell', vx - 3.5 * lb, vx + 3.5 * lb, v1, v1 + 0.05, ZN, ZN + 0.035);
+  const latte = new THREE.Group(); latte.position.set(vx, v0, ZN);
+  q(latte, 'rohholz', -lb / 2 + 0.006, lb / 2 - 0.006, 0, v1 - v0, 0.006, 0.03);
+  q(latte, 'messingAlt', -0.012, 0.012, v1 - v0 - 0.09, v1 - v0 - 0.066, 0.03, 0.036);
+  const loch = new THREE.Group(); loch.position.set(vx, v0, ZN);
+  q(loch, 'dunkelInnen', -lb / 2 + 0.004, lb / 2 - 0.004, 0, v1 - v0, 0.001, 0.004);
+  q(loch, 'fugeDunkel', -lb / 2 + 0.004, lb / 2 - 0.004, 0.52, 0.535, 0.004, 0.02);
+  const fotoM = new THREE.Group(); fotoM.position.set(vx, v0 + 0.535, ZN + 0.012);
+  q(fotoM, 'papier', -0.06, 0.06, 0, 0.16, 0, 0.004); q(fotoM, 'kartonDunkel', -0.05, 0.05, 0.03, 0.15, 0.004, 0.005);
+  fotoM.rotation.x = -0.14;
+  fach.add(latte, loch, fotoM); loch.visible = false; fotoM.visible = false;
+  const putz = mPutzAlt(); const putzAlt = putz.color.clone(); const putzGrund = new THREE.Color('#cdbba0'); const ziel = new THREE.Color();
+
   return {
-    root: bake(g, 'wohnung'), fenster,
+    root: bake(g, 'wohnung'), fenster, fach,
+    setFach(offen: boolean, foto: boolean): void {
+      loch.visible = offen; fotoM.visible = offen && foto;
+      // offen: die Latte lehnt daneben an der Wand
+      if (offen) { latte.position.set(vx + 0.86, Y, ZN + 0.05); latte.rotation.set(-0.1, 0, 0.05); }
+      else { latte.position.set(vx, v0, ZN); latte.rotation.set(0, 0, 0); }
+    },
+    setWand(hex: string): void {
+      if (!hex) { putz.color.copy(putzAlt); return; }
+      ziel.set(hex); putz.color.setRGB(Math.min(1.5, ziel.r / putzGrund.r), Math.min(1.5, ziel.g / putzGrund.g), Math.min(1.5, ziel.b / putzGrund.b));
+    },
     setFenster(k: number): void { const e = k * k * (3 - 2 * k); nord.rotation.y = e * 1.5; sued.rotation.y = -e * 1.5; },
   };
 }

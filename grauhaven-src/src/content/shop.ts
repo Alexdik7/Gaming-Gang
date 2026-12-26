@@ -30,4 +30,6 @@ export const QUITTUNG = {
   umschlag: { id: 'rcpt:m01:umschlag', cent: STARTGELD_CENT, text: 'Wilhelms Umschlag' },
   benno: { id: AUFTRAG_BENNO.quittung, cent: AUFTRAG_BENNO.preisCent, text: AUFTRAG_BENNO.quittungText },
   topf: { prefix: 'rcpt:shop:topf:', cent: -SHOP.topf.cent, text: 'Eck 24 · Terrakottatopf' },
+  /** M08: Else zahlt für den Bilderrahmen – genau einmal, bei der Übergabe an der Fotowand */
+  rahmen: { id: 'rcpt:m08:rahmen', cent: 2500, text: 'Else · Bilderrahmen zum Café' },
 } as const;

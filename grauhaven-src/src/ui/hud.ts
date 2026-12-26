@@ -60,6 +60,7 @@ export function klemme(x: number, y: number, hinten: boolean, f: Rahmen): Lage {
 export const AKTION_SYMBOL: Record<IconId, IconName> = {
   hand: 'hand', sprechen: 'sprechen', kamera: 'kamera', tuer: 'tuer', brief: 'brief', fenster: 'fenster', spiegel: 'spiegel',
   bett: 'bett', tisch: 'tisch', pflanze: 'pflanze', kasse: 'kasse', schluessel: 'schluessel', paket: 'paket',
+  rad: 'rad', bahn: 'bahn', foto: 'foto',
 };
 
 export const KAMERA_WORT: Record<CameraChoice, string> = { ich: 'Ich', schulter: 'Schulter' };
@@ -92,6 +93,8 @@ export interface Hud {
   toast(text: string, art?: ToastArt): void;
   perf(text: string | null): void;
   onAction(fn: () => void): void;
+  setExtra(list: ReadonlyArray<{ id: string; label: string; icon: IconId }>): void;
+  onExtra(fn: (id: string) => void): void;
   onCamera(fn: () => void): void;
   onPhone(fn: () => void): void;
   refresh(s: GameState): void;
@@ -136,7 +139,8 @@ export function createHud(deps: HudDeps): Hud {
   const aktSym = h('span', { class: 'hud-akt-sym' });
   const akt = h('button', { class: 'taste hud-akt' }, aktSym);
   const aktZeile = h('div', { class: 'hud-akt-zeile aus' }, aktWort, akt);
-  const ur = h('div', { class: 'hud-ur' }, ruck, aktZeile);
+  const extra = h('div', { class: 'hud-extra' }); let extraSig = ''; let fnExtra: (id: string) => void = () => {};
+  const ur = h('div', { class: 'hud-ur' }, ruck, extra, aktZeile);
 
   /* Markierungen: fester Vorrat, per transform bewegt */
   const markerEbene = h('div', { class: 'hud-marker' });
@@ -273,6 +277,17 @@ export function createHud(deps: HudDeps): Hud {
       if (text && perfEl.textContent !== text) perfEl.textContent = text;
     },
     onAction(fn) { fnAktion = fn; },
+    setExtra(list) {
+      const sig = list.map(x => x.id + ':' + x.label).join('|');
+      if (sig === extraSig) return; extraSig = sig;
+      extra.replaceChildren();
+      for (const x of list) {
+        const b = h('button', { class: 'taste hud-ex', 'data-ex': x.id, 'aria-label': x.label }, icon(AKTION_SYMBOL[x.icon] ?? 'hand', 20), h('span', { class: 'hud-ex-wort' }, x.label));
+        tap(b, () => { deps.sound('tipp'); fnExtra(x.id); });
+        extra.append(b);
+      }
+    },
+    onExtra(fn) { fnExtra = fn; },
     onCamera(fn) { fnKamera = fn; },
     onPhone(fn) { fnHandy = fn; },
     refresh(s) {

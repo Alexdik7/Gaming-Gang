@@ -18,13 +18,15 @@ export const KONTAKTE: Record<NpcId, KontaktDef> = {
   paula: { id: 'paula', name: 'Paula', voll: 'Paula Lindner', ort: 'Gartenfeld · Kontakt von Mo', notiz: 'Kennt jedes Blatt im Kiez. Träumt von einem Gewächshaus.', imHandy: true },
   benno: { id: 'benno', name: 'Benno', voll: 'Benno', ort: 'Eck 24 · Innenhof', notiz: 'Führt den Späti Eck 24. Kannte Wilhelm gut.', imHandy: true },
   kalle: { id: 'kalle', name: 'Kalle', voll: 'Kalle', ort: 'Über den Dächern', notiz: 'Frei lebende Möwe. Hat dein halbes Brötchen.', imHandy: false },
+  mira: { id: 'mira', name: 'Mira', voll: 'Mira', ort: 'Hofwerkstatt · Kiezstraße', notiz: 'Schraubt in der Hofwerkstatt. Hat Wilhelms altes Rad wieder flott gemacht.', imHandy: true },
+  else: { id: 'else', name: 'Else', voll: 'Oma Else', ort: 'Nordmarkt · unter der grünen Uhr', notiz: 'Steht jeden Tag unter der grünen Uhr und kennt jeden, der etwas braucht.', imHandy: true },
   wilhelm: { id: 'wilhelm', name: 'Wilhelm', voll: 'Wilhelm', ort: 'Kiezstraße 24', notiz: 'Dein Opa. Von ihm sind die Wohnung, der Brief und die drei Töpfe.', imHandy: false },
 };
 
 /** Sprechername für Untertitel. */
 export const SPRECHER: Record<NpcId | 'du', string> = {
-  mo: 'Mo', paula: 'Paula', benno: 'Benno', kalle: 'Kalle', wilhelm: 'Wilhelm', du: 'Du',
+  mo: 'Mo', paula: 'Paula', benno: 'Benno', kalle: 'Kalle', wilhelm: 'Wilhelm', mira: 'Mira', else: 'Else', du: 'Du',
 };
 
 /** Reihenfolge in der Kontaktliste. */
-export const KONTAKT_FOLGE: readonly NpcId[] = ['benno', 'mo', 'paula'];
+export const KONTAKT_FOLGE: readonly NpcId[] = ['benno', 'mo', 'paula', 'mira', 'else'];

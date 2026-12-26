@@ -34,6 +34,7 @@ export function createHost(app: App, o: {
         case 'briefkasten': { const t = app.props.focusPoint('briefkasten'); app.rig.focus({ kind: 'arbeit', pos: { x: t.x - 1.05, y: t.y + 0.12, z: t.z + 0.12 }, look: t, fov: 40 }); break; }
         case 'kasse': { const t = POINTS['p:kasse']; app.rig.focus({ kind: 'arbeit', pos: { x: t.x + 1.0, y: t.y + 0.38, z: t.z + 0.25 }, look: t, fov: 42 }); break; }
         case 'bett': { const t = POINTS['p:bett']; app.rig.focus({ kind: 'arbeit', pos: { x: t.x + 1.7, y: t.y + 1.1, z: t.z - 1.3 }, look: t, fov: 48 }); break; }
+        case 'verkleidung': { const t = POINTS['p:verkleidung']; app.rig.focus({ kind: 'arbeit', pos: { x: t.x + 0.18, y: t.y + 0.4, z: t.z + 1.0 }, look: { x: t.x, y: t.y - 0.22, z: t.z }, fov: 62 }); break; }
         case 'benno': { const t = POINTS['n:benno']; app.rig.focus({ kind: 'gespraech', look: { x: t.x, y: t.y + 1.62, z: t.z } }); break; }
         case 'spiegel': {
           // Die Figur stellt sich vor den Spiegel und schaut zur Kamera (die Kamera ist „der Spiegel“).

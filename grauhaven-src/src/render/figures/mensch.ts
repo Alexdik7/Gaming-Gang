@@ -315,6 +315,9 @@ export class Mensch implements FigureApi {
     return out;
   }
 
+  /** Färbt Materialien des aktuellen Körpers um (Nebenfiguren auf Basis einer Spieler-Vorlage). */
+  faerbe(f: Readonly<Record<string, string>>): void { for (const n in f) { const mm = this.k.mats[n]; if (mm) mm.color.set(f[n]!); } }
+
   setLook(look: Appearance | null): void {
     this.look = look;
     const id = figurVon(look, this.k.id);
@@ -353,7 +356,7 @@ export class Mensch implements FigureApi {
     if (this.fern && dt > 0) { this.fernDt += dt; if ((this.fernTakt ^= 1) === 1) return; dt = this.fernDt; this.fernDt = 0; }
 
     /* ---- Gangart und Grundhaltung → Clip-Gewichte ---- */
-    const fest = this.basis === 'sitzen' || this.basis === 'schlafen';
+    const fest = this.basis === 'sitzen' || this.basis === 'schlafen' || this.basis === 'rad';
     this.tempo = naehern(this.tempo, fest ? 0 : this.tempoSoll, 10, dt);
     this.steig = naehern(this.steig, this.tempo > 0.1 ? this.steigung : 0, 6, dt);
     const gg = gangGewichte(this.tempo, this.sprint, this.gg, this.bestand.anker);

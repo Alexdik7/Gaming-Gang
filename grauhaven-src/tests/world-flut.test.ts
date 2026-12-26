@@ -15,10 +15,12 @@ const EPS = 1e-6;
 
 let offen: Flut;     // 17:20, Wohnungstür aufgeschlossen
 let nachts: Flut;    // 03:00, Laden zu, Wohnungstür zu
+let nord: Flut;      // Nordmarkt: eigenes Viertel, nur mit der Bahn zu erreichen
 
 beforeAll(() => {
   offen = flute(w, zustand({ dachOffen: true }), POINTS['p:start']);
   nachts = flute(w, zustand({ minute: 180 }), POINTS['p:start']);
+  nord = flute(w, zustand({}), POINTS['p:ankunft_nord']);
 });
 
 describe('Erreichbar von p:start', () => {
@@ -30,7 +32,7 @@ describe('Erreichbar von p:start', () => {
   });
 
   it('jeder Knoten des Wegenetzes', () => {
-    for (const n of NAV_NODES) expect(offen.nah(n.pos), n.id).not.toBeNull();
+    for (const n of NAV_NODES) expect((n.pos.x > 150 ? nord : offen).nah(n.pos), n.id).not.toBeNull();
   });
 
   it('jedes Ziel ist vom erreichbaren Boden aus höchstens 1,2 m entfernt (Reichweite der Aktionen)', () => {

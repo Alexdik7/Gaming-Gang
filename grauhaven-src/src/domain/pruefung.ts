@@ -21,8 +21,8 @@ class Fehler extends Error {}
 const fehl = (text: string): never => { throw new Fehler(text); };
 
 type Obj = Record<string, unknown>;
-const NPCS: readonly NpcId[] = ['mo', 'benno', 'kalle', 'paula', 'wilhelm'];
-const ITEMS: readonly ItemId[] = ['schluessel', 'brief', 'broetchen', 'glocke001', 'muster001', 'topf'];
+const NPCS: readonly NpcId[] = ['mo', 'benno', 'kalle', 'paula', 'wilhelm', 'mira', 'else'];
+const ITEMS: readonly ItemId[] = ['schluessel', 'brief', 'broetchen', 'glocke001', 'muster001', 'topf', 'rad', 'rahmen', 'gruenderfoto', 'ankerschluessel'];
 const APPS: readonly PhoneApp[] = ['chat', 'auftraege', 'kontakte', 'ziele', 'rucksack', 'album', 'karte', 'einstellungen'];
 const ZONEN: readonly string[] = ZONES.map(z => z.id);
 
@@ -117,8 +117,10 @@ function pruefe(raw: unknown): GameState {
   });
 
   const m = obj(r.mission, 'mission');
-  const step = aus(m.step, 'mission.step', SCHRITT_FOLGE) as StepId;
-  const current = m.current === null ? null : aus(m.current, 'mission.current', MISSION_FOLGE);
+  let step = aus(m.step, 'mission.step', SCHRITT_FOLGE) as StepId;
+  let current = m.current === null ? null : aus(m.current, 'mission.current', MISSION_FOLGE);
+  // Stände aus Etappe 1 endeten nach M06 im freien Erkunden. Sie machen bei Mira weiter (einzige Umwandlung, verlustfrei).
+  if (step === 'frei' && Array.isArray(m.done) && m.done.includes('M06') && !m.done.includes('M07')) { step = 'm07.mira'; current = 'M07'; }
   const done = liste(m.done, 'mission.done', MISSION_FOLGE.length).map((v, i) => aus(v, `mission.done[${i}]`, MISSION_FOLGE));
   einmalig(done, 'mission.done');
   const hofWeg = m.hofWeg === null ? null : aus(m.hofWeg, 'mission.hofWeg', ['laden', 'gasse'] as const);
@@ -175,6 +177,7 @@ function pruefe(raw: unknown): GameState {
   for (const q of receipts) {
     const soll = q.id === QUITTUNG.umschlag.id ? QUITTUNG.umschlag.cent
       : q.id === QUITTUNG.benno.id ? QUITTUNG.benno.cent
+      : q.id === QUITTUNG.rahmen.id ? QUITTUNG.rahmen.cent
         : q.id.startsWith(QUITTUNG.topf.prefix) && /^[1-9]\d{0,5}$/.test(q.id.slice(QUITTUNG.topf.prefix.length)) ? QUITTUNG.topf.cent : null;
     if (soll === null) fehl(`receipts: unbekannte Buchung ${q.id}.`);
     if (soll !== q.cent) fehl(`receipts: ${q.id} hat den falschen Betrag (${q.cent} statt ${String(soll)} Cent).`);
@@ -223,7 +226,9 @@ function pruefe(raw: unknown): GameState {
   const hatUmschlag = receipts.some(q => q.id === QUITTUNG.umschlag.id);
   if (hatUmschlag !== (i >= schrittIndex('m01.dach'))) fehl('Die Buchung von Wilhelms Umschlag passt nicht zum Schritt.');
   const hatBenno = receipts.some(q => q.id === QUITTUNG.benno.id);
-  if (hatBenno !== (step === 'frei')) fehl('Die Buchung von Bennos Auftrag passt nicht zum Schritt.');
+  if (hatBenno !== (i >= schrittIndex('m07.mira'))) fehl('Die Buchung von Bennos Auftrag passt nicht zum Schritt.');
+  const hatRahmen = receipts.some(q => q.id === QUITTUNG.rahmen.id);
+  if (hatRahmen !== (i >= schrittIndex('m09.heim'))) fehl('Die Buchung von Elses Rahmen passt nicht zum Schritt.');
   if (phone.freigeschaltet !== done.includes('M03')) fehl('Das Handy passt nicht zum Stand der Missionen.');
 
   return {

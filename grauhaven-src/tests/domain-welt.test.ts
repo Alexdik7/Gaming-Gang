@@ -8,7 +8,7 @@ import { befehl, spieleBis, standplatz, stelle } from './hilfen/weltdouble';
 
 describe('Simulation in der echten Welt', () => {
   it.each([['laden'], ['gasse']] as const)('kompletter Durchlauf über %s mit Topfkauf endet bei 85 Euro im Innenhof', (hofWeg) => {
-    const { s } = spieleBis('frei', { hofWeg, vorkauf: true, kamera: 'schulter' }, createWorld());
+    const { s } = spieleBis('m07.mira', { hofWeg, vorkauf: true, kamera: 'schulter' }, createWorld());
     expect(s.cent).toBe(8500);
     expect(s.player.zone).toBe('hof');
     expect(s.mission.hofWeg).toBe(hofWeg);

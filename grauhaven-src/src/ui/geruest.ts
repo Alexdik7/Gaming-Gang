@@ -222,6 +222,8 @@ export function baueUi(screens: Partial<ScreenTable>): UiApi {
       toast,
       perf: (text: string | null) => { if (host) hud.perf(text); },
       onAction: (fn: () => void) => wenn(() => hud.onAction(fn)),
+      setExtra: (l: ReadonlyArray<{ id: string; label: string; icon: IconId }>) => { if (host) hud.setExtra(l); },
+      onExtra: (fn: (id: string) => void) => wenn(() => hud.onExtra(fn)),
       onCamera: (fn: () => void) => wenn(() => hud.onCamera(fn)),
       onPhone: (fn: () => void) => wenn(() => hud.onPhone(fn)),
     },
