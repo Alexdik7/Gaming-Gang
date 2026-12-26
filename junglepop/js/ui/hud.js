@@ -7,7 +7,7 @@ import { epKosten } from '../data/erfahrung.js';
 import { WARE, WAREN } from '../data/laden.js';
 import { MAPS, MAP_IDS } from '../data/map.js'; import { ladeBoden } from '../render/landschaft3.js';
 // Reihenfolge der Bilder in assets/karten.webp (tools/karten-bilder.py)
-const VORSCHAU = ['lichtung', 'strand', 'dorf', 'fluss', 'tempel', 'pilz', 'wasserfall', 'vulkan', 'sumpf', 'hoehle', 'schnecke', 'zucker', 'brezel', 'weiche', 'piraten', 'maulwurf'];
+const VORSCHAU = ['lichtung', 'strand', 'dorf', 'fluss', 'tempel', 'pilz', 'wasserfall', 'vulkan', 'sumpf', 'hoehle', 'schnecke', 'zucker', 'brezel', 'weiche', 'piraten', 'maulwurf', 'gletscher', 'winde', 'wipfel', 'fabrik'];
 import { TRUMPF } from '../data/meister.js';
 import { WISSEN, WISSEN_IDS, KURSE, AESTE, lohn, LEVEL_NUSS } from '../data/wissen.js';
 import { REGELN, REGEL_IDS, KLASSEN, medaille } from '../data/regeln.js';

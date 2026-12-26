@@ -2,6 +2,21 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.23.0: Gletschergipfel, Vier Winde, Wipfelbrücken, Gelee-Fabrik
+
+Planer mit Kiko ohne Wissen. Die Kristallhöhle ist vom selben Tag und dient als Maß für „Experte“:
+
+| Karte | Stufe | Weg | Tempo | Schwer | Mittel | Leicht | Affen haben Platz |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Gletschergipfel | Schwer | 2.824, davon 731 Eis | 1,3 | 10/24 | 10/12 | – | etwa 53 |
+| Vier Winde | Experte | 628, 328, 592, 316 | 0,48 | 2/24 | 3/12 | 8/12 | etwa 77 |
+| Wipfelbrücken | Experte | 1.076 und 1.064 | 0,66 (gemessen bei 0,72) | 1/24 | 2/12 | 4/12 | etwa 42 |
+| Gelee-Fabrik | Experte | 2 × 1.245 | 0,8 | 4/24 | 4/12 | – | etwa 54 |
+| Kristallhöhle | Experte | 2 × 1.021 | 1 | 4/24 | 2/12 | – | – |
+
+- **Eis** (`BAL.eis`): 1,9-mal so schnell. **Eilgang** (`BAL.eil`): 1,8-mal so schnell, 4 von 12 Sekunden.
+- Der Bot verliert auf den Expertenkarten oft schon in Runde 6 bis 9, weil er zwei oder vier Wege gleichzeitig decken muss. Auf den Vier Winden lohnt es sich, rund um den Strudel zu bauen, dort laufen alle Wege zusammen.
+
 ## v0.22.0: Weichenbahnhof, Piratenbucht, Maulwurfshügel
 
 Planer mit Kiko ohne Wissen, dazu die alten Karten derselben Stufen vom selben Tag:

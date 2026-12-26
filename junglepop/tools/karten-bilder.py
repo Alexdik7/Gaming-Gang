@@ -40,7 +40,7 @@ def weg_neu(img, P, a, b, dv, br, quelle):
 WEGE, BOD, PX, TEILT = {}, {}, {}, {}
 # Umgebung der Karte (assets/boden/<id>-rand.webp): das Bild gespiegelt nach außen, aber ohne Wege, nur Ein- und Ausgang laufen gerade weiter. Nach außen etwas dunkler
 RX, RY = 602, 464   # Überstand in Bildpunkten = 430 und 330 Karteneinheiten (X0, Y0 in landschaft3.js)
-def rand(b, pfade, frei, ton, ab, ohne=None, mit=None):   # ohne = Umrisse, die sich außen nicht spiegeln sollen, gefüllt mit der freien Stelle mit; ab = so weit innen beginnt das Wegstück, das außen wiederholt wird
+def rand(b, pfade, frei, ton, ab, ohne=None, mit=None, rohr=()):   # ohne = Umrisse, die sich außen nicht spiegeln sollen, gefüllt mit der freien Stelle mit; ab = so weit innen beginnt das Wegstück, das außen wiederholt wird
     m = np.zeros((H, W), np.uint8)
     for P in pfade: cv2.polylines(m, [np.round(P).astype(int)], False, 255, 92, cv2.LINE_AA)
     g = b
@@ -51,7 +51,8 @@ def rand(b, pfade, frei, ton, ab, ohne=None, mit=None):   # ohne = Umrisse, die 
             q = A[0]
             if min(q[0], q[1], W - q[0], H - q[1]) > 4: continue
             v = q - A[14]; v /= np.linalg.norm(v); E = np.array([q + v * 620 + (-v) * k for k in range(0, 620, 3)] + list(A[1:120])) + [RX, RY]; weg_neu(o, E, 0, 624, 632 + ab + np.abs((np.arange(624) - 624) % 72 - 36), 46, o.copy())
-    yy, xx = np.mgrid[0:H + 2 * RY, 0:W + 2 * RX]; d = np.hypot(np.maximum(np.maximum(RX - xx, xx - RX - W + 1), 0), np.maximum(np.maximum(RY - yy, yy - RY - H + 1), 0)); f = 1 - .46 * (1 - np.exp(-d / 120)) - .06 * (1 - np.exp(-d / 30))
+    for y0, y1 in rohr: o[RY + y0:RY + y1, :RX + 4] = b[y0:y1, 3:7].mean(1, keepdims=True)   # Rohre laufen außen glatt weiter
+    yy, xx = np.mgrid[0:H + 2 * RY, 0:W + 2 * RX]; d = np.hypot(np.maximum(np.maximum(RX - xx, xx - RX - W + 1), 0), np.maximum(np.maximum(RY - yy, yy - RY - H + 1), 0)); f = 1 - .5 * (1 - np.exp(-(d / 200) ** 2))   # beginnt ohne Knick, sonst sieht man die Kante
     return cv2.resize(np.clip(o * f[..., None], 0, 255).astype(np.uint8), None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
 FREI = {'schnecke': ((830, 360, 912, 438), 0, 12), 'zucker': ((372, 352, 528, 440), 0, 6), 'brezel': ((345, 200, 450, 295), .5, 62)}
 def schnecke():
@@ -102,13 +103,53 @@ def maulwurf():
     A = [glatt(a, 8) for a in A]; LOCH['maulwurf'] = [len(a) for a in A]; return [np.concatenate(A)], i
 FREI |= {'weiche': ((520, 440, 880, 590), 0, 8, [[[505, 140], [895, 140], [895, 362], [505, 362]], [[100, 24], [178, 92], [196, 205], [232, 134], [268, 160], [266, 300], [186, 298], [174, 262], [42, 266], [56, 150], [42, 92]]], (520, 440, 880, 590)), 'piraten': ((150, 560, 330, 620), .85, 6, [[[700, 0], [610, 90], [548, 260], [530, 420], [560, 600], [640, 745], [760, 745], [850, 600], [862, 420], [850, 260], [790, 90]]], (420, 8, 575, 118)),
     'maulwurf': ((820, 420, 960, 500), .3, 10, [[[x - 130, y + 20], [x - 120, y - 80], [x - 60, y - 150], [x + 60, y - 150], [x + 130, y - 50], [x + 120, y + 20]] for x, y in ((325, 178), (655, 291), (1060, 357), (313, 474), (684, 516), (1005, 652))], (820, 420, 960, 500))}
-for name, f in (('schnecke', schnecke), ('zucker', zucker), ('brezel', brezel), ('weiche', weiche), ('piraten', piraten), ('maulwurf', maulwurf)):
-    if name in ('weiche', 'piraten', 'maulwurf'):
+from scipy.interpolate import CubicSpline
+def linie(Q): Q = np.array(Q, float); t = lang(Q); return CubicSpline(t, Q)(np.linspace(0, t[-1], int(t[-1] / 3)))   # weiche Kurve durch diese Punkte
+def gletscher():   # Geraden und Bögen, auf weißem Schnee lässt sich die weiße Straße nicht maskieren
+    bog = lambda x, y, a, b, u, v: np.array([(x + np.cos(t) * a, y + np.sin(t) * b) for t in np.linspace(u, v, 60)])
+    P = np.concatenate([gerade((320, 0), (320, 48)), bog(390, 48, 70, 69, pi, pi / 2), gerade((393, 117), (1057, 117)), bog(1060, 216, 138, 99, -pi / 2, pi / 2), gerade((1057, 315), (323, 315)), bog(320, 410, 133, 95, -pi / 2, -3 * pi / 2), gerade((323, 505), (917, 505)), bog(920, 594, 141, 89, -pi / 2, pi / 2), gerade((917, 683), (313, 683)), bog(310, 760, 78, 77, -pi / 2, -pi), [[232, H]]])
+    return [glatt(P, 6)], lade('61-Gletschergipfel.webp')
+FLUEGEL = np.array([631, 243, 634, 226, 657, 169, 657, 159, 662, 153, 669, 153, 672, 162, 698, 181, 703, 179, 710, 184, 710, 192, 704, 197, 698, 198, 652, 242, 649, 249, 716, 257, 721, 253, 728, 257, 728, 265, 722, 270, 711, 301, 709, 309, 704, 314, 697, 313, 692, 306, 646, 271, 640, 268, 635, 272, 619, 338, 615, 346, 607, 348, 601, 341, 573, 328, 567, 327, 563, 320, 565, 313, 572, 310, 617, 265, 622, 262, 607, 257, 548, 249, 543, 252, 536, 248, 536, 240, 541, 237, 546, 237, 553, 208, 551, 200, 555, 193, 564, 193, 569, 198, 622, 235, 627, 243]).reshape(-1, 2)   # steht genauso in landschaft3.js
+def winde():   # Die Flügel des Windrads kommen aus dem Bild heraus und drehen sich im Spiel, dahinter wird der Turm ergänzt
+    i = lade('62-Vier-Winde.webp'); HEBEL['winde'] = i[145:355, 530:735].copy(); q = np.zeros((H, W), np.uint8); cv2.fillPoly(q, [FLUEGEL], 255); q = cv2.dilate(q, np.ones((9, 9)))
+    F, K = i.astype(np.float32), 4; yy, xx = np.nonzero(q); dx, dy = (xx - 690) / 160., (yy - 393) / 148.; R = np.hypot(dx, dy); A = np.arctan2(dy, dx) + .72; innen = R < 1.05
+    F[yy[innen], xx[innen]] = i[(393 + np.sin(A) * R * 148).round().astype(int), (690 + np.cos(A) * R * 160).round().astype(int)][innen]   # Platz: dieselben Steine ein Stück weiter rechts
+    aus = ~innen; F[yy[aus], xx[aus]] = i[yy[aus] - 110, xx[aus] - 200]; b = np.zeros((H, W), np.uint8); kan = np.array([[600, 141], [650, 184], [681, 215], [695, 246], [760, 246], [760, 141]]); cv2.fillPoly(b, [kan], 255); l = np.zeros((H, W), np.uint8); cv2.polylines(l, [kan[:4]], False, 255, 7, cv2.LINE_AA); l = cv2.GaussianBlur(l, (7, 7), 0) / 255.
+    weit = np.hypot((np.arange(W)[None] - 690) / 160., (np.arange(H)[:, None] - 393) / 148.); w = (q > 0) & (b > 0) & (weit >= 1.05); F[w] = np.median(i[205:235, 715:735].reshape(-1, 3), 0); u = (q > 0) & (weit >= 1.05); F[u] = F[u] * (1 - .55 * l[u][:, None]) + np.array([40., 120, 190]) * .55 * l[u][:, None]
+    T = cv2.resize(np.clip(F, 0, 255).astype(np.uint8), None, fx=K, fy=K, interpolation=cv2.INTER_CUBIC)[140 * K:410 * K, 520 * K:740 * K]; P = lambda L: (np.array(L, float) * K - [520 * K, 140 * K]).round().astype(int)
+    for y in range(280, 352):   # Putz: links im Schatten, rechts hell
+        k = (y - 280) / 70.; x0, x1 = 563 - 7 * k, 648 + 8 * k
+        for x in range(int(x0) - 1, int(x1) + 2): v = np.clip((x - x0) / (x1 - x0), 0, 1); c = np.array([196., 184, 190]) * (1 - v) ** 1.3 + np.array([214., 230, 242]) * (1 - (1 - v) ** 1.3); a = P([[x, y], [x + 1, y + 1]]); cv2.rectangle(T, tuple(map(int, a[0])), tuple(map(int, a[1])), c.tolist(), -1)
+    for x, y, n in ((573, 306, 13), (586, 326, 12), (603, 300, 14), (618, 334, 12), (628, 312, 11), (594, 341, 13), (612, 291, 10), (580, 340, 9)): a = P([[x, y], [x + n, y + 1], [x + n, y + 6]]); cv2.polylines(T, [a], False, (168, 176, 190), 3, cv2.LINE_AA)
+    cv2.ellipse(T, tuple(map(int, P([[600, 268]])[0])), (47 * K, 15 * K), 0, 0, 180, (58, 98, 140), 9 * K, cv2.LINE_AA)
+    kegel = [(178, 586, 600), (193, 578, 612), (211, 566, 631), (226, 556, 643), (242, 549, 650), (264, 550, 648)]; rand_ = lambda y, o: np.interp(y, [a[0] for a in kegel], [a[o] for a in kegel]); D = P([(a[1], a[0]) for a in kegel] + [(575, 273), (600, 276), (626, 273)] + [(a[2], a[0]) for a in kegel[::-1]]); cv2.fillPoly(T, [D], (30, 26, 120), cv2.LINE_AA)
+    for z in range(5, -1, -1):   # Ziegelreihen von unten nach oben
+        y0, y1 = 178 + z * 14.5, 178 + (z + 1) * 14.5 + 5; n = 5 + z
+        for t in range(-1, n + 1):
+            f = lambda o, y: rand_(y, 1) + (rand_(y, 2) - rand_(y, 1)) * np.clip(o, 0, 1); a, e = (t + (z % 2) * .5) / n, (t + 1 + (z % 2) * .5) / n
+            if e <= .02 or a >= .98: continue
+            m, bg = (a + e) / 2, lambda o: 10 * np.sin(np.pi * np.clip(o, 0, 1)); L = P([(f(a, y0), y0 + bg(a) - 4), (f(a, y1 - 4), y1 - 4 + bg(a) - 6), (f(a * .8 + e * .2, y1), y1 + bg(m) - 5), (f(a * .2 + e * .8, y1), y1 + bg(m) - 5), (f(e, y1 - 4), y1 - 4 + bg(e) - 6), (f(e, y0), y0 + bg(e) - 4)]); h = 1.12 - abs(m - .42) * .75 + ((t * 7 + z * 3) % 5 - 2) * .035; cv2.fillPoly(T, [L], (np.array([42., 44, 206]) * h).clip(0, 255).tolist(), cv2.LINE_AA); cv2.polylines(T, [L], True, (26, 20, 112), 4, cv2.LINE_AA)
+    T = cv2.resize(T, None, fx=1 / K, fy=1 / K, interpolation=cv2.INTER_AREA); a = cv2.GaussianBlur(q[140:410, 520:740], (3, 3), 0)[..., None] / 255.; g = i.copy(); g[140:410, 520:740] = i[140:410, 520:740] * (1 - a) + T * a; i = g
+    m = farbe(i, (10, 40, 215), (22, 135, 255), 7, 13); cv2.ellipse(m, (690, 393), (166, 152), 0, 0, 360, 0, -1); z = (715, 415)
+    A = [(lauf(m, (0, 480), (512, 284), (1, 0), 36, 16), (596, 306), (690, 332)), (np.r_[lauf(m, (588, 0), (640, 118), (.05, 1), 34, 18)[:-1], linie([(664, 138), (704, 180), (727, 228), (731, 250)])], (732, 296), (736, 350)), (lauf(m, (1399, 274), (862, 486), (-1, .02), 36, 18), (806, 462), (770, 442)), (lauf(m, (826, 787), (652, 560), (-.05, -1), 36, 18), (668, 500), (690, 462))]
+    A = [glatt(kette(q[2:-1] if k else q[:-1], [a, b], [np.array(z) + (np.array(b) - z) * .3, z]), 12) for k, (q, a, b) in enumerate(A)]
+    A[1] = np.r_[[[588, 0]], A[1]]; A[2] = np.r_[[[W, 274]], A[2]]; A[3] = np.r_[[[826, H]], A[3]]; return A, i
+def wipfel():
+    i = lade('63-Wipfelbruecken.webp')
+    a = linie([(0, 202), (133, 201), (243, 201), (345, 204), (440, 215), (527, 246), (607, 303), (689, 366), (766, 431), (852, 494), (949, 551), (1089, 580), (1217, 583), (W, 583)]); b = linie([(0, 573), (134, 573), (250, 571), (375, 562), (501, 522), (593, 466), (700, 396), (806, 328), (889, 276), (974, 230), (1073, 210), (1184, 207), (1293, 207), (W, 207)]); return [a, b], i
+def fabrik():
+    i = lade('64-Gelee-Fabrik.webp'); return [np.concatenate([gerade(*q) for q in zip(Q, Q[1:])]) for Q in ([(0, 170), (478, 170), (478, 75), (1017, 75), (1017, 393), (W, 393)], [(0, 618), (478, 618), (478, 712), (1017, 712), (1017, 393), (W, 393)])], i
+ECKEN = {'fabrik': [[[0, 170], [478, 170], [478, 75], [1017, 75], [1017, 393], [W, 393]], [[0, 618], [478, 618], [478, 712], [1017, 712], [1017, 393], [W, 393]]]}   # rechtwinklige Wege: nur die Ecken, das Runden macht das Spiel
+NEU = {'weiche': weiche, 'piraten': piraten, 'maulwurf': maulwurf, 'gletscher': gletscher, 'winde': winde, 'wipfel': wipfel, 'fabrik': fabrik}
+FREI |= {'gletscher': ((420, 180, 900, 250), .5, 40), 'winde': ((900, 150, 1130, 290), .3, 12, [[[500, 130], [760, 130], [880, 380], [840, 560], [560, 560], [500, 420]]], (900, 150, 1130, 290)), 'wipfel': ((300, 262, 380, 300), .6, 60), 'fabrik': ((1100, 200, 1300, 330), 0, 60, None, None, ((66, 278), (506, 720)))}
+for name, f in (('schnecke', schnecke), ('zucker', zucker), ('brezel', brezel), *NEU.items()):
+    if name in NEU:
         PX[name], BOD[name] = f()
         if name in LOCH:   # Tunnel: die Stücke einzeln abtasten, dazwischen geht es geradeaus unter der Erde weiter
             WEGE[name] = [[]]; k, L = 0, []
             for n in LOCH[name]: q = punkte(PX[name][0][k:k + n]); k += n; WEGE[name][0] += q; L.append(len(WEGE[name][0]))
             LOCH[name] = [[a - 1, a] for a in L[:-1]]
+        elif name in ECKEN: WEGE[name] = [[[round(x * FX, 1), round(y * FY, 1)] for x, y in L] for L in ECKEN[name]]
         else: WEGE[name] = [punkte(P) for P in PX[name]]
         continue
     PX[name], BOD[name] = f(); WEGE[name] = [punkte(PX[name][0])] + [None] * (len(PX[name]) - 1)
@@ -122,9 +163,9 @@ for k, b in BOD.items():
     if PR:
         o = b.copy()
         for a, e in LOCH.get(k, []): cv2.line(o, *[tuple(int(round(v)) for v in np.array(WEGE[k][0][q]) / [FX, FY]) for q in (a, e)], (0, 0, 255), 5)
-        for w, c in zip(WEGE[k], ((255, 0, 0), (0, 160, 0))): cv2.polylines(o, [np.round(np.array(w) / [FX, FY]).astype(int)], False, c, 2, cv2.LINE_AA)
+        for w, c in zip(WEGE[k], ((255, 0, 0), (0, 160, 0), (255, 0, 255), (0, 0, 255))): cv2.polylines(o, [np.round(np.array(w) / [FX, FY]).astype(int)], False, c, 2, cv2.LINE_AA)
         cv2.imwrite(f'{PR}/{k}.jpg', o)
 open('js/data/wege.js', 'w').write('// Wegmitte der Karten nach den Zeichnungen, geschrieben von tools/karten-bilder.py. Nicht von Hand ändern.\nexport const WEGE = {\n' + ''.join(f"  {k}: {json.dumps(v, separators=(',', ':'))},\n" for k, v in WEGE.items()) + '};\n// Tunnel: zwischen diesen beiden Punkten läuft der Weg unter der Erde\nexport const LOCH = ' + json.dumps(LOCH, separators=(',', ':')) + ';\n')
 # Vorschaubilder für die Kartenauswahl, 5 Spalten: erst die zehn gerenderten, dann die gezeichneten. Die Reihenfolge steht auch in hud.js (VORSCHAU)
-A = cv2.imread(D + 'karten-gerendert.jpg'); T = [A[:, k * 480:k * 480 + 480] for k in range(A.shape[1] // 480)] + [cv2.resize(lade(n)[2:785], (480, 268), interpolation=cv2.INTER_AREA) for n in ('55-Schneckenhaus.webp', '56-Zuckerbaeckerei.webp', '57-Brezelbahn.webp', '58-Weichenbahnhof.webp', '59-Piratenbucht.webp', '60-Maulwurfshuegel.webp')]
+A = cv2.imread(D + 'karten-gerendert.jpg'); T = [A[:, k * 480:k * 480 + 480] for k in range(A.shape[1] // 480)] + [cv2.resize(lade(n)[2:785], (480, 268), interpolation=cv2.INTER_AREA) for n in ('55-Schneckenhaus.webp', '56-Zuckerbaeckerei.webp', '57-Brezelbahn.webp', '58-Weichenbahnhof.webp', '59-Piratenbucht.webp', '60-Maulwurfshuegel.webp', '61-Gletschergipfel.webp', '62-Vier-Winde.webp', '63-Wipfelbruecken.webp', '64-Gelee-Fabrik.webp')]
 T += [np.zeros((268, 480, 3), np.uint8)] * (-len(T) % 5); cv2.imwrite('assets/karten.webp', np.vstack([np.hstack(T[k:k + 5]) for k in range(0, len(T), 5)]), [cv2.IMWRITE_WEBP_QUALITY, 80]); print('Vorschau', os.path.getsize('assets/karten.webp') // 1024, 'KB')
