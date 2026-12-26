@@ -3,7 +3,7 @@
 Eigenes Tower-Defense: freche Affen gegen Gelee-Monster in Schichten. Querformat, iPhone zuerst.
 Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.md` · Balance und Prüfergebnisse: `docs/BALANCE.md`
 
-**Stand v0.18.0. Neu: Akademie mit Aufbaukurs (42 neue Felder, eigener Bildschirm nach den Zeichnungen 47 und 48).** Zehn Karten (Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle), Leicht 40 / Mittel 60 / Schwer 80 Runden, 22 Affen mit 330 Ausbauten, 10 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 44 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
+**Stand v0.19.0. Neu: das Menü nach den Zeichnungen 45 bis 54 (Dorf mit dem gewählten Helden in 3D, Blättervorhang, Heldenhalle, Sammelalbum, Truhe, Kamerafahrt).** Zehn Karten (Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle), Leicht 40 / Mittel 60 / Schwer 80 Runden, 22 Affen mit 330 Ausbauten, 10 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 44 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
 
 ## Bedienung
 - **Eine Zeile unten:** links die Fähigkeiten, rechts Leben, Münzen, Runde und Pause. Auf der Karte liegt nichts, das prüft der Browsertest auf fünf Größen.
@@ -51,6 +51,7 @@ Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.m
 ## Aufbau
 - `js/config.js` Regler · `js/data/` Karte, Runden, Affen, Helden, Endformen (`endformen.js`), Erfahrung und Spielerstand (`erfahrung.js`, Klasse `Profil`), Level, Goldnüsse und Wissen (`wissen.js`), Sofort-Affen (`sofort.js`), Gelees · `js/sim/world.js` Regeln ohne Grafik (20-ms-Schritte, Befehle über `w.do`, Ereignisse in `w.ev`)
 - `js/render/`: `kit.js` Formen-Baukasten, `monkeys.js` bis `monkeys4.js` Affen und alle Ausbau-Teile, `monkeys5.js` Pepita, Koralle und Zwirbel, `monkeys6.js` die vier Helfer, `monkeys7.js` Mambo und Echo, `monkeys8.js` Zwillenschütze, Honigsammler und Blitzschamane, `monkeys9.js` Braumeister, Rankenflüsterer und Titan-Gorilla, `monkeys10.js` Bruno und Suri, `monkeys11.js` Luna, Pip und Pop, `helden2.js` ihre Schläge, Hiebe, Sonnenstrahlen und das Lichtseil, `wald.js` Kiesel, Honig, Blitze, Tränke, Hecken, Ranken, Frösche und Titanwellen, `laden.js` Münzwurf, Gegenstände, Teppich, Schutzkuppel und Klangwellen, `helfer.js` Körbe, Dornen, Fallen, Geschütze und Glas, `helden.js` ihre Würfe und Fähigkeiten, `technik.js` Flug, Geschosse, Wasserstrahl und Zielpunkte, `see.js` Salven, Schnüre, Netze und Ketten, `landschaft.js` Boden, Wasser und Kulisse je Karte, `himmel.js` Himmelsweber und Sternenrochen, `stage.js` Bühne, Licht und Kamera, `fx.js` Gelees/Spritzer/Bodenzeichen, `view.js` Ereignisse → Bild
+- `js/render/menue.js` Dorf und Heldenhalle in 3D auf derselben Zeichenfläche (nur im Menü) · `js/ui/menue.js` Blättervorhang, Heldenhalle, Sammelalbum, Truhe
 - `js/ui/hud.js` Anzeigen und Fenster · `js/ui/tips.js` Einstiegshinweise · `js/main.js` Ablauf, Eingabe, Qualitätsregelung · `js/save.js` zwei Speicherplätze je Karte mit Prüfsumme · `js/audio.js` Töne und Musik
 
 ## Prüfen

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GELS, HZ, BAL, PATH_COL } from '../config.js';
 import { stage, HEROES } from '../data/heroes.js';
 import { TOWERS } from '../data/towers.js';
+import { Menue } from './menue.js';
 import { Stage, ST, CT } from './stage.js';
 import { Monkey, acorn } from './monkeys.js';
 import { star, ghost, cherry, bombe } from './monkeys2.js';
@@ -48,9 +49,9 @@ Object.assign(PG, PG3, PG4, PG5, PG6, PG7, PG8, PG9);
 export const SCENE = 2.7;   // Dauer der Verschmelzung in Sekunden
 export class View {
   constructor(canvas, gelTex, map) {
-    this.st = new Stage(canvas, map); this.path = this.st.map.path; const s = this.st.scene; this.gels = new Gels(s, gelTex); this.parts = new Parts(s); this.dec = new Decals(s); this.M = new Map(); this.P = []; this.shots = []; this.marks = []; this.ghosts = []; this.pool = {}; this.o3 = new THREE.Object3D(); this.t = 0; this.rt = 0; this.maxDrops = 80; this.drops = 0; this.sel = null; this.place = null; this.hint = null; this.arrows = false; this.happy = 0; this.freeze = 0; this.later = []; this.q = {}; this.lastHit = 0; this.R = new Map(); this.beams = new Map(); this.jetM = new Map(); this.leinen = []; this.wuerfe = []; this.netzB = []; this.anker = []; this.masch = []; this.zielen = 0; this.finger = null; this.scene = null; this.kReset(); this.wReset(); this.gReset();
+    this.st = new Stage(canvas, map); this.menue = new Menue(this.st); this.path = this.st.map.path; const s = this.st.scene; this.gels = new Gels(s, gelTex); this.parts = new Parts(s); this.dec = new Decals(s); this.M = new Map(); this.P = []; this.shots = []; this.marks = []; this.ghosts = []; this.pool = {}; this.o3 = new THREE.Object3D(); this.t = 0; this.rt = 0; this.maxDrops = 80; this.drops = 0; this.sel = null; this.place = null; this.hint = null; this.arrows = false; this.happy = 0; this.freeze = 0; this.later = []; this.q = {}; this.lastHit = 0; this.R = new Map(); this.beams = new Map(); this.jetM = new Map(); this.leinen = []; this.wuerfe = []; this.netzB = []; this.anker = []; this.masch = []; this.zielen = 0; this.finger = null; this.scene = null; this.kReset(); this.wReset(); this.gReset();
   }
-  fit(W, H, ins) { this.st.fit(W, H, ins); }
+  fit(W, H, ins, sa) { this.st.fit(W, H, ins); if (this.menue.art !== 'halle') this.menue.lage(W, H, { l: sa.sl, r: sa.sr, t: sa.st, b: sa.sb }); }
   reset(w) { this.kReset(); this.wReset(); this.gReset(); this.st.load(w.map); this.st.raeumen(w.weg, true); this.path = w.P; this.endScene(); this.tep = null; for (const id of [...this.R.keys()]) this.dropR(id); this.beams.clear(); this.jetM.clear(); this.zielen = 0; this.finger = null; for (const [, m] of this.M) this.drop(m); this.M.clear(); this.anker.length = this.masch.length = this.leinen.length = this.wuerfe.length = this.netzB.length = this.P.length = this.shots.length = this.marks.length = this.ghosts.length = this.later.length = 0; this.happy = 0; this.sel = this.place = this.hint = this.own = null; for (const t of w.towers) this.add(t); }
   drop(m) { this.st.scene.remove(m.g); m.dispose(); }
   scaleOf(ti, ty) { if (ty === 'himmel') return [52, 54, 57, 60, 64][ti[0]]; return (ty === 'suri' ? 46 : ty === 'pippop' ? 44 : 41) * (1 + [0, .02, .05, .08, .12, .17][max(...ti)]); }
@@ -249,7 +250,7 @@ export class View {
   // Kleine Bilder fürs Ausbau-Fenster, gezeichnet mit demselben Modell. L = [{type, tiers, zoom, bg}]
   pics(L, still) {
     const S = this.st, r = S.r, N = 144, pr = r.getPixelRatio(), n = N / pr, cv = r.domElement, sc = this.psc ||= (() => { const q = new THREE.Scene(); for (const o of S.scene.children) if (o.isLight) q.add(o.clone()); return q; })(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -50, 50); cam.rotation.x = -.2; r.setScissorTest(true); r.setViewport(0, 0, n, n); r.setScissor(0, 0, n, n);
-    const out = L.map(q => { const m = new Monkey(q.type, q.tiers, S.mat, 0); m.ph = 1; m.blink = 9; m.pose(1, .001); m.lean.rotation.y = .32; const z = q.zoom || 1; m.g.position.y = q.type === 'himmel' ? -1.36 : z < 1 ? .14 - 1.3 / z : z > 1 ? -1.22 : -1.06; cam.left = cam.bottom = -1.3 / z; cam.right = cam.top = 1.3 / z; cam.updateProjectionMatrix(); sc.background = new THREE.Color(q.bg); sc.add(m.g); r.render(sc, cam); sc.remove(m.g); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(cv, 0, cv.height - N, N, N, 0, 0, N, N); m.dispose(); return o.toDataURL(); });
+    const out = L.map(q => { const m = new Monkey(q.type, q.tiers, S.mat, 0); m.ph = 1; m.blink = 9; if (q.leer) m.m.material = this.menue.dunkel; m.pose(1, .001); m.lean.rotation.y = .32; const z = q.zoom || 1; m.g.position.y = q.type === 'himmel' ? -1.36 : z < 1 ? .14 - 1.3 / z : z > 1 ? -1.22 : -1.06; cam.left = cam.bottom = -1.3 / z; cam.right = cam.top = 1.3 / z; cam.updateProjectionMatrix(); sc.background = new THREE.Color(q.bg); sc.add(m.g); r.render(sc, cam); sc.remove(m.g); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(cv, 0, cv.height - N, N, N, 0, 0, N, N); m.dispose(); return o.toDataURL(); });
     r.setScissorTest(false); r.setViewport(0, 0, S.W, S.H); if (!still) S.render(); return out; /* still: Titel verdeckt die Karte, neu zeichnen unnötig */
   }
 }
