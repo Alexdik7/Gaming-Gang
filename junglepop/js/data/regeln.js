@@ -13,6 +13,6 @@ export const REGELN = {
   misch: { name: 'Gemischte Runden', diff: 'mittel', col: '#ff7ab8', rounds: MISCH, info: 'Die Runden sind durcheinander. Schwere Gelees kommen viel früher.' },
   knapp: { name: 'Knappe Kasse', diff: 'mittel', geld: .7, col: '#ff8a2a', info: 'Alles bringt 30 % weniger Münzen, auch der Start.' },
   zaeh: { name: 'Zähe Brocken', diff: 'schwer', col: '#b05cff', info: 'Alle großen Brocken halten doppelt so viel aus.' },
-  pur: { name: 'Ein Leben', diff: 'schwer', col: '#ff4f5e', info: 'Ein einziges Leben. Kein Verkaufen, kein Held, kein Wissen.' },
+  pur: { name: 'Ein Leben', diff: 'schwer', col: '#ff4f5e', info: 'Ein einziges Leben. Kein Held, kein Wissen, kein Verkaufen, keine Sofort-Affen.' },
 };
 export const REGEL_IDS = Object.keys(REGELN), medaille = id => 'r_' + id;

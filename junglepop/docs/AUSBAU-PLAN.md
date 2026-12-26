@@ -1,6 +1,6 @@
 # Ausbau-Plan: Menü, Akademie, Sofort-Affen, Goldnüsse, Karten
 
-Wunsch des Nutzers vom 26.12. Noch nichts davon ist gebaut. Die Zahlen sind Vorschläge.
+Wunsch des Nutzers vom 26.12. Was fertig ist, steht in Abschnitt 7.
 
 ## 1. Was es schon gibt und was neu ist
 
@@ -37,6 +37,7 @@ Der Runden-Lohn bleibt auch, wenn die Partie später verloren geht. Schwerere Ka
 - Grundkurs: Die ersten beiden Felder je Kette kosten nur noch eine Weisheit, das dritte und die Krone zusätzlich Goldnüsse wie heute. Aufbau- und Meisterkurs kosten immer beides.
 - Weisheiten gibt es je Level und neu je Medaille.
 - Die Funktionen denkt Claude aus, ChatGPT zeichnet nur.
+- **Affen bleiben stehen (Nutzer, 26.12.):** Ein gestellter Affe lässt sich nie umstellen, auch nicht über ein Feld der Akademie. „Umzugswagen“ und „Neuer Platz“ sind deshalb durch „Eingespielt“ und „Ansporn“ ersetzt. Einzige Ausnahme mit Zustimmung: „Pop umstellen“ bei Pip und Pop.
 
 ## 5. Sofort-Affen
 
@@ -72,7 +73,10 @@ Dazu kommen die beiden schon geplanten: Wipfelbrücken und Gelee-Fabrik (beide E
 
 ## 7. Reihenfolge
 
-1. Goldnüsse je Runde, Helden freikaufen, Sofort-Affen, danach die Akademie mit 120 neuen Feldern in zwei Etappen (Aufbaukurs, Meisterkurs), alles erst mit einfachem Aussehen
-2. Startmenü, Reiter und Übergänge nach den Zeichnungen (Bild 45 bis 54) und Symbole der Akademie (Bild 65 bis 72)
-3. Neue Karten in drei Etappen nach den Zeichnungen (Bild 55 bis 64)
-4. Danach weiter mit Schritt 8 (restliche Endformen, Aussehen-Laden, Feinschliff) und Schritt 9 (Koop)
+1. ✅ v0.17.0: Goldnüsse je Runde, Helden freikaufen, Sofort-Affen
+2. ✅ v0.18.0: Akademie mit Aufbaukurs (42 Felder), Bildschirm nach Bild 47 und 48, Lernen und Kurswechsel animiert (Nr. 3 und 4 in `ANIMATIONEN.md`)
+3. ✅ v0.19.0: Startmenü, Album, Heldenhalle, Belohnung und Übergänge nach Bild 45 bis 54 (Nr. 1, 2, 5 bis 8 in `ANIMATIONEN.md`). Der Reiter „Laden“ fehlt noch, er kommt mit dem Aussehen-Laden in Schritt 8
+4. Ausbaufenster, Affenleiste und untere Zeile neu, sobald die Zeichnungen 73 bis 80 da sind (`BILDER-AUFTRAG-4.txt`)
+5. ✅ v0.20.0: Meisterkurs (78 Felder) mit fünf Knöpfen, die es je Partie einmal gibt, Heldenwechsel und Kartenwahl in der Truhe. Die Symbole der Akademie (Bild 65 bis 72) kommen, sobald die Zeichnungen da sind
+6. Neue Karten in drei Etappen nach Bild 55 bis 64
+7. Danach weiter mit Schritt 8 (restliche Endformen, Aussehen-Laden, Feinschliff) und Schritt 9 (Koop)

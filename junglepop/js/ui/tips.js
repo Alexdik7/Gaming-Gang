@@ -5,7 +5,7 @@ import { FIRST } from '../data/rounds.js';
 import { HEROES } from '../data/heroes.js';
 const KARTE = id => id === 'held' ? '.card.hero' : `.card[data-t="${id}"]`;
 const $ = s => document.querySelector(s);
-const HI = a => (a.w.map.hind || []).find(h => h.e && !h.nebel && a.w.steht(h) && a.w.coins >= a.w.price(h.c)), NB = a => (a.w.map.nebel || []).find(n => a.w.map.hind.some(h => h.nebel === n.id && a.w.steht(h))); // bezahlbares Hindernis, Nebel mit Blume
+const HI = a => (a.w.map.hind || []).find(h => h.e && !h.nebel && a.w.steht(h) && a.w.coins >= a.w.raeumPreis(h)), NB = a => (a.w.map.nebel || []).find(n => a.w.map.hind.some(h => h.nebel === n.id && a.w.steht(h))); // bezahlbares Hindernis, Nebel mit Blume
 const s3 = a => { const t = a.w.tower(a.hud.tid); return t ? t.tiers.findIndex((n, p) => n === 2 && !a.w.upBlock(t, p) && a.w.coins >= a.w.upCost(t, p)) : -1; }; // bezahlbare dritte Stufe
 // Bild eines Gelees aus dem Atlas (gleiche Aufteilung wie in render/fx.js), o = zweite Lage darüber
 const at = c => { const g = c < 12 ? 6 : 3, x = c < 12 ? c % 6 : (c - 12) % 3, y = c < 12 ? c / 6 | 0 : 1 + ((c - 11.5) / 3 | 0); return `url(assets/gels.webp) ${x / (g - 1) * 100}% ${y / (g - 1) * 100}% / ${g * 100}%`; };
@@ -22,6 +22,7 @@ const T = [...NEU, // [Kennung, Bedingung, Text, Anker, fertig, Dauer]
   ['start', a => a.w.towers.length && a.w.phase === 'build' && a.w.round === 1 && !a.hud.tid, 'Los geht’s! Hier startest du die Runde.', { go: 1 }, a => a.w.phase === 'fight' || a.hud.tid, 1e9],
   ['seiten', a => !a.hud.tid && a.w.coins >= TOWERS.trommel.cost && !a.w.towers.some(t => t.type === 'trommel') && a.w.canPlace(...a.w.map.spots.trommel), 'Hier trifft der Trommler beide Seiten.', { card: 'trommel', spot: 'trommel' }, a => a.hud.tid || a.w.towers.some(t => t.type === 'trommel') || !a.w.canPlace(...a.w.map.spots.trommel), 9],
   ['held', a => a.w.phase === 'build' && a.w.round >= 3 && !a.w.hero() && !a.hud.tid && a.w.coins >= a.cost(a.w.held), a => `Dein Held ist da: ${HEROES[a.w.held].name}. Mit jeder Runde steigt das Level.`, { card: 'held' }, a => a.w.hero() || a.w.phase !== 'build', 8],
+  ['sofort', a => a.w.phase === 'build' && a.w.round >= 2 && !a.hud.tid && a.prof.karten > 0 && a.w.sofMax() > 0 && !a.w.sof.length && !a.place, 'Hier liegen deine Sofort-Affen. Sie kosten nichts und stehen fertig ausgebaut da.', { card: 'sof' }, a => a.w.sof.length || a.w.phase !== 'build', 8],
   ['level', a => a.w.tower(a.hud.tid)?.hero && a.w.tower(a.hud.tid).lvl < 20, 'Neue Level kommen von selbst. Mit Münzen geht es schneller.', { panel: 1 }, a => !a.hud.tid, 7],
   ['laden', a => a.w.tower(a.hud.tid)?.type === 'mambo' && a.w.offenW('stein'), 'Im Laden kaufst du Gegenstände für einzelne Affen.', { panel: 1 }, a => !a.hud.tid, 8],
   ['orange', a => a.w.gels.some(g => g.c === 2), 'Orange hat zwei Schichten.', { map: a => { const g = a.w.gels.find(g => g.c === 2); return g ? [g.x, g.y, 34] : null; } }, a => !a.w.gels.some(g => g.c === 2), 4],

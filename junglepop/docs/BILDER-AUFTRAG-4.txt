@@ -1,0 +1,129 @@
+# BILDER-AUFTRAG 4 FÜR CHATGPT: AUSBAUFENSTER, AFFENLEISTE UND ANZEIGEN IM KAMPF
+
+Hallo ChatGPT. Du hast für mein Handyspiel „Jungle Pop Defense“ alle Figuren, das Startmenü, die Akademie und die neuen Karten gezeichnet. Die Akademie ist schon genau nach deinem Entwurf im Spiel. Jetzt soll auch die laufende Partie so schön aussehen: das Fenster, in dem man einen Affen ausbaut, die Leiste mit den Affen rechts und die Zeile unten.
+
+Das sind 8 Bilder, Nummer 73 bis 80. **Du machst nur die Gestaltung.** Alle Funktionen, Namen und Regeln stehen fest, Claude Code baut deine Bilder ein.
+
+## WAS IN DIESER ZIP LIEGT
+
+- `heute/`: 10 Bilder vom jetzigen Stand, jedes in doppelter Auflösung. **So sieht es heute aus, das soll schöner werden.**
+- `heute/00-Masse.png`: ein zusätzliches Bild mit den Maßen. Daran musst du dich halten, sonst passt es nicht aufs Handy.
+- `stil/`: deine eigenen Bilder 47 (Akademie), 52 (Knöpfe und Rahmen) und 53 (Symbole). **Genau dieser Stil: dunkles geschnitztes Holz, Pergament, Blätter in den Ecken, dicke grüne und goldene Knöpfe.** Alles Neue muss aussehen, als käme es aus derselben Hand.
+
+## TEIL A: SO ARBEITEST DU
+
+- Lies die ganze Datei. Arbeite die Bilder danach **in der Reihenfolge der Liste ohne Rückfragen** ab.
+- Erzeuge in einer Antwort so viele Bilder, wie du kannst. Kommst du an eine Grenze, schreib nur „Weiter mit Bild X“. Wenn ich „weiter“ schreibe, machst du genau dort weiter.
+- Ein Bild je Nummer. Fass nie zwei Nummern zusammen.
+- Am Ende: Pack alle Bilder in voller Auflösung mit den angegebenen Dateinamen in eine ZIP-Datei. Geht das nicht, sag es mir, dann speichere ich sie einzeln.
+- Hast du eine bessere Idee, zeichne trotzdem zuerst meine Version und schreib deinen Vorschlag am Ende dazu, höchstens fünf Stück.
+
+## TEIL B: REGELN FÜR ALLE BILDER
+
+- Hochwertiger 3D-Cartoon, hell, bunt und freundlich, wie deine bisherigen Bilder.
+- Das Spiel läuft **nur im Querformat auf dem iPhone** (Seitenverhältnis etwa 19,5 zu 9). Format der Bilder: quer, so breit wie möglich, höchste Auflösung, PNG.
+- **Die Karte muss frei bleiben.** Im Kampf liegt nichts dauerhaft auf der Karte. Es gibt nur die Leiste rechts, die Zeile unten und das Ausbaufenster, solange ein Affe angetippt ist. Bitte nichts oben hinlegen und nichts größer machen als heute.
+- **Alles ist klein:** Ein Knopf ist auf dem Handy oft nur daumengroß. Klare dicke Formen, wenige Teile, kräftige Kanten. Feine Schnitzereien sieht man nicht.
+- **Ruhige Flächen, wo Text steht.** Zahlen und Namen müssen auf einen Blick lesbar sein, auch wenn dahinter hundert Gelees laufen.
+- **Eigenständig:** keine Ähnlichkeit mit Bloons, anderen Spielen, Filmen oder Marken. Keine Ballons. Kein Blut, keine echten Schusswaffen.
+- Es gibt zwei Arten von Bildern. Die Art steht bei jeder Nummer:
+  - **ENTWURF:** ein fertiger Bildschirm mit kurzen deutschen Beschriftungen. Er zeigt mir Anordnung und Stil.
+  - **BAUTEILE:** einzelne Teile mit Abstand auf durchsichtigem Hintergrund, **ohne Text, ohne Zahlen, ohne Affen**. Geht durchsichtig nicht, nimm reines Magenta (#FF00FF). Ich schneide sie einzeln aus. Texte, Zahlen, Affenköpfe und die Vorschaubilder der Ausbaustufen setzt das Spiel selbst ein.
+- **Dehnbar (wichtig bei Rahmen, Zeilen und Leisten):** Blätter, Schrauben und Verzierungen nur in den vier Ecken. Die Kanten dazwischen gerade und gleichmäßig, die Fläche in der Mitte ruhig. Dann kann ich das Teil breiter oder höher machen, ohne dass es verzerrt.
+- **Gleiche Teile gleich groß:** Zeichnest du ein Teil in mehreren Zuständen, haben alle exakt dieselbe Form und Größe. Nur Farbe, Glanz und Zusätze ändern sich.
+
+## TEIL C: DIE MASSE
+
+Alle Zahlen gelten für einen Bildschirm von 844 mal 390 Punkten (iPhone quer). Rechne sie auf deine Bildgröße hoch. `heute/00-Masse.png` zeigt, was gemeint ist.
+
+| Teil | Breite | Höhe | Lage |
+|---|---:|---:|---|
+| Ausbaufenster | 312 | 305 | links oder rechts auf der Karte, immer auf der Seite, wo der Affe nicht steht |
+| Kopf des Fensters | 294 | 50 | oben im Fenster |
+| eine Ausbauzeile | 294 | 57 | drei Stück untereinander |
+| Vorschaubild in der Zeile | 48 | 48 | links in der Zeile |
+| Kaufknopf in der Zeile | 76 | 44 | rechts in der Zeile |
+| Fußteil des Fensters | 294 | 46 | Ziel links, Verkaufen rechts |
+| Affenleiste | 72 | 306 | ganz rechts, wischt man hoch und runter |
+| eine Affenkarte | 64 | 56 | fünf Stück sichtbar, 22 Affen insgesamt |
+| Startknopf | 64 | 54 | unter der Affenleiste |
+| Zeile unten | 678 | 56 | ganz unten |
+| Fähigkeitsknopf | 48 | 48 | links in der Zeile unten, bis zu acht nebeneinander |
+| Anzeige Leben / Münzen / Runde | 88 / 93 / 80 | 40 | rechts in der Zeile unten |
+
+Links und rechts liegen je rund 6 % der Breite unter Kamera und runden Ecken. Dort liegt nichts Wichtiges.
+
+## TEIL D: DIE BILDER
+
+**73 · ENTWURF · Partie ohne Fenster** · `73-Kampf-Entwurf.png`
+Vorlage: `heute/01-Kampf-heute.png`. Die Karte mit Weg, Affen und Gelees bleibt, wie sie ist. Neu sind nur die Leiste rechts und die Zeile unten.
+- Leiste rechts: ein schmales Holzgestell, in dem die Karten wie Bilderrahmen hängen. Oben die Heldenkarte (golden, mit Level), darunter die Karte für Sofort-Affen, dann Affen mit Preis. Einer ist zu teuer (grau, „Noch 58“), siehe `heute/08-Affenleiste-oben.png`. Oben und unten deuten Blätter an, dass man weiterwischen kann.
+- Darunter der Startknopf, groß und grün. Er ist der wichtigste Knopf im Bild.
+- Zeile unten: links vier runde Fähigkeiten, davon eine bereit und leuchtend, drei laden noch und zeigen Sekunden. Rechts Herz 150, Münze 1.240, „Runde 24/60“ und Pause.
+
+**74 · ENTWURF · Ausbaufenster eines Affen** · `74-Ausbaufenster-Entwurf.png`
+Vorlage: `heute/02-…` bis `04-…`. Derselbe Bildschirm, links steht der Böllerwerfer angetippt mit hellem Kreis, rechts daneben das neue Fenster.
+- Kopf: Bild des Affen, Name „Böllerwerfer“, darunter klein „1.264 Schichten“, rechts ein rundes Schließen-Kreuz.
+- Drei Ausbauzeilen für die drei Pfade. Jeder Pfad hat seine Farbe: Gold, Türkis, Lila. In jeder Zeile: Vorschaubild der nächsten Stufe, Name, fünf Punkte für Stufe 1 bis 5 (gefüllt = gekauft) und rechts der Kaufknopf mit Preis.
+  - Zeile 1 „Donnermelone“: drei von fünf Punkten, zu teuer, „Noch 431“.
+  - Zeile 2 „Fluggleiter“: gesperrt, grau, „Zwei Pfade belegt“.
+  - Zeile 3 „Griffschlaufe“: einer von fünf Punkten, Kaufknopf grün und leuchtend mit „250“.
+- Fuß: links der Umschalter „Ziel: Erster“ mit Pfeil links und rechts, rechts der orange Knopf „Verkaufen 1.302“.
+- Der Kaufknopf muss sofort ins Auge fallen, sobald man genug Münzen hat. Du darfst die Anordnung im Fenster verbessern, solange Größe und Inhalt gleich bleiben.
+
+**75 · ENTWURF · Fenster für Held und Endform** · `75-Held-und-Endform-Entwurf.png`
+Vorlage: `heute/05-…` und `heute/06-…`. Zwei Fenster nebeneinander auf ruhigem Grün, beide so groß wie in Bild 74.
+- Links Held „Kiko · Level 10“: Balken für die Erfahrung, eine Zeile „Level 11: Doppelter Schaden gegen große Brocken“ mit Kaufknopf 1.380, darunter seine zwei Fähigkeiten mit Symbol, unten Ziel und Verkaufen. Etwas edler als beim Affen, mit rotem Stoff und Gold.
+- Rechts Endform „Himmelsweber · Grad 1“: Balken „Sternenstaub 50 %“, Umschalter mit drei Feldern „Von selbst / Ernten / Entfesseln“, zwei Kaufknöpfe „+1 Grad“ und „+5 Grade“, zwei Fähigkeiten, unten Ziel und Verkaufen. Besonders prächtig: Nachtblau, Sterne, Gold.
+
+**76 · BAUTEILE · Fenster** · `76-Fenster-Bauteile.png`
+Alles leer und dehnbar:
+1. Fensterrahmen Affe (Holz mit Blättern in den Ecken, innen ruhige dunkle Fläche)
+2. Fensterrahmen Held (Holz mit rotem Stoff und Gold)
+3. Fensterrahmen Endform (Nachtblau mit Sternen und Gold)
+4. Namensschild für den Kopf
+5. quadratischer Bilderrahmen für das Affenbild
+6. runder Schließen-Knopf mit Kreuz
+7. Umschalter für das Ziel: leere Mulde, dazu Pfeilknopf links und Pfeilknopf rechts
+8. Knopf „Verkaufen“ in Orange, leer
+9. Knopf „Zurückgeben“ in Hellgrün, leer
+10. Balken leer, Füllung golden, Füllung blau
+
+**77 · BAUTEILE · Ausbauzeilen** · `77-Ausbauzeilen-Bauteile.png`
+1. Zeile in Gold, Türkis und Lila, je leer und dehnbar (3 Teile)
+2. Zeile gesperrt, grau und dunkel
+3. Zeile voll ausgebaut, mit goldenem Schein
+4. Kaufknopf in vier Zuständen, alle gleich groß: grün leuchtend (kaufbar), grau-braun (zu teuer), blau (mit Erfahrung freischalten), golden (Stufe 5)
+5. Stufenpunkt in fünf Zuständen: leer, gefüllt in Gold, in Türkis, in Lila und als Stern für Stufe 5
+6. kleiner quadratischer Bilderrahmen für das Vorschaubild, dazu derselbe mit Schloss davor
+
+**78 · BAUTEILE · Affenleiste** · `78-Affenleiste-Bauteile.png`
+1. Holzgestell der Leiste, hochkant, dehnbar in der Höhe
+2. Affenkarte in vier Zuständen, alle gleich groß: normal, zu teuer (grau), gewählt (leuchtender Rand), gesperrt (mit Schloss). Oben Platz für den Kopf, unten ein ruhiges Preisschild
+3. Heldenkarte: golden mit rotem Schild, einmal normal und einmal mit Leuchten, wenn ein Level kaufbar ist
+4. Karte für Sofort-Affen: aufgefächerte Sammelkarten
+5. roter runder Zähler für die Ecke einer Karte, leer
+6. Blätterrand oben und Blätterrand unten, für „hier geht es weiter“
+7. Startknopf in vier Zuständen, alle gleich groß: grün mit Abspielpfeil (Runde starten), blau mit einem Pfeil (normales Tempo), blau mit zwei Pfeilen (doppelt), blau mit drei Pfeilen (dreifach)
+8. rotes Feld „hier loslassen zum Abbrechen“ mit Papierkorb-Blatt, so groß wie die Leiste
+
+**79 · BAUTEILE · Zeile unten** · `79-Untere-Zeile-Bauteile.png`
+1. Holzleiste, quer, dehnbar in der Breite
+2. runde Fassung für eine Fähigkeit in drei Zuständen, alle gleich groß: bereit (goldener Rand, leuchtet), lädt (dunkel), gesperrt (grau)
+3. drei Anzeigen für Leben (Herz), Münzen (Münze) und Runde (kleine Fahne), rechts neben dem Zeichen eine leere ruhige Fläche
+4. dieselbe Anzeige für Leben in Rot, wenn es knapp wird
+5. Pause-Knopf in Orange
+6. runder roter Knopf mit Kreuz (abbrechen) und runder grüner Knopf mit Haken (hier bauen)
+7. Pfeilknopf links und Pfeilknopf rechts zum Blättern der Fähigkeiten
+
+**80 · BAUTEILE · Symbole für die Partie** · `80-Kampf-Symbole.png`
+16 Symbole im Raster 4 mal 4, dick umrandet und auch winzig erkennbar, im Stil deiner Symbole aus Bild 53:
+Herz · Münze · Rundenfahne · Erfahrungs-Stern · Ziel Erster (Affe vorn an der Zielflagge) · Ziel Letzter (Schnecke) · Ziel Nächster (Fadenkreuz nah) · Ziel Stärkster (Muskelarm) · Verkaufen (Münzbeutel mit Pfeil) · Zurückgeben (gebogener Pfeil) · Zielpunkt setzen (Fadenkreuz auf Boden) · Reichweite (Kreis mit Pfeil) · Schaden (Knall) · Tempo (Blitz) · Tarnung sehen (Auge mit Blatt) · Papierkorb-Blatt.
+
+## ZUM SCHLUSS
+
+Zwei Symbole aus Auftrag 3 ändern sich, falls du Bild 66 und 69 noch nicht gezeichnet hast. Die Regeln im Spiel sind jetzt andere:
+- Bild 66, Nummer 7: statt „Umzugswagen“ jetzt „Eingespielt“: Zahnrad mit Uhr und Pfeil nach oben
+- Bild „Symbole Ast Helden“, Nummer 5: statt „Neuer Platz“ jetzt „Ansporn“: Megafon mit Sternen
+
+Danach bitte alles als ZIP. Vielen Dank!

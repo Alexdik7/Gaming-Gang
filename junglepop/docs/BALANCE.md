@@ -2,6 +2,51 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.20.0: Meisterkurs
+
+Planer mit Kiko auf Schwer (`KARTE=sumpf WISSEN=alle PLAN=1 node tools/balance.mjs 40 0/2 schwer`). „nichts“ und „Aufbaukurs“ auf Sumpf, Vulkan und Höhle mit 16 Partien, der Rest mit 20:
+
+| Karte | nichts gelernt | Grund- und Aufbaukurs (84) | alle 162 Felder |
+|---|---:|---:|---:|
+| Lichtung | 12/20 | 17/20 | 20/20 |
+| Vulkanhang | 2/16 | 12/16 | 20/20 |
+| Nebelsumpf | 3/16 | 11/16 | 20/20 |
+| Kristallhöhle | 0/16 | 10/16 | 18/20 |
+
+- **Gedämpft:** Der Meisterkurs „Helden“ allein hob den Bot auf 28 von 28 Siegen, die anderen fünf Äste einzeln änderten wenig. Deshalb: Meilenstein gibt ein halbes statt ein ganzes Level, Altmeister spart 25 statt 50 %, Rampenlicht bringt 15 statt 25 %. Danach 36 von 40.
+- **Ehrlich:** Wer wirklich alle 162 Felder hat, gewinnt Schwer als guter Planer fast immer. Dafür braucht man 162 Weisheiten und 27.900 Goldnüsse. „Ein Leben“ bleibt ohne Wissen, „Zähe Brocken“ in der Kristallhöhle verliert der Bot auch dann noch in 3 von 14 Partien (gemessen vor der Dämpfung).
+- An den Einmal-Knöpfen liegt es nicht: Auf der Lichtung gewann der Bot auch ohne sie 40 von 40 (`TRUMPF=0`, gemessen vor der Dämpfung).
+- Der Bot baut besser als die meisten Menschen. Mit echten Spielern nicht gemessen.
+
+## v0.18.0: Akademie mit Aufbaukurs
+
+Planer mit Kiko auf der Lichtung, Schwer, je 40 Partien (`WISSEN=grund PLAN=1 node tools/balance.mjs 40 0/2 schwer`, dazu `1/2`):
+
+| Gelernt | Siege | Leben am Ende | drei Stufe-5-Affen ab Runde |
+|---|---:|---:|---:|
+| nichts | 26/40 | 60 | 64 |
+| ganzer Grundkurs (42 Felder) | 28/40 | 116 | 61 |
+| Grund- und Aufbaukurs (84 Felder) | 37/40 | 123 | 59 |
+
+- Der Aufbaukurs hilft spürbar, nimmt Schwer aber nicht die Spannung: Die drei Niederlagen fallen alle in die letzten zehn Runden. Für alle 84 Felder braucht man 84 Weisheiten und 8.700 Goldnüsse, das dauert viele Partien.
+- Gemessen auf der leichtesten Karte. Auf schweren Karten und mit echten Spielern nicht gemessen.
+
+## v0.17.0: Sofort-Affen, Goldnüsse je Runde, Helden freikaufen
+
+**Sofort-Affen:** Planer auf Schwer, Lichtung, mit Kiko: 5 von 8 Siegen ohne, 6 von 8 mit drei Goldkarten gleich zu Beginn (`SOFORT='boeller:402 trommel:240 nuss:402' PLAN=1 node tools/balance.mjs 8 0/2 schwer`). Sie machen den Anfang leichter, entscheiden aber nicht das Ende. Acht Partien sind wenig, der Unterschied kann auch Zufall sein.
+
+| Woher | Karte |
+|---|---|
+| jedes Level | Bronze (Stufe 1–2) |
+| jedes fünfte Level | Silber (Stufe 3) |
+| Sieg Leicht | Bronze oder Silber, je zur Hälfte |
+| Sieg Mittel | Silber |
+| Sieg Schwer | Gold (Stufe 4), auf Karten der Stufe Schwer oder Experte zu 25 % Kristall (Stufe 5) |
+
+Der erste Sieg je Karte und Schwierigkeit und jede neue Medaille geben immer eine Karte, danach jeder dritte Sieg.
+
+**Goldnüsse:** 50 je Level (vorher 20), dazu je Runde 1 / 2 / 3. Eine ganze Partie bringt so 40, 120 oder 240 zusätzlich. Die sieben Helden kosten zusammen 6.000.
+
 ## v0.16.0: Vulkanhang, Nebelsumpf und Kristallhöhle
 
 Siege des Planers mit Kiko, je 8 Partien. Der Planer kennt den Nebel nicht und räumt keine Nebelblumen weg.

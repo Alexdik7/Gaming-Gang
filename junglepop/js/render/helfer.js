@@ -41,7 +41,7 @@ export const PG6 = {
 };
 export const FLASH6 = { zahltag: C.gold, saat: C.gold, ruf: C.wert, dampf: C.dampf };
 const PLATZ = { korb0: 90, korb1: 90, dorn0: 170, dorn1: 170, dorn2: 170, dorn3: 120, dorn4: 120, dorn5: 100, dornB: 200, saat: 220 };
-const dornArt = p => { const [a, b, c] = p.t.tiers; return p.saat ? 'saat' : a >= 3 ? 'dorn' + a : b >= 5 ? 'dornB' : 'dorn' + a; };
+const dornArt = p => { const [a, b, c] = p.t.tiers; return p.reihe ? 'dorn0' : p.saat ? 'saat' : a >= 3 ? 'dorn' + a : b >= 5 ? 'dornB' : 'dorn' + a; };
 
 export const helferBild = {
   PLATZ,

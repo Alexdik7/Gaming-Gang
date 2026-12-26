@@ -124,7 +124,7 @@ Jedes Feld in der Akademie bekommt ein eigenes Symbol. Für alle acht Bilder gil
 4. Zielkreuz: Fadenkreuz auf einer Karte
 5. Nasse Füße: Gelee in einer Pfütze
 6. Rückenwind: kleines Flugzeug mit Windlinien
-7. Umzugswagen: Handkarren mit Kisten
+7. Eingespielt: Zahnrad mit Uhr und Pfeil nach oben
 8. Entlarvt: Auge mit Fernrohr
 9. Nachladehilfe: Mörser mit drei Nüssen im Kreis
 10. Eilpost: Papagei mit Umschlag und Münze
@@ -188,7 +188,7 @@ Jedes Feld in der Akademie bekommt ein eigenes Symbol. Für alle acht Bilder gil
 2. Gute Aussicht: Held auf einem Hügel mit Fernglas
 3. Dickschädel: Heldenhelm mit Beule
 4. Saubere Arbeit: glänzender Stern mit Besen
-5. Neuer Platz: Fahne mit gestrichelter Spur
+5. Ansporn: Megafon mit Sternen
 6. Adlerblick: goldenes Auge
 7. Gutes Gedächtnis: Buch mit Lesezeichen und Helm
 8. Neuer Schwung: Pfeil nach oben mit Blitz

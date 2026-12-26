@@ -30,7 +30,7 @@ export const helden = {
     const L = this.area(t.x, t.y, R, fin ? Math.max(20, st.Z * 3) : st.Z, m, null, st, fin ? null : t); this.emit('sonne', { t, L: L.slice(0, 8).map(q => [q.x, q.y]) }); for (const q of L) this.hit(q, st.D, t, { by: 'luna', dt: st.dt, bx: st.bx }); return true;
   },
   mondlicht(t, st, T) { // In der Nacht: alle zehn Schritte bremsen und aufdecken, jede Sekunde Schaden
-    const fin = t.fin > T, R = fin ? WEIT : st.Rn; for (const q of this.inRange(t.x, t.y, R, st.enth ? null : st, fin ? null : t)) { if (st.enth) q.cam = false; this.slow(q, { f: st.fn, t: tk(.4) }); if (st.fb && GELS[q.c].big) this.fessel(q, st.fb, tk(.4)); if (st.Dn && T % HZ === 0) this.hit(q, st.Dn, t, { by: 'luna', dt: 0, dot: 1 }); }
+    const fin = t.fin > T, R = fin ? WEIT : st.Rn; for (const q of this.inRange(t.x, t.y, R, st.enth ? null : st, fin ? null : t)) { if (st.enth) q.cam = q.wt = false; this.slow(q, { f: st.fn, t: tk(.4) }); if (st.fb && GELS[q.c].big) this.fessel(q, st.fb, tk(.4)); if (st.Dn && T % HZ === 0) this.hit(q, st.Dn, t, { by: 'luna', dt: 0, dot: 1 }); }
     if (T % HZ === 0) this.emit('mondpuls', { t, R: st.Rn });
   },
   wende(t) { t.mond = !t.mond; t.mw = this.tick + t.st.wech; if (t.st.tagM || t.st.nachtS) this.alle(); this.emit('wende', { t, mond: t.mond }); },
@@ -63,7 +63,7 @@ export const helden = {
     if (id === 'wirbel2') { t.wirb = T + tk(L >= 14 ? 8 : 5); t.cool = Math.min(t.cool, 1); return true; }
     if (id === 'sprung') { const n = L >= 17 ? 20 : 12, used = new Set(); t.cool = Math.max(t.cool, tk(.2 + n * .16)); for (let i = 0; i < n; i++) this.later(tk(.12) + tk(i * .16), { t, f: 'satz', used, i, n }); return true; }
     if (id === 'tagnacht') {
-      this.wende(t); const R = st.R * 1.35, tag = this.tagt(t), nacht = this.nachtet(t); this.emit('himmel2', { t, R, tag, nacht }); for (const g of this.inRange(t.x, t.y, R)) { if (nacht) { g.cam = false; this.stop(g, tk(1.6), tk(1.6)); this.slow(g, { f: .5, t: tk(4) }); if (st.fb && GELS[g.c].big) this.fessel(g, st.fb, tk(4)); } if (tag) this.hit(g, st.D * 3, t, { by: 'luna', dt: 0, bx: 3 }); } this.sweep(); return true;
+      this.wende(t); const R = st.R * 1.35, tag = this.tagt(t), nacht = this.nachtet(t); this.emit('himmel2', { t, R, tag, nacht }); for (const g of this.inRange(t.x, t.y, R)) { if (nacht) { g.cam = g.wt = false; this.stop(g, tk(1.6), tk(1.6)); this.slow(g, { f: .5, t: tk(4) }); if (st.fb && GELS[g.c].big) this.fessel(g, st.fb, tk(4)); } if (tag) this.hit(g, st.D * 3, t, { by: 'luna', dt: 0, bx: 3 }); } this.sweep(); return true;
     }
     if (id === 'finster') { t.fin = T + tk(L >= 17 ? 10 : 6); t.cool = Math.min(t.cool, 1); this.alle(); return true; }
     if (id === 'tausch') { this.emit('tausch', { t }); for (const g of this.amSeil(t, { see: true }, 46)) { this.hit(g, 4 + st.D * 3, t, { by: 'pippop', dt: 0, bx: 4 }); this.push(g, 70); } this.sweep(); return true; }

@@ -11,7 +11,7 @@ export const look = g => g >= 81 ? 4 : g >= 61 ? 3 : g >= 41 ? 2 : g >= 21 ? 1 :
 // Punkte für den Grad: geplatzte Schichten, Münzen (über den Mindestpreis hinaus) und geopferte Affen. Zusammen höchstens 100.
 export const PTS = { pops: { max: 35, per: 150000 }, coins: { max: 45, per: 16000 }, opfer: { max: 20 } };
 export const points = (pops, extra, opf) => ({ pops: PTS.pops.max * Math.min(1, pops / PTS.pops.per), coins: PTS.coins.max * Math.min(1, Math.max(0, extra) / PTS.coins.per), opfer: Math.min(PTS.opfer.max, opf) });
-export const gradOf = p => Math.min(100, 1 + Math.floor(p.pops + p.coins + p.opfer + 1e-6));
+export const gradOf = p => Math.min(100, 1 + (p.faden || 0) + Math.floor(p.pops + p.coins + p.opfer + 1e-6));   // faden = Langer Faden aus der Akademie
 // Ein geopferter Affe zählt nach seinen Ausbauten, seine Schichten und Münzen kommen noch dazu
 export const opferWert = tiers => .5 + tiers.reduce((a, b) => a + b, 0) * .5;
 // Haltungen: „Von selbst“ erntet bis der Vorrat voll ist und entfesselt dann, „Entfesseln“ wartet nur auf einen kleinen Vorrat

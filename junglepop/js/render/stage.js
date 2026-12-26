@@ -22,6 +22,8 @@ export class Stage {
     this.W = W; this.H = H; const aw = W - ins.l - ins.r, ah = H - ins.t - ins.b, z = this.z = Math.min(aw / (KW + 6), ah / (KH * ST + 4)), c = this.cam; this.cx = KW / 2 - (ins.l + aw / 2 - W / 2) / z; this.cy = KH / 2 - (ins.t + ah / 2 - H / 2) / z / ST;
     this.r.setPixelRatio(this.pr); this.r.setSize(W, H, false); c.left = -W / 2 / z; c.right = W / 2 / z; c.top = H / 2 / z; c.bottom = -H / 2 / z; c.position.set(this.cx, ST * 1800, this.cy + CT * 1800); c.lookAt(this.cx, 0, this.cy); c.updateProjectionMatrix(); c.updateMatrixWorld();
   }
+  // Kamerafahrt am Anfang: u = 0 etwas höher und weiter weg, u = 1 genau die normale Ansicht
+  fahrt(u) { const v = 1 - u, T = TILT + v * .2, c = this.cam; c.zoom = 1 - v * .1; c.position.set(this.cx, Math.sin(T) * 1800, this.cy + Math.cos(T) * 1800); c.lookAt(this.cx, 0, this.cy); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
   // Weggeräumte Hindernisse ausblenden. sofort = ohne Bewegung (Laden, neue Partie)
   raeumen(weg, sofort) { for (const [id, m] of this.hind || []) { const fort = weg.has(id); if (sofort) { m.visible = !fort; m.scale.setScalar(1); m.rotation.set(0, 0, 0); m.weg = 0; } else if (fort && m.visible && !m.weg) m.weg = .45; } for (const h of this.map.hind || []) if (h.nebel) { const m = this.nebel.get(h.nebel), fort = weg.has(h.id); m.zu = fort; if (sofort) { m.material.uniforms.a.value = fort ? 0 : 1; m.visible = !fort; } } }
   toMap(px, py) { return [this.cx + (px - this.W / 2) / this.z, this.cy + (py - this.H / 2) / this.z / ST]; }

@@ -18,7 +18,7 @@ export const helfer = {
   // Rechnet den Kreis in die Werte st hinein und liefert [schneller, mehr Schichten]
   segen(t, st) {
     const [A, dampf] = t.st?.dorf || st.kind === 'dorf' ? [null, 0] : this.kreis(t); t.brock = 1; t.alles = false; if (!A) return [dampf, 0]; if (A.R && st.R < 1000) st.R = Math.round(st.R * (1 + A.R)); if (A.Z) mehrZiel(st, A.Z); t.brock = A.brock; const L = [st, ...Object.values(st).filter(o => o && typeof o === 'object' && !Array.isArray(o)), ...Object.values(st.bau?.G || {})];
-    if (A.see) for (const o of L) o.see = true; if (A.alles && !st.ruhig) { for (const o of L) if ('dt' in o) o.dt = 0; } if (A.alles) { t.alles = true; if (st.kind === 'falle') st.dt = 0; } return [A.eil + dampf, A.mehr];
+    if (A.see || this.wachT) for (const o of L) o.see = true; if (A.alles && !st.ruhig) { for (const o of L) if ('dt' in o) o.dt = 0; } if (A.alles) { t.alles = true; if (st.kind === 'falle') st.dt = 0; } return [A.eil + dampf, A.mehr];
   },
   // Rabatt auf Ausbauten: n = Stufe, die gekauft wird (1 bis 5)
   nachlass(t, n) { const [A] = this.kreis(t); return !A ? 0 : n >= 5 ? A.rab5 : n <= 3 ? Math.max(A.rab, A.rab3) : A.rab; },
@@ -32,7 +32,7 @@ export const helfer = {
   hStep(T) {
     for (const t of this.towers) { const K = t.st; if (t.reif?.length && T >= t.reif[0]) { t.reif.shift(); this.reife(t); } if (K.leg) this.legen(t, T); if (K.bau) this.bauen(t, T); if (K.glas) this.saugen(t, T); if (K.maul) this.maulen(t, T); }
     if (this.korb.length && T % 5 === 0) this.koerbe(T); if (this.dorn.length && this.gels.length) this.dornen(T);
-    for (const q of this.gesch) { const c = q.chef; if (T >= q.bis) { q.weg = 1; this.emit('gweg', { q }); continue; } q.eil = this.eile(c); q.mehr = c.mehr; q.alles = c.alles; q.brock = c.brock; if (q.art === 'riese') { q.wa += .55 / HZ; q.x = clamp(c.x + Math.cos(q.wa) * 78, 24, this.map.w - 24); q.y = clamp(c.y + Math.sin(q.wa) * 62, 34, this.map.h - 20); } if (q.cool > 0) q.cool--; if (q.cool <= 0 && this.gels.length) { this.attack(q); this.sweep(); } }
+    for (const q of this.gesch) { const c = q.chef; if (T >= q.bis) { q.weg = 1; this.emit('gweg', { q }); if (this.hat('f62')) { this.verdient(c, 3); this.emit('klein', { x: q.x, y: q.y, n: 2 }); } continue; } q.eil = this.eile(c); q.mehr = c.mehr; q.alles = c.alles; q.brock = c.brock; if (q.art === 'riese') { q.wa += .55 / HZ; q.x = clamp(c.x + Math.cos(q.wa) * 78, 24, this.map.w - 24); q.y = clamp(c.y + Math.sin(q.wa) * 62, 34, this.map.h - 20); } if (q.cool > 0) q.cool--; if (q.cool <= 0 && this.gels.length) { this.attack(q); this.sweep(); } }
     if (this.gesch.some(q => q.weg)) this.gesch = this.gesch.filter(q => !q.weg);
   },
   // Runde vorbei: der Rest der Ernte fällt sofort, Dornen halten je nach Ausbau noch eine Runde
@@ -44,10 +44,10 @@ export const helfer = {
   // ───── Obstbauer ─────
   reife(t) {
     const K = t.st.korb, n = t.cnt++, M = this.map; if (!K) return; let x = t.x, y = t.y; for (let i = 0; i < 12; i++) { const a = n * 2.4 + i * .83, r = 58 + (n * 37 + i * 13) % 34; x = Math.round(t.x + Math.cos(a) * r); y = Math.round(t.y + Math.sin(a) * r * .86 + 8); if (x > 26 && y > 34 && x < M.w - 26 && y < M.h - 18 && M.tief(x, y) >= 12 && !this.towers.some(o => d2(o.x, o.y, x, y) < 46 * 46)) break; }
-    x = clamp(x, 26, M.w - 26); y = clamp(y, 34, M.h - 18); const q = { id: this.nextId++, t, x, y, m: K.m, gold: K.gold, ab: this.tick, bis: this.tick + LIEGT * t.st.lang }; this.korb.push(q); this.emit('korb', { t, q });
+    x = clamp(x, 26, M.w - 26); y = clamp(y, 34, M.h - 18); const f = this.fruh ? 2 : 1; this.fruh = 0; const q = { id: this.nextId++, t, x, y, m: K.m * f, gold: f > 1 ? Math.max(1, K.gold || 0) : K.gold, ab: this.tick, bis: this.tick + LIEGT * t.st.lang }; this.korb.push(q); this.emit('korb', { t, q });
   },
   koerbe(T, sofort) { const H = this.towers.filter(t => t.st.sammel), L = this.korb; for (const q of L) { if (H.length && (sofort || T - q.ab >= ZU)) { const h = H.find(t => d2(t.x, t.y, q.x, q.y) <= t.st.R ** 2); if (h) { this.nimm(q, h); continue; } } if (T > q.bis) { q.weg = 1; this.emit('faul', { q }); } } if (L.some(q => q.weg)) this.korb = L.filter(q => !q.weg); },
-  nimm(q, h) { q.weg = 1; q.m = this.verdient(q.t, q.m); this.emit('ernte', { q, h }); },
+  nimm(q, h) { q.weg = 1; q.m = this.verdient(q.t, q.m); this.emit('ernte', { q, h }); this.vitamin(q); },
   verdient(t, m) { m = this.geld(m); t.eins = (t.eins || 0) + m; return m; },
   // Tippen oder wischen: alle Körbe im Umkreis r um den Finger
   c_ernte({ x, y, r = 42 }) { if (this.over()) return 0; let n = 0; for (const q of this.korb) if (d2(q.x, q.y - 8, x, y) <= r * r) { this.nimm(q); n++; } if (n) this.korb = this.korb.filter(q => !q.weg); return n; },
@@ -78,12 +78,12 @@ export const helfer = {
   // Ein Gelee verbraucht so viele Dornen, wie es Schichten hat. Große Brocken nehmen den ganzen Haufen mit.
   stich(p, g) {
     const t = p.t, K = t.st, big = GELS[g.c].big; if (K.dt && !this.offen(t) && this.imm(g, K.dt)) { if (g.fp !== p.id) { g.fp = p.id; this.emit('ping', { g, x: g.x, y: g.y }); } return; }
-    const D = Math.max(p.D || 0, K.D) + (t.mehr || 0), n = big ? p.n : Math.min(p.n, Math.ceil(this.left(g) / D)); p.n -= n; this.hit(g, n * D, t, { by: 'falle', dt: K.dt, bx: K.bx, dot: 1 });
+    const D = Math.max(p.D || 0, K.D) + (t.mehr || 0), n = big ? p.n : Math.min(p.n, Math.ceil(this.left(g) / D)); p.n -= n; this.hit(g, n * D, t, { by: 'falle', dt: K.dt, bx: K.bx, dot: 1, plus: K.spitz ? n : 0 }); if (K.harz && !g.dead) this.slow(g, K.harz);
     if (p.n <= 0 && K.knall && !p.saat) { const Q = K.knall; this.emit('boom', { x: p.x, y: p.y, F: Q.F, art: 'mine', size: Q.size, by: 'falle' }); for (const q of this.area(p.x, p.y, Q.F, Q.Z, null, null, ALLE)) this.hit(q, Q.D, t, { by: 'falle', dt: K.dt ? Q.dt : 0, bx: Q.bx }); }
   },
   schnapp(p, g, T) { const K = p.t.st.schnapp, big = GELS[g.c].big; if (!K || (big && (!K.big || g.hkT > T))) return; p.n = 0; g.stopT = Math.max(g.stopT, T + K.t); g.guardT = g.stopT + tk(.8); if (big) g.hkT = T + K.t * 2; this.emit('schnapp', { t: p.t, g, x: p.x, y: p.y, dur: K.t, gold: K.big }); this.hit(g, K.D, p.t, { by: 'falle', dt: 0, dot: 1 }); },
   // Gelee verschwindet am Stück. Liefert die Schichten, die es hatte.
-  schluck(g, t) { const n = layers(g.c, g.fo, g.hp); g.dead = true; t.pops += n; this.pay(g.c <= 6 ? Math.min(g.c, g.low) : wert(g.c)); return n; },
+  schluck(g, t) { const n = layers(g.c, g.fo, g.hp); g.dead = true; this.zaehl(g); t.pops += n; this.pay(g.c <= 6 ? Math.min(g.c, g.low) : wert(g.c)); return n; },
   // Ewige Falle am Ausgang: schnappt ein paarmal je Sekunde zu
   maulen(t, T) {
     const K = t.st.maul; if (t.gefressen >= K.cap || (t.mz = (t.mz || 0) - 1) > 0) return; const L = this.gels.filter(g => !g.dead && !g.zug && g.s > this.P.bis(g.s) - 70).sort((a, b) => vor(b) - vor(a) || a.id - b.id); if (!L.length) return; t.mz = K.I; let k = 0;
