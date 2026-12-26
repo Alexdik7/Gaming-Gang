@@ -78,7 +78,7 @@ Zusammen sind es 20.
 1. ✅ v0.17.0: Goldnüsse je Runde, Helden freikaufen, Sofort-Affen
 2. ✅ v0.18.0: Akademie mit Aufbaukurs (42 Felder), Bildschirm nach Bild 47 und 48, Lernen und Kurswechsel animiert (Nr. 3 und 4 in `ANIMATIONEN.md`)
 3. ✅ v0.19.0: Startmenü, Album, Heldenhalle, Belohnung und Übergänge nach Bild 45 bis 54 (Nr. 1, 2, 5 bis 8 in `ANIMATIONEN.md`). Der Reiter „Laden“ fehlt noch, er kommt mit dem Aussehen-Laden in Schritt 8
-4. Ausbaufenster, Affenleiste und untere Zeile neu, sobald die Zeichnungen 73 bis 80 da sind (`BILDER-AUFTRAG-4.txt`)
+4. ✅ v0.25.0: Ausbaufenster, Affenleiste und untere Zeile nach Bild 73 bis 80
 5. ✅ v0.20.0: Meisterkurs (78 Felder) mit fünf Knöpfen, die es je Partie einmal gibt, Heldenwechsel und Kartenwahl in der Truhe. Die Symbole der Akademie (Bild 65 bis 72) kommen, sobald die Zeichnungen da sind
 6. Neue Karten in drei Etappen nach Bild 55 bis 64: ✅ v0.21.0 Schneckenhaus, Zuckerbäckerei, Brezelbahn und Kartenauswahl mit Reitern · ✅ v0.22.0 Weichenbahnhof, Piratenbucht, Maulwurfshügel · ✅ v0.23.0 Gletschergipfel, Vier Winde, Wipfelbrücken, Gelee-Fabrik
 7. Alle noch fehlenden Zeichnungen (65 bis 117) stehen in `BILDER-AUFTRAG-5.txt`, der ersetzt Auftrag 3 und 4: Kampfanzeige 73–80, die zehn älteren Karten neu gemalt 81–91, Akademie-Symbole 65–72, übrige Fenster und Fähigkeits-Symbole 92–104, Laden und 32 Kostüme 105–115, Zusammen spielen 116–117. Weg und Plätze der älteren Karten bleiben gleich (`tools/bauplan.mjs` zeichnet die Vorlagen), weil alte Spielstände darauf aufbauen.
