@@ -1,6 +1,6 @@
 # BILDER-AUFTRAG 3 FÜR CHATGPT: STARTMENÜ, AKADEMIE, SOFORT-AFFEN UND NEUE KARTEN
 
-Hallo ChatGPT. Du hast für mein Handyspiel „Jungle Pop Defense“ alle Affen, Helden und Endformen gezeichnet, und sie sind im Spiel. Jetzt brauche ich ein schöneres Startmenü mit einzelnen Bereichen und neue, ausgefallene Karten. Zusammen sind es 20 Bilder. Claude Code baut alles danach ein.
+Hallo ChatGPT. Du hast für mein Handyspiel „Jungle Pop Defense“ alle Affen, Helden und Endformen gezeichnet, und sie sind im Spiel. Jetzt brauche ich ein schöneres Startmenü mit einzelnen Bereichen und neue, ausgefallene Karten. Dazu kommen Symbole für das große Wissen in der Akademie. Zusammen sind es 28 Bilder. **Du machst nur die Gestaltung.** Alle Funktionen, Namen und Regeln stehen schon fest, Claude Code baut sie ein.
 
 Dieser Datei liegt das Bild `STAND-HEUTE.jpg` bei. Es zeigt das heutige Startmenü, das Wissen, die Heldenwahl, die Kartenwahl und zwei laufende Partien auf den neuen Karten. **Die Figuren und die Farbwelt bleiben, das Menü soll deutlich schöner werden.**
 
@@ -34,7 +34,8 @@ Lebendiges Affendorf auf einer Dschungel-Lichtung. Der Titel „JUNGLE POP DEFEN
 Dasselbe Dorf ohne Titel, Knöpfe und Figuren. Unten und oben etwas ruhiger, damit Knöpfe gut lesbar bleiben.
 
 **47 · ENTWURF · Akademie** · `47-Akademie-Entwurf.png`
-Eine Schule der Affen in einem riesigen hohlen Baum mit Bücherregalen, Lianen und leuchtenden Schriftrollen. Links sechs Reiter für die Äste: Dschungel, Technik, Magie, Helfer, Helden, Vorrat, jeder mit eigener Farbe. In der Mitte ein Wissensbaum mit sieben runden Feldern: zwei Reihen mit je drei Feldern, rechts läuft beides in einer großen Krone zusammen. Gelernte Felder leuchten golden, das nächste mögliche pulsiert, gesperrte sind grau mit Schloss. Rechts eine Tafel mit Name, Wirkung, Preis und dem Knopf „Lernen“. Oben rechts zwei Zahlen: Weisheiten (Schriftrolle) und Goldnüsse.
+Eine Schule der Affen in einem riesigen hohlen Baum mit Bücherregalen, Lianen und leuchtenden Schriftrollen. Die Akademie ist groß: sechs Äste mit je 27 Feldern, zusammen 162. Damit es übersichtlich bleibt, hat jeder Ast drei Kurse, und man sieht immer nur einen davon.
+Links stehen sechs Reiter für die Äste: Dschungel, Technik, Magie, Helfer, Helden, Vorrat, jeder mit eigener Farbe. Oben stehen drei Reiter für die Kurse: Grundkurs, Aufbaukurs, Meisterkurs. Zeig den **Meisterkurs** im Ast Dschungel: drei waagerechte Reihen mit je vier runden Feldern, verbunden durch Lianen, rechts laufen alle drei Reihen in einer großen goldenen Krone zusammen. In jedem Feld steht ein Symbol. Gelernte Felder leuchten golden, das nächste mögliche pulsiert, gesperrte sind grau mit Schloss. Unten eine Tafel mit Name, Wirkung, Preis und dem Knopf „Lernen“. Oben rechts zwei Zahlen: Weisheiten (Schriftrolle) und Goldnüsse.
 
 **48 · HINTERGRUND · Akademie** · `48-Akademie-Hintergrund.png`
 Derselbe Raum leer, ohne Felder, Tafeln und Knöpfe.
@@ -86,6 +87,158 @@ Für jede Karte gilt:
 
 **64 · Gelee-Fabrik** · `64-Gelee-Fabrik.png` · Förderbänder sind der Weg, zwei Eingänge aus großen Rohren, dazwischen Kessel mit buntem Gelee. Glänzender Fliesenboden, fröhlich und sauber.
 
+## TEIL E: BLOCK 3, SYMBOLE FÜR DIE AKADEMIE (Bild 65 bis 72)
+
+Jedes Feld in der Akademie bekommt ein eigenes Symbol. Für alle acht Bilder gilt:
+- Bild 65 bis 70: **genau 20 Symbole im Raster 5 mal 4**, in der Reihenfolge der Liste, von links nach rechts und von oben nach unten. Zähl vor dem Abgeben nach.
+- Alle Symbole gleich groß, mit deutlichem Abstand, ohne Kreis oder Rahmen drumherum. Den Rahmen baue ich selbst.
+- Dick umrandet, wenige große Formen, auch in Fingernagelgröße sofort erkennbar. Farbwelt des Astes, dazu Gold und Weiß.
+- Kein Text, keine Zahlen, keine Prozentzeichen. Die Namen in der Liste sind nur für dich.
+
+**65 · BAUTEILE · Symbole Ast Dschungel** (Farbe #58c93c) · `65-Symbole-Dschungel.png`
+1. Frische Nüsse: Haselnuss mit roter Schleife
+2. Weiter Hüpfer: hüpfender Kiesel mit drei Bögen
+3. Freie Bahn: rollende Nuss mit Staubwolke
+4. Nachhall: Trommel mit großen Klangringen
+5. Zäher Tropfen: dicker Honigtropfen an einem Felsen
+6. Saftspur: zerplatzte Melone mit Pfütze
+7. Rudelruf: drei Affenköpfe unter einem Blatt
+8. Goldene Mitte: goldene Nuss in einer Zielscheibe
+9. Blitzstart: Zwille mit Blitz
+10. Lehrlingslohn: kleiner Affe mit Preisschild
+11. Volles Körbchen: Korb, aus dem Nüsse und Kiesel regnen
+12. Tanzfieber: tanzender Affe mit Noten
+13. Doppelknall: zwei Explosionen ineinander
+14. Brockenbrecher: Böller sprengt einen Geleewürfel
+15. Großes Feuerwerk: Fächer aus Fruchtraketen
+16. Tauwetter: schmelzender Eiswürfel mit Riss
+17. Extraportion: Eistüte mit drei Kugeln
+18. Klebrige Münzen: Münze in einer Honigwabe
+19. Bienenfleiß: fleißige Biene mit Sanduhr
+20. Dschungelfest: goldene Nusskrone mit Konfetti
+
+**66 · BAUTEILE · Symbole Ast Technik** (Farbe #2fb4ff) · `66-Symbole-Technik.png`
+1. Ruhiger Puls: Blasrohr mit Herzlinie
+2. Weiterflug: Dorn mit geknickter Flugbahn
+3. Feinmechanik: Zahnrad mit Dorn
+4. Zielkreuz: Fadenkreuz auf einer Karte
+5. Nasse Füße: Gelee in einer Pfütze
+6. Rückenwind: kleines Flugzeug mit Windlinien
+7. Umzugswagen: Handkarren mit Kisten
+8. Entlarvt: Auge mit Fernrohr
+9. Nachladehilfe: Mörser mit drei Nüssen im Kreis
+10. Eilpost: Papagei mit Umschlag und Münze
+11. Langer Donner: Gewitterwolke über einem Mörser
+12. Dicke Ladung: Melone mit Fallschirm
+13. Spürnase: Nuss mit Nase und Flugkurve
+14. Leitungswasser: Blitz in einem Wassertropfen
+15. Springtide: große Welle mit Pfeil
+16. Beifang: Angelhaken mit Münze
+17. Flottille: zwei Boote nebeneinander
+18. Flacher Kiel: Boot am Sandstrand
+19. Seemannsgarn: Garnrolle mit Anker
+20. Meisterschalter: goldener Hebel mit Funken
+
+**67 · BAUTEILE · Symbole Ast Magie** (Farbe #b05cff) · `67-Symbole-Magie.png`
+1. Sternenstaub: Stern zerfällt in drei kleine
+2. Mondphase: Mond in vier Phasen
+3. Weiter Funke: langer Zickzackblitz
+4. Kräftiger Schluck: bauchige Flasche mit Sanduhr
+5. Tiefe Wurzeln: Wurzel umschlingt ein Gelee
+6. Maske ab: abgenommene Maske
+7. Zauberkreis: leuchtender Kreis mit drei Punkten
+8. Heller Stern: strahlender Stern über einem Würfel
+9. Sternkarte: Himmelskarte mit Preisschild
+10. Langer Faden: leuchtende Garnspule
+11. Sternenuhr: Uhr mit Sternzeigern
+12. Einzelgänger: einsame Silhouette vor dem Mond
+13. Nachtjagd: Wurfstern mit Augen
+14. Lange Arme: ausgestreckte Gorillafaust
+15. Großer Freund: Gorilla mit Preisschild
+16. Sommergewitter: Wolke mit Sonne und Blitz
+17. Überschäumen: überschäumende Flasche
+18. Blütenlohn: Blüte mit Münze in der Mitte
+19. Froschkonzert: drei singende Frösche
+20. Stillstand: goldene Sanduhr im Sternenlicht
+
+**68 · BAUTEILE · Symbole Ast Helfer** (Farbe #ff8a2a) · `68-Symbole-Helfer.png`
+1. Frühe Ernte: Obstkorb im Sonnenaufgang
+2. Kühler Keller: Korb mit Schneeflocke
+3. Vitamine: Orange mit Herz
+4. Lange Stacheln: großer Dorn in einem Würfel
+5. Gut geölt: Ölkanne mit Zahnrad
+6. Nachbarschaft: zwei Hütten mit überlappenden Kreisen
+7. Letzte Reihe: Dornen vor einem Holztor
+8. Dicker Tresor: Tresor aus Bambus
+9. Kurze Schlange: Kasse mit Sanduhr
+10. Guter Boden bleibt: Erdscholle mit Münze
+11. Große Pflanzung: Obstbaum mit Preisschild
+12. Offene Türen: Hütte mit offener Tür
+13. Dorfschule: Schiefertafel mit Affe
+14. Morgenwache: Wachturm bei Sonnenaufgang
+15. Lauter Ruf: Muschelhorn mit Klangwellen
+16. Harzige Dornen: Dorn mit Harztropfen
+17. Volle Saatkiste: Kiste voller Dornen
+18. Altmetall: Schrottteile mit Münze
+19. Kesseldruck: dampfender Kessel
+20. Erntedank: goldener Erntekranz
+
+**69 · BAUTEILE · Symbole Ast Helden** (Farbe #ff5a4a) · `69-Symbole-Helden.png`
+1. Gleich bereit: leuchtender Knopf mit Haken
+2. Gute Aussicht: Held auf einem Hügel mit Fernglas
+3. Dickschädel: Heldenhelm mit Beule
+4. Saubere Arbeit: glänzender Stern mit Besen
+5. Neuer Platz: Fahne mit gestrichelter Spur
+6. Adlerblick: goldenes Auge
+7. Gutes Gedächtnis: Buch mit Lesezeichen und Helm
+8. Neuer Schwung: Pfeil nach oben mit Blitz
+9. Jetzt erst recht: Herz mit Pflaster und Faust
+10. Großer Moment: Held im Lichtkegel
+11. Krönung: Krone mit der Form eines Blattes
+12. Reisegepäck: Rucksack mit Schlafrolle
+13. Lernkarten: Stapel Lernkarten
+14. Meilenstein: Meilenstein am Wegrand
+15. Altmeister: alter Affe mit Bart und Stern
+16. Lieblingsteam: Held mit drei kleinen Freunden
+17. Trophäenwand: Holzwand mit Trophäen
+18. Rampenlicht: Scheinwerfer mit Münzen
+19. Rettende Hand: große Affenhand hält ein Gelee
+20. Heldenwechsel: zwei goldene Masken mit Pfeilen
+
+**70 · BAUTEILE · Symbole Ast Vorrat** (Farbe #ffb81e) · `70-Symbole-Vorrat.png`
+1. Taschengeld: Geldbeutel aus Blättern
+2. Kleingeld: fallende kleine Münzen
+3. Sparfuchs: schlauer Fuchs mit Münze
+4. Kräutertee: dampfende Tasse mit Herz
+5. Zweite Luft: Herz mit Flügeln
+6. Weiches Moos: Mooskissen unter einem Würfel
+7. Bedenkzeit: Uhr mit Rückwärtspfeil
+8. Große Tasche: Umhängetasche mit Karten
+9. Glückspfote: Affenpfote mit Kleeblatt
+10. Qual der Wahl: zwei verdeckte Karten
+11. Rückfahrschein: Fahrschein mit Rückpfeil
+12. Volle Backen: Hamsterbacken mit Goldnüssen
+13. Wissbegierig: Affe mit Brille und Buch
+14. Medaillenglanz: glänzende Medaille
+15. Zweiter Schatz: zwei Schatztruhen
+16. Forstamt: Axt mit Blatt
+17. Tagesangebot: Marktschild mit Pfeil nach unten
+18. Ehrlicher Händler: Waage mit Münzen
+19. Notgroschen: rotes Glas mit Münzen
+20. Letzte Rettung: großer goldener Alarmknopf
+
+**71 · BAUTEILE · Symbole Grundkurs, Teil 1** · `71-Symbole-Grundkurs-1.png`
+Hier ein Raster 7 mal 3, jede Reihe ein Ast in seiner Farbe.
+Reihe 1, Dschungel (#58c93c): Langer Arm: langer Affenarm mit Nuss · Harte Schale: Nuss aus Stein · Taktgefühl: Trommel mit drei Noten · Mehr Pulver: Böller mit großem Pulverfass · Tiefkühler: Thermometer im Eis · Kurze Lunte: Böller mit sehr kurzer Lunte · Dschungelrabatt: Preisschild aus einem Blatt
+Reihe 2, Technik (#2fb4ff): Geölte Rohre: Blasrohr mit Ölkanne · Großes Kaliber: dicke Mörsernuss · Volle Gurte: Gurt voller Nüsse · Steife Brise: Segel im Wind · Hochdruck: Wasserstrahl mit Druckanzeige · Dicke Schnur: dickes aufgerolltes Seil · Wartungsplan: Schraubenschlüssel mit Uhr
+Reihe 3, Magie (#b05cff): Klare Nacht: Fernrohr unter Sternen · Funkenflug: sprühende Funken · Himmelsruf: Stern mit Preisschild · Leise Sohlen: Pfote auf Zehenspitzen · Scharfe Kanten: glänzender Wurfstern · Flinke Finger: schnelle Hand mit Bewegungslinien · Drittes Auge: leuchtendes Auge auf einer Affenstirn
+
+**72 · BAUTEILE · Symbole Grundkurs, Teil 2** · `72-Symbole-Grundkurs-2.png`
+Hier ein Raster 7 mal 3, jede Reihe ein Ast in seiner Farbe.
+Reihe 1, Helfer (#ff8a2a): Süße Früchte: reife Mango mit Glanz · Gute Zinsen: wachsender Münzstapel · Weiter Kreis: großer Kreis um eine Hütte · Dichte Dornen: dichter Dornenhaufen · Großer Vorrat: volles Vorratsregal · Feste Schrauben: Schraube mit Mutter · Willkommen im Dorf: Willkommensschild aus Holz
+Reihe 2, Helden (#ff5a4a): Frühstart: Startfahne mit Stern · Schnelle Auffassung: aufgeschlagenes Buch mit Blitz · Heldenmut: Heldenhelm mit Uhr · Guter Ruf: Handschlag · Weiter Blick: Heldenauge mit Fernglas · Vorbild: Affe zeigt nach vorn · Privatlehrer: Lehrerpult mit Heldenhelm
+Reihe 3, Vorrat (#ffb81e): Sparschwein: Sparschwein aus Kokosnuss · Faires Angebot: faire Waage · Rundenlohn: Lohntüte · Dickes Fell: dickes Fellstück mit Herz · Erste Hilfe: Verbandskasten aus Blättern · Schutzblatt: Schild aus einem Blatt · Alter Hase: alter Hase mit Brille
+
 ## ZUM SCHLUSS
 
-Pack alle Bilder von Block 1 und Block 2 in je eine ZIP-Datei. Schreib danach in höchstens zehn Sätzen, wie du dir die Übergänge zwischen den Bereichen vorstellst: was bewegt sich, wohin, wie schnell.
+Pack die Bilder von Block 1, Block 2 und Block 3 in je eine ZIP-Datei. Schreib danach in höchstens zehn Sätzen, wie du dir die Übergänge zwischen den Bereichen vorstellst: was bewegt sich, wohin, wie schnell.

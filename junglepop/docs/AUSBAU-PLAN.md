@@ -6,7 +6,7 @@ Wunsch des Nutzers vom 26.12. Noch nichts davon ist gebaut. Die Zahlen sind Vors
 
 | Wunsch | Heute im Spiel | Neu |
 |---|---|---|
-| Akademie mit Affenweisheiten | Wissensbaum mit 42 Feldern, 1 Punkt je Level | Eigener Bereich „Akademie“ mit eigenem Aussehen, Punkte heißen „Weisheiten“ |
+| Akademie mit Affenweisheiten | Wissensbaum mit 42 Feldern, 1 Punkt je Level | Eigener Bereich „Akademie“ mit 162 Feldern in drei Kursen je Ast, Punkte heißen „Weisheiten“ |
 | Dauerwährung wie Affen-Dollar | Goldnüsse für Siege und Level | Goldnüsse auch für jede geschaffte Runde, mehr zum Ausgeben |
 | Helden freikaufen | alle 10 sind offen | ein Teil kostet Goldnüsse |
 | Sofort-Affen | gibt es nicht | komplett neu |
@@ -33,8 +33,10 @@ Der Runden-Lohn bleibt auch, wenn die Partie später verloren geht. Schwerere Ka
 
 ## 4. Akademie
 
-- Die sechs Äste bleiben, alles Gelernte bleibt.
-- Die ersten beiden Felder je Kette kosten nur noch eine Weisheit. Fortgeschrittene Felder und die Krone kosten zusätzlich Goldnüsse.
+- Die sechs Äste bleiben, alles Gelernte bleibt. Je Ast kommen 20 neue Felder dazu (Wunsch des Nutzers), alle stehen in `docs/WISSEN-PLAN.md`.
+- Grundkurs: Die ersten beiden Felder je Kette kosten nur noch eine Weisheit, das dritte und die Krone zusätzlich Goldnüsse wie heute. Aufbau- und Meisterkurs kosten immer beides.
+- Weisheiten gibt es je Level und neu je Medaille.
+- Die Funktionen denkt Claude aus, ChatGPT zeichnet nur.
 
 ## 5. Sofort-Affen
 
@@ -70,7 +72,7 @@ Dazu kommen die beiden schon geplanten: Wipfelbrücken und Gelee-Fabrik (beide E
 
 ## 7. Reihenfolge
 
-1. Goldnüsse je Runde, Helden freikaufen, Akademie, Sofort-Affen mit einfachem Aussehen
-2. Startmenü, Reiter und Übergänge nach den Zeichnungen (Bild 45 bis 54)
+1. Goldnüsse je Runde, Helden freikaufen, Sofort-Affen, danach die Akademie mit 120 neuen Feldern in zwei Etappen (Aufbaukurs, Meisterkurs), alles erst mit einfachem Aussehen
+2. Startmenü, Reiter und Übergänge nach den Zeichnungen (Bild 45 bis 54) und Symbole der Akademie (Bild 65 bis 72)
 3. Neue Karten in drei Etappen nach den Zeichnungen (Bild 55 bis 64)
 4. Danach weiter mit Schritt 8 (restliche Endformen, Aussehen-Laden, Feinschliff) und Schritt 9 (Koop)
