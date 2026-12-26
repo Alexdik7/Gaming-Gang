@@ -32,4 +32,8 @@ export const QUITTUNG = {
   topf: { prefix: 'rcpt:shop:topf:', cent: -SHOP.topf.cent, text: 'Eck 24 · Terrakottatopf' },
   /** M08: Else zahlt für den Bilderrahmen – genau einmal, bei der Übergabe an der Fotowand */
   rahmen: { id: 'rcpt:m08:rahmen', cent: 2500, text: 'Else · Bilderrahmen zum Café' },
+  /** M11: zwei Musteraufträge mit Mo – genau einmal, beim Abholen der Quittungen */
+  muster2: { id: 'rcpt:m11:muster', cent: 4000, text: 'Zwei Musteraufträge mit Mo' },
+  /** M16: erste Auslage am Marktstand – genau einmal */
+  auslage: { id: 'rcpt:m16:auslage', cent: 6000, text: 'Nordmarkt · erste Auslage am Stand' },
 } as const;

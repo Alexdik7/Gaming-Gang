@@ -8,14 +8,24 @@ import { createKalle } from './kalle';
 import { Mensch, type Bestand, type FigurId } from './mensch';
 
 type Wer = NpcId | 'du';
-const FIGUR: Partial<Record<Wer, FigurId>> = { mo: 'mo', benno: 'benno', paula: 'paula', mira: 'spieler_c', else: 'spieler_c' };
+const FIGUR: Partial<Record<Wer, FigurId>> = { mo: 'mo', benno: 'benno', paula: 'paula', mira: 'spieler_c', else: 'spieler_c', emre: 'spieler_a', yara: 'spieler_c', nico: 'spieler_a', levin: 'spieler_a' };
 
-/** Mira und Else haben (noch) kein eigenes Modell: Vorlage C mit eigener Kleidung, Frisur und Größe. */
-export const LEIH: Record<'mira' | 'else', { look: Appearance; farben: Record<string, string> }> = {
+/** Nachbarn ohne eigenes Modell: Vorlage A oder C mit eigener Kleidung, Frisur und Größe (Farben nach Baubuch 04-E/04-F). */
+export type LeihId = 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin';
+export const istLeih = (id: string): id is LeihId => id === 'mira' || id === 'else' || id === 'emre' || id === 'yara' || id === 'nico' || id === 'levin';
+export const LEIH: Record<LeihId, { look: Appearance; farben: Record<string, string> }> = {
   mira: { look: { template: 'C', name: 'Mira', anrede: 'sie', haut: 2, frisur: 'geschoren', haarfarbe: 2, augen: 0, bart: 'kein', brille: false, statur: 0.3, groesse: 1.74, jacke: 1, hose: 1, schuhe: 1 },
     farben: { jacke: '#295357', hose: '#2f5a5e', haar: '#6b2f1c', schuhe: '#3a2c22' } },
   else: { look: { template: 'C', name: 'Else', anrede: 'sie', haut: 1, frisur: 'dutt', haarfarbe: 0, augen: 0, bart: 'kein', brille: true, statur: 0.6, groesse: 1.6, jacke: 1, hose: 1, schuhe: 1 },
     farben: { jacke: '#A47791', hose: '#5b5560', haar: '#c9c4bb', schuhe: '#4a3a30' } },
+  emre: { look: { template: 'A', name: 'Emre', anrede: 'er', haut: 2, frisur: 'geschoren', haarfarbe: 0, augen: 0, bart: 'vollbart_kurz', brille: false, statur: 0.25, groesse: 1.84, jacke: 0, hose: 0, schuhe: 0 },
+    farben: { jacke: '#4A5A6B', hose: '#2c333b', haar: '#1d1a18', schuhe: '#2a2420' } },
+  yara: { look: { template: 'C', name: 'Yara', anrede: 'sie', haut: 3, frisur: 'locken_offen', haarfarbe: 0, augen: 0, bart: 'kein', brille: false, statur: 0.1, groesse: 1.72, jacke: 1, hose: 1, schuhe: 1 },
+    farben: { jacke: '#6B3A5B', hose: '#C9973F', haar: '#1a1412', schuhe: '#3a2a22' } },
+  nico: { look: { template: 'A', name: 'Nico', anrede: 'er', haut: 1, frisur: 'locken_kurz', haarfarbe: 1, augen: 0, bart: 'kein', brille: false, statur: -0.2, groesse: 1.82, jacke: 0, hose: 0, schuhe: 0 },
+    farben: { jacke: '#E8762B', hose: '#2f3a44', haar: '#b8894a', schuhe: '#e9e2d2' } },
+  levin: { look: { template: 'A', name: 'Levin', anrede: 'er', haut: 1, frisur: 'geschoren', haarfarbe: 1, augen: 0, bart: 'kein', brille: false, statur: 0.45, groesse: 1.76, jacke: 0, hose: 0, schuhe: 0 },
+    farben: { jacke: '#A95433', hose: '#d9d2c4', haar: '#5a4632', schuhe: '#4a3a30' } },
 };
 
 function verlauf(c: CanvasRenderingContext2D, px: number): void {
@@ -72,7 +82,7 @@ export function erzeugePortraits(bestand: Bestand, bereit: () => Promise<void>, 
     if (figur) {
       mensch = new Mensch(bestand, figur, { saat: 3, ohneSchatten: true });
       if (id === 'du') mensch.setLook(look);
-      else if (id === 'mira' || id === 'else') { mensch.setLook(LEIH[id].look); mensch.faerbe(LEIH[id].farben); }
+      else if (istLeih(id)) { mensch.setLook(LEIH[id].look); mensch.faerbe(LEIH[id].farben); }
       const k = mensch.k, h = k.mass.hoehe * k.skala, auge = k.mass.augenHoehe * k.skala;
       mensch.setPose({ x: 0, y: 0, z: 0 }, Math.PI - 0.32);          // leicht abgewandt, Blick zur Kamera
       cam.position.set(0.06, auge - 0.03, 1.5 * h / 1.78); cam.lookAt(0, auge - 0.085 * h / 1.78, 0);
@@ -103,7 +113,7 @@ export function erzeugePortraits(bestand: Bestand, bereit: () => Promise<void>, 
     if (!p) {
       const figur: FigurId | null = id === 'du' ? (look ? (look.template === 'C' ? 'spieler_c' : 'spieler_a') : 'ankunft') : FIGUR[id] ?? null;
       p = kette.then(async () => {
-        if (id === 'wilhelm') return schattenriss(groesse);
+        if (id === 'wilhelm' || id === 'marktmeister') return schattenriss(groesse);
         await bereit();
         if (figur) await lade(figur);
         return male(id, groesse, look, figur);

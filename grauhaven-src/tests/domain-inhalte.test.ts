@@ -185,8 +185,10 @@ describe('Ziele, Wegpunkt und Missionsziel', () => {
     }
     if (step === 'frei') {
       expect(aktuell).toEqual([]); expect(weg).toBeNull();
-      expect(ziele.map(z => z.id)).toEqual(expect.arrayContaining(['ziel:benno', 'ziel:mo', 'ziel:bett', 'ziel:kasse', 'ziel:fensterbank', 'ziel:mira', 'ziel:verkleidung', 'ziel:halt', 'ziel:spiegel', 'ziel:tisch']));
+      // nach M16 stehst du am Marktstand
+      expect(ziele.map(z => z.id)).toEqual(expect.arrayContaining(['ziel:benno', 'ziel:mo', 'ziel:bett', 'ziel:kasse', 'ziel:fensterbank', 'ziel:mira', 'ziel:verkleidung', 'ziel:halt', 'ziel:spiegel', 'ziel:tisch', 'ziel:stand', 'ziel:else', 'ziel:levin']));
       expect(ziele.find(z => z.id === 'ziel:benno')?.action).toEqual({ do: 'cmd', cmd: { t: 'Talk', npc: 'benno' } });
+      expect(ziele.find(z => z.id === 'ziel:stand')?.action).toMatchObject({ do: 'hint' });
       expect(ziele.find(z => z.id === 'ziel:bett')?.action).toEqual({ do: 'ui', screen: 'bett' });
       expect(ziele.find(z => z.id === 'ziel:kasse')?.action).toEqual({ do: 'ui', screen: 'shop' });
       expect(ziele.find(z => z.id === 'ziel:werkstatt')).toBeUndefined();   // das Tor ist offen, Mira steht davor
@@ -240,9 +242,10 @@ describe('Kiezphone', () => {
     expect(zieleApp(ende).filter(z => z.status === 'aktiv').map(z => z.id)).toEqual(['M07']);
     const fertig = spieleBis('frei').s;
     expect(zieleApp(fertig).filter(z => z.status === 'aktiv')).toEqual([]);
-    expect(zieleApp(fertig).filter(z => z.status === 'erledigt')).toHaveLength(10);
+    expect(zieleApp(fertig).filter(z => z.status === 'erledigt')).toHaveLength(16);
     expect(rucksackApp(fertig).map(r => r.item)).toEqual(expect.arrayContaining(['rad', 'gruenderfoto', 'ankerschluessel']));
-    expect(berichtApp(fertig).ende).toBe(11800);
+    expect(berichtApp(fertig).ende).toBe(21800);                  // 118 + 40 (Musteraufträge) + 60 (erste Auslage)
+    expect(kontakteApp(fertig).map(k => k.id)).toEqual(expect.arrayContaining(['emre', 'yara', 'nico', 'marktmeister']));
     expect(berichtApp(ende)).toMatchObject({ start: 8000, einnahmen: 1300, ende: 9300 });
     expect(berichtApp(ende).buchungen.map(q => q.id)).toEqual(['rcpt:m01:umschlag', 'rcpt:order:benno-001']);
   });

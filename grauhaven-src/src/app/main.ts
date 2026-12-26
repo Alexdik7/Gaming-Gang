@@ -12,7 +12,7 @@ import type {
 import { SIM } from '../domain/sim';
 import { doorOpen } from '../domain/tueren';
 import { createWorld } from '../world/world';
-import { POINTS, ZONES, SURFACES, NPC_YAW } from '../world/layout';
+import { POINTS, ZONES, SURFACES, NPC_YAW, viertelNr } from '../world/layout';
 import { createIdbStore } from '../storage/idb';
 import { createBoot } from '../session/session';
 import { bindLifecycle } from '../session/lebenszyklus';
@@ -21,7 +21,7 @@ import { createStage } from '../render/stage';
 import { createBlock } from '../render/block/index';
 import { buildRad } from '../render/block/rad';
 import { RAD_SITZ } from '../render/figures/anim';
-import { radModus, radOrt, zahl, FLAG } from '../domain/regeln';
+import { radModus, radOrt, zahl, FLAG, WETTE } from '../domain/regeln';
 import { HINWEIS } from '../content/texte';
 import { createFigures } from '../render/figures/index';
 import { createProps } from '../render/props/index';
@@ -35,14 +35,14 @@ import { createHost } from './host';
 import { installDev } from './dev';
 import { showBoot, showFatal } from './boot';
 
-export const APP_VERSION = '0.2.1';
+export const APP_VERSION = '0.3.0';
 
 /** Alles, was die Regie und die Hilfsdateien der App brauchen. */
 export interface App {
   stage: StageApi; block: BlockApi; figures: FiguresApi; props: PropsApi; rig: CameraRigApi; input: InputApi; ui: UiApi;
   audio: AudioApi; world: World;
   session: SessionApi | null;
-  player: FigureApi | null; mo: FigureApi; benno: FigureApi; mira: FigureApi; els: FigureApi; kalle: KalleApi;
+  player: FigureApi | null; mo: FigureApi; benno: FigureApi; mira: FigureApi; els: FigureApi; emre: FigureApi; yara: FigureApi; nico: FigureApi; levin: FigureApi; kalle: KalleApi;
   /** Figuren, die gerade von einer Szene geführt werden (die Schleife lässt sie in Ruhe) */
   gefuehrt: Set<string>;
   /** Blick der Spielfigur (yaw) im Bild; die Schleife setzt ihn, Szenen dürfen ihn übersteuern */
@@ -77,8 +77,11 @@ async function start(): Promise<void> {
   await figures.preload();
   const mo = figures.createNpc('mo'); const benno = figures.createNpc('benno'); const kalle = figures.createKalle();
   const mira = figures.createNpc('mira'); const els = figures.createNpc('else'); const rad = buildRad();
-  stage.scene.add(mo.root, benno.root, kalle.root, mira.root, els.root, rad.root);
-  mo.setVisible(false); mira.setVisible(false); els.setVisible(false);
+  // Etappe 2 Teil 2: vier neue Leute und Nicos Rad für die Wette
+  const emre = figures.createNpc('emre'); const yara = figures.createNpc('yara'); const nico = figures.createNpc('nico'); const levin = figures.createNpc('levin'); const rad2 = buildRad();
+  stage.scene.add(mo.root, benno.root, kalle.root, mira.root, els.root, rad.root, emre.root, yara.root, nico.root, levin.root, rad2.root);
+  mo.setVisible(false); mira.setVisible(false); els.setVisible(false); rad2.root.visible = false;
+  for (const f of [emre, yara, nico, levin]) f.setVisible(false);
   const rig = createCameraRig(stage.camera, world);
   const input = createInput(canvas, uiRoot);
   const ui = createUi();
@@ -86,7 +89,7 @@ async function start(): Promise<void> {
   const sessionBoot = createBoot({ sim: SIM, world, store });
 
   const app: App = {
-    stage, block, figures, props, rig, input, ui, audio, world, session: null, player: null, mo, benno, mira, els, kalle,
+    stage, block, figures, props, rig, input, ui, audio, world, session: null, player: null, mo, benno, mira, els, emre, yara, nico, levin, kalle,
     gefuehrt: new Set(), regie: null as unknown as Regie, titel: true,
     setPlayerLook, send, walkTo, stopWalk, snap,
     stelle(p: Vec3 | null, yaw = 0) { figurOrt = p ? { ...p } : null; figurYaw = yaw; if (p && app.player) app.player.setPose(p, yaw); },
@@ -385,9 +388,9 @@ async function start(): Promise<void> {
       }
       // Rad: steht am Platz, wird rechts geschoben oder gefahren (dann neigt es sich in die Kurve)
       {
-        const rm = radModus(st); const hier = cur.x > 150;
+        const rm = radModus(st); const hier = viertelNr(cur.x);
         if (rm === '' || st.flags[FLAG.szene] === 's_fahrt') rad.root.visible = false;
-        else if (rm === 'steht') { const o = radOrt(st); rad.root.visible = (o.x > 150) === hier; rad.setze(o.x, o.y, o.z, zahl(st, FLAG.radYaw), 0.14); radNeig = 0; }
+        else if (rm === 'steht') { const o = radOrt(st); rad.root.visible = viertelNr(o.x) === hier; rad.setze(o.x, o.y, o.z, zahl(st, FLAG.radYaw), 0.14); radNeig = 0; }
         else {
           rad.root.visible = true;
           const dreh = dt > 0 ? Math.atan2(Math.sin(radYaw - radVor), Math.cos(radYaw - radVor)) / dt : 0; radVor = radYaw;
@@ -417,6 +420,23 @@ async function start(): Promise<void> {
       }
       // Nachbarn: stehen, wo die Welt sie hinstellt, und schauen her
       place(benno, 'benno', st, 'lehnen'); place(mo, 'mo', st, 'stehen'); place(mira, 'mira', st, 'lehnen'); place(els, 'else', st, 'stehen');
+      place(emre, 'emre', st, 'stehen'); place(yara, 'yara', st, 'stehen'); place(levin, 'levin', st, 'stehen');
+      // Nico: steht am Verleih oder am Tor – während der Wette sitzt er auf dem Rad und fährt den Radweg entlang
+      if (st.mission.step === 'm14.wette' && !app.gefuehrt.has('nico')) {
+        const np = world.npcPos('nico', st);
+        if (np) {
+          nicoX = Math.abs(np.x - nicoX) > 8 ? np.x : nicoX + (np.x - nicoX) * Math.min(1, dt * 9);
+          const rollt = zahl(st, FLAG.wetteT) > WETTE.vorlauf && np.x < POINTS['p:wette_ziel']!.x;
+          sitz2.x = nicoX; sitz2.y = np.y + RAD_SITZ; sitz2.z = np.z;
+          nico.setVisible(true); da.nico = true; nico.setBase('rad'); nico.setPose(sitz2, Math.PI / 2); nico.setMotion(0, false, 0); nico.lookAt(null);
+          rad2.root.visible = true; rad2.setze(nicoX, np.y, np.z, Math.PI / 2, rollt ? 0 : 0.05);
+        }
+      } else {
+        place(nico, 'nico', st, 'stehen');
+        // sein Rad lehnt neben ihm am Tor, sobald die Wette vorbei ist
+        const amTor = da.nico && st.mission.done.includes('M14') && cur.x > 1270; rad2.root.visible = amTor;
+        if (amTor) { const t = POINTS['n:nico_pier']!; rad2.setze(t.x + 1.3, 0, t.z - 0.9, Math.PI * 0.4, 0.14); }
+      }
       if (!app.gefuehrt.has('kalle')) { const kp = world.npcPos('kalle', st); kalle.setVisible(!!kp); if (kp && (kp.x !== kalleP.x || kp.y !== kalleP.y || kp.z !== kalleP.z)) { kalleP.x = kp.x; kalleP.y = kp.y; kalleP.z = kp.z; kalle.perch(kp, kp.x < 0.2 && kp.y < 10.2 ? Math.PI / 2 : Math.PI * 0.6); } }
       zielT -= dt; if (zielT <= 0) { zielT = 0.12; updateTargets(st); }
       updateMarkers(st);
@@ -436,13 +456,15 @@ async function start(): Promise<void> {
     stage.setFocus(session ? cur : POINTS['p:start']);
     block.update(dt, frame); props.update(dt, frame); stage.update(dt, frame);
     app.player?.update(dt); if (da.benno) benno.update(dt); if (da.mo) mo.update(dt); if (da.mira) mira.update(dt); if (da.else) els.update(dt); kalle.update(dt);
+    if (da.emre) emre.update(dt); if (da.yara) yara.update(dt); if (da.nico) nico.update(dt); if (da.levin) levin.update(dt);
     stage.render(dt);
   }
-  const kalleP = { x: NaN, y: 0, z: 0 }; const da = { mo: false, benno: false, mira: false, else: false }; const kopf = { x: 0, y: 0, z: 0 };
+  const kalleP = { x: NaN, y: 0, z: 0 }; const da = { mo: false, benno: false, mira: false, else: false, emre: false, yara: false, nico: false, levin: false };
+  const sitz2 = { x: 0, y: 0, z: 0 }; let nicoX = 0; const kopf = { x: 0, y: 0, z: 0 };
   const sitz = { x: 0, y: 0, z: 0 }; let radYaw = 0, radVor = 0, radNeig = 0;
   /** Blickrichtung eines Standplatzes: der Punkt aus dem Bauplan, an dem die Figur steht. */
   const yawAm = (p: Vec3): number => { for (const k in NPC_YAW) { const q = POINTS[k]; if (q && Math.abs(q.x - p.x) < 0.05 && Math.abs(q.z - p.z) < 0.05 && Math.abs(q.y - p.y) < 0.5) return NPC_YAW[k] ?? 0; } return 0; };
-  function place(f: FigureApi, id: 'mo' | 'benno' | 'mira' | 'else', st: GameState, base: 'lehnen' | 'stehen'): void {
+  function place(f: FigureApi, id: keyof typeof da, st: GameState, base: 'lehnen' | 'stehen'): void {
     if (app.gefuehrt.has(id)) { da[id] = true; return; }
     const p = world.npcPos(id, st); const hier = !!p && Math.abs(p.y - cur.y) < 6 && Math.hypot(p.x - cur.x, p.z - cur.z) < 40;
     da[id] = hier;

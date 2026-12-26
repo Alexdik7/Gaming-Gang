@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { bake, canvasTex, mat, rng, std } from '../kit';
-import { B, HALT_OST } from '../../world/layout';
+import { B, HALT_OST, haltBei } from '../../world/layout';
 import type { FrameCtx, TramApi } from '../../app/contracts';
 import type { Vec3 } from '../../domain/types';
 import { am } from './aussen-material';
@@ -190,7 +190,7 @@ export function createTram(): Bahn {
         if (f.state.mission.done.indexOf('M01') < 0) return;
         pause -= dt; if (pause > 0) return;
         const pz = f.playerPos.z; if (pz > B.gleisbett.z0 - 0.3 && pz < B.gleisbett.z1 + 0.3) return;
-        ost = f.playerPos.x > 150 ? HALT_OST.nordmarkt : 0;
+        ost = HALT_OST[haltBei(f.playerPos.x)];
         modus = 'durch'; tempo = 9; tuer = tuerZiel = 0; tuerStellen(); root.visible = true; stelle(78, z2, true); return;
       }
       const g = f.glow < 0 ? 0 : f.glow > 1 ? 1 : f.glow; lack.emissiveIntensity = 0.06 + 0.3 * g; schein.opacity = 0.12 + 0.4 * g;

@@ -40,13 +40,30 @@ export const FLAG = {
   rahmen: 'rahmenHaengt',     // true: Elses Rahmen hängt an der Fotowand
   fach: 'fachOffen',          // true: Fach hinter der Verkleidung ist offen
   wand: 'wand',               // FinishId der Wandfarbe in der Dachwohnung ('' = wie vorgefunden)
-  rang: 'rang',               // 2 ab M10
+  rang: 'rang',               // 2 ab M10, 3 ab M15
+  // Etappe 2 Teil 2
+  m11Du: 'm11Du',             // 'mira' | 'haus': welchen der zwei Aufträge du selbst trägst
+  lehrling: 'moLehrling',     // true ab M11
+  plan: 'arbeitsplan',        // true ab M12
+  schildFarbe: 'schildFarbe', // Farbe des Ladenschilds (content/aufgaben.ts)
+  schild: 'schildHaengt',     // true: Der Entwurf hängt im Schaufenster von Eck 24
+  etiketten: 'etiketten',     // true ab M13
+  nicoX: 'nicoX',             // Nicos Stelle auf dem Radweg während der Wette
+  wetteT: 'wetteT',           // Sekunden seit dem Start der Wette
+  wette: 'wette',             // 'sieg' | 'revanche' nach M14
+  kurier: 'kurier',           // true ab M14
+  stand: 'marktstand',        // '' | 'gebucht' | 'besetzt'
+  wunsch: 'wunsch',           // Bits: 1 Else gefragt, 2 Levin gefragt
+  auslage: 'auslage',         // ausgelegte Sorten, z. B. '001+007'
+  bewertung: 'bewertungen',   // true ab M16
 } as const;
 
 /** Rad: Höchsttempo, Beschleunigung, Ausrollen, Bremse (m/s, m/s²) und Lenkrate (rad/s). */
 export const RAD = { tempo: 6.4, eile: 7.8, schub: 3.6, rollen: 1.5, bremse: 9, lenk: 2.7, schieben: 1.6, schiebenEile: 2.7, greif: 2.4, seite: 0.48 } as const;
 /** Fahrzeit der Kiezbahn zwischen zwei Haltestellen in Spielminuten. */
 export const BAHN_MINUTEN = 14;
+/** Nicos Wette (M14): sein Tempo in m/s, Vorsprung für dich in Sekunden, ab wie vielen Metern vor dem Ziel du angekommen bist. */
+export const WETTE = { tempo: 5.2, vorlauf: 1.5, nah: 6 } as const;
 /** So nah an der Haltestelle (m) darf man einsteigen; so nah endet M07. */
 export const HALT_NAH = 5.5;
 export function radModus(s: GameState): import('./types').BikeMode {

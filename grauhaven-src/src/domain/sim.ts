@@ -1,21 +1,21 @@
 /**
- * SIMULATION der Etappen 1 und 2 Teil 1 (Missionen M01–M10). Rein: kein DOM, kein Three, kein Date.now, kein Math.random.
+ * SIMULATION der Etappen 1 und 2 Teil 1 und 2 (Missionen M01–M16). Rein: kein DOM, kein Three, kein Date.now, kein Math.random.
  * Zeit kommt nur aus state.clock, Zufall nur aus state.seed. Jede Änderung läuft über apply() oder tick().
  * apply() prüft zuerst alles und ändert erst danach – bei einer Ablehnung bleibt der Zustand unberührt.
  */
 import type {
   CmdResult, Command, CommandBody, GameEvent, GameState, ItemId, MissionId, MoveInput, NpcId, PhoneApp, Reason,
-  SceneId, StepId, Target, Vec3, Waypoint, WorldQuery, IconId, TargetAction, TargetKind, HofWeg, StopId,
+  SceneId, StepId, Target, Vec3, Waypoint, WorldQuery, IconId, TargetAction, TargetKind, HofWeg, StopId, AssignId,
 } from './types';
 import { SCHEMA_VERSION, STEP, WORLD_ID } from './types';
 import type { GoalInfo, SimApi } from '../app/contracts';
 import { FLAG_DACH_OFFEN } from './tueren';
-import { DOORS, NAV_NODES, POINTS, ZONES, shopOpenAt } from '../world/layout';
+import { DOORS, NAV_NODES, POINTS, VIERTEL_ZONE, ZONES, haltBei, shopOpenAt, viertelNr } from '../world/layout';
 import { buchbar, buche } from './geld';
 import {
   FLAG, GEH_TEMPO, MAX_GESEHEN, REICHWEITE_KALLE, REICHWEITE_OBJEKT, REICHWEITE_PERSON, SCHRITTE_JE_2_MIN, SCHRITT_LAENGE,
   SPRINT_TEMPO, START_MINUTE, TUER_ABSTAND, WECK_MINUTE, abstand, augen, hat, inReichweite, quittung, szeneOffen, zahl,
-  BAHN_MINUTEN, HALT_NAH, RAD, radModus, radOrt,
+  BAHN_MINUTEN, HALT_NAH, RAD, WETTE, radModus, radOrt,
 } from './regeln';
 import { validate } from './pruefung';
 import { MISSIONEN, SCHRITTE, ZIEL_SONDER, missionVon, schrittIndex } from '../content/missionen';
@@ -24,7 +24,8 @@ import { AUFTRAG_BENNO, QUITTUNG, SHOP, neuerAuftragBenno } from '../content/sho
 import { KONTAKTE } from '../content/kontakte';
 import { istHerkunft } from '../content/herkunft';
 import { pruefeLook } from '../content/editor';
-import { FINISH, HALTE, HINWEIS, NACHRICHTEN, RAENGE, SZENEN_IDS, ZEILEN, ZIEL_TEXT, gespraech } from '../content/texte';
+import { FINISH, HALTE, HINWEIS, NACHRICHTEN, RAENGE, SZENEN_IDS, ZEILEN, ZIEL_TEXT, gespraech, istRedner, linieZwischen } from '../content/texte';
+import { pruefeAufgabe } from '../content/aufgaben';
 import type { NachrichtDef, NachrichtId, ZeilenKey } from '../content/texte';
 
 /* ------------------------------ Bausteine ------------------------------ */
@@ -131,9 +132,11 @@ const musterFehlt = (s: GameState): boolean => fertig(s, 'M05') && !fertig(s, 'M
 
 const istInnen = (zone: string): boolean => ZONES.some(z => z.id === zone && z.innen);
 /** Haltestelle des Stadtteils, in dem ein Punkt liegt. */
-const halteVon = (p: Vec3): StopId => (p.x > 150 ? 'nordmarkt' : 'kiezstrasse');
+const halteVon = (p: Vec3): StopId => haltBei(p.x);
 const HALT_PUNKT: Record<StopId, { schild: string; ankunft: string }> = {
   kiezstrasse: { schild: 'p:halt', ankunft: 'p:start' }, nordmarkt: { schild: 'p:halt_nord', ankunft: 'p:ankunft_nord' },
+  werftkai: { schild: 'p:halt_werft', ankunft: 'p:ankunft_werft' }, speicherbogen: { schild: 'p:halt_bogen', ankunft: 'p:ankunft_bogen' },
+  suedstrand: { schild: 'p:halt_strand', ankunft: 'p:ankunft_strand' }, rummelpier: { schild: 'p:halt_pier', ankunft: 'p:ankunft_pier' },
 };
 const radDabei = (s: GameState): boolean => { const m = radModus(s); return m === 'schiebt' || m === 'faehrt'; };
 function setzeRad(s: GameState, mode: 'steht' | 'schiebt' | 'faehrt', ev: GameEvent[]): void {
@@ -225,6 +228,9 @@ function fuehreAus(s: GameState, c: CommandBody, w: WorldQuery): CmdResult {
     case 'TurnPhoto': return turnPhoto(s, w);
     case 'ChooseFinish': return chooseFinish(s, c.farbe);
     case 'AcceptAnchorKey': return acceptAnchorKey(s, w);
+    case 'Assign': return assign(s, w, c.was, c.wahl);
+    case 'Meet': return meet(s, w, c.npc);
+    case 'Act': return act(s, w, c.was);
     case 'SetCamera': return setCamera(s, c.choice);
     case 'SetSetting': return setSetting(s, c.key, c.value);
     default: return nein('unbekannt', HINWEIS.unbekannt);
@@ -586,7 +592,7 @@ function buyItem(s: GameState, w: WorldQuery, item: string): CmdResult {
 
 function talk(s: GameState, w: WorldQuery, npc: NpcId): CmdResult {
   const g = sperre(s); if (g) return g;
-  if (npc !== 'mo' && npc !== 'benno' && npc !== 'kalle' && npc !== 'mira' && npc !== 'else') return nein('unbekannt', HINWEIS.personStumm);
+  if (!istRedner(npc)) return nein('unbekannt', HINWEIS.personStumm);
   if (npc === 'mo' && s.mission.step === 'm03.tuer') return nein('falscher_schritt', HINWEIS.moKlopft);
   const name = KONTAKTE[npc].name;
   const n = beiPerson(s, w, npc, HINWEIS.personWeit(name), HINWEIS.personSicht(name)); if (n) return n;
@@ -657,11 +663,16 @@ function bike(s: GameState, w: WorldQuery, tun: unknown): CmdResult {
 
 function rideTram(s: GameState, w: WorldQuery, nach: unknown): CmdResult {
   const g = sperre(s); if (g) return g;
-  if (nach !== 'kiezstrasse' && nach !== 'nordmarkt') return nein('unbekannt', HINWEIS.bahnUnbekannt);
+  if (typeof nach !== 'string' || !Object.prototype.hasOwnProperty.call(HALT_PUNKT, nach)) return nein('unbekannt', HINWEIS.bahnUnbekannt);
+  const zielHalt = nach as StopId;
   if (idx(s.mission.step) < idx('m08.fahrt')) return nein('falscher_schritt', HINWEIS.bahnNochNicht);
+  if (s.mission.step === 'm14.wette') return nein('falscher_schritt', HINWEIS.bahnWette);
   const von = halteVon(s.player.pos);
-  if (von === nach) return nein('schon_erledigt', HINWEIS.bahnHier);
-  const schild = punkt(w, HALT_PUNKT[von].schild), ziel = punkt(w, HALT_PUNKT[nach].ankunft);
+  if (von === zielHalt) return nein('schon_erledigt', HINWEIS.bahnHier);
+  // Die Strecken zu Werftkai, Speicherbogen und Südstrand werden mit Kapitel 2 frei (nach den Aufträgen mit Mo).
+  if (zielHalt !== 'kiezstrasse' && zielHalt !== 'nordmarkt' && idx(s.mission.step) < idx('m12.fahrt')) return nein('falscher_schritt', HINWEIS.bahnSpaeter);
+  if (!linieZwischen(von, zielHalt)) return nein('ungueltig', HINWEIS.bahnLinie);
+  const schild = punkt(w, HALT_PUNKT[von].schild), ziel = punkt(w, HALT_PUNKT[zielHalt].ankunft);
   if (!schild || !ziel) return nein('unbekannt', HINWEIS.unbekannt);
   if (Math.abs(s.player.pos.y) > 1 || abstand(s.player.pos, schild) > HALT_NAH + 2) return nein('zu_weit', HINWEIS.bahnWeit);
   const ev: GameEvent[] = [];
@@ -669,7 +680,7 @@ function rideTram(s: GameState, w: WorldQuery, nach: unknown): CmdResult {
   if (radModus(s) === 'faehrt') setzeRad(s, 'schiebt', ev);
   s.player.pos = kopie(ziel); s.player.safe = kopie(ziel); s.player.yaw = 0;
   if (s.flags[FLAG.uhr] === true) { s.clock.minute = (s.clock.minute + BAHN_MINUTEN) % 1440; s.clock.total += BAHN_MINUTEN; }
-  ev.push({ t: 'tram', von, nach });
+  ev.push({ t: 'tram', von, nach: zielHalt });
   s.flags[FLAG.szene] = 's_fahrt'; ev.push({ t: 'scene', scene: 's_fahrt' });
   return ja(ev);
 }
@@ -749,9 +760,170 @@ function acceptAnchorKey(s: GameState, w: WorldQuery): CmdResult {
   gib(s, 'ankerschluessel', 1, ev);
   s.flags[FLAG.rang] = 2; ev.push({ t: 'rank', rang: 2, titel: RAENGE[1] });
   schliesseAb(s, 'M10', ev);
-  setzeSchritt(s, 'frei', ev);
+  setzeSchritt(s, 'm11.mo', ev);
+  sende(s, 'msg:mo:hof', false, ev);
   s.flags[FLAG.szene] = 's10_benno'; ev.push({ t: 'scene', scene: 's10_benno' });
   return ja(ev);
+}
+
+/* ------------------------ Etappe 2 Teil 2: Befehle ------------------------ */
+
+/** Erstes Ansprechen in M11–M16: Mo im Hof, Benno (Quittungen), Emre, Yara, Nico, die zwei Besucher am Markt. */
+function meet(s: GameState, w: WorldQuery, npc: unknown): CmdResult {
+  const g = sperre(s); if (g) return g;
+  if (npc !== 'mo' && npc !== 'benno' && npc !== 'emre' && npc !== 'yara' && npc !== 'nico' && npc !== 'else' && npc !== 'levin') return nein('unbekannt', HINWEIS.personStumm);
+  const st = s.mission.step; const name = KONTAKTE[npc].name; const ev: GameEvent[] = [];
+  /** null = du bist dran und stehst davor; sonst der Grund, warum es (noch) nicht geht */
+  const dran = (soll: StepId, frueh?: string): CmdResult | null => {
+    if (st !== soll) return idx(st) > idx(soll) ? schon() : zuFrueh(s, frueh);
+    return beiPerson(s, w, npc, HINWEIS.personWeit(name), HINWEIS.personSicht(name));
+  };
+  const szene = (id: SceneId): void => { s.flags[FLAG.szene] = id; ev.push({ t: 'scene', scene: id }); };
+  switch (npc) {
+    case 'mo': {
+      const d = dran('m11.mo', HINWEIS.moNochNicht); if (d) return d;
+      setzeSchritt(s, 'm11.plan', ev); ev.push(zeile('m11.mo.los'));
+      return ja(ev);
+    }
+    case 'benno': {
+      const d = dran('m11.quittung', HINWEIS.quittungFrueh); if (d) return d;
+      if (buchbar(s, QUITTUNG.muster2.id, QUITTUNG.muster2.cent)) return schon();
+      const b = buche(s, QUITTUNG.muster2.id, QUITTUNG.muster2.cent, QUITTUNG.muster2.text);
+      if (b.ok) ev.push(b.event);
+      s.flags[FLAG.lehrling] = true;
+      sende(s, 'msg:mo:werft', false, ev);
+      schliesseAb(s, 'M11', ev); setzeSchritt(s, 'm12.fahrt', ev); szene('s11_mo');
+      return ja(ev);
+    }
+    case 'emre': {
+      const d = dran('m12.emre'); if (d) return d;
+      kenne(s, 'emre', ev); setzeSchritt(s, 'm12.karten', ev); szene('s12_emre');
+      return ja(ev);
+    }
+    case 'yara': {
+      const d = dran('m13.yara'); if (d) return d;
+      kenne(s, 'yara', ev); setzeSchritt(s, 'm13.farbe', ev); szene('s13_yara');
+      return ja(ev);
+    }
+    case 'nico': {
+      const d = dran('m14.nico'); if (d) return d;
+      kenne(s, 'nico', ev);
+      s.flags[FLAG.nicoX] = POINTS['p:wette_start']!.x; s.flags[FLAG.wetteT] = 0;
+      setzeSchritt(s, 'm14.wette', ev); szene('s14_nico');
+      return ja(ev);
+    }
+    default: {
+      const bit = npc === 'else' ? 1 : 2; const bisher = zahl(s, FLAG.wunsch);
+      if (st !== 'm16.besucher') return idx(st) > idx('m16.besucher') ? schon() : zuFrueh(s);
+      if (bisher & bit) return nein('schon_erledigt', HINWEIS.wunschSchon(name));
+      const n = beiPerson(s, w, npc, HINWEIS.personWeit(name), HINWEIS.personSicht(name)); if (n) return n;
+      kenne(s, npc, ev);
+      s.flags[FLAG.wunsch] = bisher | bit;
+      ev.push(zeile(npc === 'else' ? 'm16.else.wunsch' : 'm16.levin.wunsch'));
+      if ((bisher | bit) === 3) setzeSchritt(s, 'm16.sortiment', ev);
+      return ja(ev);
+    }
+  }
+}
+
+const AUFGABE_SCHRITT: Record<AssignId, StepId> = { m11: 'm11.plan', m12: 'm12.karten', m13: 'm13.farbe', m16: 'm16.sortiment' };
+const AUFGABE_BEI: Record<AssignId, NpcId | null> = { m11: 'mo', m12: 'emre', m13: 'yara', m16: null };
+
+/** Karten-Aufgaben (content/aufgaben.ts). Eine falsche Antwort ändert nichts und kostet nichts. */
+function assign(s: GameState, w: WorldQuery, was: unknown, wahl: unknown): CmdResult {
+  const g = sperre(s); if (g) return g;
+  if (was !== 'm11' && was !== 'm12' && was !== 'm13' && was !== 'm16') return nein('unbekannt', HINWEIS.unbekannt);
+  if (!Array.isArray(wahl) || wahl.length > 6 || wahl.some(x => typeof x !== 'string')) return nein('ungueltig', HINWEIS.unbekannt);
+  const st = s.mission.step; const soll = AUFGABE_SCHRITT[was];
+  if (st !== soll) return idx(st) > idx(soll) ? schon() : zuFrueh(s);
+  const wer = AUFGABE_BEI[was];
+  const n = wer ? beiPerson(s, w, wer, HINWEIS.personWeit(KONTAKTE[wer].name), HINWEIS.personSicht(KONTAKTE[wer].name)) : nah(s, w, 'p:marktstand', HINWEIS.standWeit);
+  if (n) return n;
+  const antwort = wahl as string[];
+  const fehler = pruefeAufgabe(was, antwort); if (fehler) return nein('ungueltig', fehler);
+  const ev: GameEvent[] = [];
+  if (was === 'm11') {
+    s.flags[FLAG.m11Du] = antwort[0] === 'du' ? 'mira' : 'haus';
+    setzeSchritt(s, 'm11.liefern', ev); ev.push(zeile('m11.mo.ab'));
+  } else if (was === 'm12') {
+    s.flags[FLAG.plan] = true;
+    sende(s, 'msg:emre:plan', false, ev); sende(s, 'msg:emre:yara', false, ev);
+    schliesseAb(s, 'M12', ev); setzeSchritt(s, 'm13.fahrt', ev); ev.push(zeile('m12.emre.danke'));
+  } else if (was === 'm13') {
+    s.flags[FLAG.schildFarbe] = antwort[0]!;
+    gib(s, 'schildentwurf', 1, ev);
+    setzeSchritt(s, 'm13.schild', ev); ev.push(zeile('m13.yara.kern')); ev.push(zeile('m13.yara.entwurf'));
+  } else {
+    if (buchbar(s, QUITTUNG.auslage.id, QUITTUNG.auslage.cent)) return schon();
+    const b = buche(s, QUITTUNG.auslage.id, QUITTUNG.auslage.cent, QUITTUNG.auslage.text);
+    if (b.ok) ev.push(b.event);
+    s.flags[FLAG.auslage] = [...antwort].sort().join('+'); s.flags[FLAG.bewertung] = true;
+    sende(s, 'msg:yara:auslage', false, ev);
+    schliesseAb(s, 'M16', ev); setzeSchritt(s, 'frei', ev); ev.push(zeile('m16.mo.fertig'));
+  }
+  return ja(ev);
+}
+
+/** Handgriffe ohne Auswahl: Muster abgeben (M11), Entwurf ans Schaufenster (M13), Probeschicht buchen und Stand besetzen (M15). */
+function act(s: GameState, w: WorldQuery, was: unknown): CmdResult {
+  const g = sperre(s); if (g) return g;
+  const st = s.mission.step; const ev: GameEvent[] = [];
+  const dran = (soll: StepId, frueh?: string): CmdResult | null => (st === soll ? null : idx(st) > idx(soll) ? schon() : zuFrueh(s, frueh));
+  switch (was) {
+    case 'liefern': {
+      const d = dran('m11.liefern'); if (d) return d;
+      const n = s.flags[FLAG.m11Du] === 'haus' ? nah(s, w, 'p:briefkasten', HINWEIS.liefernWeit) : beiPerson(s, w, 'mira', HINWEIS.liefernWeit, HINWEIS.personSicht('Mira'));
+      if (n) return n;
+      setzeSchritt(s, 'm11.quittung', ev); ev.push(zeile('m11.du.geliefert'));
+      return ja(ev);
+    }
+    case 'schild': {
+      if (s.flags[FLAG.schild] === true) return schon();
+      const d = dran('m13.schild', HINWEIS.schildFehlt); if (d) return d;
+      const n = nah(s, w, 'p:schaufenster', HINWEIS.schaufensterWeit); if (n) return n;
+      if (hat(s, 'schildentwurf') < 1) return nein('fehlt', HINWEIS.schildFehlt);
+      gib(s, 'schildentwurf', -1, ev);
+      s.flags[FLAG.schild] = true; s.flags[FLAG.etiketten] = true;
+      sende(s, 'msg:yara:schild', false, ev); sende(s, 'msg:yara:nico', false, ev);
+      schliesseAb(s, 'M13', ev); setzeSchritt(s, 'm14.fahrt', ev); ev.push(zeile('m13.du.haengt'));
+      return ja(ev);
+    }
+    case 'buchen': {
+      const d = dran('m15.buchen', HINWEIS.buchenNochNicht); if (d) return d;
+      const n = nah(s, w, 'p:markthalle', HINWEIS.marktamtWeit); if (n) return n;
+      kenne(s, 'marktmeister', ev);
+      s.flags[FLAG.stand] = 'gebucht';
+      sende(s, 'msg:markt:1', false, ev);
+      setzeSchritt(s, 'm15.stand', ev); ev.push(zeile('m15.du.gebucht'));
+      return ja(ev);
+    }
+    case 'stand': {
+      const d = dran('m15.stand'); if (d) return d;
+      const n = nah(s, w, 'p:marktstand', HINWEIS.standWeit); if (n) return n;
+      s.flags[FLAG.stand] = 'besetzt';
+      s.flags[FLAG.rang] = 3; ev.push({ t: 'rank', rang: 3, titel: RAENGE[2] });
+      schliesseAb(s, 'M15', ev); setzeSchritt(s, 'm16.besucher', ev);
+      s.flags[FLAG.szene] = 's15_mo'; ev.push({ t: 'scene', scene: 's15_mo' });
+      return ja(ev);
+    }
+    default: return nein('unbekannt', HINWEIS.unbekannt);
+  }
+}
+
+/** Nicos Wette: Er fährt den Radweg entlang; wer zuerst am Tor ist, gewinnt. Die Mission endet in beiden Fällen. */
+function wetteTick(s: GameState, dt: number, ev: GameEvent[]): void {
+  const ziel = POINTS['p:wette_ziel']!.x;
+  const t = zahl(s, FLAG.wetteT) + dt; s.flags[FLAG.wetteT] = t;
+  const nx = zahl(s, FLAG.nicoX);
+  if (t > WETTE.vorlauf && nx < ziel) s.flags[FLAG.nicoX] = Math.min(ziel, nx + WETTE.tempo * dt);
+  if (s.player.zone !== 'suedstrand' || s.player.pos.x < ziel - WETTE.nah) return;
+  const sieg = zahl(s, FLAG.nicoX) < ziel;
+  s.flags[FLAG.wette] = sieg ? 'sieg' : 'revanche';
+  if (radModus(s) === 'faehrt') setzeRad(s, 'schiebt', ev);
+  s.flags[FLAG.kurier] = true;
+  sende(s, sieg ? 'msg:nico:sieg' : 'msg:nico:revanche', false, ev); sende(s, 'msg:mo:markt', false, ev);
+  schliesseAb(s, 'M14', ev); setzeSchritt(s, 'm15.fahrt', ev);
+  s.flags[FLAG.szene] = 's14_ziel'; ev.push({ t: 'scene', scene: 's14_ziel' });
 }
 
 function sleep(s: GameState, w: WorldQuery): CmdResult {
@@ -899,6 +1071,13 @@ function tick(s: GameState, world: WorldQuery, dt: number, move: MoveInput | nul
       }
     } else if (s.mission.step === 'm08.fahrt' && s.player.zone === 'nordmarkt') setzeSchritt(s, 'm08.else', ev);
     else if (s.mission.step === 'm09.heim' && s.player.zone === 'wohnung') setzeSchritt(s, 'm09.verkleidung', ev);
+    // Etappe 2 Teil 2
+    else if (s.mission.step === 'm11.mo') { if (!s.messages.some(m => m.id === 'msg:mo:hof')) sende(s, 'msg:mo:hof', false, ev); }
+    else if (s.mission.step === 'm12.fahrt' && s.player.zone === 'werftkai') setzeSchritt(s, 'm12.emre', ev);
+    else if (s.mission.step === 'm13.fahrt' && s.player.zone === 'speicherbogen') setzeSchritt(s, 'm13.yara', ev);
+    else if (s.mission.step === 'm14.fahrt' && s.player.zone === 'suedstrand') setzeSchritt(s, 'm14.nico', ev);
+    else if (s.mission.step === 'm15.fahrt' && s.player.zone === 'nordmarkt') setzeSchritt(s, 'm15.buchen', ev);
+    else if (s.mission.step === 'm14.wette' && !paused) wetteTick(s, dt, ev);
   }
 
   // Sichere Position für Speichern und Laden.
@@ -981,6 +1160,41 @@ function targets(s: GameState, world: WorldQuery): Target[] {
 
   // --- Etappe 2 Teil 1: Mira, Rad, Bahn, Nordmarkt ---
   const hier = halteVon(s.player.pos);
+  // --- Etappe 2 Teil 2 (steht vor den freien Zielen: Das erste Ziel mit einer ID gewinnt) ---
+  const person = (id: string, p: Vec3 | null, label: string, icon: IconId, action: TargetAction, ziel: boolean): void => { if (p) add(id, 'person', p, REICHWEITE_PERSON, label, icon, action, ziel, true); };
+  const ui2 = (arg: AssignId): TargetAction => ({ do: 'ui', screen: 'zuordnen', arg });
+  if (st === 'm11.mo') person('ziel:mo', world.npcPos('mo', s), ZIEL_TEXT.moTreffen, 'sprechen', cmd({ t: 'Meet', npc: 'mo' }), true);
+  else if (st === 'm11.plan') person('ziel:mo', world.npcPos('mo', s), ZIEL_TEXT.moPlan, 'paket', ui2('m11'), true);
+  else if (st === 'm11.liefern') {
+    if (s.flags[FLAG.m11Du] === 'haus') objekt('ziel:briefkasten', 'p:briefkasten', ZIEL_TEXT.liefernHaus, 'paket', cmd({ t: 'Act', was: 'liefern' }), true);
+    else person('ziel:mira', world.npcPos('mira', s), ZIEL_TEXT.liefernMira, 'paket', cmd({ t: 'Act', was: 'liefern' }), true);
+  } else if (st === 'm11.quittung') person('ziel:benno', world.npcPos('benno', s), ZIEL_TEXT.quittung, 'kasse', cmd({ t: 'Meet', npc: 'benno' }), true);
+  if (hier === 'werftkai') {
+    person('ziel:emre', world.npcPos('emre', s), st === 'm12.karten' ? ZIEL_TEXT.emreKarten : ZIEL_TEXT.emre, st === 'm12.karten' ? 'paket' : 'sprechen',
+      st === 'm12.emre' ? cmd({ t: 'Meet', npc: 'emre' }) : st === 'm12.karten' ? ui2('m12') : cmd({ t: 'Talk', npc: 'emre' }), st === 'm12.emre' || st === 'm12.karten');
+    objekt('ziel:kantine', 'p:kantine', ZIEL_TEXT.kantine, 'tuer', { do: 'hint', text: HINWEIS.kantine }, false, 'tuer');
+    objekt('ziel:werkhalle', 'p:werkhalle', ZIEL_TEXT.werkhalle, 'tuer', { do: 'hint', text: HINWEIS.werkhalle }, false, 'tuer');
+  } else if (hier === 'speicherbogen') {
+    person('ziel:yara', world.npcPos('yara', s), st === 'm13.farbe' ? ZIEL_TEXT.yaraFarbe : ZIEL_TEXT.yara, st === 'm13.farbe' ? 'foto' : 'sprechen',
+      st === 'm13.yara' ? cmd({ t: 'Meet', npc: 'yara' }) : st === 'm13.farbe' ? ui2('m13') : cmd({ t: 'Talk', npc: 'yara' }), st === 'm13.yara' || st === 'm13.farbe');
+    objekt('ziel:atelier', 'p:atelier', ZIEL_TEXT.atelier, 'tuer', { do: 'hint', text: HINWEIS.atelier }, false, 'tuer');
+    objekt('ziel:galerie', 'p:galerie', ZIEL_TEXT.galerie, 'tuer', { do: 'hint', text: HINWEIS.galerie }, false, 'tuer');
+  } else if (hier === 'suedstrand' || hier === 'rummelpier') {
+    if (st !== 'm14.wette') person('ziel:nico', world.npcPos('nico', s), ZIEL_TEXT.nico, 'sprechen', cmd(st === 'm14.nico' ? { t: 'Meet', npc: 'nico' } : { t: 'Talk', npc: 'nico' }), st === 'm14.nico');
+    objekt('ziel:pier', 'p:pier_tor', ZIEL_TEXT.pierTor, 'tuer', { do: 'hint', text: HINWEIS.pierTor }, false, 'tuer');
+  } else if (hier === 'kiezstrasse') {
+    if (st === 'm13.schild') objekt('ziel:schaufenster', 'p:schaufenster', ZIEL_TEXT.schaufensterSchild, 'foto', cmd({ t: 'Act', was: 'schild' }), true);
+    else if (i >= idx('m11.mo')) objekt('ziel:schaufenster', 'p:schaufenster', ZIEL_TEXT.schaufenster, 'fenster', { do: 'hint', text: s.flags[FLAG.schild] === true ? HINWEIS.schaufensterSchild : HINWEIS.schaufenster });
+  } else if (hier === 'nordmarkt' && i >= idx('m11.mo')) {
+    if (st === 'm15.buchen') objekt('ziel:markthalle', 'p:markthalle', ZIEL_TEXT.standBuchen, 'kasse', cmd({ t: 'Act', was: 'buchen' }), true, 'tuer');
+    const standTun: TargetAction = st === 'm15.stand' ? cmd({ t: 'Act', was: 'stand' }) : st === 'm16.sortiment' ? ui2('m16')
+      : { do: 'hint', text: s.flags[FLAG.stand] === 'besetzt' ? HINWEIS.standDein : HINWEIS.standFrei };
+    objekt('ziel:stand', 'p:marktstand', st === 'm15.stand' ? ZIEL_TEXT.standBesetzen : st === 'm16.sortiment' ? ZIEL_TEXT.standAuslage : ZIEL_TEXT.stand,
+      st === 'm16.sortiment' ? 'paket' : 'hand', standTun, st === 'm15.stand' || st === 'm16.sortiment');
+    const offenW = st === 'm16.besucher' ? 3 & ~zahl(s, FLAG.wunsch) : 0;
+    if (offenW & 1) person('ziel:else', world.npcPos('else', s), ZIEL_TEXT.wunsch, 'sprechen', cmd({ t: 'Meet', npc: 'else' }), true);
+    person('ziel:levin', world.npcPos('levin', s), offenW & 2 ? ZIEL_TEXT.wunsch : ZIEL_TEXT.levin, 'sprechen', cmd(offenW & 2 ? { t: 'Meet', npc: 'levin' } : { t: 'Talk', npc: 'levin' }), !!(offenW & 2));
+  }
   const mira = world.npcPos('mira', s);
   if (mira) {
     if (st === 'm07.mira') add('ziel:mira', 'person', mira, REICHWEITE_PERSON, ZIEL_TEXT.mira, 'sprechen', cmd({ t: 'MeetMira' }), true, true);
@@ -992,8 +1206,10 @@ function targets(s: GameState, world: WorldQuery): Target[] {
   }
   if (i >= idx('m07.mira')) {
     const bahn: TargetAction = i >= idx('m08.fahrt') ? { do: 'ui', screen: 'bahn' } : { do: 'hint', text: HINWEIS.bahnNochNicht };
-    const zurBahn = st === 'm08.fahrt' || ((st === 'm09.heim' || st === 'm10.benno') && hier === 'nordmarkt');
-    add('ziel:halt', 'objekt', punkt(world, HALT_PUNKT[hier].schild), 3.4, ZIEL_TEXT.halt, 'bahn', bahn, zurBahn);
+    const schild = punkt(world, HALT_PUNKT[hier].schild); const wp = i >= idx('m11.mo') ? waypoint(s, world) : null;
+    const zurBahn = st === 'm08.fahrt' || ((st === 'm09.heim' || st === 'm10.benno') && hier === 'nordmarkt') || (!!wp && !!schild && abstand(wp.pos, schild) < 0.5);
+    const name = hier === 'werftkai' || hier === 'speicherbogen' ? ZIEL_TEXT.halt2 : hier === 'nordmarkt' && i >= idx('m12.fahrt') ? ZIEL_TEXT.haltBeide : ZIEL_TEXT.halt;
+    add('ziel:halt', 'objekt', schild, 3.4, name, 'bahn', bahn, zurBahn);
   }
   if (hier === 'nordmarkt') {
     const el = world.npcPos('else', s);
@@ -1055,10 +1271,13 @@ function waypoint(s: GameState, world: WorldQuery): Waypoint | null {
   /** Liegt das Ziel im anderen Stadtteil, zeigt der Wegpunkt zur Haltestelle. */
   const an = (p: Vec3 | null, zone: string, t = text): Waypoint | null => {
     if (!p) return null;
-    const dort = halteVon(p);
-    if (dort !== stadtteil) {
+    if (viertelNr(p.x) !== viertelNr(s.player.pos.x)) {
+      // anderer Stadtteil: zur Haltestelle; ohne direkte Linie erst zum Nordmarkt (dort halten beide Linien)
+      const dort = halteVon(p); const direkt = linieZwischen(stadtteil, dort);
+      const naechster: StopId = direkt ? dort : 'nordmarkt';
+      const linie = direkt ?? linieZwischen(stadtteil, 'nordmarkt') ?? HALTE[naechster].name;
       const h = punkt(world, HALT_PUNKT[stadtteil].schild);
-      return h ? { text: `Fahr mit der Kiezbahn 1: ${HALTE[dort].name}`, pos: kopie(h), zone: stadtteil === 'nordmarkt' ? 'nordmarkt' : 'strasse' } : null;
+      return h ? { text: `Fahr mit der ${linie}: ${HALTE[naechster].name}${direkt ? '' : ', dort umsteigen'}`, pos: kopie(h), zone: VIERTEL_ZONE[viertelNr(s.player.pos.x)] ?? 'strasse' } : null;
     }
     return { text: t, pos: kopie(p), zone };
   };
@@ -1097,6 +1316,25 @@ function waypoint(s: GameState, world: WorldQuery): Waypoint | null {
     case 'm09.verkleidung':
     case 'm09.foto': return an(punkt(world, 'p:verkleidung'), 'wohnung');
     case 'm10.benno': return an(world.npcPos('benno', s) ?? punkt(world, 'n:benno'), 'hof');
+    case 'm11.mo':
+    case 'm11.plan': return an(world.npcPos('mo', s) ?? punkt(world, 'n:mo_hof'), 'hof');
+    case 'm11.liefern': return s.flags[FLAG.m11Du] === 'haus' ? an(punkt(world, 'p:briefkasten'), 'treppenhaus') : an(world.npcPos('mira', s) ?? punkt(world, 'n:mira'), 'hof');
+    case 'm11.quittung': return an(world.npcPos('benno', s) ?? punkt(world, 'n:benno'), 'hof');
+    case 'm12.fahrt':
+    case 'm12.emre':
+    case 'm12.karten': return an(punkt(world, 'n:emre'), 'werftkai');
+    case 'm13.fahrt':
+    case 'm13.yara':
+    case 'm13.farbe': return an(punkt(world, 'n:yara'), 'speicherbogen');
+    case 'm13.schild': return an(punkt(world, 'p:schaufenster'), 'strasse');
+    case 'm14.fahrt':
+    case 'm14.nico': return an(punkt(world, 'n:nico'), 'suedstrand');
+    case 'm14.wette': return an(punkt(world, 'p:wette_ziel'), 'suedstrand');
+    case 'm15.fahrt':
+    case 'm15.buchen': return an(punkt(world, 'p:markthalle'), 'nordmarkt');
+    case 'm15.stand':
+    case 'm16.sortiment': return an(punkt(world, 'p:marktstand'), 'nordmarkt');
+    case 'm16.besucher': return an(punkt(world, zahl(s, FLAG.wunsch) & 1 ? 'n:levin' : 'n:else'), 'nordmarkt');
     default: return null;
   }
 }
@@ -1112,6 +1350,8 @@ function goal(s: GameState): GoalInfo {
   if ((st === 'm06.hof' || st === 'm06.benno') && musterFehlt(s)) return { mission: m, titel, text: ZIEL_SONDER.musterFehlt.ziel };
   if (st === 'm06.hof' && !shopOpenAt(s.clock.minute)) return { mission: m, titel, text: ZIEL_SONDER.ladenZu.ziel };
   if (st === 'm07.rad' && radModus(s) === 'steht' && abstand(s.player.pos, radOrt(s)) > 12) return { mission: m, titel, text: ZIEL_SONDER.radHolen.ziel };
+  if (st === 'm14.wette' && !radDabei(s)) return { mission: m, titel, text: ZIEL_SONDER.radFehlt.ziel };
+  if (st === 'm16.besucher') { const w = zahl(s, FLAG.wunsch); return { mission: m, titel, text: SCHRITTE[st].ziel, fortschritt: `${(w & 1) + ((w >> 1) & 1)}/2` }; }
   if (st === 'm04.toepfe') return { mission: m, titel, text: SCHRITTE[st].ziel, fortschritt: `${s.pots.filter(p => p.fotografiert).length}/${s.pots.length}` };
   return { mission: m, titel, text: SCHRITTE[st].ziel };
 }

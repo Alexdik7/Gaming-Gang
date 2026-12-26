@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../src/world/world';
-import { NAV_EDGES, NAV_NODES, POINTS, STAND } from '../src/world/layout';
+import { NAV_EDGES, NAV_NODES, POINTS, STAND, viertelNr } from '../src/world/layout';
 import type { Vec3 } from '../src/domain/types';
 import { laufe, zustand } from './world-hilfe';
 
@@ -97,7 +97,7 @@ describe('Route · Grundregeln', () => {
   it('Ziel an einem Möbel: der Weg endet am Standplatz davor', () => {
     for (const [ziel, knoten] of Object.entries(STAND)) {
       const p = POINTS[ziel];
-      const r = w.route(POINTS[p.x > 150 ? 'p:ankunft_nord' : 'p:start'], k(knoten), s);
+      const r = w.route(POINTS[['p:start', 'p:ankunft_nord', 'p:ankunft_werft', 'p:ankunft_bogen', 'p:ankunft_strand'][viertelNr(p.x)]], k(knoten), s);
       expect(r, ziel).not.toBeNull();
       const ende = r![r!.length - 1];
       expect(Math.hypot(ende.x - p.x, ende.z - p.z), ziel).toBeLessThan(1.9);

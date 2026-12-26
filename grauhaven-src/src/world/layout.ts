@@ -5,7 +5,7 @@
  * Maße aus BAUBUCH Kapitel 5; Treppenschema, Möblierung und Straßenquerschnitt aus docs/STIL-BLOCK.md.
  * Bei Abweichungen zwischen STIL-BLOCK und dieser Datei gilt für Lage und Kollision DIESE Datei.
  */
-import type { Vec3 } from '../domain/types';
+import type { StopId, Vec3 } from '../domain/types';
 
 export type Mat = 'gehweg' | 'asphalt' | 'pflaster' | 'holz' | 'fliese' | 'stein' | 'kies';
 
@@ -100,7 +100,23 @@ export const NM = {
   uhr: { x: 300, z: -12 },
 } as const;
 /** So weit liegt die Haltestelle eines Stadtteils östlich der Kiezstraße (für die Bahn). */
-export const HALT_OST: Record<'kiezstrasse' | 'nordmarkt', number> = { kiezstrasse: 0, nordmarkt: NM.x };
+export const HALT_OST: Record<StopId, number> = { kiezstrasse: 0, nordmarkt: NM.x, werftkai: 600, speicherbogen: 900, suedstrand: 1200, rummelpier: 1340 };
+
+/**
+ * Etappe 2 Teil 2: drei weitere Stadtteile im selben Koordinatenraum, je 300 m weiter östlich. Werftkai und Speicherbogen
+ * haben einen Platz nördlich der Straße (wie der Nordmarkt), der Südstrand ist eine 190 m lange Promenade mit zwei
+ * Haltestellen (Südstrand im Westen, Rummelpier im Osten). Gezeichnet in render/block/viertel.ts.
+ */
+export const WK = { x: 600, strasse: { x0: 570, x1: 630 }, platz: { x0: 584, x1: 616, z0: -22 }, kantine: { x1: 602, tuer: 593 }, halle: { tor: 609 }, kran: { x: 612.5, z: -7 } } as const;
+export const SB = { x: 900, strasse: { x0: 872, x1: 928 }, platz: { x0: 886, x1: 914, z0: -18 }, atelier: { x1: 899, tuer: 893 }, bogen: { x: 902.5 }, galerie: { tuer: 908.5 } } as const;
+export const SU = { x: 1200, strasse: { x0: 1176, x1: 1364 }, verleih: { x: 1205.5 }, pier: { x: 1340 } } as const;
+/** Nummer des Stadtteils, in dem ein Punkt liegt: 0 Kiezstraße, 1 Nordmarkt, 2 Werftkai, 3 Speicherbogen, 4 Südstrand. */
+export function viertelNr(x: number): number { return x < 150 ? 0 : x < 450 ? 1 : x < 750 ? 2 : x < 1050 ? 3 : 4; }
+/** Nächste Haltestelle zu einem Punkt (am Südstrand gibt es zwei). */
+export function haltBei(x: number): StopId {
+  return x < 150 ? 'kiezstrasse' : x < 450 ? 'nordmarkt' : x < 750 ? 'werftkai' : x < 1050 ? 'speicherbogen' : x < 1270 ? 'suedstrand' : 'rummelpier';
+}
+export const VIERTEL_ZONE: readonly string[] = ['strasse', 'nordmarkt', 'werftkai', 'speicherbogen', 'suedstrand'];
 
 /**
  * Treppenhaus (Schema aus STIL-BLOCK 2.4): je Geschoss Flur im Süden, Lauf 1 an der Ostwand nach Norden hoch,
@@ -233,6 +249,26 @@ wallZ('w:nm_ost', NM.platz.x1, NM.platz.z0, 0, 0, 9);
 wallX('w:nm_nord', NM.platz.z0, NM.platz.x0, NM.platz.x1, 0, 7);
 Bk({ id: 'w:nm_park', x0: NM.strasse.x0, x1: NM.strasse.x1, z0: 12.5, z1: 12.9, y0: 0, y1: 2.2, kind: 'wand', cam: false });
 Bk({ id: 'z:nm_bau_west', x0: NM.strasse.x0 - 0.2, x1: NM.strasse.x0 + 0.2, z0: -0.2, z1: 12.7, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
+// Werftkai und Speicherbogen: Straße mit Gleisen, Platz, Wände wie am Nordmarkt
+for (const [k, V, h] of [['wk', WK, 8], ['sb', SB, 9]] as const) {
+  const zone = k === 'wk' ? 'werftkai' : 'speicherbogen';
+  S({ id: `f:${k}_gehweg`, x0: V.strasse.x0, x1: V.strasse.x1, z0: -0.2, z1: 6.5, y: 0, mat: 'gehweg', zone });
+  S({ id: `f:${k}_gleis`, x0: V.strasse.x0, x1: V.strasse.x1, z0: 6.5, z1: 12.5, y: 0, mat: 'pflaster', zone });
+  S({ id: `f:${k}_platz`, x0: V.platz.x0, x1: V.platz.x1, z0: V.platz.z0, z1: 0.2, y: 0, mat: 'pflaster', zone });
+  wallX(`w:${k}_west_s`, 0, V.strasse.x0, V.platz.x0, 0, 9); wallX(`w:${k}_ost_s`, 0, V.platz.x1, V.strasse.x1, 0, 9);
+  wallZ(`w:${k}_west`, V.platz.x0, V.platz.z0, 0, 0, 9); wallZ(`w:${k}_ost`, V.platz.x1, V.platz.z0, 0, 0, 9);
+  wallX(`w:${k}_nord`, V.platz.z0, V.platz.x0, V.platz.x1, 0, h);
+  Bk({ id: `w:${k}_kai`, x0: V.strasse.x0, x1: V.strasse.x1, z0: 12.5, z1: 12.9, y0: 0, y1: 1.1, kind: 'wand', cam: false });
+  Bk({ id: `z:${k}_bau_west`, x0: V.strasse.x0 - 0.2, x1: V.strasse.x0 + 0.2, z0: -0.2, z1: 12.7, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
+  Bk({ id: `z:${k}_bau_ost`, x0: V.strasse.x1 - 0.2, x1: V.strasse.x1 + 0.2, z0: -0.2, z1: 12.7, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
+}
+// Südstrand: Promenade ohne Platz, im Norden die Strandhütten, im Süden die Ufermauer
+S({ id: 'f:su_gehweg', x0: SU.strasse.x0, x1: SU.strasse.x1, z0: -0.2, z1: 6.5, y: 0, mat: 'gehweg', zone: 'suedstrand' });
+S({ id: 'f:su_gleis', x0: SU.strasse.x0, x1: SU.strasse.x1, z0: 6.5, z1: 12.5, y: 0, mat: 'pflaster', zone: 'suedstrand' });
+wallX('w:su_nord', 0, SU.strasse.x0, SU.strasse.x1, 0, 4);
+Bk({ id: 'w:su_ufer', x0: SU.strasse.x0, x1: SU.strasse.x1, z0: 12.5, z1: 12.9, y0: 0, y1: 1.1, kind: 'wand', cam: false });
+Bk({ id: 'z:su_bau_west', x0: SU.strasse.x0 - 0.2, x1: SU.strasse.x0 + 0.2, z0: -0.2, z1: 12.7, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
+Bk({ id: 'z:su_bau_ost', x0: SU.strasse.x1 - 0.2, x1: SU.strasse.x1 + 0.2, z0: -0.2, z1: 12.7, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
 Bk({ id: 'z:nm_bau_ost', x0: NM.strasse.x1 - 0.2, x1: NM.strasse.x1 + 0.2, z0: -0.2, z1: 12.7, y0: 0, y1: 2.0, kind: 'zaun', cam: false });
 
 /* ------------------------------- Möbel ------------------------------- */
@@ -288,6 +324,31 @@ export const FURNITURE: Furniture[] = [
   { id: 'm:nm_laterne3', x0: 283.85, x1: 284.15, z0: -20.15, z1: -19.85, y0: 0, y1: 5.5, art: 'nm_laterne' },
   { id: 'm:nm_laterne4', x0: 306.85, x1: 307.15, z0: -20.65, z1: -20.35, y0: 0, y1: 5.5, art: 'nm_laterne' },
   { id: 'm:nm_halt', x0: 297.85, x1: 298.15, z0: 5.9, z1: 6.2, y0: 0, y1: 2.8, art: 'nm_halt' },
+  // Werftkai („wk_“), Speicherbogen („sb_“), Südstrand („su_“): gebaut in render/block/viertel.ts
+  { id: 'm:wk_kran', x0: WK.kran.x - 1.6, x1: WK.kran.x + 1.6, z0: WK.kran.z - 1.6, z1: WK.kran.z + 1.6, y0: 0, y1: 9, art: 'wk_kran' },
+  { id: 'm:wk_container1', x0: 586.2, x1: 592.3, z0: -9.4, z1: -7.0, y0: 0, y1: 2.6, art: 'wk_container' },
+  { id: 'm:wk_container2', x0: 586.2, x1: 592.3, z0: -6.6, z1: -4.2, y0: 0, y1: 2.6, art: 'wk_container' },
+  { id: 'm:wk_paletten', x0: 604.2, x1: 605.6, z0: -20.9, z1: -19.7, y0: 0, y1: 1.0, art: 'wk_paletten' },
+  { id: 'm:wk_bank1', x0: 596.6, x1: 598.4, z0: -21.3, z1: -20.8, y0: 0, y1: 0.5, art: 'wk_bank' },
+  { id: 'm:wk_laterne1', x0: 577.85, x1: 578.15, z0: 4.55, z1: 4.85, y0: 0, y1: 5.5, art: 'wk_laterne' },
+  { id: 'm:wk_laterne2', x0: 621.85, x1: 622.15, z0: 4.55, z1: 4.85, y0: 0, y1: 5.5, art: 'wk_laterne' },
+  { id: 'm:wk_laterne3', x0: 603.85, x1: 604.15, z0: -12.15, z1: -11.85, y0: 0, y1: 5.5, art: 'wk_laterne' },
+  { id: 'm:wk_halt', x0: 597.85, x1: 598.15, z0: 5.9, z1: 6.2, y0: 0, y1: 2.8, art: 'wk_halt' },
+  { id: 'm:sb_staffelei', x0: 895.1, x1: 895.9, z0: -17.3, z1: -16.7, y0: 0, y1: 1.7, art: 'sb_staffelei' },
+  { id: 'm:sb_stand', x0: 905.0, x1: 908.0, z0: -9.3, z1: -7.9, y0: 0, y1: 1.0, art: 'sb_stand' },
+  { id: 'm:sb_bank1', x0: 889.6, x1: 891.4, z0: -5.4, z1: -4.9, y0: 0, y1: 0.5, art: 'sb_bank' },
+  { id: 'm:sb_bank2', x0: 908.6, x1: 910.4, z0: -5.4, z1: -4.9, y0: 0, y1: 0.5, art: 'sb_bank' },
+  { id: 'm:sb_baum1', x0: 893.75, x1: 894.25, z0: -3.25, z1: -2.75, y0: 0, y1: 8, art: 'sb_baum' },
+  { id: 'm:sb_baum2', x0: 905.75, x1: 906.25, z0: -3.25, z1: -2.75, y0: 0, y1: 8, art: 'sb_baum' },
+  { id: 'm:sb_laterne1', x0: 879.85, x1: 880.15, z0: 4.55, z1: 4.85, y0: 0, y1: 5.5, art: 'sb_laterne' },
+  { id: 'm:sb_laterne2', x0: 919.85, x1: 920.15, z0: 4.55, z1: 4.85, y0: 0, y1: 5.5, art: 'sb_laterne' },
+  { id: 'm:sb_laterne3', x0: 890.85, x1: 891.15, z0: -10.15, z1: -9.85, y0: 0, y1: 5.5, art: 'sb_laterne' },
+  { id: 'm:sb_halt', x0: 897.85, x1: 898.15, z0: 5.9, z1: 6.2, y0: 0, y1: 2.8, art: 'sb_halt' },
+  { id: 'm:su_halt1', x0: 1197.85, x1: 1198.15, z0: 5.9, z1: 6.2, y0: 0, y1: 2.8, art: 'su_halt' },
+  { id: 'm:su_halt2', x0: 1337.85, x1: 1338.15, z0: 5.9, z1: 6.2, y0: 0, y1: 2.8, art: 'su_halt' },
+  { id: 'm:su_raeder', x0: 1207.2, x1: 1209.8, z0: 0.3, z1: 1.2, y0: 0, y1: 1.1, art: 'su_raeder' },
+  ...[1190, 1222, 1254, 1286, 1318, 1350].map((x, i) => ({ id: `m:su_laterne${i + 1}`, x0: x - 0.15, x1: x + 0.15, z0: 4.55, z1: 4.85, y0: 0, y1: 5.5, art: 'su_laterne' })),
+  ...[1232, 1264, 1296, 1326].map((x, i) => ({ id: `m:su_bank${i + 1}`, x0: x - 0.9, x1: x + 0.9, z0: 0.5, z1: 1.0, y0: 0, y1: 0.5, art: 'su_bank' })),
   { id: 'm:nm_tisch1', x0: 286.6, x1: 287.4, z0: -22.6, z1: -21.8, y0: 0, y1: 0.75, art: 'nm_tisch' },
   { id: 'm:nm_tisch2', x0: 289.2, x1: 290.0, z0: -22.6, z1: -21.8, y0: 0, y1: 0.75, art: 'nm_tisch' },
   { id: 'm:nm_tisch3', x0: 297.4, x1: 298.2, z0: -22.6, z1: -21.8, y0: 0, y1: 0.75, art: 'nm_tisch' },
@@ -307,6 +368,9 @@ export const ZONES: Zone[] = [
   { id: 'hof', name: 'Innenhof', x0: -3, x1: 12, z0: -20, z1: -12, y0: -1, y1: 8, innen: false },
   { id: 'gasse', name: 'Seitengasse', x0: -3, x1: 0, z0: -12, z1: 0, y0: -1, y1: 8, innen: false },
   { id: 'strasse', name: 'Kiezstraße', x0: -30, x1: 30, z0: 0, z1: 16, y0: -1, y1: 8, innen: false },
+  { id: 'werftkai', name: 'Werftkai', x0: WK.strasse.x0 - 2, x1: WK.strasse.x1 + 2, z0: WK.platz.z0 - 10, z1: 16, y0: -1, y1: 8, innen: false },
+  { id: 'speicherbogen', name: 'Speicherbogen', x0: SB.strasse.x0 - 2, x1: SB.strasse.x1 + 2, z0: SB.platz.z0 - 10, z1: 16, y0: -1, y1: 8, innen: false },
+  { id: 'suedstrand', name: 'Südstrand', x0: SU.strasse.x0 - 2, x1: SU.strasse.x1 + 2, z0: -6, z1: 16, y0: -1, y1: 8, innen: false },
   { id: 'nordmarkt', name: 'Nordmarkt', x0: NM.strasse.x0 - 2, x1: NM.strasse.x1 + 2, z0: NM.platz.z0 - 10, z1: 16, y0: -1, y1: 8, innen: false },
 ];
 
@@ -333,6 +397,19 @@ export const POINTS: Record<string, Vec3> = {
   'p:halt': { x: -2, y: 1.6, z: 5.75 },
   'p:verkleidung': { x: 3.65, y: 10.0, z: -6.8 },
   'p:halt_nord': { x: 298, y: 1.6, z: 5.75 },
+  // Etappe 2 Teil 2
+  'p:halt_werft': { x: 598, y: 1.6, z: 5.75 }, 'p:ankunft_werft': { x: 604, y: 0, z: 4.2 },
+  'p:halt_bogen': { x: 898, y: 1.6, z: 5.75 }, 'p:ankunft_bogen': { x: 904, y: 0, z: 4.2 },
+  'p:halt_strand': { x: 1198, y: 1.6, z: 5.75 }, 'p:ankunft_strand': { x: 1204, y: 0, z: 4.2 },
+  'p:halt_pier': { x: 1338, y: 1.6, z: 5.75 }, 'p:ankunft_pier': { x: 1344, y: 0, z: 4.2 },
+  'p:schaufenster': { x: 6.3, y: 1.5, z: 0.2 },
+  'p:kantine': { x: WK.kantine.tuer, y: 1.2, z: WK.platz.z0 + 0.15 }, 'p:werkhalle': { x: WK.halle.tor, y: 1.4, z: WK.platz.z0 + 0.15 },
+  'p:atelier': { x: SB.atelier.tuer, y: 1.2, z: SB.platz.z0 + 0.15 }, 'p:galerie': { x: SB.galerie.tuer, y: 1.2, z: SB.platz.z0 + 0.15 },
+  'p:pier_tor': { x: SU.pier.x, y: 1.4, z: 12.3 }, 'p:wette_start': { x: 1210, y: 0, z: 3.4 }, 'p:wette_ziel': { x: SU.pier.x - 3, y: 0, z: 3.4 },
+  'p:marktstand': { x: 286.5, y: 1.0, z: -6.9 }, 'p:stand_platz': { x: 286.5, y: 0, z: -6.0 },
+  'n:mo_hof': { x: 8.4, y: 0, z: -15.2 }, 'n:mo_stand': { x: 288.3, y: 0, z: -6.0 },
+  'n:emre': { x: 595.2, y: 0, z: -20.7 }, 'n:yara': { x: 896.9, y: 0, z: -16.6 }, 'n:nico': { x: SU.verleih.x, y: 0, z: 1.7 }, 'n:nico_pier': { x: SU.pier.x - 1.6, y: 0, z: 4.6 },
+  'n:levin': { x: 281.3, y: 0, z: -8.6 },
   'p:ankunft_nord': { x: NM.x + 4, y: 0, z: 4.2 },
   'p:fotowand': { x: NM.cafe.wand, y: 1.5, z: NM.platz.z0 + 0.2 },
   'p:cafe_tuer': { x: NM.cafe.tuer, y: 1.2, z: NM.platz.z0 + 0.15 },
@@ -360,6 +437,7 @@ export const NPC_YAW: Record<string, number> = {
   'n:mo_halt': Math.PI * 1.6,
   'n:mira': Math.PI,
   'n:else': Math.PI,
+  'n:mo_hof': -Math.PI / 2, 'n:mo_stand': Math.PI * 0.75, 'n:emre': Math.PI, 'n:yara': Math.PI, 'n:nico': Math.PI, 'n:nico_pier': -Math.PI / 2, 'n:levin': Math.PI / 2,
 };
 
 /* --------------------------- Wegenetz (Routen) --------------------------- */
@@ -420,6 +498,19 @@ E('k:nm_halt', 'k:nm_schild'); E('k:nm_halt', 'k:nm_platz_s'); E('k:nm_schild', 
 E('k:nm_platz_s', 'k:nm_mitte_w'); E('k:nm_platz_s', 'k:nm_mitte_o'); E('k:nm_uhr', 'k:nm_mitte_o'); E('k:nm_mitte_w', 'k:nm_cafe'); E('k:nm_cafe', 'k:nm_cafe_t');
 E('k:nm_mitte_o', 'k:nm_halle'); E('k:nm_mitte_w', 'k:nm_west'); E('k:nm_mitte_o', 'k:nm_ost'); E('k:nm_mitte_w', 'k:nm_mitte_o');
 
+// Etappe 2 Teil 2: Hof-Ecke für Mo, Schaufenster, Marktstand, drei neue Stadtteile
+N('k:mo_hof', 7.3, 0, -15.3); E('k:hof_ost', 'k:mo_hof'); E('k:benno', 'k:mo_hof'); N('k:schaufenster', 6.3, 0, 1.3); E('k:laden_vor', 'k:schaufenster'); E('k:start', 'k:schaufenster');
+N('k:nm_stand', 286.5, 0, -5.9); E('k:nm_platz_s', 'k:nm_stand'); N('k:nm_stand_w', 283.6, 0, -5.9); E('k:nm_stand', 'k:nm_stand_w'); N('k:nm_levin', 282.5, 0, -8.6); E('k:nm_west', 'k:nm_levin'); E('k:nm_stand_w', 'k:nm_levin');
+N('k:wk_halt', 604, 0, 4.2); N('k:wk_schild', 598.9, 0, 4.9); N('k:wk_platz', 600, 0, -3); N('k:wk_mitte', 599, 0, -14); N('k:wk_emre', 595.2, 0, -19.3); N('k:wk_halle', 609, 0, -20.3);
+E('k:wk_halt', 'k:wk_schild'); E('k:wk_halt', 'k:wk_platz'); E('k:wk_schild', 'k:wk_platz'); E('k:wk_platz', 'k:wk_mitte'); E('k:wk_mitte', 'k:wk_emre'); E('k:wk_mitte', 'k:wk_halle'); N('k:wk_kantine', WK.kantine.tuer, 0, -20.7); E('k:wk_emre', 'k:wk_kantine'); E('k:wk_mitte', 'k:wk_kantine');
+N('k:sb_halt', 904, 0, 4.2); N('k:sb_schild', 898.9, 0, 4.9); N('k:sb_platz', 900, 0, -3); N('k:sb_mitte', 900, 0, -12.5); N('k:sb_yara', 896.9, 0, -15.2); N('k:sb_galerie', 908.5, 0, -16.4);
+E('k:sb_halt', 'k:sb_schild'); E('k:sb_halt', 'k:sb_platz'); E('k:sb_schild', 'k:sb_platz'); E('k:sb_platz', 'k:sb_mitte'); E('k:sb_mitte', 'k:sb_yara'); E('k:sb_mitte', 'k:sb_galerie'); N('k:sb_atelier', SB.atelier.tuer, 0, -16.7); E('k:sb_yara', 'k:sb_atelier'); E('k:sb_mitte', 'k:sb_atelier');
+N('k:su_halt', 1204, 0, 4.2); N('k:su_schild', 1198.9, 0, 4.9); N('k:su_nico', SU.verleih.x, 0, 3.1); N('k:su_start', 1210, 0, 3.4);
+E('k:su_halt', 'k:su_schild'); E('k:su_halt', 'k:su_nico'); E('k:su_schild', 'k:su_nico'); E('k:su_nico', 'k:su_start'); E('k:su_halt', 'k:su_start');
+{ let vor = 'k:su_start'; for (const x of [1240, 1270, 1300, 1325]) { const id = N(`k:su_${x}`, x, 0, 3.4); E(vor, id); vor = id; }
+  N('k:su_ziel', SU.pier.x - 3, 0, 3.4); E(vor, 'k:su_ziel'); N('k:su_pier_halt', 1344, 0, 4.2); N('k:su_pier_schild', 1338.9, 0, 4.9); N('k:su_tor', SU.pier.x, 0, 10.9);
+  E('k:su_ziel', 'k:su_pier_schild'); E('k:su_ziel', 'k:su_pier_halt'); E('k:su_pier_schild', 'k:su_pier_halt'); E('k:su_pier_halt', 'k:su_tor'); }
+
 export const NAV_NODES: readonly NavNode[] = nodes;
 export const NAV_EDGES: readonly NavEdge[] = edges;
 
@@ -430,6 +521,10 @@ export const STAND: Record<string, string> = {
   'p:kasse': 'k:laden_kasse', 'n:benno': 'k:benno', 'p:werkstatt_tor': 'k:werkstatt', 'n:mo_wohnung': 'k:kueche',
   'n:mira': 'k:werkstatt', 'p:verkleidung': 'k:verkleidung', 'p:halt': 'k:halt', 'p:halt_nord': 'k:nm_schild', 'n:else': 'k:nm_uhr',
   'p:fotowand': 'k:nm_cafe', 'p:cafe_tuer': 'k:nm_cafe_t', 'p:markthalle': 'k:nm_halle', 'p:baeckerei': 'k:nm_west',
+  'n:mo_hof': 'k:mo_hof', 'p:schaufenster': 'k:schaufenster', 'p:marktstand': 'k:nm_stand', 'n:mo_stand': 'k:nm_stand', 'n:levin': 'k:nm_levin',
+  'p:halt_werft': 'k:wk_schild', 'n:emre': 'k:wk_emre', 'p:kantine': 'k:wk_kantine', 'p:werkhalle': 'k:wk_halle',
+  'p:halt_bogen': 'k:sb_schild', 'n:yara': 'k:sb_yara', 'p:atelier': 'k:sb_atelier', 'p:galerie': 'k:sb_galerie',
+  'p:halt_strand': 'k:su_schild', 'n:nico': 'k:su_nico', 'p:halt_pier': 'k:su_pier_schild', 'p:pier_tor': 'k:su_tor', 'n:nico_pier': 'k:su_ziel',
 };
 
 export function shopOpenAt(minuteOfDay: number): boolean {

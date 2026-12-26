@@ -137,7 +137,7 @@ const fahre = (page, sek, yaw) => page.evaluate(([s, y]) => { GH.app.rig.setYaw(
     await aktion(page); await page.waitForTimeout(700); await bild(page, 'vergleich');
     await taste(page, 'Ankerschlüssel nehmen'); await szeneDa(page); await page.waitForTimeout(2600); await bild(page, 'benno');
     await szeneWeg(page); await page.waitForTimeout(1200); await bild(page, 'etappe-ende'); s = await st(page);
-    pruefe('Ankerschlüssel, Rang 2, alle zehn Missionen, 118 Euro', s.inv.ankerschluessel === 1 && s.rang === 2 && s.done.length === 10 && s.step === 'frei' && s.cent === 11800, JSON.stringify(s));
+    pruefe('Ankerschlüssel, Rang 2, alle zehn Missionen, 118 Euro', s.inv.ankerschluessel === 1 && s.rang === 2 && s.done.length === 10 && s.step === 'm11.mo' && s.cent === 11800, JSON.stringify(s));
     await page.waitForTimeout(4500);
     // Speichern und Laden
     await page.evaluate(() => GH.session.save('test')).catch(() => {});
@@ -145,7 +145,7 @@ const fahre = (page, sek, yaw) => page.evaluate(([s, y]) => { GH.app.rig.setYaw(
     await page.waitForFunction(() => window.GH && GH.ready && document.querySelector('#ui button'), null, { timeout: 120000 });
     await page.evaluate(() => GH.starte('weiter')); await page.waitForFunction(() => { try { return !!GH.state(); } catch { return false; } }, null, { timeout: 60000 });
     await page.waitForTimeout(800); s = await st(page);
-    pruefe('nach dem Neuladen stimmt der Stand', s.step === 'frei' && s.done.length === 10 && s.cent === 11800 && s.wand === 'salbei' && s.rad === 'steht', JSON.stringify(s));
+    pruefe('nach dem Neuladen stimmt der Stand', s.step === 'm11.mo' && s.done.length === 10 && s.cent === 11800 && s.wand === 'salbei' && s.rad === 'steht', JSON.stringify(s));
     await bild(page, 'geladen');
     const info = await page.evaluate(() => GH.info()); console.log('  Bild:', JSON.stringify(info));
   } catch (e) { fehler.push('ABBRUCH: ' + e.message); console.log('  ABBRUCH ' + e.message); await bild(page, 'abbruch').catch(() => {}); }

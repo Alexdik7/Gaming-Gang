@@ -8,19 +8,23 @@ import type { GameEvent, GameState } from '../../domain/types';
 import { buildAussen } from './aussen';
 import { buildInnen } from './innen';
 import { buildNordmarkt } from './nordmarkt';
+import { buildViertel } from './viertel';
+import { viertelNr } from '../../world/layout';
 
 export function createBlock(): BlockApi {
   const root = new THREE.Group(); root.name = 'block';
-  const aussen = buildAussen(); const innen = buildInnen(); const nord = buildNordmarkt();
-  root.add(aussen.root, innen.root, nord.root, aussen.tram.root);
+  const aussen = buildAussen(); const innen = buildInnen(); const nord = buildNordmarkt(); const vt = buildViertel();
+  root.add(aussen.root, innen.root, nord.root, vt.root, vt.ladenschild, aussen.tram.root);
   nord.root.visible = false;
   return {
     root, tram: aussen.tram,
     update(dt: number, f: FrameCtx): void {
       // Es ist immer nur ein Stadtteil im Bild: Dazwischen liegt die Bahnfahrt.
-      const nm = f.cameraPos.x > 150;
-      aussen.root.visible = !nm; innen.root.visible = !nm; nord.root.visible = nm;
-      aussen.update(dt, f); innen.update(dt, f); nord.update(dt, f);
+      const v = viertelNr(f.cameraPos.x);
+      aussen.root.visible = v === 0; innen.root.visible = v === 0; nord.root.visible = v === 1;
+      vt.werftkai.visible = v === 2; vt.speicherbogen.visible = v === 3; vt.suedstrand.visible = v === 4;
+      aussen.update(dt, f); innen.update(dt, f); nord.update(dt, f); vt.update(dt, f);
+      if (v !== 0) vt.ladenschild.visible = false;
     },
     on(e: GameEvent): void { aussen.on(e); innen.on(e); },
     setWindowOpen(open: boolean, animate: boolean): void { innen.setWindowOpen(open, animate); },

@@ -21,7 +21,7 @@ Offline-Start, Update-Hinweis, Untertitel, getrennte Lautstärken, „Weniger Be
 
 ## Etappe 2 Teil 1 (v0.2.0) – Missionen M07 bis M10
 
-Etappe 2 (M07–M22) ist in drei spielbare Teile geschnitten: **1. M07–M10** (fertig), 2. M11–M16, 3. M17–M22.
+Etappe 2 (M07–M22) ist in drei spielbare Teile geschnitten: **1. M07–M10** (fertig), **2. M11–M16** (fertig, v0.3.0), 3. M17–M22.
 
 | Mission | Inhalt | Stand |
 |---|---|---|
@@ -43,6 +43,36 @@ Etappe 2 (M07–M22) ist in drei spielbare Teile geschnitten: **1. M07–M10** (
   `src/render/figures/portrait.ts`).
 - Spielstände aus v0.1 (Schritt `frei` nach M06) machen automatisch bei Mira weiter (`pruefe` in pruefung.ts).
 - Erwarteter Kontostand nach M10 ohne Einkäufe: 80 + 13 + 25 = 118 €.
+
+## Etappe 2 Teil 2 (v0.3.0) – Missionen M11 bis M16
+
+| Mission | Inhalt | Stand |
+|---|---|---|
+| M11 Zwei Hände mehr | Mo im Hof, zwei Aufträge verteilen (Bildschirm „Wer geht wohin?“), selbst ausliefern, Quittung bei Benno, 40 €, Mo wird Lehrling | spielbar |
+| M12 Kein Lagerplatz | Hafenbahn 2 ab Nordmarkt, neues Viertel Werftkai, Emre, drei Arbeitskarten auf die Woche legen (Dienstag ist die Kantine zu) | spielbar |
+| M13 Farbe für das Schild | Viertel Speicherbogen, Yara am Atelier, Farbe wählen, Entwurf in der Kiezstraße ans Schaufenster hängen | spielbar |
+| M14 Rennen zum Rummelpier | Viertel Südstrand, Nico am Radverleih, Wettfahrt auf dem Radweg (210 m) bis zum Tor des Rummelpiers – Sieg oder Revanche, beides zählt | spielbar |
+| M15 Der freie Stand | Probeschicht in der Markthalle buchen, Stand am Nordmarkt besetzen, Rang 3 „Kiezkenner“ | spielbar |
+| M16 Erste Auslage | Else und Levin nach ihrem Wunsch fragen, zwei passende Muster auslegen, 60 € | spielbar |
+
+- Neue Befehle: `Meet {npc}` (jemanden für die Mission ansprechen), `Assign {was, wahl[]}` (Antwort auf eine Zuordnungs-Aufgabe),
+  `Act {was}` (liefern / schild / buchen / stand). Die Aufgaben selbst (Karten, Antworten, Hinweise bei falscher Wahl) stehen
+  als Daten in `src/content/aufgaben.ts` (`AUFGABEN`, `pruefeAufgabe`), ein einziger Bildschirm `ui/screens/zuordnen.ts` zeigt alle vier.
+- Zwei Linien (`LINIEN`, `linieZwischen` in texte.ts): Kiezbahn 1 = Nordmarkt, Kiezstraße, Südstrand, Rummelpier;
+  Hafenbahn 2 = Nordmarkt, Speicherbogen, Werftkai. Fahren geht nur zwischen Haltestellen einer Linie, umsteigen am Nordmarkt.
+  Der Fahrplan (`bahn.ts`) zeigt nur die Linien der eigenen Haltestelle. Neue Haltestellen sind ab `m12.fahrt` offen.
+- Viertel liegen je 300 m auseinander (`HALT_OST`, `WK`, `SB`, `SU` in layout.ts; Rummelpier gehört zum Streifen Südstrand).
+  `viertelNr(x)` 0–4 sagt, welches gezeichnet wird, `haltBei(x)` die nächste Haltestelle. Aussehen: `render/block/viertel.ts`
+  (Werftkai mit Kran, Containern, Frachter; Speicherbogen mit Backsteinbogen und Kanal; Südstrand mit Radweg, Strand, Leuchtturm,
+  Rummelpier mit Riesenrad). Schilder mit Text malt `tafel()` auf eine eigene Zeichenfläche.
+- Wette: `wetteTick` in sim.ts, Nico fährt 5,2 m/s (`WETTE` in regeln.ts), das Rad schafft 6,4 – wer zügig fährt, gewinnt.
+  Während der Wette fährt keine Bahn. Nicos Ort steht in `flags.nicoX`.
+- Neue Leute Emre, Yara, Nico, Levin = umgefärbte Vorlagen (`LEIH` in figures/portrait.ts); der Marktmeister ist nur ein Kontakt im Kiezphone.
+- **Stolperfalle:** `src/world/world.ts` hat eine eigene Schrittliste (`SCHRITTE`) für die Standorte der Leute – neue Schritte
+  dort eintragen, sonst steht Mo falsch. Neue Buchungen (`QUITTUNG`) auch in `pruefung.ts` erlauben, sonst gilt der Spielstand
+  als beschädigt. Spielerort darf jetzt bis x = 1500 gehen.
+- Spielstände aus v0.2 (Schritt `frei` nach M10) machen bei Mo im Hof weiter (`m11.mo`).
+- Erwarteter Kontostand nach M16 ohne Einkäufe: 118 + 40 + 60 = 218 €.
 
 ## v0.2.1 – Zurück-Taste im Querformat (Nutzer-Meldung)
 
@@ -103,11 +133,14 @@ das Spiel regelt Pixelverhältnis und Schatten selbst herunter (Einstellungen �
 - Etappe 2 Teil 1: Sitzhaltung auf dem Rad ist angenähert (Beine treten nicht), beim Schieben greift nur eine Hand;
   Mira und Else teilen sich Körper und Gesicht der Vorlage C; Nordmarkt hat keine Passanten und keine begehbaren
   Häuser; in der Bahn sieht man die Fahrt nicht, nur die Einfahrt am Ziel; die Linie hat erst zwei offene Haltestellen.
+- Etappe 2 Teil 2: Werftkai, Speicherbogen und Südstrand sind Kulissen mit geschlossenen Türen und ohne Passanten;
+  Emre, Yara, Nico und Levin teilen sich die zwei Gesichter der Vorlagen; der Marktmeister tritt nicht als Figur auf;
+  bei der Wette tritt Nico nicht in die Pedale; das Schild am Schaufenster ist ein flaches Bild in der gewählten Farbe.
 - Stilnamen (CSS) vor dem Vergeben mit grep prüfen: `.gs-bahn`, `.gs-farbe`, `.gs-fkarte`, `.gs-paar` gab es schon.
 
 ## Nächste Schritte
 
-Bei „Weiter“: Etappe 2 Teil 2 (M11–M16), danach Teil 3 (M17–M22, u. a. HAUS mit vier Rückkehr-Zuständen).
+Bei „Weiter“: Etappe 2 Teil 3 (M17–M22, u. a. HAUS mit vier Rückkehr-Zuständen).
 Etappen 3–8 erst nach Rückmeldung des Inhabers. Sinnvoll vorher: iPhone-Test (Leistung, Rad-Steuerung, Ton).
 Rückmeldung des Inhabers erledigt (v0.2.0): Der Pizzakarton lag nur auf Mos rechter Hand – er liegt jetzt auf beiden
 (`griff.x` in `src/render/props/index.ts`).
@@ -121,6 +154,7 @@ npm run build                      # schreibt ../grauhaven inkl. sw.js
 node tools/server.cjs 8090 &       # http://localhost:8090/Gaming-Gang/grauhaven/
 node tools/e2e.cjs [bildordner]    # TEIL=a|b|c|d für einzelne Durchläufe (Etappe 1)
 node tools/e2e2.cjs [bildordner]   # M07–M10 mit Fingertipps (~4 min); AB=m09 beginnt beim Heimweg, GROESSE=844x390
+node tools/e2e3.cjs [bildordner]   # M11–M16 mit Fingertipps; AB=m14.fahrt beginnt später, GROESSE=844x390
 node tools/blick.cjs <ordner> neu "return await GH.bis('m04.toepfe')" …   # gezielte Aufnahmen
 node tools/offline-test.cjs ../grauhaven 8197
 tools/figuren/bau.sh               # Figuren neu bauen (braucht quellen/figuren)

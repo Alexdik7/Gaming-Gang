@@ -74,6 +74,32 @@ Wer vor `AcceptOrder` schon im Hof steht: Schritt bleibt `m06.auftrag`, Benno ve
 `Bike` (nehmen/auf/ab/abstellen) geht ab `m07.rad` jederzeit außerhalb von Szenen. Neue Zustände stehen nur in `flags`
 (Namen in `FLAG`, `src/domain/regeln.ts`), `SCHEMA_VERSION` bleibt 1.
 
+### Etappe 2 Teil 2 (M11–M16)
+| Schritt | Abschluss durch | Wirkung |
+|---|---|---|
+| `m11.mo` | `Meet mo` im Hof (`n:mo_hof`) | – |
+| `m11.plan` | `Assign m11` (je einer zu Mira und ins Haus) | `flags.m11Du` = `mira` oder `haus`, Mo geht los |
+| `m11.liefern` | `Act liefern` bei Mira bzw. am Briefkasten | – |
+| `m11.quittung` | `Meet benno` | +40 € (`rcpt:m11:muster`), `flags.moLehrling`, M11 fertig, Szene `s11_mo` |
+| `m12.fahrt` | Zone `werftkai` (Hafenbahn 2 ab Nordmarkt) | – |
+| `m12.emre` | `Meet emre` | Kontakt Emre, Szene `s12_emre` |
+| `m12.karten` | `Assign m12` = Mo, Mi, Fr | `flags.arbeitsplan`, M12 fertig |
+| `m13.fahrt` | Zone `speicherbogen` | – |
+| `m13.yara` | `Meet yara` | Kontakt Yara, Szene `s13_yara` |
+| `m13.farbe` | `Assign m13` = eine der vier Farben | `flags.schildFarbe`, Gegenstand `schildentwurf` |
+| `m13.schild` | `Act schild` an `p:schaufenster` (Kiezstraße) | `flags.schildHaengt`, `etiketten`, M13 fertig |
+| `m14.fahrt` | Zone `suedstrand` | – |
+| `m14.nico` | `Meet nico` | Szene `s14_nico`, Wette startet (`flags.nicoX`, `wetteT`) |
+| `m14.wette` | Figur am Tor des Rummelpiers (x ≥ Ziel − 6) | `flags.wette` = `sieg` oder `revanche`, `kurier`, Kontakt Nico, M14 fertig, Szene `s14_ziel` |
+| `m15.fahrt` | Zone `nordmarkt` | – |
+| `m15.buchen` | `Act buchen` an `p:markthalle` | Kontakt Marktmeister, `flags.marktstand` = `gebucht` |
+| `m15.stand` | `Act stand` an `p:marktstand` | `besetzt`, `flags.rang` 3, M15 fertig, Szene `s15_mo` |
+| `m16.besucher` | `Meet else` und `Meet levin` (Reihenfolge egal) | `flags.wunsch` (Bits 1 und 2) |
+| `m16.sortiment` | `Assign m16` = Muster 001 und 007 am Stand | +60 € (`rcpt:m16:auslage`), `flags.auslage`, M16 fertig, danach `frei` |
+
+Falsche Antworten bei `Assign` ändern nichts und liefern den Hinweis aus `content/aufgaben.ts`. `RideTram` verlangt eine
+gemeinsame Linie beider Haltestellen (`linieZwischen`), sonst Hinweis „umsteigen“.
+
 ## Bauteile und Besitzer (Ordner)
 | Bauteil | Ordner | Schnittstelle |
 |---|---|---|
@@ -81,7 +107,7 @@ Wer vor `AcceptOrder` schon im Hof steht: Schritt bleibt `m06.auftrag`, Benno ve
 | Welt (Kollision, Wege) | `src/world/` (außer layout.ts), `tests/world*.test.ts` | `World` über `export function createWorld(): World` in `src/world/world.ts` |
 | Speicher + Sitzung | `src/storage/`, `src/session/`, `tests/storage*.test.ts`, `tests/session*.test.ts` | `StoreApi`, `SessionApi`, `SessionBoot` |
 | Bühne (Renderer, Licht, Regen) | `src/render/stage.ts`, `src/render/sky.ts`, `src/render/regen.ts` | `export function createStage(canvas): StageApi` |
-| Block außen | `src/render/block/aussen*.ts`, `strasse.ts`, `bahn.ts`, `hafen.ts` | Teile für `BlockApi` |
+| Block außen | `src/render/block/aussen*.ts`, `strasse.ts`, `bahn.ts`, `hafen.ts`, `nordmarkt.ts`, `viertel.ts` | Teile für `BlockApi` |
 | Block innen | `src/render/block/innen*.ts`, `laden.ts`, `treppenhaus.ts`, `wohnung.ts` | Teile für `BlockApi` |
 | Figuren | `src/render/figures/`, `tools/figuren.*`, `public/assets/figuren/` | `export function createFigures(): FiguresApi` |
 | Requisiten + Flora | `src/render/props/` | `export function createProps(): PropsApi` |

@@ -202,7 +202,7 @@ export interface FiguresApi {
   preload(): Promise<void>;
   /** look = null → Ankunft: Regenjacke mit Kapuze (Figur noch nicht gewählt) */
   createPlayer(look: Appearance | null): FigureApi;
-  createNpc(id: 'mo' | 'benno' | 'mira' | 'else'): FigureApi;
+  createNpc(id: 'mo' | 'benno' | 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin'): FigureApi;
   createKalle(): KalleApi;
   /** Brustbild als Bild-URL (für Kontakte, Chat, Übergabe). 'du' braucht look. */
   portrait(id: NpcId | 'du', px: number, look?: Appearance | null): Promise<string>;
@@ -269,7 +269,7 @@ export interface InputApi {
 /* ================================ Oberfläche ================================ */
 
 export type ScreenId = 'start' | 'brief' | 'editor' | 'fensterbank' | 'tisch' | 'uebergabe' | 'shop' | 'bett' | 'tagesbericht' | 'einstellungen' | 'pause'
-  | 'bahn' | 'bau' | 'vergleich';
+  | 'bahn' | 'bau' | 'vergleich' | 'zuordnen';
 
 export interface Marker { id: string; x: number; y: number; dist: number; ziel: boolean; sichtbar: boolean; label: string; hinten: boolean }
 

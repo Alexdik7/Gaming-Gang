@@ -28,6 +28,12 @@ describe('Zonen', () => {
       'p:rad_werkstatt': 'hof', 'p:halt': 'strasse', 'p:verkleidung': 'wohnung', 'n:mo_halt': 'strasse', 'n:mira': 'hof',
       'p:halt_nord': 'nordmarkt', 'p:ankunft_nord': 'nordmarkt', 'p:fotowand': 'nordmarkt', 'p:cafe_tuer': 'nordmarkt',
       'p:markthalle': 'nordmarkt', 'p:baeckerei': 'nordmarkt', 'n:else': 'nordmarkt',
+      // Etappe 2 Teil 2
+      'n:mo_hof': 'hof', 'p:schaufenster': 'strasse', 'p:marktstand': 'nordmarkt', 'p:stand_platz': 'nordmarkt', 'n:mo_stand': 'nordmarkt', 'n:levin': 'nordmarkt',
+      'p:halt_werft': 'werftkai', 'p:ankunft_werft': 'werftkai', 'p:kantine': 'werftkai', 'p:werkhalle': 'werftkai', 'n:emre': 'werftkai',
+      'p:halt_bogen': 'speicherbogen', 'p:ankunft_bogen': 'speicherbogen', 'p:atelier': 'speicherbogen', 'p:galerie': 'speicherbogen', 'n:yara': 'speicherbogen',
+      'p:halt_strand': 'suedstrand', 'p:ankunft_strand': 'suedstrand', 'p:halt_pier': 'suedstrand', 'p:ankunft_pier': 'suedstrand', 'p:pier_tor': 'suedstrand',
+      'p:wette_start': 'suedstrand', 'p:wette_ziel': 'suedstrand', 'n:nico': 'suedstrand', 'n:nico_pier': 'suedstrand',
     };
     expect(Object.keys(soll).sort()).toEqual(Object.keys(POINTS).sort());
     for (const [id, zone] of Object.entries(soll)) expect(w.zoneAt(POINTS[id]), id).toBe(zone);

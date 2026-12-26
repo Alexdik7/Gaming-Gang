@@ -15,17 +15,17 @@ import { einheitlich, lichtstreifen } from './aussen';
 
 export interface NordmarktApi { readonly root: THREE.Group; update(dt: number, f: FrameCtx): void; sync(s: GameState): void }
 
-interface HausStil { wand: THREE.Material; wuv: number; etagen: number; kasten?: boolean; dunkel?: number }
+export interface HausStil { wand: THREE.Material; wuv: number; etagen: number; kasten?: boolean; dunkel?: number }
 
 /** Hauskörper mit flachem Schieferdach. */
-function koerper(g: THREE.Object3D, x0: number, x1: number, z0: number, z1: number, h: number, wand: THREE.Material, wuv: number): void {
+export function koerper(g: THREE.Object3D, x0: number, x1: number, z0: number, z1: number, h: number, wand: THREE.Material, wuv: number): void {
   const m = am();
   const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h, z1 - z0), wand); b.position.set((x0 + x1) / 2, h / 2, (z0 + z1) / 2); b.userData.wuv = wuv; g.add(b);
   const d = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.5, 0.22, z1 - z0 + 0.5), m.schiefer); d.position.set((x0 + x1) / 2, h + 0.11, (z0 + z1) / 2); g.add(d);
   const a = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 - 1.6, 1.5, z1 - z0 - 1.6), m.schiefer); a.position.set((x0 + x1) / 2, h + 0.95, (z0 + z1) / 2); g.add(a);
 }
 /** Fensterreihen auf einer Wandfläche. frei = Abschnitte im Erdgeschoss ohne Fenster [u0, u1]. */
-function fassade(g: THREE.Object3D, s: Seite, c: number, u0: number, u1: number, st: HausStil, r: () => number, frei: ReadonlyArray<readonly [number, number]> = []): void {
+export function fassade(g: THREE.Object3D, s: Seite, c: number, u0: number, u1: number, st: HausStil, r: () => number, frei: ReadonlyArray<readonly [number, number]> = []): void {
   const m = am(); const n = Math.max(1, Math.round((u1 - u0) / 3.2)); const schritt = (u1 - u0) / n;
   for (let e = 0; e < st.etagen; e++) for (let i = 0; i < n; i++) {
     const u = u0 + schritt * (i + 0.5);
@@ -37,7 +37,7 @@ function fassade(g: THREE.Object3D, s: Seite, c: number, u0: number, u1: number,
   gesims(g, s, c, u0, u1, st.etagen * 3 - 0.3, st.etagen * 3, 0.002, 0.24, m.sandstein);
 }
 /** Ladentür mit Glasfeld und Sandsteinrahmen. */
-function tuer(g: THREE.Object3D, s: Seite, c: number, u: number, b = 1.1): void {
+export function tuer(g: THREE.Object3D, s: Seite, c: number, u: number, b = 1.1): void {
   const m = am();
   quader(g, s, c, u - b / 2, u + b / 2, 0, 2.2, 0.002, 0.035, m.holzwerk);
   flaeche(g, s, c, u - b / 2 + 0.14, u + b / 2 - 0.14, 0.95, 2.0, 0.04, m.glasAus, [0, 0.1, 0.25, 0.9]);
@@ -47,7 +47,7 @@ function tuer(g: THREE.Object3D, s: Seite, c: number, u: number, b = 1.1): void 
   quader(g, s, c, u + b / 2 - 0.2, u + b / 2 - 0.14, 1.0, 1.16, 0.04, 0.09, m.messing);
 }
 /** Schaufenster mit Rahmen. */
-function schau(g: THREE.Object3D, s: Seite, c: number, u0: number, u1: number, v0 = 0.6, v1 = 2.4): void {
+export function schau(g: THREE.Object3D, s: Seite, c: number, u0: number, u1: number, v0 = 0.6, v1 = 2.4): void {
   const m = am();
   flaeche(g, s, c, u0, u1, v0, v1, 0.004, m.glas[1]!, [0.25, 0, 0.5, 1]);
   quader(g, s, c, u0 - 0.1, u1 + 0.1, v0 - 0.1, v0, 0.002, 0.12, m.sandstein); quader(g, s, c, u0 - 0.1, u1 + 0.1, v1, v1 + 0.1, 0.002, 0.07, m.rahmenGruen);
@@ -59,14 +59,14 @@ function schildAn(g: THREE.Object3D, id: SchildId, s: Seite, c: number, u0: numb
   flaeche(g, s, c, u0, u1, v0, v1, 0.056, m.schild, schildUV(id));
 }
 /** Markise über einer Südfront (fällt nach Süden ab). */
-function markise(g: THREE.Object3D, x0: number, x1: number, z: number, y: number, tief: number): void {
+export function markise(g: THREE.Object3D, x0: number, x1: number, z: number, y: number, tief: number): void {
   const m = am();
   const me = viereck(g, [x0, y - 0.55, z + tief, x1, y - 0.55, z + tief, x1, y, z + 0.05, x0, y, z + 0.05], m.markise);
   const uv = me.geometry.getAttribute('uv') as THREE.BufferAttribute | undefined; const n = Math.round((x1 - x0) / 0.8);
   if (uv) for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * n);
   for (const x of [x0 + 0.05, x1 - 0.05]) stab(g, x, y - 0.55, z + tief, x, y - 0.1, z + 0.05, 0.025, m.eisen);
 }
-function stand(g: THREE.Object3D, f: Furniture, r: () => number, i: number): void {
+export function stand(g: THREE.Object3D, f: Furniture, r: () => number, i: number): void {
   const m = am(); const x = (f.x0 + f.x1) / 2, z = (f.z0 + f.z1) / 2, l = f.x1 - f.x0, t = f.z1 - f.z0;
   kasten(g, x, 0.78, z, l, 0.06, t, m.rohholz); kasten(g, x, 0.1, z, l - 0.2, 0.68, t - 0.2, m.kiste);
   for (const px of [f.x0 + 0.06, f.x1 - 0.06]) for (const pz of [f.z0 + 0.06, f.z1 - 0.06]) stab(g, px, 0, pz, px, pz < z ? 2.5 : 2.15, pz, 0.05, m.rohholz);

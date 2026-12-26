@@ -10,6 +10,7 @@ import { SIM } from '../../src/domain/sim';
 import { SCHRITT_FOLGE, schrittIndex } from '../../src/content/missionen';
 import { standardLook } from '../../src/content/editor';
 import { AUFTRAG_BENNO } from '../../src/content/shop';
+import { radOrt } from '../../src/domain/regeln';
 import type { Appearance, CameraChoice, HofWeg, OriginId } from '../../src/domain/types';
 
 export interface WeltDouble extends WorldQuery {
@@ -42,7 +43,15 @@ export function weltDouble(): WeltDouble {
       if (npc === 'benno') return { ...POINTS['n:benno'] };
       if (npc === 'mira') return i >= schrittIndex('m07.mira') ? { ...POINTS['n:mira'] } : null;
       if (npc === 'else') return { ...POINTS['n:else'] };
+      if (npc === 'emre' || npc === 'yara' || npc === 'levin') return { ...POINTS['n:' + npc] };
+      if (npc === 'nico') {
+        if (s.mission.step === 'm14.wette') return { x: typeof s.flags['nicoX'] === 'number' ? s.flags['nicoX'] : 1210, y: 0, z: 2.5 };
+        return { ...POINTS[s.mission.done.includes('M14') && s.player.pos.x > 1270 ? 'n:nico_pier' : 'n:nico'] };
+      }
       if (npc === 'mo') {
+        if (i >= schrittIndex('m11.mo') && i <= schrittIndex('m12.fahrt')) return i === schrittIndex('m11.liefern') ? null : { ...POINTS['n:mo_hof'] };
+        if (i >= schrittIndex('m15.stand') && (s.mission.step !== 'frei' || s.mission.done.includes('M16'))) return { ...POINTS['n:mo_stand'] };
+        if (i > schrittIndex('m12.fahrt') && i < schrittIndex('m15.stand')) return null;
         if (i === schrittIndex('m03.tuer')) return { ...POINTS['n:mo_tuer'] };
         if (i === schrittIndex('m07.rad') || i === schrittIndex('m08.fahrt')) return { ...POINTS['n:mo_halt'] };
         if (i > schrittIndex('m03.tuer') && (i <= schrittIndex('m05.tisch') || START_MINUTE + s.clock.total < 1440)) return { ...POINTS['n:mo_wohnung'] };
@@ -102,6 +111,8 @@ export interface Lauf {
   origin?: OriginId;
   look?: Appearance;
   seed?: number;
+  /** Verteilung der zwei Aufträge in M11 (Standard: du trägst das Muster zu Mira) */
+  m11?: string[];
   /** wird nach jeder Zustandsänderung gerufen (für Prüfungen an jedem Zwischenstand) */
   nach?: (s: GameState) => void;
 }
@@ -159,6 +170,33 @@ function spieleSchritt(s: GameState, w: WorldQuery, o: Lauf, ids: { n: number })
     case 'm09.verkleidung': tu({ t: 'OpenPanel' }); return;
     case 'm09.foto': tu({ t: 'TurnPhoto' }); return;
     case 'm10.benno': geh(standplatz('n:benno')); tu({ t: 'AcceptAnchorKey' }); tu({ t: 'FinishScene', scene: 's10_benno' }); return;
+    // Etappe 2 Teil 2
+    case 'm11.mo': geh(standplatz('n:mo_hof')); tu({ t: 'Meet', npc: 'mo' }); return;
+    case 'm11.plan': tu({ t: 'Assign', was: 'm11', wahl: o.m11 ?? ['du', 'mo'] }); return;
+    case 'm11.liefern': geh(standplatz(s.flags['m11Du'] === 'haus' ? 'p:briefkasten' : 'n:mira')); tu({ t: 'Act', was: 'liefern' }); return;
+    case 'm11.quittung': geh(standplatz('n:benno')); tu({ t: 'Meet', npc: 'benno' }); tu({ t: 'FinishScene', scene: 's11_mo' }); return;
+    case 'm12.fahrt':
+      geh(standplatz('p:halt')); tu({ t: 'RideTram', nach: 'nordmarkt' }); tu({ t: 'FinishScene', scene: 's_fahrt' });
+      geh(standplatz('p:halt_nord')); tu({ t: 'RideTram', nach: 'werftkai' }); tu({ t: 'FinishScene', scene: 's_fahrt' }); geh(s.player.pos); return;
+    case 'm12.emre': geh(standplatz('n:emre')); tu({ t: 'Meet', npc: 'emre' }); tu({ t: 'FinishScene', scene: 's12_emre' }); return;
+    case 'm12.karten': tu({ t: 'Assign', was: 'm12', wahl: ['mo', 'mi', 'fr'] }); return;
+    case 'm13.fahrt': geh(standplatz('p:halt_werft')); tu({ t: 'RideTram', nach: 'speicherbogen' }); tu({ t: 'FinishScene', scene: 's_fahrt' }); geh(s.player.pos); return;
+    case 'm13.yara': geh(standplatz('n:yara')); tu({ t: 'Meet', npc: 'yara' }); tu({ t: 'FinishScene', scene: 's13_yara' }); return;
+    case 'm13.farbe': tu({ t: 'Assign', was: 'm13', wahl: ['ankergold'] }); return;
+    case 'm13.schild':
+      geh(standplatz('p:halt_bogen')); tu({ t: 'RideTram', nach: 'nordmarkt' }); tu({ t: 'FinishScene', scene: 's_fahrt' });
+      geh(standplatz('p:halt_nord')); tu({ t: 'RideTram', nach: 'kiezstrasse' }); tu({ t: 'FinishScene', scene: 's_fahrt' });
+      geh(standplatz('p:schaufenster')); tu({ t: 'Act', was: 'schild' }); return;
+    case 'm14.fahrt':
+      geh(radOrt(s)); tu({ t: 'Bike', tun: 'nehmen' }); geh(standplatz('p:halt'));
+      tu({ t: 'RideTram', nach: 'suedstrand' }); tu({ t: 'FinishScene', scene: 's_fahrt' }); geh(s.player.pos); return;
+    case 'm14.nico': geh(standplatz('n:nico')); tu({ t: 'Meet', npc: 'nico' }); tu({ t: 'FinishScene', scene: 's14_nico' }); return;
+    case 'm14.wette': geh(standplatz('n:nico_pier')); tu({ t: 'FinishScene', scene: 's14_ziel' }); return;
+    case 'm15.fahrt': geh(standplatz('p:halt_pier')); tu({ t: 'RideTram', nach: 'nordmarkt' }); tu({ t: 'FinishScene', scene: 's_fahrt' }); geh(s.player.pos); return;
+    case 'm15.buchen': geh(standplatz('p:markthalle')); tu({ t: 'Act', was: 'buchen' }); return;
+    case 'm15.stand': geh(standplatz('p:marktstand')); tu({ t: 'Act', was: 'stand' }); tu({ t: 'FinishScene', scene: 's15_mo' }); return;
+    case 'm16.besucher': geh(standplatz('n:else')); tu({ t: 'Meet', npc: 'else' }); geh(standplatz('n:levin')); tu({ t: 'Meet', npc: 'levin' }); return;
+    case 'm16.sortiment': geh(standplatz('p:marktstand')); tu({ t: 'Assign', was: 'm16', wahl: ['001', '007'] }); return;
     case 'frei': return;
   }
 }

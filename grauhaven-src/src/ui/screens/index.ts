@@ -15,5 +15,6 @@ import { pause } from './pause';
 import { bahn } from './bahn';
 import { bau } from './bau';
 import { vergleich } from './vergleich';
+import { zuordnen } from './zuordnen';
 
-export const SCREENS: ScreenTable = { start, brief, editor, fensterbank, tisch, uebergabe, shop, bett, tagesbericht, einstellungen, pause, bahn, bau, vergleich };
+export const SCREENS: ScreenTable = { start, brief, editor, fensterbank, tisch, uebergabe, shop, bett, tagesbericht, einstellungen, pause, bahn, bau, vergleich, zuordnen };

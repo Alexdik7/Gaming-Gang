@@ -1,5 +1,5 @@
 /**
- * Missionen M01–M10 (Etappe 1 und Etappe 2 Teil 1) als Daten. Titel, Ziel, Kernzeile und Abschluss stehen wörtlich so in
+ * Missionen M01–M16 (Etappe 1 und Etappe 2 Teil 1 und 2) als Daten. Titel, Ziel, Kernzeile und Abschluss stehen wörtlich so in
  * referenz/Daten/Missionen.json und im Baubuch Kapitel 8. Die Schritt-Texte (Wegpunkt, Zieltext) sind eigene,
  * kurze Anweisungen in du-Form.
  */
@@ -7,7 +7,7 @@ import type { MissionId, NpcId, StepId } from '../domain/types';
 
 export interface MissionDef {
   id: MissionId;
-  kapitel: 1;
+  kapitel: 1 | 2;
   titel: string;
   voraussetzung: MissionId | null;
   ausloeser: string;
@@ -69,16 +69,47 @@ export const MISSIONEN: Record<MissionId, MissionDef> = {
     ziel: 'Vergleiche das Tor mit dem alten Zweitschlüssel im Eck 24. Nimm ihn an.',
     sprecher: 'benno', dialog: 'Der hing hier länger als mein Gewerbeschein.', abschluss: 'Ankerschlüssel, Rang 2 als Mindeststand',
   },
+  M11: {
+    id: 'M11', kapitel: 2, titel: 'Zwei linke Hände', voraussetzung: 'M10', ausloeser: 'Mo im Hof',
+    ziel: 'Verteile zwei Musteraufträge auf Mo und dich. Holt die Quittungen zusammen ab.',
+    sprecher: 'mo', dialog: 'Chef klingt gut. Sag mal, ist das jetzt dein Vorname?', abschluss: 'Mo als Lehrling, 40 €',
+  },
+  M12: {
+    id: 'M12', kapitel: 2, titel: 'Schichtwechsel', voraussetzung: 'M11', ausloeser: 'Werftkantine',
+    ziel: 'Hilf Emre, drei Auftragskarten dem richtigen Abholtag zuzuordnen.',
+    sprecher: 'emre', dialog: 'Dienstag ist kein Lagerplatz.', abschluss: 'Emre und Arbeitsplan',
+  },
+  M13: {
+    id: 'M13', kapitel: 2, titel: 'Farbe bekennen', voraussetzung: 'M12', ausloeser: 'Atelier am Eisvogel',
+    ziel: 'Wähle mit Yara eine Farbe und setze das Ladenschild als Entwurf aufs Schaufenster.',
+    sprecher: 'yara', dialog: 'Die Möwe guckt, als hätte sie schon bezahlt.', abschluss: 'Yara und Etiketten',
+  },
+  M14: {
+    id: 'M14', kapitel: 2, titel: 'Nicos Wette', voraussetzung: 'M13', ausloeser: 'Südstrand',
+    ziel: 'Begleite Nico zum Rummelpier. Beim Verlieren endet die Fahrt mit einer Revanche-Einladung.',
+    sprecher: 'nico', dialog: 'Rückenwind zählt als Mannschaftsmitglied.', abschluss: 'Nico und Kurieraufträge',
+  },
+  M15: {
+    id: 'M15', kapitel: 2, titel: 'Papierkram', voraussetzung: 'M14', ausloeser: 'Handy am Nordmarkt',
+    ziel: 'Buche beim Marktmeister eine kostenlose Probeschicht und besetze deinen Stand.',
+    sprecher: 'mo', dialog: 'Wir sind offiziell. Ich hab den Stempel gesehen.', abschluss: 'Marktstand, Rang 3',
+  },
+  M16: {
+    id: 'M16', kapitel: 2, titel: 'In eigener Sache', voraussetzung: 'M15', ausloeser: 'Marktstand',
+    ziel: 'Befrage zwei Besucher zu ihren Wünschen. Stelle ein passendes Sortiment aus.',
+    sprecher: 'yara', dialog: 'Schreib auch auf, was liegen bleibt.', abschluss: 'Kundenbewertungen, 60 €',
+  },
 };
 
-export const MISSION_FOLGE: readonly MissionId[] = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10'];
+export const MISSION_FOLGE: readonly MissionId[] = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16'];
 
-/** Ausblick für die Ziele-App: M11 ist sichtbar, aber gesperrt (Hinweis statt totem Knopf). */
+/** Ausblick für die Ziele-App: Die nächste Mission ist sichtbar, aber gesperrt (Hinweis statt totem Knopf). */
 export const AUSBLICK = {
-  id: 'M11', titel: 'Zwei linke Hände', unterzeile: 'Danach mit Mo in den Hof', grund: 'Folgt im nächsten Teil',
+  id: 'M17', titel: 'Der rote Umschlag', unterzeile: 'Danach liegt Post im Briefkasten', grund: 'Folgt im nächsten Teil',
 } as const;
 
 export const KAPITEL = { nr: 1, titel: 'Drei Töpfe und ein Traum', missionen: 10 } as const;
+export const KAPITEL2 = { nr: 2, titel: 'Der Preis der Freundschaft', missionen: 6 } as const;
 
 export interface SchrittDef {
   mission: MissionId | null;
@@ -94,7 +125,9 @@ export interface SchrittDef {
 export const SCHRITT_FOLGE: readonly StepId[] = [
   'm01.bahn', 'm01.haustuer', 'm01.brief', 'm01.dach', 'm02.spiegel', 'm03.fenster', 'm03.blick', 'm03.tuer',
   'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno',
-  'm07.mira', 'm07.rad', 'm08.fahrt', 'm08.else', 'm08.cafe', 'm09.heim', 'm09.verkleidung', 'm09.foto', 'm10.benno', 'frei',
+  'm07.mira', 'm07.rad', 'm08.fahrt', 'm08.else', 'm08.cafe', 'm09.heim', 'm09.verkleidung', 'm09.foto', 'm10.benno',
+  'm11.mo', 'm11.plan', 'm11.liefern', 'm11.quittung', 'm12.fahrt', 'm12.emre', 'm12.karten', 'm13.fahrt', 'm13.yara', 'm13.farbe', 'm13.schild',
+  'm14.fahrt', 'm14.nico', 'm14.wette', 'm15.fahrt', 'm15.buchen', 'm15.stand', 'm16.besucher', 'm16.sortiment', 'frei',
 ];
 
 export const SCHRITTE: Record<StepId, SchrittDef> = {
@@ -122,7 +155,26 @@ export const SCHRITTE: Record<StepId, SchrittDef> = {
   'm09.verkleidung': { mission: 'M09', ziel: 'Sieh dir die Holzverkleidung an der Nordwand an. Wähl im Baumodus das lose Brett.', weg: 'Sieh dir die Holzverkleidung an', kurz: 'Lose Verkleidung finden' },
   'm09.foto': { mission: 'M09', ziel: 'Im Fach liegt ein altes Foto. Dreh es um und sieh dir die Rückseite an.', weg: 'Dreh das Foto um', kurz: 'Rückseite des Fotos' },
   'm10.benno': { mission: 'M10', ziel: 'Zeig Benno das Foto. Vergleich das Tor mit dem alten Zweitschlüssel und nimm ihn an.', weg: 'Zeig Benno das Foto', kurz: 'Foto bei Benno' },
-  'frei': { mission: null, ziel: 'Kapitel 1 ist geschafft. Sieh dich frei um: Kiezstraße, Nordmarkt, dein Rad und die Kiezbahn gehören dir. Mo wartet im nächsten Teil.', weg: 'Sieh dich frei um', kurz: 'Freies Erkunden' },
+  'm11.mo': { mission: 'M11', ziel: 'Mo wartet im Innenhof hinter Eck 24. Er will mit anpacken.', weg: 'Geh zu Mo in den Innenhof', kurz: 'Mo im Innenhof' },
+  'm11.plan': { mission: 'M11', ziel: 'Zwei Musteraufträge sind da. Sprich mit Mo und verteil sie: einen für ihn, einen für dich.', weg: 'Verteil die zwei Aufträge mit Mo', kurz: 'Zwei Aufträge verteilen' },
+  'm11.liefern': { mission: 'M11', ziel: 'Bring dein Muster selbst hin. Mo läuft mit seinem los.', weg: 'Bring dein Muster hin', kurz: 'Eigenen Auftrag ausliefern' },
+  'm11.quittung': { mission: 'M11', ziel: 'Geliefert. Hol mit Mo die beiden Quittungen bei Benno im Hof ab.', weg: 'Hol mit Mo die Quittungen bei Benno', kurz: 'Quittungen bei Benno' },
+  'm12.fahrt': { mission: 'M12', ziel: 'Fahr zum Werftkai. Am Nordmarkt steigst du in die Hafenbahn 2 um.', weg: 'Fahr zum Werftkai', kurz: 'Zum Werftkai fahren' },
+  'm12.emre': { mission: 'M12', ziel: 'Emre steht vor der Werftkantine. Sprich ihn an.', weg: 'Sprich Emre an der Werftkantine an', kurz: 'Emre an der Werftkantine' },
+  'm12.karten': { mission: 'M12', ziel: 'Hilf Emre: Leg die drei Auftragskarten auf den richtigen Abholtag.', weg: 'Ordne Emres drei Auftragskarten', kurz: 'Drei Karten, drei Abholtage' },
+  'm13.fahrt': { mission: 'M13', ziel: 'Fahr mit der Hafenbahn 2 zum Speicherbogen. Unter dem Eisvogel liegt Yaras Atelier.', weg: 'Fahr zum Speicherbogen', kurz: 'Zum Speicherbogen fahren' },
+  'm13.yara': { mission: 'M13', ziel: 'Yara steht vor dem Atelier am Eisvogel. Sprich sie an.', weg: 'Sprich Yara am Atelier an', kurz: 'Yara am Atelier' },
+  'm13.farbe': { mission: 'M13', ziel: 'Such mit Yara eine Farbe für dein Ladenschild aus.', weg: 'Such mit Yara eine Farbe aus', kurz: 'Farbe fürs Ladenschild' },
+  'm13.schild': { mission: 'M13', ziel: 'Fahr zurück zur Kiezstraße und setz den Entwurf ans Schaufenster von Eck 24.', weg: 'Setz den Entwurf ans Schaufenster von Eck 24', kurz: 'Entwurf ans Schaufenster' },
+  'm14.fahrt': { mission: 'M14', ziel: 'Fahr mit der Kiezbahn 1 zum Südstrand. Nimm dein Rad mit.', weg: 'Fahr zum Südstrand', kurz: 'Zum Südstrand fahren' },
+  'm14.nico': { mission: 'M14', ziel: 'Nico verleiht an den bunten Strandhütten Räder. Sprich ihn an.', weg: 'Sprich Nico am Radverleih an', kurz: 'Nico am Radverleih' },
+  'm14.wette': { mission: 'M14', ziel: 'Die Wette gilt: Wer ist zuerst am Rummelpier? Fahr den Radweg nach Osten bis zum Tor.', weg: 'Fahr zum Tor am Rummelpier', kurz: 'Wettfahrt zum Rummelpier' },
+  'm15.fahrt': { mission: 'M15', ziel: 'Fahr zum Nordmarkt. Dort ist ein Stand frei.', weg: 'Fahr zum Nordmarkt', kurz: 'Zum Nordmarkt fahren' },
+  'm15.buchen': { mission: 'M15', ziel: 'Der Marktmeister sitzt in der Markthalle. Buch am Aushang neben dem Tor eine Probeschicht. Sie kostet nichts.', weg: 'Buch die Probeschicht an der Markthalle', kurz: 'Probeschicht buchen' },
+  'm15.stand': { mission: 'M15', ziel: 'Die Schicht ist gebucht. Dein Stand steht links auf dem Markt unter den Bäumen. Mo wartet schon.', weg: 'Besetz deinen Stand', kurz: 'Stand besetzen' },
+  'm16.besucher': { mission: 'M16', ziel: 'Frag zwei Leute auf dem Markt, was sie sich wünschen: Else an der Uhr und Levin vor der Bäckerei.', weg: 'Frag Else und Levin nach ihren Wünschen', kurz: 'Zwei Besucher befragen' },
+  'm16.sortiment': { mission: 'M16', ziel: 'Geh zurück an deinen Stand und leg aus, was zu den beiden Wünschen passt.', weg: 'Leg am Stand das passende Sortiment aus', kurz: 'Sortiment auslegen' },
+  'frei': { mission: null, ziel: 'Dein Stand steht, das Team wächst. Sieh dich frei um: fünf Stadtteile, zwei Bahnlinien und dein Rad gehören dir. Im Briefkasten liegt bald ein roter Umschlag.', weg: 'Sieh dich frei um', kurz: 'Freies Erkunden' },
 };
 
 /** Sondertexte, die nicht an einem einzelnen Schritt hängen. */
@@ -133,6 +185,7 @@ export const ZIEL_SONDER = {
   freiTitel: 'Zuhause',
   radHolen: { ziel: 'Dein Rad steht noch woanders. Hol es und bring es zur Haltestelle.', weg: 'Hol dein Rad' },
   bahnZurueck: { weg: 'Fahr mit der Kiezbahn zur Kiezstraße' },
+  radFehlt: { ziel: 'Die Wette gilt. Ohne Rad wird es eng: Hol es oder lauf los, das Tor am Rummelpier liegt im Osten.' },
 } as const;
 
 export function missionVon(step: StepId): MissionId | null { return SCHRITTE[step].mission; }

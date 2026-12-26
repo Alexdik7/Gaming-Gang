@@ -14,7 +14,9 @@ import { route } from './wege';
 const SCHRITTE: readonly StepId[] = [
   'm01.bahn', 'm01.haustuer', 'm01.brief', 'm01.dach', 'm02.spiegel', 'm03.fenster', 'm03.blick', 'm03.tuer',
   'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno',
-  'm07.mira', 'm07.rad', 'm08.fahrt', 'm08.else', 'm08.cafe', 'm09.heim', 'm09.verkleidung', 'm09.foto', 'm10.benno', 'frei',
+  'm07.mira', 'm07.rad', 'm08.fahrt', 'm08.else', 'm08.cafe', 'm09.heim', 'm09.verkleidung', 'm09.foto', 'm10.benno',
+  'm11.mo', 'm11.plan', 'm11.liefern', 'm11.quittung', 'm12.fahrt', 'm12.emre', 'm12.karten', 'm13.fahrt', 'm13.yara', 'm13.farbe', 'm13.schild',
+  'm14.fahrt', 'm14.nico', 'm14.wette', 'm15.fahrt', 'm15.buchen', 'm15.stand', 'm16.besucher', 'm16.sortiment', 'frei',
 ];
 const nr = (step: StepId) => SCHRITTE.indexOf(step);
 const NR_BLICK = nr('m03.blick');
@@ -22,6 +24,7 @@ const NR_TUER = nr('m03.tuer');
 const NR_TISCH = nr('m05.tisch');
 const NR_MIRA = nr('m07.mira');
 const NR_RAD = nr('m07.rad');
+const NR_HOF = nr('m11.mo'); const NR_WETTE = nr('m14.wette'); const NR_STAND = nr('m15.stand');
 
 /** Halbe Kantenlänge und Höhe des Quaders, mit dem eine stehende Person die Spielfigur aufhält. */
 export const NPC_HALB = 0.2;
@@ -62,7 +65,21 @@ export function npcPos(npc: NpcId, s: GameState): Vec3 | null {
     case 'benno': return pointPos('n:benno');
     case 'mira': return i >= NR_MIRA ? pointPos('n:mira') : null;
     case 'else': return pointPos('n:else');
+    case 'levin': return pointPos('n:levin');
+    case 'emre': return pointPos('n:emre');
+    case 'yara': return pointPos('n:yara');
+    case 'nico': {
+      // Wette: Nico fährt den Radweg entlang (Stelle aus der Simulation); danach steht er am Tor, solange du am Pier bist
+      if (i === NR_WETTE) return { x: typeof s.flags['nicoX'] === 'number' ? s.flags['nicoX'] : 1210, y: 0, z: 2.5 };
+      return s.mission.done.includes('M14') && s.player.pos.x > 1270 ? pointPos('n:nico_pier') : pointPos('n:nico');
+    }
     case 'mo': {
+      // Kapitel 2: Mo packt mit an – im Hof (M11), unterwegs beim Ausliefern, später am Marktstand
+      if (i >= NR_HOF && i <= NR_HOF + 1) return pointPos('n:mo_hof');
+      if (i === NR_HOF + 2) return null;
+      if (i === NR_HOF + 3 || i === NR_HOF + 4) return pointPos('n:mo_hof');
+      if (i >= NR_STAND && (i < SCHRITTE.length - 1 || s.mission.done.includes('M16'))) return pointPos('n:mo_stand');
+      if (i > NR_HOF + 4 && i < NR_STAND) return null;
       if (i === NR_TUER) return pointPos('n:mo_tuer');
       // M07: Mo wartet an der Haltestelle, bis das Rad da ist
       if (i === NR_RAD || i === NR_RAD + 1) return pointPos('n:mo_halt');
@@ -84,7 +101,8 @@ export function npcPos(npc: NpcId, s: GameState): Vec3 | null {
 /** Quader der Personen, die gerade in der Welt stehen (Kalle ist ein Vogel und sperrt nichts). */
 function npcBoxes(s: GameState): Box[] {
   const out: Box[] = [];
-  for (const id of ['benno', 'mo', 'mira', 'else'] as const) {
+  for (const id of ['benno', 'mo', 'mira', 'else', 'emre', 'yara', 'levin', 'nico'] as const) {
+    if (id === 'nico' && s.mission.step === 'm14.wette') continue;   // auf dem Radweg sperrt Nico nichts
     const p = npcPos(id, s);
     if (p) out.push({ x0: p.x - NPC_HALB, x1: p.x + NPC_HALB, z0: p.z - NPC_HALB, z1: p.z + NPC_HALB, y0: p.y, y1: p.y + NPC_HOCH });
   }

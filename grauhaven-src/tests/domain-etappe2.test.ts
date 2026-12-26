@@ -198,7 +198,7 @@ describe('M09 und M10: das Fach und der Ankerschlüssel', () => {
     const cent = s.cent; muss(s, w, { t: 'ChooseFinish', farbe: 'ocker' }); expect(s.cent).toBe(cent);   // kostet nichts
   });
 
-  it('Benno vergleicht das Foto und gibt den Ankerschlüssel: Rang Hinterhofhändler, Etappe frei', () => {
+  it('Benno vergleicht das Foto und gibt den Ankerschlüssel: Rang Hinterhofhändler, Kapitel 2 beginnt', () => {
     const { s, w } = spieleBis('m10.benno');
     expect(rang(s)).toBe(1);
     nein(s, w, { t: 'AcceptAnchorKey' }, 'zu_weit');
@@ -209,20 +209,22 @@ describe('M09 und M10: das Fach und der Ankerschlüssel', () => {
     expect(r.events.find(e => e.t === 'rank')).toMatchObject({ titel: 'Hinterhofhändler' });
     expect(s.inventory.ankerschluessel).toBe(1); expect(rang(s)).toBe(2);
     expect(s.mission.done).toEqual(['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10']);
-    expect(s.mission.step).toBe('frei'); expect(s.mission.current).toBeNull();
+    expect(s.mission.step).toBe('m11.mo'); expect(s.mission.current).toBe('M11');
+    expect(s.messages.map(m => m.id)).toContain('msg:mo:hof');
     muss(s, w, { t: 'FinishScene', scene: 's10_benno' });
     ohne(s, w, { t: 'AcceptAnchorKey' });
     expect(s.cent).toBe(11800);                       // 80 + 13 + 25
     expect(SIM.validate(tiefeKopie(s)).ok).toBe(true);
-    expect(SIM.goal(s)).toMatchObject({ mission: '' });
+    expect(SIM.goal(s)).toMatchObject({ mission: 'M11' });
   });
 
   it('kompletter Durchlauf in der echten Welt: jeder Zwischenstand ist gültig', () => {
     let n = 0;
     const { s } = spieleBis('frei', { nach: z => { n++; const v = SIM.validate(tiefeKopie(z)); if (!v.ok) throw new Error(`${z.mission.step}: ${JSON.stringify(v)}`); } }, createWorld());
-    expect(n).toBeGreaterThan(40);
-    expect(s.mission.done).toHaveLength(10);
-    expect(s.player.zone).toBe('hof');
+    expect(n).toBeGreaterThan(80);
+    expect(s.mission.done).toHaveLength(16);
+    expect(s.player.zone).toBe('nordmarkt');
+    expect(SIM.goal(s)).toMatchObject({ mission: '' });
   });
 
   it('ein Spielstand aus Etappe 1 (frei nach M06) macht bei Mira weiter', () => {

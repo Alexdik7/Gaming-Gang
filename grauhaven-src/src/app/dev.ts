@@ -1,6 +1,7 @@
 /** Testzugang window.GH (für Browser-Tests und den Testmodus). */
 import type { MoveInput, Vec3 } from '../domain/types';
 import { STEP } from '../domain/types';
+import { radOrt } from '../domain/regeln';
 import type { DevApi } from './contracts';
 import { SIM } from '../domain/sim';
 import { standardLook } from '../content/editor';
@@ -80,6 +81,26 @@ export function installDev(app: App, o: { snap(): void; version: string; start(m
         ['m09.verkleidung', async () => { await need().send({ t: 'OpenPanel' }); }],
         ['m09.foto', async () => { await need().send({ t: 'TurnPhoto' }); }],
         ['m10.benno', async () => { ort('k:benno'); await need().send({ t: 'AcceptAnchorKey' }); await szene(); }],
+        // Etappe 2 Teil 2
+        ['m11.mo', async () => { ort('k:mo_hof'); await need().send({ t: 'Meet', npc: 'mo' }); }],
+        ['m11.plan', async () => { await need().send({ t: 'Assign', was: 'm11', wahl: ['du', 'mo'] }); }],
+        ['m11.liefern', async () => { ort('k:werkstatt'); await need().send({ t: 'Act', was: 'liefern' }); }],
+        ['m11.quittung', async () => { ort('k:benno'); await need().send({ t: 'Meet', npc: 'benno' }); await szene(); }],
+        ['m12.fahrt', async () => { ort('k:halt'); await need().send({ t: 'RideTram', nach: 'nordmarkt' }); await szene(); ort('k:nm_schild'); await need().send({ t: 'RideTram', nach: 'werftkai' }); await szene(); need().step(STEP, null, 0); }],
+        ['m12.emre', async () => { ort('k:wk_emre'); await need().send({ t: 'Meet', npc: 'emre' }); await szene(); }],
+        ['m12.karten', async () => { await need().send({ t: 'Assign', was: 'm12', wahl: ['mo', 'mi', 'fr'] }); }],
+        ['m13.fahrt', async () => { ort('k:wk_schild'); await need().send({ t: 'RideTram', nach: 'speicherbogen' }); await szene(); need().step(STEP, null, 0); }],
+        ['m13.yara', async () => { ort('k:sb_yara'); await need().send({ t: 'Meet', npc: 'yara' }); await szene(); }],
+        ['m13.farbe', async () => { await need().send({ t: 'Assign', was: 'm13', wahl: ['hafenblau'] }); }],
+        ['m13.schild', async () => { ort('k:sb_schild'); await need().send({ t: 'RideTram', nach: 'nordmarkt' }); await szene(); ort('k:nm_schild'); await need().send({ t: 'RideTram', nach: 'kiezstrasse' }); await szene(); ort('k:schaufenster'); await need().send({ t: 'Act', was: 'schild' }); }],
+        ['m14.fahrt', async () => { (dev as unknown as DevApi).teleport(radOrt(need().state), 0); await need().send({ t: 'Bike', tun: 'nehmen' }); ort('k:halt'); await need().send({ t: 'RideTram', nach: 'suedstrand' }); await szene(); need().step(STEP, null, 0); }],
+        ['m14.nico', async () => { ort('k:su_nico'); await need().send({ t: 'Meet', npc: 'nico' }); await szene(); }],
+        ['m14.wette', async () => { ort('k:su_ziel'); need().step(STEP, null, 0); await szene(); }],
+        ['m15.fahrt', async () => { ort('k:su_pier_schild'); await need().send({ t: 'RideTram', nach: 'nordmarkt' }); await szene(); need().step(STEP, null, 0); }],
+        ['m15.buchen', async () => { ort('k:nm_halle'); await need().send({ t: 'Act', was: 'buchen' }); }],
+        ['m15.stand', async () => { ort('k:nm_stand'); await need().send({ t: 'Act', was: 'stand' }); await szene(); }],
+        ['m16.besucher', async () => { ort('k:nm_uhr'); await need().send({ t: 'Meet', npc: 'else' }); ort('k:nm_levin'); await need().send({ t: 'Meet', npc: 'levin' }); }],
+        ['m16.sortiment', async () => { ort('k:nm_stand'); await need().send({ t: 'Assign', was: 'm16', wahl: ['001', '007'] }); }],
       ];
       for (const [von, tu] of weg) { const st = need().state.mission.step; if (st === ziel) break; if (st === von) await tu(); }
       app.ui.closeAll(); o.snap(); return need().state.mission.step;

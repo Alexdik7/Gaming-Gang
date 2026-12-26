@@ -4,7 +4,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createWorld } from '../src/world/world';
-import { B, NAV_NODES, PLAYER_R, POINTS, STAND, T } from '../src/world/layout';
+import { B, NAV_NODES, PLAYER_R, POINTS, STAND, T, viertelNr } from '../src/world/layout';
 import type { Vec3 } from '../src/domain/types';
 import { flute, zustand, type Flut } from './world-hilfe';
 
@@ -16,11 +16,13 @@ const EPS = 1e-6;
 let offen: Flut;     // 17:20, Wohnungstür aufgeschlossen
 let nachts: Flut;    // 03:00, Laden zu, Wohnungstür zu
 let nord: Flut;      // Nordmarkt: eigenes Viertel, nur mit der Bahn zu erreichen
+let fern: Flut[];    // Werftkai, Speicherbogen, Südstrand
 
 beforeAll(() => {
   offen = flute(w, zustand({ dachOffen: true }), POINTS['p:start']);
   nachts = flute(w, zustand({ minute: 180 }), POINTS['p:start']);
   nord = flute(w, zustand({}), POINTS['p:ankunft_nord']);
+  fern = ['p:ankunft_werft', 'p:ankunft_bogen', 'p:ankunft_strand'].map(p => flute(w, zustand({}), POINTS[p]));
 });
 
 describe('Erreichbar von p:start', () => {
@@ -32,7 +34,7 @@ describe('Erreichbar von p:start', () => {
   });
 
   it('jeder Knoten des Wegenetzes', () => {
-    for (const n of NAV_NODES) expect((n.pos.x > 150 ? nord : offen).nah(n.pos), n.id).not.toBeNull();
+    for (const n of NAV_NODES) { const v = viertelNr(n.pos.x); expect((v === 0 ? offen : v === 1 ? nord : fern[v - 2]).nah(n.pos), n.id).not.toBeNull(); }
   });
 
   it('jedes Ziel ist vom erreichbaren Boden aus höchstens 1,2 m entfernt (Reichweite der Aktionen)', () => {
