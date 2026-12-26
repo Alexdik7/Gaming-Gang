@@ -230,6 +230,7 @@ async function start(): Promise<void> {
   /* Arbeitsbildschirme (Spiegel, Fensterbank, Tisch …) haben unten ein Bedienfeld: Das Bild wird so verschoben und
      aufgezogen, dass die Blickmitte in der freien Fläche darüber liegt – der Blickwinkel gilt dann für diese Fläche. */
   let rigFov = 50, meinFov = -1, fremd = false, feldT = 0; const feld = { cx: 0.5, cy: 0.5, k: 1, an: 0 };
+  let kamNah = false;
   function blickfeld(cam: THREE.PerspectiveCamera, dt: number): void {
     feldT -= dt;
     if (feldT <= 0) {
@@ -367,7 +368,13 @@ async function start(): Promise<void> {
           if (cam.fov !== meinFov) rigFov = cam.fov;
           blickfeld(cam, dt);
         }
-        if (!app.gefuehrt.has('du')) { pl.setFirstPerson(rig.firstPerson); pl.setVisible(rig.firstPerson || !rig.hideFigure); }
+        if (!app.gefuehrt.has('du')) {
+          // Rückt die Kamera dicht an den Kopf (Wand im Rücken, Wechsel der Ansicht, Rennen mit vorgebeugtem Kopf),
+          // wird die Figur wie in der Ich-Ansicht nicht gezeichnet – sonst sieht man in sie hinein. Der Schatten bleibt.
+          const c = stage.camera.position; const dK = Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z);
+          kamNah = dK < (kamNah ? 0.92 : 0.8);
+          pl.setFirstPerson(rig.firstPerson || rig.hideFigure || kamNah); pl.setVisible(true);
+        }
       }
       // Nachbarn: stehen, wo die Welt sie hinstellt, und schauen her
       place(benno, 'benno', st, 'lehnen'); place(mo, 'mo', st, 'stehen');

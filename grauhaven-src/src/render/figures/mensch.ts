@@ -25,7 +25,8 @@ const CLIP_IDS = Object.keys(CLIP) as ClipId[];
 const EINMAL: ReadonlySet<ClipId> = new Set<ClipId>(['greifen', 'nehmen', 'nicken', 'liegen']);
 const ARM = { l: ['upperarm_l', 'lowerarm_l', 'hand_l', 'middle_01_l', 'clavicle_l'], r: ['upperarm_r', 'lowerarm_r', 'hand_r', 'middle_01_r', 'clavicle_r'] } as const;
 /** Abstand, unter dem in der Ich-Perspektive alles weggeschnitten wird (Kopf, Haare, Kragen), in Metern bei 1,80 m. */
-const NAH = 0.2;
+/** Ich-Ansicht: Bildpunkte der eigenen Figur näher als so viele Meter werden verworfen (= alle) */
+const NAH = 60;
 const FERN2 = 12 * 12;
 
 // Arbeitsgrößen (keine Allokation in update)
@@ -291,7 +292,10 @@ export class Mensch implements FigureApi {
 
   setFirstPerson(on: boolean): void {
     this.ich = on; const k = this.k;
-    k.nah.value = on ? NAH * k.skala * k.mass.hoehe / 1.8 : 0;
+    // Ich-Ansicht: der eigene Körper wird gar nicht gezeichnet (nur sein Schatten bleibt). Vorher blieb alles
+    // jenseits von 20 cm sichtbar – beim Rennen kippte der Kopf vor die Kamera, beim Blick nach unten sah man Schnittkanten.
+    k.nah.value = on ? NAH : 0;
+    this.anker.l.visible = this.anker.r.visible = !on;
     if (k.teile.auge_l) k.teile.auge_l.visible = !on;
     if (k.teile.auge_r) k.teile.auge_r.visible = !on;
     if (k.brille) k.brille.visible = !on && !!this.look?.brille;

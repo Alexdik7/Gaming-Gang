@@ -170,7 +170,7 @@ export interface FigureApi {
   /** Kopf und Augen folgen dem Punkt (null = geradeaus) */
   lookAt(p: Vec3 | null): void;
   setTalking(on: boolean): void;
-  /** Ich-Perspektive: eigenen Kopf ausblenden, Körper/Arme/Schatten bleiben */
+  /** Ich-Perspektive: eigene Figur und Getragenes nicht zeichnen, der Schatten bleibt */
   setFirstPerson(on: boolean): void;
   setVisible(v: boolean): void;
   /** Weltposition der Augen */
