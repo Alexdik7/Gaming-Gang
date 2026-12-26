@@ -5,7 +5,8 @@ import { FORMS } from './endformen.js';
 import { WISSEN, levelOf, lvEp, LEVEL_NUSS, MAXL } from './wissen.js';
 export const epRunde = r => r <= 20 ? 20 + 20 * r : r <= 50 ? 420 + 40 * (r - 20) : 1620 + 90 * (r - 50);
 const F = [.3, .7, 1.2, 2, 2.6];   // EP je Münze des Ausbaus, Stufe 1 bis 5
-export const epKosten = (ty, p, n) => Math.min(25000, Math.round(TOWERS[ty].paths[p].ups[n].c * F[n] / 10) * 10);
+// Der Titan ist sehr teuer und bekäme sonst unerreichbare Preise
+export const epKosten = (ty, p, n) => Math.min(25000, Math.round(TOWERS[ty].paths[p].ups[n].c * (ty === 'titan' ? .4 : 1) * F[n] / 10) * 10);
 export class Profil {
   constructor(d) { this.ep = { ...d?.ep }; this.auf = {}; for (const ty in d?.auf || {}) if (TOWERS[ty]) this.auf[ty] = [0, 1, 2].map(p => Math.min(5, Math.max(0, d.auf[ty][p] | 0)));
     // Spieler: sp = Erfahrung insgesamt, nuss = Goldnüsse, wis = Gelerntes. Stände von vor v0.10.0 bekommen das Level für alles, was sie an Affen-Erfahrung gesammelt haben.

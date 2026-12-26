@@ -1,6 +1,7 @@
 // Die vier Helfer: Obstbauer, Fallensteller, Dorfältester und Bastler. Preise, Texte und Werte wie in towers.js, Regeln in js/sim/helfer.js.
 import { tk } from '../config.js';
 import { S, E, I as ICE, H } from './gels.js';
+import { waldZiel } from './wald.js';
 const U = (n, c, d) => ({ n, c, d }), st = (n, ...L) => L[n];
 
 export const HELFER_T = {
@@ -92,6 +93,7 @@ export const HELFER_B = {
 };
 // Übungsplatz: jeder Angriff trifft n Gelees mehr, egal welche Art
 export function mehrZiel(s, n) {
+  if (waldZiel(s, n)) return;
   if (s.kind === 'boot' || s.kind === 'plane') s.n += n; else if (s.kind === 'falle') s.n += n; else if (s.kind === 'nut') { if (s.sec) s.sec = { ...s.sec, n: s.sec.n + n }; else if (s.pop) s.pop = { ...s.pop, Z: s.pop.Z + n }; else s.sec = { F: 46, D: Math.min(s.D, 6), n }; } else if (s.Z) s.Z += n;
   for (const [k, q] of [['field', 'Z'], ['komet', 'Z'], ['chain', 'n'], ['side', 'Z'], ['haken', 'n'], ['speer', 'Z'], ['netz', 'Z'], ['glut', 'Z']]) if (s[k]?.[q]) s[k] = { ...s[k], [q]: s[k][q] + n };
 }

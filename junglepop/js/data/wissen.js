@@ -8,11 +8,11 @@ export const levelOf = sp => { let l = 1; while (l < MAXL && sp >= lvEp(l + 1)) 
 // Goldnüsse für einen Sieg: beim ersten Mal voll, danach ein Viertel. Schwerere Karten zahlen mehr.
 const LOHN = { leicht: 100, mittel: 200, schwer: 300 }, STUFE = { Anfänger: 1, Fortgeschritten: 1.5, Schwer: 2 };
 export const lohn = (M, diff, erst) => Math.round((LOHN[diff] || 0) * (STUFE[M.stufe] || 1) * (erst ? 1 : .25) / 5) * 5;
-export const DSCHUNGEL = new Set(['nuss', 'trommel', 'boeller', 'eis']);
+export const DSCHUNGEL = new Set(['nuss', 'trommel', 'boeller', 'eis', 'zwille', 'honig']);
 export const AESTE = {
-  dschungel: { name: 'Dschungel', info: 'Nüsse, Trommeln, Böller und Eis', col: '#58c93c' },
+  dschungel: { name: 'Dschungel', info: 'Nüsse, Kiesel, Trommeln, Böller, Eis, Honig', col: '#58c93c' },
   technik: { name: 'Technik', info: 'Maschinen, Boote und Angler', col: '#2fb4ff' },
-  magie: { name: 'Magie', info: 'Sternenmagier und Schattenaffe', col: '#b05cff' },
+  magie: { name: 'Magie', info: 'Zauber, Blitze, Tränke, Ranken und Schatten', col: '#b05cff' },
   helfer: { name: 'Helfer', info: 'Obst, Dorf, Fallen und Geschütze', col: '#ff8a2a' },
   helden: { name: 'Helden', info: 'Gilt für jeden deiner Helden', col: '#ff5a4a' },
   vorrat: { name: 'Vorrat', info: 'Münzen, Leben und Erfahrung', col: '#ffb81e' },
@@ -22,14 +22,14 @@ const C = [20, 60, 120, 250];
 // b = wessen Bild auf dem Feld steht ('held' = gewählter Held), z = Zeichen daneben
 const ast = (k, A, B, K) => [...[A, B].flatMap((L, r) => L.map(([n, b, z, d], s) => [`${k}${r}${s}`, { r, s, n, b, z, d, c: C[s], nach: s ? [`${k}${r}${s - 1}`] : [] }])), [`${k}k`, { r: .5, s: 3, n: K[0], b: K[1], z: K[2], d: K[3], c: C[3], nach: [`${k}02`, `${k}12`] }]];
 const BAUM = {
-  dschungel: ast('d', [['Langer Arm', 'nuss', 'weit', 'Nusswerfer und Trommler reichen etwas weiter.'], ['Harte Schale', 'nuss', 'hart', 'Nüsse treffen große Brocken eine Stufe härter.'], ['Taktgefühl', 'trommel', 'mehr', 'Jeder Trommelschlag trifft 3 Gelees mehr.']],
-    [['Mehr Pulver', 'boeller', 'gross', 'Böller explodieren größer.'], ['Tiefkühler', 'eis', 'lang', 'Eingefrorene Gelees bleiben 0,1 Sekunden länger stehen.'], ['Kurze Lunte', 'boeller', 'schnell', 'Böllerwerfer werfen 8 % schneller.']],
+  dschungel: ast('d', [['Langer Arm', 'nuss', 'weit', 'Nusswerfer, Trommler und Zwillenschützen reichen etwas weiter.'], ['Harte Schale', 'nuss', 'hart', 'Nüsse treffen große Brocken eine Stufe härter.'], ['Taktgefühl', 'trommel', 'mehr', 'Jeder Trommelschlag trifft 3 Gelees mehr.']],
+    [['Mehr Pulver', 'boeller', 'gross', 'Böller explodieren größer.'], ['Tiefkühler', 'eis', 'lang', 'Gelees bleiben etwas länger gefroren. Honig hält 0,5 Sekunden länger.'], ['Kurze Lunte', 'boeller', 'schnell', 'Böllerwerfer werfen 8 % schneller.']],
     ['Dschungelrabatt', '', 'billig', 'Dschungel-Affen und alle ihre Ausbauten kosten 5 % weniger.']),
   technik: ast('t', [['Geölte Rohre', 'blasrohr', 'schnell', 'Blasrohrschütze und Mörseraffe schießen 6 % schneller.'], ['Großes Kaliber', 'moerser', 'gross', 'Mörser-Treffer sind 10 % größer.'], ['Volle Gurte', 'doppel', 'mehr', 'Der Doppeldecker feuert 2 Nüsse mehr je Salve.']],
     [['Steife Brise', 'kapitaen', 'weit', 'Kapitän und Angler reichen etwas weiter.'], ['Hochdruck', 'wasser', 'mehr', 'Der Wasserstrahl trifft 2 Gelees mehr.'], ['Dicke Schnur', 'angler', 'mehr', 'Haken, Speer und Netz des Anglers erwischen ein Gelee mehr.']],
     ['Wartungsplan', '', 'uhr', 'Fähigkeiten der Technik-Affen laden 10 % schneller.']),
-  magie: ast('m', [['Klare Nacht', 'stern', 'weit', 'Sternenmagier reichen etwas weiter.'], ['Funkenflug', 'stern', 'mehr', 'Jeder Zauber trifft ein Gelee mehr.'], ['Himmelsruf', 'stern', 'billig', 'Die Verschmelzung zum Himmelsweber kostet 10 % weniger.']],
-    [['Leise Sohlen', 'schatten', 'weit', 'Schattenaffen reichen etwas weiter.'], ['Scharfe Kanten', 'schatten', 'mehr', 'Wurfsterne treffen ein Gelee mehr.'], ['Flinke Finger', 'schatten', 'schnell', 'Schattenaffen werfen 8 % schneller.']],
+  magie: ast('m', [['Klare Nacht', 'stern', 'weit', 'Sternenmagier und Blitzschamanen reichen etwas weiter.'], ['Funkenflug', 'stern', 'mehr', 'Zauber, Blitze und Fläschchen treffen ein Gelee mehr.'], ['Himmelsruf', 'stern', 'billig', 'Die Verschmelzung zum Himmelsweber kostet 10 % weniger.']],
+    [['Leise Sohlen', 'schatten', 'weit', 'Schattenaffen und Rankenflüsterer reichen etwas weiter.'], ['Scharfe Kanten', 'schatten', 'mehr', 'Wurfsterne treffen ein Gelee mehr.'], ['Flinke Finger', 'schatten', 'schnell', 'Schattenaffen werfen und Titanen schlagen 8 % schneller.']],
     ['Drittes Auge', 'stern', 'auge', 'Sternenmagier sehen getarnte Gelees von Anfang an.']),
   helfer: ast('f', [['Süße Früchte', 'obst', 'muenze', 'Die Ernte der Obstbauern ist 5 % mehr wert.'], ['Gute Zinsen', 'obst', 'mehr', 'Sparkassen geben 20 % statt 15 % Zinsen.'], ['Weiter Kreis', 'dorf', 'weit', 'Der Kreis des Dorfältesten ist etwas größer.']],
     [['Dichte Dornen', 'falle', 'mehr', 'Jeder Haufen des Fallenstellers hat 1 Dorn mehr.'], ['Großer Vorrat', 'falle', 'gross', 'Beim Fallensteller passen 6 Haufen mehr auf den Weg.'], ['Feste Schrauben', 'bastler', 'lang', 'Mini-Geschütze des Bastlers halten 4 Sekunden länger.']],
@@ -60,6 +60,12 @@ const WERT = {
   falle(W, s) { if (W.has('f10')) s.n++; if (W.has('f11')) s.max += 6; },
   bastler(W, s) { if (W.has('f12')) s.bau.T += tk(4); },
   stern(W, s) { if (W.has('m00')) s.R += 12; if (W.has('m01') && s.sec) s.sec.n++; if (W.has('mk')) s.see = true; },
+  zwille(W, s) { if (W.has('d00')) s.R += 12; },
+  honig(W, s) { if (W.has('d11')) s.h = { ...s.h, t: s.h.t + tk(.5) }; },
+  schamane(W, s) { if (W.has('m00')) s.R += 12; if (W.has('m01')) s.n++; },
+  brauer(W, s) { if (W.has('m01')) s.Z++; },
+  ranke(W, s) { if (W.has('m10')) s.R += 12; },
+  titan(W, s) { if (W.has('m12')) s.I = Math.max(1, Math.round(s.I * .92)); },
   schatten(W, s) { if (W.has('m10')) s.R += 12; if (W.has('m11')) { if (s.sec) s.sec.n++; else if (s.pop) s.pop.Z++; } if (W.has('m12')) s.I = Math.max(1, Math.round(s.I * .92)); },
 };
 export const wirke = (W, ty, s, held) => { if (!W?.size) return s; if (held) { if (W.has('h11')) s.R += 15; } else WERT[ty]?.(W, s); return s; };
