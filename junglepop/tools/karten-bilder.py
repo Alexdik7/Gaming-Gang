@@ -40,16 +40,18 @@ def weg_neu(img, P, a, b, dv, br, quelle):
 WEGE, BOD, PX, TEILT = {}, {}, {}, {}
 # Umgebung der Karte (assets/boden/<id>-rand.webp): das Bild gespiegelt nach außen, aber ohne Wege, nur Ein- und Ausgang laufen gerade weiter. Nach außen etwas dunkler
 RX, RY = 602, 464   # Überstand in Bildpunkten = 430 und 330 Karteneinheiten (X0, Y0 in landschaft3.js)
-def rand(b, pfade, frei, ton, ab):   # ab = so weit innen beginnt das Wegstück, das außen wiederholt wird
+def rand(b, pfade, frei, ton, ab, ohne=None, mit=None):   # ohne = Umrisse, die sich außen nicht spiegeln sollen, gefüllt mit der freien Stelle mit; ab = so weit innen beginnt das Wegstück, das außen wiederholt wird
     m = np.zeros((H, W), np.uint8)
     for P in pfade: cv2.polylines(m, [np.round(P).astype(int)], False, 255, 92, cv2.LINE_AA)
-    o = cv2.copyMakeBorder(weg_damit(b, m, frei, ton, 7), RY, RY, RX, RX, cv2.BORDER_REFLECT); o[RY:RY + H, RX:RX + W] = b
+    g = b
+    if ohne: q = np.zeros((H, W), np.uint8); cv2.fillPoly(q, [np.array(u) for u in ohne], 255); g = weg_damit(g, q, mit, 0, 6)
+    o = cv2.copyMakeBorder(weg_damit(g, m, frei, ton, 7), RY, RY, RX, RX, cv2.BORDER_REFLECT); o[RY:RY + H, RX:RX + W] = b
     for P in pfade:
         for A in (P, P[::-1]):
             q = A[0]
             if min(q[0], q[1], W - q[0], H - q[1]) > 4: continue
             v = q - A[14]; v /= np.linalg.norm(v); E = np.array([q + v * 620 + (-v) * k for k in range(0, 620, 3)] + list(A[1:120])) + [RX, RY]; weg_neu(o, E, 0, 624, 632 + ab + np.abs((np.arange(624) - 624) % 72 - 36), 46, o.copy())
-    yy, xx = np.mgrid[0:H + 2 * RY, 0:W + 2 * RX]; d = np.hypot(np.maximum(np.maximum(RX - xx, xx - RX - W + 1), 0), np.maximum(np.maximum(RY - yy, yy - RY - H + 1), 0)); f = 1 - .46 * (1 - np.exp(-d / 120)) - .06 * (d > 0)
+    yy, xx = np.mgrid[0:H + 2 * RY, 0:W + 2 * RX]; d = np.hypot(np.maximum(np.maximum(RX - xx, xx - RX - W + 1), 0), np.maximum(np.maximum(RY - yy, yy - RY - H + 1), 0)); f = 1 - .46 * (1 - np.exp(-d / 120)) - .06 * (1 - np.exp(-d / 30))
     return cv2.resize(np.clip(o * f[..., None], 0, 255).astype(np.uint8), None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
 FREI = {'schnecke': ((830, 360, 912, 438), 0, 12), 'zucker': ((372, 352, 528, 440), 0, 6), 'brezel': ((345, 200, 450, 295), .5, 62)}
 def schnecke():
@@ -74,18 +76,55 @@ def brezel():
         Z += [(2 * t ** 3 - 3 * t ** 2 + 1) * p0 + (t ** 3 - 2 * t ** 2 + t) * v0 + (-2 * t ** 3 + 3 * t ** 2) * p1 + (t ** 3 - t ** 2) * v1, B if ende else B[:-6]]
     P = np.concatenate(Z)[:-12]; v = P[-1] - P[-30]; P = glatt(np.r_[P, [P[-1] + v * k * (H - P[-1][1]) / v[1] for k in np.linspace(.1, 1, 10)]], 20)
     return [P], i
-for name, f in (('schnecke', schnecke), ('zucker', zucker), ('brezel', brezel)):
+# weicher Übergang von A nach B (die Richtungen kommen aus den Enden)
+def naht(p0, v0, p1, v1):
+    p0, v0, p1, v1 = (np.array(q, float) for q in (p0, v0, p1, v1)); l = np.linalg.norm(p1 - p0); v0 = v0 / np.linalg.norm(v0) * l; v1 = v1 / np.linalg.norm(v1) * l; t = np.linspace(0, 1, max(4, int(l / 3)))[1:-1, None]
+    return (2 * t ** 3 - 3 * t ** 2 + 1) * p0 + (t ** 3 - 2 * t ** 2 + t) * v0 + (-2 * t ** 3 + 3 * t ** 2) * p1 + (t ** 3 - t ** 2) * v1
+def kette(*T):   # Wegstücke mit weichen Übergängen verbinden
+    Z = [np.array(T[0], float)]
+    for B in T[1:]: B = np.array(B, float); A = Z[-1]; k, j = min(14, len(A)), min(14, len(B)); Z += [naht(A[-1], A[-1] - A[-k], B[0], B[j - 1] - B[0]), B]
+    return np.concatenate(Z)
+gerade = lambda a, b: np.array([np.array(a, float) + (np.array(b, float) - a) * t for t in np.linspace(0, 1, max(2, int(np.hypot(b[0] - a[0], b[1] - a[1]) / 3)))])
+LOCH, HEBEL = {}, {}
+def weiche():
+    i = lade('58-Weichenbahnhof.webp'); m = 255 - farbe(i, (32, 120, 60), (70, 255, 255), 5, 5); m[172:350, 505:890] = 0; m[80:290, 190:265] = 0; m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9)))
+    o = lauf(m, (352, 250), (1040, 250), (.5, -.86), 43, 24)[4:-4]; u = lauf(m, (350, 535), (1040, 535), (.5, .86), 43, 24)[4:-4]; A, B = gerade((0, 391), (212, 391)), gerade((1188, 391), (W, 391))
+    # Hebel: der Stab kommt als bewegliches Teil ins Spiel, im Boden bleibt nur der Sockel
+    x0, y0, x1, y1 = 196, 134, 268, 272; HEBEL['weiche'] = i[y0:y1, x0:x1].copy(); q = np.zeros((H, W), np.uint8); cv2.circle(q, (235, 168), 29, 255, -1); cv2.polylines(q, [np.array([(236, 190), (238, 215), (228, 250)])], False, 255, 24); a = weg_damit(i, q, (372, 420, 470, 520), .6, 2)
+    f = np.zeros((H, W), np.uint8); cv2.ellipse(f, (225, 254), (22, 13), 0, 0, 360, 255, -1); f = cv2.GaussianBlur(f, (0, 0), 1.2)[..., None] / 255.; a[232:290, 190:262] = np.where((np.mgrid[232:290, 190:262][0] > 229)[..., None], i[232:290, 190:262], a[232:290, 190:262]); a = np.clip(a * (1 - f) + np.array([14, 34, 52]) * f, 0, 255).astype(np.uint8)
+    return [glatt(kette(A, o, B), 12), glatt(kette(A, u, B), 12)], a
+def piraten():
+    i = lade('59-Piratenbucht.webp'); m = farbe(i, (8, 175, 150), (18, 255, 255), 7, 13); m[:, 420:965] = 0
+    return [glatt(kette(lauf(m, (0, 490), (388, 356), (1, 0), 36, 20), gerade((452, 394), (930, 394)), lauf(m, (985, 402), (1399, 252), (.8, .3), 36, 10)[3:-3], [[W - 4, 252], [W, 251]]), 14)], i
+def maulwurf():
+    i = lade('60-Maulwurfshuegel.webp'); m = farbe(i, (5, 90, 170), (18, 200, 255), 9, 15)
+    A = [kette(lauf(m, (0, 384), (232, 150), (1, -.05), 39, 12)[:-2], gerade((258, 146), (306, 138))), kette(gerade((664, 236), (678, 205)), lauf(m, (708, 160), (1036, 214), (.7, -.7), 39, 12)[2:-2], gerade((1052, 250), (1056, 292))), kette(gerade((313, 448), (314, 474)), lauf(m, (322, 510), (676, 545), (.2, 1), 39, 12)[2:-2], gerade((683, 520), (684, 494))), kette(gerade((1010, 604), (1046, 610)), lauf(m, (1096, 602), (1399, 398), (1, -.1), 39, 10)[2:-3], [[W - 4, 398], [W, 397]])]
+    A = [glatt(a, 8) for a in A]; LOCH['maulwurf'] = [len(a) for a in A]; return [np.concatenate(A)], i
+FREI |= {'weiche': ((520, 440, 880, 590), 0, 8, [[[505, 140], [895, 140], [895, 362], [505, 362]], [[100, 24], [178, 92], [196, 205], [232, 134], [268, 160], [266, 300], [186, 298], [174, 262], [42, 266], [56, 150], [42, 92]]], (520, 440, 880, 590)), 'piraten': ((150, 560, 330, 620), .85, 6, [[[700, 0], [610, 90], [548, 260], [530, 420], [560, 600], [640, 745], [760, 745], [850, 600], [862, 420], [850, 260], [790, 90]]], (420, 8, 575, 118)),
+    'maulwurf': ((820, 420, 960, 500), .3, 10, [[[x - 130, y + 20], [x - 120, y - 80], [x - 60, y - 150], [x + 60, y - 150], [x + 130, y - 50], [x + 120, y + 20]] for x, y in ((325, 178), (655, 291), (1060, 357), (313, 474), (684, 516), (1005, 652))], (820, 420, 960, 500))}
+for name, f in (('schnecke', schnecke), ('zucker', zucker), ('brezel', brezel), ('weiche', weiche), ('piraten', piraten), ('maulwurf', maulwurf)):
+    if name in ('weiche', 'piraten', 'maulwurf'):
+        PX[name], BOD[name] = f()
+        if name in LOCH:   # Tunnel: die Stücke einzeln abtasten, dazwischen geht es geradeaus unter der Erde weiter
+            WEGE[name] = [[]]; k, L = 0, []
+            for n in LOCH[name]: q = punkte(PX[name][0][k:k + n]); k += n; WEGE[name][0] += q; L.append(len(WEGE[name][0]))
+            LOCH[name] = [[a - 1, a] for a in L[:-1]]
+        else: WEGE[name] = [punkte(P) for P in PX[name]]
+        continue
     PX[name], BOD[name] = f(); WEGE[name] = [punkte(PX[name][0])] + [None] * (len(PX[name]) - 1)
     for k in range(1, len(PX[name])): WEGE[name][k] = [[x, round(784 * FY - y, 1) if n * lang(np.array(WEGE[name][0]))[-1] / (len(WEGE[name][0]) - 1) > TEILT[name] else y] for n, (x, y) in enumerate(WEGE[name][0])]
 os.makedirs('assets/boden', exist_ok=True)
 for k, b in BOD.items():
     cv2.imwrite(f'assets/boden/{k}.webp', b, [cv2.IMWRITE_WEBP_QUALITY, 82]); print(k, os.path.getsize(f'assets/boden/{k}.webp') // 1024, 'KB', [len(w) for w in WEGE[k]], 'Länge', [round(float(lang(np.array(w))[-1])) for w in WEGE[k]])
-    cv2.imwrite(f'assets/boden/{k}-rand.webp', rand(b, PX[k], *FREI[k]), [cv2.IMWRITE_WEBP_QUALITY, 74]); print('  Rand', os.path.getsize(f'assets/boden/{k}-rand.webp') // 1024, 'KB')
+    q = rand(b, PX[k], *FREI[k])
+    if k in HEBEL: h, w = HEBEL[k].shape[:2]; q[400:400 + h, 600:600 + w] = HEBEL[k]   # liegt unter dem Kartenbild, zu sehen ist es nur als ausgeschnittenes Teil (hebel in landschaft3.js)
+    cv2.imwrite(f'assets/boden/{k}-rand.webp', q, [cv2.IMWRITE_WEBP_QUALITY, 74]); print('  Rand', os.path.getsize(f'assets/boden/{k}-rand.webp') // 1024, 'KB')
     if PR:
         o = b.copy()
+        for a, e in LOCH.get(k, []): cv2.line(o, *[tuple(int(round(v)) for v in np.array(WEGE[k][0][q]) / [FX, FY]) for q in (a, e)], (0, 0, 255), 5)
         for w, c in zip(WEGE[k], ((255, 0, 0), (0, 160, 0))): cv2.polylines(o, [np.round(np.array(w) / [FX, FY]).astype(int)], False, c, 2, cv2.LINE_AA)
         cv2.imwrite(f'{PR}/{k}.jpg', o)
-open('js/data/wege.js', 'w').write('// Wegmitte der Karten nach den Zeichnungen, geschrieben von tools/karten-bilder.py. Nicht von Hand ändern.\nexport const WEGE = {\n' + ''.join(f"  {k}: {json.dumps(v, separators=(',', ':'))},\n" for k, v in WEGE.items()) + '};\n')
+open('js/data/wege.js', 'w').write('// Wegmitte der Karten nach den Zeichnungen, geschrieben von tools/karten-bilder.py. Nicht von Hand ändern.\nexport const WEGE = {\n' + ''.join(f"  {k}: {json.dumps(v, separators=(',', ':'))},\n" for k, v in WEGE.items()) + '};\n// Tunnel: zwischen diesen beiden Punkten läuft der Weg unter der Erde\nexport const LOCH = ' + json.dumps(LOCH, separators=(',', ':')) + ';\n')
 # Vorschaubilder für die Kartenauswahl, 5 Spalten: erst die zehn gerenderten, dann die gezeichneten. Die Reihenfolge steht auch in hud.js (VORSCHAU)
-A = cv2.imread(D + 'karten-gerendert.jpg'); T = [A[:, k * 480:k * 480 + 480] for k in range(A.shape[1] // 480)] + [cv2.resize(lade(n)[2:785], (480, 268), interpolation=cv2.INTER_AREA) for n in ('55-Schneckenhaus.webp', '56-Zuckerbaeckerei.webp', '57-Brezelbahn.webp')]
+A = cv2.imread(D + 'karten-gerendert.jpg'); T = [A[:, k * 480:k * 480 + 480] for k in range(A.shape[1] // 480)] + [cv2.resize(lade(n)[2:785], (480, 268), interpolation=cv2.INTER_AREA) for n in ('55-Schneckenhaus.webp', '56-Zuckerbaeckerei.webp', '57-Brezelbahn.webp', '58-Weichenbahnhof.webp', '59-Piratenbucht.webp', '60-Maulwurfshuegel.webp')]
 T += [np.zeros((268, 480, 3), np.uint8)] * (-len(T) % 5); cv2.imwrite('assets/karten.webp', np.vstack([np.hstack(T[k:k + 5]) for k in range(0, len(T), 5)]), [cv2.IMWRITE_WEBP_QUALITY, 80]); print('Vorschau', os.path.getsize('assets/karten.webp') // 1024, 'KB')

@@ -10,7 +10,7 @@ const pi = Math.PI, { sin, cos, min, max, random, abs, hypot, atan2 } = Math, W3
 const C = { stein: rgb('#c9c4bc'), honig: rgb('#ffab12'), sauer: rgb('#c6d81a'), bern: rgb('#ff9a1e'), blitz: rgb('#59d8ff'), gelb: rgb('#ffe25a'), wut: rgb('#ff5a4a'), sturm: rgb('#a878ff'), rot: rgb('#ff3b46'), gruen: rgb('#6fe03a'), gold: rgb('#ffcb2e'), orange: rgb('#ff8a1e'), rosa: rgb('#ff8ab8'), laub: rgb('#4fae2a'), holz: rgb('#8a5a34'), sand: rgb('#e6cf9e'), glut: rgb('#ff9a2a'), nacht: rgb('#7f6af2'), dampf: rgb('#f0f2f8'), dunkel: rgb('#0c3f36'), lila: rgb('#b066ff') };
 const TRANK = { rot: C.orange, gruen: C.gruen, gold: C.gold, frosch: C.gruen };
 export const FLASH8 = { hagel: C.sand, honigr: C.honig, tanzk: C.blitz, frosch: C.gruen, wurzel: C.laub, druck: C.orange };
-const PLATZ = { biene: 40, griff: 70, griffw: 120, froschi: 70, dorn: 70, bluet: 70, kies: 90, kies3: 90 };
+const PLATZ = { biene: 40, erde: 120, griff: 70, griffw: 120, froschi: 70, dorn: 70, bluet: 70, kies: 90, kies3: 90 };
 
 // ───── Formen ───── Maße in Spielpunkten
 const rfaust = (k, c, c2, r, f) => { k.cyl(0, c, [-6, 0, 0], 11, 13, 16, { rot: [0, 0, pi / 2], gloss: 1, col2: c2 }); for (const x of [-13, -1]) k.ring(0, r, [x, 0, 0], 12.6, 1.8, { rot: [0, pi / 2, 0], gloss: 1 }); fels(k, 0, f[0], [9, 0, 0], [12, 11.5, 11.5], { q: .2, col2: f[1] }); for (let i = 0; i < 4; i++) fels(k, 0, i % 2 ? f[0] : f[1], [18, 7.4 - i * 5, 0], [5.4, 2.7, 8], { q: .3, d: 0, col2: f[1] }); k.cyl(0, '#f0a400', [-17, 0, 0], 7, 10, 6, { rot: [0, 0, pi / 2], gloss: 1 }); };

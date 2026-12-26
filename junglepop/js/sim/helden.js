@@ -72,9 +72,9 @@ export const helden = {
   },
   gExec(p) {
     const { t, g } = p, st = t?.st;
-    if (p.f === 'druck') { if (g.dead || g.leak || g.c !== p.c || !(g.arm >= this.tick)) return true; this.hit(g, p.D, t, { by: 'bruno', dt: 0, dot: 1 }); this.emit('druck', { t, g, x: g.x, y: g.y }); }
+    if (p.f === 'druck') { if (g.dead || g.leak || g.tief || g.c !== p.c || !(g.arm >= this.tick)) return true; this.hit(g, p.D, t, { by: 'bruno', dt: 0, dot: 1 }); this.emit('druck', { t, g, x: g.x, y: g.y }); }
     else if (p.f === 'satz') { let m = this.staerkster(q => !p.used.has(q)); if (!m) { p.used.clear(); m = this.staerkster(); } if (!m) return true; p.used.add(m); const x = m.x, y = m.y; this.emit('satz', { t, x, y, i: p.i, n: p.n }); const O = { by: 'suri', dt: 0, bx: Math.max(2, st.bx) }; this.hit(m, st.D * 6, t, O); for (const q of this.area(x, y, 48, 8, null, new Set([m]))) this.hit(q, st.D * 2, t, O); }
-    else if (p.f === 'funke') { const F = st.funke; let m = g; if (g.dead || g.leak) { m = null; let b = 60 * 60; for (const q of this.gels) { const d = d2(q.x, q.y, g.x, g.y); if (!q.dead && (st.see || !q.cam) && d < b) { b = d; m = q; } } if (!m) return true; } const x = m.x, y = m.y; for (const q of this.area(x, y, 52, F.Z, m, null, st)) this.hit(q, F.D, t, { by: 'funke', dt: st.dt, bx: st.bx }); }
+    else if (p.f === 'funke') { const F = st.funke; let m = g; if (g.dead || g.leak || g.tief) { m = null; let b = 60 * 60; for (const q of this.gels) { const d = d2(q.x, q.y, g.x, g.y); if (!q.dead && (st.see || !q.cam) && d < b) { b = d; m = q; } } if (!m) return true; } const x = m.x, y = m.y; for (const q of this.area(x, y, 52, F.Z, m, null, st)) this.hit(q, F.D, t, { by: 'funke', dt: st.dt, bx: st.bx }); }
     else if (p.f === 'kreis') { for (const q of this.area(p.x, p.y, p.R, 45)) this.hit(q, st.D * 2, t, { by: 'pippop', dt: 0, bx: st.bx }); }
     else return false; return true;
   },

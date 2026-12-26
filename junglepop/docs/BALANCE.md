@@ -2,6 +2,22 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.22.0: Weichenbahnhof, Piratenbucht, Maulwurfshügel
+
+Planer mit Kiko ohne Wissen, dazu die alten Karten derselben Stufen vom selben Tag:
+
+| Karte | Stufe | Weg | Schwer | Mittel | Affen haben Platz |
+|---|---|---:|---:|---:|---:|
+| Weichenbahnhof | Fortgeschritten | 1.160 | 7/24 | 9/12 | etwa 64 |
+| Piratenbucht | Fortgeschritten | 1.178 | 7/24 | 8/12 | etwa 57, dazu 25 Boote |
+| Flussschleife | Fortgeschritten | – | 5/24 | – | – |
+| Alter Tempel | Fortgeschritten | – | 7/24 | – | – |
+| Maulwurfshügel | Schwer | 2.408, davon 995 unter der Erde | 6/24 | 9/12 | etwa 75 |
+| Nebelsumpf | Schwer | – | 8/24 | – | – |
+
+- **Weichenbahnhof:** Mit normalem Tempo gewann der Bot nur 3 von 24. Auf den Schienen rollen die Gelees deshalb langsamer (`tempo: .82`): 5 von 24 bei 0,9 und 7 von 24 bei 0,82.
+- **Maulwurfshügel:** Unter der Erde laufen Gelees 1,8-mal so schnell (`BAL.unten`), damit niemand lange auf sie wartet.
+
 ## v0.21.0: Schneckenhaus, Zuckerbäckerei, Brezelbahn
 
 Planer mit Kiko ohne Wissen (`KARTE=schnecke PLAN=1 node tools/balance.mjs 24 0/2 schwer`), die beiden alten Karten zum Vergleich am selben Tag:

@@ -88,7 +88,7 @@ export const meister = {
     if (slotOf(id) === 'cd2' && this.hat('h42')) { const u = this.tick + tk(3), L = this.towers.filter(o => o !== t); for (const o of this.towers) o.vor = Math.max(o.vor || 0, u); this.emit('vorbild', { t, L }); }
   },
   mExec(p) {
-    const { t, g } = p; if (p.f !== 'taut') return false; if (g.dead || g.leak) return true; this.emit('taut', { x: g.x, y: g.y, g }); this.hit(g, 1, t, { by: 'eis', dt: 0, direct: false, dot: 1 }); return true;
+    const { t, g } = p; if (p.f !== 'taut') return false; if (g.dead || g.leak || g.tief) return true; this.emit('taut', { x: g.x, y: g.y, g }); this.hit(g, 1, t, { by: 'eis', dt: 0, direct: false, dot: 1 }); return true;
   },
 
   // ───── Knöpfe, einmal je Partie ─────
