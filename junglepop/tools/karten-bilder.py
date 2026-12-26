@@ -1,9 +1,10 @@
 # Karten aus den Zeichnungen 55 bis 64: liest die Wegmitte aus (js/data/wege.js) und schreibt den Kartenboden (assets/boden/<id>.webp).
-# Aufruf im Ordner junglepop: python3 -I tools/karten-bilder.py [Prüfbildordner]
-import cv2, json, os, sys
+# Die zehn älteren Karten (81 bis 90) sind auf ihre Baupläne gemalt: Ihr Weg steht in map.js, hier wird nur der Boden geschrieben.
+# Aufruf im Ordner junglepop: python3 -I tools/karten-bilder.py [Prüfbildordner] [nur=alt | nur=lichtung,strand]
+import cv2, json, os, subprocess, sys
 import numpy as np
 from scipy.spatial import cKDTree
-os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D = 'docs/vorlagen/'; W, H = 1400, 788; FX, FY = 1000 / W, 560 / H; PR = sys.argv[1] if len(sys.argv) > 1 else ''; pi = np.pi
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D = 'docs/vorlagen/'; W, H = 1400, 788; FX, FY = 1000 / W, 560 / H; AR = [a for a in sys.argv[1:] if not a.startswith('nur=')]; NUR = next((a[4:] for a in sys.argv if a.startswith('nur=')), ''); PR = AR[0] if AR else ''; pi = np.pi
 lade = lambda n: cv2.imread(D + n)
 
 def farbe(i, lo, hi, zu=7, auf=9):
@@ -45,7 +46,11 @@ def rand(b, pfade, frei, ton, ab, ohne=None, mit=None, rohr=()):   # ohne = Umri
     for P in pfade: cv2.polylines(m, [np.round(P).astype(int)], False, 255, 92, cv2.LINE_AA)
     g = b
     if ohne: q = np.zeros((H, W), np.uint8); cv2.fillPoly(q, [np.array(u) for u in ohne], 255); g = weg_damit(g, q, mit, 0, 6)
-    o = cv2.copyMakeBorder(weg_damit(g, m, frei, ton, 7), RY, RY, RX, RX, cv2.BORDER_REFLECT); o[RY:RY + H, RX:RX + W] = b
+    spiegel = lambda x: cv2.copyMakeBorder(weg_damit(x, m, frei, ton, 7), RY, RY, RX, RX, cv2.BORDER_REFLECT)
+    o = spiegel(g)
+    if ohne:   # direkt an der Kante läuft noch alles weiter, sonst wären Blätter und Steine abgeschnitten
+        yy, xx = np.mgrid[0:H + 2 * RY, 0:W + 2 * RX]; d = np.hypot(np.maximum(np.maximum(RX - xx, xx - RX - W + 1), 0), np.maximum(np.maximum(RY - yy, yy - RY - H + 1), 0)); t = np.clip((d - 26) / 34, 0, 1)[..., None]; o = (spiegel(b) * (1 - t) + o * t).astype(np.uint8)
+    o[RY:RY + H, RX:RX + W] = b
     for P in pfade:
         for A in (P, P[::-1]):
             q = A[0]
@@ -142,7 +147,24 @@ def fabrik():
 ECKEN = {'fabrik': [[[0, 170], [478, 170], [478, 75], [1017, 75], [1017, 393], [W, 393]], [[0, 618], [478, 618], [478, 712], [1017, 712], [1017, 393], [W, 393]]]}   # rechtwinklige Wege: nur die Ecken, das Runden macht das Spiel
 NEU = {'weiche': weiche, 'piraten': piraten, 'maulwurf': maulwurf, 'gletscher': gletscher, 'winde': winde, 'wipfel': wipfel, 'fabrik': fabrik}
 FREI |= {'gletscher': ((420, 180, 900, 250), .5, 40), 'winde': ((900, 150, 1130, 290), .3, 12, [[[500, 130], [760, 130], [880, 380], [840, 560], [560, 560], [500, 420]]], (900, 150, 1130, 290)), 'wipfel': ((300, 262, 380, 300), .6, 60), 'fabrik': ((1100, 200, 1300, 330), 0, 60, None, None, ((66, 278), (506, 720)))}
+# Zeichnung, freie Stelle für die Umgebung (Bildpunkte), Anteil der Umgebungsfarbe, Beginn des wiederholten Wegstücks, Stellen, die frei werden (dort liegt im Spiel ein Hindernis)
+ALT = {'lichtung': ('81-Lichtung', (720, 300, 960, 440), .4, 10), 'strand': ('82-Bananenstrand', (250, 452, 540, 575), .3, 8), 'dorf': ('83-Baumhausdorf', (270, 250, 500, 420), .4, 10, [[40, 590, 150, 590, 150, 660, 40, 660]]), 'fluss': ('84-Flussschleife', (160, 500, 420, 640), .4, 10),
+  'tempel': ('85-Alter-Tempel', (330, 180, 470, 330), .4, 10, [[74, 40, 230, 40, 230, 150, 74, 150], [1178, 0, 1400, 0, 1400, 185, 1290, 170, 1178, 130]]), 'pilz': ('86-Pilzwald', (690, 205, 1050, 280), .4, 12), 'wasserfall': ('87-Wasserfall', (40, 330, 290, 480), .4, 10),
+  'vulkan': ('88-Vulkanhang', (60, 400, 240, 540), .4, 10, [[40, 118, 215, 118, 215, 240, 40, 240], [1195, 20, 1370, 20, 1370, 240, 1195, 240]]), 'sumpf': ('89-Nebelsumpf', (480, 250, 900, 335), .5, 10, [[150, 640, 340, 640, 340, 775, 150, 775]]), 'hoehle': ('90-Kristallhoehle', (60, 260, 470, 330), .4, 12, [[610, 690, 760, 690, 760, 760, 610, 760]])}
+if NUR == 'alt': NUR = ','.join(ALT)
+NUR = NUR.split(',') if NUR else []; dran = lambda k: not NUR or k in NUR
+WEG_ALT = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import { MAPS } from './js/data/map.js'; console.log(JSON.stringify(Object.fromEntries(process.argv[1].split(',').map(k => [k, MAPS[k].path.teile.map(p => p.pts)]))))", ','.join(ALT)], capture_output=True, text=True, check=True).stdout)
+# Einzelstücke, die außen nicht gespiegelt auftauchen sollen
+EINZEL = {'lichtung': [[0, 590, 270, 590, 270, 788, 0, 788]], 'strand': [[895, 0, 1080, 0, 1080, 180, 895, 180], [60, 640, 290, 640, 290, 770, 60, 770]], 'dorf': [[0, 105, 170, 105, 170, 265, 0, 265], [640, 0, 805, 0, 805, 150, 640, 150], [255, 595, 435, 595, 435, 788, 255, 788], [940, 455, 1110, 455, 1110, 620, 940, 620]], 'tempel': [[95, 250, 180, 250, 180, 520, 95, 520], [1225, 250, 1310, 250, 1310, 520, 1225, 520], [440, 595, 545, 595, 545, 710, 440, 710], [870, 595, 975, 595, 975, 710, 870, 710]], 'vulkan': [[460, 0, 940, 0, 940, 300, 460, 300]], 'wasserfall': [[470, 0, 1100, 0, 1100, 470, 470, 470]], 'pilz': [[400, 0, 570, 0, 570, 115, 400, 115], [1130, 0, 1290, 0, 1290, 115, 1130, 115], [140, 620, 350, 620, 350, 770, 140, 770], [890, 620, 1090, 620, 1090, 770, 890, 770]]}
+for name, (datei, frei, ton, ab, *leer) in ALT.items():
+    if not dran(name): continue
+    b = cv2.resize(lade(datei + '.webp'), (W, H), interpolation=cv2.INTER_AREA)
+    if leer: m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [np.array(u).reshape(-1, 2) for u in leer[0]], 255); b = weg_damit(b, m, frei, ton, 9)
+    P = []
+    for t in WEG_ALT[name]: t = np.array(t) / [FX, FY]; L = lang(t); s = np.arange(0, L[-1] + 2.9, 3).clip(0, L[-1]); P.append(np.stack([np.interp(s, L, t[:, j]) for j in (0, 1)], 1))
+    PX[name], BOD[name], FREI[name], WEGE[name] = P, b, (frei, ton, ab, *([[np.array(u).reshape(-1, 2).tolist() for u in EINZEL[name]], frei] if name in EINZEL else [])), [t.tolist() for t in map(np.array, WEG_ALT[name])]
 for name, f in (('schnecke', schnecke), ('zucker', zucker), ('brezel', brezel), *NEU.items()):
+    if NUR: break   # Wege und Tunnel hängen zusammen: die zehn neueren gibt es nur gemeinsam
     if name in NEU:
         PX[name], BOD[name] = f()
         if name in LOCH:   # Tunnel: die Stücke einzeln abtasten, dazwischen geht es geradeaus unter der Erde weiter
@@ -165,7 +187,15 @@ for k, b in BOD.items():
         for a, e in LOCH.get(k, []): cv2.line(o, *[tuple(int(round(v)) for v in np.array(WEGE[k][0][q]) / [FX, FY]) for q in (a, e)], (0, 0, 255), 5)
         for w, c in zip(WEGE[k], ((255, 0, 0), (0, 160, 0), (255, 0, 255), (0, 0, 255))): cv2.polylines(o, [np.round(np.array(w) / [FX, FY]).astype(int)], False, c, 2, cv2.LINE_AA)
         cv2.imwrite(f'{PR}/{k}.jpg', o)
-open('js/data/wege.js', 'w').write('// Wegmitte der Karten nach den Zeichnungen, geschrieben von tools/karten-bilder.py. Nicht von Hand ändern.\nexport const WEGE = {\n' + ''.join(f"  {k}: {json.dumps(v, separators=(',', ':'))},\n" for k, v in WEGE.items()) + '};\n// Tunnel: zwischen diesen beiden Punkten läuft der Weg unter der Erde\nexport const LOCH = ' + json.dumps(LOCH, separators=(',', ':')) + ';\n')
-# Vorschaubilder für die Kartenauswahl, 5 Spalten: erst die zehn gerenderten, dann die gezeichneten. Die Reihenfolge steht auch in hud.js (VORSCHAU)
-A = cv2.imread(D + 'karten-gerendert.jpg'); T = [A[:, k * 480:k * 480 + 480] for k in range(A.shape[1] // 480)] + [cv2.resize(lade(n)[2:785], (480, 268), interpolation=cv2.INTER_AREA) for n in ('55-Schneckenhaus.webp', '56-Zuckerbaeckerei.webp', '57-Brezelbahn.webp', '58-Weichenbahnhof.webp', '59-Piratenbucht.webp', '60-Maulwurfshuegel.webp', '61-Gletschergipfel.webp', '62-Vier-Winde.webp', '63-Wipfelbruecken.webp', '64-Gelee-Fabrik.webp')]
+if not NUR: open('js/data/wege.js', 'w').write('// Wegmitte der Karten nach den Zeichnungen, geschrieben von tools/karten-bilder.py. Nicht von Hand ändern.\nexport const WEGE = {\n' + ''.join(f"  {k}: {json.dumps(v, separators=(',', ':'))},\n" for k, v in WEGE.items() if k not in ALT) + '};\n// Tunnel: zwischen diesen beiden Punkten läuft der Weg unter der Erde\nexport const LOCH = ' + json.dumps(LOCH, separators=(',', ':')) + ';\n')
+# Hindernisse (91) auf den Karten 81 bis 90: elf Teile in einem Bild, je 256 Punkte breit. Die Reihenfolge steht auch in landschaft3.js (HIND3)
+def hindernisse():
+    a = cv2.imread(D + '91-Hindernisse.webp', cv2.IMREAD_UNCHANGED); n, L, st, c = cv2.connectedComponentsWithStats(cv2.morphologyEx((a[..., 3] > 40).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8))); Q = sorted([i for i in range(1, n) if st[i, 4] > 9000], key=lambda i: (round(c[i, 1] / 330), c[i, 0])); assert len(Q) == 11, len(Q); o = np.zeros((256 * 3, 256 * 4, 4), np.uint8)
+    for k, i in enumerate(Q):
+        x, y, w, h = st[i, :4]; t = a[y:y + h, x:x + w].copy(); t[..., 3][L[y:y + h, x:x + w] != i] = 0; f = 248 / max(w, h); t = t.astype(np.float32); t[..., :3] *= t[..., 3:] / 255; t = cv2.resize(t, (round(w * f), round(h * f)), interpolation=cv2.INTER_AREA); t[..., :3] /= np.maximum(t[..., 3:], 1) / 255; X, Y = k % 4 * 256 + (256 - t.shape[1]) // 2, k // 4 * 256 + (256 - t.shape[0]) // 2; o[Y:Y + t.shape[0], X:X + t.shape[1]] = t.clip(0, 255).astype(np.uint8); HIN[k] = [round(float(w / max(w, h)), 3), round(float(h / max(w, h)), 3)]
+    return o
+HIN = {}; HB = hindernisse(); cv2.imwrite('assets/boden/hindernisse.webp', HB, [cv2.IMWRITE_WEBP_QUALITY, 88]); print('Hindernisse', os.path.getsize('assets/boden/hindernisse.webp') // 1024, 'KB', HIN)
+def vorschau(k): return cv2.resize(cv2.imread(f'assets/boden/{k}.webp')[2:785], (480, 268), interpolation=cv2.INTER_AREA)
+# Vorschaubilder für die Kartenauswahl, 5 Spalten: erst die zehn älteren, dann die neueren. Die Reihenfolge steht auch in hud.js (VORSCHAU)
+T = [vorschau(n) for n in ALT] + [cv2.resize(lade(n)[2:785], (480, 268), interpolation=cv2.INTER_AREA) for n in ('55-Schneckenhaus.webp', '56-Zuckerbaeckerei.webp', '57-Brezelbahn.webp', '58-Weichenbahnhof.webp', '59-Piratenbucht.webp', '60-Maulwurfshuegel.webp', '61-Gletschergipfel.webp', '62-Vier-Winde.webp', '63-Wipfelbruecken.webp', '64-Gelee-Fabrik.webp')]
 T += [np.zeros((268, 480, 3), np.uint8)] * (-len(T) % 5); cv2.imwrite('assets/karten.webp', np.vstack([np.hstack(T[k:k + 5]) for k in range(0, len(T), 5)]), [cv2.IMWRITE_WEBP_QUALITY, 80]); print('Vorschau', os.path.getsize('assets/karten.webp') // 1024, 'KB')

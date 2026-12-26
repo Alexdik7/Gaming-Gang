@@ -224,7 +224,7 @@ test('Gemeinsame Wegstücke: Was dort liegt, trifft die Gelees beider Wege, am A
   const r = W({ map: 'zucker', regel: 'rueck', diff: 'schwer' }); assert.ok(r.P.gem && r.P.aus.length === 1);
 });
 test('Karten nach Zeichnungen: Brücken liegen auf Kreuzungen, das Ziel darf in der Mitte liegen, alle Bilder sind da', () => {
-  for (const id of MAP_IDS) { const M = MAPS[id]; if (!M.bild) continue; for (const e of ['', '-rand']) assert.ok(existsSync(new URL(`../assets/boden/${id}${e}.webp`, import.meta.url)), id + e); assert.ok(M.gap && M.pts.length > 5); }
+  for (const id of MAP_IDS) { const M = MAPS[id]; if (!M.bild) continue; for (const e of ['', '-rand']) assert.ok(existsSync(new URL(`../assets/boden/${id}${e}.webp`, import.meta.url)), id + e); assert.ok(M.pts.length > 2); }
   const hud = readFileSync(new URL('../js/ui/hud.js', import.meta.url), 'utf8').match(/VORSCHAU = \[([^\]]+)/)[1]; for (const id of MAP_IDS) assert.ok(hud.includes(`'${id}'`), id + ' fehlt in der Kartenauswahl');
   const P = MAPS.brezel.path, a = {}, b = {}, kr = []; for (const [s, w] of MAPS.brezel.bruecke) { P.at(s, a); let n = 0; for (let t = 0; t < P.len; t += 4) { if (Math.abs(t - s) < 150) continue; P.at(t, b); if (Math.hypot(a.x - b.x, a.y - b.y) < 6) { n = 1; kr.push(t); assert.ok(MAPS.brezel.bruecke.every(([u, v]) => Math.abs(u - t) > v), 'der untere Weg hat dort keine Brücke'); } } assert.ok(n, `Kreuzung bei ${s}`); }
   const R = mapOf('brezel', true); R.path.at(R.bruecke[0][0], a); P.at(MAPS.brezel.bruecke[0][0], b); assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 2, 'rückwärts am selben Ort');

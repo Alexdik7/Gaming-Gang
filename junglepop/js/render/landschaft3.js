@@ -1,13 +1,24 @@
-// Karten nach den Zeichnungen 55 bis 64: Der Boden ist das Bild selbst (assets/boden/<id>.webp, vorbereitet von tools/karten-bilder.py),
+// Alle 20 Karten nach den Zeichnungen 55 bis 64 und 81 bis 90: Der Boden ist das Bild selbst (assets/boden/<id>.webp, vorbereitet von tools/karten-bilder.py),
 // Pflanzen am Rand stehen als 3D-Modelle davor. Rundherum liegt <id>-rand.webp, damit auf keinem Bildschirm ein Rand zu sehen ist.
 // Teile des Bildes, die vor den Gelees liegen müssen (Schneckenhaus, Brücken), sind als Umriss ausgeschnitten und liegen an derselben Bildstelle näher an der Kamera.
 import * as THREE from 'three';
 import { Kit } from './kit.js';
 const pi = Math.PI, sin = Math.sin, cos = Math.cos, X0 = -430, Y0 = -330, GW = 1860, GH = 1230, KW = 1000, KH = 560;
 const HERBST = ['#c8361f', '#e8641f', '#f59a22', '#ffc53a'], ROT = ['#7a160e', '#b92c18', '#e04a22'], KUPFER = ['#a03c0e', '#dc6218', '#ff9a30'], GOLD = ['#b8660c', '#ec971c', '#ffca44'], GRUEN = ['#0f5a26', '#1f8a34', '#3fae3e', '#74cf4a'], ZW = { rosa: ['#ff9ecb', '#ffc0de', '#f57db4'], minze: ['#8fe3c8', '#b8f3de', '#6fcfb2'], lachs: ['#ffa98a', '#ffc7ad', '#f58d6e'] };
-HERBST.rippe = GOLD.rippe = '#ffe08a'; ROT.rippe = '#ff8a4a'; KUPFER.rippe = '#ffc05a'; GRUEN.rippe = '#9ade5a'; const NACHT = ['#0b2b36', '#14505c', '#1d7076', '#3f9c94']; NACHT.rippe = '#d8c25a'; const SCHNEE = ['#2f7a5a', '#8fc4d8', '#dff2ff', '#ffffff'], STEPPE = ['#4f7a14', '#7fa51e', '#b4c62c', '#e2d23c']; SCHNEE.rippe = '#ffffff'; STEPPE.rippe = '#f4e88a';
+HERBST.rippe = GOLD.rippe = '#ffe08a'; ROT.rippe = '#ff8a4a'; KUPFER.rippe = '#ffc05a'; GRUEN.rippe = '#9ade5a'; const NACHT = ['#0b2b36', '#14505c', '#1d7076', '#3f9c94']; NACHT.rippe = '#d8c25a'; const SCHNEE = ['#2f7a5a', '#8fc4d8', '#dff2ff', '#ffffff'], STEPPE = ['#4f7a14', '#7fa51e', '#b4c62c', '#e2d23c']; SCHNEE.rippe = '#ffffff'; STEPPE.rippe = '#f4e88a'; const PILZLAUB = ['#0a4a5a', '#0f7a86', '#1fa8a0', '#6fe0c0'], GLUTLAUB = ['#6a1410', '#a82018', '#e0401e', '#ff8a3a'], KRISTALL = ['#2c2270', '#4a3aa8', '#7a62dc', '#b9a4ff']; PILZLAUB.rippe = '#b98cff'; GLUTLAUB.rippe = '#ffc05a'; KRISTALL.rippe = '#e8dcff';
 // tor = Eingang, laub/tief/blume = Farben des Blätterbogens, holz = Farben des Ausgangs
+// strom = fließende Stellen [x, y, rx, ry, Weite nach unten] in Karteneinheiten, glut = Lava statt Wasser, teich = nur in dieser Ellipse bewegt sich etwas, wellen: 2 = Wasser neben Grün, 3 = auch dunkles Moor
 export const LOOK3 = {
+  lichtung: { grund: '#5a9a1c', tor: 'laub', laub: GRUEN, tief: '#12491f', blume: '#ff3b57', luft: 'samen' },
+  strand: { grund: '#ecc277', tor: 'laub', laub: GRUEN, tief: '#12491f', blume: '#ff3b57', wellen: 2 },
+  dorf: { grund: '#5f9c1a', tor: 'laub', laub: GRUEN, tief: '#12491f', blume: '#ffb52a', licht: [[42, 140], [66, 140], [505, 62], [533, 62], [232, 500], [260, 500], [720, 398], [748, 398]] },
+  fluss: { grund: '#5ea021', tor: 'laub', laub: GRUEN, tief: '#12491f', blume: '#4f8dff', wellen: 2 },
+  tempel: { grund: '#7c9a1e', tor: 'laub', laub: GRUEN, tief: '#23461a', blume: '#ff5a3a', luft: 'laub' },
+  pilz: { grund: '#0f7a66', tor: 'laub', laub: PILZLAUB, tief: '#06343a', blume: '#d08aff', luft: 'samen', zaun: ['#8a5ac8', '#6a3fa8', '#4a2a80', '#c79bff'] },
+  wasserfall: { grund: '#5ea31c', tor: 'laub', laub: GRUEN, tief: '#0f4630', blume: '#ffffff', wellen: 2, strom: [[555, 60, 90, 95, .05], [555, 470, 70, 190, .028]] },
+  vulkan: { grund: '#5a2f33', tor: 'laub', laub: GLUTLAUB, tief: '#2a1012', blume: '#ff9a2a', glut: 1, strom: [[405, 360, 95, 220, .024], [612, 360, 85, 220, .024]], zaun: ['#6a4a48', '#4a3034', '#2c1a1e', '#a8786a'] },
+  sumpf: { grund: '#3f5a22', tor: 'laub', laub: GRUEN, tief: '#0c2a1a', blume: '#a86ad8', wellen: 3, licht: [[138, 37], [872, 45], [71, 501], [925, 523]] },
+  hoehle: { grund: '#584394', tor: 'laub', laub: KRISTALL, tief: '#1c1244', blume: '#ff8ae6', wellen: 2, teich: [1000, 168, 300, 150], zaun: ['#8a78d8', '#6a58b8', '#463a88', '#c8b8ff'] },
   schnecke: { grund: '#86c81e', tor: 'laub', laub: GRUEN, tief: '#12491f' },
   zucker: { grund: '#f3cf92', tor: 'zucker', zaun: ['#ff9fc2', '#fff3ec', '#ff6f9f', '#ffd9e6'] },
   brezel: { grund: '#8f9410', tor: 'laub', laub: HERBST, tief: '#5a2410', blume: '#ffd84a' },
@@ -21,10 +32,14 @@ export const LOOK3 = {
 };
 // Bilder laden: einmal geholt bleiben die letzten drei im Speicher
 // Wasser in der Zeichnung bewegt sich leicht: Nur blaue Stellen werden verschoben und glitzern, Sand und Schiff bleiben stehen
-const wellen = (m, wt) => { m.onBeforeCompile = s => { s.uniforms.wt = wt; s.fragmentShader = 'uniform float wt;\n' + s.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
-  vec4 a0 = texture2D(map, vMapUv); vec2 q = vMapUv * vec2(1., .56) * WEIT; vec2 d = vec2(sin(q.y * 52. + wt * 1.25) + sin(q.x * 37. - wt * .9), cos(q.x * 46. + wt * 1.05) + sin(q.y * 61. + wt * .75)) * .0021 / WEIT;
-  vec4 a1 = texture2D(map, vMapUv + d * smoothstep(.04, .2, a0.b - a0.r)); float n = smoothstep(.04, .2, a1.b - a1.r); diffuseColor *= mix(a0, a1, n); diffuseColor.rgb *= 1. + n * .1 * sin(q.x * 90. + sin(q.y * 70. + wt) * 2. + wt * 1.6);
-#endif`.replaceAll('WEIT', m.weit.toFixed(2))); }; m.customProgramCacheKey = () => 'wellen' + m.weit; };
+const wellen = (m, wt, L) => { const g = L.glut ? 1 : 0, z = L.wellen > 1, S = L.strom || [], T = L.teich, nr = `${g}${L.wellen}${JSON.stringify([S, T])}`; m.onBeforeCompile = s => { s.uniforms.wt = wt; s.fragmentShader = `uniform float wt;
+float wo(vec4 c) { return ${g ? 'smoothstep(.42, .66, c.r - c.b * 2.4) * smoothstep(.05, .14, c.g)' : z ? `smoothstep(.004, .03, min(c.g, c.b * 1.25) - c.r * 1.12) * smoothstep(${L.wellen > 2 ? '.24, .34' : '.4, .54'}, c.b / max(c.g, .001))` : 'smoothstep(.04, .2, c.b - c.r)'}; }\n` + s.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+  vec4 a0 = texture2D(map, vMapUv); vec2 q = vMapUv * vec2(1., .56) * WEIT; vec2 d = vec2(sin(q.y * 52. + wt * 1.25) + sin(q.x * 37. - wt * .9), cos(q.x * 46. + wt * 1.05) + sin(q.y * 61. + wt * .75)) * .0021 / WEIT; vec2 o = vec2((vMapUv.x - .5) * WEIT * 1000. + 500., (.5 - vMapUv.y) * HOCH * 560. + 280.); float w0 = wo(a0)${T ? ` * (1. - smoothstep(.96, 1., length((o - vec2(${T[0]}., ${T[1]}.)) / vec2(${T[2]}., ${T[3]}.))))` : ''}, fl = 0.;
+  vec4 a1 = texture2D(map, vMapUv + d * w0);
+  ${S.map(([x, y, a, b, w]) => `fl += ${w.toFixed(3)} * (1. - smoothstep(.72, 1., length((o - vec2(${x.toFixed(1)}, ${y.toFixed(1)})) / vec2(${a.toFixed(1)}, ${b.toFixed(1)}))));`).join(' ')}
+  if (fl > 0.) { float f1 = fract(wt * .55), f2 = fract(f1 + .5), zf = abs(f1 * 2. - 1.); vec4 s1 = texture2D(map, vMapUv + d + vec2(0., (f1 - .5) * fl)), s2 = texture2D(map, vMapUv + d + vec2(0., (f2 - .5) * fl)); s1 = mix(a1, s1, wo(s1)); s2 = mix(a1, s2, wo(s2)); a1 = mix(s1, s2, zf); }
+  float n = w0 * wo(a1); diffuseColor *= mix(a0, a1, n); diffuseColor.rgb *= 1. + n * ${g ? '.16 * sin(q.x * 14. + q.y * 9. + wt * 2.1)' : '.1 * sin(q.x * 90. + sin(q.y * 70. + wt) * 2. + wt * 1.6)'};
+#endif`.replaceAll('WEIT', m.weit.toFixed(3)).replaceAll('HOCH', (m.hoch || 1).toFixed(3))); }; m.customProgramCacheKey = () => 'wellen' + m.weit + nr; };
 const DA = new Map(), LADE = new Map();
 const hol = async n => { const i = new Image(); i.src = new URL(`../../assets/boden/${n}.webp`, import.meta.url).href; await i.decode(); return i; };
 export const bodenDa = M => !M.bild || DA.has(M.id);
@@ -32,10 +47,19 @@ export function ladeBoden(M) {
   if (bodenDa(M)) return Promise.resolve(true); if (LADE.has(M.id)) return LADE.get(M.id);
   const p = Promise.all([hol(M.id), hol(M.id + '-rand')]).then(b => { DA.set(M.id, b); while (DA.size > 3) DA.delete(DA.keys().next().value); return true; }, () => false).finally(() => LADE.delete(M.id)); LADE.set(M.id, p); return p;
 }
+// Hinweis beim Setzen: Wo Wasser-Affen hin dürfen, leuchtet das Wasser grünlich. Für Land-Affen färben sich Wasser, Lava und Abgrund rötlich. an = 1, 0 oder -1 (view.js)
+function platzHinweis(st, M) {
+  if (!M.nass && !M.lava && !M.abgrund) return null; const Z = 8, w = KW / Z + 1, h = KH / Z + 1, D = new Uint8Array(w * h * 4), B = v => Math.max(0, Math.min(255, 127.5 + v * 2)), f = M.abgrund ? M.glut : M.tief;
+  for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) { const d = f(i * Z, j * Z); D[k] = B(-d); D[k + 1] = d < 20 ? B(M.path.dist(i * Z, j * Z) - 38) : 255; }
+  const t = new THREE.DataTexture(D, w, h); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(KW, KH), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { m: { value: t }, an: { value: 0 }, t: st.wt }, vertexShader: 'varying vec2 u; void main(){ u = vec2(uv.x, 1. - uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform sampler2D m; uniform float an, t; varying vec2 u; void main(){ vec4 q = (texture2D(m, (u * vec2(${w - 1}., ${h - 1}.) + .5) / vec2(${w}., ${h}.)) - .5) * 127.5; vec2 e = min(u, 1. - u) * vec2(${KW}., ${KH}.); float r = min(e.x, e.y), d = q.r, w = smoothstep(-1.5, .5, q.g) * smoothstep(-1., 1.5, d) * smoothstep(2., 34., r); if (an < 0.) { gl_FragColor = vec4(.8, .2, .26, w * -an * .4); return; }
+ float z = smoothstep(16., 30., r), g = smoothstep(17., 21., d) * step(6., q.g) * z, l = z * (1. - smoothstep(.8, 2.4, abs(d - 20.))) * w * .85; gl_FragColor = vec4(mix(vec3(.62, 1., .66), vec3(1.), l), max(g * (.26 + .08 * sin(t * 5.)), l) * an); }` })); m.rotation.x = -pi / 2; m.position.set(KW / 2, .25, KH / 2); m.renderOrder = -4; m.visible = false; st.land.add(m); return m;
+}
 export function bildBoden(st, M) {
-  st.nass = () => 1e3; st.bruecken = []; st.groundCanvas = null; const land = st.land, grund = new THREE.Color(LOOK3[M.id].grund), E = [[KW, KH, KW / 2, KH / 2, 0], [GW, GH, X0 + GW / 2, Y0 + GH / 2, -.6]].map(([w, h, x, y, t]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: grund, toneMapped: false })); m.rotation.x = -pi / 2; m.position.set(x, t, y); if (LOOK3[M.id].wellen) { m.material.weit = w / KW; wellen(m.material, st.wt); } land.add(m); return m; });
+  st.groundCanvas = null; const land = st.land, grund = new THREE.Color(LOOK3[M.id].grund), E = [[KW, KH, KW / 2, KH / 2, 0], [GW, GH, X0 + GW / 2, Y0 + GH / 2, -.6]].map(([w, h, x, y, t]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: grund, toneMapped: false })); m.rotation.x = -pi / 2; m.position.set(x, t, y); if (LOOK3[M.id].wellen || LOOK3[M.id].glut) { m.material.weit = w / KW; m.material.hoch = h / KH; wellen(m.material, st.wt, LOOK3[M.id]); } land.add(m); return m; });
   const male = b => b.forEach((i, k) => { const t = new THREE.Texture(i), m = E[k].material; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; m.map = t; m.color.set('#fff'); m.needsUpdate = true; if (!k) for (const s of st.dreh) { s.material.map = t; s.material.needsUpdate = s.visible = true; } });
-  E[0].material.side = THREE.DoubleSide; const T = (TEIL[M.id] || []).map(t => ausschnitt(land, E[0].material, t)); st.haus = M.mitte && !M.strudel ? T[0] : null; st.dreh = (LOOK3[M.id].scheiben || []).map(s => scheibe(land, s)); st.rad = M.strudel ? windrad(land, E[1].material) : null; st.band = M.takt ? foerderband(land, M) : null; st.luft = LOOK3[M.id].luft; st.kessel = (LOOK3[M.id].kessel || []).map(([x, y, c]) => [x / 1.4, y / 1.407, c]); st.hebel = M.hebel ? hebel(land, E[1].material, M) : null; st.lichter = LOOK3[M.id].licht || null;
+  st.see = platzHinweis(st, M); E[0].material.side = THREE.DoubleSide; const T = (TEIL[M.id] || []).map(t => ausschnitt(land, E[0].material, t)); st.haus = M.mitte && !M.strudel ? T[0] : null; st.dreh = (LOOK3[M.id].scheiben || []).map(s => scheibe(land, s)); st.rad = M.strudel ? windrad(land, E[1].material) : null; st.band = M.takt ? foerderband(land, M) : null; st.luft = LOOK3[M.id].luft; st.kessel = (LOOK3[M.id].kessel || []).map(([x, y, c]) => [x / 1.4, y / 1.407, c]); st.hebel = M.hebel ? hebel(land, E[1].material, M) : null; st.lichter = LOOK3[M.id].licht || null;
   const hole = () => ladeBoden(M).then(ok => { if (st.land !== land) return; if (ok) male(DA.get(M.id)); else setTimeout(() => st.land === land && hole(), 3000); });
   if (DA.has(M.id)) male(DA.get(M.id)); else hole();   // noch nicht da: Grundfarbe zeigen und nachreichen, bei schlechtem Netz noch einmal versuchen
 }
@@ -114,6 +138,15 @@ function zuckertor({ k }, O) {
   for (const v of [-1, 1]) { const L = []; for (let i = 0; i < 15; i++) { const u = i / 14, w = u * pi * .5; L.push(u < .62 ? [v * 44, u / .62 * 46] : [v * (44 - (1 - cos((u - .62) / .38 * pi * .5)) * 44), 46 + sin((u - .62) / .38 * pi * .5) * 26]); } for (let i = 0; i < 14; i++) { const [a, h] = L[i], [b, j] = L[i + 1], p = O(4 + a * .6, a), q = O(4 + b * .6, b); k.tube(0, i % 2 ? '#ff4f7e' : '#fffaf2', [[p[0], h, p[1]], [q[0], j, q[1]]], 6.6, { seg: 2, ring: 10, gloss: .7 }); } }
   const m = O(4, 0); k.ball(0, '#ff2f52', [m[0], 82, m[1]], 11, { gloss: .9 }); k.tube(0, '#5a8f2a', [[m[0], 91, m[1]], [m[0] + 4, 99, m[1] - 2], [m[0] + 11, 104, m[1] - 3]], 1.5, { seg: 5, ring: 5 });
 }
+// Hindernisse zum Wegräumen: Bilder aus Zeichnung 91 (assets/boden/hindernisse.webp, 4 × 3 Felder), flach über der Karte mit weichem Schatten. [Feld, Breite, Höhe] im Verhältnis zur längeren Seite
+const HIND3 = { stamm: [0, 1, .54], stein: [1, 1, 1], busch: [2, 1, .87], mauer: [3, 1, .41], tempelstein: [4, 1, .83], glutstein: [5, 1, .93], vulkanstein: [6, 1, .92], nebelblume: [7, 1, .91], moorstamm: [8, 1, .52], kristall: [9, 1, .91], geroell: [10, 1, .65] };
+let HT = null, SCH = null;
+const hindBild = () => { if (!HT) { HT = new THREE.Texture(); HT.colorSpace = THREE.SRGBColorSpace; HT.anisotropy = 4; const los = () => hol('hindernisse').then(i => { HT.image = i; HT.needsUpdate = true; }, () => setTimeout(los, 3000)); los(); const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), f = g.createRadialGradient(32, 32, 0, 32, 32, 32); f.addColorStop(0, 'rgba(10,18,8,.62)'); f.addColorStop(.6, 'rgba(10,18,8,.4)'); f.addColorStop(1, 'rgba(10,18,8,0)'); g.fillStyle = f; g.fillRect(0, 0, 64, 64); SCH = new THREE.CanvasTexture(c); } return HT; };
+export function hindernis(land, h, id) {
+  const [cx, cy, a, b] = h.e || [(h.r[0] + h.r[2]) / 2, (h.r[1] + h.r[3]) / 2, (h.r[2] - h.r[0]) / 2, (h.r[3] - h.r[1]) / 2], art = id === 'tempel' && h.art === 'stein' ? 'tempelstein' : id === 'vulkan' && h.id > 1 ? 'vulkanstein' : id === 'sumpf' && h.art === 'stamm' ? 'moorstamm' : h.art, [n, w, k] = HIND3[art], B = Math.max(a * 2.12, b * 2.12 / k), G = new THREE.Group(), t = hindBild(), eb = (x, y, mat, o) => { const g = new THREE.PlaneGeometry(x, y), m = new THREE.Mesh(g, mat); m.rotation.x = -pi / 2; m.renderOrder = o; G.add(m); return m; };
+  const s = eb(B * 1.16, B * k * 1.1, new THREE.MeshBasicMaterial({ map: SCH, transparent: true, depthWrite: false, toneMapped: false }), -3); s.position.set(3, .3, B * k * .1 + 3); const p = eb(B, B, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }), -2); p.position.y = .5; const U = p.geometry.attributes.uv; for (let i = 0; i < 4; i++) U.setXY(i, (n % 4 + U.getX(i)) / 4, 1 - ((n / 4 | 0) + 1 - U.getY(i)) / 3);
+  G.position.set(cx, 0, cy); land.add(G); return G;
+}
 export const TOR3 = {  zucker: zuckertor, laub: laubtor };
 export const BAU3 = {
   schnecke(S) {
@@ -137,6 +170,7 @@ export const BAU3 = {
 };
 // Diese drei Zeichnungen sind bis an den Rand bewachsen: hier kommen nur kleine bewegte Dinge dazu
 Object.assign(BAU3, {
+  lichtung() {}, strand() {}, dorf() {}, fluss() {}, tempel() {}, pilz() {}, wasserfall() {}, vulkan() {}, sumpf() {}, hoehle() {},
   weiche() {},
   piraten({ st, R, add }) {   // Bojen schaukeln im Wasser
     for (const [x, y, c, s] of [[352, 548, '#ff4a3a', 1.35], [664, 6, '#ff4a3a', 1.25], [590, 556, '#ffb52a', 1.35], [270, 14, '#ffb52a', 1.1]]) { const T = new Kit(1); T.ball(0, c, [0, 5, 0], [12, 8, 11], { gloss: .7 }); T.cyl(0, '#fff6ea', [0, 13, 0], 7, 9.5, 7, { seg: 18 }); T.cyl(0, c, [0, 21, 0], 3.6, 6.6, 10, { seg: 16 }); T.ball(0, '#fff3a8', [0, 29, 0], 4.4, { gloss: .9 }); T.ring(0, '#ffffff', [0, 1.5, 0], 14, .9, { rot: [pi / 2, 0, 0] }); st.sway.push([add(T, x, y, s), R() * 6, .13]); }
