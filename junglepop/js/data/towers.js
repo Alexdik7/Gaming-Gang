@@ -3,6 +3,7 @@ import { tk } from '../config.js';
 import { S, E, I as ICE, H, M } from './gels.js';
 import { HERO } from './heroes.js';
 import { FORM } from './endformen.js';
+import { HELFER_T, HELFER_A, HELFER_B } from './helfer.js';
 const U = (n, c, d) => ({ n, c, d });
 
 export const TOWERS = {
@@ -103,8 +104,10 @@ export const TOWERS = {
       { name: 'Netze', ups: [U('Feines Netz', 150, 'Fängt 3 Gelees für eine Sekunde.'), U('Bleischnur', 220, 'Netze halten doppelt so lange.'), U('Wurfnetz', 680, 'Ein großes Netz fängt 8 Gelees.'), U('Elektro-Aal', 1300, 'Das Netz zappt, 2 Schichten je Sekunde.'), U('Spinnerin der See', 3300, 'Riesige Netze liegen dauerhaft auf dem Weg und fangen alles bis Kandis.')] },
     ],
   },
+  ...HELFER_T,
 };
-export const TOWER_IDS = Object.keys(TOWERS), TECHNIK = new Set(['blasrohr', 'moerser', 'doppel', 'wasser', 'kapitaen', 'angler']);   // Klasse Technik (docs/PLAN.md)
+// Klassen nach docs/PLAN.md
+export const TOWER_IDS = Object.keys(TOWERS), TECHNIK = new Set(['blasrohr', 'moerser', 'doppel', 'wasser', 'kapitaen', 'angler']), HELFER = new Set(Object.keys(HELFER_T));
 // Fähigkeiten: frei ab Stufe 4 im mittleren Pfad, Stufe 5 verstärkt. cd = Wartezeit in Kampfsekunden, nach dem Kauf läuft davon ein Drittel.
 export const ABIL = {
   regen: { name: 'Nussregen', type: 'nuss', path: 1, cd: 26, info: 'Nüsse prasseln auf die Gelees, egal wo sie sind.', lv: { 4: { n: 30, gap: .1, D: 2, sec: { F: 46, D: 1, n: 1 } }, 5: { n: 54, gap: .07, D: 3, sec: { F: 50, D: 2, n: 1 } } } },
@@ -119,6 +122,7 @@ export const ABIL = {
   welle: { name: 'Flutwelle', type: 'wasser', path: 1, cd: 34, info: 'Eine Welle rollt den Weg entlang und schiebt alles zurück.', lv: { 4: { n: 1, D: 4, bx: 1, push: 150 }, 5: { n: 2, D: 8, bx: 3, push: 170, big: 1 } } },
   enter: { name: 'Enterhaken', type: 'kapitaen', path: 1, cd: 38, info: 'Hält den stärksten Brocken 6 Sekunden fest und reißt ihm viel von seiner Hülle ab.', lv: { 4: { n: 1, D: 400, t: 6 }, 5: { n: 3, D: 1200, t: 6 } } },
   fang: { name: 'Großer Fang', type: 'angler', path: 1, cd: 40, info: 'Angelt das stärkste Gelee bis Wackelpudding und wirft es zurück zum Anfang.', lv: { 4: { max: 12, D: 0 }, 5: { max: 15, D: 800 } } },
+  ...HELFER_A,
   feuer: { name: 'Schnellfeuer', type: 'kiko', lvl: 3, cd: 32, info: 'Kiko schießt eine Zeit lang viermal so schnell.' },
   riese: { name: 'Riesenkirsche', type: 'kiko', lvl: 10, slot: 'cd2', cd: 48, info: 'Eine riesige Kirsche rollt den ganzen Weg entlang.' },
   chili: { name: 'Chili-Regen', type: 'pepita', lvl: 3, cd: 32, info: 'Brennende Chilis fallen auf die dichtesten Stellen der Karte.' },
@@ -150,6 +154,7 @@ export function blockReason(tiers, p) {
 const pick = (n, t) => { let r; for (const k in t) if (n >= +k) r = t[k]; return r; };
 // Werte aus Hauptpfad und Nebenpfaden. Zeiten in Simulationsschritten.
 const BUILD = {
+  ...HELFER_B,
   nuss(a, b, c) {
     const s = { kind: 'nut', dt: a >= 5 || c >= 3 ? 0 : S, see: c >= 1, bx: [1, 1, 1, 2, 3, 4][c], R: 160, D: 1, first: a >= 2 ? 1 : 0, sec: a >= 1 ? { F: 44, D: 1, n: 1 } : null, shots: [0], crit: c >= 2 ? { every: 4, add: 2 } : null }; let I = 0.5;
     if (c >= 1) s.R += 35;
