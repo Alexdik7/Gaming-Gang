@@ -2,6 +2,29 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.15.0: Bruno, Suri, Luna, Pip und Pop
+
+Siege des Planers. Schwer auf der Lichtung.
+
+| Held | Preis (Leicht) | Mittel, Lichtung | Mittel, Bananenstrand | Schwer, Lichtung |
+|---|---:|---:|---:|---:|
+| Kiko (zum Vergleich) | 540 | 12 von 12 | – | – |
+| Echo (zum Vergleich) | 690 | 4 von 12 | 9 von 12 | – |
+| Bruno Brocken | 900 | 10 von 16 | 11 von 12 | 12 von 28 |
+| Suri | 620 | 11 von 12 | 12 von 12 | 14 von 16 |
+| Luna | 740 | 6 von 12 | 11 von 12 | 7 von 16 |
+| Pip und Pop | 680 | 7 von 12 | 9 von 12 | 10 von 16 |
+
+- **Suri ist die stärkste der vier.** Nach der ersten Messung (14 von 16 auf Schwer) schlägt sie etwas langsamer zu. Auf Mittel gewinnt sie danach 11 von 12, auf Schwer wurde nicht noch einmal gemessen. Sie braucht dafür einen Platz dicht am Weg, den der Planer immer findet.
+- **Pip und Pop** stehen beim Planer immer so, dass das Seil den Weg kreuzt. Wer das Seil neben den Weg legt, verschenkt fast alles. Deshalb fragt das Spiel nach dem Aufstellen sofort nach dem Platz von Pop.
+- Bei 12 bis 16 Partien schwankt das Ergebnis um rund zwei Siege.
+- **Heldenwahl:** Die zehn Köpfe stehen jetzt in zwei Spalten. Auf dem flachsten Bild (Safari, 331 Punkte hoch) passten dadurch zuerst drei Fähigkeitstexte nicht mehr, die Spalte dafür ist jetzt breiter.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests | 112 von 112 |
+| Browser-Test | 3.794 Prüfungen auf fünf Bildschirmgrößen. Im Gesamtlauf 3.791 bestanden, die drei Fehler (Text in der Heldenwahl) sind behoben und nachgeprüft |
+
 ## v0.14.0: Die letzten sechs Affen
 
 Planer auf der Lichtung. Der neue Affe wird an einer festen Stelle in den Bauplan geschoben, den Rest baut der Planer wie sonst. Zahlen hinter dem Namen = Hauptpfad.
