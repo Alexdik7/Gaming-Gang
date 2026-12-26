@@ -19,13 +19,13 @@ export const laden = {
   },
   // Nützt der Gegenstand diesem Affen? '' = ja
   passt(k, o) {
-    const W = WARE[k], K = o.st; if (W.alle) return ''; if (o.ding?.[k] === 0 || o.ding?.[k] >= this.round + W.runden - 1) return 'Hat er schon'; if (K.ruhig && K.kind !== 'falle' && !(k === 'fern' && K.dorf)) return 'Er kämpft nicht';
+    const W = WARE[k], K = o.st; if (W.alle) return ''; if (o.ding?.[k] === 0 || o.ding?.[k] > this.round + 1) return 'Hat er schon'; if (K.ruhig && K.kind !== 'falle' && !(k === 'fern' && K.dorf)) return 'Er kämpft nicht';
     if (k === 'fern' && (K.R >= WEIT || K.kind === 'plane' || K.kind === 'mortar')) return 'Er sieht schon überall hin'; if (k === 'tinte' && K.see) return 'Er sieht sie schon'; return '';
   },
   // Laden aus der Leiste: kaufen und sofort übergeben
   c_ware({ k, auf }) {
     const W = WARE[k], o = W && !W.alle ? this.tower(auf) : null, h = this.mambo(); if (!W || (!W.alle && !o) || this.wBlock(k, o)) return false; const c = this.wPreis(k); if (this.coins < c) return false; this.coins -= c; ((h.verk ||= {})[k] ||= []).push(this.round); h.verk[k] = h.verk[k].slice(-6);
-    if (k === 'amulett') this.amu = Math.round(AMULETT * this.wf()); else if (k === 'kompass') { for (const t of this.towers) { if (t.cd > 0) t.cd = 0; if (t.cd2 > 0) t.cd2 = 0; } } else { (o.ding ||= {})[k] = W.runden ? this.round + W.runden - 1 : 0; this.alle(); }
+    if (k === 'amulett') this.amu = Math.round(AMULETT * this.wf()); else if (k === 'kompass') { for (const t of this.towers) { if (t.cd > 0) t.cd = 0; if (t.cd2 > 0) t.cd2 = 0; } } else { (o.ding ||= {})[k] = W.runden ? Math.max(o.ding[k] || 0, this.round - 1) + W.runden : 0; /* nachgekaufte Runden kommen obendrauf */ this.alle(); }
     this.emit('ware', { ware: k, t: h, o, c }); return true;
   },
   wf() { return this.mambo()?.lvl >= 17 ? 1.25 : 1; },   // Level 17: alles wirkt 25 % stärker

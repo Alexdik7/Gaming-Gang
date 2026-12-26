@@ -2,6 +2,28 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.13.0: Mambo, Echo und der Wissens-Ast „Helfer“
+
+Siege des Planers von je 24 Partien. Auf Mittel, wenn nichts anderes dasteht:
+
+| Held | Preis (Leicht) | Lichtung | Bananenstrand | Flussschleife | Lichtung, Schwer |
+|---|---:|---:|---:|---:|---:|
+| Kiko (zum Vergleich) | 540 | 24 | – | – | 15 (30 von 48) |
+| Professor Zwirbel (zum Vergleich) | 850 | 12 | 20 | 13 | 14 |
+| Mambo | 780 | 12 | 12 | 10 | 13 |
+| Echo | 690 | 11 | 19 | 8 | 11 |
+
+- **Erster Entwurf:** Mambo 0 und Echo 2 von 12. Dafür gab es drei Gründe: Der Planer zündete ihre Fähigkeiten nicht, er sorgte ohne Kiko nicht für genug Sicht auf getarnte Gelees, und Mambos Waren waren zu teuer. Danach bekamen beide etwas mehr Schaden, Echo einen stärkeren Kreis.
+- **Der Laden lohnt sich nur gezielt.** Kauft der Planer ständig nach, gewinnt er etwas seltener als ganz ohne Einkäufe (6 statt 8 von 12 auf der Lichtung, 7 statt 10 am Strand). Die Waren sind deshalb schon rund ein Drittel billiger und halten acht statt fünf Runden.
+- **Kiko bleibt der einfachste Held.** Er sieht Getarnte selbst und trifft Brocken hart. Mit Mambo braucht man Zaubertinte oder einen Affen mit Sicht, mit Echo bis Level 13 ebenfalls.
+- **Nachkauf:** Wer einen noch wirkenden Gegenstand neu kaufte, verlor die restlichen Runden. Jetzt geht es erst in den letzten zwei Runden, und die neuen kommen obendrauf.
+- **Wissen:** Der Baum hat jetzt 42 Felder und kostet zusammen 3.900 Goldnüsse und 42 Punkte (Level 43). Planer auf Schwer, Lichtung: 30 von 48 ohne Wissen, 32 von 48 mit allem.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests | 99 von 99 |
+| Browser-Test | 3.140 von 3.140 auf fünf Bildschirmgrößen |
+
 ## v0.12.0: Drei neue Karten und sieben Sonderregeln
 
 **Karten.** Planender Bot je 18 Partien, dazu ein Anfänger, der wahllos baut (Leicht, 36 Partien):

@@ -49,7 +49,7 @@ export class World {
       if (F && this.nass(t)) { eil += F.eil; st.R += F.R; if (F.see) for (const o of [st, st.speer, st.kan]) if (o) o.see = true; if (F.Z) { if (st.kind === 'boot') st.n += F.Z; for (const [o, k] of [[st.haken, 'n'], [st.speer, 'Z'], [st.netz, 'Z']]) if (o) o[k] += F.Z; } }
     }
     const [he, hm] = this.segen(t, st); eil += he; mehr += hm; if (t.type === 'obst' && this.towers.some(o => o.type === 'obst' && o.tiers[2] >= 5)) { const m = v => Math.round(v * 1.25); if (st.korb) st.korb = { ...st.korb, m: m(st.korb.m) }; if (st.bank) st.bank = { ...st.bank, ein: m(st.bank.ein) }; st.geld = m(st.geld); }
-    const [te, tm] = this.trage(t, st); eil += te; mehr += tm; t.takt = h?.st?.takt && d2(h.x, h.y, t.x, t.y) <= h.st.R ** 2 ? h.st.takt : 0;
+    const [te, tm] = this.trage(t, st); eil += te; mehr += tm; const E = h === t ? st : h?.st; t.takt = E?.takt && d2(h.x, h.y, t.x, t.y) <= E.R ** 2 ? E.takt : 0;
     if (t.idee > this.tick) { if (st.R < 1000) st.R = Math.round(st.R * 1.2); for (const o of [st, st.speer, st.kan]) if (o) o.see = true; } t.eil = eil; t.mehr = mehr; t.st = st; this.blick(t);
   }
   // Reihenfolge: Held, Älteste, Bastler, dann alle anderen. So rechnet jeder mit den fertigen Werten derer, die ihn stärken.

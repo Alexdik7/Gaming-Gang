@@ -166,16 +166,16 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
 1. ✅ (v0.1.0) **Spielkern:** Karte Lichtung, 4 Affen (Nusswerfer, Trommler, Böllerwerfer, Eisverkäufer) mit allen Ausbauten, alle Gelee-Schichten, 40 Runden, Bedienung und Töne. *Hier entscheidet sich das Spielgefühl.*
 2. ✅ (v0.3.0) **Held und Magie:** Kiko, Sternenmagier, Schattenaffe, besondere Gelees und Zusätze, große Brocken, Mittel und Schwer
 3. ✅ (v0.4.0) **Erste Endform:** Himmelsweber mit Verschmelzung und Graden
-4. ✅ **Fortschritt:** Turm-Erfahrung (v0.5.0), Spieler-Level, Goldnüsse, Wissensbaum mit 35 Feldern und Hauptmenü (v0.10.0). Die dauerhaften Münzen heißen „Goldnüsse“, weil „Münzen“ schon das Geld in der Partie sind. Der Ast „Helfer“ kommt mit Schritt 6, das Aussehen gegen Goldnüsse mit Schritt 8.
+4. ✅ **Fortschritt:** Turm-Erfahrung (v0.5.0), Spieler-Level, Goldnüsse, Wissensbaum mit 35 Feldern und Hauptmenü (v0.10.0). Die dauerhaften Münzen heißen „Goldnüsse“, weil „Münzen“ schon das Geld in der Partie sind. Der Ast „Helfer“ kam mit v0.13.0 dazu, das Aussehen gegen Goldnüsse mit Schritt 8.
    - Zwischenstand v0.6.0: Tempo der Gelees im Verhältnis wie bei Bloons TD 6. Alle Zeichnungen (Bild 10–44) liegen in `docs/vorlagen/`, damit sind die Schritte 5 bis 8 mit Vorlagen versorgt. Schattenaffe, Himmelsweber, Schattenpudding und Gelee-Kaiser sind danach neu gebaut.
 5. ✅ **Technik und Wasser:** 6 weitere Affen, 3 Helden, 3 Karten (Zeichnungen: Bild 13–21)
    - ✅ Etappe 1 (v0.7.0): Blasrohrschütze, Mörseraffe, Doppeldecker, Wasserwerfer mit allen 60 Ausbauten, vier Fähigkeiten, Zielpunkt setzen, Strahl am Finger
    - ✅ Etappe 2 (v0.8.0): Kartenwahl, Bananenstrand, Flussschleife und Wasserfall mit Wasserflächen, Kapitän und Angler mit allen 30 Ausbauten und zwei Fähigkeiten, eine gespeicherte Partie und drei Sterne je Karte
    - ✅ Etappe 3 (v0.9.0): Professor Zwirbel, Käpt’n Koralle, Pepita (Bild 19 bis 21) mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, dazu die Heldenwahl
-6. **Helfer und Geld:** 4 Affen, 2 Helden, 3 Karten, Sonderregeln und Medaillen (Zeichnungen: Bild 22–27)
+6. ✅ **Helfer und Geld:** 4 Affen, 2 Helden, 3 Karten, Sonderregeln und Medaillen (Zeichnungen: Bild 22–27)
    - ✅ Etappe 1 (v0.11.0): Obstbauer, Fallensteller, Dorfältester und Bastler mit allen 60 Ausbauten und vier Fähigkeiten, Körbe einsammeln, Sparkasse
    - ✅ Etappe 2 (v0.12.0): Baumhausdorf (Hindernisse), Alter Tempel (Mauern) und Pilzwald (zwei Wege), sieben Sonderregeln und Medaillen
-   - Etappe 3 (v0.13.0): Mambo und Echo, Wissens-Ast „Helfer“
+   - ✅ Etappe 3 (v0.13.0): Mambo mit Laden (acht Gegenstände) und Echo mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, Wissens-Ast „Helfer“ (sieben Felder)
 7. **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten
 8. **Voller Umfang:** restliche Endformen, 2 Karten, Aussehen-Laden, Feinschliff
 9. **Koop** mit Freunden (braucht einen Server)
