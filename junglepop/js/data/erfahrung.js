@@ -1,5 +1,6 @@
 // Erfahrung (EP): Jede geschaffte Runde gibt eine feste Menge. Sie wird nach dem Geld verteilt, das gerade in den Affenarten steckt.
 // Mit EP wird jede Stufe einmal freigeschaltet und bleibt es für immer. Helden sammeln nur ihre eigene Erfahrung.
+import { KOST } from './kostueme.js';
 import { TOWERS } from './towers.js';
 import { FORMS } from './endformen.js';
 import { HEROES } from './heroes.js';
@@ -15,9 +16,13 @@ export class Profil {
     this.wis = new Set((d?.wis || []).filter(k => WISSEN[k])); this.nuss = d?.nuss | 0; this.med = 0; /* Medaillen, kommen aus save.won */ this.alt = !!d && d.sp == null; this.sp = d?.sp ?? this.bisher(); if (this.alt) this.nuss = LEVEL_NUSS * (this.level - 1); this.zuletzt = { sp: 0, stieg: 0, nuss: 0, sof: [] };
     // hel = freigekaufte Helden, sof = Sofort-Affen (Karte → Anzahl), frisch = noch nicht angesehen, ein = in offenen Partien aufgestellt
     this.v17 = !!d && !(d.v >= 2); this.v18 = !!d && !(d.v >= 3); this.hel = new Set((d?.hel || []).filter(k => HEROES[k])); this.sof = {}; for (const k in d?.sof || {}) if (karteOf(k) && d.sof[k] > 0) this.sof[k] = d.sof[k] | 0; this.frisch = new Set((d?.frisch || []).filter(k => this.sof[k])); this.ein = { ...d?.ein };
+    this.kos = new Set((d?.kos || []).filter(k => KOST[k])); this.an = new Set((d?.an || []).filter(k => this.kos.has(k)));
     // wahl = offene Entscheidungen aus „Qual der Wahl“: [Karte in der Sammlung, Karte zum Tauschen]
     this.wahl = (d?.wahl || []).filter(([a, b]) => this.sof[a] && karteOf(b));
   }
+  // ───── Kostüme: kos = gekauft, an = angezogen. Reines Aussehen, die Regeln kennen sie nicht ─────
+  kostKauf(id) { const c = KOST[id]?.[1]; if (!c || this.kos.has(id) || this.nuss < c) return false; this.nuss -= c; this.kos.add(id); this.an.add(id); return true; }
+  kostAn(id, an = !this.an.has(id)) { if (!this.kos.has(id)) return false; if (an) this.an.add(id); else this.an.delete(id); return true; }
   // ───── Helden ─────
   held(id) { return !HEROES[id]?.nuss || this.hel.has(id); }
   kauf(id) { const c = HEROES[id]?.nuss; if (!c || this.hel.has(id) || this.nuss < c) return false; this.nuss -= c; this.hel.add(id); return true; }
@@ -62,5 +67,5 @@ export class Profil {
   // Was in einer laufenden Partie schon steht, ist offen (Stände von vor v0.5.0). Sofort-Affen schalten nichts frei.
   erbe(w) { let neu = false; const nimm = (ty, L) => { const A = this.auf[ty] ||= [0, 0, 0]; L.forEach((n, p) => { if (n > A[p]) { A[p] = n; neu = true; } }); }; for (const t of w.towers) if (t.end) nimm(FORMS[t.type].from, [5, 5, 5]); else if (!t.hero && !t.sof && Math.max(...t.tiers)) nimm(t.type, t.tiers); return neu; }
   alles() { for (const ty in TOWERS) this.auf[ty] = [5, 5, 5]; for (const k in HEROES) this.hel.add(k); return this; }
-  daten() { return { v: 3, ep: this.ep, auf: this.auf, sp: this.sp, nuss: this.nuss, wis: [...this.wis], hel: [...this.hel], sof: this.sof, frisch: [...this.frisch], ein: this.ein, ...(this.wahl.length ? { wahl: this.wahl } : {}) }; }
+  daten() { return { v: 3, ep: this.ep, auf: this.auf, sp: this.sp, nuss: this.nuss, wis: [...this.wis], hel: [...this.hel], sof: this.sof, frisch: [...this.frisch], ein: this.ein, ...(this.wahl.length ? { wahl: this.wahl } : {}), ...(this.kos.size ? { kos: [...this.kos], an: [...this.an] } : {}) }; }
 }

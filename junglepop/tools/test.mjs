@@ -1,7 +1,8 @@
 // node --test tools/test.mjs
-import { existsSync, readFileSync } from 'node:fs'; import test from 'node:test'; import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs'; import test from 'node:test'; import assert from 'node:assert/strict';
 import { World } from '../js/sim/world.js'; import { BAL, GELS, DIFF, tk } from '../js/config.js'; import { ROUNDS, FIRST } from '../js/data/rounds.js'; import { S, E, I, H, M, EXTRA, hpOf, layers } from '../js/data/gels.js';
 import { HEROES, HERO_IDS, needXp, roundXp, stage } from '../js/data/heroes.js'; import { zieh, karteOf, fuerSieg, SELTEN_IDS } from '../js/data/sofort.js'; import { ALT, ALT_V } from './alt-runden.mjs';
+import { KOST } from '../js/data/kostueme.js';
 import { TOWERS, TOWER_IDS, HELFER, ABIL, abilOf, abilsOf, slotOf, stats, blockReason, totalCost } from '../js/data/towers.js'; import { FORMS, look, LOOK, gradOf, points, HALT } from '../js/data/endformen.js'; import { Profil, epRunde, epKosten } from '../js/data/erfahrung.js'; import { MAPS, MAP_IDS, mapOf, wegeVon, BAHN, vor } from '../js/data/map.js'; import { REGELN, REGEL_IDS, medaille, klasseOf, KLASSEN } from '../js/data/regeln.js'; import { play, REF } from './bot.mjs';
 const MAP = MAPS.lichtung, PATH = MAP.path;
 const W = (o = {}) => new World({ coins: 1e6, fly: false, ...o });
@@ -781,4 +782,15 @@ test('Meisterkurs Heldenwechsel: gleicher Platz, gleiches Level, nur in der Paus
 });
 test('Gemalte Symbole: jede Fähigkeit hat ihr Feld im Bogen, sieben Medaillen und acht Waren passen in die Reihe', () => {
   const F = readFileSync(new URL('../js/ui/hud.js', import.meta.url), 'utf8').match(/FAEHIG = '([^']+)'/)[1].split(' '); assert.deepEqual(Object.keys(ABIL).filter(k => !F.includes(k)), []); assert.equal(new Set(F).size, F.length); assert.ok(F.length <= 60); assert.equal(REGEL_IDS.length, 7); assert.equal(WAREN.length, 8);
+});
+test('Kostüme: jede Figur hat genau eines, Preise passen zu den Goldnüssen, Kauf und Anziehen stehen im Spielstand', () => {
+  assert.deepEqual(Object.keys(KOST).sort(), [...TOWER_IDS, ...HERO_IDS].sort()); assert.equal(new Set(Object.values(KOST).map(k => k[0])).size, 32); for (const [k, [n, c]] of Object.entries(KOST)) assert.ok(n && c % 50 === 0 && (HEROES[k] ? c >= 500 && c <= 900 : c >= 300 && c <= 600), k);
+  const P = new Profil(); P.nuss = 299; assert.ok(!P.kostKauf('nuss')); assert.ok(!P.kostKauf('quatsch')); assert.ok(!P.kostAn('nuss')); assert.deepEqual([P.nuss, P.kos.size, P.an.size, 'kos' in P.daten()], [299, 0, 0, false]);
+  P.nuss = 1000; assert.ok(P.kostKauf('nuss')); assert.ok(!P.kostKauf('nuss'), 'nicht doppelt'); assert.deepEqual([P.nuss, P.an.has('nuss')], [700, true]); assert.ok(P.kostKauf('eis')); assert.ok(P.kostAn('nuss')); assert.deepEqual([P.kos.has('nuss'), P.an.has('nuss')], [true, false]);
+  const Q = new Profil(JSON.parse(JSON.stringify(P.daten()))); assert.deepEqual(Q.daten(), P.daten()); assert.deepEqual([[...Q.kos], [...Q.an], Q.nuss], [['nuss', 'eis'], ['eis'], 350]);
+  const A = new Profil({ v: 3, sp: 500, nuss: 80, kos: ['weg', 'eis'], an: ['nuss', 'eis', 'weg'] }); assert.deepEqual([[...A.kos], [...A.an]], [['eis'], ['eis']]); const O = new Profil({ v: 3, sp: 500, nuss: 80 }); assert.deepEqual([O.kos.size, O.an.size, O.nuss], [0, 0, 80]);
+});
+test('Kostüme ändern nur das Aussehen: gleiche Partie mit und ohne, die Regeln kennen sie nicht', () => {
+  const lauf = an => { const P = new Profil().alles(); if (an) for (const k in KOST) { P.kos.add(k); P.an.add(k); } const w = W({ prof: P, round: 12 }); w.do({ a: 'build', type: 'nuss', x: 151, y: 228 }); w.do({ a: 'build', type: 'boeller', x: 630, y: 224 }); w.do({ a: 'start' }); for (let i = 0; i < 900; i++) w.step(); return JSON.stringify([w.popped, w.coins, w.lives, w.tick, w.gels.map(g => [g.c, g.s])]); }; assert.equal(lauf(true), lauf(false));
+  for (const f of readdirSync(new URL('../js/sim/', import.meta.url))) assert.ok(!/kostuem|\.kos\b/.test(readFileSync(new URL('../js/sim/' + f, import.meta.url), 'utf8')), f);
 });

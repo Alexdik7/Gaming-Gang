@@ -44,13 +44,15 @@ const ladeWB = k => WBILD[k] ||= new Promise(r => { const i = new Image(), t = s
 export const RUHIG = matchMedia('(prefers-reduced-motion: reduce)');
 const KRANZ = `<svg class="kz" viewBox="-50 -50 100 100">${Array.from({ length: 14 }, (_, i) => `<path transform="rotate(${i * 360 / 14}) translate(0 -34)" d="M0 3C-9 -2 -8 -11 1 -16C8 -10 9 -2 0 3Z" fill="${i % 2 ? '#7fdc3a' : '#46b02c'}" stroke="#1d5a16" stroke-width="1.6"/>`).join('')}</svg>`;
 const NK = TOWER_IDS.length + HERO_IDS.length - 1; // Bilder in assets/cards.jpg, von 0 gezählt
-export const KOPF = id => [...TOWER_IDS, ...HERO_IDS].indexOf(id) / NK * 100;
+// Kopfbild einer Figur als Stil: im Kostüm kommt es aus dem zweiten Bild. AN = angezogene Kostüme aus dem Spielstand
+let AN = new Set(); export const traegt = id => AN.has(id), anzug = s => { AN = s; };
+export const KOPF = id => `background-position:${[...TOWER_IDS, ...HERO_IDS].indexOf(id) / NK * 100}% 0${AN.has(id) ? ';background-image:url(assets/cards2.jpg)' : ''}`;
 export const ZN = n => `<i class="zn" style="--n:${n}"></i>`; // 16 Zeichen in assets/ui/zeichen.webp
 export const DEF = id => TOWERS[id] || HEROES[id] || FORMS[id];
 export class Hud {
   constructor(app) {
     this.app = app; this.v = {}; this.pics = new Map(); this.q = []; this.root = $('#app');
-    $('#cards').innerHTML = '<s class="rob"></s>' + [HERO_IDS[0], ...TOWER_IDS].map((id, i) => (i === 1 ? `<button class="card sofk off" data-t="sof" aria-label="Sofort-Affen"><i></i><em></em><b></b></button>` : '') + `<button class="card ${HEROES[id] ? 'hero' : ''}" data-t="${id}"><i style="background-position:${KOPF(id)}% 0"></i><u></u><b></b></button>`).join('') + '<s class="rub"></s>'; $('#cards').addEventListener('scroll', () => this.rand(), { passive: true }); this.cards = [...document.querySelectorAll('.card:not(.sofk)')]; this.sofK = $('.sofk');
+    $('#cards').innerHTML = '<s class="rob"></s>' + [HERO_IDS[0], ...TOWER_IDS].map((id, i) => (i === 1 ? `<button class="card sofk off" data-t="sof" aria-label="Sofort-Affen"><i></i><em></em><b></b></button>` : '') + `<button class="card ${HEROES[id] ? 'hero' : ''}" data-t="${id}"><i style="${KOPF(id)}"></i><u></u><b></b></button>`).join('') + '<s class="rub"></s>'; $('#cards').addEventListener('scroll', () => this.rand(), { passive: true }); this.cards = [...document.querySelectorAll('.card:not(.sofk)')]; this.sofK = $('.sofk');
     $('#bGo').onclick = () => app.go(); $('#bPause').onclick = () => app.pause(); $('#bCancel').onclick = () => app.cancelPlace(); $('#bOk').onclick = () => app.confirm();
     $('#panel').addEventListener('click', e => this.panelTap(e));
     // Fähigkeiten: tippen löst aus, 0,3 s halten zeigt nur die Affen dazu
@@ -178,7 +180,7 @@ export class Hud {
   dialog(html, acts) { const m = $('#modal'); this.app.modal = !!html; this.passe = null; if (this.app.view?.menue) this.app.view.menue.zeig(/class="sz\b/.test(html) ? '' : 'dorf'); if (html) $('#toast').classList.remove('on'); on(m, html); m.innerHTML = html ? `<div class="dl" role="dialog" aria-modal="true">${html}</div>` : ''; m.onclick = e => { const b = e.target.closest('[data-a]'); if (b) { this.app.snd('tap'); acts[b.dataset.a](); } }; }
   // Auf einer Karte ohne Wasser gibt es keine Boote
   // Leiste für diese Partie: reine Wasser-Affen nur auf nassen Karten, dazu der gewählte Held
-  karte(w) { const h = this.cards[0]; on(h, w.regel !== 'pur'); h.dataset.t = w.held; h.firstChild.style.backgroundPosition = KOPF(w.held) + '% 0'; for (const c of this.cards) { c.k = null; c.children[1].style.width = '0'; on(c, (w.map.nass || TOWERS[c.dataset.t]?.wo !== 'see') && !(c === h && w.regel === 'pur')); } this.sofKarte(); }
+  karte(w) { const h = this.cards[0]; on(h, w.regel !== 'pur'); h.dataset.t = w.held; for (const c of this.cards) { if (c !== this.sofK) c.firstChild.style.cssText = KOPF(c.dataset.t); c.k = null; c.children[1].style.width = '0'; on(c, (w.map.nass || TOWERS[c.dataset.t]?.wo !== 'see') && !(c === h && w.regel === 'pur')); } this.sofKarte(); }
   // Karte „Sofort“ in der Leiste: nur da, wenn es etwas zum Aufstellen gibt
   sofKarte() { const w = this.app.w, n = this.app.prof.karten, k = this.sofK, m = w?.sofMax() || 0, x = w?.sof.length || 0; on(k, m && (n || x)); k.classList.toggle('poor', !n || x >= m); k.lastChild.textContent = `${x}/${m}`; k.children[1].textContent = n; on(k.children[1], n); }
   kName(key) { const K = karteOf(key); return K ? `${TOWERS[K.ty].name} ${K.tiers.join('-')}` : ''; }
@@ -186,12 +188,12 @@ export class Hud {
   kBild(key, n = 1, neu) { const K = karteOf(key); return `<span class="sk ${K.sel}">${this.pic(K.ty, K.tiers, 1.25)}<b>${K.tiers.join('-')}</b>${n > 1 ? `<u>${n}×</u>` : ''}${neu ? '<em></em>' : ''}</span>`; }
   // Bildchen der Affen: need malt sofort, malen nach und nach
   need(L) { const M = L.map(o => ({ ...o, bg: o.bg || '#fff1cf' })).filter(o => !this.pics.has(this.key(o))); if (M.length) this.app.view.pics(M).forEach((u, i) => this.pics.set(this.key(M[i]), u)); return o => this.pics.get(this.key(o)); }
-  key(o) { return o.type + o.tiers.join('') + (o.zoom > 1 ? 'z' : o.zoom < 1 ? 'k' : '') + (o.leer ? 'l' : ''); }
+  key(o) { return o.type + o.tiers.join('') + (o.zoom > 1 ? 'z' : o.zoom < 1 ? 'k' : '') + (o.leer ? 'l' : '') + (AN.has(o.type) ? 'a' : ''); }
   // Akademie als eigener Bildschirm: links die Äste, in der Mitte der Baum mit den Kursen darunter, rechts das Pergament zum angetippten Feld
   wissenBox(as, ku) { this.app.vorhang.wechsel(() => this.akademie(as, ku), () => ladeWB(as || this.wa || 'dschungel').then(() => { Object.keys(AESTE).forEach(ladeWB); return true; })); }
   akademie(as, ku) {
     const a = this.app, P = a.prof, AK = Object.keys(AESTE), von = (k, u) => WISSEN_IDS.filter(i => WISSEN[i].ast === k && (u == null || WISSEN[i].kurs === u)), frei = (k, u) => von(k, u).filter(i => !P.wBlock(i)), n7 = (k, u) => von(k, u).filter(i => P.wis.has(i)).length; as ||= this.wa || AK.find(k => frei(k).length) || AK[0]; let sel = null;
-    const kopf = b => b === 'held' ? a.held() : b, bild = (b, z) => b ? `<i class="kf" style="background-position:${KOPF(kopf(b))}% 0"></i>` : SYM[z], BILD = { dschungel: ['nuss'], technik: ['doppel'], magie: ['stern'], helfer: ['obst'], helden: ['held'], vorrat: ['', 'muenze'] };
+    const kopf = b => b === 'held' ? a.held() : b, bild = (b, z) => b ? `<i class="kf" style="${KOPF(kopf(b))}"></i>` : SYM[z], BILD = { dschungel: ['nuss'], technik: ['doppel'], magie: ['stern'], helfer: ['obst'], helden: ['held'], vorrat: ['', 'muenze'] };
     const wahl = u => { this.wa = as; ku = u ?? KURSE.findIndex((_, u) => frei(as, u).length); if (ku < 0) ku = KURSE.findIndex((_, u) => P.offen(as, u) && n7(as, u) < von(as, u).length); if (ku < 0) ku = 0; const L = von(as, ku); sel = frei(as, ku)[0] || L.find(i => P.wBlock(i) !== 'gelernt') || L.at(-1); };
     // Lichtpunkt läuft vom gelernten Feld zu den nächsten, deren Ring leuchtet am Ende auf
     const funke = (G, neu) => { if (RUHIG.matches) return; const w = G.clientWidth / G.dataset.w, h = G.clientHeight / G.dataset.h; for (const p of G.querySelectorAll(`path[data-v="${neu}"]`)) { const z = G.querySelector(`[data-a=w_${p.dataset.n}]`), l = p.getTotalLength(), d = document.createElement('i'), auf = P.wBlock(p.dataset.n) !== 'davor'; d.className = 'lp'; G.append(d); if (auf) z.classList.add('wart'); d.animate(Array.from({ length: 13 }, (_, i) => { const q = p.getPointAtLength(l * i / 12); return { transform: `translate(${q.x * w}px, ${q.y * h - 14}px)`, opacity: 1 }; }), { duration: 280, delay: 120, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => { d.remove(); if (auf) { z.classList.remove('wart'); z.classList.add('auf'); } }; } };

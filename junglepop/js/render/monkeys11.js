@@ -30,7 +30,7 @@ const seil = (k, j, A, B, a) => { const P = Array.from({ length: 9 }, (_, i) => 
 // Fünfzackiger Stern als flache Platte
 const fuenf = (k, j, p, r, c) => { const P = [], n = 10; for (const s of [1, -1]) for (let i = 0; i < n; i++) { const A = i / n * pi * 2 + pi / 2, B = (i + 1) / n * pi * 2 + pi / 2, ra = i % 2 ? .45 : 1, rb = i % 2 ? 1 : .45, a = [cos(A) * ra, sin(A) * ra, 0], b = [cos(B) * rb, sin(B) * rb, 0]; P.push(0, 0, .3 * s, ...(s > 0 ? a : b), ...(s > 0 ? b : a)); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(Array.from({ length: P.length / 3 }, (_, i) => i)); g.computeVertexNormals(); k.geo(j, g, k.mat(p, NULL3, [r, r, r]), c, { glow: .5, gloss: .6 }); };
 // Schon Gezeichnetes ab Ecke n0 verkleinern, verschieben und an ein Gelenk hängen
-const versetzt = (k, fn, f, x, j) => { const n0 = k.P.length; fn(); for (let i = n0; i < k.P.length; i += 3) { k.P[i] = k.P[i] * f + x; k.P[i + 1] *= f; k.P[i + 2] *= f; } if (j) for (let i = n0 / 3 * 4; i < k.J.length; i += 4) k.J[i] = j; };
+export const versetzt = (k, fn, f, x, j) => { const n0 = k.P.length; fn(); for (let i = n0; i < k.P.length; i += 3) { k.P[i] = k.P[i] * f + x; k.P[i + 1] *= f; k.P[i + 2] *= f; } if (j) for (let i = n0 / 3 * 4; i < k.J.length; i += 4) k.J[i] = j; };
 
 export function makers11({ J }) {
   const { root, body, head, armR, armL, tail } = J;
