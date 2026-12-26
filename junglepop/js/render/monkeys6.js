@@ -34,7 +34,7 @@ const obst = (k, j, c, p, r) => { k.ball(j, c, p, r, { gloss: .9, lo: 1 }); k.ba
 // Kiste mit einer Lage Obst
 const kist = (k, j, [x, y, z], w, h, d, c, r = .075) => { kasten(k, j, '#a5682f', [x, y + h / 2, z], [w * .96, h, d * .96]); for (const u of [.2, .55, .9]) kasten(k, j, '#c98d4c', [x, y + h * u, z + d / 2], [w, h * .26, .03]); for (const s of [-1, 1]) kasten(k, j, BRETT, [x + s * w * .48, y + h / 2, z + d / 2 + .012], [.045, h * 1.05, .035]); const n = max(2, Math.round(w / (r * 1.9))); for (let i = 0; i < n; i++) for (const zz of [.22, -.2]) obst(k, j, typeof c === 'string' ? c : c[i % c.length], [x - w / 2 + w * (i + .5) / n, y + h + r * .45, z + d * zz], r); };
 
-export { kasten, lage };
+export { kasten, lage, strohhut };
 // Gelenke: 9 = frei, dazu 10 Früchte/Glitzern
 BONES.obst = { piv: { 9: [.8, 1.3, -.4], 6: [.5, .8, .4] }, add: [[[0, 1.6, 0], 0], [[.7, .98, -.1], 0]] };
 BONES.falle = { piv: { 5: [0, .5, -.2], 9: [.66, .1, .3] }, add: [[[.66, .12, .06], 0], [[.5, 1.1, .4], 4], [[.78, .36, .5], 0]] };

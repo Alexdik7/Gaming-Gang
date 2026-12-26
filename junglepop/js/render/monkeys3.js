@@ -20,7 +20,7 @@ function kopf(k, J, p, o = {}) {
     k.ball(head, p.mask, [hx + s * .17, hy + .05, .25], [.25, .26, .2]);
     if (o.zu === s) { k.tube(head, '#1c0f0a', [[hx + s * .06, hy + .01, .475], [hx + s * .17, hy + .055, .485], [hx + s * .29, hy + .01, .42]], u => .024 * sin(pi * (.15 + u * .7)) + .012, { seg: 6, ring: 6 }); k.ball(head, p.mask, [hx + s * .17, hy + .09, .4], [.13, .06, .07]); }
     else { k.ball(eyes, '#ffffff', [hx + s * .17, hy + .04, .395], [.13, .16, .09], { rot: [-.1, s * .22, 0], gloss: .8 }); k.ball(eyes, p.iris, [hx + s * .155, hy + .025, .468], [.08, .098, .026], { rot: [-.1, s * .2, 0], gloss: .7, glow: o.glow || 0 }); k.ball(eyes, '#1c0f0a', [hx + s * .153, hy + .025, .486], [.048, .062, .014], { rot: [-.1, s * .2, 0], gloss: .8 }); k.ball(eyes, '#ffffff', [hx + s * .153 - .03, hy + .068, .497], [.025, .028, .01], { glow: .5 }); }
-    k.tube(head, p.brow, [[hx + s * .06, hy + .15 + (o.lieb || 0), .47], [hx + s * .18, hy + (o.zu === s ? .2 : .25) + (o.lieb || 0) * .5, .43], [hx + s * .31, hy + .24 - (o.lieb || 0) * .6, .35]], u => .034 * sin(pi * (.15 + u * .7)) + .012, { seg: 6, ring: 6 });
+    if (p.brow) k.tube(head, p.brow, [[hx + s * .06, hy + .15 + (o.lieb || 0), .47], [hx + s * .18, hy + (o.zu === s ? .2 : .25) + (o.lieb || 0) * .5, .43], [hx + s * .31, hy + .24 - (o.lieb || 0) * .6, .35]], u => .034 * sin(pi * (.15 + u * .7)) + .012, { seg: 6, ring: 6 });
   }
 }
 function rumpf(k, J, p, o = {}) {

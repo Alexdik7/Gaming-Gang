@@ -141,6 +141,7 @@ export function makers5({ J }) {
   };
 }
 
+export { mantel, zahnrad };
 export const pose5 = {
   zwirbel(m, B, t, u, s, hit, wind, k) {
     const a = m.tiers[0], z = k < .5 ? sin(min(1, k / .5) * pi) : 0; B[3].rotation.x = -wind * .7 - hit * 1.0; B[3].rotation.z = wind * .15; B[1].rotation.x = -hit * .07; B[2].rotation.x += hit * .12; B[14].rotation.z = t * 1.6 + z * 3; B[15].rotation.z = -t * .35; B[16].rotation.z = t * .7;

@@ -8,7 +8,7 @@ export const BONES = { himmel: { piv: { 6: [-.8, 1.2, .3], 9: [0, 1.42, -.42] },
 const wR = 10, wL = 11, rock = 12;
 
 // Dünnes Tuch aus einer Formel f(u, v) mit Vorder- und Rückseite
-function sheet(k, j, col, nu, nv, f, o = {}) {
+export function sheet(k, j, col, nu, nv, f, o = {}) {
   if (k.lod) { nu = Math.round(nu * .7); nv = max(2, Math.round(nv * .75)); } const P = [], I = [], n = (nu + 1) * (nv + 1), t = o.th ?? .012;
   for (let i = 0; i <= nu; i++) for (let q = 0; q <= nv; q++) P.push(...f(i / nu, q / nv)); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   for (let i = 0; i < nu; i++) for (let q = 0; q < nv; q++) { const a = i * (nv + 1) + q, b = a + nv + 1; I.push(a, b, a + 1, b, b + 1, a + 1); } if (o.flip) I.reverse(); g.setIndex(I); g.computeVertexNormals();
