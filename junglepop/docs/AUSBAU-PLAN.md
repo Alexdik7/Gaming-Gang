@@ -86,4 +86,5 @@ Zusammen sind es 20.
    ✅ v0.28.1: enger bauen, auf Wunsch des Nutzers. Platzbedarf je Affe in `BAL.raum`, Gelees laufen vor den Figuren
 8. ✅ v0.29.0 Schritt 8: die sieben weiteren Endformen nach Bild 38 bis 44, Fähigkeits-Symbole aus Bild 104
 9. ✅ v0.30.0 Schritt 9: Zusammen spielen nach Bild 116 und 117, bis zu vier Spieler. Damit sind alle Zeichnungen 1 bis 117 eingebaut und alle neun Schritte fertig
-10. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
+10. ✅ v0.31.0: Vorspann mit Ladebalken und „Tippen zum Starten“ (Nutzer-Wunsch vom 26.12.), Bild 04
+11. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen

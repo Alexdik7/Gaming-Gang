@@ -41,7 +41,8 @@ export class Koop {
       if (p < 0) { if (this.laeuft) return nein('laeuft'); if (this.sitze.length >= PLAETZE) return nein('voll'); p = this.sitze.push({ kid: m.kid, bereit: false, da: 1 }) - 1; }
       const s = this.sitze[p]; if (s.id && s.id !== id) this.netz.drop?.(s.id); s.id = id; s.t = this.t; s.still = s.fort = false; if (!this.laeuft) this.nimm(s, m); s.ack = this.i; this.teile(); if (this.laeuft && !this.w?.over()) { if (!s.da) this.lege({ a: 'da', i: p, da: 1 }); s.da = 1; this.sende(id, { t: 'nach', s: this.snap, z: this.zuege, i: this.i - this.zuege.length, p }); this.teile(); } return;
     }
-    const p = this.sitze.findIndex(s => s.id === id), s = this.sitze[p]; if (!s) return; s.t = this.t; if (s.still) { s.still = false; this.melde(); } if (this.laeuft && !s.da && !s.fort && m.t !== 'tschuess') { s.da = 1; this.lege({ a: 'da', i: p, da: 1 }); this.melde(); }
+    const p = this.sitze.findIndex(s => s.id === id), s = this.sitze[p]; if (!s) { if (m.t === 'puls') this.sende(id, { t: 'wer' }); return; }   // Gastgeber neu gestartet: wer schon zuhört, stellt sich noch einmal vor
+    s.t = this.t; if (s.still) { s.still = false; this.melde(); } if (this.laeuft && !s.da && !s.fort && m.t !== 'tschuess') { s.da = 1; this.lege({ a: 'da', i: p, da: 1 }); this.melde(); }
     if (m.t === 'puls') s.ack = zahl(m.i) ? m.i : 0;
     else if (m.t === 'setz') { if (this.laeuft && !this.w?.over()) return; this.nimm(s, m); if ('bereit' in m) s.bereit = !!m.bereit; this.teile(); }
     else if (m.t === 'c' && Array.isArray(m.L)) { if (this.laeuft && s.da) for (const c of m.L.slice(0, 40)) { const o = sauber(c); if (o) this.raus.push({ ...o, p }); } }
@@ -53,6 +54,7 @@ export class Koop {
   vomHost(m) {
     if (this.zu) return; this.hostT = 0; if (this.weg) { this.weg = false; this.auf.stand?.(); }
     if (m.t === 'raum') { const r = m.r; if (!r || !Array.isArray(r.sitze)) return; this.ich = m.p; this.map = MAPS[r.map] ? r.map : 'lichtung'; this.diff = DIFF[r.diff] ? r.diff : 'leicht'; this.regel = REGELN[r.regel] ? r.regel : ''; this.laeuft = !!r.laeuft; this.sitze = r.sitze.slice(0, PLAETZE).map(s => ({ held: HEROES[s.held] ? s.held : 'kiko', bereit: !!s.bereit, da: s.da ? 1 : 0, still: !!s.still, halt: !!s.halt })); this.nimmStell(r.stell); this.auf.raum?.(); }
+    else if (m.t === 'wer') this.hallo();
     else if (m.t === 'los') { this.ich = m.p; this.beginne(m.d); }
     else if (m.t === 'zug') { if (this.w) this.schlange.push(m.z); }
     else if (m.t === 'rund') { if (this.w) this.schlange.push({ s: m.s }); }

@@ -12,13 +12,16 @@ def schnitt(img, mask, ein=5, aus=9, weich=1.1):  # GrabCut mit Startmaske, Kant
     cv2.grabCut(cv(img), G, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK); f = np.isin(G, [1, 3]).astype(np.uint8); f = cv2.morphologyEx(f, cv2.MORPH_OPEN, k(2)); n, L, st, _ = cv2.connectedComponentsWithStats(f); f = (L == 1 + st[1:, 4].argmax()).astype(np.uint8) if n > 1 else f
     al = cv2.GaussianBlur(cv2.erode(f, k(1)) * 255, (0, 0), weich); o = img.convert('RGBA'); o.putalpha(Image.fromarray(al)); return o
 # Logo: Holzschild als Form, Blätter über die Farbe (grün statt himmelblau)
-x, y, w, h = 556, 0, 716, 300; c = a.crop((x, y, x + w, y + h)); C = A(c).astype(int); r_, g_, b_ = C[..., 0], C[..., 1], C[..., 2]
-def viel(P): m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [np.array(P)], 1); return m
+x, y, w, h = 544, 0, 772, 300;  # 12 Punkte Luft links, 44 rechts, damit kein Blatt abgeschnitten wird
+c = a.crop((x, y, x + w, y + h)); C = A(c).astype(int); r_, g_, b_ = C[..., 0], C[..., 1], C[..., 2]
+def viel(P): m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [np.array(P) + (12, 0)], 1); return m
 HOLZ = viel([(66, 78), (92, 40), (150, 46), (240, 44), (380, 44), (446, 44), (460, 34), (520, 28), (562, 50), (650, 60), (682, 84), (674, 150), (640, 170), (622, 226), (606, 262), (560, 262), (480, 238), (380, 228), (280, 238), (200, 270), (160, 266), (132, 238), (122, 180), (80, 172), (62, 132)])
-BL = viel([(240, 60), (236, 0), (400, 0), (400, 60)]) | viel([(0, 168), (0, 95), (90, 80), (140, 180), (130, 262), (56, 240), (44, 196)]) | viel([(612, 170), (656, 84), (716, 96), (716, 158), (706, 246), (640, 240), (600, 210)])
-himmel = (b_ > r_ + 22) & (b_ > g_ - 12); d = ((HOLZ == 1) & ~himmel) | ((BL == 1) & (g_ > b_ + 26) & (g_ > r_ - 40)); d = d.astype(np.uint8); d = cv2.morphologyEx(d, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+BL = viel([(240, 60), (236, 0), (400, 0), (400, 60)]) | viel([(-12, 172), (-12, 92), (90, 80), (140, 180), (130, 262), (56, 240), (44, 196)]) | viel([(612, 170), (656, 84), (716, 88), (756, 104), (756, 214), (716, 250), (640, 240), (600, 210)])
+himmel = (b_ > r_ + 22) & (b_ > g_ - 12); d = ((HOLZ == 1) & ~himmel) | ((BL == 1) & (g_ > b_ + 26) & (g_ > r_ - 40)); d &= ~cv2.dilate((viel([(550, 232), (680, 232), (680, 290), (550, 290)]) & (b_ > r_ - 6)).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool);  # Rest der Baumkrone unter dem Schild
+d = d.astype(np.uint8); d = cv2.morphologyEx(d, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
 n, L, st, _ = cv2.connectedComponentsWithStats(d); d = (L == 1 + st[1:, 4].argmax()).astype(np.uint8); n, L, st, _ = cv2.connectedComponentsWithStats(1 - d); d[np.isin(L, [k for k in range(1, n) if st[k, 4] < 900])] = 1
-d = cv2.morphologyEx(d, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))); al = cv2.GaussianBlur(cv2.erode(d, np.ones((3, 3), np.uint8)) * 255, (0, 0), 1.1); o = c.convert('RGBA'); o.putalpha(Image.fromarray(al)); o = o.crop(o.getbbox()); o.save(f'{Z}/logo.webp', quality=88, method=6); print('logo', o.size)
+d = cv2.morphologyEx(d, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))); al = cv2.GaussianBlur(cv2.erode(d, np.ones((3, 3), np.uint8)) * 255, (0, 0), 1.1); o = c.convert('RGBA'); o.putalpha(Image.fromarray(al)); o = o.crop(o.getbbox()); o.save(f'{Z}/logo.webp', quality=90, method=6); print('logo', o.size)
+if 'nur=logo' in sys.argv: sys.exit()
 # Dorf mit den drei Gelees aus 45
 m = np.zeros(D.shape, np.uint8); cv2.fillPoly(m, [np.array([[1368, 600], [1360, 480], [1440, 420], [1500, 350], [1600, 340], [1690, 300], [1800, 330], [1838, 420], [1838, 600]])], 255); m = cv2.GaussianBlur(m, (0, 0), 14); g = Image.composite(a, b, Image.fromarray(m))
 g.resize((1690, 782), Image.LANCZOS).save(f'{Z}/dorf.jpg', quality=78, optimize=True, progressive=True); g.filter(ImageFilter.GaussianBlur(9)).resize((844, 390), Image.LANCZOS).save(f'{Z}/dorf2.jpg', quality=70, optimize=True)
