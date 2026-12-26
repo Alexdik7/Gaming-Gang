@@ -17,7 +17,7 @@ export const GELS = [{ name: '', col: '#fff', v: 0, im: 0 },
   { name: 'Götterspeisen-Koloss', col: '#9a2ee0', v: T * .18, hp: 1500, kids: [13, 13, 13], big: 3, im: 0, tip: 'Darin stecken drei Puddingberge.' },
   { name: 'Schattenpudding', col: '#3b3a78', v: T * 2.64, hp: 90, kids: [11, 11, 11], big: 1, im: S | E, cam: 1, tip: 'Schnell und getarnt. Spitzes und Explosionen prallen ab, Magie, Hitze und Eis wirken.' },
   { name: 'Gelee-Kaiser', col: '#ffc21e', v: T * .18, hp: 5200, kids: [14, 14, 15, 15], big: 4, im: 0, tip: 'Der Größte von allen. Er kommt nur auf Schwer.' }];
-export const EXTRA = { c: ['Getarnt', 'Nur Affen mit scharfen Augen sehen getarnte Gelees: Schattenaffe, Nusswerfer mit Höhenblick, Sternenmagier mit Mondlicht, Blasrohrschütze mit Weitblick, Doppeldecker mit Adlerauge, Kapitän mit Krähennest.'], r: ['Nachwachsend', 'Bildet nach kurzer Zeit neue Schichten. Schnell ganz platzen lassen!'], f: ['Zuckerguss', 'Die Glasur macht die Hülle doppelt so zäh.'] };
+export const EXTRA = { c: ['Getarnt', 'Nur Affen mit scharfen Augen sehen getarnte Gelees: Schattenaffe, Nusswerfer mit Höhenblick, Sternenmagier mit Mondlicht, Blasrohrschütze mit Weitblick, Doppeldecker mit Adlerauge, Kapitän mit Krähennest. Der Dorfälteste mit Späherauge hilft allen in seinem Kreis, Fallen treffen immer.'], r: ['Nachwachsend', 'Bildet nach kurzer Zeit neue Schichten. Schnell ganz platzen lassen!'], f: ['Zuckerguss', 'Die Glasur macht die Hülle doppelt so zäh.'] };
 export const hpOf = (c, f) => (GELS[c].hp || 0) * (f && c >= 10 ? 2 : 1);
 // Schichten insgesamt, so viele Leben kostet ein Durchbruch
 export const layers = (c, f, hp = hpOf(c, f)) => c <= 6 ? c : hp + GELS[c].kids.reduce((s, k) => s + layers(k, f), 0);

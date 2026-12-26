@@ -26,6 +26,10 @@ const T = [...NEU, // [Kennung, Bedingung, Text, Anker, fertig, Dauer]
   ['fusion', a => { const t = a.w.tower(a.hud.tid); return t && !t.hero && !t.end && Math.max(...t.tiers) >= 5 && a.w.fusion(t); }, 'Drei Sternenmagier mit Stufe 5 auf drei Pfaden verschmelzen zu einem.', { panel: 1 }, a => !a.hud.tid, 8],
   ['himmel', a => !a.hud.tid && a.w.towers.some(t => t.end) && !a.view.scene, 'Tippe mich an: Hier wählst du Ernten oder Entfesseln.', { map: a => { const t = a.w.towers.find(t => t.end); return t ? [t.x, t.y, 150] : null; } }, a => a.hud.tid || !a.w.towers.some(t => t.end), 9],
   ['abil', a => a.w.abo.length && a.w.phase === 'fight' && !a.hud.tid && a.w.next(a.w.abo[0])[slotOf(a.w.abo[0])] <= 0, 'Neue Fähigkeit! Tippen löst sie aus, Halten zeigt den Affen.', { abil: 1 }, a => !a.w.abo.length || a.hud.tid, 9],
+  ['korb', a => !a.hud.tid && a.w.korb.length, 'Obst ist reif! Tippe auf den Korb oder wische darüber.', { map: a => { const q = a.w.korb[0]; return q ? [q.x, q.y, 34] : null; } }, a => !a.w.korb.length || a.hud.tid, 9],
+  ['bank', a => a.w.tower(a.hud.tid)?.st.bank && a.w.tower(a.hud.tid).kasse > 0, 'Hier hebst du ab. Je länger das Geld liegt, desto mehr Zinsen gibt es.', { panel: 1 }, a => !a.hud.tid, 8],
+  ['dorf', a => a.w.tower(a.hud.tid)?.st.kind === 'dorf', 'Alle Affen in diesem Kreis werden schneller. Stell mich mitten hinein.', { panel: 1 }, a => !a.hud.tid, 7],
+  ['falle', a => !a.hud.tid && a.w.phase === 'fight' && a.w.towers.some(t => t.type === 'falle') && a.w.dorn.length > 5, 'Dornen bleiben liegen, bis ein Gelee hineinläuft.', { map: a => { const p = a.w.dorn[0]; return p ? [p.x, p.y, 24] : null; } }, a => a.hud.tid || !a.w.dorn.length, 6],
   ['ziel', a => a.hud.tid && $('.md') && a.w.round >= 4 && a.w.phase === 'fight', '„Erster“ schützt den Ausgang.', { mode: 1 }, a => !a.hud.tid, 5],
   ['tempo', a => a.w.round >= 3 && a.w.phase === 'fight' && a.speed === 1, 'Zu gemütlich? Tippe für mehr Tempo.', { go: 1 }, a => a.speed > 1, 6],
 ];
