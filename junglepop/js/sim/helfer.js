@@ -32,7 +32,7 @@ export const helfer = {
   hStep(T) {
     for (const t of this.towers) { const K = t.st; if (t.reif?.length && T >= t.reif[0]) { t.reif.shift(); this.reife(t); } if (K.leg) this.legen(t, T); if (K.bau) this.bauen(t, T); if (K.glas) this.saugen(t, T); if (K.maul) this.maulen(t, T); }
     if (this.korb.length && T % 5 === 0) this.koerbe(T); if (this.dorn.length && this.gels.length) this.dornen(T);
-    for (const q of this.gesch) { const c = q.chef; if (T >= q.bis) { q.weg = 1; this.emit('gweg', { q }); if (this.hat('f62')) { this.verdient(c, 3); this.emit('klein', { x: q.x, y: q.y, n: 2 }); } continue; } q.eil = this.eile(c); q.mehr = c.mehr; q.alles = c.alles; q.brock = c.brock; if (q.art === 'riese') { q.wa += .55 / HZ; q.x = clamp(c.x + Math.cos(q.wa) * 78, 24, this.map.w - 24); q.y = clamp(c.y + Math.sin(q.wa) * 62, 34, this.map.h - 20); } if (q.cool > 0) q.cool--; if (q.cool <= 0 && this.gels.length) { this.attack(q); this.sweep(); } }
+    for (const q of this.gesch) { const c = q.chef; if (T >= q.bis) { q.weg = 1; this.emit('gweg', { q }); if (this.hat('f62')) { this.verdient(c, 3); this.emit('klein', { x: q.x, y: q.y, n: 2 }); } continue; } q.eil = this.eile(c); q.mehr = c.mehr; q.alles = c.alles; q.brock = c.brock; if (q.art === 'riese' && !q.steht) { q.wa += .55 / HZ; q.x = clamp(c.x + Math.cos(q.wa) * 78, 24, this.map.w - 24); q.y = clamp(c.y + Math.sin(q.wa) * 62, 34, this.map.h - 20); } if (q.cool > 0) q.cool--; if (q.cool <= 0 && this.gels.length) { this.attack(q); this.sweep(); } }
     if (this.gesch.some(q => q.weg)) this.gesch = this.gesch.filter(q => !q.weg);
   },
   // Runde vorbei: der Rest der Ernte fällt sofort, Dornen halten je nach Ausbau noch eine Runde
