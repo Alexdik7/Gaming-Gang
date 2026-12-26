@@ -44,10 +44,10 @@ export const helfer = {
   // ───── Obstbauer ─────
   reife(t) {
     const K = t.st.korb, n = t.cnt++, M = this.map; if (!K) return; let x = t.x, y = t.y; for (let i = 0; i < 12; i++) { const a = n * 2.4 + i * .83, r = 58 + (n * 37 + i * 13) % 34; x = Math.round(t.x + Math.cos(a) * r); y = Math.round(t.y + Math.sin(a) * r * .86 + 8); if (x > 26 && y > 34 && x < M.w - 26 && y < M.h - 18 && M.tief(x, y) >= 12 && !this.towers.some(o => d2(o.x, o.y, x, y) < 46 * 46)) break; }
-    x = clamp(x, 26, M.w - 26); y = clamp(y, 34, M.h - 18); const q = { id: this.nextId++, t, x, y, m: K.m, gold: K.gold, ab: this.tick, bis: this.tick + LIEGT * t.st.lang }; this.korb.push(q); this.emit('korb', { t, q });
+    x = clamp(x, 26, M.w - 26); y = clamp(y, 34, M.h - 18); const f = this.fruh ? 2 : 1; this.fruh = 0; const q = { id: this.nextId++, t, x, y, m: K.m * f, gold: f > 1 ? Math.max(1, K.gold || 0) : K.gold, ab: this.tick, bis: this.tick + LIEGT * t.st.lang }; this.korb.push(q); this.emit('korb', { t, q });
   },
   koerbe(T, sofort) { const H = this.towers.filter(t => t.st.sammel), L = this.korb; for (const q of L) { if (H.length && (sofort || T - q.ab >= ZU)) { const h = H.find(t => d2(t.x, t.y, q.x, q.y) <= t.st.R ** 2); if (h) { this.nimm(q, h); continue; } } if (T > q.bis) { q.weg = 1; this.emit('faul', { q }); } } if (L.some(q => q.weg)) this.korb = L.filter(q => !q.weg); },
-  nimm(q, h) { q.weg = 1; q.m = this.verdient(q.t, q.m); this.emit('ernte', { q, h }); },
+  nimm(q, h) { q.weg = 1; q.m = this.verdient(q.t, q.m); this.emit('ernte', { q, h }); this.vitamin(q); },
   verdient(t, m) { m = this.geld(m); t.eins = (t.eins || 0) + m; return m; },
   // Tippen oder wischen: alle Körbe im Umkreis r um den Finger
   c_ernte({ x, y, r = 42 }) { if (this.over()) return 0; let n = 0; for (const q of this.korb) if (d2(q.x, q.y - 8, x, y) <= r * r) { this.nimm(q); n++; } if (n) this.korb = this.korb.filter(q => !q.weg); return n; },
@@ -78,12 +78,12 @@ export const helfer = {
   // Ein Gelee verbraucht so viele Dornen, wie es Schichten hat. Große Brocken nehmen den ganzen Haufen mit.
   stich(p, g) {
     const t = p.t, K = t.st, big = GELS[g.c].big; if (K.dt && !this.offen(t) && this.imm(g, K.dt)) { if (g.fp !== p.id) { g.fp = p.id; this.emit('ping', { g, x: g.x, y: g.y }); } return; }
-    const D = Math.max(p.D || 0, K.D) + (t.mehr || 0), n = big ? p.n : Math.min(p.n, Math.ceil(this.left(g) / D)); p.n -= n; this.hit(g, n * D, t, { by: 'falle', dt: K.dt, bx: K.bx, dot: 1 });
+    const D = Math.max(p.D || 0, K.D) + (t.mehr || 0), n = big ? p.n : Math.min(p.n, Math.ceil(this.left(g) / D)); p.n -= n; this.hit(g, n * D, t, { by: 'falle', dt: K.dt, bx: K.bx, dot: 1, plus: K.spitz ? n : 0 });
     if (p.n <= 0 && K.knall && !p.saat) { const Q = K.knall; this.emit('boom', { x: p.x, y: p.y, F: Q.F, art: 'mine', size: Q.size, by: 'falle' }); for (const q of this.area(p.x, p.y, Q.F, Q.Z, null, null, ALLE)) this.hit(q, Q.D, t, { by: 'falle', dt: K.dt ? Q.dt : 0, bx: Q.bx }); }
   },
   schnapp(p, g, T) { const K = p.t.st.schnapp, big = GELS[g.c].big; if (!K || (big && (!K.big || g.hkT > T))) return; p.n = 0; g.stopT = Math.max(g.stopT, T + K.t); g.guardT = g.stopT + tk(.8); if (big) g.hkT = T + K.t * 2; this.emit('schnapp', { t: p.t, g, x: p.x, y: p.y, dur: K.t, gold: K.big }); this.hit(g, K.D, p.t, { by: 'falle', dt: 0, dot: 1 }); },
   // Gelee verschwindet am Stück. Liefert die Schichten, die es hatte.
-  schluck(g, t) { const n = layers(g.c, g.fo, g.hp); g.dead = true; t.pops += n; this.pay(g.c <= 6 ? Math.min(g.c, g.low) : wert(g.c)); return n; },
+  schluck(g, t) { const n = layers(g.c, g.fo, g.hp); g.dead = true; this.zaehl(g); t.pops += n; this.pay(g.c <= 6 ? Math.min(g.c, g.low) : wert(g.c)); return n; },
   // Ewige Falle am Ausgang: schnappt ein paarmal je Sekunde zu
   maulen(t, T) {
     const K = t.st.maul; if (t.gefressen >= K.cap || (t.mz = (t.mz || 0) - 1) > 0) return; const L = this.gels.filter(g => !g.dead && !g.zug && g.s > this.P.bis(g.s) - 70).sort((a, b) => vor(b) - vor(a) || a.id - b.id); if (!L.length) return; t.mz = K.I; let k = 0;

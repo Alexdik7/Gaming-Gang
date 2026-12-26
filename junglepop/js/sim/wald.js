@@ -35,7 +35,7 @@ export const wald = {
 
   // Honigsammler: nimmt zuerst Gelees ohne Honig. Klebt schon alles, spart er sich den Wurf.
   honigwurf(t, st) {
-    const T = this.tick, rest = st.h.t * (st.halt?.bern ? .7 : .35), skip = { has: g => g.hon > T + rest || (!st.h.gross && big(g) > 0) || g.bern > T }, g = this.target(t, st.R, skip); if (!g || skip.has(g)) return false;
+    const T = this.tick, rest = st.h.t * (st.halt?.bern ? .7 : .35), skip = { has: g => g.hon > T + rest || (!st.h.gross && !st.h.zaeh && big(g) > 0) || g.bern > T }, g = this.target(t, st.R, skip); if (!g || skip.has(g)) return false;
     this.pause(t, st.I); t.dir = Math.atan2(g.y - t.y, g.x - t.x); t.cnt++; const dt = this.fly ? tk(BAL.lob) : 0, s = this.lead(g, dt), p = this.P.at(s, {}); this.emit('klecks', { t, x: p.x, y: p.y, dt, sauer: st.saeure?.D || 0 }); this.later(dt, { now: 1, t, f: 'klecks', st, g, s, x: p.x, y: p.y }); return true;
   },
   klecks({ t, st, g, s, x, y }) {
@@ -43,7 +43,7 @@ export const wald = {
     if (st.pf) { const L = this.pfu.filter(p => p.t === t); if (L.length >= st.pf.max) { L[0].bis = 0; this.pfu = this.pfu.filter(p => p.bis); } const p = { id: this.nextId++, t, s, x, y, F: st.pf.F, sauer: st.saeure?.D || 0, bis: this.tick + st.pf.t, dur: st.pf.t }; this.pfu.push(p); this.emit('pfuetze', { p }); }
   },
   kleb(t, st, g, leicht) {
-    if (g.dead) return; const T = this.tick, B = big(g); if (B && !st.h.gross) return; g.hon = Math.max(g.hon || 0, T + st.h.t); g.sauer = st.saeure ? 1 : g.sauer || 0; if (!B || st.h.f > .4) this.slow(g, { f: st.h.f, t: st.h.t });
+    if (g.dead) return; const T = this.tick, B = big(g); if (B && !st.h.gross) { if (st.h.zaeh) { g.hon = Math.max(g.hon || 0, T + st.h.t); this.slow(g, { f: st.h.f, t: st.h.t }); } return; } g.hon = Math.max(g.hon || 0, T + st.h.t); g.sauer = st.saeure ? 1 : g.sauer || 0; if (!B || st.h.f > .4 || st.h.zaeh) this.slow(g, { f: st.h.f, t: st.h.t });
     const A = st.saeure; if (A) { if (A.peel) this.peel(g); const neu = !(g.szT > T); g.szT = Math.max(g.szT || 0, T + st.h.t); if (neu || A.D > g.szA.D) g.szA = A; g.szV = t; if (neu) this.later(A.gap, { t, f: 'saeure', g }); }
     const K = st.halt; if (!K || leicht) return; t.kleb = (t.kleb || 0) + 1; if (t.kleb % K.jede) return;
     if (B) { if (!K.gross || g.c > 14 || g.hkT > T) return; g.hkT = T + K.gross * 3; g.stopT = Math.max(g.stopT, T + K.gross); if (K.bern) g.bern = T + K.gross; g.harz = g.stopT; } else { if (K.bern) { g.stopT = Math.max(g.stopT, T + K.t); g.guardT = g.stopT + tk(.6); g.bern = g.stopT; } else this.stop(g, K.t, K.t); g.harz = g.stopT; } this.emit('harz', { g, bern: K.bern });
@@ -178,7 +178,7 @@ export const wald = {
     if (id === 'honigr') { this.hreg = { t, ab: T, bis: Math.max(this.hreg?.bis || 0, T + tk(P.t)), f: P.f, fb: P.fb, D: P.D }; return true; }
     if (id === 'tanzk') { const A = this.P.ab; for (let i = 0; i < P.n; i++) { const a = A[i % A.length], l = this.P.bis(a) - a, k = { id: this.seq++, t, s: a + l * ((i * .618) % 1), dir: i % 2 ? 1 : -1, ab: T + 4 + i * 3, bis: T + tk(P.t), D: P.D, hit: new Map(), gold: P.n > 5 ? 1 : 0 }; this.P.at(k.s, k); this.kug.push(k); } return true; }
     if (id === 'frosch') { const L = this.gels.filter(g => !g.dead && !big(g) && !g.zug).sort((a, b) => b.c - a.c || byProg(a, b)).slice(0, P.n); if (!L.length) { t.cd = 0; return false; } const u = T + tk(P.t); for (const g of L) { g.frosch = u; g.cam = false; g.re = false; g.stopT = Math.min(g.stopT, T); } this.fro = 1; this.emit('froesche', { t, L }); return true; }
-    if (id === 'wurzel') { this.wurz = { t, ab: T, bis: T + tk(P.t), D: P.D }; for (const g of this.gels) if (!g.zug) g.stopT = Math.max(g.stopT, T + 2); return true; }
+    if (id === 'wurzel') { this.wurz = { t, ab: T, bis: T + tk(P.t) + (this.hat('m31') ? tk(.5) : 0), D: P.D }; for (const g of this.gels) if (!g.zug) g.stopT = Math.max(g.stopT, T + 2); return true; }
     if (id === 'druck') { t.rage = T + tk(P.t); t.cool = Math.min(t.cool, 1); return true; }
   },
 };

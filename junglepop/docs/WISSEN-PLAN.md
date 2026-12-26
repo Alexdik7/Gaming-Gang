@@ -1,6 +1,6 @@
 # Wissen-Plan: 120 neue Felder für die Akademie
 
-Wunsch des Nutzers: mindestens 20 neue Funktionen je Ast. Aus 42 Feldern werden 162. Noch nichts davon ist gebaut, die Zahlen sind Startwerte und werden mit dem Bot geprüft.
+Wunsch des Nutzers: mindestens 20 neue Funktionen je Ast. Aus 42 Feldern werden 162. ✅ Der Aufbaukurs (42 Felder) ist seit v0.18.0 im Spiel, der Meisterkurs folgt mit v0.20.0. Seine Zahlen sind Startwerte und werden mit dem Bot geprüft.
 
 ## So funktioniert es
 
@@ -48,7 +48,7 @@ Wunsch des Nutzers: mindestens 20 neue Funktionen je Ast. Aus 42 Feldern werden 
 | Aufbaukurs, Kette 2 | **Zielkreuz** | Mörser streuen 30 % weniger. | 80 |
 |  | **Nasse Füße** | Der Wasserstrahl bremst getroffene Gelees leicht. | 120 |
 |  | **Rückenwind** | Doppeldecker fliegen 10 % schneller. | 160 |
-| Aufbaukurs, Krone | **Umzugswagen** ★ | Einmal je Runde darfst du in der Pause einen Technik-Affen kostenlos umstellen. | 240 |
+| Aufbaukurs, Krone | **Eingespielt** ★ | Technik-Affen werden mit jeder geschafften Runde 1 % schneller, höchstens 10 %. | 240 |
 | Meisterkurs, Kette 1 | **Entlarvt** ★ | Trifft ein Blasrohrschütze ein getarntes Gelee, sehen es alle 3 Sekunden lang. | 150 |
 |  | **Nachladehilfe** | Trifft ein Mörser 8 Gelees auf einmal, lädt er doppelt so schnell nach. | 200 |
 |  | **Eilpost** | Die Papageienpost bringt 20 % mehr Münzen. | 250 |
@@ -121,7 +121,7 @@ Wunsch des Nutzers: mindestens 20 neue Funktionen je Ast. Aus 42 Feldern werden 
 |  | **Gute Aussicht** | Affen im Kreis deines Helden reichen 5 % weiter. | 120 |
 |  | **Dickschädel** | Dein Held macht großen Brocken 1 Schaden mehr. | 160 |
 | Aufbaukurs, Kette 2 | **Saubere Arbeit** | Nach einer Runde ohne Verlust bekommt dein Held 15 % mehr Erfahrung. | 80 |
-|  | **Neuer Platz** ★ | Einmal je Partie darfst du deinen Helden in der Pause kostenlos umstellen. | 120 |
+|  | **Ansporn** ★ | Steigt dein Held auf, sind Affen in seinem Kreis 5 Sekunden lang 15 % schneller. | 120 |
 |  | **Adlerblick** | Dein Held sieht getarnte Gelees ab Level 3. | 160 |
 | Aufbaukurs, Krone | **Gutes Gedächtnis** ★ | Verkaufst du deinen Helden und holst ihn zurück, behält er sein Level. | 240 |
 | Meisterkurs, Kette 1 | **Neuer Schwung** | Bei jedem Level-Aufstieg lädt die erste Fähigkeit sofort. | 150 |

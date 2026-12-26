@@ -3,7 +3,7 @@
 import { TOWERS } from './towers.js';
 import { FORMS } from './endformen.js';
 import { HEROES } from './heroes.js';
-import { WISSEN, levelOf, lvEp, LEVEL_NUSS, RUNDE_NUSS, MAXL } from './wissen.js';
+import { WISSEN, KURSE, ALT_C, levelOf, lvEp, LEVEL_NUSS, RUNDE_NUSS, MAXL } from './wissen.js';
 import { karteOf, fuerLevel, zieh } from './sofort.js';
 export const epRunde = r => r <= 20 ? 20 + 20 * r : r <= 50 ? 420 + 40 * (r - 20) : 1620 + 90 * (r - 50);
 const F = [.3, .7, 1.2, 2, 2.6];   // EP je Münze des Ausbaus, Stufe 1 bis 5
@@ -12,9 +12,9 @@ export const epKosten = (ty, p, n) => Math.min(25000, Math.round(TOWERS[ty].path
 export class Profil {
   constructor(d) { this.ep = { ...d?.ep }; this.auf = {}; for (const ty in d?.auf || {}) if (TOWERS[ty]) this.auf[ty] = [0, 1, 2].map(p => Math.min(5, Math.max(0, d.auf[ty][p] | 0)));
     // Spieler: sp = Erfahrung insgesamt, nuss = Goldnüsse, wis = Gelerntes. Stände von vor v0.10.0 bekommen das Level für alles, was sie an Affen-Erfahrung gesammelt haben.
-    this.wis = new Set((d?.wis || []).filter(k => WISSEN[k])); this.nuss = d?.nuss | 0; this.alt = !!d && d.sp == null; this.sp = d?.sp ?? this.bisher(); if (this.alt) this.nuss = LEVEL_NUSS * (this.level - 1); this.zuletzt = { sp: 0, stieg: 0, nuss: 0, sof: [] };
+    this.wis = new Set((d?.wis || []).filter(k => WISSEN[k])); this.nuss = d?.nuss | 0; this.med = 0; /* Medaillen, kommen aus save.won */ this.alt = !!d && d.sp == null; this.sp = d?.sp ?? this.bisher(); if (this.alt) this.nuss = LEVEL_NUSS * (this.level - 1); this.zuletzt = { sp: 0, stieg: 0, nuss: 0, sof: [] };
     // hel = freigekaufte Helden, sof = Sofort-Affen (Karte → Anzahl), frisch = noch nicht angesehen, ein = in offenen Partien aufgestellt
-    this.v17 = !!d && !(d.v >= 2); this.hel = new Set((d?.hel || []).filter(k => HEROES[k])); this.sof = {}; for (const k in d?.sof || {}) if (karteOf(k) && d.sof[k] > 0) this.sof[k] = d.sof[k] | 0; this.frisch = new Set((d?.frisch || []).filter(k => this.sof[k])); this.ein = { ...d?.ein };
+    this.v17 = !!d && !(d.v >= 2); this.v18 = !!d && !(d.v >= 3); this.hel = new Set((d?.hel || []).filter(k => HEROES[k])); this.sof = {}; for (const k in d?.sof || {}) if (karteOf(k) && d.sof[k] > 0) this.sof[k] = d.sof[k] | 0; this.frisch = new Set((d?.frisch || []).filter(k => this.sof[k])); this.ein = { ...d?.ein };
   }
   // ───── Helden ─────
   held(id) { return !HEROES[id]?.nuss || this.hel.has(id); }
@@ -29,11 +29,16 @@ export class Profil {
   abgleich(map, da = []) { const L = [...da], z = (this.ein[map] || []).filter(k => { const i = L.indexOf(k); if (i < 0) return true; L.splice(i, 1); return false; }); for (const k of z) if (karteOf(k)) this.sof[k] = (this.sof[k] || 0) + 1; if (da.length) this.ein[map] = [...da]; else delete this.ein[map]; return z.length; }
   bisher() { let s = 0; for (const ty in this.ep) s += this.ep[ty]; for (const ty in this.auf) this.auf[ty].forEach((n, p) => { for (let i = 0; i < n; i++) s += epKosten(ty, p, i); }); return s; }
   get level() { return levelOf(this.sp); }
-  get punkte() { return Math.max(0, this.level - 1 - this.wis.size); }
+  // Weisheiten: eine je Level und eine je Medaille, jedes gelernte Feld kostet eine
+  get punkte() { return Math.max(0, this.level - 1 + this.med - this.wis.size); }
+  inKurs(ast, k) { let n = 0; for (const id of this.wis) if (WISSEN[id].ast === ast && WISSEN[id].kurs === k) n++; return n; }
+  offen(ast, k) { return !k || this.inKurs(ast, k - 1) >= KURSE[k].ab; }
+  // Seit v0.18.0 kosten die ersten beiden Felder je Kette nur noch eine Weisheit: zu viel Bezahltes zurück
+  erlass() { let n = 0; for (const id of this.wis) if (!WISSEN[id].kurs && WISSEN[id].s < 2) n += ALT_C[WISSEN[id].s]; this.nuss += n; return n; }
   // Fortschritt im Level von 0 bis 1 und was noch fehlt
   weg() { const l = this.level, a = lvEp(l), b = lvEp(l + 1); return l >= MAXL ? [1, 0] : [(this.sp - a) / (b - a), b - this.sp]; }
   // '' = lernbar, sonst der Grund
-  wBlock(id) { const w = WISSEN[id]; if (!w) return 'unbekannt'; if (this.wis.has(id)) return 'gelernt'; if (w.nach.some(k => !this.wis.has(k))) return 'davor'; if (this.punkte < 1) return 'punkt'; return this.nuss < w.c ? 'nuss' : ''; }
+  wBlock(id) { const w = WISSEN[id]; if (!w) return 'unbekannt'; if (this.wis.has(id)) return 'gelernt'; if (!this.offen(w.ast, w.kurs)) return 'kurs'; if (w.nach.some(k => !this.wis.has(k))) return 'davor'; if (this.punkte < 1) return 'punkt'; return this.nuss < w.c ? 'nuss' : ''; }
   wNeu() { return Object.keys(WISSEN).some(id => !this.wBlock(id)); }
   wLern(id) { if (this.wBlock(id)) return false; this.nuss -= WISSEN[id].c; this.wis.add(id); return true; }
   hat(ty) { return this.ep[ty] || 0; }
@@ -51,5 +56,5 @@ export class Profil {
   // Was in einer laufenden Partie schon steht, ist offen (Stände von vor v0.5.0). Sofort-Affen schalten nichts frei.
   erbe(w) { let neu = false; const nimm = (ty, L) => { const A = this.auf[ty] ||= [0, 0, 0]; L.forEach((n, p) => { if (n > A[p]) { A[p] = n; neu = true; } }); }; for (const t of w.towers) if (t.end) nimm(FORMS[t.type].from, [5, 5, 5]); else if (!t.hero && !t.sof && Math.max(...t.tiers)) nimm(t.type, t.tiers); return neu; }
   alles() { for (const ty in TOWERS) this.auf[ty] = [5, 5, 5]; for (const k in HEROES) this.hel.add(k); return this; }
-  daten() { return { v: 2, ep: this.ep, auf: this.auf, sp: this.sp, nuss: this.nuss, wis: [...this.wis], hel: [...this.hel], sof: this.sof, frisch: [...this.frisch], ein: this.ein }; }
+  daten() { return { v: 3, ep: this.ep, auf: this.auf, sp: this.sp, nuss: this.nuss, wis: [...this.wis], hel: [...this.hel], sof: this.sof, frisch: [...this.frisch], ein: this.ein }; }
 }

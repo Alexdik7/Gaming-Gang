@@ -2,6 +2,19 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.18.0: Akademie mit Aufbaukurs
+
+Planer mit Kiko auf der Lichtung, Schwer, je 40 Partien (`WISSEN=grund PLAN=1 node tools/balance.mjs 40 0/2 schwer`, dazu `1/2`):
+
+| Gelernt | Siege | Leben am Ende | drei Stufe-5-Affen ab Runde |
+|---|---:|---:|---:|
+| nichts | 26/40 | 60 | 64 |
+| ganzer Grundkurs (42 Felder) | 28/40 | 116 | 61 |
+| Grund- und Aufbaukurs (84 Felder) | 37/40 | 123 | 59 |
+
+- Der Aufbaukurs hilft spürbar, nimmt Schwer aber nicht die Spannung: Die drei Niederlagen fallen alle in die letzten zehn Runden. Für alle 84 Felder braucht man 84 Weisheiten und 8.700 Goldnüsse, das dauert viele Partien.
+- Gemessen auf der leichtesten Karte. Auf schweren Karten und mit echten Spielern nicht gemessen.
+
 ## v0.17.0: Sofort-Affen, Goldnüsse je Runde, Helden freikaufen
 
 **Sofort-Affen:** Planer auf Schwer, Lichtung, mit Kiko: 5 von 8 Siegen ohne, 6 von 8 mit drei Goldkarten gleich zu Beginn (`SOFORT='boeller:402 trommel:240 nuss:402' PLAN=1 node tools/balance.mjs 8 0/2 schwer`). Sie machen den Anfang leichter, entscheiden aber nicht das Ende. Acht Partien sind wenig, der Unterschied kann auch Zufall sein.

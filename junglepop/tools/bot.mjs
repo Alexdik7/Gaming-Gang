@@ -2,8 +2,8 @@
 import { WISSEN, WISSEN_IDS } from '../js/data/wissen.js';
 import { World } from '../js/sim/world.js';
 import { BAL } from '../js/config.js';
-// REGEL=klasse|fest|rueck|misch|knapp|zaeh|pur: Partie mit Sonderregel (bringt ihre eigene Schwierigkeit mit). WISSEN=alle: der Spieler hat den ganzen Baum, WISSEN=halb: je Ast die ersten vier Felder
-const WIS = { alle: WISSEN_IDS, halb: WISSEN_IDS.filter(k => WISSEN[k].s < 2) }[process.env.WISSEN] || null;
+// REGEL=klasse|fest|rueck|misch|knapp|zaeh|pur: Partie mit Sonderregel (bringt ihre eigene Schwierigkeit mit). WISSEN=alle: der Spieler hat alle Kurse der Akademie, WISSEN=grund: nur den ganzen Grundkurs, WISSEN=halb: je Ast die ersten vier Felder
+const WIS = { alle: WISSEN_IDS, grund: WISSEN_IDS.filter(k => !WISSEN[k].kurs), halb: WISSEN_IDS.filter(k => !WISSEN[k].kurs && WISSEN[k].s < 2) }[process.env.WISSEN] || null;
 export function play(plan, o = {}) {
   const w = new World({ map: o.map, fly: o.fly ?? BAL.fly, diff: o.diff || 'leicht', regel: o.regel ?? process.env.REGEL ?? '', prof: o.prof || null, wis: o.wis || WIS, ...(o.rounds && { rounds: o.rounds }) }), ids = []; let k = 0; const R = { leak: {}, t3: 0, t5: 0, first: 0, coins: {} };
   while (!w.over()) {
