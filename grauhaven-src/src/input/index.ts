@@ -19,8 +19,9 @@ import type { InputApi, TapInfo } from '../app/contracts';
 import type { MoveInput } from '../domain/types';
 import {
   EIN, gradJePixel, inStickZone, istTipp, normiere, ringMitte, sprintSchritt, stick, tasteZuAbsicht, tastenRichtung,
-  zoomAusRad, zoomAusSpreizen, type SprintZustand, type StickWert,
+  zoomAusRad, zoomAusSpreizen, kreuzWert, type SprintZustand, type StickWert,
 } from './math';
+import { onPadArt, padArt } from './pad';
 
 export { EIN } from './math';
 
@@ -33,6 +34,8 @@ export interface InputEnv {
   clearTimeout(id: number): void;
   /** Gerät mit Berührung? Dann ist das Ruhebild des Sticks von Anfang an sichtbar. */
   touch: boolean;
+  /** nur im Test: Steuerkreuz statt Stick (im Spiel entscheidet input/pad.ts) */
+  kreuz?: boolean;
 }
 
 function browserEnv(): InputEnv {
@@ -63,8 +66,16 @@ export function createInput(surface: HTMLElement, ui: HTMLElement, envOpt?: Inpu
   const knauf = env.doc.createElement('div');
   knauf.className = 'gh-stick-knauf';
   ring.appendChild(knauf);
+  // Steuerkreuz: vier Pfeile im selben Element; es bleibt unten links stehen und springt nicht zum Finger.
+  const pfeile: HTMLElement[] = [];
+  for (const k of ['o', 'r', 'u', 'l']) { const p = env.doc.createElement('i'); p.className = 'gh-pfeil gh-pfeil-' + k; ring.appendChild(p); pfeile.push(p); }
   ui.appendChild(ring);
   if (env.touch) ring.classList.add('touch');
+  let kreuz = envOpt ? envOpt.kreuz === true : padArt() === 'kreuz';
+  ring.classList.toggle('kreuz', kreuz);
+  let padX = 0, padY = 0, lookT = -1;
+  const lenke = (dx: number, dy: number): void => { if (kreuz) kreuzWert(dx, dy, sw); else stick(dx, dy, sw); };
+  const imKreuz = (cx: number, cy: number): boolean => Math.hypot(cx - padX, cy - padY) <= EIN.kreuz / 2 + EIN.kreuzRand;
 
   /* ---------- Zustand ---------- */
   const zeiger: Zeiger[] = [];
@@ -118,10 +129,16 @@ export function createInput(surface: HTMLElement, ui: HTMLElement, envOpt?: Inpu
     fl = r.left; ft = r.top; fw = r.width || 1; fh = r.height || 1;
     const u = ui.getBoundingClientRect();
     ul = u.left; ut = u.top;
+    if (kreuz) { const k = ring.getBoundingClientRect(); padX = k.left + k.width / 2; padY = k.top + k.height / 2; }
   }
 
   function stickBild(): void {
-    if (stickZ) {
+    if (kreuz) {
+      const an = !!stickZ && sw.staerke > 0;
+      ring.classList.toggle('aktiv-k', !!stickZ);
+      pfeile[0].classList.toggle('an', an && sw.z > 0); pfeile[1].classList.toggle('an', an && sw.x > 0);
+      pfeile[2].classList.toggle('an', an && sw.z < 0); pfeile[3].classList.toggle('an', an && sw.x < 0);
+    } else if (stickZ) {
       ring.classList.add('aktiv');
       ring.style.transform = `translate3d(${Math.round(ringX - ul)}px, ${Math.round(ringY - ut)}px, 0)`;
       knauf.style.transform = `translate3d(${sw.kx.toFixed(1)}px, ${sw.ky.toFixed(1)}px, 0)`;
@@ -167,10 +184,10 @@ export function createInput(surface: HTMLElement, ui: HTMLElement, envOpt?: Inpu
     try { surface.setPointerCapture(e.pointerId); } catch { /* Zeiger schon weg */ }
     const finger = e.pointerType !== 'mouse';
     if (finger && !ring.classList.contains('touch')) ring.classList.add('touch');
-    if (finger && !stickZ && inStickZone(x, y, fw, fh)) {
+    if (finger && !stickZ && (kreuz ? imKreuz(e.clientX, e.clientY) : inStickZone(x, y, fw, fh))) {
       z.art = 'stick'; stickZ = z;
-      ringX = ringMitte(x, fw) + fl; ringY = ringMitte(y, fh) + ft;
-      stick(e.clientX - ringX, e.clientY - ringY, sw);
+      if (kreuz) { ringX = padX; ringY = padY; } else { ringX = ringMitte(x, fw) + fl; ringY = ringMitte(y, fh) + ft; }
+      lenke(e.clientX - ringX, e.clientY - ringY);
       sprintSchritt(spr, sw.ausschlag, z.t0);
       stickBild();
       return;
@@ -204,7 +221,7 @@ export function createInput(surface: HTMLElement, ui: HTMLElement, envOpt?: Inpu
     const w = Math.hypot(x - z.x0, y - z.y0);
     if (w > z.weg) z.weg = w;
     if (z.art === 'stick') {
-      stick(e.clientX - ringX, e.clientY - ringY, sw);
+      lenke(e.clientX - ringX, e.clientY - ringY);
       sprintSchritt(spr, sw.ausschlag, env.now());
       stickBild();
       return;
@@ -317,12 +334,16 @@ export function createInput(surface: HTMLElement, ui: HTMLElement, envOpt?: Inpu
   d.addEventListener('visibilitychange', sichtbar);
   groesse();
 
+  const padAb = envOpt ? null : onPadArt(a => { releaseAll(); kreuz = a === 'kreuz'; ring.classList.toggle('kreuz', kreuz); ring.classList.remove('aktiv-k'); stickBild(); });
+
   const api: InputApi = {
     get move(): MoveInput {
       if (!enabled) { move.x = 0; move.z = 0; move.sprint = false; return move; }
       if (stickZ) {
         const s = sprintSchritt(spr, sw.ausschlag, env.now());
         if (s !== sprintBild) stickBild();
+        // Steuerkreuz: links/rechts dreht die Sicht (siehe takeLook), gelaufen wird nur vor und zurück
+        if (kreuz) { move.x = 0; move.z = sw.staerke > 0 ? sw.z : 0; move.sprint = s && move.z !== 0; return move; }
         if (sw.staerke > 0) { move.x = sw.x; move.z = sw.z; move.sprint = s; return normiere(move); }
       }
       tastenRichtung(taste.vor, taste.zurueck, taste.links, taste.rechts, tr);
@@ -330,6 +351,8 @@ export function createInput(surface: HTMLElement, ui: HTMLElement, envOpt?: Inpu
       return move;
     },
     takeLook(): { dx: number; dy: number } {
+      const jetzt = env.now(); const dt = lookT < 0 ? 0 : Math.min(0.1, Math.max(0, (jetzt - lookT) / 1000)); lookT = jetzt;
+      if (kreuz && enabled && stickZ && sw.staerke > 0 && sw.x !== 0) lookDx += sw.x * (sw.z !== 0 ? EIN.drehLauf : EIN.drehStand) * dt;
       look.dx = lookDx; look.dy = lookDy; lookDx = 0; lookDy = 0;
       return look;
     },
@@ -345,7 +368,7 @@ export function createInput(surface: HTMLElement, ui: HTMLElement, envOpt?: Inpu
     dispose(): void {
       if (weg) return;
       weg = true;
-      releaseAll();
+      releaseAll(); padAb?.();
       for (const [t, f] of flaeche) sf.removeEventListener(t, f);
       w.removeEventListener('keydown', tasteAb);
       w.removeEventListener('keyup', tasteAuf);

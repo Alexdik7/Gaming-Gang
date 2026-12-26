@@ -52,7 +52,7 @@ interface Probe {
   tasteAuf(code: string): void;
 }
 
-function probe(rect = { left: 0, top: 0, width: 390, height: 844 }, touch = true): Probe {
+function probe(rect = { left: 0, top: 0, width: 390, height: 844 }, touch = true, kreuz = false): Probe {
   const surface = new Element(rect), ui = new Element(rect), win = new Ziel();
   const doc = Object.assign(new Ziel(), { hidden: false, createElement: (_t: string) => new Element() });
   const uhr = { t: 1000 };
@@ -63,7 +63,7 @@ function probe(rect = { left: 0, top: 0, width: 390, height: 844 }, touch = true
     now: () => uhr.t,
     setTimeout: (fn, ms) => { const id = naechste++; wecker.set(id, { um: uhr.t + ms, fn }); return id; },
     clearTimeout: id => { wecker.delete(id); },
-    touch,
+    touch, kreuz,
   };
   const input = createInput(surface as unknown as HTMLElement, ui as unknown as HTMLElement, env);
   const taps: TapInfo[] = [], holds: TapInfo[] = [], rufe: string[] = [];
@@ -460,5 +460,36 @@ describe('Ruhezustand und Aufräumen', () => {
     expect(p.surface.zahl()).toBe(0); expect(p.win.zahl()).toBe(0); expect(p.doc.zahl()).toBe(0);
     expect(p.ui.kinder.length).toBe(0);
     p.input.dispose();                                       // zweimal schadet nicht
+  });
+});
+
+describe('Steuerkreuz (v0.2.1)', () => {
+  // Die Attrappe gibt jedem Element das Rechteck 390×844 – die Kreuzmitte liegt also bei (195, 422).
+  it('hoch läuft vorwärts, rechts dreht die Sicht statt zur Seite zu laufen', () => {
+    const p = probe(undefined, true, true);
+    expect(p.ring.classList.contains('kreuz')).toBe(true);
+    p.ab(1, 195, 372);
+    expect(p.input.move.z).toBe(1); expect(p.input.move.x).toBe(0);
+    p.input.takeLook(); p.uhr.t += 100;
+    expect(p.input.takeLook().dx).toBe(0);
+    p.zu(1, 245, 422);
+    expect(p.input.move.z).toBe(0); expect(p.input.move.x).toBe(0);
+    p.uhr.t += 100;
+    expect(p.input.takeLook().dx).toBeCloseTo(11.5, 1);
+    p.zu(1, 235, 382);                                         // schräg: laufen und langsamer drehen
+    expect(p.input.move.z).toBe(1);
+    p.uhr.t += 100;
+    expect(p.input.takeLook().dx).toBeCloseTo(8.5, 1);
+    p.auf(1);
+    p.uhr.t += 100;
+    expect(p.input.takeLook().dx).toBe(0); expect(p.input.move.z).toBe(0);
+  });
+  it('weit außen wird gerannt, neben dem Kreuz bleibt die Fläche für Blick und Tipp', () => {
+    const p = probe(undefined, true, true);
+    p.ab(1, 195, 352); p.uhr.t += 250;
+    expect(p.input.move.sprint).toBe(true);
+    p.auf(1);
+    p.ab(2, 40, 800); p.auf(2);
+    expect(p.input.move.z).toBe(0); expect(p.taps.length).toBe(1);
   });
 });

@@ -44,6 +44,24 @@ Etappe 2 (M07–M22) ist in drei spielbare Teile geschnitten: **1. M07–M10** (
 - Spielstände aus v0.1 (Schritt `frei` nach M06) machen automatisch bei Mira weiter (`pruefe` in pruefung.ts).
 - Erwarteter Kontostand nach M10 ohne Einkäufe: 80 + 13 + 25 = 118 €.
 
+## v0.2.1 – Zurück-Taste im Querformat (Nutzer-Meldung)
+
+Der Nutzer kam aus Shop und Töpfen nicht mehr heraus. Ursache: `base.css` wird NACH `screens.css` geladen (Reihenfolge der
+Importe in `ui/index.ts`), gleich starke Regeln aus `screens.css` verlieren also gegen `base.css`. Im Querformat blieb das
+Bedienfeld deshalb links statt rechts und lag mit seinem durchsichtigen Rand über der Zurück-Taste. Behoben: die Taste hat
+`z-index: 3`, die Querformat-Regeln des Fokus-Bildschirms sind mit `.gs.gs-fokus` verstärkt. **Merke:** Regeln in
+`screens.css`, die eine Klasse aus `base.css` überstimmen sollen (`.fokus`, `.unten`, `.zeile`, `.haupt`, `.liste`, `.blatt`),
+brauchen eine zweite Klasse davor (`.gs.`). `tools/e2e2.cjs` tippt jetzt in beiden Lagen auf „Zurück“.
+
+### Steuerkreuz statt Joystick (Nutzer-Wunsch, v0.2.1)
+
+Der Nutzer fand Joystick plus Kamera-Ziehen zu schwer. Standard ist jetzt ein festes Steuerkreuz unten links
+(`input/pad.ts`, `kreuzWert` in `input/math.ts`, Bild in `input.css`): hoch/runter läuft vor und zurück, **links/rechts dreht
+die Sicht** (`takeLook` liefert die Drehung, 115 °/s im Stand, 85 °/s im Lauf) – seitwärts laufen gibt es damit nicht mehr,
+die Kamera muss niemand mehr ziehen. Weiter außen drücken = rennen. Neben dem Kreuz bleibt die Fläche für Blick und Antippen.
+Umschalten: Einstellungen → „Steuerkreuz“ (aus = alter Joystick). Gespeichert je Gerät in `localStorage` (`gh.steuerung`),
+nicht im Spielstand. Tastatur unverändert. Nicht auf einem echten iPhone ausprobiert.
+
 ## Geprüft (26.12.)
 
 - `npx tsc --noEmit` ohne Fehler, `npx vitest run`: 31 Dateien, 647 Tests grün (Regeln inkl. der 16 Abnahmefälle,

@@ -363,7 +363,7 @@ export const HINWEIS = {
   radNichtDabei: 'Dafür musst du das Rad bei dir haben.',
   radDrinnen: 'Das Rad bleibt draußen. Stell es ab, bevor du reingehst.',
   radAufsteigen: 'Du schiebst das Rad. Mit dem Rad-Knopf steigst du auf.',
-  radBremsen: 'Lass den Stick los und das Rad rollt aus. Zieh ihn nach hinten, dann bremst du.',
+  radBremsen: 'Lass los und das Rad rollt aus. Drück nach unten, dann bremst du.',
   radAbstellen: 'Mit „Abstellen“ lässt du das Rad stehen. Es wartet dort auf dich.',
   radSteht: 'Das Rad steht. Du findest es hier wieder.',
   bahnWeit: 'Geh zur Haltestelle. Die Kiezbahn 1 hält am Schild.',

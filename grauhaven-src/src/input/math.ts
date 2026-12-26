@@ -8,6 +8,8 @@ import type { MoveInput } from '../domain/types';
 export const EIN = {
   /** Ring-Durchmesser, Knauf-Durchmesser, Totzone (CSS-Pixel) */
   stick: 120, knauf: 48, totzone: 10,
+  /** Steuerkreuz: Durchmesser, Totzone in der Mitte, Fangrand außen herum (CSS-Pixel), Drehen in Grad je Sekunde (im Stand / im Lauf) */
+  kreuz: 148, kreuzTot: 13, kreuzRand: 22, drehStand: 115, drehLauf: 85,
   /** Sprint: Ausschlag ab 90 % für mindestens 180 ms; fällt erst unter 80 % wieder ab */
   sprintAb: 0.9, sprintAus: 0.8, sprintMs: 180,
   /** Tipp: kürzer als 240 ms und weniger als 9 px Weg */
@@ -40,6 +42,20 @@ export function stick(dx: number, dy: number, out: StickWert, radius: number = E
   if (len <= tot || radius <= tot) { out.x = 0; out.z = 0; out.staerke = 0; return out; }
   const m = Math.min(1, (len - tot) / (radius - tot));
   out.staerke = m; out.x = dx / len * m; out.z = -dy / len * m;
+  return out;
+}
+
+/**
+ * Steuerkreuz: Versatz zur Kreuzmitte → eine von acht Richtungen. x = −1/0/1 (links/rechts, dreht die Sicht),
+ * z = −1/0/1 (zurück/vor). ausschlag wie beim Stick (für „weiter außen = rennen“).
+ */
+export function kreuzWert(dx: number, dy: number, out: StickWert, radius: number = EIN.kreuz / 2, tot: number = EIN.kreuzTot): StickWert {
+  const len = Math.hypot(dx, dy);
+  out.kx = 0; out.ky = 0; out.ausschlag = Math.min(1, len / radius);
+  if (len <= tot) { out.x = 0; out.z = 0; out.staerke = 0; return out; }
+  const w = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+  const cx = Math.cos(w), cy = Math.sin(w);
+  out.x = cx > 0.3 ? 1 : cx < -0.3 ? -1 : 0; out.z = cy > 0.3 ? -1 : cy < -0.3 ? 1 : 0; out.staerke = 1;
   return out;
 }
 

@@ -50,6 +50,13 @@ const fahre = (page, sek, yaw) => page.evaluate(([s, y]) => { GH.app.rig.setYaw(
     await page.evaluate(async () => { await GH.send({ t: 'SetCamera', choice: 'schulter' }); await GH.bis('m07.mira'); });
     let s = await st(page);
     pruefe('nach M06 geht es mit Mira weiter', s.step === 'm07.mira' && s.cent === 9300, JSON.stringify(s));
+    // Zurück muss in beiden Lagen antippbar sein (v0.2.0: im Querformat lag das Bedienfeld über der Taste)
+    for (const scr of ['shop', 'fensterbank']) {
+      await page.evaluate(q => { GH.app.ui.open(q); }, scr); await page.waitForTimeout(700);
+      await tipp(page, '.gs-fokus .gs-zur');
+      pruefe('Zurück schließt ' + scr, await bis(page, () => !document.querySelector('.gs-fokus'), 3000));
+      await page.evaluate(() => GH.app.ui.closeAll());
+    }
 
     if (process.env.AB === 'm09') { await page.evaluate(() => GH.bis('m09.heim')); await page.evaluate(() => GH.send({ t: 'Bike', tun: 'abstellen' })); } else {
     console.log('M07 Platter Hinterreifen');
@@ -78,7 +85,7 @@ const fahre = (page, sek, yaw) => page.evaluate(([s, y]) => { GH.app.rig.setYaw(
     await tipp(page, '.hud-ex[data-ex="auf"]'); await bis(page, "GH.state().flags.radModus === 'faehrt'"); await fahre(page, 2.2, Math.PI * 0.5); await page.waitForTimeout(300); await bild(page, 'fahren-strasse'); s = await st(page);
     pruefe('auf der Straße über 4,5 m/s', s.tempo > 4.5, String(s.tempo));
     await page.evaluate(() => GH.step(0.8, { x: 0, z: -1, sprint: false }, Math.PI * 0.5)); s = await st(page);
-    pruefe('Stick nach hinten bremst', s.tempo < 2.5, String(s.tempo));
+    pruefe('Nach hinten bremst', s.tempo < 2.5, String(s.tempo));
     await tipp(page, '.hud-ex[data-ex="ab"]'); await bis(page, "GH.state().flags.radModus === 'schiebt'");
 
     console.log('M08 Zum Nordmarkt');

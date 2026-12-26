@@ -35,7 +35,7 @@ import { createHost } from './host';
 import { installDev } from './dev';
 import { showBoot, showFatal } from './boot';
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.2.1';
 
 /** Alles, was die Regie und die Hilfsdateien der App brauchen. */
 export interface App {

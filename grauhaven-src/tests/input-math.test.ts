@@ -1,7 +1,7 @@
 /* Eingabe-Mathematik: Stick (Totzone, Sprint-Schwelle, Normierung), Tipp/Halten, Zonen, Zoom, Tasten (E1-EIN-01…05, 08). */
 import { describe, expect, it } from 'vitest';
 import {
-  EIN, gradJePixel, inStickZone, istHalten, istTipp, normiere, ringMitte, sprintSchritt, stick, tasteZuAbsicht, tastenRichtung,
+  EIN, gradJePixel, inStickZone, istHalten, istTipp, normiere, ringMitte, sprintSchritt, stick, kreuzWert, tasteZuAbsicht, tastenRichtung,
   zoomAusRad, zoomAusSpreizen, type StickWert,
 } from '../src/input/math';
 
@@ -165,5 +165,14 @@ describe('Tasten', () => {
     expect(tasteZuAbsicht('Tab')).toBe('phone'); expect(tasteZuAbsicht('KeyT')).toBe('phone');
     expect(tasteZuAbsicht('Escape')).toBe('back'); expect(tasteZuAbsicht('F1')).toBe('manual');
     expect(tasteZuAbsicht('KeyQ')).toBeNull();
+  });
+  it('Steuerkreuz rastet auf acht Richtungen ein', () => {
+    const o = sw();
+    expect(kreuzWert(0, -5, o).staerke).toBe(0);
+    kreuzWert(0, -40, o); expect([o.x, o.z]).toEqual([0, 1]);
+    kreuzWert(40, 6, o); expect([o.x, o.z]).toEqual([1, 0]);
+    kreuzWert(-30, 30, o); expect([o.x, o.z]).toEqual([-1, -1]);
+    kreuzWert(4, 50, o); expect([o.x, o.z]).toEqual([0, -1]);
+    expect(kreuzWert(0, -74, o).ausschlag).toBe(1);
   });
 });

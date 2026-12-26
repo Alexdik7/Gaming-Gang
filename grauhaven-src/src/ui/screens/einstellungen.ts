@@ -3,6 +3,7 @@
  * Alle Werte stehen im Spielzustand und werden von dort gelesen. Einzige Ausnahme: die Grafikstufe – sie gehört zum Gerät,
  * nicht zum Spielstand, und liegt deshalb unter GRAFIK_SCHLUESSEL im Gerätespeicher.
  */
+import { padArt, setPadArt } from '../../input/pad';
 import type { CameraChoice, GameState } from '../../domain/types';
 import { clear, h } from '../dom';
 import type { ScreenFn } from './types';
@@ -96,8 +97,9 @@ export const einstellungen: ScreenFn = (ctx, arg) => {
     g.inhalt.append(h('div', { class: 'gs-block' }, h('div', { class: 'gs-label' }, h('span', {}, 'Kamera-Standard')), kam.el));
     const wb = schalter('Weniger Bewegung', 'Keine Kamerafahrten, Zahlen springen sofort', () => !!lies(ctx)?.settings.wenigerBewegung, v => setze('wenigerBewegung', v));
     const tm = schalter('Testmodus', 'Zeigt Bildrate und Last', () => !!lies(ctx)?.settings.testmodus, v => setze('testmodus', v));
-    g.inhalt.append(wb.el, tm.el, perf);
-    zeiger.push(kam.zeige, wb.zeige, tm.zeige, () => {
+    const sk = schalter('Steuerkreuz', 'Links und rechts drehen die Sicht, weiter außen rennst du. Aus = Joystick', () => padArt() === 'kreuz', v => { setPadArt(v ? 'kreuz' : 'stick'); zeige(); });
+    g.inhalt.append(sk.el, wb.el, tm.el, perf);
+    zeiger.push(kam.zeige, sk.zeige, wb.zeige, tm.zeige, () => {
       const an = !!lies(ctx)?.settings.testmodus;
       perf.classList.toggle('aus', !an);
       if (an) { try { perf.textContent = perfText(ctx.host.perf()); } catch { perf.textContent = 'Keine Messwerte.'; } }

@@ -41,7 +41,8 @@
 .gs-kzeile span { white-space: nowrap; }
 
 /* ---------- Fokus-Gerüst: oben die Welt, unten Text und Tasten ---------- */
-.gs-fokus > .gs-zur { position: absolute; left: calc(var(--safe-l) + var(--rand)); top: calc(var(--safe-o) + var(--rand)); height: var(--g-zurueck); }
+/* Die Zurück-Taste liegt immer über dem Bedienfeld (z-index) – sonst fängt dessen durchsichtiger Rand den Tipp ab. */
+.gs-fokus > .gs-zur { position: absolute; left: calc(var(--safe-l) + var(--rand)); top: calc(var(--safe-o) + var(--rand)); height: var(--g-zurueck); z-index: 3; }
 .gs-fokus > .gs-oben { position: absolute; left: 0; right: 0; top: 0; height: 44%; pointer-events: none; }
 .gs-fokus > .gs-unten { max-height: 68%; min-height: 0; padding-top: 64px; }
 .gs-kopf { display: flex; flex-direction: column; gap: 4px; flex: none; min-width: 0; }
@@ -234,8 +235,9 @@
 
 /* ---------- Querformat (niedrig): Text und Tasten rechts, die Welt bleibt links frei ---------- */
 @media (orientation: landscape) and (max-height: 540px) {
-  .gs-fokus { flex-direction: row; justify-content: flex-end; }
-  .gs-fokus > .gs-unten { width: min(54%, 460px); max-height: none; height: 100%; justify-content: flex-end;
+  /* `.gs.` verstärkt die Regel: base.css wird NACH dieser Datei geladen, gleich starke Regeln (.fokus) gewännen sonst. */
+  .gs.gs-fokus { flex-direction: row; justify-content: flex-end; }
+  .gs.gs-fokus > .gs-unten { width: min(54%, 460px); max-height: none; height: 100%; justify-content: flex-end;
     padding: calc(var(--safe-o) + 12px) calc(var(--safe-r) + var(--rand)) calc(var(--safe-u) + 12px) 56px; background: linear-gradient(90deg, transparent, var(--c-bg) 44px); gap: 10px; }
   .gs-fokus > .gs-oben { right: min(54%, 460px); height: 100%; }
   .gs-kopf .gs-titel, .gs-bkopf .gs-titel, .gs-pkarte .gs-titel { font-size: 26px; line-height: 28px; margin-top: 2px; }

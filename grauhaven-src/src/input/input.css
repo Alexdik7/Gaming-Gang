@@ -21,3 +21,22 @@
   pointer-events: none !important; will-change: transform;
 }
 .gh-stick.sprint .gh-stick-knauf { border-color: var(--c-ziel, #94E8B4); }
+
+/* ---------- Steuerkreuz (Standard seit v0.2.1): steht fest unten links, vier Pfeile, kein Knauf ---------- */
+.gh-stick.kreuz { width: var(--kreuz, 148px); height: var(--kreuz, 148px); background: rgba(16, 44, 48, .5); }
+.gh-stick.kreuz.touch { opacity: .82; }
+.gh-stick.kreuz.aktiv-k { opacity: 1; }
+.gh-stick.kreuz .gh-stick-knauf { display: none; }
+.gh-stick.kreuz::before, .gh-stick.kreuz::after { content: ''; position: absolute; left: 50%; top: 50%; border-radius: 12px;
+  background: rgba(255, 243, 214, .16); border: 1.5px solid rgba(255, 243, 214, .4); box-sizing: border-box; }
+.gh-stick.kreuz::before { width: 46px; height: 132px; margin: -66px 0 0 -23px; }
+.gh-stick.kreuz::after { width: 132px; height: 46px; margin: -23px 0 0 -66px; }
+.gh-pfeil { display: none; }
+.gh-stick.kreuz .gh-pfeil { display: block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -9px 0 0 -11px; z-index: 1;
+  border-left: 11px solid transparent; border-right: 11px solid transparent; border-bottom: 17px solid rgba(255, 243, 214, .9); pointer-events: none !important; }
+.gh-stick.kreuz .gh-pfeil-o { transform: translate3d(0, -46px, 0); }
+.gh-stick.kreuz .gh-pfeil-r { transform: translate3d(46px, 0, 0) rotate(90deg); }
+.gh-stick.kreuz .gh-pfeil-u { transform: translate3d(0, 46px, 0) rotate(180deg); }
+.gh-stick.kreuz .gh-pfeil-l { transform: translate3d(-46px, 0, 0) rotate(-90deg); }
+.gh-stick.kreuz .gh-pfeil.an { border-bottom-color: var(--c-ziel, #94E8B4); }
+.gh-stick.kreuz.sprint { border-color: var(--c-ziel, #94E8B4); }
