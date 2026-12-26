@@ -3,7 +3,7 @@
 Eigenes Tower-Defense: freche Affen gegen Gelee-Monster in Schichten. Querformat, iPhone zuerst.
 Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.md` · Balance und Prüfergebnisse: `docs/BALANCE.md`
 
-**Stand v0.22.0. Neu: Weichenbahnhof (die Weiche stellt nach jeder Runde um), Piratenbucht (Affen an Deck, Boote im Wasser) und Maulwurfshügel (unter der Erde trifft nichts).** 16 Karten (Lichtung, Bananenstrand, Baumhausdorf, Schneckenhaus, Zuckerbäckerei, Brezelbahn, Weichenbahnhof, Piratenbucht, Maulwurfshügel, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle), Leicht 40 / Mittel 60 / Schwer 80 Runden, 22 Affen mit 330 Ausbauten, 10 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 44 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
+**Stand v0.22.1. Neu: Weichenbahnhof (die Weiche stellt nach jeder Runde um), Piratenbucht (Affen an Deck, Boote im Wasser) und Maulwurfshügel (unter der Erde trifft nichts).** 16 Karten (Lichtung, Bananenstrand, Baumhausdorf, Schneckenhaus, Zuckerbäckerei, Brezelbahn, Weichenbahnhof, Piratenbucht, Maulwurfshügel, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle), Leicht 40 / Mittel 60 / Schwer 80 Runden, 22 Affen mit 330 Ausbauten, 10 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 44 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
 
 ## Bedienung
 - **Eine Zeile unten:** links die Fähigkeiten, rechts Leben, Münzen, Runde und Pause. Auf der Karte liegt nichts, das prüft der Browsertest auf fünf Größen.
