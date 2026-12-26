@@ -16,7 +16,7 @@ export class Kit {
     return this;
   }
   mat(pos, rot, s) { E.set(...(rot || [0, 0, 0])); Q.setFromEuler(E); return M.compose(V(pos), Q, V(s)); }
-  ball(j, col, pos, r, o = {}) { const s = typeof r === 'number' ? [r, r, r] : r; return this.geo(j, (o.lo || Math.max(...s) < .09 ? SPL : SPH)[this.lod], this.mat(pos, o.rot, s), col, o); }
+  ball(j, col, pos, r, o = {}) { const s = typeof r === 'number' ? [r, r, r] : r; return this.geo(j, (o.lo || Math.max(...s) < .128 ? SPL : SPH)[this.lod], this.mat(pos, o.rot, s), col, o); }
   // Kugelschale mit Öffnung nach vorn (Weste, Schürze): arc = Breite der Öffnung, th = [oben, unten] 0…1
   shell(j, col, pos, s, arc, th = [0, 1], o = {}) { const g = new THREE.SphereGeometry(1, this.lod ? 16 : 26, this.lod ? 8 : 12, -Math.PI * 1.5 + arc / 2, Math.PI * 2 - arc, th[0] * Math.PI, (th[1] - th[0]) * Math.PI); return this.geo(j, g, this.mat(pos, o.rot, s), col, o); }
   cyl(j, col, pos, r1, r2, h, o = {}) { const k = r1.toFixed(3) + '|' + r2.toFixed(3) + '|' + h.toFixed(3) + (o.open ? 'o' : '') + (o.seg || 18); const g = CYL[k] ||= new THREE.CylinderGeometry(r2, r1, h, o.seg || 18, 1, !!o.open); return this.geo(j, g, this.mat(pos, o.rot, o.s || [1, 1, 1]), col, o); }
