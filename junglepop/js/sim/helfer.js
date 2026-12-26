@@ -3,6 +3,7 @@
 import { GELS, HZ, tk } from '../config.js';
 import { layers } from '../data/gels.js';
 import { mehrZiel } from '../data/helfer.js';
+import { vor } from '../data/map.js';
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FACH = 24, ALLE = { see: true };
 const LIEGT = tk(20), ZU = tk(.7);   // so lange liegt ein Korb, so schnell holt ihn der Erntehelfer
 // Münzen, die ein ganzes Gelee bringt (dieselbe Zählung wie beim Zerplatzen)
@@ -21,7 +22,7 @@ export const helfer = {
   },
   // Rabatt auf Ausbauten: n = Stufe, die gekauft wird (1 bis 5)
   nachlass(t, n) { const [A] = this.kreis(t); return !A ? 0 : n >= 5 ? A.rab5 : n <= 3 ? Math.max(A.rab, A.rab3) : A.rab; },
-  strecke(t) { const R = t.st.R; if (t.sl?.R === R) return t.sl.L; const L = [], q = {}; for (let s = 14; s < this.P.len - 10; s += 8) { this.P.at(s, q); if (d2(q.x, q.y, t.x, t.y) <= R * R) L.push(s); } t.sl = { R, L }; return L; },
+  strecke(t) { const R = t.st.R; if (t.sl?.R === R) return t.sl.L; const L = [], q = {}; for (const s of this.P.schritte(14, 10, 8)) { this.P.at(s, q); if (d2(q.x, q.y, t.x, t.y) <= R * R && this.sieht(t, { s })) L.push(s); } t.sl = { R, L }; return L; },
 
   // ───── Rundenlauf ─────
   hStart() {
@@ -46,15 +47,15 @@ export const helfer = {
     x = clamp(x, 26, M.w - 26); y = clamp(y, 34, M.h - 18); const q = { id: this.nextId++, t, x, y, m: K.m, gold: K.gold, ab: this.tick, bis: this.tick + LIEGT * t.st.lang }; this.korb.push(q); this.emit('korb', { t, q });
   },
   koerbe(T, sofort) { const H = this.towers.filter(t => t.st.sammel), L = this.korb; for (const q of L) { if (H.length && (sofort || T - q.ab >= ZU)) { const h = H.find(t => d2(t.x, t.y, q.x, q.y) <= t.st.R ** 2); if (h) { this.nimm(q, h); continue; } } if (T > q.bis) { q.weg = 1; this.emit('faul', { q }); } } if (L.some(q => q.weg)) this.korb = L.filter(q => !q.weg); },
-  nimm(q, h) { q.weg = 1; this.verdient(q.t, q.m); this.emit('ernte', { q, h }); },
-  verdient(t, m) { m = Math.round(m); this.coins += m; t.eins = (t.eins || 0) + m; return m; },
+  nimm(q, h) { q.weg = 1; q.m = this.verdient(q.t, q.m); this.emit('ernte', { q, h }); },
+  verdient(t, m) { m = this.geld(m); t.eins = (t.eins || 0) + m; return m; },
   // Tippen oder wischen: alle Körbe im Umkreis r um den Finger
   c_ernte({ x, y, r = 42 }) { if (this.over()) return 0; let n = 0; for (const q of this.korb) if (d2(q.x, q.y - 8, x, y) <= r * r) { this.nimm(q); n++; } if (n) this.korb = this.korb.filter(q => !q.weg); return n; },
   auszahlen(t) { const m = this.verdient(t, Math.floor(t.kasse || 0)); t.kasse = 0; this.emit('zahlt', { t, m }); return m; },
   c_abheben({ id }) { const t = this.tower(id); return !t || this.over() || !(t.kasse >= 1) ? 0 : this.auszahlen(t); },
   // Am Rundenende: Zinsen, neues Geld und Leben
   bank() {
-    for (const t of this.towers) { const B = t.st.bank; if (B) { t.kasse = Math.min(B.cap, Math.floor((t.kasse || 0) * (1 + B.zins) + B.ein)); this.emit('kasse', { t, voll: t.kasse >= B.cap }); if (B.auto && t.kasse >= B.cap) this.auszahlen(t); } else if (t.kasse) this.auszahlen(t); if (t.st.leben) this.lives += t.st.leben; }
+    for (const t of this.towers) { const B = t.st.bank; if (B) { t.kasse = Math.min(B.cap, Math.floor((t.kasse || 0) * (1 + B.zins) + B.ein)); this.emit('kasse', { t, voll: t.kasse >= B.cap }); if (B.auto && t.kasse >= B.cap) this.auszahlen(t); } else if (t.kasse) this.auszahlen(t); if (t.st.leben) this.heil(t.st.leben); }
   },
 
   // ───── Fallensteller ─────
@@ -85,10 +86,10 @@ export const helfer = {
   schluck(g, t) { const n = layers(g.c, g.fo, g.hp); g.dead = true; t.pops += n; this.pay(g.c <= 6 ? Math.min(g.c, g.low) : wert(g.c)); return n; },
   // Ewige Falle am Ausgang: schnappt ein paarmal je Sekunde zu
   maulen(t, T) {
-    const K = t.st.maul; if (t.gefressen >= K.cap || (t.mz = (t.mz || 0) - 1) > 0) return; const L = this.gels.filter(g => !g.dead && !g.zug && g.s > this.P.len - 70).sort((a, b) => b.s - a.s || a.id - b.id); if (!L.length) return; t.mz = K.I; let k = 0;
+    const K = t.st.maul; if (t.gefressen >= K.cap || (t.mz = (t.mz || 0) - 1) > 0) return; const L = this.gels.filter(g => !g.dead && !g.zug && g.s > this.P.bis(g.s) - 70).sort((a, b) => vor(b) - vor(a) || a.id - b.id); if (!L.length) return; t.mz = K.I; let k = 0;
     for (const g of L) { if (t.gefressen >= K.cap || k >= K.Z) break; if (GELS[g.c].big) { t.gefressen += this.hit(g, Math.min(K.D, K.cap - t.gefressen), t, { by: 'falle', dt: 0, dot: 1 }); k = K.Z; } else { const c = g.c; t.gefressen += this.schluck(g, t); this.emit('schluck', { t, g, c, x: g.x, y: g.y, maul: 1 }); k++; } } this.emit('maul', { t }); this.sweep();
   },
-  mund() { return this.P.at(this.P.len - 34, {}); },
+  mund() { return this.P.ab.map(a => this.P.at(this.P.bis(a) - 34, {})); },   // eines je Ausgang
 
   // ───── Bastler ─────
   bauen(t, T) {
@@ -107,7 +108,7 @@ export const helfer = {
   // ───── Fähigkeiten ─────
   hAbil(id, t, P) {
     if (id === 'zahltag') { this.verdient(t, P.m); this.emit('zahlt', { t, m: P.m, gross: 1 }); return true; }
-    if (id === 'saat') { const n = Math.floor((this.P.len - 46) / P.gap) + 1; for (let i = 0; i < n; i++) { const p = this.haufen(t, 16 + i * P.gap, 6, { saat: 1, D: P.D }); p.ab = this.tick + Math.round(i / n * tk(.8)); } this.emit('saat', { t }); return true; }
+    if (id === 'saat') { const L = this.P.schritte(16, 30, P.gap); L.forEach((s, i) => { const p = this.haufen(t, s, 6, { saat: 1, D: P.D }); p.ab = this.tick + Math.round(i / L.length * tk(.8)); }); this.emit('saat', { t }); return true; }
     if (id === 'ruf') { const u = this.tick + tk(P.t); for (const o of this.towers) if (o !== t && (P.alle || d2(o.x, o.y, t.x, t.y) <= t.st.R ** 2)) this.antrieb(o, P.f, u); return true; }
     if (id === 'dampf') { const u = this.tick + tk(P.t), L = this.towers.filter(o => o !== t && !(o.st.ruhig && o.st.kind !== 'falle') && d2(o.x, o.y, t.x, t.y) <= t.st.R ** 2).sort((a, b) => b.paid - a.paid || a.id - b.id).slice(0, P.n); if (!L.length) L.push(t); for (const o of L) { this.antrieb(o, 1, u); this.emit('dampf', { t, o }); } return true; }
   },

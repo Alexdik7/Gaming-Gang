@@ -1,5 +1,6 @@
 // Karten: je 1000 × 560 Kartenpunkte, Ursprung links oben. pts = Weg, wasser/fels = Formen, spots = gute Plätze für Hinweise.
-// Form: { e: [x, y, rx, ry] } Ellipse oder { l: [[x, y], …], w } Band mit runden Biegungen. Aussehen in js/render/landschaft.js über id.
+// pts2 = zweiter Weg. mauer = versperrt die Sicht. hind = lässt sich gegen Münzen wegräumen (id, Form, Preis c, Name n, art fürs Bild, mauer: 1 = versperrt auch die Sicht).
+// Form: { e: [x, y, rx, ry] } Ellipse, { r: [x0, y0, x1, y1] } Rechteck oder { l: [[x, y], …], w } Band mit runden Biegungen. Aussehen in js/render/landschaft.js über id.
 export const KW = 1000, KH = 560;
 export const MAPS = {
   lichtung: { name: 'Lichtung', stufe: 'Anfänger', info: 'Wiese im Dschungel, viel Platz auf beiden Seiten.',
@@ -9,10 +10,25 @@ export const MAPS = {
     pts: [[0, 120], [410, 120], [410, 285], [130, 285], [130, 445], [600, 445], [600, 190], [1000, 190]],
     wasser: [{ e: [1080, 400, 380, 420] }, { e: [541, 66, 78, 52] }],
     spots: { nuss: [226, 203], trommel: [505, 330], boeller: [505, 205], eis: [330, 366], fang: [690, 280] } },
+  dorf: { name: 'Baumhausdorf', stufe: 'Anfänger', info: 'Langer Weg durchs Dorf. Baumstämme und Steine kannst du gegen Münzen wegräumen.',
+    pts: [[0, 330], [165, 330], [165, 110], [395, 110], [395, 440], [625, 440], [625, 165], [845, 165], [845, 400], [1000, 400]],
+    fels: [{ e: [58, 138, 50, 40] }, { e: [735, 392, 50, 40] }, { e: [246, 494, 54, 40] }, { e: [520, 60, 50, 38] }],
+    hind: [{ id: 1, e: [282, 236, 62, 30], c: 200, n: 'Baumstamm', art: 'stamm' }, { id: 2, e: [510, 306, 50, 42], c: 450, n: 'Felsen', art: 'stein' }, { id: 3, e: [735, 268, 52, 32], c: 350, n: 'Baumstamm', art: 'stamm' }, { id: 4, e: [76, 442, 48, 32], c: 150, n: 'Gestrüpp', art: 'busch' }],
+    spots: { nuss: [280, 180], trommel: [500, 370], boeller: [510, 230], eis: [320, 350], fang: [920, 270] } },
   fluss: { name: 'Flussschleife', stufe: 'Fortgeschritten', info: 'Der Fluss legt sich um die Mitte. Zwei Brücken führen hinüber.',
     pts: [[0, 110], [170, 110], [170, 285], [560, 285], [560, 505], [1000, 505]],
     wasser: [{ l: [[790, -90], [765, 85], [600, 128], [392, 128], [318, 270], [360, 392], [500, 404], [700, 404], [835, 318], [905, 215], [1100, 185], [1500, 205]], w: 104 }],
     spots: { nuss: [100, 215], trommel: [470, 208], boeller: [640, 316], eis: [250, 200], fang: [870, 430] } },
+  tempel: { name: 'Alter Tempel', stufe: 'Fortgeschritten', info: 'Mauern versperren die Sicht. Nur wer freie Bahn hat, trifft.',
+    pts: [[0, 452], [215, 452], [215, 108], [785, 108], [785, 452], [1000, 452]],
+    mauer: [{ r: [362, 208, 638, 356] }, { r: [84, 196, 112, 352] }, { r: [888, 196, 916, 352] }, { e: [350, 470, 19, 19] }, { e: [650, 470, 19, 19] }],
+    hind: [{ id: 1, r: [446, 436, 554, 466], c: 700, n: 'Mauerstück', art: 'mauer', mauer: 1 }, { id: 2, e: [90, 66, 46, 34], c: 250, n: 'Steinhaufen', art: 'stein' }, { id: 3, e: [908, 66, 46, 34], c: 250, n: 'Steinhaufen', art: 'stein' }],
+    spots: { nuss: [146, 372], trommel: [296, 188], boeller: [704, 188], eis: [296, 330], fang: [704, 330] } },
+  pilz: { name: 'Pilzwald', stufe: 'Fortgeschritten', info: 'Zwei Wege kreuzen sich. Die Gelees kommen abwechselnd auf beiden.',
+    pts: [[0, 112], [255, 112], [255, 432], [612, 432], [612, 236], [1000, 236]],
+    kreuz: [255, 292], pts2: [[0, 292], [440, 292], [440, 104], [800, 104], [800, 446], [1000, 446]],
+    fels: [{ e: [76, 470, 62, 44] }, { e: [934, 72, 56, 42] }, { e: [708, 508, 50, 32] }, { e: [350, 40, 48, 30] }],
+    spots: { nuss: [140, 220], trommel: [360, 360], boeller: [700, 170], eis: [570, 200], fang: [730, 310] } },
   wasserfall: { name: 'Wasserfall', stufe: 'Schwer', info: 'Kurzer Weg um den See. Hier muss jeder Platz sitzen.',
     pts: [[0, 170], [255, 170], [255, 425], [770, 425], [770, 560]],
     wasser: [{ e: [560, 205, 218, 132] }, { e: [560, 78, 92, 52] }, { l: [[560, 270], [548, 420], [566, 660]], w: 92 }],
@@ -39,10 +55,23 @@ export function buildPath(pts, cut = 48, n = 16) {
   return { pts: P, len, at, near, dist: (x, y) => near(x, y)[0], bogen: M.map(i => L[i]) };   // bogen = Mitte jeder Biegung als Wegstrecke
 }
 // Abstand zu einer Menge von Formen: negativ = innen. Benachbarte Formen gehen weich ineinander über.
-function feld(L, k = 26) {
+export function feld(L, k = 26) {
   if (!L?.length) return () => 1e3;
-  const F = L.map(o => { if (o.l) { const p = buildPath(o.l, 90, 14); o.path = p; return (x, y) => p.dist(x, y) - o.w / 2; } const [cx, cy, rx, ry] = o.e; return (x, y) => { const dx = (x - cx) / rx, dy = (y - cy) / ry, a = Math.hypot(dx, dy), b = Math.hypot(dx / rx, dy / ry); return b ? a * (a - 1) / b : -Math.min(rx, ry); }; });
+  const F = L.map(o => { if (o.l) { const p = buildPath(o.l, 90, 14); o.path = p; return (x, y) => p.dist(x, y) - o.w / 2; } if (o.r) { const [x0, y0, x1, y1] = o.r; return (x, y) => { const dx = Math.abs(x - (x0 + x1) / 2) - (x1 - x0) / 2, dy = Math.abs(y - (y0 + y1) / 2) - (y1 - y0) / 2; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0); }; } const [cx, cy, rx, ry] = o.e; return (x, y) => { const dx = (x - cx) / rx, dy = (y - cy) / ry, a = Math.hypot(dx, dy), b = Math.hypot(dx / rx, dy / ry); return b ? a * (a - 1) / b : -Math.min(rx, ry); }; });
   return (x, y) => { let d = F[0](x, y); for (let i = 1; i < F.length; i++) { const e = F[i](x, y), h = Math.max(k - Math.abs(d - e), 0) / k; d = Math.min(d, e) - h * h * k / 4; } return d; };
 }
-for (const id of MAP_IDS) { const M = MAPS[id]; Object.assign(M, { id, w: KW, h: KH, nass: !!M.wasser, path: buildPath(M.pts), see: feld(M.wasser), stein: feld(M.fels) }); }
-export const mapOf = id => MAPS[id] || MAPS.lichtung;
+// Mehrere Wege teilen sich eine Zahlenlinie: Weg w liegt bei w × BAHN. Alle enden bei „+ len“, der kürzere fängt entsprechend später an.
+// So bleibt „wer ist am weitesten?“ ein einfacher Vergleich (vor), und Fallen, Netze oder Rollnüsse gehören von selbst nur zu ihrem Weg.
+export const BAHN = 4096, vor = g => g.s % BAHN;
+function bahn(L) {
+  const T = L.map(p => buildPath(p)), len = Math.max(...T.map(p => p.len)), ab = T.map((p, w) => w * BAHN + len - p.len), n = T.length;
+  const schritte = (a, b, d) => { const o = []; for (let w = 0; w < n; w++) for (let s = ab[w] + a; s < w * BAHN + len - b; s += d) o.push(s); return o; };   // Stellen auf allen Wegen
+  if (n === 1) return Object.assign(T[0], { n, ab, teile: T, schritte, von: () => 0, bis: () => len });
+  const at = (s, o) => { const w = Math.min(n - 1, s / BAHN | 0); return T[w].at(s - ab[w], o); }, near = (x, y) => { let b = [1e9, 0]; T.forEach((p, w) => { const [d, s] = p.near(x, y); if (d < b[0]) b = [d, s + ab[w]]; }); return b; };
+  return { n, ab, teile: T, schritte, pts: T[0].pts, len, at, near, dist: (x, y) => near(x, y)[0], bogen: T.flatMap((p, w) => p.bogen.map(s => s + ab[w])), von: s => ab[s / BAHN | 0], bis: s => (s / BAHN | 0) * BAHN + len };
+}
+const weg = M => bahn(M.pts2 ? [M.pts, M.pts2] : [M.pts]);
+for (const id of MAP_IDS) { const M = MAPS[id]; for (const h of M.hind || []) h.f = feld([h]); Object.assign(M, { id, w: KW, h: KH, nass: !!M.wasser, path: weg(M), see: feld(M.wasser), stein: feld(M.fels), wand: feld(M.mauer, 1) }); }
+const RUECK = {};
+// rueck = die Gelees laufen andersherum
+export const mapOf = (id, rueck) => { const M = MAPS[id] || MAPS.lichtung; if (!rueck) return M; return RUECK[M.id] ||= (() => { const R = { ...M, rueck: 1, pts: [...M.pts].reverse(), ...(M.pts2 ? { pts2: [...M.pts2].reverse() } : {}) }; R.path = weg(R); return R; })(); };

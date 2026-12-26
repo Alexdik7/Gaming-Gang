@@ -68,7 +68,7 @@ export const helferBild = {
     if (k === 'gweg') { const q = e.q; this.burst(4, SH.puff, q.x, q.y, 14, C.smoke, 60, { T: .4, s0: 22, s1: 6, g: 0 }); return true; }
     if (k === 'glas') { t._gz = this.rt; const G = t.glas; this.mark(DE.wave, G.x, G.y, 44, C.lila, .35); m?.hit(); return true; }
     if (k === 'voll') { this.mark(DE.wave, e.x, e.y, 70, C.lila, .5); this.burst(8, SH.star, e.x, e.y, 40, C.gold, 110, { T: .5, s0: 18, vh: 120, vr: 4 }); return true; }
-    if (k === 'saat') { m?.hit(); const L = this.path.len; for (let i = 0; i < 9; i++) { const q = this.path.at(20 + i / 8 * (L - 70), {}); this.mark(DE.wave, q.x, q.y, 60, C.gold, .4, { d: i * .09 }); } return true; }
+    if (k === 'saat') { m?.hit(); const L = this.path.len; for (const a of this.path.ab) for (let i = 0; i < 9; i++) { const q = this.path.at(a + 20 + i / 8 * (this.path.bis(a) - a - 70), {}); this.mark(DE.wave, q.x, q.y, 60, C.gold, .4, { d: i * .09 }); } return true; }
     if (k === 'dampf') { const o = e.o; this.mark(DE.wave, o.x, o.y, 80, C.dampf, .5); this.burst(spar ? 5 : 10, SH.puff, o.x, o.y, 30, C.dampf, 80, { T: .6, s0: 34, s1: 12, g: -60, vh: 60 }); this.M.get(o.id)?.bounce('up'); return true; }
     return false;
   },
@@ -97,6 +97,6 @@ export const helferBild = {
       if (K.dampf && w.phase === 'fight' && sdt > 0 && random() < sdt * 3) this.part(SH.puff, t.x - 20 + random() * 20, t.y - 4, 118, C.dampf, { T: .8, s0: 12, s1: 34, a: .6, vh: 34 }); if (t.mann > T && t.mf >= 1 && sdt > 0 && random() < sdt * 9) this.part(SH.puff, t.x + (random() - .5) * 40, t.y + 6, 20, C.dampf, { T: .5, s0: 12, s1: 26, a: .7, vh: 80 });
     }
     // Ewige Falle: steht am Ausgang, schläft satt mit geschlossenem Maul
-    if (herr) { const q = this.path.at(this.path.len - 34, {}), p = this.path.at(this.path.len - 40, {}), Y = atan2(p.x - q.x, p.y - q.y), satt = herr.gefressen >= herr.st.maul.cap, b = max(0, 1 - (rt - (herr._ma ?? -9)) / .3), x = min(w.map.w - 40, max(40, q.x)), y = min(w.map.h - 30, max(44, q.y)), o = satt ? .06 + sin(rt * 2) * .03 : (.95 + sin(rt * 2.4) * .06) * (1 - sin(b * pi) * .85), sx = sin(Y), cy = cos(Y); D.put(DE.shadow, x + 4, y + 6, 124, 84, C.dark, 1); this.inst('maulU', x, y, 0, 0, Y, 0, .92); this.inst('maulO', x - sx * MR * .92, y - cy * MR * .92, 11 * .92 * 1.05, -o, Y, 0, .92, null, 'YXZ'); if (satt && random() < dt * 1.4) this.part(SH.note, x, y - 10, 56, C.wert, { rt: 1, vh: 30, vx: 12, T: 1, s0: 10, s1: 18 }); }
+    if (herr) for (const a0 of this.path.ab) { const E = this.path.bis(a0), q = this.path.at(E - 34, {}), p = this.path.at(E - 40, {}), Y = atan2(p.x - q.x, p.y - q.y), satt = herr.gefressen >= herr.st.maul.cap, b = max(0, 1 - (rt - (herr._ma ?? -9)) / .3), x = min(w.map.w - 40, max(40, q.x)), y = min(w.map.h - 30, max(44, q.y)), o = satt ? .06 + sin(rt * 2) * .03 : (.95 + sin(rt * 2.4) * .06) * (1 - sin(b * pi) * .85), sx = sin(Y), cy = cos(Y); D.put(DE.shadow, x + 4, y + 6, 124, 84, C.dark, 1); this.inst('maulU', x, y, 0, 0, Y, 0, .92); this.inst('maulO', x - sx * MR * .92, y - cy * MR * .92, 11 * .92 * 1.05, -o, Y, 0, .92, null, 'YXZ'); if (satt && random() < dt * 1.4) this.part(SH.note, x, y - 10, 56, C.wert, { rt: 1, vh: 30, vx: 12, T: 1, s0: 10, s1: 18 }); }
   },
 };

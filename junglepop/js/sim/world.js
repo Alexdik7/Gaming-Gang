@@ -1,6 +1,6 @@
 // Spielsimulation ohne Bild, Ton und Uhr. Ein Schritt = 20 ms. Alles, was man sieht oder hört, entsteht aus w.ev.
 import { BAL, GELS, DIFF, tk, tkMs, HZ } from '../config.js';
-import { mapOf, LAND, SEE } from '../data/map.js';
+import { mapOf, feld, vor, BAHN, LAND, SEE } from '../data/map.js';
 import { ROUNDS, GROUP_PAUSE } from '../data/rounds.js';
 import { TOWERS, TECHNIK, HELFER, ABIL, abilsOf, slotOf, stats, blockReason, totalCost } from '../data/towers.js';
 import { FORMS, formOf, look, points, gradOf, opferWert, HALT, PTS } from '../data/endformen.js';
@@ -8,19 +8,32 @@ import { HEROES, needXp, roundXp, stage } from '../data/heroes.js';
 import { wirke, billig, warte } from '../data/wissen.js';
 import { S, E, I, H, M, hpOf, layers } from '../data/gels.js';
 import { helfer } from './helfer.js';
+import { REGELN, klasseOf } from '../data/regeln.js';
 
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
-const byProg = (a, b) => b.s - a.s || a.id - b.id;
+const byProg = (a, b) => vor(b) - vor(a) || a.id - b.id;
 
 const ang = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), OFFEN = { see: true }, wohin = type => (TOWERS[type] || HEROES[type])?.wo || '';
 export class World {
   constructor(o = {}) {
-    Object.assign(this, { tick: 0, coins: BAL.coins, diff: 'leicht', round: 1, phase: 'build', nextId: 1, seq: 0, popped: 0, rndPops: 0, abo: [], towers: [], gels: [], born: [], pend: [], rolls: [], zones: [], korb: [], dorn: [], gesch: [], dneu: 1, storm: null, sab: null, spawns: [], si: 0, ev: [], log: null, prof: null, ep: {}, held: 'kiko', wis: null, spe: 0, schild: 0, ideeT: 0, fly: BAL.fly, rounds: ROUNDS });
-    Object.assign(this, o); this.map = mapOf(o.map?.id || o.map); this.P = this.map.path; const D = DIFF[this.diff]; this.max = D.rounds; this.vf = D.v; this.wis = o.wis ? new Set(o.wis) : null; if (o.coins == null && this.hat('v00')) this.coins += 50; this.lives ??= D.lives + (this.hat('v10') ? 10 : 0);
+    Object.assign(this, { tick: 0, coins: BAL.coins, diff: 'leicht', round: 1, phase: 'build', nextId: 1, seq: 0, popped: 0, rndPops: 0, abo: [], towers: [], gels: [], born: [], pend: [], rolls: [], zones: [], korb: [], dorn: [], gesch: [], dneu: 1, storm: null, sab: null, spawns: [], si: 0, ev: [], log: null, prof: null, ep: {}, held: 'kiko', wis: null, spe: 0, schild: 0, ideeT: 0, fly: BAL.fly, rounds: ROUNDS, regel: '', kl: '' });
+    Object.assign(this, o); const Q = REGELN[this.regel]; if (!Q) this.regel = ''; else this.diff = Q.diff; const q = this.regel, D = DIFF[this.diff];
+    this.map = mapOf(o.map?.id || o.map, q === 'rueck'); this.P = this.map.path; this.weg = new Set(o.weg); this.max = D.rounds; this.vf = D.v; this.wis = o.wis && q !== 'pur' ? new Set(o.wis) : null; this.gf = q === 'halb' ? .5 : q === 'fest' ? 0 : 1; if (Q?.rounds && !o.rounds) this.rounds = Q.rounds;
+    if (o.coins == null) { if (q === 'fest') { this.coins = Q.coins; this.round = Q.ab; } else { if (this.hat('v00')) this.coins += 50; this.coins = Math.round(this.coins * (this.gf || 1)); } } this.lives ??= q === 'pur' ? 1 : D.lives + (this.hat('v10') ? 10 : 0); this.mauern();
   }
   hat(k) { return !!this.wis?.has(k); }   // Wissen gelernt?
   // Wissen des Spielers gilt sofort, auch in einer offenen Partie
-  lerne(L) { this.wis = new Set(L); this.alle(); }
+  lerne(L) { if (this.regel === 'pur') return; this.wis = new Set(L); this.alle(); }
+  // ───────── Karte: Mauern und Hindernisse ─────────
+  steht(h) { return !this.weg.has(h.id); }
+  mauern() { const M = this.map, L = [...(M.mauer || []), ...(M.hind || []).filter(h => h.mauer && this.steht(h))]; this.sicht = L.length ? feld(L, 1) : null; }
+  // Freie Bahn zwischen zwei Punkten? Mörser und Flieger kommen immer hinüber.
+  freieBahn(ax, ay, bx, by) { const F = this.sicht; if (!F) return true; const l = Math.hypot(bx - ax, by - ay); for (let d = 0; d < l;) { const f = F(ax + (bx - ax) * d / l, ay + (by - ay) * d / l); if (f < 0) return false; d += Math.max(3, f); } return true; }
+  blick(t) { if (!this.sicht || t.st.kind === 'mortar' || t.st.kind === 'plane') { t.sm = null; return; } if (t.sm?.n === this.weg.size) return; const S = t.sm = new Uint8Array(BAHN * this.P.n / 4), q = {}; S.n = this.weg.size; for (let i = 0; i < S.length; i++) { const s = i * 4; if (s > this.P.bis(s)) continue; this.P.at(s, q); S[i] = this.freieBahn(t.x, t.y, q.x, q.y) ? 1 : 0; } }
+  sieht(t, g) { return !t?.sm || !!t.sm[g.s / 4 | 0]; }
+  // Hindernis gegen Münzen wegräumen
+  hindernis(x, y) { return (this.map.hind || []).find(h => this.steht(h) && h.f(x, y) < 14); }
+  c_raeumen({ id }) { const h = (this.map.hind || []).find(h => h.id === id && this.steht(h)), c = h && this.price(h.c); if (!h || this.over() || this.coins < c) return false; this.coins -= c; this.weg.add(id); this.mauern(); this.alle(); for (const t of this.towers) t.sl = null; this.emit('raeumt', { h, c }); return true; }
   price(c) { const f = DIFF[this.diff].cost; return f === 1 ? c : Math.round(c * f / 5) * 5; }
   // Preis eines Affen bzw. Ausbaus: Gewürzroute und Koralle machen alles auf dem Wasser billiger, Professor Zwirbel die Technik an der Stelle x, y
   cost(type, c = (TOWERS[type] || HEROES[type])?.cost, x, y) { const h = this.hero(), W = h?.st.werk, r = (TOWERS[type]?.wo && this.towers.some(t => t.st.rabatt)) || (W?.rab && TECHNIK.has(type) && (W.alle || (x != null && d2(h.x, h.y, x, y) <= h.st.R ** 2))); const k = billig(this.wis, type, !!HEROES[type]), g = r ? c * .9 : c; return k === 1 ? this.price(g) : Math.round(g * k * DIFF[this.diff].cost / 5) * 5; }
@@ -35,7 +48,7 @@ export class World {
       if (F && this.nass(t)) { eil += F.eil; st.R += F.R; if (F.see) for (const o of [st, st.speer, st.kan]) if (o) o.see = true; if (F.Z) { if (st.kind === 'boot') st.n += F.Z; for (const [o, k] of [[st.haken, 'n'], [st.speer, 'Z'], [st.netz, 'Z']]) if (o) o[k] += F.Z; } }
     }
     const [he, hm] = this.segen(t, st); eil += he; mehr += hm; if (t.type === 'obst' && this.towers.some(o => o.type === 'obst' && o.tiers[2] >= 5)) { const m = v => Math.round(v * 1.25); if (st.korb) st.korb = { ...st.korb, m: m(st.korb.m) }; if (st.bank) st.bank = { ...st.bank, ein: m(st.bank.ein) }; st.geld = m(st.geld); }
-    if (t.idee > this.tick) { if (st.R < 1000) st.R = Math.round(st.R * 1.2); for (const o of [st, st.speer, st.kan]) if (o) o.see = true; } t.eil = eil; t.mehr = mehr; t.st = st;
+    if (t.idee > this.tick) { if (st.R < 1000) st.R = Math.round(st.R * 1.2); for (const o of [st, st.speer, st.kan]) if (o) o.see = true; } t.eil = eil; t.mehr = mehr; t.st = st; this.blick(t);
   }
   // Reihenfolge: Held, Älteste, Bastler, dann alle anderen. So rechnet jeder mit den fertigen Werten derer, die ihn stärken.
   alle() { const F = t => t.hero ? 0 : t.type === 'dorf' ? 1 : t.type === 'bastler' ? 2 : 3, L = [...this.towers].sort((a, b) => F(a) - F(b)); for (const t of L) this.setze(t); }
@@ -47,16 +60,18 @@ export class World {
   // Warum geht der Platz nicht? '' = frei. Jede Art hat ihren Grund: Land (ohne Angabe), 'see' nur Wasser, 'ufer' beides.
   why(x, y, type) {
     const M = this.map, R = BAL.towerR, wo = wohin(type); if (x < R || y < R || x > M.w - R || y > M.h - R) return 'Zu nah am Rand'; if (this.P.dist(x, y) < BAL.pathGap - 1e-6) return 'Zu nah am Weg';
-    if (M.fels && M.stein(x, y) < R * .6) return 'Hier ist Fels'; const n = M.nass ? M.see(x, y) : 1e3; if (wo === 'see' ? n > -SEE : !wo && n < LAND) return wo ? 'Nur auf Wasser' : n < 0 ? 'Hier ist Wasser' : 'Zu nah am Wasser';
+    if (M.fels && M.stein(x, y) < R * .6) return M.id === 'pilz' ? 'Hier wächst ein Pilz' : M.id === 'dorf' ? 'Hier steht ein Baumhaus' : 'Hier ist Fels'; if (M.mauer && M.wand(x, y) < R * .6) return 'Hier steht eine Mauer'; if (M.hind) for (const h of M.hind) if (this.steht(h) && h.f(x, y) < R * .6) return h.n + ' im Weg'; const n = M.nass ? M.see(x, y) : 1e3; if (wo === 'see' ? n > -SEE : !wo && n < LAND) return wo ? 'Nur auf Wasser' : n < 0 ? 'Hier ist Wasser' : 'Zu nah am Wasser';
     for (const t of this.towers) if (d2(t.x, t.y, x, y) < BAL.towerGap * BAL.towerGap - 1e-6) return 'Zu nah an einem Affen';
     return '';
   }
+  // Erlaubt die Sonderregel diesen Affen?
+  darf(type) { return HEROES[type] ? this.regel !== 'pur' : !this.kl || klasseOf(type) === this.kl; }
   canPlace(x, y, type) { return !this.why(x, y, type); }
   snap(x, y, type) { if (this.canPlace(x, y, type)) return [x, y]; for (let r = 2; r <= BAL.snap; r += 2) for (let k = 0; k < 24; k++) { const a = k / 24 * 6.28318, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (this.canPlace(X, Y, type)) return [X, Y]; } return null; }
   over() { return this.phase === 'won' || this.phase === 'lost'; }
   tower(id) { return this.towers.find(t => t.id === id); }
   c_build({ type, x, y }) {
-    const he = HEROES[type], c = this.cost(type, undefined, x, y); if (!c || this.over() || this.coins < c || (he && this.hero()) || !this.canPlace(x, y, type)) return 0;
+    const he = HEROES[type], c = this.cost(type, undefined, x, y); if (!c || this.over() || this.coins < c || (he && this.hero()) || !this.darf(type) || !this.canPlace(x, y, type)) return 0; if (!he && this.regel === 'klasse') this.kl ||= klasseOf(type);
     this.coins -= c; const t = { id: this.nextId++, type, x, y, tiers: [0, 0, 0], mode: 'first', paid: c, pops: 0, cool: 0, cnt: 0, beat: 0, dir: 0 }; if (he) { Object.assign(t, { hero: true, lvl: 1, xp: 0 }); this.held = type; } this.setze(t);
     if (t.st.kind === 'jet') t.mode = 'finger'; this.vorgabe(t); this.towers.push(t); if (he || HELFER.has(type)) this.alle(); this.emit('build', { t }); if (he && this.hat('h00')) this.gain(t, needXp(2)); return t.id;
   }
@@ -81,8 +96,8 @@ export class World {
   // Zielpunkt des Mörsers, Richtung des Strahls oder Mitte der Flugbahn. Ohne Zutun: naheliegende Vorgabe.
   vorgabe(t) {
     const k = t.st.kind; if (k === 'plane') { if (t.ax == null) this.setAim(t, t.x, t.y); t.fx = t.x; t.fy = t.y; t.fa = -Math.PI / 2; t.fh = 0; } if (t.ax != null || (k !== 'mortar' && k !== 'jet')) return; let b = 0, bv = -1; const q = {};
-    if (k === 'mortar') { for (let s = 30; s < this.P.len - 30; s += 6) { this.P.at(s, q); const d = -d2(q.x, q.y, t.x, t.y); if (bv === -1 || d > bv) { bv = d; b = s; } } this.P.at(b, q); return this.setAim(t, q.x, q.y); }
-    for (let i = 0; i < 90; i++) { const a = i / 90 * 2 * Math.PI, ux = Math.cos(a), uy = Math.sin(a); let v = 0, far = 0; for (let s = 0; s < this.P.len; s += 12) { this.P.at(s, q); const dx = q.x - t.x, dy = q.y - t.y, al = dx * ux + dy * uy; if (al > 0 && al < t.st.R && Math.abs(dx * uy - dy * ux) < 14) { v++; far = Math.max(far, al); } } if (v > bv) { bv = v; b = [a, far]; } } this.setAim(t, t.x + Math.cos(b[0]) * b[1], t.y + Math.sin(b[0]) * b[1]); t.dir = b[0];
+    if (k === 'mortar') { for (const s of this.P.schritte(30, 30, 6)) { this.P.at(s, q); const d = -d2(q.x, q.y, t.x, t.y); if (bv === -1 || d > bv) { bv = d; b = s; } } this.P.at(b, q); return this.setAim(t, q.x, q.y); }
+    for (let i = 0; i < 90; i++) { const a = i / 90 * 2 * Math.PI, ux = Math.cos(a), uy = Math.sin(a); let v = 0, far = 0; for (const s of this.P.schritte(0, 0, 12)) { this.P.at(s, q); const dx = q.x - t.x, dy = q.y - t.y, al = dx * ux + dy * uy; if (al > 0 && al < t.st.R && Math.abs(dx * uy - dy * ux) < 14) { v++; far = Math.max(far, al); } } if (v > bv) { bv = v; b = [a, far]; } } this.setAim(t, t.x + Math.cos(b[0]) * b[1], t.y + Math.sin(b[0]) * b[1]); t.dir = b[0];
   }
   setAim(t, x, y) { const F = t.st.flug, mx = F ? F.rx : 0, my = F ? F.ry : 0; t.ax = clamp(x, mx, this.map.w - mx); t.ay = clamp(y, my, this.map.h - my); }
   c_aim({ id, x, y }) { const t = this.tower(id); if (!t?.st.aim || this.over()) return false; this.setAim(t, x, y); return true; }
@@ -91,7 +106,7 @@ export class World {
   c_finger({ x, y }) { const L = this.jets(); for (const t of L) this.setAim(t, x, y); return L.length > 0; }
   sellValue(t) { const f = this.hat('v01') ? .75 : BAL.sellBack; return Math.floor(t.paid * (this.kreis(t)[0]?.verk ? Math.max(f, .9) : f) + 1e-9); }
   c_sell({ id }) {
-    const t = this.tower(id); if (!t || this.over()) return false; this.coins += this.sellValue(t); this.remove(t);
+    const t = this.tower(id); if (!t || this.over() || this.regel === 'pur') return false; this.coins += this.sellValue(t); this.remove(t);
     this.emit('sell', { t }); return true;
   }
   remove(t) { this.towers.splice(this.towers.indexOf(t), 1); this.hWeg(t); const f = o => o.t !== t && o.t?.chef !== t; for (const p of this.pend) if (p.t === t) this.unreserve(p); this.pend = this.pend.filter(f); this.rolls = this.rolls.filter(f); this.zones = this.zones.filter(f); if (this.storm?.t === t) this.storm = null; if (this.sab?.t === t) this.sab = null; if (t.hero || HELFER.has(t.type)) this.alle(); this.aboFix(); }
@@ -151,20 +166,20 @@ export class World {
     if (id === 'gewand') { t.robe = this.tick + tk(10); t.cool = Math.min(t.cool, 1); return true; }
     if (id === 'sturz') { const K = t.st, q = t.dust / 100, st = { dt: 0, see: true, bx: 4, pre: 0, D: Math.round(K.sturz.D * (t.robe > this.tick ? 2 : 1)), F: K.sturz.F, Z: K.sturz.Z, art: 'sturz' }, used = new Set(), n = Math.round(4 + K.sterne * 2 * q); t.dust = 0; t.los = false; for (let i = 0; i < n; i++) this.later(tk(.2) + tk(i * .09), { t, f: 'sturz', st, i, used }); return true; }
     if (id === 'feuer') { t.rage = this.tick + tk(L >= 14 ? 9 : 6); t.cool = Math.min(t.cool, 1); return true; }
-    if (id === 'riese') { this.rolls.push({ t, D: L >= 17 ? 24 : 12, bx: 8, dt: 0, Z: 999, add: 0, s: this.P.len, end: 0, v: 620, hit: new Set(), big: 9, id: this.seq++ }); this.emit('roll', { r: this.rolls.at(-1) }); return true; }
+    if (id === 'riese') { this.vonHinten({ t, D: L >= 17 ? 24 : 12, bx: 8, v: 620, big: 9 }); return true; }
     if (id === 'chili') { const vol = { used: new Set() }, D = L >= 20 ? 8 : L >= 13 ? 4 : L >= 7 ? 3 : 2, st = { D, first: 0, pre: 0, F: 54, Z: 10, dt: H, bx: 2, see: true, art: 'chili', burn: { F: 42, D: L >= 11 ? 2 : 1, n: 4, gap: tk(.5), Z: 12 } }, n = L >= 14 ? 22 : 12; for (let i = 0; i < n; i++) this.later(tk(.12) + tk(i * .11), { t, f: 'schauer', st, i, vol }); return true; }
-    if (id === 'drache') { this.rolls.push({ t, D: L >= 17 ? 40 : 14, bx: 10, dt: 0, Z: 999, add: 0, s: this.P.len, end: 0, v: 400, hit: new Set(), big: 11, drache: 1, id: this.seq++ }); this.emit('roll', { r: this.rolls.at(-1) }); return true; }
+    if (id === 'drache') { this.vonHinten({ t, D: L >= 17 ? 40 : 14, bx: 10, v: 400, big: 11, drache: 1 }); return true; }
     if (id === 'mann') { const u = this.tick + tk(L >= 14 ? 15 : 10); for (const o of this.towers) { o.mf = this.nass(o) ? .6 : .2; o.mann = u; } return true; }
     if (id === 'woge') { this.later(tk(.1), { t, f: 'welle', P: { D: L >= 17 ? 14 : 5, bx: L >= 17 ? 6 : 4, push: 420, gross: 1 } }); return true; }
     if (id === 'idee') { const u = this.tick + tk(L >= 14 ? 12 : 8); for (const o of this.towers) if (d2(o.x, o.y, t.x, t.y) <= t.st.R ** 2) o.idee = u; this.ideeT = u; this.alle(); return true; }
-    if (id === 'wunder') { const z = (Math.imul(this.tick + 77, 2654435761) ^ Math.imul(this.popped + t.cnt, 40503)) >>> 7, art = ['geld', 'leben', 'blitz'][z % 3], v = L >= 17, m = art === 'geld' ? (v ? 1200 : 500) : art === 'leben' ? (v ? 25 : 10) : 0; this.emit('wunder', { t, art, m }); if (art === 'geld') { this.coins += m; t.eins = (t.eins || 0) + m; } else if (art === 'leben') this.lives += m; else this.later(tk(.35), { t, f: 'blitzwelle', D: v ? 30 : 12 }); return true; }
+    if (id === 'wunder') { const z = (Math.imul(this.tick + 77, 2654435761) ^ Math.imul(this.popped + t.cnt, 40503)) >>> 7, art = ['geld', 'leben', 'blitz'][z % 3], v = L >= 17, m = art === 'geld' ? (v ? 1200 : 500) : art === 'leben' ? (v ? 25 : 10) : 0; this.emit('wunder', { t, art, m }); if (art === 'geld') { this.verdient(t, m); } else if (art === 'leben') this.heil(m); else this.later(tk(.35), { t, f: 'blitzwelle', D: v ? 30 : 12 }); return true; }
     if (id === 'sabo') { this.sab = { t, until: Math.max(this.sab?.until || 0, this.tick) + tk(P.t), f: P.f }; if (P.big) for (const g of this.gels.slice()) { if (GELS[g.c].big) this.hit(g, Math.ceil(g.hp * P.big), t, { by: 'schatten' }); else if (g.fo && g.c > 9 && !g.dead) { g.hp = Math.ceil(g.hp / 2); } g.fo = false; } this.sweep(); return true; }
-    if (id === 'post') { const L = this.towers.flatMap(o => abilsOf(o).filter(k => k !== 'post' && o[slotOf(k)] > 0).map(k => [o, slotOf(k), k])).sort((a, b) => b[0][b[1]] - a[0][a[1]]).slice(0, P.n); for (const [o, s] of L) o[s] = 0; this.coins += P.m; this.emit('post', { t, m: P.m, ids: L.map(q => q[2]) }); return true; }
+    if (id === 'post') { const L = this.towers.flatMap(o => abilsOf(o).filter(k => k !== 'post' && o[slotOf(k)] > 0).map(k => [o, slotOf(k), k])).sort((a, b) => b[0][b[1]] - a[0][a[1]]).slice(0, P.n); for (const [o, s] of L) o[s] = 0; this.geld(P.m); this.emit('post', { t, m: P.m, ids: L.map(q => q[2]) }); return true; }
     if (id === 'welle') { for (let i = 0; i < P.n; i++) this.later(tk(.1) + tk(i * 1.3), { t, f: 'welle', P }); return true; }
     if (id === 'teppich') { t.tep = { s: -1, i: 0, two: !!P.two, n: P.n / (P.two ? 2 : 1), st: { D: P.D, F: P.F, Z: P.Z, bx: P.bx, dt: E, pre: 0, see: true, mel: 1 } }; return true; }
-    if (id === 'trommelf') { const st = { D: P.D, F: P.F, Z: P.Z, bx: 3, dt: E, pre: 0, see: true, size: 3 }, used = new Set(); let a = this.P.len, z = 0; for (const g of this.gels) { a = Math.min(a, g.s); z = Math.max(z, g.s); } z = Math.min(this.P.len, z + 90); for (let i = 0; i < P.n; i++) this.later(tk(.1) + tk(i * P.gap), { t, f: 'trommelf', st, used, i, s: L >= 5 ? null : z - (z - a) * i / (P.n - 1) }); return true; }
+    if (id === 'trommelf') { const st = { D: P.D, F: P.F, Z: P.Z, bx: 3, dt: E, pre: 0, see: true, size: 3 }, used = new Set(); const g0 = [...this.gels].sort(byProg)[0], w0 = g0 ? this.P.von(g0.s) : 0, len = this.P.bis(w0); let a = len, z = w0; for (const g of this.gels) if (this.P.von(g.s) === w0) { a = Math.min(a, g.s); z = Math.max(z, g.s); } z = Math.min(len, z + 90); for (let i = 0; i < P.n; i++) this.later(tk(.1) + tk(i * P.gap), { t, f: 'trommelf', st, used, i, s: L >= 5 ? null : z - (z - a) * i / (P.n - 1) }); return true; }
     if (id === 'enter') { const L = this.gels.filter(g => !g.dead && !g.zug).sort((a, b) => b.c - a.c || b.hp - a.hp || byProg(a, b)).slice(0, P.n); this.emit('enter', { t, gs: L, dur: tk(P.t) }); for (const g of L) this.later(this.fly ? tk(.3) : 0, { now: 1, t, f: 'enter', g, P }); return true; }
-    if (id === 'fang') { let m = null; for (const g of this.gels) if (!g.dead && !g.zug && g.c <= P.max && (!m || g.c > m.c || (g.c === m.c && g.s > m.s))) m = g; if (!m) { t[k] = 0; return false; } if (P.D) this.hit(m, P.D, t, { by: 'angler' }); this.sweep(); if (!m.dead) this.zieh(m, 0, Math.max(700, m.s / 1.1), 1); this.emit('fang', { t, g: m }); return true; }
+    if (id === 'fang') { let m = null; for (const g of this.gels) if (!g.dead && !g.zug && g.c <= P.max && (!m || g.c > m.c || (g.c === m.c && vor(g) > vor(m)))) m = g; if (!m) { t[k] = 0; return false; } if (P.D) this.hit(m, P.D, t, { by: 'angler' }); this.sweep(); if (!m.dead) this.zieh(m, 0, Math.max(700, vor(m) / 1.1), 1); this.emit('fang', { t, g: m }); return true; }
     if (id === 'klang') for (let i = 0; i < P.n; i++) this.later(i * tk(.5), { t, f: 'surge', x: t.x, y: t.y, R: t.st.R, P });
     else if (id === 'winter') { const S = this.storm; if (S) { S.left += P.n; S.until += tk(P.n); S.f = Math.max(S.f, P.f); } else this.storm = { t, left: P.n, next: this.tick, until: this.tick + tk(P.n), f: P.f }; }
     else { const vol = { used: new Set(), side: new Map() }, st = { D: P.D, first: 0, sec: P.sec, pre: P.pre, F: P.F, Z: P.Z, size: 0, rocket: id === 'salve' ? L : 0, dt: id === 'schauer' ? H : id === 'salve' ? S | E : 0, bx: id === 'regen' ? 1 : id === 'schauer' ? 2 : 4, see: true, burn: id === 'schauer' ? { F: 46, D: 1, n: 3, gap: tk(.5), Z: 10 } : null }; for (let i = 0; i < P.n; i++) this.later(tk(.12) + tk(i * P.gap), { t, f: id, st, i, vol }); }
@@ -177,19 +192,19 @@ export class World {
   // Prallt Schadensart b (Bits) an diesem Gelee ab?  st = Werte des Affen; Getarnte trifft nur, wer sie sieht.
   imm(g, b) { const i = g.c > 6 ? GELS[g.c].im : 0; return !!(i && b && (i & b) === b); }
   left(g) { return g.c <= 6 ? g.c : g.hp; }
-  inRange(x, y, R, st) { const r = R * R, o = [], all = !st || st.see; for (const g of this.gels) if (!g.dead && (all || !g.cam) && d2(g.x, g.y, x, y) <= r) o.push(g); return o; }
+  inRange(x, y, R, st, t) { const r = R * R, o = [], all = !st || st.see; for (const g of this.gels) if (!g.dead && (all || !g.cam) && d2(g.x, g.y, x, y) <= r && (!t || this.sieht(t, g))) o.push(g); return o; }
   target(t, R, skip, m = t.mode, st = t.st) {
     let b = null, bv = 0, spare = null, sv = 0; const r = R * R;
     for (const g of this.gels) {
-      if (g.dead || (g.cam && !st.see)) continue; const d = d2(g.x, g.y, t.x, t.y); if (d > r) continue;
-      const v = m === 'first' ? g.s : m === 'last' ? -g.s : m === 'close' ? -d : g.c;
-      const better = (o, ov) => !o || v > ov || (v === ov && (g.s > o.s || (g.s === o.s && g.id < o.id)));
+      if (g.dead || (g.cam && !st.see)) continue; const d = d2(g.x, g.y, t.x, t.y); if (d > r || !this.sieht(t, g)) continue;
+      const v = m === 'first' ? vor(g) : m === 'last' ? -vor(g) : m === 'close' ? -d : g.c;
+      const better = (o, ov) => !o || v > ov || (v === ov && (vor(g) > vor(o) || (vor(g) === vor(o) && g.id < o.id)));
       if (g.res >= (g.c <= 6 ? g.c : g.hp) || (skip && skip.has(g)) || (st.dt && !this.offen(t) && this.imm(g, st.dt))) { if (better(spare, sv)) { spare = g; sv = v; } } else if (better(b, bv)) { b = g; bv = v; }
     }
     return b || spare;
   }
-  area(x, y, F, Z, main, skip, st) { const L = this.inRange(x, y, F, st).filter(g => g !== main && !(skip && skip.has(g))).sort(byProg); if (main && !main.dead && d2(main.x, main.y, x, y) <= (F + 2) ** 2) L.unshift(main); L.length = Math.min(L.length, Z); return L; }
-  lead(g, dt) { if (dt <= 0 || g.zug) return g.s; const free = Math.max(0, dt - Math.max(0, g.stopT - this.tick)); return Math.min(this.P.len, g.s + GELS[g.c].v * this.vf / HZ * free * (1 - this.slowOf(g))); }
+  area(x, y, F, Z, main, skip, st, t) { const L = this.inRange(x, y, F, st, t).filter(g => g !== main && !(skip && skip.has(g))).sort(byProg); if (main && !main.dead && d2(main.x, main.y, x, y) <= (F + 2) ** 2) L.unshift(main); L.length = Math.min(L.length, Z); return L; }
+  lead(g, dt) { if (dt <= 0 || g.zug) return g.s; const free = Math.max(0, dt - Math.max(0, g.stopT - this.tick)); return Math.min(this.P.bis(g.s), g.s + GELS[g.c].v * this.vf / HZ * free * (1 - this.slowOf(g))); }
 
   // Schaden: entfernt bis zu D Schichten bzw. zehrt an der Hülle, zahlt aus, verbraucht Risse. o.dt Schadensart, o.bx Faktor gegen Brocken.
   hit(g, D, t, o = {}) {
@@ -210,17 +225,21 @@ export class World {
   // Hülle platzt: der erste Inhalt bleibt dasselbe Objekt, die anderen rutschen dahinter heraus. Restschaden trifft den ersten.
   burst(g, rest, t, o) {
     const c = g.c, K = GELS[c].kids, big = GELS[c].big; this.pay(big ? 12 * big * big : c >= 10 ? 3 : 1); this.emit('burst', { g, c, x: g.x, y: g.y });
-    K.forEach((k, i) => { const q = i ? { ...g, id: this.nextId++, slow: g.slow.slice(), mark: null, res: 0, dead: false, zug: null, brT: 0, _a: null } : g; q.c = q.low = q.top = k; q.hp = q.hp0 = hpOf(k, g.fo); if (i) { q.s = Math.max(0, g.s - i * (big ? 26 : 13)); this.P.at(q.s, q); this.born.push(q); } });
+    K.forEach((k, i) => { const q = i ? { ...g, id: this.nextId++, slow: g.slow.slice(), mark: null, res: 0, dead: false, zug: null, brT: 0, _a: null } : g; q.c = q.low = q.top = k; q.hp = q.hp0 = this.hp(k, g.fo); if (i) { q.s = Math.max(this.P.von(g.s), g.s - i * (big ? 26 : 13)); this.P.at(q.s, q); this.born.push(q); } });
     if (rest > 0 && !big) this.hit(g, rest, t, { ...o, direct: false });
   }
-  pay(n) { if (!n) return; const e = BAL.payEvery(this.round), a = Math.floor(this.rndPops / e); this.rndPops += n; this.popped += n; this.coins += Math.floor(this.rndPops / e) - a; }
+  // Alle Münzen außer dem Verkaufserlös laufen hier durch: „Halbes Geld“ und „Volle Kasse“
+  geld(m) { m = Math.round(m * this.gf); this.coins += m; return m; }
+  heil(n) { if (this.regel !== 'pur') this.lives += n; }
+  hp(c, f) { return hpOf(c, f) * (this.regel === 'zaeh' && GELS[c].big ? 2 : 1); }
+  pay(n) { if (!n) return; const e = BAL.payEvery(this.round) / (this.gf || 1e-9), a = Math.floor(this.rndPops / e); this.rndPops += n; this.popped += n; this.coins += Math.floor(this.rndPops / e) - a; }
   stop(g, dt, max = tk(BAL.stopMax)) { if (g.dead || GELS[g.c].big || this.tick < g.stopT || this.tick < g.guardT) return; g.stopT = this.tick + Math.min(dt, max); g.guardT = g.stopT + tk(BAL.stopGuard); }
   slow(g, s) { if (g.dead) return; const L = g.slow; for (const o of L) if (o.f === s.f) { o.until = Math.max(o.until, this.tick + s.t); return; } L.push({ f: s.f, until: this.tick + s.t }); }
   slowOf(g) { let f = 0; for (const o of g.slow) if (o.until > this.tick && o.f > f) f = o.f; for (const z of this.zones) if (z.f > f && d2(z.x, z.y, g.x, g.y) <= z.F * z.F) f = z.f; if (this.storm && f < this.storm.f) f = this.storm.f; if (f && GELS[g.c].big) f *= BAL.bigSlow; if (this.sab && f < this.sab.f) f = this.sab.f; return f; }
   mark(g, M, t) { if (g.dead) return; const o = g.mark, u = this.tick + M.t; if (o && o.until > this.tick && (o.add > M.add || (o.add === M.add && o.max > M.n))) return; g.mark = { n: o && o.until > this.tick && o.add === M.add && o.max === M.n ? Math.max(o.n, M.n) : M.n, max: M.n, add: M.add, until: u, sp: M.sp, t }; }
   // Zuckerguss und Nachwachsen abziehen
   peel(g) { if (g.dead) return; if (g.fo && g.c > 9) g.hp = Math.max(1, Math.ceil(g.hp / 2)); g.fo = g.re = false; }
-  push(g, d, all) { if (!g.dead && !g.zug && this.lose(g) && (all || !GELS[g.c].big)) { g.rk = (g.rk || 0) + Math.min(d, g.s); g.s = Math.max(0, g.s - d); this.P.at(g.s, g); } }
+  push(g, d, all) { if (!g.dead && !g.zug && this.lose(g) && (all || !GELS[g.c].big)) { const v = this.P.von(g.s); g.rk = (g.rk || 0) + Math.min(d, g.s - v); g.s = Math.max(v, g.s - d); this.P.at(g.s, g); } }
 
   // ───────── Angriffe ─────────
   attack(t) {
@@ -241,8 +260,8 @@ export class World {
   // Doppeldecker: fliegt seine Bahn, dem stärksten Gelee nach oder den Bombenteppich
   flug(t, T) {
     const K = t.st.flug, C = t.tep; let x, y, v = K.v * 1.35 / HZ; t.fh = Math.min(1, t.fh + 1.6 / HZ);
-    if (C && C.s >= 0) { C.s = Math.max(0, C.s - this.P.len / HZ / 3.6); const q = this.P.at(C.s, {}); t.fx = q.x; t.fy = q.y; while (C.i < C.n && C.s <= this.P.len * (1 - (C.i + .5) / C.n)) { const s = this.P.len * (1 - (C.i + .5) / C.n), p = this.P.at(s, {}), z = this.P.at(Math.max(0, s - 6), {}), l = Math.hypot(p.x - z.x, p.y - z.y) || 1, nx = (p.y - z.y) / l, ny = (z.x - p.x) / l; C.i++; for (const o of C.two ? [-36, 36] : [0]) this.abwurf(t, C.st, p.x + nx * o, p.y + ny * o); } if (C.s <= 0) t.tep = null; return; }
-    if (C) { const q = this.P.at(this.P.len, {}); x = q.x; y = q.y; v = 1500 / HZ; if (d2(x, y, t.fx, t.fy) <= v * v) C.s = this.P.len; }
+    if (C && C.s >= 0) { C.s = Math.max(0, C.s - this.P.len / HZ / 3.6); const w0 = C.w || 0; const q = this.P.at(w0 + C.s, {}); t.fx = q.x; t.fy = q.y; while (C.i < C.n && C.s <= this.P.len * (1 - (C.i + .5) / C.n)) { const s = this.P.len * (1 - (C.i + .5) / C.n), p = this.P.at(w0 + s, {}), z = this.P.at(w0 + Math.max(0, s - 6), {}), l = Math.hypot(p.x - z.x, p.y - z.y) || 1, nx = (p.y - z.y) / l, ny = (z.x - p.x) / l; C.i++; for (const o of C.two ? [-36, 36] : [0]) this.abwurf(t, C.st, p.x + nx * o, p.y + ny * o); } if (C.s <= 0) t.tep = null; return; }
+    if (C) { if (C.w == null) { const n = this.P.ab.map(a => this.gels.filter(g => this.P.von(g.s) === a).length); C.w = n[1] > n[0] ? BAHN : 0; } const q = this.P.at(C.w + this.P.len, {}); x = q.x; y = q.y; v = 1500 / HZ; if (d2(x, y, t.fx, t.fy) <= v * v) C.s = this.P.len; }
     else {
       t.fa += K.v / (K.jagd ? 60 : (K.rx + K.ry) / 2) / HZ; let g = K.jagd && t.jg && !t.jg.dead && T % 25 ? t.jg : null; if (K.jagd && !g) g = t.jg = this.target(t, 3000, null, 'strong');
       if (g) { x = g.x + Math.cos(t.fa) * 52; y = g.y + Math.sin(t.fa) * 34; v *= 1.5; } else { x = t.ax + Math.cos(t.fa) * K.rx; y = t.ay + Math.sin(t.fa) * K.ry; }
@@ -284,27 +303,27 @@ export class World {
   // Angler: Schnur, Speer und Netz, je nachdem, was er hat
   angel(t, st) {
     const g0 = this.target(t, st.R); if (!g0) return false; this.pause(t, st.I); t.cnt++; t.dir = Math.atan2(g0.y - t.y, g0.x - t.x); const H = st.haken, F = this.fly;
-    if (H) { const used = new Set(), gs = []; for (let i = 0; i < H.n; i++) { let g = null, bv = -1; if (H.zug) { for (const q of this.gels) if (!q.dead && !used.has(q) && (st.see || !q.cam) && this.ziehbar(q) && d2(q.x, q.y, t.x, t.y) <= st.R * st.R && q.s > bv) { bv = q.s; g = q; } } g ||= this.target(t, st.R, used); if (!g || used.has(g)) break; used.add(g); gs.push(g); }
+    if (H) { const used = new Set(), gs = []; for (let i = 0; i < H.n; i++) { let g = null, bv = -1; if (H.zug) { for (const q of this.gels) if (!q.dead && !used.has(q) && (st.see || !q.cam) && this.ziehbar(q) && d2(q.x, q.y, t.x, t.y) <= st.R * st.R && vor(q) > bv && this.sieht(t, q)) { bv = vor(q); g = q; } } g ||= this.target(t, st.R, used); if (!g || used.has(g)) break; used.add(g); gs.push(g); }
       const dt = F ? tk(.2) : 0; this.emit('angel', { t, gs, dt, zug: H.zug ? H.zug.bis || 'd' : '' }); for (const g of gs) this.later(dt, { now: 1, t, f: 'haken', st, g }); }
     if (st.speer) { const K = st.speer, g = this.target(t, st.R, null, t.mode, K); if (g) { const dt = F ? Math.max(3, Math.ceil(Math.hypot(g.x - t.x, g.y - t.y) / 1100 * HZ)) : 0; this.emit('speer', { t, g, dt, x: g.x, y: g.y, R: st.R }); this.later(dt, { now: 1, t, f: 'speer', st, g }); } }
-    if (st.netz && (!H || t.cnt % 2 || !H.zug)) { const K = st.netz, L = this.inRange(t.x, t.y, st.R, st).filter(g => !GELS[g.c].big && this.tick >= g.guardT); let m = null, bv = 0; for (const g of L) { let v = 0; for (const q of L) if (d2(q.x, q.y, g.x, g.y) <= K.F * K.F) v++; if (v > bv || (v === bv && m && g.s > m.s)) { bv = v; m = g; } } m ||= g0; const dt = F ? tk(.3) : 0, s = this.lead(m, dt), q = this.P.at(s, {}); this.emit('netz', { t, x: q.x, y: q.y, dt, F: K.F }); this.later(dt, { now: 1, t, f: 'netz', K, x: q.x, y: q.y }); }
+    if (st.netz && (!H || t.cnt % 2 || !H.zug)) { const K = st.netz, L = this.inRange(t.x, t.y, st.R, st, t).filter(g => !GELS[g.c].big && this.tick >= g.guardT); let m = null, bv = 0; for (const g of L) { let v = 0; for (const q of L) if (d2(q.x, q.y, g.x, g.y) <= K.F * K.F) v++; if (v > bv || (v === bv && m && g.s > m.s)) { bv = v; m = g; } } m ||= g0; const dt = F ? tk(.3) : 0, s = this.lead(m, dt), q = this.P.at(s, {}); this.emit('netz', { t, x: q.x, y: q.y, dt, F: K.F }); this.later(dt, { now: 1, t, f: 'netz', K, x: q.x, y: q.y }); }
     return true;
   }
   // Jedes Gelee lässt sich zusammen höchstens anderthalb Weglängen zurückbringen, danach steht es fest. Sonst könnte eine Runde ewig dauern.
   lose(g) { return !(g.rk > this.P.len * 1.5); }
   ziehbar(g) { return this.lose(g) && !GELS[g.c].big && !g.zug && !(g.zugT > this.tick); }
   // Zurückziehen: das Gelee rutscht den Weg entlang bis zur Stelle s. luft = es fliegt im Bogen.
-  zieh(g, s, v, luft) { if (g.dead) return; g.rk = (g.rk || 0) + Math.max(0, g.s - s); g.zug = { to: Math.max(0, s), v, von: g.s, luft }; g.stopT = Math.min(g.stopT, this.tick); }
+  zieh(g, s, v, luft) { if (g.dead) return; s = Math.max(this.P.von(g.s), s); g.rk = (g.rk || 0) + Math.max(0, g.s - s); g.zug = { to: s, v, von: g.s, luft }; g.stopT = Math.min(g.stopT, this.tick); }
   fangen(t, K, x, y, L, dur = K.t) { let n = 0; for (const g of L) { if (GELS[g.c].big || g.zug) continue; const frei = this.tick >= g.guardT || g.stopT <= this.tick; this.hit(g, K.D, t, { by: 'angler', dt: K.dt }); if (g.dead || !frei) continue; this.stop(g, dur, dur); if (g.stopT > this.tick) { g.netz = g.stopT; n++; if (K.zap) for (let i = 1; i <= Math.round(dur / HZ * 2); i++) this.later(i * tk(.5), { t, f: 'zap', g, D: K.zap / 2 }); } } return n; }
   // Spinnerin der See: drei Netze liegen auf dem Weg in Reichweite. Jedes Gelee hängt je Netz einmal fest.
   netze(t) {
-    const K = t.st.netz; if (!t.ntz) { const q = {}, S = []; for (let s = 20; s < this.P.len - 20; s += 8) { this.P.at(s, q); if (d2(q.x, q.y, t.x, t.y) <= t.st.R ** 2) S.push(s); } const n = Math.min(K.liegt, S.length); t.ntz = Array.from({ length: n }, (_, i) => { const s = S[Math.floor(S.length * (n - i - .35) / n)], p = this.P.at(s, {}); return { s, x: p.x, y: p.y, id: t.id * 10 + i }; }); }
+    const K = t.st.netz; if (!t.ntz) { const q = {}, S = []; for (const s of this.P.schritte(20, 20, 8)) { this.P.at(s, q); if (d2(q.x, q.y, t.x, t.y) <= t.st.R ** 2 && this.sieht(t, { s })) S.push(s); } const n = Math.min(K.liegt, S.length); t.ntz = Array.from({ length: n }, (_, i) => { const s = S[Math.floor(S.length * (n - i - .35) / n)], p = this.P.at(s, {}); return { s, x: p.x, y: p.y, id: t.id * 10 + i }; }); }
     for (const N of t.ntz) { const L = this.gels.filter(g => !g.dead && !g.zug && g.c < 12 && Math.abs(g.s - N.s) < 9 && !(g.nz === N.id)); if (!L.length) continue; for (const g of L) g.nz = N.id; if (this.fangen(t, K, N.x, N.y, L)) this.emit('fangt', { x: N.x, y: N.y, n: L.length }); }
   }
   shot(t, st, i, vol) {
     let g = null; if (st.kind !== 'drum') {
       if (st.rocket >= 5 && i === 1 && vol.strong && !vol.strong.dead) g = vol.strong; else g = this.target(t, st.R, i && (st.rocket >= 4 || st.spread) ? vol.used : null);
-      if (!g) return; if (st.rocket >= 5 && !i) { for (const q of this.inRange(t.x, t.y, st.R, st)) if (q !== g && (!vol.strong || q.c > vol.strong.c)) vol.strong = q; } vol.used.add(g);
+      if (!g) return; if (st.rocket >= 5 && !i) { for (const q of this.inRange(t.x, t.y, st.R, st, t)) if (q !== g && (!vol.strong || q.c > vol.strong.c)) vol.strong = q; } vol.used.add(g);
       t.dir = Math.atan2(g.y - t.y, g.x - t.x);
     }
     const d = g ? Math.hypot(g.x - t.x, g.y - t.y) : 0, F = this.fly;
@@ -334,7 +353,7 @@ export class World {
       if (st.sec) for (const q of this.area(x, y, st.sec.F, st.sec.n, null, done, st)) { if (st.open) q.cam = false; this.hit(q, st.sec.D, t, O); if (st.slow && !this.imm(q, st.dt)) this.slow(q, st.slow); if (st.brand) this.brand(t, st.brand, q); }
       if (st.brand) this.brand(t, st.brand, m); if (st.herd && t.cnt % st.herd.every === 0) this.herd(t, st.herd, x, y);
     } else if (p.f === 'roll') {
-      const s = g.s, r = { t, D: st.D, dt: st.dt, bx: st.bx, Z: st.Z, add: p.add, s, end: Math.max(0, s - st.len), hit: new Set(), big: st.big, id: this.seq++ };
+      const s = g.s, r = { t, D: st.D, dt: st.dt, bx: st.bx, Z: st.Z, add: p.add, s, end: Math.max(this.P.von(s), s - st.len), hit: new Set(), big: st.big, id: this.seq++ };
       if (!g.dead) this.rollHit(r, g);
       if (this.fly) { this.rolls.push(r); this.emit('roll', { r }); } else for (const q of this.gels.filter(q => q.s <= s && q.s >= r.end).sort(byProg)) if (r.hit.size < r.Z) this.rollHit(r, q);
     } else if (p.f === 'glut') { this.emit('wave', { x: p.x, y: p.y, R: p.R, hot: true }); for (const q of this.area(p.x, p.y, p.R, p.Z, null, null, t.st)) this.hit(q, p.D, t, { by: 'hitze', dt: H, dot: 1 }); }
@@ -349,8 +368,8 @@ export class World {
     else if (p.f === 'stick') { const K = st.stick, x = g.x, y = g.y; this.emit('boom', { x, y, F: K.F, stick: K.D }); if (!g.dead && !g.leak) this.hit(g, K.D, t, { by: 'knall', bx: K.bx }); for (const q of this.area(x, y, K.F, K.Z, null, new Set([g]))) this.hit(q, K.sD, t, { by: 'knall', dt: S | E, bx: K.bx }); }
     else if (p.f === 'burn') this.brenn(t, p.B, p.x, p.y);
     else if (p.f === 'nuss') this.nuss(t, st, p.i);
-    else if (p.f === 'haken') { if (g.dead || g.leak) return; const H = st.haken, Q = H.zug, x = g.x, y = g.y, z = Q && this.ziehbar(g) && !this.imm(g, st.dt); this.hit(g, H.D, t, { by: 'angler', dt: st.dt }); if (!z || g.dead) return; g.zugT = this.tick + Q.pause; const b = Q.bis === 'start' ? 0 : Q.bis === 'bogen' ? Math.max(0, ...this.P.bogen.filter(s => s < g.s - 60)) : g.s - Q.d; this.zieh(g, b, Q.bis ? 900 : 520); this.emit('zieht', { t, g, x, y }); }
-    else if (p.f === 'speer') { const K = st.speer, m = g.dead ? null : g, x = m ? m.x : p.g.x, y = m ? m.y : p.g.y, d = Math.hypot(x - t.x, y - t.y) || 1, ux = (x - t.x) / d, uy = (y - t.y) / d, hits = []; for (const q of this.inRange(t.x, t.y, st.R + 20, st)) { const dx = q.x - t.x, dy = q.y - t.y, al = dx * ux + dy * uy; if (q !== m && al > 0 && Math.abs(dx * uy - dy * ux) <= K.w + (GELS[q.c].big || 0) * 14) hits.push([al, q]); } hits.sort((a, b) => a[0] - b[0] || a[1].id - b[1].id); const L = hits.map(h => h[1]); if (m) L.unshift(m); for (const q of L.slice(0, K.Z)) { if (K.halt && GELS[q.c].big && !(q.hkT > this.tick)) { q.hkT = this.tick + K.halt * 3; q.stopT = Math.max(q.stopT, this.tick + K.halt); } this.hit(q, K.D, t, { by: 'angler', dt: K.dt, bx: K.bx }); } }
+    else if (p.f === 'haken') { if (g.dead || g.leak) return; const H = st.haken, Q = H.zug, x = g.x, y = g.y, z = Q && this.ziehbar(g) && !this.imm(g, st.dt); this.hit(g, H.D, t, { by: 'angler', dt: st.dt }); if (!z || g.dead) return; g.zugT = this.tick + Q.pause; const b = Q.bis === 'start' ? 0 : Q.bis === 'bogen' ? Math.max(0, ...this.P.bogen.filter(s => s < g.s - 60 && this.P.von(s) === this.P.von(g.s))) : g.s - Q.d; this.zieh(g, b, Q.bis ? 900 : 520); this.emit('zieht', { t, g, x, y }); }
+    else if (p.f === 'speer') { const K = st.speer, m = g.dead ? null : g, x = m ? m.x : p.g.x, y = m ? m.y : p.g.y, d = Math.hypot(x - t.x, y - t.y) || 1, ux = (x - t.x) / d, uy = (y - t.y) / d, hits = []; for (const q of this.inRange(t.x, t.y, st.R + 20, st, t)) { const dx = q.x - t.x, dy = q.y - t.y, al = dx * ux + dy * uy; if (q !== m && al > 0 && Math.abs(dx * uy - dy * ux) <= K.w + (GELS[q.c].big || 0) * 14) hits.push([al, q]); } hits.sort((a, b) => a[0] - b[0] || a[1].id - b[1].id); const L = hits.map(h => h[1]); if (m) L.unshift(m); for (const q of L.slice(0, K.Z)) { if (K.halt && GELS[q.c].big && !(q.hkT > this.tick)) { q.hkT = this.tick + K.halt * 3; q.stopT = Math.max(q.stopT, this.tick + K.halt); } this.hit(q, K.D, t, { by: 'angler', dt: K.dt, bx: K.bx }); } }
     else if (p.f === 'netz') { const K = p.K, L = this.area(p.x, p.y, K.F, 99, null, null, t.st).filter(q => !GELS[q.c].big).slice(0, K.Z); const n = this.fangen(t, K, p.x, p.y, L); this.emit('fangt', { x: p.x, y: p.y, F: K.F, n, wurf: 1, dur: K.t, zap: K.zap }); }
     else if (p.f === 'zap') { if (!g.dead && !g.leak && g.netz > this.tick - 5) this.hit(g, p.D, t, { by: 'aal', dt: 0, dot: 1 }); }
     else if (p.f === 'dot') { if (!g.dead && !g.leak) this.hit(g, p.D, t, { by: 'hitze', dt: H, dot: 1 }); }
@@ -359,7 +378,7 @@ export class World {
     else if (p.f === 'enter') { if (g.dead || g.leak) return; g.stopT = Math.max(g.stopT, this.tick + tk(p.P.t)); g.guardT = g.stopT + tk(BAL.stopGuard); this.hit(g, p.P.D, t, { by: 'kapitaen' }); }
     else if (p.f === 'trommelf') { let q; if (p.s == null) { const m = this.dense(p.used, st.F); if (!m) return; p.used.add(m); q = this.P.at(this.lead(m, this.fly ? tk(BAL.wurf) : 0), {}); } else q = this.P.at(p.s, {}); const dt = this.fly ? tk(BAL.wurf) : 0; this.emit('lob', { t, x: q.x, y: q.y, dt, mrs: 1, size: 3, i: p.i, sky: 1 }); this.later(dt, { now: 1, t, f: 'boom', st, g: null, s: 0, x: q.x, y: q.y, vol: { side: new Map() } }); }
     else if (p.f === 'frucht') { let x = t.fx, y = t.fy; if (st.ziel) { let b = null, bd = 110 * 110; for (const q of this.gels) { const d = d2(q.x, q.y, x, y); if (!q.dead && (st.see || !q.cam) && d < bd) { bd = d; b = q; } } if (b) ({ x, y } = this.P.at(this.lead(b, this.fly ? tk(.34) : 0), {})); } this.abwurf(t, st, x, y); }
-    else if (p.f === 'welle') { this.rolls.push({ t, D: p.P.D, bx: p.P.bx, dt: 0, Z: 999, add: 0, s: this.P.len, end: 0, v: 520, hit: new Set(), big: 10, flut: p.P, id: this.seq++ }); this.emit('roll', { r: this.rolls.at(-1) }); }
+    else if (p.f === 'welle') { this.vonHinten({ t, D: p.P.D, bx: p.P.bx, v: 520, big: 10, flut: p.P }); }
     else if (p.f === 'boom') {
       const by = t.type === 'stern' ? 'hitze' : t.type, ey = st.see || st.reveal ? OFFEN : t.st; if (st.pre && !g.dead) this.hit(g, st.pre, t, { by, bx: st.bx });
       if (st.burn) { this.emit('burn', { t, x: p.x, y: p.y, F: st.burn.F, dur: st.burn.gap * st.burn.n }); for (let i = 1; i <= st.burn.n; i++) this.later(i * st.burn.gap, { t, f: 'burn', B: st.burn, x: p.x, y: p.y }); }
@@ -368,7 +387,7 @@ export class World {
       for (const q of this.area(p.x, p.y, st.F, st.Z, g, null, ey)) { if (st.reveal) q.cam = false; if (st.peel) this.peel(q); const no = this.imm(q, st.dt); this.hit(q, st.D, t, { by, dt: st.dt, bx: st.bx }); if (no) continue; if (st.stop) this.stop(q, st.stop, st.stop); if (st.dot && !q.dead) { q.glut = this.tick + st.dot.gap * st.dot.n; for (let i = 1; i <= st.dot.n; i++) this.later(i * st.dot.gap, { t, f: 'dot', g: q, D: st.dot.D }); } }
       if (st.side) this.later(tk(.18), { t, f: 'side', st, s: p.s, vol: p.vol });
     } else if (p.f === 'side') {
-      const S = st.side; for (const o of S.off) { const s = p.s + o; if (s < 0 || s > this.P.len) continue; const q0 = this.P.at(s, {}); this.emit('boom', { x: q0.x, y: q0.y, F: S.F, small: true });
+      const S = st.side; for (const o of S.off) { const s = p.s + o; if (s < this.P.von(p.s) || s > this.P.bis(p.s)) continue; const q0 = this.P.at(s, {}); this.emit('boom', { x: q0.x, y: q0.y, F: S.F, small: true });
         for (const q of this.area(q0.x, q0.y, S.F, S.Z, null, { has: q => (p.vol.side.get(q) || 0) >= 2 }, st)) { p.vol.side.set(q, (p.vol.side.get(q) || 0) + 1); this.hit(q, S.D, t, { by: 'boeller', dt: st.dt }); } }
     } else if (p.f === 'ice') { this.emit('frost', { x: p.x, y: p.y, F: st.F }); for (const q of this.area(p.x, p.y, st.F, st.Z, g, null, st)) this.freeze(q, st, t); if (st.zone) { const z = { t, x: p.x, y: p.y, F: st.zone.F, f: st.zone.f, until: this.tick + st.zone.t, dur: st.zone.t }; this.zones.push(z); this.emit('zone', { z }); } }
   }
@@ -377,16 +396,18 @@ export class World {
   herd(t, B, x, y) { this.emit('burn', { t, x, y, F: B.F, dur: B.gap * B.n }); for (let i = 1; i <= B.n; i++) this.later(i * B.gap, { t, f: 'burn', B, x, y }); }
   // Brand: ein Gelee brennt höchstens einmal, neue Treffer verlängern nur
   brand(t, B, g) { if (g.dead || g.leak) return; const neu = !(g.brT > this.tick); g.brT = g.glut = Math.max(g.brT || 0, this.tick + B.t); if (neu) this.later(B.gap, { t, f: 'brand', B, g }); }
+  // Rollt vom Ausgang bis zum Eingang, auf jedem Weg
+  vonHinten(o) { for (const a of this.P.ab) { const r = { dt: 0, Z: 999, add: 0, ...o, s: this.P.bis(a), end: a, hit: new Set(), id: this.seq++ }; this.rolls.push(r); this.emit('roll', { r }); } }
   rollHit(r, q) { if (r.hit.has(q)) return; const first = !r.hit.size; r.hit.add(q); this.hit(q, r.D + (first ? r.add : 0), r.t, { by: r.geist ? 'geist' : r.flut ? 'wasser' : r.drache ? 'hitze' : 'nuss', dt: r.dt, bx: r.bx }); if (r.drache) this.brand(r.t, r.t.st.brand, q); if (r.flut) this.push(q, r.flut.push * (GELS[q.c].big ? .3 : 1), r.flut.big); }
   drum(t, st) {
-    t.beat++; const main = this.target(t, st.R), L = main ? this.area(t.x, t.y, st.R, st.Z, main, null, st) : [], push = st.push && t.beat % st.push.every === 0;
+    t.beat++; const main = this.target(t, st.R), L = main ? this.area(t.x, t.y, st.R, st.Z, main, null, st, t) : [], push = st.push && t.beat % st.push.every === 0;
     this.emit('wave', { t, x: t.x, y: t.y, R: st.R, hot: st.dmg === 'hitze', push });
     for (const q of L) { const no = this.imm(q, st.dt); this.hit(q, st.D, t, { by: 'trommel', dt: st.dt }); if (no) continue; if (st.slow) this.slow(q, st.slow); if (push) this.push(q, st.push.d); }
     if (st.glut && t.beat % st.glut.every === 0) for (const dt of st.glut.at) this.later(dt, { t, f: 'glut', x: t.x, y: t.y, R: st.R, D: st.glut.D, Z: st.glut.Z });
   }
   fire(t, st, g) { const f = st.field, c = [[t.x, t.y], [g.x, g.y]]; t.dir = Math.atan2(g.y - t.y, g.x - t.x); this.emit('fires', { t, c, r: f.r, dur: f.gap * f.n }); for (let i = 0; i < f.n; i++) { const o = { t, f: 'fire', c, r: f.r, D: f.D, Z: f.Z, i, slow: st.slow }; if (!i) this.exec(o); else this.later(i * f.gap, o); } }
   ray(t, st) {
-    const g = this.target(t, st.R); if (!g) return; const a0 = t.dir = Math.atan2(g.y - t.y, g.x - t.x), got = new Map(), L = this.inRange(t.x, t.y, st.R + 4, st);
+    const g = this.target(t, st.R); if (!g) return; const a0 = t.dir = Math.atan2(g.y - t.y, g.x - t.x), got = new Map(), L = this.inRange(t.x, t.y, st.R + 4, st, t);
     for (const da of st.ray.ang) {
       const a = a0 + da * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), hits = [];
       for (const q of L) { if (q.dead || (got.get(q) || 0) >= 2) continue; const dx = q.x - t.x, dy = q.y - t.y, al = dx * ux + dy * uy; if (al >= 0 && al <= st.R && Math.abs(dx * uy - dy * ux) <= st.ray.w) hits.push([al, q]); }
@@ -400,7 +421,7 @@ export class World {
     if (this.phase !== 'fight') return; const T = ++this.tick;
     for (const t of this.towers) { if (t.cd != null) t.cd--; if (t.cd2 != null) t.cd2--; const k = t.st.kind; if (k === 'plane') this.flug(t, T); else if (k === 'jet') this.dreh(t); else if (t.st.netz?.liegt) this.netze(t); else if (t.st.sea && T % t.st.sea.gap === 0) this.brenn(t, t.st.sea, t.ax, t.ay); if (t.st.ghost && t.soul >= t.st.ghost.per && !(t.gT > T)) this.ghost(t, T); if (t.end) { if (T % 25 === 0) this.regrade(t); if (--t.mt <= 0 && this.gels.length) { const K = t.st, f = t.robe > T ? 1 : 0, used = new Set(); t.mt = K.rI; for (let i = 0; i <= K.young; i++) this.fall(t, K.roch[i ? 1 : 0][f], used, 'rochen', i); } } }
     if (this.ideeT && T > this.ideeT) { this.ideeT = 0; this.alle(); }
-    while (this.si < this.spawns.length && this.spawns[this.si].at <= T) { const { c, x } = this.spawns[this.si++], f = x.includes('f'), g = { id: this.nextId++, c, s: 0, x: 0, y: 0, stopT: 0, guardT: 0, slow: [], mark: null, res: 0, dead: false, low: c, top: c, grT: 0, hp: hpOf(c, f), hp0: hpOf(c, f), fo: f, re: x.includes('r'), cam: x.includes('c') || !!GELS[c].cam }; this.P.at(0, g); this.gels.push(g); this.emit('spawn', { g }); }
+    while (this.si < this.spawns.length && this.spawns[this.si].at <= T) { const { c, x } = this.spawns[this.si++], f = x.includes('f'), s0 = this.P.ab[(this.si + this.round) % this.P.n], g = { id: this.nextId++, c, s: s0, x: 0, y: 0, stopT: 0, guardT: 0, slow: [], mark: null, res: 0, dead: false, low: c, top: c, grT: 0, hp: this.hp(c, f), hp0: this.hp(c, f), fo: f, re: x.includes('r'), cam: x.includes('c') || !!GELS[c].cam }; this.P.at(s0, g); this.gels.push(g); this.emit('spawn', { g }); }
     if (this.zones.length) this.zones = this.zones.filter(z => z.until > T); if (this.storm && this.storm.until <= T) this.storm = null; if (this.sab && this.sab.until <= T) this.sab = null;
     if (this.pend.length) { const due = this.pend.filter(p => p.at <= T); if (due.length) { this.pend = this.pend.filter(p => p.at > T); due.sort((a, b) => a.at - b.at || a.n - b.n); for (const p of due) this.exec(p); } }
     const W = this.storm; if (W && W.left && T >= W.next) { W.left--; W.next = T + HZ; for (const g of this.gels.slice()) this.hit(g, 1, W.t, { direct: false, by: 'eis', dt: I }); }
@@ -408,7 +429,7 @@ export class World {
     if (this.rolls.length) this.rolls = this.rolls.filter(r => !r.done);
     this.sweep(); this.hStep(T);
     for (const t of this.towers) { if (t.cool > 0) t.cool--; if (t.cool <= 0 && this.gels.length && !t.st.ruhig) { this.attack(t); this.sweep(); } }
-    let lost = 0; for (const g of this.gels) { if (g.zug) { const Z = g.zug; g.moving = false; g.s = Math.max(Z.to, g.s - Z.v / HZ); this.P.at(g.s, g); if (g.s <= Z.to) { g.zug = null; if (Z.luft) this.emit('platsch', { x: g.x, y: g.y }); } continue; } g.moving = T >= g.stopT; if (g.moving) { if (g.slow.length) g.slow = g.slow.filter(o => o.until > T); g.sl = this.slowOf(g); if (g.re && g.c < g.top && T >= g.grT) { g.c++; g.grT = T + tk(BAL.grow); this.emit('grow', { g }); } g.s += GELS[g.c].v * this.vf / HZ * (1 - g.sl); if (g.s >= this.P.len) { g.dead = g.leak = true; lost += layers(g.c, g.fo, g.hp); } this.P.at(g.s, g); } if (g.mark && g.mark.until <= T) g.mark = null; }
+    let lost = 0; for (const g of this.gels) { if (g.zug) { const Z = g.zug; g.moving = false; g.s = Math.max(Z.to, g.s - Z.v / HZ); this.P.at(g.s, g); if (g.s <= Z.to) { g.zug = null; if (Z.luft) this.emit('platsch', { x: g.x, y: g.y }); } continue; } g.moving = T >= g.stopT; if (g.moving) { if (g.slow.length) g.slow = g.slow.filter(o => o.until > T); g.sl = this.slowOf(g); if (g.re && g.c < g.top && T >= g.grT) { g.c++; g.grT = T + tk(BAL.grow); this.emit('grow', { g }); } g.s += GELS[g.c].v * this.vf / HZ * (1 - g.sl); if (g.s >= this.P.bis(g.s)) { g.dead = g.leak = true; lost += layers(g.c, g.fo, g.hp); } this.P.at(g.s, g); } if (g.mark && g.mark.until <= T) g.mark = null; }
     if (lost && this.schild) { const n = Math.min(lost, this.schild); this.schild -= n; lost -= n; this.emit('schild', { n }); this.sweep(); }
     if (lost) { this.lives = Math.max(0, this.lives - lost); this.emit('leak', { n: lost }); this.sweep(); }
     if (this.lives <= 0) { this.phase = 'lost'; this.clear(); this.emit('lost', {}); }
@@ -417,18 +438,18 @@ export class World {
   sweep() { if (this.born.length) { this.gels.push(...this.born); this.born.length = 0; } for (const g of this.gels) if (g.dead) { this.gels = this.gels.filter(g => !g.dead); return; } }
   clear() { this.hEnde(); this.pend = []; this.rolls = []; this.zones = []; this.storm = this.sab = null; this.gels = []; this.born = []; if (this.ideeT) { for (const t of this.towers) t.idee = 0; this.ideeT = 0; this.alle(); } for (const t of this.towers) { t.rage = t.robe = t.soul = t.gT = t.mann = 0; t.tep = t.jg = t.ntz = null; t.bt = t.rt = 0; if (t.end) { t.mt = tk(1); t.los = false; } } }
   // Mondgeist: läuft vom Ausgang seines Kreises den Weg zurück bis zum Anfang
-  ghost(t, T) { const K = t.st.ghost; t.soul = Math.min(t.soul - K.per, K.per * 6); t.gT = T + tk(.3); if (!t.far) { for (let s = this.P.len; s > 0; s -= 8) { const q = this.P.at(s, {}); if (d2(q.x, q.y, t.x, t.y) <= t.st.R ** 2) { t.far = s; break; } } } if (!t.far) return; const r = { t, D: K.D, bx: K.bx, dt: 0, Z: K.Z, add: 0, s: t.far, end: 0, v: 190, hit: new Set(), geist: 1, big: K.big ? 8 : 7, id: this.seq++ }; this.rolls.push(r); this.emit('roll', { r }); }
+  ghost(t, T) { const K = t.st.ghost; t.soul = Math.min(t.soul - K.per, K.per * 6); t.gT = T + tk(.3); if (!t.far) { for (const s of this.P.schritte(0, 0, 8).sort((a, b) => b % BAHN - a % BAHN)) { const q = this.P.at(s, {}); if (d2(q.x, q.y, t.x, t.y) <= t.st.R ** 2) { t.far = s; break; } } } if (!t.far) return; const r = { t, D: K.D, bx: K.bx, dt: 0, Z: K.Z, add: 0, s: t.far, end: this.P.von(t.far), v: 190, hit: new Set(), geist: 1, big: K.big ? 8 : 7, id: this.seq++ }; this.rolls.push(r); this.emit('roll', { r }); }
   // Dichteste Stelle für den Kometenschauer
   dense(used, F) { let b = null, bv = -1; const L = this.gels, st = Math.max(1, L.length / 40 | 0); for (let i = 0; i < L.length; i += st) { const g = L[i]; if (g.dead || used.has(g)) continue; let v = Math.min(20, this.left(g)) * .3; for (const q of L) if (d2(q.x, q.y, g.x, g.y) <= F * F) v += used.has(q) ? .2 : 1; if (v > bv) { bv = v; b = g; } } if (!b && used.size) { used.clear(); return L.find(g => !g.dead) || null; } return b; }
   // Handelsboote zahlen am Ende der Runde. Der Hafenkönig verdoppelt alle anderen.
-  handel() { this.bank(); const K = this.towers.find(t => t.st.doppelt); for (const t of this.towers) if (t.st.geld) { const m = t.st.geld * (K && K !== t && t.type === K.type ? 2 : 1); this.coins += m; t.eins = (t.eins || 0) + m; this.emit('handel', { t, m }); } }
+  handel() { this.bank(); const K = this.towers.find(t => t.st.doppelt); for (const t of this.towers) if (t.st.geld) { const m = this.verdient(t, t.st.geld * (K && K !== t && t.type === K.type ? 2 : 1)); this.emit('handel', { t, m }); } }
   endRound() {
-    const b = BAL.bonus(this.round) + (this.hat('v02') ? 10 : 0), h = this.hero(); this.coins += b; if (h) this.gain(h, Math.round(roundXp(this.round) * (this.hat('h01') ? 1.1 : 1))); if (this.hat('v11') && this.round % 5 === 0) this.lives += 2; this.rndPops = 0; this.clear(); this.handel(); if (this.prof) { const L = this.prof.runde(this); for (const k in L) this.ep[k] = (this.ep[k] || 0) + L[k]; this.spe += this.prof.zuletzt.sp; this.emit('ep', { L, stieg: this.prof.zuletzt.stieg }); } this.emit('end', { n: this.round, bonus: b });
+    const b = BAL.bonus(this.round) + (this.hat('v02') ? 10 : 0), h = this.hero(); this.geld(b); if (h) this.gain(h, Math.round(roundXp(this.round) * (this.hat('h01') ? 1.1 : 1))); if (this.hat('v11') && this.round % 5 === 0) this.heil(2); this.rndPops = 0; this.clear(); this.handel(); if (this.prof) { const L = this.prof.runde(this); for (const k in L) this.ep[k] = (this.ep[k] || 0) + L[k]; this.spe += this.prof.zuletzt.sp; this.emit('ep', { L, stieg: this.prof.zuletzt.stieg }); } this.emit('end', { n: this.round, bonus: Math.round(b * this.gf) });
     if (this.round >= this.max) { this.phase = 'won'; this.emit('won', {}); } else { this.round++; this.phase = 'build'; }
   }
 
   // ───────── Spielstand (nur zwischen den Runden) ─────────
-  save() { return { v: 1, map: this.map.id, diff: this.diff, held: this.held, ...(this.wis?.size ? { wis: [...this.wis] } : {}), ...(this.spe ? { spe: this.spe } : {}), tick: this.tick, coins: this.coins, lives: this.lives, round: this.round, phase: this.phase, nextId: this.nextId, popped: this.popped, ep: { ...this.ep }, abo: [...this.abo], ...this.hSave(), towers: this.towers.map(t => ({ id: t.id, type: t.type, x: t.x, y: t.y, tiers: [...t.tiers], mode: t.mode, paid: t.paid, pops: t.pops, cnt: t.cnt, beat: t.beat, dir: t.dir, ...(t.ax == null ? {} : { ax: t.ax, ay: t.ay }), ...(t.eins ? { eins: t.eins } : {}), ...(t.kasse ? { kasse: t.kasse } : {}), ...(t.bn ? { bn: t.bn } : {}), ...(t.cd == null ? {} : { cd: t.cd }), ...(t.hero ? { hero: true, lvl: t.lvl, xp: t.xp, ...(t.cd2 == null ? {} : { cd2: t.cd2 }) } : {}), ...(t.end ? { end: true, grad: t.grad, dust: t.dust, hal: t.hal, opf: t.opf, cd2: t.cd2 } : {}) })) }; }
-  static load(d) { const w = new World({ map: d.map, diff: DIFF[d.diff] ? d.diff : 'leicht', held: HEROES[d.held] ? d.held : 'kiko', wis: d.wis, spe: d.spe || 0, tick: d.tick, coins: d.coins, lives: d.lives, round: d.round, phase: d.phase, nextId: d.nextId, popped: d.popped, ep: { ...d.ep }, abo: [...(d.abo || [])] }); w.towers = d.towers.map(t => ({ ...t, tiers: [...t.tiers], cool: 0, ...(t.end ? { mt: 50, los: false } : {}) })); w.alle(); w.hLoad(d); for (const t of w.towers) w.vorgabe(t); for (const t of w.towers) for (const k of abilsOf(t)) if (t[slotOf(k)] == null) t[slotOf(k)] = d.cds?.[k] || 0; /* Stände aus 0.1.0 hatten eine Wartezeit je Fähigkeit */ w.aboFix(); return w; }
+  save() { return { v: 1, map: this.map.id, diff: this.diff, held: this.held, ...(this.regel ? { regel: this.regel, kl: this.kl } : {}), ...(this.weg.size ? { weg: [...this.weg] } : {}), ...(this.wis?.size ? { wis: [...this.wis] } : {}), ...(this.spe ? { spe: this.spe } : {}), tick: this.tick, coins: this.coins, lives: this.lives, round: this.round, phase: this.phase, nextId: this.nextId, popped: this.popped, ep: { ...this.ep }, abo: [...this.abo], ...this.hSave(), towers: this.towers.map(t => ({ id: t.id, type: t.type, x: t.x, y: t.y, tiers: [...t.tiers], mode: t.mode, paid: t.paid, pops: t.pops, cnt: t.cnt, beat: t.beat, dir: t.dir, ...(t.ax == null ? {} : { ax: t.ax, ay: t.ay }), ...(t.eins ? { eins: t.eins } : {}), ...(t.kasse ? { kasse: t.kasse } : {}), ...(t.bn ? { bn: t.bn } : {}), ...(t.cd == null ? {} : { cd: t.cd }), ...(t.hero ? { hero: true, lvl: t.lvl, xp: t.xp, ...(t.cd2 == null ? {} : { cd2: t.cd2 }) } : {}), ...(t.end ? { end: true, grad: t.grad, dust: t.dust, hal: t.hal, opf: t.opf, cd2: t.cd2 } : {}) })) }; }
+  static load(d) { const w = new World({ map: d.map, diff: DIFF[d.diff] ? d.diff : 'leicht', held: HEROES[d.held] ? d.held : 'kiko', regel: d.regel || '', kl: d.kl || '', weg: d.weg, wis: d.wis, spe: d.spe || 0, tick: d.tick, coins: d.coins, lives: d.lives, round: d.round, phase: d.phase, nextId: d.nextId, popped: d.popped, ep: { ...d.ep }, abo: [...(d.abo || [])] }); w.towers = d.towers.map(t => ({ ...t, tiers: [...t.tiers], cool: 0, ...(t.end ? { mt: 50, los: false } : {}) })); w.alle(); w.hLoad(d); for (const t of w.towers) w.vorgabe(t); for (const t of w.towers) for (const k of abilsOf(t)) if (t[slotOf(k)] == null) t[slotOf(k)] = d.cds?.[k] || 0; /* Stände aus 0.1.0 hatten eine Wartezeit je Fähigkeit */ w.aboFix(); return w; }
 }
 Object.assign(World.prototype, helfer);
