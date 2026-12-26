@@ -1,0 +1,614 @@
+# GESAMTAUFTRAG FÜR CHATGPT: ALLE BILDER, DIE NOCH FEHLEN (Nummer 65 bis 117)
+
+Hallo ChatGPT. Du hast für mein Handyspiel „Jungle Pop Defense“ schon die Bilder 1 bis 64 gezeichnet: alle Affen, Helden und Endformen, das Startmenü, die Akademie und zehn Karten. Alles davon ist eingebaut oder fertig vorgesehen. In dieser Datei steht **alles, was noch fehlt**, zusammen 53 Bilder in sechs Blöcken. Sie ersetzt alle früheren Aufträge.
+
+**Du machst nur die Gestaltung.** Funktionen, Namen und Regeln stehen fest, Claude Code baut deine Bilder ein.
+
+| Block | Bilder | Inhalt | Wichtigkeit |
+|---|---|---|---|
+| 1 | 73 bis 80 | Ausbaufenster, Affenleiste und untere Zeile im Kampf | zuerst |
+| 2 | 81 bis 91 | die zehn älteren Karten neu gemalt, dazu Hindernisse | danach |
+| 3 | 65 bis 72 | Symbole für die Akademie | danach |
+| 4 | 92 bis 104 | alle übrigen Fenster und Symbole | danach |
+| 5 | 105 bis 115 | Laden und 32 Kostüme | später |
+| 6 | 116 bis 117 | Zusammen spielen | zuletzt |
+
+Hast du aus Block 1 oder 3 schon Bilder fertig, zeichne sie nicht neu. Leg sie einfach mit in die ZIP des Blocks.
+
+## WAS IN DIESER ZIP LIEGT
+
+- `karten-bauplan/`: zehn einfache Baupläne, einer je Karte. **Danach malst du Block 2.**
+- `karten-heute/`: dieselben zehn Karten, wie sie heute im Spiel aussehen. Sie zeigen die Stimmung.
+- `kampf-heute/`: der jetzige Kampfbildschirm für Block 1. `00-Masse.png` zeigt die Maße.
+- `fenster-heute/`: die jetzigen Fenster für Block 4.
+- `stil/`: deine eigenen Bilder als Maßstab. `alle-22-Affen.jpg` und `alle-10-Helden.jpg` brauchst du für die Kostüme.
+
+## TEIL A: SO ARBEITEST DU
+
+- Entpack die ZIP, lies die ganze Datei und sieh dir die Bilder an. Arbeite danach **die Blöcke der Reihe nach ab, ohne Rückfragen**.
+- Erzeuge in einer Antwort so viele Bilder, wie du kannst. Kommst du an eine Grenze, schreib nur „Weiter mit Bild X“. Wenn ich „weiter“ schreibe, machst du genau dort weiter.
+- Ein Bild je Nummer. Fass nie zwei Nummern zusammen.
+- **Nach jedem Block:** Pack die Bilder in voller Auflösung mit den angegebenen Dateinamen in eine ZIP-Datei. Geht das nicht, sag es mir, dann speichere ich sie einzeln. Danach geht es mit dem nächsten Block weiter.
+- Hast du eine bessere Idee, zeichne trotzdem zuerst meine Version und schreib deinen Vorschlag am Ende des Blocks dazu, höchstens fünf Stück.
+
+## TEIL B: REGELN FÜR ALLE BILDER
+
+- Hochwertiger 3D-Cartoon, hell, bunt und freundlich, genau wie deine bisherigen Bilder. Für Fenster und Knöpfe: dunkles geschnitztes Holz, Pergament, Blätter in den Ecken, dicke grüne und goldene Knöpfe. Alles Neue muss aussehen, als käme es aus derselben Hand.
+- Das Spiel läuft **nur im Querformat auf dem iPhone** (Seitenverhältnis etwa 19,5 zu 9). Format der Bilder: quer, so breit wie möglich, höchste Auflösung, PNG. Karten sind 16 zu 9.
+- Links und rechts liegen je rund 6 % der Breite unter Kamera und runden Ecken. Dort liegt nichts Wichtiges.
+- **Alles ist klein:** Ein Knopf ist auf dem Handy oft nur daumengroß. Klare dicke Formen, wenige Teile, kräftige Kanten. Feine Schnitzereien sieht man nicht.
+- **Ruhige Flächen, wo Text steht.** Zahlen und Namen müssen auf einen Blick lesbar sein.
+- **Eigenständig:** keine Ähnlichkeit mit Bloons, anderen Spielen, Filmen oder Marken. Keine Ballons.
+- **Freundlich:** kein Blut, keine Verletzungen, keine echten Schusswaffen.
+- Es gibt fünf Arten von Bildern. Die Art steht bei jeder Nummer:
+  - **ENTWURF:** ein fertiger Bildschirm mit kurzen deutschen Beschriftungen. Er zeigt mir Anordnung und Stil.
+  - **HINTERGRUND:** nur das Bild, ohne Knöpfe, ohne Text, ohne Figuren.
+  - **BAUTEILE:** einzelne Teile mit deutlichem Abstand auf durchsichtigem Hintergrund, **ohne Text, ohne Zahlen, ohne Affen**. Ich schneide sie einzeln aus. Texte, Zahlen, Affenköpfe und Vorschaubilder setzt das Spiel selbst ein.
+  - **KARTE:** der Boden eines Spielfelds, ohne Figuren und ohne Text.
+  - **FIGUREN:** Affen auf einfarbig hellem Creme (#FFF3E6), ohne Text.
+- **Durchsichtig heißt wirklich durchsichtig.** Geht das nicht, nimm reines Magenta (#FF00FF) als Hintergrund. Die Kanten sind sauber und hart, ohne Schatten und ohne Schein nach außen. Leuchten bleibt innerhalb der Form.
+- **Dehnbar (wichtig bei Rahmen, Zeilen und Leisten):** Blätter, Schrauben und Verzierungen nur in den vier Ecken. Die Kanten dazwischen gerade und gleichmäßig, die Fläche in der Mitte ruhig. Dann kann ich das Teil breiter oder höher machen, ohne dass es verzerrt.
+- **Gleiche Teile gleich groß:** Zeichnest du ein Teil in mehreren Zuständen, haben alle exakt dieselbe Form und Größe. Nur Farbe, Glanz und Zusätze ändern sich.
+- **Symbole:** genau so viele, wie angegeben, im angegebenen Raster, von links nach rechts und von oben nach unten. Zähl vor dem Abgeben nach. Alle gleich groß, mit deutlichem Abstand, ohne Kreis oder Rahmen drumherum. Dick umrandet, wenige große Formen, auch in Fingernagelgröße sofort erkennbar. Kein Text, keine Zahlen, keine Prozentzeichen. Die Namen in den Listen sind nur für dich.
+
+# BLOCK 1: AUSBAUFENSTER, AFFENLEISTE UND UNTERE ZEILE (Bild 73 bis 80)
+
+Die laufende Partie soll so schön werden wie die Akademie. `kampf-heute/` zeigt den jetzigen Stand in doppelter Auflösung.
+
+**Die Karte muss frei bleiben.** Im Kampf liegt nichts dauerhaft auf der Karte. Es gibt nur die Leiste rechts, die Zeile unten und das Ausbaufenster, solange ein Affe angetippt ist. Leg nichts oben hin und mach nichts größer als heute.
+
+## Die Maße
+
+Alle Zahlen gelten für einen Bildschirm von 844 mal 390 Punkten (iPhone quer). Rechne sie auf deine Bildgröße hoch. `kampf-heute/00-Masse.png` zeigt, was gemeint ist.
+
+| Teil | Breite | Höhe | Lage |
+|---|---:|---:|---|
+| Ausbaufenster | 312 | 305 | links oder rechts auf der Karte, immer auf der Seite, wo der Affe nicht steht |
+| Kopf des Fensters | 294 | 50 | oben im Fenster |
+| eine Ausbauzeile | 294 | 57 | drei Stück untereinander |
+| Vorschaubild in der Zeile | 48 | 48 | links in der Zeile |
+| Kaufknopf in der Zeile | 76 | 44 | rechts in der Zeile |
+| Fußteil des Fensters | 294 | 46 | Ziel links, Verkaufen rechts |
+| Affenleiste | 72 | 306 | ganz rechts, wischt man hoch und runter |
+| eine Affenkarte | 64 | 56 | fünf Stück sichtbar, 22 Affen insgesamt |
+| Startknopf | 64 | 54 | unter der Affenleiste |
+| Zeile unten | 678 | 56 | ganz unten |
+| Fähigkeitsknopf | 48 | 48 | links in der Zeile unten, bis zu acht nebeneinander |
+| Anzeige Leben / Münzen / Runde | 88 / 93 / 80 | 40 | rechts in der Zeile unten |
+
+Links und rechts liegen je rund 6 % der Breite unter Kamera und runden Ecken. Dort liegt nichts Wichtiges.
+
+## Die Bilder
+
+**73 · ENTWURF · Partie ohne Fenster** · `73-Kampf-Entwurf.png`
+Vorlage: `kampf-heute/01-Kampf-heute.png`. Die Karte mit Weg, Affen und Gelees bleibt, wie sie ist. Neu sind nur die Leiste rechts und die Zeile unten.
+- Leiste rechts: ein schmales Holzgestell, in dem die Karten wie Bilderrahmen hängen. Oben die Heldenkarte (golden, mit Level), darunter die Karte für Sofort-Affen, dann Affen mit Preis. Einer ist zu teuer (grau, „Noch 58“), siehe `kampf-heute/08-Affenleiste-oben.png`. Oben und unten deuten Blätter an, dass man weiterwischen kann.
+- Darunter der Startknopf, groß und grün. Er ist der wichtigste Knopf im Bild.
+- Zeile unten: links vier runde Fähigkeiten, davon eine bereit und leuchtend, drei laden noch und zeigen Sekunden. Rechts Herz 150, Münze 1.240, „Runde 24/60“ und Pause.
+
+**74 · ENTWURF · Ausbaufenster eines Affen** · `74-Ausbaufenster-Entwurf.png`
+Vorlage: `kampf-heute/02-…` bis `04-…`. Derselbe Bildschirm, links steht der Böllerwerfer angetippt mit hellem Kreis, rechts daneben das neue Fenster.
+- Kopf: Bild des Affen, Name „Böllerwerfer“, darunter klein „1.264 Schichten“, rechts ein rundes Schließen-Kreuz.
+- Drei Ausbauzeilen für die drei Pfade. Jeder Pfad hat seine Farbe: Gold, Türkis, Lila. In jeder Zeile: Vorschaubild der nächsten Stufe, Name, fünf Punkte für Stufe 1 bis 5 (gefüllt = gekauft) und rechts der Kaufknopf mit Preis.
+  - Zeile 1 „Donnermelone“: drei von fünf Punkten, zu teuer, „Noch 431“.
+  - Zeile 2 „Fluggleiter“: gesperrt, grau, „Zwei Pfade belegt“.
+  - Zeile 3 „Griffschlaufe“: einer von fünf Punkten, Kaufknopf grün und leuchtend mit „250“.
+- Fuß: links der Umschalter „Ziel: Erster“ mit Pfeil links und rechts, rechts der orange Knopf „Verkaufen 1.302“.
+- Der Kaufknopf muss sofort ins Auge fallen, sobald man genug Münzen hat. Du darfst die Anordnung im Fenster verbessern, solange Größe und Inhalt gleich bleiben.
+
+**75 · ENTWURF · Fenster für Held und Endform** · `75-Held-und-Endform-Entwurf.png`
+Vorlage: `kampf-heute/05-…` und `kampf-heute/06-…`. Zwei Fenster nebeneinander auf ruhigem Grün, beide so groß wie in Bild 74.
+- Links Held „Kiko · Level 10“: Balken für die Erfahrung, eine Zeile „Level 11: Doppelter Schaden gegen große Brocken“ mit Kaufknopf 1.380, darunter seine zwei Fähigkeiten mit Symbol, unten Ziel und Verkaufen. Etwas edler als beim Affen, mit rotem Stoff und Gold.
+- Rechts Endform „Himmelsweber · Grad 1“: Balken „Sternenstaub 50 %“, Umschalter mit drei Feldern „Von selbst / Ernten / Entfesseln“, zwei Kaufknöpfe „+1 Grad“ und „+5 Grade“, zwei Fähigkeiten, unten Ziel und Verkaufen. Besonders prächtig: Nachtblau, Sterne, Gold.
+
+**76 · BAUTEILE · Fenster** · `76-Fenster-Bauteile.png`
+Alles leer und dehnbar:
+1. Fensterrahmen Affe (Holz mit Blättern in den Ecken, innen ruhige dunkle Fläche)
+2. Fensterrahmen Held (Holz mit rotem Stoff und Gold)
+3. Fensterrahmen Endform (Nachtblau mit Sternen und Gold)
+4. Namensschild für den Kopf
+5. quadratischer Bilderrahmen für das Affenbild
+6. runder Schließen-Knopf mit Kreuz
+7. Umschalter für das Ziel: leere Mulde, dazu Pfeilknopf links und Pfeilknopf rechts
+8. Knopf „Verkaufen“ in Orange, leer
+9. Knopf „Zurückgeben“ in Hellgrün, leer
+10. Balken leer, Füllung golden, Füllung blau
+
+**77 · BAUTEILE · Ausbauzeilen** · `77-Ausbauzeilen-Bauteile.png`
+1. Zeile in Gold, Türkis und Lila, je leer und dehnbar (3 Teile)
+2. Zeile gesperrt, grau und dunkel
+3. Zeile voll ausgebaut, mit goldenem Schein
+4. Kaufknopf in vier Zuständen, alle gleich groß: grün leuchtend (kaufbar), grau-braun (zu teuer), blau (mit Erfahrung freischalten), golden (Stufe 5)
+5. Stufenpunkt in fünf Zuständen: leer, gefüllt in Gold, in Türkis, in Lila und als Stern für Stufe 5
+6. kleiner quadratischer Bilderrahmen für das Vorschaubild, dazu derselbe mit Schloss davor
+
+**78 · BAUTEILE · Affenleiste** · `78-Affenleiste-Bauteile.png`
+1. Holzgestell der Leiste, hochkant, dehnbar in der Höhe
+2. Affenkarte in vier Zuständen, alle gleich groß: normal, zu teuer (grau), gewählt (leuchtender Rand), gesperrt (mit Schloss). Oben Platz für den Kopf, unten ein ruhiges Preisschild
+3. Heldenkarte: golden mit rotem Schild, einmal normal und einmal mit Leuchten, wenn ein Level kaufbar ist
+4. Karte für Sofort-Affen: aufgefächerte Sammelkarten
+5. roter runder Zähler für die Ecke einer Karte, leer
+6. Blätterrand oben und Blätterrand unten, für „hier geht es weiter“
+7. Startknopf in vier Zuständen, alle gleich groß: grün mit Abspielpfeil (Runde starten), blau mit einem Pfeil (normales Tempo), blau mit zwei Pfeilen (doppelt), blau mit drei Pfeilen (dreifach)
+8. rotes Feld „hier loslassen zum Abbrechen“ mit Papierkorb-Blatt, so groß wie die Leiste
+
+**79 · BAUTEILE · Zeile unten** · `79-Untere-Zeile-Bauteile.png`
+1. Holzleiste, quer, dehnbar in der Breite
+2. runde Fassung für eine Fähigkeit in drei Zuständen, alle gleich groß: bereit (goldener Rand, leuchtet), lädt (dunkel), gesperrt (grau)
+3. drei Anzeigen für Leben (Herz), Münzen (Münze) und Runde (kleine Fahne), rechts neben dem Zeichen eine leere ruhige Fläche
+4. dieselbe Anzeige für Leben in Rot, wenn es knapp wird
+5. Pause-Knopf in Orange
+6. runder roter Knopf mit Kreuz (abbrechen) und runder grüner Knopf mit Haken (hier bauen)
+7. Pfeilknopf links und Pfeilknopf rechts zum Blättern der Fähigkeiten
+
+**80 · BAUTEILE · Symbole für die Partie** · `80-Kampf-Symbole.png`
+16 Symbole im Raster 4 mal 4, dick umrandet und auch winzig erkennbar, im Stil deiner Symbole aus Bild 53:
+Herz · Münze · Rundenfahne · Erfahrungs-Stern · Ziel Erster (Affe vorn an der Zielflagge) · Ziel Letzter (Schnecke) · Ziel Nächster (Fadenkreuz nah) · Ziel Stärkster (Muskelarm) · Verkaufen (Münzbeutel mit Pfeil) · Zurückgeben (gebogener Pfeil) · Zielpunkt setzen (Fadenkreuz auf Boden) · Reichweite (Kreis mit Pfeil) · Schaden (Knall) · Tempo (Blitz) · Tarnung sehen (Auge mit Blatt) · Papierkorb-Blatt.
+
+# BLOCK 2: DIE ZEHN ÄLTEREN KARTEN NEU GEMALT (Bild 81 bis 91)
+
+Deine Karten 55 bis 64 sind im Spiel und sehen toll aus. Daneben wirken die zehn älteren Karten zu schlicht. Mal sie neu, in genau derselben Qualität. Als Maßstab liegen drei davon in `stil/`.
+
+**Das Wichtigste: Der Weg darf sich nicht verschieben.** Auf diesen Karten wird schon gespielt, und das Spiel rechnet mit genau diesem Weg. Deshalb gibt es zu jeder Karte einen Bauplan.
+
+So gehst du bei jeder Karte vor:
+1. Öffne den Bauplan aus `karten-bauplan/` und nimm ihn als **Bildvorlage zum Übermalen**, nicht nur als Idee. Das Ergebnis hat dasselbe Seitenverhältnis und denselben Ausschnitt.
+2. Weg, Wasser, Lava, Brücken und graue Flächen bleiben **exakt an derselben Stelle, in derselben Form und Größe**. Leg dein Bild am Ende in Gedanken über den Bauplan: Alle Kurven müssen aufeinanderliegen.
+3. Danach malst du alles schön aus.
+
+Kannst du die Baupläne aus der ZIP nicht als Bildvorlage nehmen, sag mir das **vor** Bild 81. Dann lade ich sie dir einzeln hoch.
+
+| Farbe im Bauplan | Bedeutung |
+|---|---|
+| große helle Fläche | freier Boden. Hier stehen später die Affen |
+| heller Streifen mit runden Kurven | der Weg |
+| Blau | Wasser |
+| Orange | Lava |
+| Braun gestreift | Brücke oder Steg |
+| Dunkelgrau | hier steht etwas Hohes. Was es ist, steht bei der Karte |
+| dunkler Rand | hier dürfen Büsche, Felsen und Blüten wachsen |
+
+Für jede Karte gilt außerdem:
+- **Blick steil von oben**, fast wie eine Landkarte.
+- Der Weg ist überall gleich breit, gut vom Boden zu unterscheiden und nirgends verdeckt. Er läuft gerade bis an den Bildrand.
+- **Der freie Boden bleibt wirklich frei.** Dort liegt nur Flaches: Gras, kleine Blüten, Kiesel, Muster im Boden. Keine Büsche, keine Steine, keine Bäume. Hohes steht nur am dunklen Rand und auf den grauen Flächen.
+- Die Wasserflächen sind ruhig und leer, denn dort fahren Boote. Seerosen, Schilf und Schaum nur direkt am Ufer.
+- Keine Affen, keine Gelees, keine Tiere, kein Text, keine Pfeile, keine Tore, kein Nebel. Das macht das Spiel.
+- Jede Karte hat eine eigene Farbstimmung, damit man sie sofort erkennt.
+
+**81 · KARTE · Lichtung** · `81-Lichtung.png` · Bauplan `81-Bauplan-lichtung.png`
+Die erste Karte im Spiel, freundlich und einladend. Saftige Wiese im Morgenlicht, weiche Sonnenflecken, kleine Kleeblätter und Gänseblümchen. Weg aus hellem Sand mit Graskante. Am Rand große Dschungelblätter, rote und gelbe Riesenblüten, in einer Ecke schaut ein kleiner moosiger Affenkopf aus Stein heraus.
+
+**82 · KARTE · Bananenstrand** · `82-Bananenstrand.png` · Bauplan `82-Bauplan-strand.png`
+Heller Sandstrand mit türkisem Meer rechts und einer kleinen Lagune oben. Der ganze Weg besteht aus Holzbohlen, das letzte Stück ist ein Steg über das Wasser. Sanfte Schaumkante am Ufer, Muscheln und Seesterne im Sand. Am Rand Palmen, ein bunter Sonnenschirm und Kisten voller Bananen.
+
+**83 · KARTE · Baumhausdorf** · `83-Baumhausdorf.png` · Bauplan `83-Bauplan-dorf.png`
+Gemütliches Affendorf im warmen Nachmittagslicht. Auf den vier grauen Flächen stehen Baumhäuser mit runden Strohdächern in Orange, Blau, Rot und Lila, von oben gesehen, mit Leitern und Lampions. Weg aus festgetretener Erde. Am Rand Lianen, Wimpelketten und Blumenbeete.
+
+**84 · KARTE · Flussschleife** · `84-Flussschleife.png` · Bauplan `84-Bauplan-fluss.png`
+Ein klarer blauer Fluss zieht einen großen Bogen durch saftiges Grün. Zwei kräftige Holzbrücken mit Seilgeländer. Am Ufer flache Kiesel, Schilf und einzelne Seerosen. Am Rand Farne und blaue Blüten. Frische Stimmung am Vormittag.
+
+**85 · KARTE · Alter Tempel** · `85-Alter-Tempel.png` · Bauplan `85-Bauplan-tempel.png`
+Verfallene Tempelanlage in goldenem Licht. In der Mitte auf der großen grauen Fläche eine Tempelruine mit Stufen, Moos und einer goldenen Sonnenscheibe. Die zwei schmalen Flächen links und rechts sind alte Mauern, die zwei kleinen Punkte unten sind Säulen. Weg aus hellen Steinplatten mit Gras in den Fugen. Am Rand Wurzeln und Statuenreste.
+
+**86 · KARTE · Pilzwald** · `86-Pilzwald.png` · Bauplan `86-Bauplan-pilz.png`
+Zauberwald in Türkis und Lila, leicht leuchtend. **Zwei Wege** kreuzen sich mehrmals auf gleicher Höhe, ohne Brücke. Beide sind aus weichem lila Moos mit heller Kante. Auf den vier grauen Flächen stehen Riesenpilze mit gepunkteten Hüten in Rot, Orange, Blau und Lila. Am Rand kleine leuchtende Pilze und blaue Farne.
+
+**87 · KARTE · Wasserfall** · `87-Wasserfall.png` · Bauplan `87-Bauplan-wasserfall.png`
+Kühler Bergwald. Oben auf der großen grauen Fläche steht eine Felswand, von der ein breiter Wasserfall in den See stürzt. Der Bach fließt unten hinaus, eine Holzbrücke führt darüber. Die zwei kleinen grauen Flächen sind moosige Felsen. Weg aus hellen Natursteinen. Ein zarter Regenbogen über der Gischt ist erlaubt.
+
+**88 · KARTE · Vulkanhang** · `88-Vulkanhang.png` · Bauplan `88-Bauplan-vulkan.png`
+Dunkler warmer Fels in Braun und Violett. Oben auf der grauen Fläche der Vulkan von oben mit glühendem Krater. Zwei leuchtende Lavaströme fließen von ihm nach unten. Wo der Weg sie kreuzt, liegen Brücken aus schwarzem Stein statt aus Holz. Weg aus hellem Aschesand. Feine glühende Risse im Boden, am Rand scharfe Felsen und feuerfeste rote Pflanzen. Spannend, aber nicht düster.
+
+**89 · KARTE · Nebelsumpf** · `89-Nebelsumpf.png` · Bauplan `89-Bauplan-sumpf.png`
+Geheimnisvoller Sumpf in Graugrün mit etwas Violett. Drei Tümpel mit dunkelgrünem, klarem Wasser und Seerosen am Ufer. Weg aus feuchter Erde mit eingelegten Rundhölzern. Am Rand knorrige Bäume mit hängendem Moos und kleine warme Laternen. **Keinen Nebel malen**, der zieht im Spiel darüber.
+
+**90 · KARTE · Kristallhöhle** · `90-Kristallhoehle.png` · Bauplan `90-Bauplan-hoehle.png`
+Riesige Höhle in tiefem Lila und Blau, hell genug zum Spielen. **Zwei Wege** aus hellen Steinplatten kreuzen sich zweimal auf gleicher Höhe. Oben rechts ein leuchtend blauer See. Auf den drei grauen Flächen stehen große Kristallgruppen in Türkis, Rosa und Violett. Am Rand dunkler Fels mit vielen kleinen funkelnden Kristallen.
+
+**91 · BAUTEILE · Hindernisse zum Wegräumen** · `91-Hindernisse.png`
+Diese Dinge kann man im Spiel gegen Münzen wegräumen, deshalb liegen sie einzeln über der Karte. Elf Teile in drei Reihen (4, 4, 3), alle steil von oben gesehen wie auf den Karten, ohne Boden und ohne Schatten darunter:
+1. umgestürzter Baumstamm mit Moos, waagerecht, doppelt so breit wie hoch
+2. runder grauer Felsen
+3. trockenes Gestrüpp
+4. Mauerstück aus alten Tempelsteinen, waagerecht, lang und schmal
+5. Steinhaufen aus Tempelsteinen
+6. glühender Lavafels mit leuchtenden Rissen
+7. dunkler Vulkanfelsen
+8. Nebelblume: große blass violette Blüte, die Dunst ausatmet
+9. nasser Baumstamm mit Pilzen, waagerecht
+10. großer rosa Kristall aus mehreren Spitzen
+11. Geröll in Grau-Violett
+
+# BLOCK 3: SYMBOLE FÜR DIE AKADEMIE (Bild 65 bis 72)
+
+Jedes Feld in der Akademie bekommt ein eigenes Symbol. Bild 65 bis 70 haben **genau 20 Symbole im Raster 5 mal 4**, Bild 71 und 72 haben **genau 21 im Raster 7 mal 3**. Nimm die Farbe des Astes, dazu Gold und Weiß. Den runden Rahmen baue ich selbst.
+
+**65 · BAUTEILE · Symbole Ast Dschungel** (Farbe #58c93c) · `65-Symbole-Dschungel.png`
+1. Frische Nüsse: Haselnuss mit roter Schleife
+2. Weiter Hüpfer: hüpfender Kiesel mit drei Bögen
+3. Freie Bahn: rollende Nuss mit Staubwolke
+4. Nachhall: Trommel mit großen Klangringen
+5. Zäher Tropfen: dicker Honigtropfen an einem Felsen
+6. Saftspur: zerplatzte Melone mit Pfütze
+7. Rudelruf: drei Affenköpfe unter einem Blatt
+8. Goldene Mitte: goldene Nuss in einer Zielscheibe
+9. Blitzstart: Zwille mit Blitz
+10. Lehrlingslohn: kleiner Affe mit Preisschild
+11. Volles Körbchen: Korb, aus dem Nüsse und Kiesel regnen
+12. Tanzfieber: tanzender Affe mit Noten
+13. Doppelknall: zwei Explosionen ineinander
+14. Brockenbrecher: Böller sprengt einen Geleewürfel
+15. Großes Feuerwerk: Fächer aus Fruchtraketen
+16. Tauwetter: schmelzender Eiswürfel mit Riss
+17. Extraportion: Eistüte mit drei Kugeln
+18. Klebrige Münzen: Münze in einer Honigwabe
+19. Bienenfleiß: fleißige Biene mit Sanduhr
+20. Dschungelfest: goldene Nusskrone mit Konfetti
+
+**66 · BAUTEILE · Symbole Ast Technik** (Farbe #2fb4ff) · `66-Symbole-Technik.png`
+1. Ruhiger Puls: Blasrohr mit Herzlinie
+2. Weiterflug: Dorn mit geknickter Flugbahn
+3. Feinmechanik: Zahnrad mit Dorn
+4. Zielkreuz: Fadenkreuz auf einer Karte
+5. Nasse Füße: Gelee in einer Pfütze
+6. Rückenwind: kleines Flugzeug mit Windlinien
+7. Eingespielt: Zahnrad mit Uhr und Pfeil nach oben
+8. Entlarvt: Auge mit Fernrohr
+9. Nachladehilfe: Mörser mit drei Nüssen im Kreis
+10. Eilpost: Papagei mit Umschlag und Münze
+11. Langer Donner: Gewitterwolke über einem Mörser
+12. Dicke Ladung: Melone mit Fallschirm
+13. Spürnase: Nuss mit Nase und Flugkurve
+14. Leitungswasser: Blitz in einem Wassertropfen
+15. Springtide: große Welle mit Pfeil
+16. Beifang: Angelhaken mit Münze
+17. Flottille: zwei Boote nebeneinander
+18. Flacher Kiel: Boot am Sandstrand
+19. Seemannsgarn: Garnrolle mit Anker
+20. Meisterschalter: goldener Hebel mit Funken
+
+**67 · BAUTEILE · Symbole Ast Magie** (Farbe #b05cff) · `67-Symbole-Magie.png`
+1. Sternenstaub: Stern zerfällt in drei kleine
+2. Mondphase: Mond in vier Phasen
+3. Weiter Funke: langer Zickzackblitz
+4. Kräftiger Schluck: bauchige Flasche mit Sanduhr
+5. Tiefe Wurzeln: Wurzel umschlingt ein Gelee
+6. Maske ab: abgenommene Maske
+7. Zauberkreis: leuchtender Kreis mit drei Punkten
+8. Heller Stern: strahlender Stern über einem Würfel
+9. Sternkarte: Himmelskarte mit Preisschild
+10. Langer Faden: leuchtende Garnspule
+11. Sternenuhr: Uhr mit Sternzeigern
+12. Einzelgänger: einsame Silhouette vor dem Mond
+13. Nachtjagd: Wurfstern mit Augen
+14. Lange Arme: ausgestreckte Gorillafaust
+15. Großer Freund: Gorilla mit Preisschild
+16. Sommergewitter: Wolke mit Sonne und Blitz
+17. Überschäumen: überschäumende Flasche
+18. Blütenlohn: Blüte mit Münze in der Mitte
+19. Froschkonzert: drei singende Frösche
+20. Stillstand: goldene Sanduhr im Sternenlicht
+
+**68 · BAUTEILE · Symbole Ast Helfer** (Farbe #ff8a2a) · `68-Symbole-Helfer.png`
+1. Frühe Ernte: Obstkorb im Sonnenaufgang
+2. Kühler Keller: Korb mit Schneeflocke
+3. Vitamine: Orange mit Herz
+4. Lange Stacheln: großer Dorn in einem Würfel
+5. Gut geölt: Ölkanne mit Zahnrad
+6. Nachbarschaft: zwei Hütten mit überlappenden Kreisen
+7. Letzte Reihe: Dornen vor einem Holztor
+8. Dicker Tresor: Tresor aus Bambus
+9. Kurze Schlange: Kasse mit Sanduhr
+10. Guter Boden bleibt: Erdscholle mit Münze
+11. Große Pflanzung: Obstbaum mit Preisschild
+12. Offene Türen: Hütte mit offener Tür
+13. Dorfschule: Schiefertafel mit Affe
+14. Morgenwache: Wachturm bei Sonnenaufgang
+15. Lauter Ruf: Muschelhorn mit Klangwellen
+16. Harzige Dornen: Dorn mit Harztropfen
+17. Volle Saatkiste: Kiste voller Dornen
+18. Altmetall: Schrottteile mit Münze
+19. Kesseldruck: dampfender Kessel
+20. Erntedank: goldener Erntekranz
+
+**69 · BAUTEILE · Symbole Ast Helden** (Farbe #ff5a4a) · `69-Symbole-Helden.png`
+1. Gleich bereit: leuchtender Knopf mit Haken
+2. Gute Aussicht: Held auf einem Hügel mit Fernglas
+3. Dickschädel: Heldenhelm mit Beule
+4. Saubere Arbeit: glänzender Stern mit Besen
+5. Ansporn: Megafon mit Sternen
+6. Adlerblick: goldenes Auge
+7. Gutes Gedächtnis: Buch mit Lesezeichen und Helm
+8. Neuer Schwung: Pfeil nach oben mit Blitz
+9. Jetzt erst recht: Herz mit Pflaster und Faust
+10. Großer Moment: Held im Lichtkegel
+11. Krönung: Krone mit der Form eines Blattes
+12. Reisegepäck: Rucksack mit Schlafrolle
+13. Lernkarten: Stapel Lernkarten
+14. Meilenstein: Meilenstein am Wegrand
+15. Altmeister: alter Affe mit Bart und Stern
+16. Lieblingsteam: Held mit drei kleinen Freunden
+17. Trophäenwand: Holzwand mit Trophäen
+18. Rampenlicht: Scheinwerfer mit Münzen
+19. Rettende Hand: große Affenhand hält ein Gelee
+20. Heldenwechsel: zwei goldene Masken mit Pfeilen
+
+**70 · BAUTEILE · Symbole Ast Vorrat** (Farbe #ffb81e) · `70-Symbole-Vorrat.png`
+1. Taschengeld: Geldbeutel aus Blättern
+2. Kleingeld: fallende kleine Münzen
+3. Sparfuchs: schlauer Fuchs mit Münze
+4. Kräutertee: dampfende Tasse mit Herz
+5. Zweite Luft: Herz mit Flügeln
+6. Weiches Moos: Mooskissen unter einem Würfel
+7. Bedenkzeit: Uhr mit Rückwärtspfeil
+8. Große Tasche: Umhängetasche mit Karten
+9. Glückspfote: Affenpfote mit Kleeblatt
+10. Qual der Wahl: zwei verdeckte Karten
+11. Rückfahrschein: Fahrschein mit Rückpfeil
+12. Volle Backen: Hamsterbacken mit Goldnüssen
+13. Wissbegierig: Affe mit Brille und Buch
+14. Medaillenglanz: glänzende Medaille
+15. Zweiter Schatz: zwei Schatztruhen
+16. Forstamt: Axt mit Blatt
+17. Tagesangebot: Marktschild mit Pfeil nach unten
+18. Ehrlicher Händler: Waage mit Münzen
+19. Notgroschen: rotes Glas mit Münzen
+20. Letzte Rettung: großer goldener Alarmknopf
+
+**71 · BAUTEILE · Symbole Grundkurs, Teil 1** · `71-Symbole-Grundkurs-1.png`
+Hier ein Raster 7 mal 3, jede Reihe ein Ast in seiner Farbe.
+Reihe 1, Dschungel (#58c93c): Langer Arm: langer Affenarm mit Nuss · Harte Schale: Nuss aus Stein · Taktgefühl: Trommel mit drei Noten · Mehr Pulver: Böller mit großem Pulverfass · Tiefkühler: Thermometer im Eis · Kurze Lunte: Böller mit sehr kurzer Lunte · Dschungelrabatt: Preisschild aus einem Blatt
+Reihe 2, Technik (#2fb4ff): Geölte Rohre: Blasrohr mit Ölkanne · Großes Kaliber: dicke Mörsernuss · Volle Gurte: Gurt voller Nüsse · Steife Brise: Segel im Wind · Hochdruck: Wasserstrahl mit Druckanzeige · Dicke Schnur: dickes aufgerolltes Seil · Wartungsplan: Schraubenschlüssel mit Uhr
+Reihe 3, Magie (#b05cff): Klare Nacht: Fernrohr unter Sternen · Funkenflug: sprühende Funken · Himmelsruf: Stern mit Preisschild · Leise Sohlen: Pfote auf Zehenspitzen · Scharfe Kanten: glänzender Wurfstern · Flinke Finger: schnelle Hand mit Bewegungslinien · Drittes Auge: leuchtendes Auge auf einer Affenstirn
+
+**72 · BAUTEILE · Symbole Grundkurs, Teil 2** · `72-Symbole-Grundkurs-2.png`
+Hier ein Raster 7 mal 3, jede Reihe ein Ast in seiner Farbe.
+Reihe 1, Helfer (#ff8a2a): Süße Früchte: reife Mango mit Glanz · Gute Zinsen: wachsender Münzstapel · Weiter Kreis: großer Kreis um eine Hütte · Dichte Dornen: dichter Dornenhaufen · Großer Vorrat: volles Vorratsregal · Feste Schrauben: Schraube mit Mutter · Willkommen im Dorf: Willkommensschild aus Holz
+Reihe 2, Helden (#ff5a4a): Frühstart: Startfahne mit Stern · Schnelle Auffassung: aufgeschlagenes Buch mit Blitz · Heldenmut: Heldenhelm mit Uhr · Guter Ruf: Handschlag · Weiter Blick: Heldenauge mit Fernglas · Vorbild: Affe zeigt nach vorn · Privatlehrer: Lehrerpult mit Heldenhelm
+Reihe 3, Vorrat (#ffb81e): Sparschwein: Sparschwein aus Kokosnuss · Faires Angebot: faire Waage · Rundenlohn: Lohntüte · Dickes Fell: dickes Fellstück mit Herz · Erste Hilfe: Verbandskasten aus Blättern · Schutzblatt: Schild aus einem Blatt · Alter Hase: alter Hase mit Brille
+
+# BLOCK 4: ALLE ÜBRIGEN FENSTER UND SYMBOLE (Bild 92 bis 104)
+
+Diese Fenster sind heute noch einfache grüne Kästen, siehe `fenster-heute/`. Sie sollen zur Akademie, zum Sammelalbum und zur Heldenhalle passen. **Inhalt, Zahl der Knöpfe und Texte bleiben, Anordnung und Aussehen machst du schöner.** Bilder von Karten, Affen und Gelees setzt das Spiel ein. In den Entwürfen darfst du sie andeuten.
+
+**92 · ENTWURF · Kartenauswahl** · `92-Kartenauswahl-Entwurf.png`
+Vorlage: `fenster-heute/Kartenauswahl.jpg`. Ein ganzer Bildschirm, kein Kasten: ein Kartenzimmer in einem Baumhaus mit einem großen Tisch, darauf liegen die Karten wie gerahmte Reisebilder.
+- Oben links „Zurück“, daneben vier Reiter: „Anfänger“ grün, „Fortgeschritten“ orange, „Schwer“ rot, „Experte“ lila. Jeder zeigt klein, wie viele Karten geschafft sind, zum Beispiel „2/6“. Gezeigt ist „Fortgeschritten“.
+- Sechs Karten in zwei Reihen: Flussschleife, Alter Tempel, Pilzwald, Brezelbahn, Weichenbahnhof, Piratenbucht. Jede hat Bild, Namen, drei Sterne und eine Medaille mit „0/7“. Eine Karte ist ganz geschafft und hat einen goldenen Rahmen.
+
+**93 · HINTERGRUND · Kartenzimmer** · `93-Kartenzimmer-Hintergrund.png`
+Derselbe Raum leer, ohne Karten, Reiter und Knöpfe. Er liegt auch hinter Bild 94, 95 und 96, deshalb ist er in der Mitte ruhig.
+
+**94 · ENTWURF · Schwierigkeit wählen** · `94-Schwierigkeit-Entwurf.png`
+Vorlage: `fenster-heute/Schwierigkeit.jpg`. Links das große Bild der Karte „Piratenbucht“ mit einem Satz Beschreibung. Rechts vier hohe Tafeln nebeneinander:
+- „Leicht“ grün: 40 Runden, 150 Leben, Goldnuss „+150“
+- „Mittel“ orange: 60 Runden, 100 Leben, Goldnuss „+300“
+- „Schwer“ rot: 80 Runden, 75 Leben, Goldnuss „+450“
+- „Sonderregeln“ lila: Medaille „0/7“
+
+Eine schon geschaffte Tafel trägt einen Stern. Unten „Zurück“ und ein Feld „Dein Held: Kiko“ mit seinem Kopf.
+
+**95 · ENTWURF · Sonderregeln** · `95-Sonderregeln-Entwurf.png`
+Vorlage: `fenster-heute/Sonderregeln.jpg`. Eine Vitrine mit sieben Medaillen in einer Reihe: Nur eine Klasse, Volle Kasse, Rückwärts, Gemischte Runden, Knappe Kasse, Zähe Brocken, Ein Leben. Zwei sind gewonnen und glänzen golden, die anderen sind matt. „Rückwärts“ ist gewählt und leuchtet. Darunter eine Pergamenttafel: „Rückwärts · Mittel“, „Die Gelees laufen den Weg andersherum.“, Goldnuss „+300“. Unten „Zurück“ und „Spielen“.
+
+**96 · ENTWURF · Affen und ihre Ausbauten** · `96-Affentafel-Entwurf.png`
+Vorlage: `fenster-heute/Affentafel.jpg`. Hier schaltet man Ausbauten mit Erfahrung frei. Links eine schmale Leiste mit Affenköpfen zum Wischen, zusammen 22. In der Mitte der Böllerwerfer mit „1.240 Erfahrung“, darunter drei Reihen mit je fünf Bildrahmen, verbunden durch Lianen: „Riesenknall“ gold, „Raketen“ türkis, „Streuung“ lila. Freie Stufen sind hell, die nächste mögliche leuchtet, gesperrte sind dunkel mit Schloss. Unten eine Tafel mit Name, Wirkung und dem Knopf „Freischalten 800“. Oben rechts Schließen.
+
+**97 · ENTWURF · Pause und Einstellungen** · `97-Pause-und-Einstellungen-Entwurf.png`
+Vorlage: `fenster-heute/Pause.jpg` und `Einstellungen.jpg`. Zwei Fenster nebeneinander auf abgedunkeltem Dschungel.
+- Links „Pause“ mit „Baumhausdorf · Mittel“: großer grüner Knopf „Weiter“, darunter Schalter für Autostart, Ton, Musik und Bildrate, dazu die Knöpfe „Bedienung“, „Neu starten“ und „Zum Titel“.
+- Rechts „Einstellungen“: Schalter für Ton, Musik und Bildrate, Knöpfe „Bedienung“ und „Fertig“.
+- Die Schalter zeigen ohne Lesen, ob sie an oder aus sind: an ist grün mit Blatt rechts, aus ist braun mit Blatt links.
+
+**98 · ENTWURF · Gewonnen und verloren** · `98-Gewonnen-und-Verloren-Entwurf.png`
+Vorlage: `fenster-heute/Gewonnen.jpg` und `Verloren.jpg`. Zwei Fenster nebeneinander.
+- Links „Baumhausdorf gerettet!“: Siegerkranz, drei Sterne, Runde 40/40, 132 Leben übrig, 8.420 Schichten geplatzt. Darunter die Belohnungen: „+1.260 Erfahrung“ und Goldnuss „+202“. Knöpfe „Mittel spielen“ (groß), „Nochmal“ und „Zum Titel“.
+- Rechts „Die Gelees sind durch!“: ein paar freche Gelees lachen über den Rand, Runde 23/40. Knöpfe „Nochmal“ (groß) und „Zum Titel“. Tröstlich und witzig, nicht traurig.
+
+**99 · ENTWURF · Verschmelzen und Mambos Laden** · `99-Verschmelzen-und-Mambo-Entwurf.png`
+Vorlage: `fenster-heute/Verschmelzen.jpg` und `Mambos-Laden.jpg`. Zwei Fenster nebeneinander.
+- Links „Himmelsweber“: nachtblaues Fenster mit Sternen. Links Platz für die Figur und „Grad 4“, rechts drei Balken „Schichten“, „Münzen“ und „Opfer“, darunter vier kleine Rahmen für Affen, die man dazugibt. Knöpfe „Verschmelzen 3.380“ und „Abbrechen“.
+- Rechts „Mambos Laden“: Marktstand mit gestreiftem Dach, acht Waren in zwei Reihen mit Bild, Name und Preis, zwei davon gesperrt mit „ab Level 15“ und „ab Level 19“. Unten eine Tafel „Wetzstein: Der Affe nimmt 1 Schicht mehr.“ und die Knöpfe „Zurück“ und „Affen wählen 200“.
+
+**100 · BAUTEILE · Fenster** · `100-Fenster-Bauteile.png`
+Alles leer:
+1. großer Fensterrahmen aus Holz mit Blättern in den Ecken, innen ruhige dunkle Fläche, dehnbar
+2. Fensterrahmen in Nachtblau mit Sternen und Gold, dehnbar
+3. Marktstand-Rahmen mit gestreiftem Dach oben, dehnbar
+4. Schriftband für die Überschrift
+5. Reiter in Grün, Orange, Rot und Lila, je einmal gewählt und einmal nicht gewählt (8 Teile, alle gleich groß)
+6. Bilderrahmen für eine Karte, quer 5 zu 3, mit Leiste für den Namen: normal, gewählt, ganz geschafft (gold)
+7. hohe Tafel in Grün, Orange, Rot und Lila (4 Teile, alle gleich groß)
+8. Schalter an und Schalter aus
+9. Warenkarte: normal, gewählt, gesperrt
+10. Siegerkranz und Stern in zwei Zuständen: golden und leer
+
+**101 · BAUTEILE · Medaillen und Waren** · `101-Medaillen-und-Waren.png`
+16 Symbole im Raster 4 mal 4.
+Die ersten sieben sind runde Medaillen mit Band, alle in derselben Form:
+1. Nur eine Klasse: ein einzelnes Blatt
+2. Volle Kasse: praller Münzbeutel
+3. Rückwärts: Pfeil im Bogen nach links
+4. Gemischte Runden: zwei gekreuzte Pfeile
+5. Knappe Kasse: halbe Münze
+6. Zähe Brocken: grimmiger Geleewürfel
+7. Ein Leben: ein einzelnes Herz
+8. leere Medaille, grau, noch nicht gewonnen
+
+Die anderen acht sind Mambos Waren:
+9. Wetzstein: Schleifstein mit Funken
+10. Flinker Tee: dampfende Tasse mit Blitz
+11. Fernrohr: ausgezogenes Messingfernrohr
+12. Schutzamulett: goldener Anhänger mit türkisem Stein
+13. Zaubertinte: lila Tintenfass mit Auge
+14. Brockenbrecher: schwerer Holzhammer
+15. Goldener Stiefel: Stiefel mit kleinen Flügeln
+16. Mondkompass: silberner Kompass mit Mondsichel
+
+**102 · BAUTEILE · Fähigkeiten der Affen** · `102-Faehigkeiten-Affen.png`
+24 Symbole im Raster 6 mal 4. Sie sitzen im Kampf in den runden Knöpfen der unteren Zeile (Bild 79, Teil 2) und sind dort nur fingernagelgroß. Jedes Symbol hat eine klare Hauptfarbe, damit man die Knöpfe auch im Trubel unterscheidet.
+1. Nussregen: drei fallende Nüsse
+2. Klangsturm: Trommel mit Wirbelwelle
+3. Raketensalve: drei Fruchtraketen
+4. Inselwinter: große Schneeflocke mit Palme
+5. Kometenschauer: zwei Kometen mit Feuerschweif
+6. Sabotage: Schraubenschlüssel in einem Zahnrad
+7. Papageienpost: Papagei mit Brief
+8. Trommelfeuer: Mörser aus Holz mit vielen Einschlägen
+9. Bombenteppich: Melonen in einer Reihe im Fall
+10. Flutwelle: große blaue Welle
+11. Enterhaken: Haken am Seil
+12. Großer Fang: Gelee am Angelhaken
+13. Zahltag: Korb voller Münzen
+14. Stachelsaat: viele Dornen auf dem Weg
+15. Stammesruf: Muschelhorn mit Klangwellen
+16. Volldampf: Dampfkessel mit rotem Zeiger
+17. Kieselhagel: prasselnde Kiesel
+18. Honigregen: große Honigtropfen
+19. Blitztanz: zwei Blitzkugeln im Kreis
+20. Froschzauber: grüner Frosch mit Zauberfunken
+21. Wurzelgriff: Wurzeln umklammern ein Gelee
+22. Überdruck: dampfende Titanenfaust
+23. Sternensturz: fallender großer Stern
+24. Sternengewand: leuchtender Sternenmantel
+
+**103 · BAUTEILE · Fähigkeiten der Helden** · `103-Faehigkeiten-Helden.png`
+20 Symbole im Raster 5 mal 4, etwas edler als bei den Affen, jedes mit etwas Gold.
+1. Schnellfeuer: Zwille mit drei Kirschen hintereinander
+2. Riesenkirsche: riesige rollende Kirsche
+3. Chili-Regen: fallende brennende Chilis
+4. Feuerdrache: Drachenkopf aus Flammen
+5. Alle Mann: Schiffsglocke mit Steuerrad
+6. Große Woge: Welle mit Anker
+7. Blitzidee: Glühbirne mit Blitz
+8. Wundermaschine: bunte Maschine mit Hebel
+9. Sonderangebot: Preisschild mit Stern
+10. Fliegender Basar: fliegender Teppich mit Waren
+11. Taktwechsel: Metronom mit Note
+12. Großer Auftritt: Mikrofon im Scheinwerferlicht
+13. Brüllen: brüllendes Gorillamaul mit Klangwellen
+14. Umarmung: zwei Steinarme im Kreis
+15. Klingenwirbel: zwei Säbel im Kreis
+16. Sprungtanz: Säbel mit Sprungbogen
+17. Tag und Nacht: Kreis halb Sonne, halb Mond
+18. Finsternis: dunkler Mond vor strahlender Sonne
+19. Doppelsprung: zwei Affen springen über Kreuz
+20. Springseil: kreisendes Lichtseil
+
+**104 · BAUTEILE · Fähigkeiten der Endformen** · `104-Faehigkeiten-Endformen.png`
+16 Symbole im Raster 4 mal 4, die prächtigsten von allen, mit innerem Leuchten.
+1. Weltennuss: riesige goldene Nuss walzt den Weg entlang
+2. Waldwuchs: kleiner Baum wächst aus einer Nuss
+3. Prismenschuss: Strahl bricht im Kristall in Regenbogenfarben
+4. Spiegelbild: drei gleiche Umrisse aus Glas
+5. Tausend Schatten: viele Schattenköpfe hintereinander
+6. Mondfinsternis: dunkler Mond mit violettem Rand
+7. Volle Breitseite: drei goldene Kanonenrohre nebeneinander (wie im Piratenmärchen)
+8. Seedrache: Drache aus Wasser
+9. Großbaustelle: Kran und Hammer über Kreuz
+10. Notstrom: Batterie mit Herz aus Gelee
+11. Sturzflug: Falke im Sturzflug
+12. Morgenröte: Sonnenaufgang mit Lichtlinie
+13. Stillstand: Eiszapfen um eine Uhr
+14. Polarlicht: grüne und rosa Lichtbänder
+15. Verschmelzen: drei Sterne werden zu einem
+16. Neuer Grad: goldener Pfeil nach oben mit Stern
+
+# BLOCK 5: LADEN UND KOSTÜME (Bild 105 bis 115)
+
+Im Laden gibt es neues Aussehen für Affen und Helden. Bezahlt wird **nur mit Goldnüssen, die man im Spiel verdient**. Es gibt kein echtes Geld, keine Zeitangebote und keine Überraschungskisten. Ein Kostüm ändert nur das Aussehen, nie die Stärke.
+
+**105 · ENTWURF · Laden** · `105-Laden-Entwurf.png`
+Ein Schneiderladen im Affendorf: Stoffrollen, Hutständer, bunte Lampions, ein runder Spiegel. Links steht der gewählte Affe groß auf einem Drehpodest und trägt das Kostüm. Rechts ein Regal mit acht Kostümkarten in zwei Reihen, jede mit Bild, Name und Preis in Goldnüssen. Eine ist gekauft (Haken), eine wird getragen (leuchtet), eine ist zu teuer (grau). Oben links „Zurück“ und „Laden“, daneben die Reiter „Affen“ und „Helden“, oben rechts die Goldnüsse „2.450“. Unter der Figur Name und Knopf „Kaufen 300“, bei gekauften „Anziehen“.
+
+**106 · HINTERGRUND · Laden** · `106-Laden-Hintergrund.png`
+Derselbe Raum leer: mit Podest und Regalbrettern, aber ohne Figur, Karten, Reiter und Knöpfe.
+
+## Regeln für alle Kostüme (Bild 107 bis 115)
+
+- Vorlage sind `stil/alle-22-Affen.jpg` und `stil/alle-10-Helden.jpg`. **Es bleibt derselbe Affe:** gleiches Gesicht, gleiche Haltung, gleiche Größe, dieselbe Kopfbedeckung und dasselbe Werkzeug in der Hand. Kannst du die beiden Bilder aus der ZIP nicht als Vorlage nehmen, sag mir das vor Bild 107, dann lade ich sie hoch.
+- **Warum:** Im Spiel verändert jeder Ausbau die Figur, meist am Kopf, an den Händen und am Werkzeug. Das muss sichtbar bleiben. Ein Kostüm ändert deshalb nur: **Fellfarbe, Kleidung, Farben und Muster, dazu genau ein neues Teil** an Hals, Rücken, Gürtel oder Schwanz.
+- Die Farben unterscheiden sich deutlich vom Original, damit man das Kostüm auch daumengroß erkennt.
+- Jede Figur einzeln und ganz zu sehen, mit Abstand, alle gleich groß, leicht von vorn und schräg oben. Nur ein weicher kleiner Schatten unter den Füßen.
+- Gut baubar: Kugeln, Kapseln, Kegel, Ringe und gebogene Formen, wenige große Merkmale.
+
+**107 · FIGUREN · Helden 1** · `107-Kostueme-Helden-1.png` · vier Figuren nebeneinander
+1. Kiko „Strandtag“: sandhelles Fell, türkises Hemd mit Blüten, dickes Blumenband um den Hals
+2. Pepita „Zuckerbäckerin“: cremeweißes Fell, rosa Schürze mit bunten Streuseln, große Schleife am Rücken
+3. Käpt’n Koralle „Perlentaucherin“: Mantel in Türkis und Perlmutt, Hut in denselben Farben, lange Perlenkette
+4. Professor Zwirbel „Feierabend“: blauer Schlafanzug mit Zahnrädern, Kittel als Bademantel, Wärmflasche am Gürtel
+
+**108 · FIGUREN · Helden 2** · `108-Kostueme-Helden-2.png` · drei Figuren nebeneinander
+1. Bruno Brocken „Winterberg“: schneeweißes Fell, eisblaue Weste, riesiger roter Strickschal
+2. Suri „Rosengarten“: Kleid in Dunkelrot und Rosa, goldene Kanten, Rosenranke um den Schwanz
+3. Luna „Kirschblüte“: Tagseite in hellem Rosa, Nachtseite in tiefem Pflaumenblau, Blütenzweig am Rücken
+
+**109 · FIGUREN · Helden 3** · `109-Kostueme-Helden-3.png` · drei Figuren oder Paare nebeneinander
+1. Mambo „Wintermarkt“: Mantel aus rotem Samt mit weißem Kragen, Rucksack mit Lichterkette
+2. Echo „Neonnacht“: fast schwarzes Fell mit leuchtenden Streifen in Pink und Türkis, Kabel als Halskette
+3. Pip und Pop „Bienenbrüder“: beide in gelb-schwarz gestreiften Pullis mit kleinen Flügeln am Rücken
+
+**110 · FIGUREN · Affen 1** · `110-Kostueme-Affen-1.png` · vier Figuren nebeneinander
+1. Nusswerfer „Herbstwald“: rotbraunes Fell, Weste aus roten und gelben Ahornblättern, Kette aus Eicheln
+2. Trommler „Nordlicht“: Mähne in Türkis und Violett, Trommel dunkelblau mit Sternen, silbernes Halsband
+3. Böllerwerfer „Mitternacht“: dunkelblaues Fell mit goldenen Sprenkeln, goldene Brille, kurzer Umhang mit Konfettimuster
+4. Eisverkäufer „Erdbeertraum“: zartrosa Fell, rote Schürze mit weißen Punkten, große Erdbeere als Gürtelschnalle
+
+**111 · FIGUREN · Affen 2** · `111-Kostueme-Affen-2.png` · vier Figuren nebeneinander
+1. Zwillenschütze „Bergsteiger“: hellgraues Fell, orange Jacke, aufgerolltes Kletterseil am Rücken
+2. Honigsammler „Lavendelfeld“: cremefarbenes Fell, lila Kleidung, Lavendelstrauß am Gürtel
+3. Sternenmagier „Sonnenaufgang“: goldgelbes Fell, Robe in Orange und Rosa, Sonnenscheibe am Rücken
+4. Schattenaffe „Weißer Mond“: silberweißes Fell, dunkelblaues Halstuch, kleiner Mondanhänger
+
+**112 · FIGUREN · Affen 3** · `112-Kostueme-Affen-3.png` · vier Figuren nebeneinander
+1. Blitzschamane „Regenbogen“: hellblaues Fell, Umhang in Regenbogenstreifen, Wolke als Kragen
+2. Braumeister „Waldmeister“: moosgrünes Fell, Schürze aus Birkenrinde, Kräuterbündel am Gürtel
+3. Rankenflüsterer „Wüstenblüte“: sandfarbenes Fell, Blätterrock als Kaktus mit rosa Blüten, Halskette aus Samen
+4. Titan-Gorilla „Kupferwerk“: rostrotes Fell, Brustplatte und Fäuste aus Kupfer mit Nieten, türkise Risse statt gelber
+
+**113 · FIGUREN · Affen 4** · `113-Kostueme-Affen-4.png` · vier Figuren nebeneinander
+1. Blasrohrschütze „Paradiesvogel“: dunkelgrünes Fell, Umhang aus roten und blauen Federn, lange Feder am Schwanz
+2. Mörseraffe „Kürbisfeld“: schwarzbraunes Fell, orange Weste, Holzstumpf als Kürbis
+3. Doppeldecker „Postflieger“: hellgraues Fell, Flugzeug rot-weiß lackiert, Posttasche an der Seite
+4. Wasserwerfer „Badetag“: rosa Kleidung und Stiefel, Pumpe in Hellblau, Schwimmring als Gürtel
+
+**114 · FIGUREN · Affen 5** · `114-Kostueme-Affen-5.png` · drei Figuren nebeneinander
+1. Kapitän „Schatzsucher“: dunkelrote Jacke, Boot mit Goldstreifen, Blattsegel in Dunkelrot
+2. Angler „Goldfisch“: orange-weiße Kleidung mit Fischschuppen, Eimer als Goldfischglas
+3. Obstbauer „Kirschernte“: dunkelbraunes Fell, rot karierte Hose, Korb und Baum voller Kirschen
+
+**115 · FIGUREN · Affen 6** · `115-Kostueme-Affen-6.png` · drei Figuren nebeneinander
+1. Fallensteller „Rotfuchs“: fuchsrotes Fell mit weißem Bauch, Schwanz in Rot und Weiß geringelt, grünes Halstuch
+2. Dorfältester „Sternenweiser“: Poncho in Nachtblau mit Sternbildern, Laterne mit blauem Licht, Schriftrolle am Gürtel
+3. Bastler „Rennmechaniker“: gelb-schwarzer Overall mit Karostreifen, Helmtopf in Gelb, Werkzeuggürtel
+
+# BLOCK 6: ZUSAMMEN SPIELEN (Bild 116 und 117)
+
+Später können Freunde gemeinsam eine Karte verteidigen, bis zu vier Spieler. Dieser Block kommt zuletzt.
+
+**116 · ENTWURF · Zusammen spielen** · `116-Zusammen-spielen-Entwurf.png`
+Ein Lagerfeuer auf einer Lichtung am Abend, darum vier Baumstümpfe. Auf zweien sitzen schon Helden (Kiko und Pepita) mit Namensschild und Farbe, zwei sind frei mit dem Schild „Frei“. Oben eine Holztafel mit dem Raumcode „4827“ und dem Knopf „Einladen“. Rechts das Bild der gewählten Karte mit Schwierigkeit. Unten der große grüne Knopf „Bereit“, links „Zurück“.
+
+**117 · BAUTEILE · Zusammen spielen** · `117-Zusammen-spielen-Bauteile.png`
+16 Symbole im Raster 4 mal 4:
+1. Blatt-Abzeichen Grün (Spieler 1)
+2. Blatt-Abzeichen Blau (Spieler 2)
+3. Blatt-Abzeichen Orange (Spieler 3)
+4. Blatt-Abzeichen Lila (Spieler 4)
+5. Daumen hoch: Affendaumen
+6. Hilfe: winkende Affenhand mit Ausrufezeichen
+7. Achtung: aufgerissenes Auge
+8. Danke: Herz in zwei Händen
+9. Lachen: lachender Affenkopf
+10. Warten: Sanduhr
+11. Los geht’s: Startfahne
+12. Gut gemacht: Pokal mit Blatt
+13. Münzen schenken: Hand reicht eine Münze
+14. Einladen: Brief mit Blattsiegel
+15. Verbindung weg: gerissene Liane
+16. Zusammen spielen: zwei Affenköpfe nebeneinander
+
+# ZUM SCHLUSS
+
+Sieh nach, ob alle 53 Bilder da sind: 65 bis 117, ohne Lücke. Schreib mir dann eine kurze Liste mit den Nummern und sag dazu, wenn dir ein Bild nicht ganz gelungen ist. Vielen Dank!
