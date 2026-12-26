@@ -151,11 +151,13 @@ Vom Nutzer am 25.12. freigegeben (Vergleich in `VERGLEICH-BEDIENUNG.md`), eingeb
 | Schwer | Wasserfall · Vulkanhang · Nebelsumpf |
 | Experte | Kristallhöhle · Wipfelbrücken · Gelee-Fabrik |
 
-Fertig: Lichtung, Bananenstrand, Flussschleife, Wasserfall.
+Fertig: Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall.
 
-Besonderheiten: Wasserflächen (✅), wegräumbare Hindernisse gegen Geld, mehrere Wege, Sichtblocker (kommen mit den Karten aus Schritt 6 bis 8).
+Besonderheiten: Wasserflächen (✅), wegräumbare Hindernisse gegen Geld (✅), mehrere Wege (✅), Sichtblocker (✅).
 
-**Sonderregeln (je eine Medaille):** Nur eine Klasse · Halbes Geld · Rückwärts · Doppelt zähe Brocken · Festes Startgeld ohne Einnahmen · Gemischte Runden (schwere Gelees früher) · Nur ein Leben, kein Verkaufen, keine Helden
+**Sonderregeln (✅ v0.12.0, je Karte eine Medaille):** Nur eine Klasse · Volle Kasse (festes Startgeld ohne Einnahmen) · Rückwärts · Gemischte Runden (schwere Gelees früher) · Knappe Kasse · Zähe Brocken (doppelt) · Ein Leben (kein Verkaufen, kein Held, kein Wissen)
+
+Abweichung: Geplant war „Halbes Geld“. Mit unseren Preisen kam der planende Bot damit in 120 Partien auf Mittel höchstens bis Runde 39 von 60. Deshalb heißt die Regel „Knappe Kasse“ und nimmt 30 % weg.
 
 ## 9. Reihenfolge
 
@@ -172,7 +174,7 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
    - ✅ Etappe 3 (v0.9.0): Professor Zwirbel, Käpt’n Koralle, Pepita (Bild 19 bis 21) mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, dazu die Heldenwahl
 6. **Helfer und Geld:** 4 Affen, 2 Helden, 3 Karten, Sonderregeln und Medaillen (Zeichnungen: Bild 22–27)
    - ✅ Etappe 1 (v0.11.0): Obstbauer, Fallensteller, Dorfältester und Bastler mit allen 60 Ausbauten und vier Fähigkeiten, Körbe einsammeln, Sparkasse
-   - Etappe 2 (v0.12.0): Baumhausdorf, Alter Tempel und Pilzwald, Sonderregeln und Medaillen
+   - ✅ Etappe 2 (v0.12.0): Baumhausdorf (Hindernisse), Alter Tempel (Mauern) und Pilzwald (zwei Wege), sieben Sonderregeln und Medaillen
    - Etappe 3 (v0.13.0): Mambo und Echo, Wissens-Ast „Helfer“
 7. **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten
 8. **Voller Umfang:** restliche Endformen, 2 Karten, Aussehen-Laden, Feinschliff

@@ -2,6 +2,47 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.12.0: Drei neue Karten und sieben Sonderregeln
+
+**Karten.** Planender Bot je 18 Partien, dazu ein Anfänger, der wahllos baut (Leicht, 36 Partien):
+
+| Karte | Leicht | Mittel | Anfänger, Leicht |
+|---|---:|---:|---:|
+| Baumhausdorf (Anfänger) | 18 | 17 | 17 |
+| Lichtung (Anfänger) | – | – | 15 |
+| Alter Tempel (Fortgeschritten) | 18 | 17 | 13 |
+| Flussschleife (Fortgeschritten) | 18 | 15 | 6 |
+| Pilzwald (Fortgeschritten) | 15 | 7 | 5 |
+| Wasserfall (Schwer) | 18 | 14 | 6 |
+
+Der Pilzwald ist für den planenden Bot die schwerste Karte. Er stellt wenige, teure Affen auf, und auf zwei Wegen kommen die Gelees in kleineren Gruppen an. Der erste Entwurf war noch härter (10 und 3 Siege), deshalb sind beide Wege jetzt gut ein Viertel länger. Für den Anfänger liegt er gleichauf mit der Flussschleife.
+
+**Sonderregeln** auf der Lichtung, je 60 Partien mit zufälliger Reihenfolge der Affen:
+
+| Regel | Schwierigkeit | Siege |
+|---|---|---:|
+| Rückwärts | Mittel | 59 |
+| Volle Kasse, 7.000 Münzen | Leicht | 56 |
+| Nur eine Klasse, Dschungel | Leicht | 48 |
+| Gemischte Runden | Mittel | 24 |
+| Knappe Kasse, 30 % weniger | Mittel | 13 |
+| Zähe Brocken | Schwer | 12 |
+| Ein Leben | Schwer | 1 |
+
+- **Volle Kasse:** Mit 5.500 Münzen waren es 30 von 60 Siegen, mit 4.500 noch 21. Der Anfänger gewinnt mit 7.000 Münzen 40 von 96 Partien.
+- **Nur eine Klasse** geht mit jeder: Magie 40 von 40, Technik 31 von 40, Helfer 25 von 40.
+- **Halbes Geld** war so nicht zu schaffen: auf Schwer in 140 Partien höchstens Runde 30, auf Mittel in 120 Partien höchstens Runde 39. Bei 40 % weniger gab es auf Mittel keinen Sieg, bei 30 % weniger 11 bis 13 von 60. Daraus wurde „Knappe Kasse“.
+- **Ein Leben** ist schaffbar, aber der Bot spielt dafür zu sorglos: Er spart früh auf teure Stufen und lässt dabei einzelne Gelees durch.
+
+**Fehler vor der Veröffentlichung gefunden:** „Nur eine Klasse“ stürzte beim ersten Affen aus Magie oder Helfer ab. Ein Test baut jetzt mit jeder Regel und prüft alle Klassen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Rechentests | 94 von 94 |
+| Browser-Test | 2.993 von 2.993 auf fünf Bildschirmgrößen |
+
+**Nicht geprüft:** ein echtes iPhone. Die Siege stammen vom Bot, nicht von Menschen.
+
 ## v0.11.0: Die vier Helfer
 
 **Obstbauer:** Er hat sich nach 10 bis 12 Runden bezahlt gemacht, egal auf welcher Stufe im Pfad „Mehr Ernte“ oder „Marktstand“ (gemessen über 12 Runden, alle Körbe eingesammelt).

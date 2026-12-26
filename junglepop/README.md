@@ -3,7 +3,7 @@
 Eigenes Tower-Defense: freche Affen gegen Gelee-Monster in Schichten. Querformat, iPhone zuerst.
 Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.md` · Balance und Prüfergebnisse: `docs/BALANCE.md`
 
-**Stand v0.11.0 = Schritt 1 bis 5 von 9 komplett, aus Schritt 6 die erste Etappe. Neu: Obstbauer, Fallensteller, Dorfältester und Bastler nach Bild 22 bis 25:** vier Karten (Lichtung, Bananenstrand, Flussschleife, Wasserfall), Leicht 40 / Mittel 60 / Schwer 80 Runden, 16 Affen mit 240 Ausbauten, 4 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 26 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
+**Stand v0.12.0 = Schritt 1 bis 5 von 9 komplett, aus Schritt 6 zwei von drei Etappen. Neu: Baumhausdorf, Alter Tempel und Pilzwald, dazu sieben Sonderregeln mit Medaillen:** sieben Karten (Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall), Leicht 40 / Mittel 60 / Schwer 80 Runden, 16 Affen mit 240 Ausbauten, 4 Helden (Level 1–20, je 5 Aussehen), Endform Himmelsweber (Grad 1–100), 26 Fähigkeiten, 6 Geleefarben, 5 besondere Gelees, 3 Zusätze, 5 große Brocken, eine gespeicherte Partie je Karte, offline spielbar.
 
 ## Bedienung
 - **Eine Zeile unten:** links die Fähigkeiten, rechts Leben, Münzen, Runde und Pause. Auf der Karte liegt nichts, das prüft der Browsertest auf fünf Größen.
@@ -27,6 +27,10 @@ Spielen: https://alexdik7.github.io/Gaming-Gang/junglepop/ · Plan: `docs/PLAN.m
 - **Mörseraffe:** trifft auf der ganzen Karte, aber nur seinen Zielpunkt. Nach dem Aufstellen gleich antippen oder ziehen, später über „Zielpunkt setzen“ im Fenster. „Fertig“ lässt ihn, wo er war.
 - **Wasserwerfer:** Der Strahl folgt dem Finger, Tippen oder Wischen auf der freien Karte genügt. Im Fenster lässt er sich auf „Fest“ stellen, dann bleibt er auf einem Punkt.
 - **Doppeldecker:** startet mit der Runde von seinem Landeplatz und kreist. Ab der ersten Stufe im dritten Pfad lässt sich die Flugbahn schieben, ab Stufe 4 fliegt er selbst zum Stärksten. Antippen geht am Platz und in der Luft.
+- **Hindernisse** (Baumhausdorf, Alter Tempel): Antippen räumt sie gegen Münzen weg, danach ist dort Platz zum Bauen.
+- **Mauern** (Alter Tempel): Affen sehen nicht hindurch. Verdeckte Stellen im Reichweitenkreis sind dunkel gestreift, schon beim Platzieren. Mörserschütze und Doppeldecker treffen auch dahinter.
+- **Zwei Wege** (Pilzwald): Die Gelees kommen abwechselnd auf beiden. An den vier Kreuzungen trifft ein Affe beide.
+- **Sonderregeln:** Karte wählen, dann die lila Kachel. Nur eine Klasse und Volle Kasse (Leicht), Rückwärts, Gemischte Runden und Knappe Kasse (Mittel), Zähe Brocken und Ein Leben (Schwer). Jede bringt je Karte eine Medaille und so viele Goldnüsse wie der Sieg auf dieser Schwierigkeit.
 - **Kapitän:** nur auf dem Wasser. Beim Setzen leuchtet die erlaubte Fläche, auf Karten ohne Wasser fehlt er in der Leiste. Schießt nach beiden Seiten zugleich. Im dritten Pfad verdient er nach jeder Runde Münzen, sein Fenster zeigt die Summe.
 - **Obstbauer:** kämpft nicht, sondern bringt Münzen. In jeder Runde reifen Körbe. Antippen oder darüberwischen sammelt sie ein, auch zwischen zwei Runden. Mit der Sparkasse sammelt sich das Geld bei ihm und bringt Zinsen, „Abheben“ steht unten im Fenster.
 - **Fallensteller:** streut Dornen auf den Weg, die dort warten, bis ein Gelee hineinläuft. Trifft auch Getarnte. Weiter oben kommen Knalldornen, Schnappfallen und das ewige Maul dazu.
