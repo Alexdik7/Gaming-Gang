@@ -24,7 +24,7 @@ export const wald = {
     this.emit('kies', { t, g, dt, i, gr: st.gr }); this.later(dt, { now: 1, t, f: 'kies', st, g, res, k: 0, V: { n: st.hop.n, done: new Set() } });
   },
   kiesTrifft(p) {
-    const { t, st } = p; let g = p.g; this.unreserve(p); if (g.dead || g.leak) { let b = null, bd = 60 * 60; for (const q of this.gels) { const d = d2(q.x, q.y, g.x, g.y); if (!q.dead && (st.see || !q.cam) && !p.V.done.has(q) && d < bd) { bd = d; b = q; } } if (!b) return; g = b; }
+    const { t, st } = p; let g = p.g; this.unreserve(p); if (g.dead || g.leak || g.tief) { let b = null, bd = 60 * 60; for (const q of this.gels) { const d = d2(q.x, q.y, g.x, g.y); if (!q.dead && (st.see || !q.cam) && !p.V.done.has(q) && d < bd) { bd = d; b = q; } } if (!b) return; g = b; }
     const x = g.x, y = g.y, V = p.V; V.done.add(g); const no = this.imm(g, st.dt) && !this.offen(t); this.hit(g, st.D, t, { by: 'kies', dt: st.dt, bx: st.bx }); if (!no && !g.dead) { if (st.stoss && g.c <= 4) this.push(g, st.stoss); if (st.halt) this.stop(g, st.halt); }
     if (st.split) { const K = st.split; this.emit('bricht', { x, y, F: K.F }); for (const q of this.area(x, y, K.F, K.Z, null, new Set([g]), st)) this.hit(q, K.D, t, { by: 'kies', dt: st.dt, bx: st.bx }); }
     const n = st.hop.teilt && p.k % 3 === 2 ? 2 : 1; for (let j = 0; j < n && V.n > 0; j++) {
@@ -103,7 +103,7 @@ export const wald = {
   greifen(t, T) {
     const K = t.st.greif, G = t.gr ||= []; if (G.length !== K.n) { while (G.length < K.n) G.push({ g: null, bis: 0, ab: T + G.length * 8 }); G.length = K.n; }
     for (const A of G) {
-      if (A.g) { const g = A.g; if (g.dead || g.leak || g.zug) { A.g = null; A.ab = T + K.frei; continue; } if (T < A.bis) continue; const c = g.c; g.fest = 0; this.emit('drueckt', { t, x: g.x, y: g.y, c }); this.schluck(g, t); A.g = null; A.ab = T + K.frei; this.sweep(); continue; }
+      if (A.g) { const g = A.g; if (g.dead || g.leak || g.tief || g.zug) { A.g = null; A.ab = T + K.frei; continue; } if (T < A.bis) continue; const c = g.c; g.fest = 0; this.emit('drueckt', { t, x: g.x, y: g.y, c }); this.schluck(g, t); A.g = null; A.ab = T + K.frei; this.sweep(); continue; }
       if (T < A.ab) continue; let m = null; for (const g of this.inRange(t.x, t.y, t.st.R + 20, ALLE, t)) if (g.c <= K.max && !g.zug && !(g.fest > T) && (!m || g.c > m.c || (g.c === m.c && vor(g) > vor(m)))) m = g; if (!m) { A.ab = T + 5; continue; }
       const f = 1 / (1 + this.eile(t)); A.g = m; A.bis = T + Math.max(6, Math.round((big(m) === 2 ? tk(6) : big(m) ? tk(2.2) : K.t) * f)); m.fest = A.bis; m.stopT = Math.max(m.stopT, A.bis); m.guardT = Math.max(m.guardT, A.bis); this.emit('packt', { t, g: m, dur: A.bis - T });
     }
@@ -157,7 +157,7 @@ export const wald = {
   wExec(p) {
     const { t, g, st } = p; if (p.f === 'wald') this.wSchuss(p); else if (p.f === 'kies') this.kiesTrifft(p); else if (p.f === 'klecks') this.klecks(p); else if (p.f === 'flasche') this.spritz(p);
     else if (p.f === 'welt') { this.unreserve(p); if (!g.dead && !g.leak) this.hit(g, st.D, t, { by: 'welt', dt: st.dt, bx: st.bx }); }
-    else if (p.f === 'saeure') { if (g.dead || g.leak || !(g.szT >= this.tick)) return true; const A = g.szA; this.hit(g, A.D, g.szV || t, { by: 'saeure', dt: 0, bx: A.bx, dot: 1 }); if (!g.dead && g.szT >= this.tick + A.gap) this.later(A.gap, { t, f: 'saeure', g }); else g.szT = 0; }
+    else if (p.f === 'saeure') { if (g.dead || g.leak || g.tief || !(g.szT >= this.tick)) return true; const A = g.szA; this.hit(g, A.D, g.szV || t, { by: 'saeure', dt: 0, bx: A.bx, dot: 1 }); if (!g.dead && g.szT >= this.tick + A.gap) this.later(A.gap, { t, f: 'saeure', g }); else g.szT = 0; }
     else return false; return true;
   },
   // Runde vorbei: alles wegräumen, der Sturmgeist lernt dazu

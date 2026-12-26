@@ -103,7 +103,7 @@ export const heldenbild = {
   },
   // Pip und Pop: zweite Figur, Flüge und das Seil zwischen den inneren Händen
   zwillinge(w, t, m, D, dt, sdt, rt, spar) {
-    const a = m.tiers[0], T = w.tick; let z = this.zw; if (!z) { const p = new Monkey('pippop', [a, 2, 0], this.st.mat, 1); p.lean.rotation.x = -this.LEAN; p.lean.rotation.order = 'XYZ'; this.st.scene.add(p.g); z = this.zw = { t, m: p, um: 0, pu: 0, w: 0, P: [{ x: t.x, y: t.y, h: 0 }, { x: t.x, y: t.y, h: 0 }] }; this.flieg(z, 1, .42, 80); p.bounce('build'); }
+    const a = m.tiers[0], T = w.tick; let z = this.zw; if (!z) { const p = new Monkey('pippop', [a, 2, 0], this.st.mat, 1, m.ko); p.lean.rotation.x = -this.LEAN; p.lean.rotation.order = 'XYZ'; this.st.scene.add(p.g); z = this.zw = { t, m: p, um: 0, pu: 0, w: 0, P: [{ x: t.x, y: t.y, h: 0 }, { x: t.x, y: t.y, h: 0 }] }; this.flieg(z, 1, .42, 80); p.bounce('build'); }
     if (z.m.tiers[0] !== a) { z.m.set([a, 2, 0]); z.m.bounce('up'); this.mark(DE.wave, t.ax, t.ay, 70, C.gold, .5); }
     const kreis = t.kreis > T && z.kr, Z = [[t.x, t.y], [t.ax, t.ay]]; if (z.um) Z.reverse(); if (kreis) z.w += (sdt || dt * .3) * 9; z.pu = max(0, z.pu - sdt * 5);
     for (const [i, f] of [m, z.m].entries()) {

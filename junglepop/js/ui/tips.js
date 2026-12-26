@@ -3,8 +3,11 @@ import { TOWERS, slotOf } from '../data/towers.js';
 import { GELS, EXTRA } from '../data/gels.js';
 import { FIRST } from '../data/rounds.js';
 import { HEROES } from '../data/heroes.js';
+import { MAPS, MAP_IDS } from '../data/map.js';
 const KARTE = id => id === 'held' ? '.card.hero' : `.card[data-t="${id}"]`;
 const $ = s => document.querySelector(s);
+// Stelle auf der Karte, auf die ihr Hinweis zeigt
+const WO = ({ w: { map: M, P } }) => { const l = P.tun?.[0] || P.eis?.[0], [x, y] = M.kreuz || M.hebel || M.strudel || M.ueber || M.rohr?.[1] || (q => [q.x, q.y])(P.at(l ? (l[0] + l[1]) / 2 : P.len / 2, {})); return [x, y, 20]; };
 const HI = a => (a.w.map.hind || []).find(h => h.e && !h.nebel && a.w.steht(h) && a.w.coins >= a.w.raeumPreis(h)), NB = a => (a.w.map.nebel || []).find(n => a.w.map.hind.some(h => h.nebel === n.id && a.w.steht(h))); // bezahlbares Hindernis, Nebel mit Blume
 const s3 = a => { const t = a.w.tower(a.hud.tid); return t ? t.tiers.findIndex((n, p) => n === 2 && !a.w.upBlock(t, p) && a.w.coins >= a.w.upCost(t, p)) : -1; }; // bezahlbare dritte Stufe
 // Bild eines Gelees aus dem Atlas (gleiche Aufteilung wie in render/fx.js), o = zweite Lage darüber
@@ -15,7 +18,8 @@ const LEAD = { c: 3, 15: 4, 16: 3 };
 const NEU = Object.entries(FIRST).flatMap(([r, L]) => L.map(k => { const n = LEAD[k] || 0, [name, tip] = EXTRA[k] || [GELS[k].name, GELS[k].tip]; return ['neu' + k, a => a.w.phase === 'build' && a.w.round >= r - n && a.w.round <= +r && +r <= a.w.max && !a.hud.tid, a => `${gelPic(k)}<span><b>${a.w.round < r ? `Ab Runde ${r}` : 'Neu'}: ${name}</b>${tip}</span>`, { map: () => [70, 190, 40] }, a => a.w.phase !== 'build' || a.hud.tid, 10, 1]; }));
 const T = [...NEU, // [Kennung, Bedingung, Text, Anker, fertig, Dauer]
   ['zieh', a => a.w.round === 1 && !a.w.towers.length, 'Zieh mich auf die Wiese.', { card: 'nuss', spot: 'nuss' }, a => a.w.towers.length, 1e9],
-  ['wege', a => a.w.map.pts2 && !a.w.towers.length, a => a.w.map.tipp || 'Hier gibt es zwei Wege. An den Kreuzungen trifft ein Affe beide.', { map: a => [a.w.map.kreuz[0], a.w.map.kreuz[1], 20] }, a => a.w.towers.length || a.w.phase !== 'build', 9],
+  ['wege', a => a.w.map.pts2 && !a.w.map.tipp && !a.w.towers.length, 'Hier gibt es zwei Wege. An den Kreuzungen trifft ein Affe beide.', { map: a => WO(a) }, a => a.w.towers.length || a.w.phase !== 'build', 9],
+  ...MAP_IDS.filter(id => MAPS[id].tipp).map(id => ['k_' + id, a => a.w.map.id === id && a.w.round === 1 && !a.w.towers.length, MAPS[id].tipp, { map: a => WO(a) }, a => a.w.towers.length || a.w.phase !== 'build', 9]),   // Sonderregel der Karte, einmal je Karte
   ['nebel', a => a.w.phase === 'build' && !a.hud.tid && a.w.towers.length && NB(a), 'Im Nebel sind alle Gelees getarnt. Räum die Nebelblume weg oder hol Affen mit scharfen Augen.', { map: a => { const n = NB(a); return n ? [n.e[0], n.e[1], 60] : null; } }, a => a.hud.tid || a.w.phase !== 'build' || !NB(a), 10],
   ['hind', a => a.w.phase === 'build' && !a.hud.tid && HI(a) && a.w.towers.length, 'Das hier liegt im Weg. Tippe darauf, um es für Münzen wegzuräumen.', { map: a => { const h = HI(a); return h ? [h.e[0], h.e[1], 40] : null; } }, a => a.w.weg.size || a.hud.tid || a.w.phase !== 'build', 8],
   ['mauer', a => a.w.tower(a.hud.tid)?.sm?.includes(0), a => `${a.w.map.sagt?.sicht || 'Durch Mauern'} sehe ich nicht. Die dunklen Stellen im Kreis sind verdeckt.`, { panel: 1 }, a => !a.hud.tid, 8],

@@ -151,9 +151,9 @@ Vom Nutzer am 25.12. freigegeben (Vergleich in `VERGLEICH-BEDIENUNG.md`), eingeb
 | Schwer | Wasserfall · Vulkanhang · Nebelsumpf · Maulwurfshügel · Gletschergipfel |
 | Experte | Kristallhöhle · Vier Winde · Wipfelbrücken · Gelee-Fabrik |
 
-Fertig: Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle, Schneckenhaus, Zuckerbäckerei, Brezelbahn.
+Fertig: Lichtung, Bananenstrand, Baumhausdorf, Flussschleife, Alter Tempel, Pilzwald, Wasserfall, Vulkanhang, Nebelsumpf, Kristallhöhle, Schneckenhaus, Zuckerbäckerei, Brezelbahn, Weichenbahnhof, Piratenbucht, Maulwurfshügel, Gletschergipfel, Vier Winde, Wipfelbrücken, Gelee-Fabrik. Alle 20 Karten sind im Spiel.
 
-Besonderheiten: Wasserflächen (✅), wegräumbare Hindernisse gegen Geld (✅), mehrere Wege (✅), Sichtblocker (✅), Lava (✅), Nebel als Tarnung (✅), Brücken über den eigenen Weg (✅), Ziel mitten auf der Karte (✅), gemeinsame Wegstücke (✅).
+Besonderheiten: Wasserflächen (✅), wegräumbare Hindernisse gegen Geld (✅), mehrere Wege (✅), Sichtblocker (✅), Lava (✅), Nebel als Tarnung (✅), Brücken über den eigenen Weg (✅), Ziel mitten auf der Karte (✅), gemeinsame Wegstücke (✅), Weiche (✅), Tunnel (✅), Schiffsdeck mit Wasser rundherum (✅), Eis (✅), vier Eingänge (✅), Bauen nur auf Plattformen (✅), Förderband mit Eilgang (✅).
 
 **Sonderregeln (✅ v0.12.0, je Karte eine Medaille):** Nur eine Klasse · Volle Kasse (festes Startgeld ohne Einnahmen) · Rückwärts · Gemischte Runden (schwere Gelees früher) · Knappe Kasse · Zähe Brocken (doppelt) · Ein Leben (kein Verkaufen, kein Held, kein Wissen)
 
@@ -181,7 +181,7 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
    - ✅ Etappe 2 (v0.15.0): Bruno Brocken, Suri, Luna, Pip und Pop mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, Pop bekommt einen eigenen Platz
    - ✅ Etappe 3 (v0.16.0): Vulkanhang (Lava, Berg versperrt die Sicht), Nebelsumpf (Gelees im Nebel getarnt, Nebelblumen wegräumbar), Kristallhöhle (zwei Seiten, großer Kristall), Kartenwahl mit zehn Karten
    - Dazwischen auf Wunsch des Nutzers (Einzelheiten in `AUSBAU-PLAN.md`): ✅ v0.17.0 Goldnüsse je Runde, Helden freikaufen, Sofort-Affen · ✅ v0.18.0 Akademie mit Aufbaukurs · ✅ v0.19.0 Menü nach den Zeichnungen · ✅ v0.20.0 Meisterkurs (162 Felder) · danach neue Karten
-8. **Voller Umfang:** restliche Endformen, 2 Karten, Aussehen-Laden, Feinschliff
+8. **Voller Umfang:** ✅ v0.28.0 Aussehen-Laden mit 32 Kostümen (nur Goldnüsse, nur Aussehen), ✅ alle 20 Karten; offen: restliche Endformen, Feinschliff
 9. **Koop** mit Freunden (braucht einen Server)
 
 ## 10. Technik

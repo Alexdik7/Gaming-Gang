@@ -2,6 +2,37 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.23.0: Gletschergipfel, Vier Winde, Wipfelbrücken, Gelee-Fabrik
+
+Planer mit Kiko ohne Wissen. Die Kristallhöhle ist vom selben Tag und dient als Maß für „Experte“:
+
+| Karte | Stufe | Weg | Tempo | Schwer | Mittel | Leicht | Affen haben Platz |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Gletschergipfel | Schwer | 2.824, davon 731 Eis | 1,3 | 10/24 | 10/12 | – | etwa 53 |
+| Vier Winde | Experte | 628, 328, 592, 316 | 0,48 | 2/24 | 3/12 | 8/12 | etwa 77 |
+| Wipfelbrücken | Experte | 1.076 und 1.064 | 0,66 (gemessen bei 0,72) | 1/24 | 2/12 | 4/12 | etwa 42 |
+| Gelee-Fabrik | Experte | 2 × 1.245 | 0,8 | 4/24 | 4/12 | – | etwa 54 |
+| Kristallhöhle | Experte | 2 × 1.021 | 1 | 4/24 | 2/12 | – | – |
+
+- **Eis** (`BAL.eis`): 1,9-mal so schnell. **Eilgang** (`BAL.eil`): 1,8-mal so schnell, 4 von 12 Sekunden.
+- Der Bot verliert auf den Expertenkarten oft schon in Runde 6 bis 9, weil er zwei oder vier Wege gleichzeitig decken muss. Auf den Vier Winden lohnt es sich, rund um den Strudel zu bauen, dort laufen alle Wege zusammen.
+
+## v0.22.0: Weichenbahnhof, Piratenbucht, Maulwurfshügel
+
+Planer mit Kiko ohne Wissen, dazu die alten Karten derselben Stufen vom selben Tag:
+
+| Karte | Stufe | Weg | Schwer | Mittel | Affen haben Platz |
+|---|---|---:|---:|---:|---:|
+| Weichenbahnhof | Fortgeschritten | 1.160 | 7/24 | 9/12 | etwa 64 |
+| Piratenbucht | Fortgeschritten | 1.178 | 7/24 | 8/12 | etwa 57, dazu 25 Boote |
+| Flussschleife | Fortgeschritten | – | 5/24 | – | – |
+| Alter Tempel | Fortgeschritten | – | 7/24 | – | – |
+| Maulwurfshügel | Schwer | 2.408, davon 995 unter der Erde | 6/24 | 9/12 | etwa 75 |
+| Nebelsumpf | Schwer | – | 8/24 | – | – |
+
+- **Weichenbahnhof:** Mit normalem Tempo gewann der Bot nur 3 von 24. Auf den Schienen rollen die Gelees deshalb langsamer (`tempo: .82`): 5 von 24 bei 0,9 und 7 von 24 bei 0,82.
+- **Maulwurfshügel:** Unter der Erde laufen Gelees 1,8-mal so schnell (`BAL.unten`), damit niemand lange auf sie wartet.
+
 ## v0.21.0: Schneckenhaus, Zuckerbäckerei, Brezelbahn
 
 Planer mit Kiko ohne Wissen (`KARTE=schnecke PLAN=1 node tools/balance.mjs 24 0/2 schwer`), die beiden alten Karten zum Vergleich am selben Tag:
@@ -565,3 +596,16 @@ Je Strategie 25 Varianten mit verschobenen Standorten und späteren Käufen (`no
 | Neustart ohne Netz | funktioniert |
 
 **Nicht geprüft:** Bildrate und Akku auf einem echten iPhone. Die Messungen stammen aus einem Browser ohne Grafikkarte. Im Spiel unter Pause → Bildrate lässt sich die Anzeige einschalten.
+
+## v0.28.1: enger bauen
+Abstand zwischen zwei Affen 50 (vorher 68), zur Wegmitte 46 (vorher 66, auf engen Karten 42 statt 60). Planer-Bot ohne Wissen, Siege alt → neu:
+
+| Karte | Stufe | alt | neu |
+|---|---|---|---|
+| Lichtung | Schwer | 11 von 16 | 10 von 16 |
+| Kristallhöhle | Mittel | 2 von 12 | 3 von 12 |
+| Vier Winde | Mittel | 3 von 12 | 7 von 12 |
+| Gelee-Fabrik | Schwer | 2 von 12 | 2 von 12 |
+| Gletschergipfel | Schwer | 5 von 12 | 5 von 12 |
+
+Preise und Schaden bleiben deshalb gleich. „Vier Winde“ wird etwas leichter, dort war um den Strudel bisher kaum Platz.

@@ -70,7 +70,8 @@ const AUFBAU = {
     [['Kräutertee', '', 'herz', 'Jede Partie beginnt mit 15 Leben mehr.'], ['Zweite Luft', '', 'herz', 'Fallen deine Leben unter 10, bekommst du einmal je Partie 25 dazu.'], ['Weiches Moos', '', 'schild', 'Große Brocken kosten am Ausgang 10 % weniger Leben.']],
     ['Bedenkzeit', '', 'uhr', 'Jeden gerade gebauten Affen kannst du 10 Sekunden lang ohne Verlust zurückgeben.']],
 };
-export const WISSEN = {}; for (const a in BAUM) for (const [id, o] of [...BAUM[a], ...kurs(AUFBAU[a][0], 1, AUFBAU[a].slice(1, 3), AUFBAU[a][3]), ...kurs(MEISTER[a][0], 2, MEISTER[a][1], MEISTER[a][2])]) WISSEN[id] = { ...o, ast: a };
+const NR = {};   // nr = Platz des Symbols in assets/wissen/<ast>.webp
+export const WISSEN = {}; for (const a in BAUM) for (const [id, o] of [...BAUM[a], ...kurs(AUFBAU[a][0], 1, AUFBAU[a].slice(1, 3), AUFBAU[a][3]), ...kurs(MEISTER[a][0], 2, MEISTER[a][1], MEISTER[a][2])]) WISSEN[id] = { ...o, ast: a, nr: (NR[a] = (NR[a] ?? -1) + 1) };
 export const WISSEN_IDS = Object.keys(WISSEN);
 // Wirkung auf die Werte eines Affen. W = Menge des Gelernten, ty = Art, s = frische Werte aus stats()
 const WERT = {

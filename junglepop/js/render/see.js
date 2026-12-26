@@ -72,7 +72,7 @@ export const see = {
     for (let i = this.wuerfe.length - 1; i >= 0; i--) { const N = this.wuerfe[i]; N.u += sdt; const u = N.u / N.T; if (u >= 1) { this.wuerfe.splice(i, 1); continue; } this.inst(N.k, N.x0 + (N.x1 - N.x0) * u, N.y0 + (N.y1 - N.y0) * u, N.h0 * (1 - u) + 8 + sin(pi * u) * 46, .5 * (1 - u), u * 5, .3 * (1 - u), N.F / 40 * (.22 + .78 * u * u)); D.put(DE.shadow, N.x0 + (N.x1 - N.x0) * u, N.y0 + (N.y1 - N.y0) * u, N.F * u * 1.6, N.F * u * 1.1, C.tief, .6); }
     for (let i = this.netzB.length - 1; i >= 0; i--) { const N = this.netzB[i]; N.u += sdt; const u = N.u / N.T; if (u >= 1) { this.netzB.splice(i, 1); continue; } const k = u < .2 ? 1 + (.2 - u) * .6 : 1; this.inst(N.k, N.x, N.y, 2 - u * 6, 0, 1 + u * .1, 0, N.F / 40 * k * (u > .7 ? 1 - (u - .7) * 1.6 : 1)); }
     for (const t of w.towers) {
-      if (t.type === 'kapitaen') { const p = (rt * .45 + t.id * .37) % 1; D.put(DE.shadow, t.x + 2, t.y + 6, 120, 74, C.tief, .8); D.put(DE.wave, t.x, t.y + 6, 130, 84, W3, .75, p); D.put(DE.wave, t.x, t.y + 6, 130, 84, W3, .75, (p + .5) % 1); }
+      if (t.type === 'kapitaen') { const p = (rt * .45 + t.id * .37) % 1; D.put(DE.shadow, t.x + 2, t.y + 6, 106, 65, C.tief, .8); D.put(DE.wave, t.x, t.y + 6, 114, 74, W3, .75, p); D.put(DE.wave, t.x, t.y + 6, 114, 74, W3, .75, (p + .5) % 1); }
       else if (t.type === 'angler') { if (t.ntz && fight) for (const N of t.ntz) { const a = this.path.at(max(this.path.von(N.s), N.s - 4), this.q), x = a.x, y = a.y; this.path.at(min(this.path.bis(N.s), N.s + 4), this.q); D.put(DE.netz, N.x, N.y + 4, 62, 74, C.tuerk, .95, sin(rt * 2 + N.s) * .5 + .5, -Math.atan2(this.q.y - y, this.q.x - x)); } const m = this.M.get(t.id); this.floss(w, t, m, D, rt); }
     }
   },
