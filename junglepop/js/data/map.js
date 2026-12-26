@@ -1,6 +1,8 @@
+import { WEGE } from './wege.js';
 // Karten: je 1000 × 560 Kartenpunkte, Ursprung links oben. pts = Weg, wasser/fels = Formen, spots = gute Plätze für Hinweise.
 // pts2 = zweiter Weg. mauer = versperrt die Sicht. hind = lässt sich gegen Münzen wegräumen (id, Form, Preis c, Name n, art fürs Bild, mauer: 1 = versperrt auch die Sicht).
 // lava = wie Wasser, aber dort baut niemand. nebel = Schwaden { id, e }: Gelees darin gelten als getarnt. hind mit nebel: id = räumt diese Schwade mit weg. sagt = eigene Worte für Fels und Mauer.
+// bild = Boden aus der Zeichnung (assets/boden/<id>.webp), der Weg steht dann in wege.js. mitte: 1 = das Ziel liegt mitten auf der Karte, dort steht das Haus der Karte. bruecke = Stellen [s, w]: dort läuft der Weg auf einer Brücke über sich selbst (s = Wegstrecke, w = halbe Länge samt Auslauf).
 // Form: { e: [x, y, rx, ry] } Ellipse, { r: [x0, y0, x1, y1] } Rechteck oder { l: [[x, y], …], w } Band mit runden Biegungen. Aussehen in js/render/landschaft.js über id.
 export const KW = 1000, KH = 560;
 export const MAPS = {
@@ -16,6 +18,10 @@ export const MAPS = {
     fels: [{ e: [58, 138, 50, 40] }, { e: [735, 392, 50, 40] }, { e: [246, 494, 54, 40] }, { e: [520, 60, 50, 38] }],
     hind: [{ id: 1, e: [282, 236, 62, 30], c: 200, n: 'Baumstamm', art: 'stamm' }, { id: 2, e: [510, 306, 50, 42], c: 450, n: 'Felsen', art: 'stein' }, { id: 3, e: [735, 268, 52, 32], c: 350, n: 'Baumstamm', art: 'stamm' }, { id: 4, e: [76, 442, 48, 32], c: 150, n: 'Gestrüpp', art: 'busch' }],
     spots: { nuss: [280, 180], trommel: [500, 370], boeller: [510, 230], eis: [320, 350], fang: [920, 270] } },
+  schnecke: { name: 'Schneckenhaus', stufe: 'Anfänger', info: 'Der Weg dreht sich in einer langen Spirale bis ins Schneckenhaus.', sagt: { fels: 'Hier liegt das Schneckenhaus' }, bild: 1, mitte: 1, gap: 60, tempo: 1.15,
+    pts: WEGE.schnecke[0], fels: [{ e: [512, 252, 74, 52] }], spots: { nuss: [298, 226], trommel: [760, 274], boeller: [610, 304], eis: [160, 340], fang: [730, 388] } },
+  zucker: { name: 'Zuckerbäckerei', stufe: 'Anfänger', info: 'Erst eine große Runde, dann links und rechts an der Torte vorbei.', sagt: { fels: 'Hier steht die Torte' }, bild: 1, gap: 60, tempo: 1.15, tipp: 'Vor der Torte teilt sich der Weg. Die Gelees laufen abwechselnd oben und unten herum.',
+    pts: WEGE.zucker[0], pts2: WEGE.zucker[1], kreuz: [796, 279], fels: [{ e: [500, 306, 92, 62] }], spots: { nuss: [46, 178], trommel: [274, 274], boeller: [724, 274], eis: [952, 184], fang: [40, 370] } },
   fluss: { name: 'Flussschleife', stufe: 'Fortgeschritten', info: 'Der Fluss legt sich um die Mitte. Zwei Brücken führen hinüber.',
     pts: [[0, 110], [170, 110], [170, 285], [560, 285], [560, 505], [1000, 505]],
     wasser: [{ l: [[790, -90], [765, 85], [600, 128], [392, 128], [318, 270], [360, 392], [500, 404], [700, 404], [835, 318], [905, 215], [1100, 185], [1500, 205]], w: 104 }],
@@ -30,6 +36,8 @@ export const MAPS = {
     kreuz: [258, 292], pts2: [[0, 292], [440, 292], [440, 104], [794, 104], [794, 446], [936, 446], [936, 112], [1000, 112]],
     fels: [{ e: [180, 506, 60, 36] }, { e: [866, 44, 50, 32] }, { e: [708, 508, 50, 32] }, { e: [350, 40, 48, 30] }],
     spots: { nuss: [170, 220], trommel: [360, 360], boeller: [690, 170], eis: [560, 210], fang: [720, 320] } },
+  brezel: { name: 'Brezelbahn', stufe: 'Fortgeschritten', info: 'Ein Weg wie eine Brezel. Auf drei Brücken läuft er über sich selbst.', bild: 1, gap: 60, tempo: 1.15, bruecke: [[288, 72], [1210, 72], [2348, 72]],
+    pts: WEGE.brezel[0], spots: { nuss: [484, 322], trommel: [286, 208], boeller: [700, 202], eis: [400, 196], fang: [664, 424] } },
   wasserfall: { name: 'Wasserfall', stufe: 'Schwer', info: 'Kurzer Weg um den See. Hier muss jeder Platz sitzen.',
     pts: [[0, 170], [255, 170], [255, 425], [770, 425], [770, 560]],
     wasser: [{ e: [560, 205, 218, 132] }, { e: [560, 78, 92, 52] }, { l: [[560, 270], [548, 420], [566, 660]], w: 92 }],
@@ -57,7 +65,7 @@ export const MAPS = {
 export const MAP_IDS = Object.keys(MAPS);
 export const LAND = 18, SEE = 20;                // so weit müssen Landaffen von Ufer und Lava weg bzw. Boote im Wasser sein
 
-export function buildPath(pts, cut = 48, n = 16) {
+export function buildPath(pts, cut = 48, n = pts.length > 30 ? 4 : 16) {
   const P = [pts[0]], M = [];
   for (let i = 1; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i - 1], [bx, by] = pts[i], [cx, cy] = pts[i + 1], la = Math.hypot(ax - bx, ay - by), lc = Math.hypot(cx - bx, cy - by), ca = Math.min(cut, la / 2), cc = Math.min(cut, lc / 2);
@@ -85,12 +93,16 @@ export const BAHN = 4096, vor = g => g.s % BAHN;
 function bahn(L) {
   const T = L.map(p => buildPath(p)), len = Math.max(...T.map(p => p.len)), ab = T.map((p, w) => w * BAHN + len - p.len), n = T.length;
   const schritte = (a, b, d) => { const o = []; for (let w = 0; w < n; w++) for (let s = ab[w] + a; s < w * BAHN + len - b; s += d) o.push(s); return o; };   // Stellen auf allen Wegen
-  if (n === 1) return Object.assign(T[0], { n, ab, teile: T, schritte, von: () => 0, bis: () => len });
+  if (n === 1) return Object.assign(T[0], { n, ab, teile: T, schritte, von: () => 0, bis: () => len, kan: s => s, auf: s => s, aus: ab });
   const at = (s, o) => { const w = Math.min(n - 1, s / BAHN | 0); return T[w].at(s - ab[w], o); }, near = (x, y) => { let b = [1e9, 0]; T.forEach((p, w) => { const [d, s] = p.near(x, y); if (d < b[0]) b = [d, s + ab[w]]; }); return b; };
-  return { n, ab, teile: T, schritte, pts: T[0].pts, len, at, near, dist: (x, y) => near(x, y)[0], bogen: T.flatMap((p, w) => p.bogen.map(s => s + ab[w])), von: s => ab[s / BAHN | 0], bis: s => (s / BAHN | 0) * BAHN + len };
+  // Gemeinsame Stücke: je Paar, wie weit zwei Wege vom Anfang an und bis zum Ende gleich verlaufen. kan = Stelle auf dem ersten Weg, der hier entlangführt, auf = Stelle a, gemessen auf dem Weg von b (weit weg, wenn der dort nicht läuft)
+  const gl = (v, w) => { const p = {}, q = {}, D = f => { let u = 0; for (; u < Math.min(T[v].len, T[w].len); u += 4) { T[v].at(f ? T[v].len - u : u, p); T[w].at(f ? T[w].len - u : u, q); if (Math.hypot(p.x - q.x, p.y - q.y) > 1.5) break; } return Math.max(0, u - 4); }; return [D(0), D(1)]; }, G = T.map((_, v) => T.map((_, w) => v === w ? null : gl(Math.min(v, w), Math.max(v, w)))), gem = G.some(L => L.some(g => g && g[0] + g[1] > 0));
+  const nach = (s, v, w) => { if (v === w) return s; const [a, e] = G[v][w], u = s - ab[v]; return u <= a ? ab[w] + u : s % BAHN >= len - e ? w * BAHN + s % BAHN : -1e6; };
+  const kan = gem ? s => { const v = s / BAHN | 0; for (let w = 0; w < v; w++) { const z = nach(s, v, w); if (z >= 0) return z; } return s; } : s => s, auf = gem ? (a, b) => nach(a, a / BAHN | 0, b / BAHN | 0) : (a, b) => a, aus = ab.filter((a, w) => kan(w * BAHN + len) === w * BAHN + len);
+  return { n, ab, teile: T, schritte, gem, kan, auf, aus, pts: T[0].pts, len, at, near, dist: (x, y) => near(x, y)[0], bogen: T.flatMap((p, w) => p.bogen.map(s => s + ab[w])), von: s => ab[s / BAHN | 0], bis: s => (s / BAHN | 0) * BAHN + len };
 }
 const weg = M => bahn(M.pts2 ? [M.pts, M.pts2] : [M.pts]);
 for (const id of MAP_IDS) { const M = MAPS[id]; for (const h of M.hind || []) h.f = feld([h]); Object.assign(M, { id, w: KW, h: KH, nass: !!M.wasser, path: weg(M), see: feld(M.wasser), glut: feld(M.lava), tief: feld([...(M.wasser || []), ...(M.lava || [])]), stein: feld(M.fels), wand: feld(M.mauer, 1) }); }
 const RUECK = {};
 // rueck = die Gelees laufen andersherum
-export const mapOf = (id, rueck) => { const M = MAPS[id] || MAPS.lichtung; if (!rueck) return M; return RUECK[M.id] ||= (() => { const R = { ...M, rueck: 1, pts: [...M.pts].reverse(), ...(M.pts2 ? { pts2: [...M.pts2].reverse() } : {}) }; R.path = weg(R); return R; })(); };
+export const mapOf = (id, rueck) => { const M = MAPS[id] || MAPS.lichtung; if (!rueck) return M; return RUECK[M.id] ||= (() => { const R = { ...M, rueck: 1, pts: [...M.pts].reverse(), ...(M.pts2 ? { pts2: [...M.pts2].reverse() } : {}) }; R.path = weg(R); if (M.bruecke) R.bruecke = M.bruecke.map(([s, w]) => [R.path.len - s, w]); return R; })(); };

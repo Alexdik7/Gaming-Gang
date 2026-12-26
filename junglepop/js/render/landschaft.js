@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Kit } from './kit.js';
 import { LOOK2, MALE2, BAU2, HIND2, dunst, felstor } from './landschaft2.js';
+import { LOOK3, BAU3, TOR3, bildBoden, drin } from './landschaft3.js';
 const pi = Math.PI, X0 = -430, Y0 = -330, GW = 1860, GH = 1230, Z = 8;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647, GR = ['#2f9a38', '#43b03c', '#62c742', '#8bdc4e'];
 const WALD = [[['#1f7a34', '#2a8a3a'], ['#25813a', '#349a40']], [['#2f9438', '#43ab40'], ['#3aa03a', '#55bb42']], [['#4bb23c', '#6acb48'], ['#5cc040', '#86dd52'], ['#3da343', '#5cc14c']]];
@@ -17,7 +18,7 @@ const LOOK = {
   fluss: { boden: ['#c0ee74', '#93d857', '#66bb48', '#439a40'], fleck: ['rgba(226,250,140,', 'rgba(46,138,60,'], gras: ['rgba(56,150,56,.55)', 'rgba(206,246,120,.6)', 'rgba(76,170,60,.6)', 'rgba(158,224,90,.6)'], n: 1500, weg: ['#70481f', '#8d5f2f', '#b98448', '#cf9c5e', 'rgba(230,188,126,.75)', 'rgba(244,214,160,.5)'], schatten: 'rgba(30,90,34,.1)', saum: ['#58ac3c', '#76c648', '#98dc58', '#479a38'], blumen: ['#ffffff', '#b99cff', '#ffe04a', '#ff9fc4'], rand: WALD, ufer: ['rgba(120,84,44,', 15], meer: ['#8ef0e4', '#2b97d6'] },
   wasserfall: { boden: ['#a6d69a', '#84c08a', '#5fa477', '#3c7f60'], fleck: ['rgba(206,240,190,', 'rgba(34,96,78,'], gras: ['rgba(48,118,82,.55)', 'rgba(188,232,166,.6)', 'rgba(70,146,98,.6)', 'rgba(146,206,140,.6)'], n: 1100, art: 'stein', weg: ['#4d5a55', '#66736c', '#9aa598', '#b4bdac', 'rgba(206,212,194,.6)', 'rgba(230,234,216,.35)'], schatten: 'rgba(20,62,48,.12)', saum: ['#4a9a62', '#63b074', '#86c98a', '#3c8456'], blumen: ['#ffffff', '#bfe6ff', '#ffd0ea', '#ffffff'], rand: TANN, ufer: ['rgba(70,88,80,', 18], meer: ['#a6f3ea', '#2486bd'], fall: [560, 52, 104] },
 };
-Object.assign(LOOK, LOOK2);
+Object.assign(LOOK, LOOK2, LOOK3);
 const bild = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export const lookOf = M => LOOK[M.id] || LOOK.lichtung;
 
@@ -28,6 +29,7 @@ function raster(M) {
 }
 
 export function boden(st, M) {
+  if (M.bild) return bildBoden(st, M);
   const L = lookOf(M), P = M.path, K = 1.12, c = bild(GW * K, GH * K), g = c.getContext('2d'), R = rng(77), F = raster(M), see = F.see, NASS = M.nass || !!M.lava; g.scale(K, K); g.translate(-X0, -Y0); st.nass = see;
   const lg = g.createRadialGradient(300, 120, 60, 500, 280, 900); L.boden.forEach((q, i) => lg.addColorStop([0, .45, .8, 1][i], q)); g.fillStyle = lg; g.fillRect(X0, Y0, GW, GH);
   const blob = (x, y, r, col, a, q = .6) => { g.save(); g.translate(x, y); g.scale(1, q); const f = g.createRadialGradient(0, 0, 0, 0, 0, r); f.addColorStop(0, col + a + ')'); f.addColorStop(1, col + '0)'); g.fillStyle = f; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
@@ -114,7 +116,7 @@ const MALE = {
 };
 
 export function kulisse(st, M) {
-  const R = rng(5), k = new Kit(1), P = M.path, T = M.pts, see = st.nass, frei = (x, y, d = 26) => see(x, y) > d, L = lookOf(M), S = { st, k, R, see, P, M, RAND, nahTor, schilf, seerosen };
+  const R = rng(5), k = new Kit(1), P = M.path, T = M.pts, see = st.nass, frei = (x, y, d = 26) => see(x, y) > d, L = lookOf(M), S = { st, k, R, see, P, M, RAND, nahTor, schilf, seerosen, pilz, L };
   S.add = (K, x, y, s = 1, h = 0, ry = 0) => { const m = new THREE.Mesh(K.build(false), st.mat); m.position.set(x, h, y); m.scale.setScalar(s); m.rotation.y = ry; st.land.add(m); return m; };
   S.bush = (x, y, r, C = GR) => { if (!frei(x, y)) return; for (let i = 0; i < 9; i++) { const a = i / 9 * pi * 2 + R(), e = .5 + R() * .9; k.leaf(0, C[(R() * 4) | 0], [x, 2, y], [Math.cos(a), e, Math.sin(a) + .25], r * (.8 + R() * .4), r * .24, { up: [0, 1, 0], bend: .45 }); } };
   S.flower = (x, y, h, r, col, c2 = '#ffd23a') => { if (!frei(x, y)) return; const c = [x, h, y]; for (let i = 0; i < 5; i++) { const a = i / 5 * pi * 2 + .3; k.ball(0, col, [x + Math.cos(a) * r * .62, h + Math.sin(a) * r * .5 + r * .1, y + r * .2 - Math.sin(a) * r * .35], [r * .52, r * .5, r * .16], { rot: [-.7, 0, a], gloss: .3, lo: 1 }); } k.ball(0, c2, [x, h + r * .25, y + r * .4], r * .24, { lo: 1 }); k.tube(0, c2, [c, [x, h + r * .5, y + r * .9]], r * .07, { seg: 3 }); };
@@ -126,14 +128,15 @@ export function kulisse(st, M) {
   S.farn = (x, y, s, C0 = GR) => { if (!frei(x, y)) return; const C = new Kit(1); for (let i = 0; i < 8; i++) { const a = i / 8 * pi * 2; C.leaf(0, C0[1 + i % 3], [0, 0, 0], [Math.cos(a), .9, Math.sin(a) + .2], 44, 6, { up: [0, 1, 0], bend: .7 }); } st.sway.push([S.add(C, x, y, s), x + 3, .05]); };
   // Blätterdach über jedem Eingang. u = nach außen, v = quer dazu
   const WG = P.teile.map((_, i) => i ? M.pts2 : M.pts);
-  for (const T of WG) { const [ex, ey] = T[0], [bx, by] = T[1], l = Math.hypot(ex - bx, ey - by), ox = (ex - bx) / l, oy = (ey - by) / l, qx = Math.abs(oy), qy = Math.abs(ox), O = (u, v) => [ex + ox * u + qx * v, ey + oy * u + qy * v]; if (L.kante) { felstor(S, O, ox, L.stein); continue; } let q = O(46, 0); k.ball(0, '#145026', [q[0], 2, q[1]], ox ? [60, 40, 46] : [46, 40, 60]); for (let i = 0; i < 46; i++) { const a = R() * pi, u = R(), v = Math.cos(a) * 58, h = 22 + Math.sin(a) * 40, d1 = -(.75 + R() * .3), d2 = Math.cos(a) * .5 + (R() - .5) * .5; q = O(66 - u * 62, v); k.leaf(0, GR[(u * 3.4 + R() * .6) | 0], [q[0], h, q[1]], [ox * d1 + qx * d2, .1 - R() * .55, oy * d1 + qy * d2], 34 + R() * 16, 9 + R() * 3, { up: [-ox * .3, 1, -oy * .3], bend: .4 }); } for (const [v, h] of [[-49, 24], [55, 22], [0, 62]]) { q = O(-2, v); S.flower(q[0], q[1], h, 12, '#ff3b57'); } }
+  for (const T of M.bild ? [WG[0]] : WG) { if (drin(T[0])) continue; const [ex, ey] = T[0], [bx, by] = T[1], l = Math.hypot(ex - bx, ey - by), ox = (ex - bx) / l, oy = (ey - by) / l, qx = Math.abs(oy), qy = Math.abs(ox), O = (u, v) => [ex + ox * u + qx * v, ey + oy * u + qy * v]; if (L.kante) { felstor(S, O, ox, L.stein); continue; } if (L.tor) { TOR3[L.tor](S, O); continue; } let q = O(46, 0); k.ball(0, '#145026', [q[0], 2, q[1]], ox ? [60, 40, 46] : [46, 40, 60]); for (let i = 0; i < 46; i++) { const a = R() * pi, u = R(), v = Math.cos(a) * 58, h = 22 + Math.sin(a) * 40, d1 = -(.75 + R() * .3), d2 = Math.cos(a) * .5 + (R() - .5) * .5; q = O(66 - u * 62, v); k.leaf(0, GR[(u * 3.4 + R() * .6) | 0], [q[0], h, q[1]], [ox * d1 + qx * d2, .1 - R() * .55, oy * d1 + qy * d2], 34 + R() * 16, 9 + R() * 3, { up: [-ox * .3, 1, -oy * .3], bend: .4 }); } for (const [v, h] of [[-49, 24], [55, 22], [0, 62]]) { q = O(-2, v); S.flower(q[0], q[1], h, 12, '#ff3b57'); } }
   // Geländer und Pfosten der Brücken
   const GE = L.gel || ['#8a5a2c', '#d9a25e', '#e6cf96']; for (const [a, b] of st.bruecken || []) for (const o of [-1, 1]) { let v = null; for (let s = a; s <= Math.min(b, P.len + 40); s += 34) { const [x, y, dx, dy] = st.ort(s), X = x - dy * o * 38, Y = y + dx * o * 38; k.cyl(0, GE[0], [X, 5, Y], 3.6, 3.2, 26, { seg: 8 }); k.ball(0, GE[1], [X, 18.6, Y], [4, 2.6, 4], { lo: 1 }); if (v) k.tube(0, GE[2], [v, [(v[0] + X) / 2, 10, (v[2] + Y) / 2], [X, 15, Y]], 1.3, { seg: 6, ring: 5 }); v = [X, 15, Y]; } }
   BAU[M.id](S); st.stat = S.add(k, 0, 0); for (const h of M.hind || []) { const K = new Kit(1); HIND[h.art]({ ...S, k: K }, h); st.hind.set(h.id, S.add(K, 0, 0)); const m = st.hind.get(h.id), [cx, cy] = h.e || [(h.r[0] + h.r[2]) / 2, (h.r[1] + h.r[3]) / 2]; m.geometry.translate(-cx, 0, -cy); m.position.set(cx, 0, cy); }
   for (const { id, e: [x, y, a, b] } of M.nebel || []) st.nebel.set(id, dunst(st, x, y + 14, 44, a * 1.16, b * 1.2));
+  if (drin(T.at(-1))) { st.gate = st.haus; st.bolt = new THREE.Group(); return; }   // das Ziel liegt mitten auf der Karte: Bei einem Durchbruch wackelt das Haus
   // offenes Holztor am Ausgang, gedreht in Laufrichtung
-  const tore = WG.map(T => { const [ax, ay] = T.at(-2), [zx, zy] = T.at(-1), l = Math.hypot(zx - ax, zy - ay), ux = (zx - ax) / l, uy = (zy - ay) / l, tor = new THREE.Group(); tor.position.set(zx - ux * 16, 0, zy - uy * 16); tor.rotation.y = -Math.atan2(uy, ux); st.land.add(tor); return tor; });
-  const G = new Kit(1), W1 = '#b9773b', W2 = '#96592a'; for (const y of [-40, 40]) { G.cyl(0, W2, [0, 27, y], 6.5, 5.5, 54, { seg: 10 }); G.ball(0, '#d99a55', [0, 55, y], [7.5, 4.5, 7.5], { lo: 1 }); for (const h of [12, 42]) G.ring(0, '#6b3f1d', [0, h, y], 6.6, 1.3, { rot: [pi / 2, 0, 0] }); const s = Math.sign(y); for (let i = 0; i < 5; i++) { const x = 9 + i * 9; G.tube(0, i % 2 ? W1 : '#c98848', [[x, 1, y + s * i * 1.5], [x, 38 + Math.sin(i * 2) * 2.5, y + s * i * 1.5]], 4.4, { seg: 2, ring: 6, flat: .5, up: [0, 0, 1] }); } for (const h of [11, 29]) G.tube(0, W2, [[4, h, y - s * 2.4], [48, h, y + s * 5]], 2.4, { seg: 2, ring: 6 }); }
+  const tore = (M.bild ? [WG[0]] : WG).map(T => { const [ax, ay] = T.at(-2), [zx, zy] = T.at(-1), l = Math.hypot(zx - ax, zy - ay), ux = (zx - ax) / l, uy = (zy - ay) / l, tor = new THREE.Group(); tor.position.set(zx - ux * 16, 0, zy - uy * 16); tor.rotation.y = -Math.atan2(uy, ux); st.land.add(tor); return tor; });
+  const G = new Kit(1), [W1, W2, W3, W4] = L.zaun || ['#b9773b', '#96592a', '#6b3f1d', '#d99a55']; for (const y of [-40, 40]) { G.cyl(0, W2, [0, 27, y], 6.5, 5.5, 54, { seg: 10 }); G.ball(0, W4, [0, 55, y], [7.5, 4.5, 7.5], { lo: 1 }); for (const h of [12, 42]) G.ring(0, W3, [0, h, y], 6.6, 1.3, { rot: [pi / 2, 0, 0] }); const s = Math.sign(y); for (let i = 0; i < 5; i++) { const x = 9 + i * 9; G.tube(0, i % 2 ? W1 : '#c98848', [[x, 1, y + s * i * 1.5], [x, 38 + Math.sin(i * 2) * 2.5, y + s * i * 1.5]], 4.4, { seg: 2, ring: 6, flat: .5, up: [0, 0, 1] }); } for (const h of [11, 29]) G.tube(0, W2, [[4, h, y - s * 2.4], [48, h, y + s * 5]], 2.4, { seg: 2, ring: 6 }); }
   st.gate = new THREE.Mesh(G.build(false), st.mat); const B = new Kit(1); B.tube(0, '#ffd23a', [[0, 0, 0], [26, 0, 0]], 3, { seg: 2, gloss: .8 }); B.ball(0, '#ffe88a', [26, 0, 0], 5, { gloss: .8 }); st.bolt = new THREE.Mesh(B.build(false), st.mat); st.bolt.position.set(4, 22, 45); tore.forEach((t, i) => t.add(i ? new THREE.Mesh(st.gate.geometry, st.mat) : st.gate, i ? new THREE.Mesh(st.bolt.geometry, st.mat).translateX(4).translateY(22).translateZ(45) : st.bolt));
 }
 // Wasserfall als schmales Rechteck mit fallenden Streifen
@@ -171,7 +174,7 @@ const BAU = {
     for (const [x, y, h, r, c] of [[-8, 520, 26, 20, '#8fd6ff'], [30, 558, 24, 22, '#ffd0ea'], [330, 578, 18, 14, '#8fd6ff'], [980, 50, 24, 15, '#ffd0ea'], [250, -12, 22, 14, '#ffffff']]) S.flower(x, y, h, r, c); for (const q of [[972, 18, 1.1], [36, 34, 1.1], [1000, 470, 1], [964, 536, 1.1], [186, 548, .9], [16, 400, .9]]) S.farn(...q); seerosen(S, 12); schilf(S, 14);
   },
 };
-Object.assign(MALE, MALE2); Object.assign(BAU, BAU2);
+Object.assign(MALE, MALE2); Object.assign(BAU, BAU2, BAU3);
 const box = (k, col, x, h, y, a, b, c, ry = 0, rx = 0, rz = 0) => k.geo(0, new THREE.BoxGeometry(a, b, c), k.mat([x, h, y], [rx, ry, rz], [1, 1, 1]), col);
 // Baumhaus: dicker Stamm, Plattform mit Geländer, runde Hütte mit Blätterdach, Laterne und Leiter
 function baumhaus({ k, R }, x, y, s = 1, dach = '#e8552e', d2 = '#ff8a4a', ry = 0) {

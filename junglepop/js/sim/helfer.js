@@ -69,10 +69,10 @@ export const helfer = {
     const k = t.cnt++, K = t.st, N = K.hinten ? Math.max(1, Math.min(L.length, 15)) : L.length, a0 = L.length - N; let s = L[a0 + Math.floor((k * .618034 + .31) % 1 * N)]; if (!K.teppich && !K.hinten) return s;
     let b = s, bv = -1; for (let i = a0; i < L.length; i += 2) { let v = 1e9; for (const p of this.dorn) if (p.t === t) v = Math.min(v, Math.abs(p.s - L[i])); v = Math.min(v, ab * 2) + ((i * 7 + k * 3) % 5) * .1; if (v > bv) { bv = v; b = L[i]; } } return b;
   },
-  haufen(t, s, n, o = {}) { const q = this.P.at(s, {}), p = { id: this.nextId++, t, s, x: q.x, y: q.y, n, r: t.st.r || 1, ab: this.tick + (this.fly && !o.saat ? tk(.32) : 0), ...o }; this.dorn.push(p); this.dneu = 1; if (!o.saat) this.emit('leg', { t, p }); return p; },
+  haufen(t, s, n, o = {}) { s = this.P.kan(s); const q = this.P.at(s, {}), p = { id: this.nextId++, t, s, x: q.x, y: q.y, n, r: t.st.r || 1, ab: this.tick + (this.fly && !o.saat ? tk(.32) : 0), ...o }; this.dorn.push(p); this.dneu = 1; if (!o.saat) this.emit('leg', { t, p }); return p; },
   dornen(T) {
     if (this.dneu) { this.dneu = 0; this.dfach = []; for (const p of this.dorn) (this.dfach[p.s / FACH | 0] ||= []).push(p); } const B = this.dfach; let leer = false;
-    for (const g of this.gels) { if (g.dead || g.zug?.luft) continue; const big = GELS[g.c].big || 0, r = 11 + big * 10; for (let i = Math.max(0, (g.s - r) / FACH | 0); i <= ((g.s + r) / FACH | 0) && !g.dead; i++) for (const p of B[i] || []) { if (p.n <= 0 || T < p.ab || Math.abs(p.s - g.s) > r) continue; if (p.schnapp) this.schnapp(p, g, T); else this.stich(p, g); if (p.n <= 0) leer = true; if (g.dead) break; } }
+    for (const g of this.gels) { if (g.dead || g.zug?.luft) continue; const big = GELS[g.c].big || 0, r = 11 + big * 10, gs = this.P.kan(g.s); for (let i = Math.max(0, (gs - r) / FACH | 0); i <= ((gs + r) / FACH | 0) && !g.dead; i++) for (const p of B[i] || []) { if (p.n <= 0 || T < p.ab || Math.abs(p.s - gs) > r) continue; if (p.schnapp) this.schnapp(p, g, T); else this.stich(p, g); if (p.n <= 0) leer = true; if (g.dead) break; } }
     if (leer) { this.dorn = this.dorn.filter(p => p.n > 0); this.dneu = 1; } this.sweep();
   },
   // Ein Gelee verbraucht so viele Dornen, wie es Schichten hat. Große Brocken nehmen den ganzen Haufen mit.
@@ -89,7 +89,7 @@ export const helfer = {
     const K = t.st.maul; if (t.gefressen >= K.cap || (t.mz = (t.mz || 0) - 1) > 0) return; const L = this.gels.filter(g => !g.dead && !g.zug && g.s > this.P.bis(g.s) - 70).sort((a, b) => vor(b) - vor(a) || a.id - b.id); if (!L.length) return; t.mz = K.I; let k = 0;
     for (const g of L) { if (t.gefressen >= K.cap || k >= K.Z) break; if (GELS[g.c].big) { t.gefressen += this.hit(g, Math.min(K.D, K.cap - t.gefressen), t, { by: 'falle', dt: 0, dot: 1 }); k = K.Z; } else { const c = g.c; t.gefressen += this.schluck(g, t); this.emit('schluck', { t, g, c, x: g.x, y: g.y, maul: 1 }); k++; } } this.emit('maul', { t }); this.sweep();
   },
-  mund() { return this.P.ab.map(a => this.P.at(this.P.bis(a) - 34, {})); },   // eines je Ausgang
+  mund() { return this.P.aus.map(a => this.P.at(this.P.bis(a) - 34, {})); },   // eines je Ausgang
 
   // ───── Bastler ─────
   bauen(t, T) {
@@ -100,7 +100,7 @@ export const helfer = {
   // Glas auf dem Weg: saugt ein Gelee nach dem anderen ein, bis es voll ist
   saugen(t, T) {
     const K = t.st.glas; let G = t.glas; if (!G) { const L = this.strecke(t); if (!L.length) return; const s = L[Math.floor(L.length * .62)], q = this.P.at(s, {}); G = t.glas = { s, x: q.x, y: q.y, n: 0, z: 0, rest: 0 }; this.emit('glas', { t }); }
-    if (G.n >= K.cap || --G.z > 0) return; let g = null; for (const q of this.gels) if (!q.dead && !q.zug && Math.abs(q.s - G.s) <= 30 && (!GELS[q.c].big || (K.big && q.c <= 13)) && (!g || q.s > g.s)) g = q; if (!g) return;
+    if (G.n >= K.cap || --G.z > 0) return; let g = null; for (const q of this.gels) if (!q.dead && !q.zug && Math.abs(this.P.kan(q.s) - this.P.kan(G.s)) <= 30 && (!GELS[q.c].big || (K.big && q.c <= 13)) && (!g || q.s > g.s)) g = q; if (!g) return;
     const c = g.c, L = layers(c, g.fo, g.hp); if (GELS[c].big && L > K.cap - G.n) { G.n += this.hit(g, K.cap - G.n, t, { by: 'bastler', dt: 0, dot: 1 }); } else { this.schluck(g, t); this.emit('schluck', { t, g, c, x: g.x, y: g.y }); G.n += L; } G.z = K.I + (GELS[c].big ? tk(.8) : 0);
     G.rest += L; const m = Math.floor(G.rest / K.je); if (m) { G.rest -= m * K.je; this.verdient(t, m); } if (G.n >= K.cap) { G.n = K.cap; this.emit('voll', { t, x: G.x, y: G.y }); } this.sweep();
   },

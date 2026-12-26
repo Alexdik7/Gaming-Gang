@@ -27,7 +27,7 @@ export class World {
   constructor(o = {}) {
     Object.assign(this, { tick: 0, coins: BAL.coins, diff: 'leicht', round: 1, phase: 'build', nextId: 1, seq: 0, popped: 0, rndPops: 0, abo: [], towers: [], gels: [], born: [], pend: [], rolls: [], zones: [], korb: [], dorn: [], gesch: [], dneu: 1, pfu: [], kug: [], faust: [], hreg: null, wurz: null, nacht: null, fro: 0, rl: 0, rett: 0, storm: null, sab: null, spawns: [], si: 0, ev: [], log: null, prof: null, ep: {}, held: 'kiko', wis: null, spe: 0, schild: 0, ideeT: 0, basT: 0, tanzT: 0, amu: 0, ang: 0, fly: BAL.fly, rounds: ROUNDS, regel: '', kl: '', sof: [], nus: 0, mal: {}, umz: 0, fruh: 0, rs: 0, tz: 0, wachT: 0, licht: 0, lx: 0, trotz: 0 });
     Object.assign(this, o); const Q = REGELN[this.regel]; if (!Q) this.regel = ''; else this.diff = Q.diff; const q = this.regel, D = DIFF[this.diff];
-    this.map = mapOf(o.map?.id || o.map, q === 'rueck'); this.P = this.map.path; this.weg = new Set(o.weg); this.max = D.rounds; this.vf = D.v; this.wis = o.wis && q !== 'pur' ? new Set(o.wis) : null; this.gf = Q?.geld ?? 1; if (Q?.rounds && !o.rounds) this.rounds = Q.rounds;
+    this.map = mapOf(o.map?.id || o.map, q === 'rueck'); this.P = this.map.path; this.weg = new Set(o.weg); this.max = D.rounds; this.vf = D.v * (this.map.tempo || 1); this.wis = o.wis && q !== 'pur' ? new Set(o.wis) : null; this.gf = Q?.geld ?? 1; if (Q?.rounds && !o.rounds) this.rounds = Q.rounds;
     if (o.coins == null) { if (q === 'fest') { this.coins = Q.coins; this.round = Q.ab; } else { if (this.hat('v00')) this.coins += 50; if (this.hat('v20')) this.coins += 100; this.coins = Math.round(this.coins * (this.gf || 1)); } } this.lives ??= q === 'pur' ? 1 : D.lives + (this.hat('v10') ? 10 : 0) + (this.hat('v30') ? 15 : 0); this.mauern();
   }
   hat(k) { return !!this.wis?.has(k); }   // Wissen gelernt?
@@ -74,7 +74,7 @@ export class World {
   do(c) { if (this.log) this.log.push({ at: this.tick, p: c.p || 1, n: this.log.length, ...c }); return this['c_' + c.a](c); }
   // Warum geht der Platz nicht? '' = frei. Jede Art hat ihren Grund: Land (ohne Angabe), 'see' nur Wasser, 'ufer' beides.
   why(x, y, type, ohne) {
-    const M = this.map, R = BAL.towerR, wo = wohin(type); if (x < R || y < R || x > M.w - R || y > M.h - R) return 'Zu nah am Rand'; if (this.P.dist(x, y) < BAL.pathGap - 1e-6) return 'Zu nah am Weg';
+    const M = this.map, R = BAL.towerR, wo = wohin(type); if (x < R || y < R || x > M.w - R || y > M.h - R) return 'Zu nah am Rand'; if (M.mitte && M.stein(x, y) < 0) return M.sagt.fels; if (this.P.dist(x, y) < (M.gap || BAL.pathGap) - 1e-6) return 'Zu nah am Weg';
     if (M.fels && M.stein(x, y) < R * .6) return M.sagt?.fels || 'Hier ist Fels'; if (M.mauer && M.wand(x, y) < R * .6) return M.sagt?.mauer || 'Hier steht eine Mauer'; if (M.lava) { const l = M.glut(x, y); if (l < LAND) return l < 0 ? 'Hier fließt Lava' : 'Zu nah an der Lava'; } if (M.hind) for (const h of M.hind) if (this.steht(h) && h.f(x, y) < R * .6) return h.n + ' im Weg'; const n = M.nass ? M.see(x, y) : 1e3; if (wo === 'see' ? n > -(this.seicht() || SEE) : !wo && n < LAND) return wo ? 'Nur auf Wasser' : n < 0 ? 'Hier ist Wasser' : 'Zu nah am Wasser';
     for (const t of this.towers) if (t !== ohne && (d2(t.x, t.y, x, y) < BAL.towerGap * BAL.towerGap - 1e-6 || (t.st.kind === 'seil' && d2(t.ax, t.ay, x, y) < BAL.towerGap * BAL.towerGap - 1e-6))) return 'Zu nah an einem Affen';
     return '';
@@ -343,7 +343,7 @@ export class World {
   // Spinnerin der See: drei Netze liegen auf dem Weg in Reichweite. Jedes Gelee hängt je Netz einmal fest.
   netze(t) {
     const K = t.st.netz; if (!t.ntz) { const q = {}, S = []; for (const s of this.P.schritte(20, 20, 8)) { this.P.at(s, q); if (d2(q.x, q.y, t.x, t.y) <= t.st.R ** 2 && this.sieht(t, { s })) S.push(s); } const n = Math.min(K.liegt, S.length); t.ntz = Array.from({ length: n }, (_, i) => { const s = S[Math.floor(S.length * (n - i - .35) / n)], p = this.P.at(s, {}); return { s, x: p.x, y: p.y, id: t.id * 10 + i }; }); }
-    for (const N of t.ntz) { const L = this.gels.filter(g => !g.dead && !g.zug && g.c < 12 && Math.abs(g.s - N.s) < 9 && !(g.nz === N.id)); if (!L.length) continue; for (const g of L) g.nz = N.id; if (this.fangen(t, K, N.x, N.y, L)) this.emit('fangt', { x: N.x, y: N.y, n: L.length }); }
+    for (const N of t.ntz) { const L = this.gels.filter(g => !g.dead && !g.zug && g.c < 12 && Math.abs(this.P.kan(g.s) - this.P.kan(N.s)) < 9 && !(g.nz === N.id)); if (!L.length) continue; for (const g of L) g.nz = N.id; if (this.fangen(t, K, N.x, N.y, L)) this.emit('fangt', { x: N.x, y: N.y, n: L.length }); }
   }
   shot(t, st, i, vol) {
     let g = null; if (st.kind !== 'drum') {
@@ -380,7 +380,7 @@ export class World {
     } else if (p.f === 'roll') {
       const s = g.s, r = { t, D: st.D, dt: st.dt, bx: st.bx, Z: st.Z, add: p.add, s, end: Math.max(this.P.von(s), s - st.len), hit: new Set(), big: st.big, id: this.seq++ };
       if (!g.dead) this.rollHit(r, g);
-      if (this.fly) { this.rolls.push(r); this.emit('roll', { r }); } else for (const q of this.gels.filter(q => q.s <= s && q.s >= r.end).sort(byProg)) if (r.hit.size < r.Z) this.rollHit(r, q);
+      if (this.fly) { this.rolls.push(r); this.emit('roll', { r }); } else for (const q of this.gels.filter(q => { const z = this.P.auf(q.s, s); return z <= s && z >= r.end; }).sort(byProg)) if (r.hit.size < r.Z) this.rollHit(r, q);
     } else if (p.f === 'glut') { this.emit('wave', { x: p.x, y: p.y, R: p.R, hot: true }); for (const q of this.area(p.x, p.y, p.R, p.Z, null, null, t.st)) this.hit(q, p.D, t, { by: 'hitze', dt: H, dot: 1 }); }
     else if (p.f === 'fire') { this.emit('fire', { c: p.c, r: p.r, i: p.i }); const done = new Set(); for (const [x, y] of p.c) for (const q of this.area(x, y, p.r, p.Z, null, done, t.st)) { done.add(q); this.hit(q, p.D, t, { by: 'hitze', dt: H, dot: 1 }); if (p.slow) this.slow(q, p.slow); } }
     else if (p.f === 'surge') { this.emit('wave', { x: p.x, y: p.y, R: p.R, storm: true }); for (const q of this.area(p.x, p.y, p.R, p.P.Z)) { this.hit(q, p.P.D, t, { by: 'trommel', dt: M, bx: 3 }); this.push(q, p.P.push); } }
@@ -423,7 +423,7 @@ export class World {
   // Brand: ein Gelee brennt höchstens einmal, neue Treffer verlängern nur
   brand(t, B, g) { if (g.dead || g.leak) return; const neu = !(g.brT > this.tick); g.brT = g.glut = Math.max(g.brT || 0, this.tick + B.t); if (neu) this.later(B.gap, { t, f: 'brand', B, g }); }
   // Rollt vom Ausgang bis zum Eingang, auf jedem Weg
-  vonHinten(o) { for (const a of this.P.ab) { const r = { dt: 0, Z: 999, add: 0, ...o, s: this.P.bis(a), end: a, hit: new Set(), id: this.seq++ }; this.rolls.push(r); this.emit('roll', { r }); } }
+  vonHinten(o) { const hit = new Set(); for (const a of this.P.ab) { const r = { dt: 0, Z: 999, add: 0, ...o, s: this.P.bis(a), end: a, hit: this.P.gem ? hit : new Set(), id: this.seq++ }; this.rolls.push(r); this.emit('roll', { r }); } }
   rollHit(r, q) { if (r.hit.has(q)) return; const first = !r.hit.size; r.hit.add(q); this.hit(q, r.D + (first ? r.add : 0), r.t, { by: r.kugel ? 'blitz' : r.geist ? 'geist' : r.flut ? 'wasser' : r.drache ? 'hitze' : 'nuss', dt: r.dt, bx: r.bx }); if (r.drache) this.brand(r.t, r.t.st.brand, q); if (r.flut) this.push(q, r.flut.push * (GELS[q.c].big ? .3 : 1), r.flut.big); }
   drum(t, st) {
     t.beat++; const hall = st.hall && t.beat % st.hall === 0 ? 1 : 0, main = this.target(t, st.R), L = main ? this.area(t.x, t.y, st.R, hall ? 999 : st.Z, main, null, st, t) : [], push = st.push && t.beat % st.push.every === 0;
@@ -451,7 +451,7 @@ export class World {
     if (this.zones.length) this.zones = this.zones.filter(z => z.until > T); if (this.storm && this.storm.until <= T) this.storm = null; if (this.sab && this.sab.until <= T) this.sab = null;
     if (this.pend.length) { const due = this.pend.filter(p => p.at <= T); if (due.length) { this.pend = this.pend.filter(p => p.at > T); due.sort((a, b) => a.at - b.at || a.n - b.n); for (const p of due) this.exec(p); } }
     const W = this.storm; if (W && W.left && T >= W.next) { W.left--; W.next = T + HZ; for (const g of this.gels.slice()) this.hit(g, 1, W.t, { direct: false, by: 'eis', dt: I }); }
-    for (const r of this.rolls) { const a = r.s; r.s = Math.max(r.end, r.s - (r.v || BAL.rollSpeed) / HZ); for (const q of this.gels) if (!q.dead && q.s <= a + 14 && q.s >= r.s - 14 && r.hit.size < r.Z) this.rollHit(r, q); if (r.s <= r.end || r.hit.size >= r.Z) r.done = true; }
+    for (const r of this.rolls) { const a = r.s; r.s = Math.max(r.end, r.s - (r.v || BAL.rollSpeed) / HZ); for (const q of this.gels) { const z = q.dead ? -1e6 : this.P.auf(q.s, a); if (z <= a + 14 && z >= r.s - 14 && r.hit.size < r.Z) this.rollHit(r, q); } if (r.s <= r.end || r.hit.size >= r.Z) r.done = true; }
     if (this.rolls.length) this.rolls = this.rolls.filter(r => !r.done);
     this.sweep(); this.hStep(T); this.wStep(T); this.gStep(T); this.mStep(T);
     for (const t of this.towers) { if (t.cool > 0) t.cool--; if (t.cool <= 0 && this.gels.length && !t.st.ruhig) { this.attack(t); this.sweep(); } }

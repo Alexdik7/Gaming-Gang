@@ -4,7 +4,7 @@ import { VERSION, HZ, BAL, DIFF } from './config.js';
 import { World } from './sim/world.js';
 import { TOWERS, TOWER_IDS, ABIL, slotOf, stats } from './data/towers.js';
 import { HEROES, HERO_IDS } from './data/heroes.js';
-import { MAPS, MAP_IDS, mapOf } from './data/map.js';
+import { MAPS, MAP_IDS, mapOf } from './data/map.js'; import { ladeBoden } from './render/landschaft3.js';
 import { REGELN, REGEL_IDS, KLASSEN, medaille } from './data/regeln.js';
 import { WARE } from './data/laden.js';
 import { karteOf, fuerLevel, fuerSieg, nochmal, beste } from './data/sofort.js';
@@ -46,7 +46,7 @@ class App {
   }
 
   // ───── Bildschirme ─────
-  titleLook() { this.view.menue.held(this.held()); const d = save.get(), b = $('#bPlay'); b.innerHTML = d ? `Fortsetzen<small>${mapOf(d.map).name} · ${d.regel ? REGELN[d.regel].name : DIFF[d.diff || 'leicht'].name} · Runde ${d.round}</small>` : 'Spielen'; $('#bNew').classList.toggle('off', !d); const n = TOWER_IDS.filter(ty => this.prof.neu(ty)).length, a = $('#bAff em'); a.textContent = n || ''; a.classList.toggle('off', !n);
+  titleLook() { this.view.menue.held(this.held()); const d = save.get(), b = $('#bPlay'); if (d) ladeBoden(mapOf(d.map)); b.innerHTML = d ? `Fortsetzen<small>${mapOf(d.map).name} · ${d.regel ? REGELN[d.regel].name : DIFF[d.diff || 'leicht'].name} · Runde ${d.round}</small>` : 'Spielen'; $('#bNew').classList.toggle('off', !d); const n = TOWER_IDS.filter(ty => this.prof.neu(ty)).length, a = $('#bAff em'); a.textContent = n || ''; a.classList.toggle('off', !n);
     const P = this.prof, w = $('#bWis em'), l = P.level; w.textContent = P.punkte; w.classList.toggle('off', !P.wNeu()); const s = $('#bSof em'); s.textContent = P.frisch.size; s.classList.toggle('off', !P.frisch.size); $('#gNuss').textContent = P.nuss.toLocaleString('de-DE'); $('#bLv b').textContent = l; $('#bLv em').textContent = `Level ${l}`; $('#bLv u').style.width = P.weg()[0] * 100 + '%'; }
   begin(d, diff = 'leicht', map = 'lichtung', regel = '') { this.tips.stop(); this.w = d ? World.load(d) : new World({ diff, map, regel, held: this.held(), wis: [...this.prof.wis] }); this.w.prof = this.prof; if (d) this.w.lerne(this.prof.wis); this.rs = null; this.lohn = this.stieg = 0; this.neuMed = false; this.sofG = []; this.zurueck = ''; this.hud.trf = false; const mp = this.w.map.id, zur = d ? this.prof.abgleich(mp, d.sof) : 0; if (!d) delete this.prof.ein[mp]; if (zur) this.keepProf(); if (d && this.prof.erbe(this.w)) this.keepProf(); this.auto = !!(this.set.auto ?? d?.auto); this.speed = d?.speed || 1; this.acc = this.autoT = 0; this.late.length = 0; if (zur) this.late.push([.6, () => this.hud.toast(zur > 1 ? `${zur} Sofort-Affen sind zurück in deiner Sammlung` : 'Ein Sofort-Affe ist zurück in deiner Sammlung', 3000)]); this.first = this.w.round === 1; this.hud.close(); this.hud.v = {}; this.cancelPlace(); this.view.reset(this.w); this.hud.dialog(''); this.hud.auto(); this.hud.karte(this.w); this.paused = false; this.audio.pause(false); this.scr = 'game'; $('#title').classList.add('off'); this.hud.show(true); this.view.menue.frei(); this.schaerfe(); this.layout(); this.los(); this.view.arrows = this.w.phase === 'build' && !this.w.towers.length; if (!d) { this.store(); const Q = REGELN[regel]; if (Q) this.hud.toast(`<b>${Q.name}</b><br>${Q.info}`, 4500); } }
   // Stände von vor v0.10.0: Goldnüsse für schon geschaffte Karten nachreichen

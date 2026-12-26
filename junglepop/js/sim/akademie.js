@@ -32,7 +32,7 @@ export const akademie = {
   // ───── Runde ─────
   aStart() {
     for (const t of this.towers) { t.mk = t.stc = 0; t.pul = t.st.puls ? 1 : 0; } this.fruh = this.hat('f20') ? 1 : 0; if (this.round % 5 === 0 && this.hat('m21')) for (const t of this.towers) if (t.type === 'stern') this.emit('mond', { t });
-    if (this.hat('fK')) for (const a of this.P.ab) { const s = this.P.bis(a) - 46, q = this.P.at(s, {}); this.haufen({ id: 0, type: 'falle', x: q.x, y: q.y, tiers: [0, 0, 0], st: stats('falle', [0, 0, 0]), pops: 0 }, s, 5, { saat: 1, reihe: 1, D: 1 }); this.emit('reihe', { x: q.x, y: q.y }); }
+    if (this.hat('fK')) for (const a of this.P.aus) { const s = this.P.bis(a) - 46, q = this.P.at(s, {}); this.haufen({ id: 0, type: 'falle', x: q.x, y: q.y, tiers: [0, 0, 0], st: stats('falle', [0, 0, 0]), pops: 0 }, s, 5, { saat: 1, reihe: 1, D: 1 }); this.emit('reihe', { x: q.x, y: q.y }); }
   },
   // Verlust am Ausgang: Weiches Moos und Zweite Luft
   kostet(g) { const n = layers(g.c, g.fo, g.hp); return GELS[g.c].big && this.hat('v32') ? Math.ceil(n * .9) : n; },
