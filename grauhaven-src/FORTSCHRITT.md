@@ -46,8 +46,11 @@ Etappe 2 (M07–M22) ist in drei spielbare Teile geschnitten: **1. M07–M10** (
 
 ## Geprüft (26.12.)
 
-- `npx tsc --noEmit` ohne Fehler, `npx vitest run`: 30 Dateien, 612 Tests grün (Regeln inkl. der 16 Abnahmefälle,
-  Welt, Speicher, Kamera, Eingabe, Ton, Service Worker, Figuren).
+- `npx tsc --noEmit` ohne Fehler, `npx vitest run`: 31 Dateien, 647 Tests grün (Regeln inkl. der 16 Abnahmefälle,
+  Etappe 2 Teil 1 in `tests/domain-etappe2.test.ts`, Welt, Speicher, Kamera, Eingabe, Ton, Service Worker, Figuren).
+- `node tools/e2e2.cjs` (v0.2.0): M07–M10 mit Fingertipps im Hochformat (31 Prüfungen) und im Querformat 844×390 –
+  Rad nehmen/auf/ab/abstellen über die Tasten, Rad bleibt draußen, Bahn hin und zurück, 25 € genau einmal, Fach,
+  Foto, Wandfarbe, Ankerschlüssel, Stand nach dem Neuladen. Etappe 1 als Gegenprobe: `e2e.cjs` Teile a und b.
 - `node tools/e2e.cjs` (echter Browser, fertiges Paket unter dem Pages-Unterpfad, Fingertipps): vier Durchläufe
   M01–M06, alle grün – a) Ich-Kamera, durch den Laden, Dreifach-Tipp bei der Übergabe, 93 €, Neustart, Schlafen,
   Tagesbericht; b) Schulterkamera, Vorlage C, Topfkauf, 03:00 Uhr Laden zu → Gasse, 85 €; c) Querformat 844×390;
@@ -88,7 +91,8 @@ das Spiel regelt Pixelverhältnis und Schatten selbst herunter (Einstellungen �
 
 Bei „Weiter“: Etappe 2 Teil 2 (M11–M16), danach Teil 3 (M17–M22, u. a. HAUS mit vier Rückkehr-Zuständen).
 Etappen 3–8 erst nach Rückmeldung des Inhabers. Sinnvoll vorher: iPhone-Test (Leistung, Rad-Steuerung, Ton).
-Offen vom Inhaber (zweitrangig): Pizzakarton wird schief getragen (`BASIS_HAND.pizza` in `figures/anim.ts`).
+Rückmeldung des Inhabers erledigt (v0.2.0): Der Pizzakarton lag nur auf Mos rechter Hand – er liegt jetzt auf beiden
+(`griff.x` in `src/render/props/index.ts`).
 
 ## Befehle
 

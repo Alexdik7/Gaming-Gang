@@ -112,8 +112,8 @@ export function createProps(): PropsApi {
   const D: Record<DingId, Ding> = {
     // Koffer hängt am Griff (0,50 über dem Boden), Breitseite längs zur Laufrichtung
     koffer: ding(baueKoffer(), true, { ...G0, y: -0.5, ry: Math.PI / 2 }, { p: P('p:koffer'), ry: 0.22 }),
-    // Pizza liegt waagrecht vor der Hand, Deckel zum Körper
-    pizza: ding(bauePizza(), true, { ...G0, y: 0.01, z: -0.06, ry: Math.PI }, { p: add(P('p:kueche'), 0.15, -0.05, 0.02), ry: 0.3 }),
+    // Pizza liegt waagrecht auf BEIDEN Händen (um den halben Handabstand zur Körpermitte versetzt), Deckel zum Körper
+    pizza: ding(bauePizza(), true, { ...G0, x: 0.14, y: 0.01, z: -0.06, ry: Math.PI }, { p: add(P('p:kueche'), 0.15, -0.05, 0.02), ry: 0.3 }),
     schachtel: ding(baueSchachtel(), true, { ...G0, y: 0.005, ry: Math.PI }, { p: add(tisch, 0.02, -0.03, 0.04), ry: -0.35 }),
     broetchen: ding(baueBroetchen(), true, { ...G0, y: -0.02 }, { p: add(P('p:broetchen'), 0, -0.03, 0), ry: 0.9 }),
     handy: ding(baueHandy(), false, { ...G0, y: 0.06, z: 0.02, rx: -0.25 }, null),

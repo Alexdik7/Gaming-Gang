@@ -144,7 +144,7 @@ async function durchlauf(browser, o) {
   await page.waitForTimeout(o.bilder ? 1500 : 200); if (o.bilder) await bild(page, o.name + '-26-benno-szene');
   await szeneWeg(page); s = await st(page);
   const soll = o.vorkauf ? 8500 : 9300;
-  pruefe(`Abnahme ${o.name}: ${soll / 100} €, Innenhof, Kamera ${o.kamera}, Muster 0, eine Auszahlung, M06 fertig`, s.cent === soll && s.zone === 'hof' && s.cam === o.kamera && !s.inv.muster001 && s.rc.filter(x => x.includes('order:benno-001')).length === 1 && s.done.includes('M06') && s.step === 'frei', JSON.stringify(s));
+  pruefe(`Abnahme ${o.name}: ${soll / 100} €, Innenhof, Kamera ${o.kamera}, Muster 0, eine Auszahlung, M06 fertig`, s.cent === soll && s.zone === 'hof' && s.cam === o.kamera && !s.inv.muster001 && s.rc.filter(x => x.includes('order:benno-001')).length === 1 && s.done.includes('M06') && s.step === 'm07.mira', JSON.stringify(s));
   r = await sende(page, { t: 'DeliverSample', order: 'order:benno-001' }); pruefe('Übergabe wiederholt: kein zweites Geld', (await st(page)).cent === soll, JSON.stringify(r));
   await page.waitForTimeout(3000); if (o.bilder) await bild(page, o.name + '-27-frei');
   // Schließen und neu starten

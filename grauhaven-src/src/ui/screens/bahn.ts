@@ -16,7 +16,9 @@ export const bahn: ScreenFn = ctx => {
   g.setKopf('Haltestelle / ' + HALTE[hier].name, 'Kiezbahn 1', mitRad ? 'Wohin? Dein Rad kommt mit.' : 'Wohin? Ein abgestelltes Rad bleibt hier stehen.');
   const liste = h('div', { class: 'gs-stapel gs-linie' });
   let faehrt = false;
-  for (const st of LINIE) {
+  // offene Ziele zuerst (im Querformat ist wenig Platz), dann der eigene Halt, dann die Strecke, die noch gebaut wird
+  const rang = (id: string): number => (istHalt(id) ? (id === hier ? 1 : 0) : 2);
+  for (const st of [...LINIE].sort((a, b) => rang(a.id) - rang(b.id))) {
     const id = st.id;
     if (istHalt(id) && id === hier) liste.append(zeile({ titel: st.name, unter: 'Hier stehst du', status: 'Hier', symbol: 'bahn', gewaehlt: true }));
     else if (istHalt(id)) liste.append(zeile({
