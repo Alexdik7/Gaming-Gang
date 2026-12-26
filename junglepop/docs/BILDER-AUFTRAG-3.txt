@@ -2,7 +2,7 @@
 
 Hallo ChatGPT. Du hast für mein Handyspiel „Jungle Pop Defense“ alle Affen, Helden und Endformen gezeichnet, und sie sind im Spiel. Jetzt brauche ich ein schöneres Startmenü mit einzelnen Bereichen und neue, ausgefallene Karten. Zusammen sind es 20 Bilder. Claude Code baut alles danach ein.
 
-Dieser Datei liegt das Bild `STAND-HEUTE.jpg` bei. Es zeigt das heutige Startmenü, das Wissen, die Heldenwahl, eine laufende Partie und die drei neuesten Karten. **Die Figuren und die Farbwelt bleiben, das Menü soll deutlich schöner werden.**
+Dieser Datei liegt das Bild `STAND-HEUTE.jpg` bei. Es zeigt das heutige Startmenü, das Wissen, die Heldenwahl, die Kartenwahl und zwei laufende Partien auf den neuen Karten. **Die Figuren und die Farbwelt bleiben, das Menü soll deutlich schöner werden.**
 
 ## TEIL A: SO ARBEITEST DU
 
