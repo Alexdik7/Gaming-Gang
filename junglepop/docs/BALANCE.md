@@ -596,3 +596,16 @@ Je Strategie 25 Varianten mit verschobenen Standorten und späteren Käufen (`no
 | Neustart ohne Netz | funktioniert |
 
 **Nicht geprüft:** Bildrate und Akku auf einem echten iPhone. Die Messungen stammen aus einem Browser ohne Grafikkarte. Im Spiel unter Pause → Bildrate lässt sich die Anzeige einschalten.
+
+## v0.28.1: enger bauen
+Abstand zwischen zwei Affen 50 (vorher 68), zur Wegmitte 46 (vorher 66, auf engen Karten 42 statt 60). Planer-Bot ohne Wissen, Siege alt → neu:
+
+| Karte | Stufe | alt | neu |
+|---|---|---|---|
+| Lichtung | Schwer | 11 von 16 | 10 von 16 |
+| Kristallhöhle | Mittel | 2 von 12 | 3 von 12 |
+| Vier Winde | Mittel | 3 von 12 | 7 von 12 |
+| Gelee-Fabrik | Schwer | 2 von 12 | 2 von 12 |
+| Gletschergipfel | Schwer | 5 von 12 | 5 von 12 |
+
+Preise und Schaden bleiben deshalb gleich. „Vier Winde“ wird etwas leichter, dort war um den Strudel bisher kaum Platz.

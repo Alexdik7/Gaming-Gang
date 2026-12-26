@@ -1,5 +1,5 @@
 // Alle Balance-Regler an einer Stelle. Inhalte (Affen, Runden, Karte) liegen in js/data/.
-export const VERSION = '0.28.0';
+export const VERSION = '0.28.1';
 export const HZ = 50;                       // Simulationsschritte je Sekunde (20 ms)
 export const tk = s => Math.floor(s * HZ + 0.5 + 1e-9);         // Intervalle: auf 20 ms runden, Gleichstand nach oben
 export const tkMs = ms => Math.ceil(ms / (1000 / HZ) - 1e-9);   // Schwellen: erster erreichbarer Schritt
@@ -8,7 +8,8 @@ export const BAL = {
   coins: 650, sellBack: 0.7,
   bonus: r => 70 + 2 * r,
   payEvery: r => r <= 20 ? 1 : r <= 30 ? 2 : r <= 50 ? 3 : r <= 60 ? 4 : r <= 70 ? 6 : 9,   // so viele Schichten bringen 1 Münze
-  towerR: 32, pathGap: 66, towerGap: 68, snap: 10,
+  // Platz: Jeder Affe steht auf einem Kreis (raum), breite Figuren auf einem größeren. Zwei Kreise dürfen sich berühren. weg = halbe Breite des Weges samt Rand
+  raum: { normal: 25, kapitaen: 34, doppel: 31, obst: 29, dorf: 29, titan: 29 }, weg: 21, wegSchmal: 17, snap: 10,
   maxTiers: [5, 2],
   // Flugzeiten in Punkten/s bzw. s. Mit fly = false trifft alles im Auslöseschritt (Rechenmodell des Masterprompts).
   fly: true, nutSpeed: 1350, rollSpeed: 780, lob: 0.26, wurf: 0.6, rocket: 1000, ice: 0.14,
@@ -16,6 +17,8 @@ export const BAL = {
   grow: 3,                                     // Nachwachsend: Sekunden bis zur nächsten Schicht
   bigSlow: 0.5,                                  // Bremsen wirkt auf große Brocken halb
 };
+
+export const raum = type => BAL.raum[type] || BAL.raum.normal;
 
 export { GELS } from './data/gels.js';
 // Schwierigkeit: Runden, Leben, Preise und Tempo der Gelees

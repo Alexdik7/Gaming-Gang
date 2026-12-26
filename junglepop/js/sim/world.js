@@ -1,5 +1,5 @@
 // Spielsimulation ohne Bild, Ton und Uhr. Ein Schritt = 20 ms. Alles, was man sieht oder hört, entsteht aus w.ev.
-import { BAL, GELS, DIFF, tk, tkMs, HZ } from '../config.js';
+import { BAL, GELS, DIFF, tk, tkMs, HZ, raum } from '../config.js';
 import { mapOf, feld, vor, BAHN, LAND, SEE } from '../data/map.js';
 import { ROUNDS, GROUP_PAUSE } from '../data/rounds.js';
 import { TOWERS, TECHNIK, HELFER, ABIL, abilsOf, slotOf, stats, blockReason, totalCost } from '../data/towers.js';
@@ -74,9 +74,9 @@ export class World {
   do(c) { if (this.log) this.log.push({ at: this.tick, p: c.p || 1, n: this.log.length, ...c }); return this['c_' + c.a](c); }
   // Warum geht der Platz nicht? '' = frei. Jede Art hat ihren Grund: Land (ohne Angabe), 'see' nur Wasser, 'ufer' beides.
   why(x, y, type, ohne) {
-    const M = this.map, R = BAL.towerR, wo = wohin(type); if (x < R || y < R || x > M.w - R || y > M.h - R) return 'Zu nah am Rand'; if (M.bild && M.fels && M.stein(x, y) < 0) return M.stein.wer(x, y).n || M.sagt?.fels || 'Hier ist Fels'; if (this.P.dist(x, y) < (M.gap || BAL.pathGap) - 1e-6) return 'Zu nah am Weg';
+    const M = this.map, R = raum(type), wo = wohin(type); if (x < R || y < Math.max(R, 32) || x > M.w - R || y > M.h - R) return 'Zu nah am Rand'; if (M.bild && M.fels && M.stein(x, y) < 0) return M.stein.wer(x, y).n || M.sagt?.fels || 'Hier ist Fels'; if (this.P.dist(x, y) < (M.gap ? BAL.wegSchmal : BAL.weg) + raum(type) - 1e-6) return 'Zu nah am Weg';
     if (M.fels && M.stein(x, y) < R * .6) return M.stein.wer(x, y).n || M.sagt?.fels || 'Hier ist Fels'; if (M.mauer && M.wand(x, y) < R * .6) return M.sagt?.mauer || 'Hier steht eine Mauer'; if (M.lava || M.abgrund) { const l = M.glut(x, y); if (l < LAND) return (M.sagt?.lava || ['Hier fließt Lava', 'Zu nah an der Lava'])[l < 0 ? 0 : 1]; } if (M.hind) for (const h of M.hind) if (this.steht(h) && h.f(x, y) < R * .6) return h.n + ' im Weg'; const n = M.nass ? M.see(x, y) : 1e3; if (wo === 'see' ? n > -(this.seicht() || SEE) : !wo && n < LAND) return wo ? 'Nur auf Wasser' : n < 0 ? 'Hier ist Wasser' : 'Zu nah am Wasser';
-    for (const t of this.towers) if (t !== ohne && (d2(t.x, t.y, x, y) < BAL.towerGap * BAL.towerGap - 1e-6 || (t.st.kind === 'seil' && d2(t.ax, t.ay, x, y) < BAL.towerGap * BAL.towerGap - 1e-6))) return 'Zu nah an einem Affen';
+    for (const t of this.towers) if (t !== ohne && (d2(t.x, t.y, x, y) < (raum(t.type) + raum(type)) ** 2 - 1e-6 || (t.st.kind === 'seil' && d2(t.ax, t.ay, x, y) < (raum(t.type) + raum(type)) ** 2 - 1e-6))) return 'Zu nah an einem Affen';
     return '';
   }
   // Erlaubt die Sonderregel diesen Affen?

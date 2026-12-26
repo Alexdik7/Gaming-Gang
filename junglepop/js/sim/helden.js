@@ -1,7 +1,7 @@
 // Regeln von Bruno, Suri, Luna sowie Pip und Pop. Wird in world.js in die Klasse World gemischt.
 // Am Held: t.wirb Klingenwirbel bis, t.mond Nacht, t.mw nächster Wechsel, t.fin Finsternis bis, t.ax/ay Pops Platz, t.fk Pause bis zum nächsten Funken, t.kreis Springseil bis.
 // Am Gelee: g.angst doppelter Schaden bis, g.fes/g.ff gebremst (gilt auch für Brocken) bis/Stärke, g.stT nächster Schubs, g.arm wird umarmt bis.
-import { BAL, GELS, tk, HZ } from '../config.js';
+import { BAL, GELS, tk, HZ, raum } from '../config.js';
 import { vor } from '../data/map.js';
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by), byProg = (a, b) => vor(b) - vor(a) || a.id - b.id, WEIT = 2000;
 // Abstand eines Punktes zur Strecke A–B
@@ -45,7 +45,7 @@ export const helden = {
     const F = st.funke, da = new Set(); let n = 0; for (const [i, x, y] of [[0, t.x, t.y], [1, t.ax, t.ay]]) for (let k = 0; k < F.n; k++) { let b = null; for (const g of this.gels) if (!g.dead && !da.has(g) && (st.see || !g.cam) && g.res < this.left(g) && d2(g.x, g.y, x, y) <= F.R ** 2 && (!b || vor(g) > vor(b)) && this.freieBahn(x, y, g.x, g.y)) b = g; if (!b) break; da.add(b); n++; const dt = this.fly ? Math.max(3, Math.round(Math.hypot(b.x - x, b.y - y) / 560 * HZ)) : 0; this.emit('funke', { t, i, k, x, y, g: b, dt }); this.later(dt, { now: 1, t, f: 'funke', g: b }); } return n;
   },
   // Passt Pop hierher? '' = ja
-  popWarum(t, x, y) { const d = Math.hypot(x - t.x, y - t.y); if (d < BAL.towerGap - 1e-6) return 'Zu nah an Pip'; if (d > t.st.L + 1e-6) return 'Zu weit weg von Pip'; return this.why(x, y, t.type, t) || (this.freieBahn(t.x, t.y, x, y) ? '' : 'Eine Mauer ist dazwischen'); },
+  popWarum(t, x, y) { const d = Math.hypot(x - t.x, y - t.y); if (d < raum(t.type) * 2 - 1e-6) return 'Zu nah an Pip'; if (d > t.st.L + 1e-6) return 'Zu weit weg von Pip'; return this.why(x, y, t.type, t) || (this.freieBahn(t.x, t.y, x, y) ? '' : 'Eine Mauer ist dazwischen'); },
   popNah(t, x, y) { const d = Math.hypot(x - t.x, y - t.y) || 1; if (d > t.st.L && d < t.st.L * 1.5) { const f = t.st.L / d * .998; x = t.x + (x - t.x) * f; y = t.y + (y - t.y) * f; } if (!this.popWarum(t, x, y)) return [x, y]; for (let r = 3; r <= 15; r += 3) for (let k = 0; k < 20; k++) { const a = k / 20 * 6.28318, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (!this.popWarum(t, X, Y)) return [X, Y]; } return null; },
   // Guter erster Platz für Pop: Das Seil soll möglichst viel Weg überspannen
   popPlatz(t) {
