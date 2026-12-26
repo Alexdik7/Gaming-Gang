@@ -32,7 +32,7 @@ export class Gels extends Batch {
 }
 
 // Formen: 0 Tropfen, 1 Ring, 2 Stern, 3 Wolke, 4 Streif, 5 Flocke, 6 Blatt, 7 Note, 8 Flamme, 9 Münze, 10 Herz-Funke
-export const SH = { drop: 0, ring: 1, star: 2, puff: 3, streak: 4, flake: 5, leaf: 6, note: 7, flame: 8, coin: 9, glow: 10, seil: 11, kette: 12, netz: 13, blitz: 14 };
+export const SH = { drop: 0, ring: 1, star: 2, puff: 3, streak: 4, flake: 5, leaf: 6, note: 7, flame: 8, coin: 9, glow: 10, seil: 11, kette: 12, netz: 13, blitz: 14, honig: 15, bern: 16 };
 export class Parts extends Batch {
   constructor(scene) {
     super(scene, 360, { iP: 4, iS: 4, iC: 3 }, new THREE.PlaneGeometry(1, 1), {
@@ -52,6 +52,8 @@ export class Parts extends Batch {
         else if (s < 12.) { a = sm(abs(u.y) - .8, .2); o = mix(c * .62, c * 1.1, smoothstep(-.7, .5, u.y)); }
         else if (s < 13.) { float x = fract(u.x * .5 * z / 13.) - .5; float d = abs(length(vec2(x * 2.2, u.y)) - .62) - .24; a = max(sm(d, .14), sm(max(abs(u.y) - .24, .3 - abs(x)), .08)); o = mix(c * .55, c * 1.25, smoothstep(-.6, .5, u.y)); }
         else if (s < 14.) { vec2 q = vec2(u.x + u.y * .5, u.y - u.x * .5) * 3.1; q += .35 * sin(u.yx * 3.); vec2 f = abs(fract(q) - .5); float l = min(f.x, f.y); a = sm(l - .075, .05) * sm(r - .94, .03); a = max(a, sm(abs(r - .9) - .055, .03)); o = mix(c * .7, c, smoothstep(.12, .0, l)); }
+        else if (s > 16.) { vec2 q = abs(u); float e = max(q.x * .866 + q.y * .5, q.y) - .84; a = sm(e, .04) * (.36 + .5 * smoothstep(-.17, -.03, e)); o = mix(c * .8, c * 1.15 + .1, smoothstep(-.8, .8, u.y - u.x * .4)); o = mix(o, vec3(1., .96, .8), max(sm(abs(u.x + u.y * .35 + .3) - .07, .04) * step(-.5, u.y), sm(abs(e + .07) - .03, .03)) * .75); }
+        else if (s > 15.) { float b = .4 + .17 * sin(u.x * 8.4 + .9) + .09 * sin(u.x * 15.), e = max(r - .93, b - u.y); a = sm(e, .06) * .93; o = mix(c * .78, c * 1.12 + .05, smoothstep(-.2, .85, u.y)); o = mix(o, c * .62, sm(abs(b - u.y + .07) - .04, .05) * .6); o = mix(o, vec3(1., .98, .85), max(sm(length((u - vec2(-.36, .56)) * vec2(1., 1.4)) - .16, .06), sm(length(u - vec2(-.08, .74)) - .06, .04)) * .9); }
         else { float w = .22 * sin(u.x * 9. + 1.) + .16 * sin(u.x * 21.), e = abs(u.y - w); a = sm(e - .1, .06) * smoothstep(1., .75, abs(u.x)); a = max(a, (1. - smoothstep(0., .5, e)) * .45 * smoothstep(1., .5, abs(u.x))); o = mix(c, vec3(1.), sm(e - .06, .05)); }
         a *= k.y; if (a < .01) discard; gl_FragColor = vec4(o, a); }` }, 4);
   }
@@ -59,7 +61,7 @@ export class Parts extends Batch {
 }
 
 // Bodenmarken: 0 Schatten, 1 Reichweite, 2 Stoßwelle, 3 Feuerfläche, 4 Frostfläche, 5 Bauplatz, 6 Pfeil, 7 Strahl, 8 Häkchen, 9 Kreuz, 10 Schleier, 11 Klecks
-export const DE = { shadow: 0, range: 1, wave: 2, fire: 3, frost: 4, spot: 5, arrow: 6, beam: 7, ok: 8, no: 9, veil: 10, splat: 11, netz: 12 };
+export const DE = { shadow: 0, range: 1, wave: 2, fire: 3, frost: 4, spot: 5, arrow: 6, beam: 7, ok: 8, no: 9, veil: 10, splat: 11, netz: 12, honig: 13, bogen: 14 };
 export class Decals extends Batch {
   constructor(scene) {
     super(scene, 460, { iP: 4, iR: 4, iC: 3 }, new THREE.PlaneGeometry(1, 1), {
@@ -76,6 +78,8 @@ export class Decals extends Batch {
         else if (s < 9.) { float e = min(max(abs(u.x + u.y + .55) - .17, abs(u.x - u.y + .35) - .42), max(abs(u.x - u.y - .02 + .55 -.35) - .17, abs(u.x + u.y - .1) - .82)); a = sm(e, .06); }
         else if (s < 10.) { float e = min(max(abs(u.x + u.y) - .2, abs(u.x - u.y) - 1.05), max(abs(u.x - u.y) - .2, abs(u.x + u.y) - 1.05)); a = sm(e, .06); }
         else if (s < 11.) { a = .8 + .2 * ns(u * vec2(30., 17.) + t); }
+        else if (s > 14.) { float f = smoothstep(.02, .55, u.x), e = abs(r - .72) - .22 * smoothstep(-.1, .9, u.x); a = sm(e, .06) * f; a = max(a, smoothstep(.15, .76, r) * step(r, .76) * .4 * f); o = mix(c, vec3(1.), sm(abs(r - .84) - .05, .06) * .85); }
+        else if (s > 13.) { float e = r + .07 * sin(an * 5. + p * 6.28) + .045 * sin(an * 9. - p * 11. + t * .8); a = sm(e - .86, .05) * .9; o = mix(c * 1.12 + .04, c * .62, smoothstep(.35, .92, e)); float g = sm(length((u - vec2(-.28, .4)) * vec2(1., 1.9)) - .17, .06) + sm(length((u - vec2(.14, .56)) * vec2(1., 1.7)) - .07, .05) + sm(abs(e - .72) - .02, .03) * step(0., u.y) * .6; o = mix(o, vec3(1., .97, .82), min(1., g) * .85); }
         else if (s > 12.) { vec2 q = u * vec2(z.x, z.y) / 13.; q = vec2(q.x + q.y, q.x - q.y) * .5; vec2 f = abs(fract(q) - .5); float l = min(f.x, f.y), b = max(abs(u.x), abs(u.y)); a = sm(l - .1, .06) * sm(b - .93, .02); a = max(a, sm(abs(b - .9) - .05, .02)); vec2 g = abs(f - .5); a = max(a, .16 * step(b, .9)); o = mix(mix(c, vec3(1., .9, .5), .35 + .25 * p), vec3(1.), smoothstep(.06, .0, l) * .6); float n = length(fract(q + .5) - .5); o = mix(o, vec3(1., .82, .22), sm(n - .17, .04)); a = max(a, sm(n - .17, .04) * step(b, .9)); }
         else { float e = r + .16 * sin(an * 5. + c.r * 9.) + .08 * sin(an * 11.); a = sm(e - .78, .06) * .7; o = mix(c * .8, c * 1.1, smoothstep(-.5, .6, u.y)); o = mix(o, vec3(1.), sm(length(u - vec2(-.2, .3)) - .14, .08) * .6); }
         a *= k.z; if (a < .01) discard; gl_FragColor = vec4(o, a); }` }, 1);

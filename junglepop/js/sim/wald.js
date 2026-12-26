@@ -174,7 +174,7 @@ export const wald = {
 
   // ───── Fähigkeiten ─────
   wAbil(id, t, P) {
-    const T = this.tick; if (id === 'hagel') { const st = { D: P.D, first: 0, bx: 1, see: true, dt: 0, sec: null }; for (let i = 0; i < P.n; i++) this.later(tk(.12) + tk(i * P.gap), { t, f: 'regen', st, i }); return true; }
+    const T = this.tick; if (id === 'hagel') { const st = { D: P.D, first: 0, bx: 1, see: true, dt: 0, sec: null, quer: 1 }; for (let i = 0; i < P.n; i++) this.later(tk(.12) + tk(i * P.gap), { t, f: 'regen', st, i }); return true; }
     if (id === 'honigr') { this.hreg = { t, ab: T, bis: Math.max(this.hreg?.bis || 0, T + tk(P.t)), f: P.f, fb: P.fb, D: P.D }; return true; }
     if (id === 'tanzk') { const A = this.P.ab; for (let i = 0; i < P.n; i++) { const a = A[i % A.length], l = this.P.bis(a) - a, k = { id: this.seq++, t, s: a + l * ((i * .618) % 1), dir: i % 2 ? 1 : -1, ab: T + 4 + i * 3, bis: T + tk(P.t), D: P.D, hit: new Map(), gold: P.n > 5 ? 1 : 0 }; this.P.at(k.s, k); this.kug.push(k); } return true; }
     if (id === 'frosch') { const L = this.gels.filter(g => !g.dead && !big(g) && !g.zug).sort((a, b) => b.c - a.c || byProg(a, b)).slice(0, P.n); if (!L.length) { t.cd = 0; return false; } const u = T + tk(P.t); for (const g of L) { g.frosch = u; g.cam = false; g.re = false; g.stopT = Math.min(g.stopT, T); } this.fro = 1; this.emit('froesche', { t, L }); return true; }
