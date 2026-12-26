@@ -318,4 +318,10 @@
 .gs-anker { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 14px; background: var(--c-karte); color: #e3b23c; text-align: center; }
 .gs-anker .gs-fschrift { color: #e3b23c; }
 .gs-anker .gs-funter { color: var(--c-text2); }
+/* Querformat: wenig Höhe – die Farbwahl steht oben, das Foto klein darunter */
+@media (orientation: landscape) and (max-height: 520px) {
+  .gs-bau[data-lage="wand"] .gs-foto { order: 2; }
+  .gs-bau[data-lage="wand"] .gs-fotokarte { width: 120px; }
+  .gs-bau[data-lage="wand"] .gs-wandf { min-height: 44px; }
+}
 @media (prefers-reduced-motion: reduce) { .gs-fotokarte { transition: none; } }
