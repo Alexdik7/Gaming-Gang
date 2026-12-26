@@ -4,7 +4,7 @@ import { HEROES, HERO_IDS } from '../data/heroes.js';
 import { SELTEN, SELTEN_IDS, karteOf } from '../data/sofort.js';
 import { KLASSEN } from '../data/regeln.js';
 import { save } from '../save.js';
-import { $, I, SY, SYT, KOPF, Z, LOCK, RUHIG, kick } from './hud.js';
+import { $, I, FB, SY, SYT, KOPF, Z, LOCK, RUHIG, kick } from './hud.js';
 const LOOKS = [1, 5, 10, 15, 20], KOPFZ = (t, r = '', m = '') => `<div class="szk"><button class="rk" data-a="x" aria-label="Zurück">${I.zur}</button><h2>${t}</h2>${m}<div class="wp">${r}</div></div>`;
 
 // Blättervorhang: 250 ms zu, dahinter wird gewechselt, 300 ms auf. Es gibt immer nur einen Zeitgeber und ein Ziel: Wer schnell tippt, landet beim letzten.
@@ -36,7 +36,7 @@ export const menue = {
     const orte = () => { const O = M.orte(), al = $('.hhb'); if (!O || !al) return; al.innerHTML = HERO_IDS.map((k, i) => { const p = O.pl[i], b = Math.max(46, p.b), h = Math.max(46, p.s * (p.z > -500 ? 1.7 : 2.1) + p.b * .3), zu = !P.held(k); return `<button data-a="h${i}" class="${k === id ? 'on' : ''}" style="left:${p.x - b / 2}px;top:${p.y + p.b * .36 - h}px;width:${b}px;height:${h}px" aria-label="${HEROES[k].name}${zu ? `, noch nicht freigekauft, ${HEROES[k].nuss} Goldnüsse` : k === a.held() ? ', dein Held' : ''}">${zu ? `${LOCK}<b>${SY.nuss}${Z(HEROES[k].nuss)}</b>` : k === a.held() ? `<em>${SY.haken}</em>` : ''}</button>`; }).join(''); };
     const mal = () => {
       const T = HEROES[id], da = id === a.held(), zu = !P.held(id), fehlt = (T.nuss || 0) - P.nuss; $('.hh .gp b').textContent = Z(P.nuss); $('.ak').innerHTML = `<h3>${T.name}</h3><span>${T.role}${P.wis.has('h60') ? ` · mag ${KLASSEN[T.mag]}` : ''}</span>`; for (const [i, t] of document.querySelectorAll('.ht button').entries()) t.classList.toggle('on', i === tab); $('.hf').classList.toggle('off', tab !== 0); $('.hv').classList.toggle('off', tab !== 1);
-      const K = Object.keys(ABIL).filter(k => ABIL[k].type === id), A = ABIL[kn]; $('.hf').innerHTML = `<div>${K.map(k => `<button data-a="kn_${k}" class="${k === kn ? 'on' : ''}"><span class="ab ${k}">${I[k]}</span><b${ABIL[k].name.length > 12 ? ' class="lg"' : ''}>${ABIL[k].name}</b><i>ab Level ${ABIL[k].lvl}</i></button>`).join('')}</div><p>${A ? A.info : T.info}</p>`;
+      const K = Object.keys(ABIL).filter(k => ABIL[k].type === id), A = ABIL[kn]; $('.hf').innerHTML = `<div>${K.map(k => `<button data-a="kn_${k}" class="${k === kn ? 'on' : ''}"><span class="ab ${k}">${FB(k)}</span><b${ABIL[k].name.length > 12 ? ' class="lg"' : ''}>${ABIL[k].name}</b><i>ab Level ${ABIL[k].lvl}</i></button>`).join('')}</div><p>${A ? A.info : T.info}</p>`;
       const look = M.H[nr()].look || 0; $('.hv').innerHTML = T.lv.map((s, i) => { const l = LOOKS.indexOf(i + 1); return `<li>${l < 0 ? `<b>${i + 1}</b>${s}` : `<button class="lo ${l === look ? 'on' : ''}" data-a="s${l}"><b>${i + 1}</b><span>${s}</span><em>${l === look ? 'zu sehen' : 'zeigen'}</em></button>`}</li>`; }).join('');
       const b = $('.hok'); b.innerHTML = zu ? fehlt > 0 ? `<span>${SY.schloss}Noch ${Z(fehlt)}</span><small>kostet ${Z(T.nuss)} Goldnüsse</small>` : `<span>${frag ? 'Wirklich?' : 'Freikaufen'}</span><small>für ${Z(T.nuss)} Goldnüsse</small>` : `<span>${da ? 'Dein Held' : 'Mitnehmen'}</span><small>in der Partie ${HEROES[id].cost} Münzen</small>`; b.className = 'kbl hok' + (zu && fehlt > 0 ? ' arm' : '') + (frag ? ' puls' : '') + (da ? ' da' : '');
     };
