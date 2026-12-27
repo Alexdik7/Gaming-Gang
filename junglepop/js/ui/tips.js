@@ -42,12 +42,13 @@ const T = [...NEU, // [Kennung, Bedingung, Text, Anker, fertig, Dauer]
   ['dorf', a => a.w.tower(a.hud.tid)?.st.kind === 'dorf', 'Alle Affen in diesem Kreis werden schneller. Stell mich mitten hinein.', { panel: 1 }, a => !a.hud.tid, 7],
   ['falle', a => !a.hud.tid && a.w.phase === 'fight' && a.w.towers.some(t => t.type === 'falle') && a.w.dorn.length > 5, 'Dornen bleiben liegen, bis ein Gelee hineinläuft.', { map: a => { const p = a.w.dorn[0]; return p ? [p.x, p.y, 24] : null; } }, a => a.hud.tid || !a.w.dorn.length, 6],
   ['ziel', a => a.hud.tid && $('.md') && a.w.round >= 4 && a.w.phase === 'fight', '„Erster“ schützt den Ausgang.', { mode: 1 }, a => !a.hud.tid, 5],
+  ['durch', a => a.w.phase === 'build' && a.w.round >= 4 && !a.auto && !a.hud.tid && !a.place, 'Autodurchlauf: Tippe hier, dann startet jede Runde von allein.', { el: '#bAuto' }, a => a.auto || a.hud.tid || a.w.phase !== 'build', 8],
   ['tempo', a => a.w.round >= 3 && a.w.phase === 'fight' && a.speed === 1, 'Zu gemütlich? Tippe für mehr Tempo.', { go: 1 }, a => a.speed > 1, 6],
 ];
 export class Tips {
   constructor(app) { this.a = app; this.cur = null; this.wait = 0; }
   stop() { if (!this.cur) return; this.cur = null; $('#say').classList.add('off'); this.a.view.hint = null; for (const c of document.querySelectorAll('.card.tip')) c.classList.remove('tip'); }
-  stay() { return !!this.cur?.d[6]; }   // eine Vorstellung läuft: Autostart wartet so lange
+  stay() { return !!this.cur?.d[6]; }   // eine Vorstellung läuft: Der Autodurchlauf wartet so lange
   done(id) { if (this.cur?.d[0] === id) { this.a.set.tips[id] = 1; this.a.keepSet(); this.stop(); this.wait = 1; } }
   tick(dt) {
     const a = this.a, F = a.set.tips; if (this.wait > 0) { this.wait -= dt; return; }
@@ -57,7 +58,7 @@ export class Tips {
   place() {
     const s = $('#say'), A = this.cur.d[3], a = this.a; let x, y, c = 'd', el; s.style.visibility = a.place || a.modal ? 'hidden' : '';
     if (A.map) { const p = A.map(a); if (!p) return; [x, y] = a.view.st.toPx(p[0], p[1], p[2]); }
-    else { el = A.card ? document.querySelector(`${KARTE(A.card)}`) : A.go ? [...document.querySelectorAll('.go')].find(e => e.offsetParent) : A.mode ? $('.md') : A.abil ? $('.ab') : $('.rows'); if (!el || !el.offsetParent) { s.style.visibility = 'hidden'; return; } const r = el.getBoundingClientRect(); if (A.panel || A.mode) { const R = a.hud.right; x = R ? r.left - 12 : r.right + 12; y = r.top + r.height / 2; if (A.mode) { c = 'd'; x = r.left + r.width / 2; y = r.top; } else c = R ? 'r' : 'l'; } else if (A.abil) { x = r.left + r.width / 2; y = r.top; } else if (A.go) { x = r.left + r.width / 2; y = r.top; } else { x = r.left; y = r.top + r.height / 2; c = 'r'; } }
+    else { el = A.el ? $(A.el) : A.card ? document.querySelector(`${KARTE(A.card)}`) : A.go ? [...document.querySelectorAll('.go')].find(e => e.offsetParent) : A.mode ? $('.md') : A.abil ? $('.ab') : $('.rows'); if (!el || !el.offsetParent) { s.style.visibility = 'hidden'; return; } const r = el.getBoundingClientRect(); if (A.panel || A.mode) { const R = a.hud.right; x = R ? r.left - 12 : r.right + 12; y = r.top + r.height / 2; if (A.mode) { c = 'd'; x = r.left + r.width / 2; y = r.top; } else c = R ? 'r' : 'l'; } else if (A.abil) { x = r.left + r.width / 2; y = r.top; } else if (A.go || A.el) { x = r.left + r.width / 2; y = r.top; } else { x = r.left; y = r.top + r.height / 2; c = 'r'; } }
     s.className = c + (this.cur.d[6] ? ' neu' : ''); const w = s.offsetWidth, h = s.offsetHeight; let L = c === 'r' ? x - w - 14 : c === 'l' ? x + 8 : x - w / 2, O = c === 'd' ? y - h - 12 : c === 'u' ? y + 12 : y - h / 2; L = Math.max(a.safe.sl + 4, Math.min(a.W - a.safe.sr - w - 4, L)); s.style.setProperty('--ax', Math.max(12, Math.min(w - 28, x - L - 10)) + 'px'); O = Math.max(6, Math.min(a.H - h - 6, O)); s.style.left = L + 'px'; s.style.top = O + 'px';
   }
 }

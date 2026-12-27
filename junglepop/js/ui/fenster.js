@@ -26,7 +26,7 @@ const WI = Object.fromEntries(WAREN.map(k => [k, DG(WBLD(k))]));
 export const fenster = {
   pauseBox() {
     const a = this.app, s = a.set, w = a.w, T = k => () => { a.toggle(k); this.pauseBox(); }; if (a.k?.w) return this.pauseKoop(SW);
-    this.dialog(`<div class="kpz">${KF(w.held)}<h2>Pause<small class="wo">${w.map.name} · ${ART(w)}${w.kl ? ': ' + KLASSEN[w.kl] : ''}</small></h2></div><div class="col"><button class="y" data-a="go">Weiter</button>${SW('auto', 'Autostart', a.auto)}${SW('snd', 'Ton', s.snd)}<button data-a="bed">Bedienung</button>${SW('mus', 'Musik', s.mus)}${SW('fps', 'Bildrate', s.fps)}<button data-a="neu">Neu starten</button><button data-a="tit" class="z">Zum Titel</button></div>`,
+    this.dialog(`<div class="kpz">${KF(w.held)}<h2>Pause<small class="wo">${w.map.name} · ${ART(w)}${w.kl ? ': ' + KLASSEN[w.kl] : ''}</small></h2></div><div class="col"><button class="y" data-a="go">Weiter</button>${SW('auto', 'Autodurchlauf', a.auto)}${SW('snd', 'Ton', s.snd)}<button data-a="bed">Bedienung</button>${SW('mus', 'Musik', s.mus)}${SW('fps', 'Bildrate', s.fps)}<button data-a="neu">Neu starten</button><button data-a="tit" class="z">Zum Titel</button></div>`,
       { go: () => a.resume(), auto: () => { a.setAuto(!a.auto); this.pauseBox(); }, bed: () => this.handBox(() => this.pauseBox()), snd: T('snd'), mus: T('mus'), fps: T('fps'), neu: () => this.ask('Partie neu starten?', 'Der bisherige Stand geht dabei verloren.', 'Neu starten', () => a.fresh(), () => this.pauseBox()), tit: () => a.vorhang.wechsel(() => a.toTitle()) });
   },
   // Einstellungen auf dem Titel

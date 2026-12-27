@@ -97,7 +97,8 @@ Zusammen sind es 20.
 13. ✅ v0.37.0 (Nutzer-Wunsch vom 27.12.): Informationsleiste oben beim Antippen eines Affen, kurze Bewegung beim Freischalten einer Stufe mit EP, Schlösser im Ausbaufenster wieder klein
 14. ✅ v0.37.1 (Meldung vom iPhone am 27.12.: weißer Bildschirm und Neustart um Runde 53, Mittel, erste fortgeschrittene Karte): Speicherleck bei den Vorschaubildern behoben
 15. ✅ v0.38.0 (Nutzer-Wunsch vom 27.12.): Geld-Affen schwächer, App durchgesehen und leichter gemacht, Ideen für mehr Bloons-Gefühl gesammelt (Abschnitt 8)
-16. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
+16. ✅ v0.39.0 (Nutzer-Meldung vom 27.12., erster Versuch mit zwei echten Handys): Gastgeber blieb beim Start am Lagerfeuer hängen, behoben. Autodurchlauf als Schalter in der Leiste
+17. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
 
 ## 8. Ideen für mehr Bloons-Gefühl (27.12., noch nicht beschlossen)
 

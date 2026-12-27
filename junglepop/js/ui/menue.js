@@ -20,7 +20,7 @@ export class Vorhang {
   nach(ms, f) { clearTimeout(this.tm); this.tm = setTimeout(f, ms); }
   async mitte() {
     clearTimeout(this.tm); const z = this.ziel, nr = ++this.nr; if (!z) return this.auf(); this.ziel = null; let ok = true; if (z.bereit) ok = await Promise.race([z.bereit(), new Promise(r => setTimeout(r, 7000, false))]).catch(() => false);
-    if (nr !== this.nr) return; if (this.ziel) return this.mitte(); try { if (ok) z.fn(); else this.app.hud.toast('Das ließ sich gerade nicht laden'); } finally { this.app.frame(0); this.auf(); }
+    if (nr !== this.nr) return; if (this.ziel) return this.mitte(); try { if (ok) z.fn(); else this.app.hud.toast('Das ließ sich gerade nicht laden'); } finally { this.app.frame(0); if (this.ziel) this.mitte(); else this.auf(); }   // die neue Ansicht wollte selbst gleich weiter (Start am Lagerfeuer): noch hinter den Blättern erledigen
   }
   auf() { this.stand = 'auf'; this.e.classList.remove('zu'); this.nach(document.hidden ? 0 : RUHIG.matches ? 50 : 300, () => this.weg()); }
   weg() { clearTimeout(this.tm); this.stand = ''; this.e.classList.remove('da', 'zu'); }

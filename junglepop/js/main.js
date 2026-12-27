@@ -101,6 +101,9 @@ class App {
   // dann(r) = Ergebnis. Zu mehreren kommt es erst, wenn der Befehl beim Gastgeber war (etwa 0,2 s), bis dahin heißt true nur: unterwegs
   cmd(c, dann) { if (this.w.ko) { this.k?.befehl(c, r => { if (!r) this.snd('no'); dann?.(r); }); return true; } const r = this.w.do(c); this.flush(); if (r) this.store(); dann?.(r); return r; }
   go() { const w = this.w; if (w.ko) { if (w.over() || this.view.scene || !this.k) return; if (w.phase === 'build') { this.view.arrows = false; this.k.befehl({ a: 'start' }); } else { this.snd('tap'); this.k.will({ tempo: this.k.stell.tempo % 3 + 1 }); } return; } if (this.paused || w.over() || this.view.scene) return; if (w.phase === 'build') { this.store(); if (w.do({ a: 'start' })) { this.acc = this.autoT = 0; this.view.arrows = false; this.flush(); } } else { this.speed = this.speed % 3 + 1; this.snd('tap'); } }
+  // Autodurchlauf: Die nächste Runde startet von allein, auch bei offenem Affen-Fenster. Die erste Runde startet man selbst
+  autoTipp() { const w = this.w; if (this.scr !== 'game' || this.paused || !w || (this.k && this.k.steht() === 'host')) return; const v = !this.auto; this.snd('tap'); this.setAuto(v); this.autoSagt(v); }
+  autoSagt(v) { this.hud.toast(v ? `<b>Autodurchlauf an</b><br>${this.w.round < 2 && this.w.phase === 'build' ? 'Die erste Runde startest du noch selbst' : 'Die Runden starten jetzt von allein'}` : '<b>Autodurchlauf aus</b><br>Du startest jede Runde selbst', 2200); }
   setAuto(v) { if (this.k?.w) { this.auto = v; this.k.will({ auto: v }); return; } this.auto = this.set.auto = v; this.autoT = 0; save.keep(); this.hud.auto(); this.store(); }
   buy(id, p) { const w = this.w, t = w.tower(id); if (!t || w.upBlock(t, p)) return; const d = w.upCost(t, p) - w.coins; if (d > 0) { this.snd('no'); this.hud.toast(`Es fehlen noch ${d} Münzen`); return; } this.cmd({ a: 'up', id, path: p, tier: t.tiers[p] }); }
   level(id) { const w = this.w, t = w.tower(id); if (!t?.hero || t.lvl >= 20) return; const d = w.lvCost(t) - w.coins; if (d > 0) { this.snd('no'); this.hud.toast(`Es fehlen noch ${d} Münzen`); return; } this.cmd({ a: 'level', id }); }
@@ -211,12 +214,12 @@ class App {
     else if (k === 'up') a.play(e.t.tiers[e.path] >= 5 ? 'big' : 'up'); else if (k === 'level') a.play(e.look ? 'big' : 'level'); else if (k === 'weiche' || k === 'eil') a.play(k); else if (k === 'raeumt') { a.play('puff'); a.play('knack'); } else if (k === 'build' && e.sof) { a.play('build'); a.play('big'); } else if (k === 'build' || k === 'sell' || k === 'start') a.play(k); else if (k === 'end') a.play('ende'); else if (k === 'leak') a.play('leck'); else if (k === 'abil') a.play(e.id, { n: e.L >= 5 ? 4 : 2 });
   }
   frame(dt) {
-    if (this.scr !== 'game') { this.k?.uhr(dt); this.audio.tick(this.scr === 'title', false); if (this.intro) this.intro.frame(dt); else this.dorf(dt); return; } if (this.fahrt >= 0 && dt) this.fahren(dt); const ko = !!this.w.ko, run = ko || !this.paused; let w = this.w, sdt = 0, al = -1; const t0 = performance.now();
+    if (this.scr !== 'game') { this.k?.uhr(dt); if (this.kOrt && this.k?.laeuft && this.k.w && !this.vorhang.stand) this.kBeginn(); this.audio.tick(this.scr === 'title', false); if (this.intro) this.intro.frame(dt); else this.dorf(dt); return; } if (this.fahrt >= 0 && dt) this.fahren(dt); const ko = !!this.w.ko, run = ko || !this.paused; let w = this.w, sdt = 0, al = -1; const t0 = performance.now();
     if (ko) { if (this.k) this.koopen(dt, z => { sdt = z.s; al = z.a; }); w = this.w; if (!w) return; }
     else if (run) {
       if (this.view.scene) this.autoT = 0; else if (w.phase === 'fight') { this.acc += dt * this.speed; sdt = dt * this.speed; let n = 0; while (this.acc >= H - 1e-9 && w.phase === 'fight' && n++ < 24) { w.step(); this.acc -= H; if (w.ev.length) this.flush(); } if (w.phase !== 'fight') this.acc = 0; }
       else if (w.phase === 'build' && w.hat('vK') && !this.modal && (this.ruh = (this.ruh || 0) + dt) >= .2) { w.do({ a: 'ruhe', n: Math.round(this.ruh * HZ) }); this.ruh = 0; }
-      if (w.phase === 'build' && !this.view.scene && this.auto && w.round > 1 && !this.hud.tid && !this.place && !this.modal && !this.tips.stay()) { this.autoT += dt; if (this.autoT >= 1.5) this.go(); }
+      if (w.phase === 'build' && !this.view.scene && this.auto && w.round > 1 && !this.modal && !this.tips.stay()) { this.autoT += dt; if (this.autoT >= 1.5) this.go(); }
       for (let i = this.late.length - 1; i >= 0; i--) if ((this.late[i][0] -= dt) <= 0) this.late.splice(i, 1)[0][1](); this.tips.tick(dt);
     }
     const t1 = performance.now(); if (!ko && this.modal && this.paused && this.still) return; this.still = this.modal && this.paused; this.view.frame(w, run ? dt : 0, sdt, al >= 0 ? Math.min(1, al) : w.phase === 'fight' ? Math.min(1, this.acc / H) : 0); this.hud.sync(); this.audio.tick(run, w.phase === 'fight'); if (run) this.quality(dt, t1 - t0);
