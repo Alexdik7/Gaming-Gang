@@ -93,7 +93,18 @@ die Kamera muss niemand mehr ziehen. Weiter außen drücken = rennen. Neben dem 
 Umschalten: Einstellungen → „Steuerkreuz“ (aus = alter Joystick). Gespeichert je Gerät in `localStorage` (`gh.steuerung`),
 nicht im Spielstand. Tastatur unverändert. Nicht auf einem echten iPhone ausprobiert.
 
-## Geprüft (26.12.)
+## Geprüft (27.12., v0.3.0)
+
+- `npx tsc --noEmit` ohne Fehler, `npx vitest run`: 32 Dateien, 709 Tests grün (neu: `tests/domain-etappe2b.test.ts`).
+- `node tools/e2e3.cjs`: M11–M16 mit Fingertipps, Hochformat 390×844 und Querformat 844×390 je 50 Prüfungen, 0 Fehler –
+  „Zurück“ schließt Aufgabe und Fahrplan, falsche Antworten (Dienstag, falsche Auslage) werden mit Hinweis abgelehnt,
+  Umsteigen am Nordmarkt, Rad fährt in der Bahn mit, Wette gewonnen, Rang 3, 218 €, Stand nach dem Neuladen.
+- `node tools/e2e2.cjs` (M07–M10, Hochformat): 33 Prüfungen, 0 Fehler. `node tools/offline-test.cjs`: 11 von 11.
+- Nicht wiederholt: `tools/e2e.cjs` (Etappe 1) – daran wurde nichts geändert.
+- Gemessen im Testbrowser (Software-Grafik): Nordmarkt mit Stand 181.000 Dreiecke, Innenhof mit Mo, Benno und Mira
+  201.000 (knapp über dem eigenen Budget von 200.000).
+
+## Geprüft (26.12., v0.2.1)
 
 - `npx tsc --noEmit` ohne Fehler, `npx vitest run`: 31 Dateien, 647 Tests grün (Regeln inkl. der 16 Abnahmefälle,
   Etappe 2 Teil 1 in `tests/domain-etappe2.test.ts`, Welt, Speicher, Kamera, Eingabe, Ton, Service Worker, Figuren).
