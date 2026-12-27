@@ -2,6 +2,20 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.34.0: Glimmer, Rollo Walze, Mimi Schlummer
+
+Planer auf Mittel ohne Wissen, je 12 Partien (gleicher Aufruf wie unten):
+
+| Held | Lichtung | Bananenstrand |
+|---|---|---|
+| Glimmer | 9 von 12 | 11 von 12 |
+| Rollo Walze | 6 von 12 | 10 von 12 |
+| Mimi Schlummer | 6 von 12 | 7 von 12 |
+
+- Glimmer und Rollo gewannen zuerst alle 24 Partien. Glimmer sticht jetzt langsamer, Rollo spuckt langsamer und kostet mehr.
+- Mimi hält vor allem auf und macht selbst wenig Schaden. Sie braucht starke Affen daneben, das spielt der Bot nur mittelmäßig aus.
+- Zurücklaufen endet spätestens am Eingang, ein Gelee kann so nicht verschwinden.
+
 ## v0.33.0: Flocke, Oma Moos, Frieda Funke
 
 Planer auf Mittel ohne Wissen, je 12 Partien (`HELD=flocke KARTE=strand node tools/balance.mjs 12 0/4 mittel`, Teile 0 bis 3). Zum Vergleich Helden, die es schon gab:

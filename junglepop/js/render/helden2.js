@@ -78,7 +78,7 @@ export const heldenbild = {
     const T = w.tick, t = w.hero(), m = t && this.M.get(t.id), spar = this.maxDrops < 40; if (this.zw && (!m || this.zw.t !== t)) { this.drop(this.zw.m); this.zw = null; }
     for (let i = this.risse.length - 1; i >= 0; i--) { const q = this.risse[i]; q.u += sdt; const u = q.u / .5; if (u >= 1) { this.risse.splice(i, 1); continue; } this.inst('riss', q.x, q.y, u > .6 ? -(u - .6) * 4 : .4, 0, q.r, 0, q.s * min(1, .4 + u * 6)); }
     for (let i = this.hiebe.length - 1; i >= 0; i--) { const q = this.hiebe[i]; q.u += sdt; const u = q.u / q.T; if (u >= 1) { this.hiebe.splice(i, 1); continue; } const e = 1 - (1 - u) ** 2; this.inst(q.kind, q.x, q.y, q.h, 0, -(q.w + q.d * (e * q.dreh - 1.6)), q.d > 0 ? 0 : pi, q.R / 100 * (.72 + .28 * min(1, u * 3)), 1); }
-    this.umarmungen(w, D, dt, sdt, rt); if (w.phase === 'fight' && sdt > 0) for (const g of w.gels) if (g.angst > T && random() < sdt * 2.4) { const q = g._a || g, z = this.GR[g.c]; this.part(SH.drop, q.x + (random() < .5 ? -1 : 1) * z * .36, q.y, z * .8, C.mond, { vx: 0, vh: 46, g: 160, T: .4, s0: 10, s1: 6 }); }
+    this.umarmungen(w, D, dt, sdt, rt); if (w.phase === 'fight' && sdt > 0) for (const g of w.gels) if (g.angst > T && !(g.schlaf > T) && random() < sdt * 2.4) { const q = g._a || g, z = this.GR[g.c]; this.part(SH.drop, q.x + (random() < .5 ? -1 : 1) * z * .36, q.y, z * .8, C.mond, { vx: 0, vh: 46, g: 160, T: .4, s0: 10, s1: 6 }); }
     if (!m) { this.fk = 0; return; }
     if (t.type === 'suri') this.tanz(w, t, m, D, sdt, rt); else if (t.type === 'luna') this.himmelslauf(w, t, m, D, dt, sdt, rt, spar); else if (t.type === 'pippop') this.zwillinge(w, t, m, D, dt, sdt, rt, spar);
   },

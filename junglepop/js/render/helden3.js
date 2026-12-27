@@ -5,6 +5,7 @@ import { GELS, HZ } from '../config.js';
 import { krist } from './monkeys8.js';
 import { blatt } from './monkeys10.js';
 import { hoch as aufBr } from './landschaft3.js';
+import { heldenbild4 } from './helden4.js';
 
 const pi = Math.PI, { sin, cos, min, max, random, hypot, atan2 } = Math, W3 = [1, 1, 1];
 const C = { schnee: rgb('#eef6ff'), eis: rgb('#8fd8ff'), tief: rgb('#3f9ae8'), laub: rgb('#6cc02c'), hell: rgb('#b8f060'), wald: rgb('#2f8a3a'), erde: rgb('#8a5f38'), wasser: rgb('#6cc8ff'), gold: rgb('#ffd23a'), pink: rgb('#ff5a94'), tuerk: rgb('#2fd8c8'), lila: rgb('#b07aff'), gruen: rgb('#8cf04a'), orange: rgb('#ff9a2a'), rauch: rgb('#f2e6dc'), dunkel: rgb('#0c3f36'), nacht: rgb('#141a4e') }, BUNT = [C.pink, C.gold, C.tuerk, C.lila, C.gruen, C.orange];
@@ -26,7 +27,8 @@ const PLATZ = { schnee: 110, eisz: 130, bstiel: 24, bauf0: 16, bzu0: 16, bauf1: 
 const BALL = [10, [.73, 1.385, .36]], ROHR = [[7, [-.62, 1.32, -.48]], [7, [-.5, 1.42, -.48]], [12, [.4, .92, .7]], [12, [.4, .92, .7]], [0, [.7, .42, .2]]], KERZE = [10, [.86, 1.55, .3]];
 
 export const heldenbild3 = {
-  nReset() { this.rak = []; this.bee = new Map(); this.nT = {}; Object.assign(this.PLATZ, PLATZ); },
+  ...heldenbild4,
+  nReset() { this.oReset(); this.rak = []; this.bee = new Map(); this.nT = {}; Object.assign(this.PLATZ, PLATZ); },
   // Rakete fliegt im Bogen und zeigt dabei immer nach vorn
   rakete(t, m, x1, y1, h1, T, arc, c, s = 1) { const [j, p] = ROHR[t.tiers[0]], [x, y, h] = m ? this.amGelenk(m, j, p) : [t.x, t.y, 60]; this.rak.push({ x0: x, y0: y, h0: h, x1, y1, h1, T, t: 0, arc, c, s, x, y, h }); this.part(SH.puff, x, y, h, C.rauch, { T: .3, s0: 14, s1: 34, a: .7, vh: 20 }); this.part(SH.star, x, y, h, C.gold, { T: .14, s0: 20, s1: 46, rot: random() * 3 }); },
   // Feuerwerkskugel in der Höhe h: Strahlen nach allen Seiten, dann rieselt Glitzer
@@ -37,6 +39,7 @@ export const heldenbild3 = {
   },
   // Ereignisse. true = erledigt
   nOn(e, w, t, m, sec) {
+    if (this.oOn(e, w, t, m, sec)) return true;
     const spar = this.maxDrops < 40, a = t?.tiers?.[0] || 0, S = o => this.shots.push({ t: 0, spin: 5, kind: 'schnee', tr: C.eis, ...o });
     switch (e.k) {
       case 'throw': { if (t.type !== 'flocke') return false; m?.hit(); this.aim(t, e.g); const T = sec(e.dt), [x, y, h] = m ? this.amGelenk(m, ...BALL) : [t.x, t.y, 60]; S({ x, y, h, x0: x, y0: y, h0: h, g: e.g, T, arc: 18, scl: a >= 4 ? 1.35 : 1 }); if (a >= 4 && !spar && m) { const s = m.side ? 1 : -1, [X, Y, H] = this.amGelenk(m, s < 0 ? 11 : 12, [s * .5, .25, .65]); S({ x: X, y: Y, h: H, x0: X, y0: Y, h0: H, g: e.g, T: T * 1.05, arc: 34, scl: .6, tr: null }); } this.after(T, () => this.platsch(e.g)); return true; }
@@ -62,6 +65,7 @@ export const heldenbild3 = {
     this.inst('bstiel', x, y, 0, n * .5 * cos(R), 0, -n * .5 * sin(R), S); const X = x + dx + w * 6, Y = y + dy; this.inst('bauf' + b.art, X, Y, h, -auf - .25, R, 0, S, S, 'YXZ'); this.inst('bzu' + b.art, X, Y, h, auf * .5 - .25, R, 0, S, S, 'YXZ'); this.dec.put(DE.shadow, x + 3, y + 3, 34 * S, 20 * S, C.dunkel, .75);
   },
   nBild(w, D, dt, sdt, rt) {
+    this.oBild(w, D, dt, sdt, rt);
     const T = w.tick, P = this.parts, spar = this.maxDrops < 40, fight = w.phase === 'fight', da = new Set(), BR = this.st.map.bruecke;
     const neben = (b, zu, d) => { const p = this.path.at(max(this.path.von(b.s), b.s - 4), {}), q = this.path.at(min(this.path.bis(b.s), b.s + 4), {}), l = hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / l, ny = (q.x - p.x) / l, s = (zu.x - b.x) * nx + (zu.y - b.y) * ny < 0 ? -1 : 1; return [b.x + nx * s * d, b.y + ny * s * d]; };
     const zeig = (b, art, zu, z) => { let q = this.bee.get(b.id); if (!q) { const [x, y] = neben(b, zu, art ? 25 : 23); this.bee.set(b.id, q = { art, x, y, bx: b.x, by: b.y, g: 0, u: 9, zx: b.x, zy: b.y, ph: random() * 6, rot: max(-1.15, min(1.15, atan2(b.x - x, b.y - y))) }); this.burst(spar ? 2 : 5, SH.leaf, x, y, 6, C.laub, 70, { T: .45, s0: 13, vh: 80, vr: 5 }); } da.add(b.id); this.hb = BR ? aufBr(this.st.map, b.s) : 0; this.pflanze(q, q.x, q.y, q.rot, z, sdt || (fight ? 0 : dt), rt); this.hb = 0; };

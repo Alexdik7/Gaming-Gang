@@ -2,8 +2,9 @@
 // Am Held: t.bl = Beet (Blumen am Weg), t.sbs Schneeballschlacht bis, t.fnr Funkenregen bis. An der Partie: w.snp = Schnappblumen.
 import { GELS, tk, HZ } from '../config.js';
 import { vor } from '../data/map.js';
+import { NEU4 } from './helden4.js';
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
-export const NEU = new Set(['flocke', 'moos', 'frieda']);
+export const NEU = new Set(['flocke', 'moos', 'frieda', ...NEU4]);
 const SCHLUND = 46; // so nah muss ein Gelee an eine Schnappblume kommen
 
 export const helden3 = {
@@ -42,7 +43,7 @@ export const helden3 = {
   funkenregen(t) { const l = t.lvl, D = l >= 20 ? 5 : l >= 15 ? 3 : l >= 9 ? 2 : 1; this.emit('goldregen', { t }); for (const g of this.gels.slice()) this.hit(g, D, t, { by: 'frieda', dt: 0, bx: 4, dot: 1 }); this.sweep(); },
 
   nAbil(id, t, L) {
-    const T = this.tick;
+    const T = this.tick; if (NEU4.includes(t.type)) return this.oAbil(id, t, L);
     if (id === 'schneeb') { t.sbs = T + tk(L >= 14 ? 9 : 6); return true; }
     if (id === 'winters') { const dur = tk(L >= 17 ? 6 : 4); for (const g of this.gels) { if (g.dead) continue; if (GELS[g.c].big) this.fessel(g, .5, dur); else if (!g.zug) { g.stopT = Math.max(g.stopT, T + dur); g.guardT = Math.max(g.guardT, g.stopT + tk(.6)); g.winter = g.stopT; } } this.emit('winters', { t, dur }); return true; }
     if (id === 'schnellw') { this.schnellwuchs(t, L >= 14 ? 5 : 3, T + tk(10), L >= 20 ? 60 : L >= 14 ? 24 : L >= 9 ? 12 : 6, L >= 14 ? 3 : 2); return true; }
@@ -64,7 +65,7 @@ export const helden3 = {
       else if (k === 'flocke') { if (t.sbs > T && T % tk(.3) === 0) this.schlacht(t, T); if (t.st.hauch && T % 10 === 0) for (const q of this.inRange(t.x, t.y, t.st.R, t.st, t)) this.slow(q, { f: t.st.hauch, t: tk(.4) }); }
       else if (k === 'frieda' && t.fnr > T && T >= t.fnt) { t.fnt = T + tk(1); this.funkenregen(t); }
     }
-    if (this.snp.length) { this.schnappt(T); this.sweep(); }
+    if (this.snp.length) { this.schnappt(T); this.sweep(); } this.oStep(T);
   },
-  nEnde() { this.snp = []; for (const t of this.helden()) { t.sbs = t.fnr = t.kz = 0; if (t.bl) for (const [i, b] of t.bl.entries()) b.z = tk(.2) + i * 4; } },
+  nEnde() { this.oEnde(); this.snp = []; for (const t of this.helden()) { t.sbs = t.fnr = t.kz = 0; if (t.bl) for (const [i, b] of t.bl.entries()) b.z = tk(.2) + i * 4; } },
 };

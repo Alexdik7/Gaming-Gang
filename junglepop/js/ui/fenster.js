@@ -1,7 +1,7 @@
 // Fenster rund um die Partie nach den Zeichnungen 92 bis 99: Kartenzimmer, Schwierigkeit, Sonderregeln, Affentafel, Pause, Einstellungen, Ergebnis, Verschmelzen und Mambos Laden
 import { DIFF } from '../config.js';
 import { TOWERS, TOWER_IDS } from '../data/towers.js';
-import { HEROES } from '../data/heroes.js';
+import { HEROES, kurz } from '../data/heroes.js';
 import { FORMS, LOOK, PTS, look, formOf } from '../data/endformen.js';
 import { epKosten } from '../data/erfahrung.js';
 import { WARE, WAREN } from '../data/laden.js';
@@ -15,7 +15,7 @@ import { koopWon } from './koop.js';
 const VORSCHAU = ['lichtung', 'strand', 'dorf', 'fluss', 'tempel', 'pilz', 'wasserfall', 'vulkan', 'sumpf', 'hoehle', 'schnecke', 'zucker', 'brezel', 'weiche', 'piraten', 'maulwurf', 'gletscher', 'winde', 'wipfel', 'fabrik'], ZEI = Math.ceil(VORSCHAU.length / 5) - 1;
 export const VB = id => { const i = VORSCHAU.indexOf(id); return `<i class="vb" style="background-position:${i % 5 * 25}% ${(i / 5 | 0) / ZEI * 100}%"></i>`; };
 const ART = d => d.regel ? REGELN[d.regel].name : DIFF[d.diff || 'leicht'].name;
-export const kurz = id => ({ bruno: 'Bruno', pippop: 'Pip & Pop' })[id] || (HEROES[id] || HEROES.kiko).name.split(' ').pop(), STUFEN = Object.keys(DIFF), KF = id => `<i class="kf" style="${KOPF(id)}"></i>`;
+export const STUFEN = Object.keys(DIFF), KF = id => `<i class="kf" style="${KOPF(id)}"></i>`;
 // Stern und Medaille, golden oder noch grau. Medaillen: Feld 0 bis 6 je Regel, 7 ist die leere
 const ST = (da, t = '') => `<s class="${da ? '' : 'zu'}"${t ? ` aria-label="${t} ${da ? 'geschafft' : 'offen'}"` : ''}></s>`;
 export const STERNE = W => STUFEN.map(k => ST(W[k], DIFF[k].name)).join('');

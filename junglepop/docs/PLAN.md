@@ -142,6 +142,9 @@ Einer pro Partie, Level 1–20. Erste Fähigkeit auf Level 3, zweite auf Level 1
 | Flocke | warmer Zuber, Schneebälle bremsen und treffen Gruppen, Winterschlaf hält alles an |
 | Oma Moos | Gärtnerin, ihr Blumenbeet am Weg schnappt nach jedem Gelee |
 | Frieda Funke | Feuerwerkerin, Raketen mit großer Reichweite in dichte Gruppen |
+| Glimmer | Laternenwächter, sein Glühwürmchenschwarm sucht sich selbst Ziele und deckt Getarnte auf |
+| Rollo Walze | Dampfwalze, Kokosnüsse rollen den Weg zurück, stark gegen große Brocken |
+| Mimi Schlummer | Traumblasen, kleine Gelees schlafen ein oder laufen verwirrt zurück |
 
 ## 7. Bedienung im Querformat
 

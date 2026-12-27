@@ -1,12 +1,12 @@
 // Große Bildschirme rund ums Spiel: Blättervorhang, Sammelalbum, Heldenhalle, Laden und die Truhe nach der Partie.
 import { TOWERS, TOWER_IDS, ABIL } from '../data/towers.js';
-import { HEROES, HERO_IDS } from '../data/heroes.js';
+import { HEROES, HERO_IDS, kurz } from '../data/heroes.js';
 import { SELTEN, SELTEN_IDS, karteOf } from '../data/sofort.js';
 import { KOST } from '../data/kostueme.js';
 import { KLASSEN } from '../data/regeln.js';
 import { save } from '../save.js';
 import { $, I, FB, SY, SYT, KOPF, Z, LOCK, RUHIG, kick } from './hud.js';
-import { KF, kurz } from './fenster.js';
+import { KF } from './fenster.js';
 const LOOKS = [1, 5, 10, 15, 20], KOPFZ = (t, r = '', m = '') => `<div class="szk"><button class="rk" data-a="x" aria-label="Zurück">${I.zur}</button><h2>${t}</h2>${m}<div class="wp">${r}</div></div>`;
 
 // Blättervorhang: 250 ms zu, dahinter wird gewechselt, 300 ms auf. Es gibt immer nur einen Zeitgeber und ein Ziel: Wer schnell tippt, landet beim letzten.
