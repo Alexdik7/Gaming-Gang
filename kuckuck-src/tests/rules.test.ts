@@ -28,6 +28,10 @@ describe('Kipper', () => {
   it('zählt beim Halten nur einmal und braucht Rückkehr', () => { const k = new R.Kipper(), r: string[] = []; const f = (g: number, von: number, bis: number) => { for (let t = von; t < bis; t += 20) { const e = k.gib(g, t); if (e) r.push(e) } }; f(0, 0, 100); f(40, 100, 1500); f(0, 1500, 1900); f(-40, 1900, 2200); expect(r).toEqual(['treffer', 'weiter']) })
   it('ignoriert kurzes Zucken', () => { const k = new R.Kipper(); expect([k.gib(40, 0), k.gib(40, 100), k.gib(0, 120), k.gib(40, 140)].every(x => x === null)).toBe(true) })
 })
+describe('Lage des Handys', () => {
+  it('hochkant aufrecht, gekippt und flach', () => { expect(R.lage(90, 0).neigung).toBeCloseTo(0); expect(R.lage(90, 0).seite).toBe(0); expect(R.lage(130, 0).neigung).toBeCloseTo(40); expect(R.lage(50, 0).neigung).toBeCloseTo(-40); expect(R.lage(0, 0).neigung).toBeCloseTo(-90) })
+  it('quer in beide Richtungen, auch über den Sprung bei 90 Grad', () => { for (const s of [1, -1]) { expect(R.lage(0, -s * 90)).toMatchObject({ seite: s }); expect(R.lage(0, -s * 90).neigung).toBeCloseTo(0); expect(R.lage(180, s * 50).neigung).toBeCloseTo(40); expect(R.lage(180, s * 50).seite).toBe(s); expect(R.lage(0, -s * 50).neigung).toBeCloseTo(-40); expect(R.lage(0, -s * 50).seite).toBe(s) } })
+})
 describe('Karten', () => {
   it('IDs und Inhalte sind eindeutig', () => { expect(new Set(KARTEN.map(k => k.id)).size).toBe(KARTEN.length); expect(new Set(KARTEN.map(k => k.typ + JSON.stringify(k.inhalt))).size).toBe(KARTEN.length) })
   it('Quizlösungen stehen in den Optionen', () => { for (const k of KARTEN.filter(k => k.typ === 'quiz')) expect(k.inhalt.optionen).toContain(k.inhalt.loesung) })

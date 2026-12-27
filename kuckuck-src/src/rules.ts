@@ -159,6 +159,12 @@ export function neuerStand(o: Pick<Stand, 'modus' | 'stimmung' | 'extras' | 'kat
 }
 
 /* ---------- Kippen (Stirnmodus) ---------- */
+/** Lage des Handys aus der Schwerkraft, gleich ob hoch oder quer gehalten.
+ *  neigung in Grad: 0 = aufrecht, positiv = Bildschirm zum Boden. seite: 1 = rechte Kante oben, -1 = linke Kante oben, 0 = unklar. */
+export function lage(beta: number, gamma: number) {
+  const b = beta * Math.PI / 180, g = gamma * Math.PI / 180, x = -Math.cos(b) * Math.sin(g), z = Math.cos(b) * Math.cos(g)
+  return { neigung: -Math.asin(Math.max(-1, Math.min(1, z))) * 180 / Math.PI, seite: x > .45 ? 1 : x < -.45 ? -1 : 0 }
+}
 /** Erkennt eine Kippung genau einmal; danach muss das Handy zurück in die Mitte. */
 export class Kipper {
   private seit = 0; private richtung = 0; private mitteSeit = -1; private frei = true; private letzter = -1e9

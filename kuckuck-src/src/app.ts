@@ -12,7 +12,7 @@ import type { Fund, Modus, Stand, Stimmung } from './rules'
 import { sound, vibriere } from './sound'
 import { ladeStand, profil, sichereStand, sichern, type Karte } from './store'
 import { BEREICHE, TEXTE } from './texte'
-import { abbrechen, Abbruch, bewegt, bild, buehne, federn, geheim, gibWeiter, h, knopf, sag, urteil, vogel, waehle, zeige } from './ui'
+import { abbrechen, Abbruch, bewegt, bild, buehne, darfQuer, federn, geheim, gibWeiter, h, knopf, passe, sag, urteil, vogel, waehle, zeige } from './ui'
 
 const samen = (globalThis as any).__samen as number | undefined
 const zufall: R.Rng = samen === undefined ? () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 : R.seeded(samen)
@@ -21,16 +21,22 @@ app.append(leiste, buehne, decke)
 const ort = (nest: boolean) => { document.body.classList.toggle('nest', nest) }
 
 /* ---------- Pause ---------- */
-let imSpiel = false, einzeln = false, geparkt: Node[] | null = null
+let imSpiel = false, einzeln = false, geparkt: Node[] | null = null, nachDrehen: (() => void) | null = null
 function pause(grund: string, menue = false) {
   if (geparkt) return
   dispatchEvent(new Event('verbergen')); uhr.pause(); sound.pause(); geparkt = [...buehne.childNodes]; buehne.replaceChildren()
-  const weg = (g?: string) => { decke.hidden = true; const k = geparkt!; geparkt = null; uhr.weiter(); sound.weiter(); if (g) abbrechen(g); else buehne.replaceChildren(...k) }
+  const weg = (g?: string) => { decke.hidden = true; nachDrehen = null; const k = geparkt!; geparkt = null; uhr.weiter(); sound.weiter(); if (g) abbrechen(g); else buehne.replaceChildren(...k) }
   decke.replaceChildren(h('div', {}, bild(5, 'held'), h('h2', {}, 'Pause'), h('p', {}, grund), knopf('Weiterspielen', () => weg(), 'haupt'),
-    ...(imSpiel && menue ? [knopf('Andere Karte, ohne Strafe', () => weg('karte')), einzeln ? null : knopf('Anderes Spiel, ohne Wertung', () => weg('tausch')), knopf(einzeln ? 'Zurück zur Spielauswahl' : 'Partie verlassen', () => weg('ende'), 'leise')] : []), regler())); decke.hidden = false
+    ...(imSpiel && menue ? [knopf('Andere Karte, ohne Strafe', () => weg('karte')), einzeln ? null : knopf('Anderes Spiel, ohne Wertung', () => weg('tausch')), knopf(einzeln ? 'Zurück zur Spielauswahl' : 'Partie verlassen', () => weg('ende'), 'leise')] : []), regler())); decke.hidden = false; return weg
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && (imSpiel || document.body.classList.contains('nest'))) pause('Alles Geheime ist verdeckt. Weiter geht es erst, wenn ihr tippt.', imSpiel); else if (document.hidden) sound.pause(); else if (!geparkt) sound.weiter() })
-const quer = matchMedia('(orientation:landscape) and (max-height:480px)'); quer.addEventListener('change', () => { if (quer.matches) pause('Bitte dreht das Handy ins Hochformat.', imSpiel) })
+const quer = matchMedia('(orientation:landscape) and (max-height:480px)'); // Nur die Stirnspiele stehen quer. Sonst wartet das Spiel, bis das Handy wieder hochkant ist, und läuft dann von selbst weiter.
+const hochkant = () => { if (!quer.matches) nachDrehen?.(); else if (!darfQuer()) nachDrehen = pause('Bitte dreht das Handy wieder hochkant. Dann geht es von selbst weiter.', imSpiel) ?? nachDrehen }
+quer.addEventListener('change', hochkant); addEventListener('wiederhoch', () => { if (quer.matches) hochkant() })
+/** Hält den Bildschirm während einer Partie an, sonst wird er an der Stirn nach kurzer Zeit dunkel. Ältere iPhones können das in der Home-Bildschirm-App nicht. */
+let wach: WakeLockSentinel | null = null
+async function wachhalten(an: boolean) { try { if (!an) { await wach?.release(); wach = null } else if (!document.hidden && (!wach || wach.released)) wach = await navigator.wakeLock.request('screen') } catch { wach = null } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && imSpiel) void wachhalten(true) })
 function regler() {
   const r = (t: string, k: 'musik' | 'effekte') => h('label', {}, h('span', {}, t), h('input', { type: 'range', id: 'r-' + k, min: 0, max: 1, step: .05, value: profil[k], oninput: (e: any) => { profil[k] = +e.target.value; sound.regeln(); sichern() } }))
   return h('div', { class: 'regler' }, r('Musik', 'musik'), r('Effekte', 'effekte'), h('label', {}, h('span', {}, 'Vibration'), h('input', { type: 'checkbox', id: 'r-vib', ...(profil.vibration ? { checked: true } : {}), onchange: (e: any) => { profil.vibration = e.target.checked; sichern() } })))
@@ -89,7 +95,7 @@ async function spielseite(id: number) {
     const w = await zeige<string>(ok => {
       const leute = knopf('', () => ok('leute'), 'leise rundeknopf', { 'aria-label': `${n} Personen, Mitspieler ändern` }); leute.append(vogelreihe(12), h('span', {}, h('b', {}, bekannt() ? `Ihr seid ${n}` : 'Wer spielt mit?'), h('small', {}, bekannt() ? profil.namen.map(rufname).join(', ') : 'Namen und Vögel eintragen')), h('i', {}, bekannt() ? 'Ändern' : 'Los'))
       return [h('div', { class: 'buehnenbild', 'data-b': s.bereich }, knopf('‹', () => ok('zurueck'), 'rund leise', { 'aria-label': 'Zurück zur Übersicht' }), motiv(id, 'gross')),
-      h('div', { class: 'blatt' }, h('h1', {}, s.titel), h('p', { class: 'kurz' }, T.k), h('div', { class: 'fakten' }, h('i', {}, `ab ${s.min} Personen`), h('i', {}, `etwa ${minuten(id)}`), h('i', {}, besetzung(id))),
+      h('div', { class: 'blatt' }, h('h1', {}, s.titel), h('p', { class: 'kurz' }, T.k), h('div', { class: 'fakten' }, h('i', {}, `ab ${s.min} Personen`), h('i', {}, `etwa ${minuten(id)}`), h('i', {}, besetzung(id)), id === 26 || id === 27 ? h('i', {}, 'Handy quer') : null),
         h('p', {}, T.t), h('h2', { class: 'klein' }, 'So geht’s'), schritte(id), h('div', { class: 'tafel' }, h('p', {}, h('b', {}, 'Zum Beispiel: '), s.beispiel), h('p', {}, h('b', {}, 'Federn (Punkte): '), T.f)),
         leute, h('div', { class: 'tabs', role: 'group', 'aria-label': 'Stimmung' }, ...STIMMUNGEN.map(([k, t]) => knopf(t, () => k === '18+' && stimmung !== k ? ok('18') : (stimmung = k, kategorien = [], ok('neu')), stimmung === k ? 'an' : '', { 'aria-pressed': stimmung === k }))), MIT_WORT.includes(id) ? wortwahl() : null),
       h('div', { class: 'fuss' }, fehlt > 0 ? knopf(`Noch ${fehlt} ${fehlt === 1 ? 'Person' : 'Personen'} hinzufügen`, () => ok('leute'), 'haupt') : knopf('Jetzt spielen', () => ok('los'), 'haupt'), knopf(dabei ? '✓ Gemerkt, wieder entfernen' : 'Für eigene Partie merken', () => ok('merken'), 'leise'))]
@@ -176,7 +182,7 @@ async function goldenesEi(s: Stand): Promise<Stand> {
 const BEOBACHTE = ['Achte darauf, wer heute besonders viele Fragen stellt.', 'Achte darauf, wer andere zu etwas überreden will.', 'Achte darauf, wer auffällig unauffällig wirkt.', 'Achte darauf, wer plötzlich das Thema wechselt.']
 
 export async function partie(s: Stand): Promise<'ende' | 'fertig'> {
-  imSpiel = true; einzeln = !!s.solo; mission = null; ort(true); let ausgesetzt = R.imBlock(s.runde, s.plan.length) && !R.bloecke(s.plan.length).includes(s.runde)
+  imSpiel = true; void wachhalten(true); einzeln = !!s.solo; mission = null; ort(true); let ausgesetzt = R.imBlock(s.runde, s.plan.length) && !R.bloecke(s.plan.length).includes(s.runde)
   try {
     while (s.runde < s.plan.length) {
       const N = s.plan.length, z = new Stapel(s, zufall)
@@ -225,7 +231,7 @@ export async function partie(s: Stand): Promise<'ende' | 'fertig'> {
       if (!s.solo) sichereStand(s.runde < N ? s : null)
       if (s.runde < N) { kopfzeile(s, 'Hauptnest'); await sag('Im Nest', aeste(s), 'Nächstes Spiel') }
     }
-  } catch (x) { if (x instanceof Abbruch) return 'ende'; throw x } finally { imSpiel = false; einzeln = false; mission = null; leiste.hidden = true }
+  } catch (x) { if (x instanceof Abbruch) return 'ende'; throw x } finally { imSpiel = false; void wachhalten(false); einzeln = false; mission = null; leiste.hidden = true }
   return s.solo ? nochmal(s) : finale(s)
 }
 /** Nach einem einzeln gewählten Spiel: gleich noch eine Runde mit denselben Federn oder zurück zur Auswahl. */
@@ -307,6 +313,6 @@ async function haupt() {
   }
 }
 if (import.meta.env.DEV) console.info('Karten je Deck', deckZahlen(), alleKarten().length)
-Object.assign(globalThis, { __partie: samen === undefined ? undefined : { partie, R, profil } })
+Object.assign(globalThis, { __partie: samen === undefined ? undefined : { partie, R, profil, alleKarten, passe } })
 if (import.meta.env.PROD && 'serviceWorker' in navigator) try { navigator.serviceWorker.register('./sw.js').catch(() => { }) } catch { /* eingebettete Ansicht ohne Offline-Speicher */ }
 void haupt()

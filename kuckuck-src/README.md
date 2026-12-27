@@ -17,7 +17,7 @@ npm test               # Regeltests
 npm run test:browser   # Browser-Tests gegen ../kuckuck/ (Playwright mit Chromium nötig)
 ```
 
-`node tests/browser.mjs spiele`, `partien`, `ablauf` oder `uebersicht` startet nur einen Teil (alle vier parallel ≈ 1 Minute).
+`node tests/browser.mjs spiele`, `partien`, `ablauf`, `uebersicht` oder `quer` startet nur einen Teil (alle fünf parallel ≈ 1 Minute).
 
 ## Aufbau
 
@@ -30,6 +30,15 @@ Startbild → „Alle Spiele“ → `uebersicht()`: gelbe Karte „Bunte Partie�
 - Einzelspiel: `Stand.solo`. Ohne Vorschau und Speicherstand (eine angefangene Partie bleibt liegen), danach `nochmal()` mit „Noch mal“ oder „Anderes Spiel“. Federn laufen über die Runden weiter.
 - „Für eigene Partie merken“ sammelt Spiele in `wunsch`, der Korb unten startet sie als Partie oder speichert sie als Set.
 - Neues Spiel: zusätzlich Eintrag in `TEXTE` (Unterzeile höchstens 34 Zeichen) und `MOTIV`. Eigene fertige Bilder je Spiel ließen sich in `motiv()` einsetzen.
+
+## Handyhaltung (v1.2.0)
+
+Alles ist Hochformat, mit zwei Ausnahmen über die Klasse der Ansicht (`richte()` in `ui.ts`):
+
+- `quer`: „Wer bin ich?“ (26) und „Kopfkino“ (27), vom Kipptest bis zum Ergebnis. Dreht das Handy mit, bleibt das Fenster wie es ist. Dreht es nicht mit (Ausrichtungssperre), dreht die App ihr Bild selbst, die Seite kommt aus der Schwerkraft oder über „Steht auf dem Kopf“.
+- `fest`: „Eierlauf“ (13) bleibt beim Herumreichen am Gerät kleben.
+
+Gekippt wird nach der Schwerkraft gemessen (`lage()` in `rules.ts`), das stimmt hoch wie quer. Zum Boden = Treffer, zur Decke = Weiter, Nullpunkt ist die Haltung an der Stirn beim Ende des Countdowns. Bei allen anderen Ansichten hält das Spiel im Querformat an und läuft beim Zurückdrehen von selbst weiter. Während einer Partie hält `wachhalten()` den Bildschirm an (Home-Bildschirm-App auf dem iPhone vermutlich erst ab iOS 18.4).
 
 ## Stand
 

@@ -2,10 +2,11 @@
 import { uhr } from './clock'
 import type { Stapel } from './decks'
 import { wortKategorien } from './decks'
+import { motiv } from './motiv'
 import * as R from './rules'
 import type { Deltas, Rng, Spieler, Stand } from './rules'
 import { sound, vibriere } from './sound'
-import { bewegt, bild, drei, geheim, gibWeiter, h, knopf, liste, sag, schreib, serie, urteil, vogel, waehle, warte, zeige, zeitlauf } from './ui'
+import { andersherum, bewegt, bild, drei, geheim, gibWeiter, h, knopf, liste, passe, richte, sag, schreib, serie, urteil, vogel, waehle, warte, zeige, zeitlauf } from './ui'
 
 export interface Runde { s: Stand; r: Rng; stapel: Stapel; wer: number[]; teams: [number[], number[]] }
 export interface Ergebnis { d: Deltas; text: string; einsatz: number[]; tricks?: number[] }
@@ -85,42 +86,52 @@ const wortkette = async (g: Spielzug, folge: (n: number) => number, sek: number,
 
 /* ---------- Stirnmodus ---------- */
 type Sensor = { an: boolean; k: R.Kipper; null0: number }
-let letzteLage: { beta: number; gamma: number } | null = null
-if (typeof addEventListener === 'function') addEventListener('deviceorientation', (e: DeviceOrientationEvent) => { letzteLage = e.beta === null ? null : { beta: e.beta, gamma: e.gamma ?? 0 } })
+let letzteLage: { beta: number; gamma: number; neigung: number; seite: number } | null = null
+if (typeof addEventListener === 'function') addEventListener('deviceorientation', (e: DeviceOrientationEvent) => { letzteLage = e.beta === null ? null : { beta: e.beta, gamma: e.gamma ?? 0, ...R.lage(e.beta, e.gamma ?? 0) }; if (letzteLage?.seite) richte(letzteLage.seite) })
 async function sensorAn(): Promise<boolean> {
   letzteLage = null
   try { const D = (globalThis as any).DeviceOrientationEvent; if (!D) return false; if (D.requestPermission && await D.requestPermission() !== 'granted') return false } catch { return false }
   await warte(700); return letzteLage !== null
 }
+const nick = (um = false) => h('p', { class: 'nick' }, h('span', {}, h('b', {}, '↓ Zum Boden kippen'), um ? ': Weiter' : ': Treffer'), h('span', {}, h('b', {}, '↑ Zur Decke kippen'), um ? ': Treffer' : ': Weiter'))
 async function stirnVorbereitung(): Promise<Sensor> {
-  const s: Sensor = { an: false, k: new R.Kipper(), null0: 90 }
-  if (await waehle('Womit steuert ihr?', ['Tasten für die Mitspieler', 'Handy kippen'], 'Kippen klappt nur, wenn dein Handy den Lagesensor freigibt.') === 0) return s
+  const s: Sensor = { an: false, k: new R.Kipper(), null0: 0 }
+  if (await waehle('Womit steuert ihr?', ['Handy kippen', 'Tasten für die Mitspieler'], 'Kippen klappt nur, wenn dein Handy den Lagesensor freigibt.') === 1) return s
   if (!await sensorAn()) { await sag('Kein Lagesensor', 'Der Sensor liefert hier keine Daten. Ihr spielt mit den Tasten am unteren Rand.'); return s }
   const w = await zeige<string>((ok, l) => {
-    const t = h('p', { class: 'text gross', 'aria-live': 'polite' }, 'Halte das Handy aufrecht und tippe auf „Mitte merken“.')
-    l.immer(() => { if (!letzteLage || !s.an) return; const e = s.k.gib(letzteLage.beta - s.null0, uhr.jetzt()); if (e) { t.textContent = e === 'treffer' ? 'Erkannt: Treffer' : 'Erkannt: Weiter'; vibriere(40) } }, 25)
-    return [h('h2', {}, 'Kipptest'), t, h('p', {}, 'Obere Kante zur Gruppe heißt Treffer. Andere Richtung heißt Weiter.'), h('div', { class: 'fuss' }, knopf('Mitte merken', () => { s.null0 = letzteLage?.beta ?? 90; s.an = true; t.textContent = 'Jetzt kippen und testen.' }),
-      knopf('Richtung umkehren', () => { s.k.umgekehrt = !s.k.umgekehrt; t.textContent = 'Richtung umgekehrt. Teste noch einmal.' }, 'leise'), knopf('Passt', () => ok('ok'), 'haupt'), knopf('Lieber Tasten', () => ok('tasten'), 'leise'))]
-  }); if (w !== 'ok') s.an = false; return s
+    const t = h('p', { class: 'text gross', 'aria-live': 'polite' }, 'Halte das Handy quer und aufrecht vor dich. Dann tippe auf „Mitte merken“.')
+    l.immer(() => { if (!letzteLage || !s.an) return; const e = s.k.gib(letzteLage.neigung - s.null0, uhr.jetzt()); if (e) { t.textContent = e === 'treffer' ? '✓ Erkannt: Treffer' : '→ Erkannt: Weiter'; melde(e) } }, 25)
+    return [h('h2', {}, 'Kipptest'), t, nick(), h('div', { class: 'fuss' }, knopf('Mitte merken', () => { s.null0 = letzteLage?.neigung ?? 0; s.an = true; t.textContent = 'Jetzt kippen und testen.' }),
+      knopf('Richtung umkehren', () => { s.k.umgekehrt = !s.k.umgekehrt; document.querySelector('.nick')?.replaceWith(nick(s.k.umgekehrt)); t.textContent = 'Richtung umgekehrt. Teste noch einmal.' }, 'leise'), knopf('Lieber Tasten', () => ok('tasten'), 'leise'), knopf('Passt', () => ok('ok'), 'haupt'))]
+  }, 'quer'); s.an = w === 'ok'; return s
+}
+/** Rückmeldung, die auch ohne Vibration ankommt: Farbe, Zeichen und Ton. */
+function melde(e: 'treffer' | 'weiter') {
+  const a = document.querySelector('.ansicht'); if (!a) return; vibriere(50); sound.spiel(e === 'treffer' ? 'tick' : 'tap')
+  a.querySelector('.erkannt')?.remove(); const b = h('div', { class: 'erkannt ' + e, 'aria-hidden': 'true' }, e === 'treffer' ? '✓' : '→'); a.append(b); setTimeout(() => b.remove(), 450)
 }
 async function stirn(g: Spielzug, festeId: boolean) {
   const kats = [...(festeId ? ['Persönlichkeiten'] : []), ...wortKategorien(g.g.s.stimmung), ...(festeId ? [] : ['Persönlichkeiten'])]
   const kat = kats[await waehle('Welche Kategorie?', kats)], zeiten = [30, 60, 90, 120], sek = zeiten[await waehle('Wie lange?', zeiten.map(z => `${z} Sekunden${festeId && z === 90 ? ' (empfohlen)' : ''}`))]
   const sensor = await stirnVorbereitung(), treffer: string[] = [], weiter: string[] = []
-  await sag(`${g.name(g.a)} rät`, festeId ? 'Handy an die Stirn, Bildschirm zur Gruppe. Stelle nur Fragen, die man mit Ja oder Nein beantwortet.' : 'Handy an die Stirn, Bildschirm zur Gruppe. Die anderen umschreiben, ohne Teile des Wortes zu sagen.', 'Bereit')
-  await drei('Handy an die Stirn')
+  await zeige<void>(ok => [motiv(festeId ? 26 : 27, 'querbild'), h('div', { class: 'quertext' }, h('h2', {}, `${g.name(g.a)} rät`), h('p', {}, 'Handy quer an die Stirn, Bildschirm zur Gruppe. ' + (festeId ? 'Stelle nur Fragen, die man mit Ja oder Nein beantwortet.' : 'Die anderen umschreiben, ohne Teile des Wortes zu sagen.')),
+    sensor.an ? nick(sensor.k.umgekehrt) : h('p', {}, `Die anderen tippen unten auf „${festeId ? 'Erraten“ oder „Anderes' : 'Treffer“ oder „Weiter'}“.`)),
+  h('div', { class: 'fuss' }, letzteLage ? null : knopf('Steht auf dem Kopf', () => andersherum(), 'leise nurgedreht'), knopf('Bereit', ok, 'haupt'))], 'quer bereit')
+  await drei('Handy quer an die Stirn', 'quer')
+  // Nullpunkt ist die Haltung an der Stirn, nicht die in der Hand.
+  if (sensor.an) { const n = letzteLage?.neigung ?? 0; sensor.null0 = Math.abs(n) < 35 ? n : 0 }
   await zeige<void>((ok, l) => {
-    const bis = uhr.jetzt() + sek * 1000, z = h('b', { class: 'sek', role: 'timer' }), wort = h('strong', { class: 'stirnwort' }); let sperre = 0
-    const neu = () => { wort.textContent = String(g.g.stapel.zieh(['wort', 'person'], kat).inhalt) }
+    const bis = uhr.jetzt() + sek * 1000, z = h('b', { class: 'sek', role: 'timer' }), n = h('b', { class: 'zaehlt' }), wort = h('strong', { class: 'stirnwort' }), feld = h('div', { class: 'wortfeld' }, wort); let sperre = 0
+    const neu = () => { wort.textContent = String(g.g.stapel.zieh(['wort', 'person'], kat).inhalt); n.textContent = festeId ? '' : `✓ ${treffer.length}`; if (feld.isConnected) passe(wort) }
     const tu = (e: 'treffer' | 'weiter') => {
-      if (performance.now() < sperre || l.weg) return; sperre = performance.now() + 500; const alt = wort.textContent!; vibriere(50)
-      if (e === 'treffer') { treffer.push(alt); sound.spiel('tick'); if (festeId) return ok() } else weiter.push(alt); neu()
+      if (performance.now() < sperre || l.weg) return; sperre = performance.now() + 500; const alt = wort.textContent!; melde(e)
+      if (e === 'treffer') { treffer.push(alt); if (festeId) return ok() } else weiter.push(alt); neu()
     }
-    neu(); l.immer(() => { const t = bis - uhr.jetzt(); z.textContent = String(Math.max(0, Math.ceil(t / 1000))); if (t <= 0) { vibriere([100, 60, 100]); return ok() } if (sensor.an && letzteLage) { const e = sensor.k.gib(letzteLage.beta - sensor.null0, uhr.jetzt()); if (e) tu(e) } }, 25)
-    return [h('div', { class: 'uhr' }, z), wort, h('div', { class: 'fuss zwei' }, knopf(festeId ? 'Anderes' : 'Weiter', () => tu('weiter'), 'leise'), knopf(festeId ? 'Erraten' : 'Treffer', () => tu('treffer'), 'haupt'))]
-  }, 'stirn')
+    neu(); l.immer(() => { const t = bis - uhr.jetzt(); z.textContent = String(Math.max(0, Math.ceil(t / 1000))); if (t <= 0) { vibriere([100, 60, 100]); sound.spiel('pop'); return ok() } if (sensor.an && letzteLage) { const e = sensor.k.gib(letzteLage.neigung - sensor.null0, uhr.jetzt()); if (e) tu(e) } }, 25)
+    return [h('div', { class: 'stirnkopf' }, z, n), feld, h('div', { class: 'fuss' }, knopf(festeId ? 'Anderes' : 'Weiter', () => tu('weiter'), 'leise'), knopf(festeId ? 'Erraten' : 'Treffer', () => tu('treffer'), 'haupt'))]
+  }, 'quer stirn')
   const ziel = festeId ? 1 : Math.ceil(sek / 20), ok = treffer.length >= ziel
-  await sag(festeId ? (ok ? 'Erraten!' : 'Zeit um') : `${treffer.length} von ${ziel} nötigen Treffern`, [treffer.length ? h('p', {}, 'Treffer: ' + treffer.join(', ')) : '', weiter.length ? h('p', {}, 'Übersprungen: ' + weiter.join(', ')) : ''])
+  await sag(festeId ? (ok ? 'Erraten!' : 'Zeit um') : `${treffer.length} von ${ziel} nötigen Treffern`, [treffer.length ? h('p', {}, 'Treffer: ' + treffer.join(', ')) : '', weiter.length ? h('p', {}, 'Übersprungen: ' + weiter.join(', ')) : ''], 'Fertig, Handy wieder hochkant', undefined, 'quer')
   return pr(g, ok, `${g.name(g.a)} hat es geschafft.`, 'Das Ziel wurde nicht erreicht.')
 }
 
@@ -217,7 +228,7 @@ export const HANDLER: Record<number, Handler> = {
     let fehler: number | null = null
     for (let n = 0; n < g.p.length * 2 && fehler === null; n++) {
       const i = (g.a + n) % g.p.length, nx = (i + 1) % g.p.length
-      if (await zeige<string>((ok, l) => { const b = h('i', {}), ei = bild(8, 'wackelei'); let seit = 0; l.immer(() => { if (!an || !letzteLage || !n0) return; const w = Math.hypot(letzteLage.beta - n0.beta, letzteLage.gamma - n0.gamma); b.style.width = Math.min(100, w * 4) + '%'; ei.style.transform = `rotate(${Math.max(-50, Math.min(50, letzteLage.gamma - n0.gamma))}deg)`; if (w > 25) { seit ||= uhr.jetzt(); if (uhr.jetzt() - seit > 500) ok('kipp') } else seit = 0 }); return [h('h2', {}, `${g.name(i)} hält das Ei`), h('p', { class: 'text' }, `Übergabe ${n + 1} von ${g.p.length * 2}`), ei, an ? h('div', { class: 'neigung', 'aria-label': 'Neigung' }, b) : null, h('div', { class: 'fuss' }, knopf(`${g.name(nx)} hat übernommen`, () => ok('ok'), 'haupt'), knopf('Gewackelt!', () => ok('kipp'), 'leise'))] }) === 'kipp') fehler = i
+      if (await zeige<string>((ok, l) => { const b = h('i', {}), ei = bild(8, 'wackelei'); let seit = 0; l.immer(() => { if (!an || !letzteLage || !n0) return; const w = Math.hypot(letzteLage.beta - n0.beta, letzteLage.gamma - n0.gamma); b.style.width = Math.min(100, w * 4) + '%'; ei.style.transform = `rotate(${Math.max(-50, Math.min(50, letzteLage.gamma - n0.gamma))}deg)`; if (w > 25) { seit ||= uhr.jetzt(); if (uhr.jetzt() - seit > 500) ok('kipp') } else seit = 0 }); return [h('h2', {}, `${g.name(i)} hält das Ei`), h('p', { class: 'text' }, `Übergabe ${n + 1} von ${g.p.length * 2}`), ei, an ? h('div', { class: 'neigung', 'aria-label': 'Neigung' }, b) : null, h('div', { class: 'fuss' }, knopf(`${g.name(nx)} hat übernommen`, () => ok('ok'), 'haupt'), knopf('Gewackelt!', () => ok('kipp'), 'leise'))] }, 'fest') === 'kipp') fehler = i
     }
     return { d: fehler === null ? R.alle(g.alle, 1) : { [fehler]: -1 }, text: fehler === null ? 'Das Ei ist heil angekommen.' : `Bei ${g.name(fehler)} ist es gekippt.`, einsatz: g.alle }
   },

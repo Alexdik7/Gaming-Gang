@@ -34,6 +34,28 @@ export const buehne: HTMLElement = typeof document === 'undefined' ? null as any
 let laufend: { nein: (e: Error) => void; raus: () => void } | null = null
 export function abbrechen(grund: string) { const l = laufend; if (l) { laufend = null; l.raus(); l.nein(new Abbruch(grund)) } }
 
+/* ---------- Haltung des Handys ---------- */
+/** Ansichten mit der Klasse „quer“ stehen immer im Querformat, auch wenn das Handy selbst nicht mitdreht (Ausrichtungssperre).
+ *  „fest“ bleibt am Gerät kleben, egal wie es sich dreht. Alles andere ist Hochformat. */
+let haltung: '' | 'quer' | 'fest' = '', seite = 1
+export const darfQuer = () => haltung !== ''
+export function richte(neu?: number) {
+  if (neu) { if (neu === seite) return; seite = neu }
+  const a = buehne.parentElement; if (!a) return
+  const { width: B, height: H } = document.documentElement.getBoundingClientRect(), liegt = B > H, winkel = screen.orientation?.angle ?? (window as any).orientation ?? 90
+  const r = haltung === 'quer' && !liegt ? seite * 90 : haltung === 'fest' && liegt ? (winkel % 360 === 270 || winkel === -90 ? 90 : -90) : 0, b = r ? H : B, t = r ? B : H
+  a.classList.toggle('querlage', haltung === 'quer'); a.classList.toggle('gedreht', !!r)
+  a.style.cssText = haltung ? `--b:${b}px;--h:${t}px;` + (r ? `position:fixed;width:${b}px;height:${t}px;left:${(B - b) / 2}px;top:${(H - t) / 2}px;transform:rotate(${r}deg)` : '') : ''
+  a.querySelectorAll<HTMLElement>('.stirnwort').forEach(passe)
+}
+export const andersherum = () => richte(-seite)
+/** Größte Schrift, bei der das Wort ganz auf die Karte passt. */
+export function passe(e: HTMLElement) {
+  const p = e.parentElement!; let g = Math.min(170, p.clientHeight * .5)
+  for (; g > 24; g -= 4) { e.style.fontSize = g + 'px'; if (e.scrollWidth <= e.clientWidth + 1 && e.offsetHeight <= p.clientHeight - 2) break }
+}
+if (typeof addEventListener === 'function') for (const e of ['resize', 'orientationchange']) addEventListener(e, () => { if (haltung) for (const ms of [0, 120, 450, 900]) setTimeout(richte, ms) })
+
 export function zeige<T>(bau: (fertig: (v: T) => void, leben: Leben) => Kind, klasse = ''): Promise<T> {
   return new Promise<T>((ja, nein) => {
     const enden: (() => void)[] = []
@@ -42,7 +64,8 @@ export function zeige<T>(bau: (fertig: (v: T) => void, leben: Leben) => Kind, kl
     const fertig = (v: T) => { if (leben.weg) return; raus(); laufend = null; ja(v) }
     laufend?.raus(); laufend = { nein, raus }
     const v = h('section', { class: 'ansicht frisch ' + klasse }, bau(fertig, leben) as any)
-    buehne.replaceChildren(v); buehne.scrollTop = 0; setTimeout(() => v.classList.remove('frisch'), 220)
+    const vorher = haltung; haltung = v.classList.contains('quer') ? 'quer' : v.classList.contains('fest') ? 'fest' : ''
+    buehne.replaceChildren(v); buehne.scrollTop = 0; if (haltung || vorher) richte(); if (vorher && !haltung) dispatchEvent(new Event('wiederhoch')); setTimeout(() => v.classList.remove('frisch'), 220)
     const k = v.querySelector<HTMLElement>('h1,h2'); if (k) { k.tabIndex = -1; k.focus({ preventScroll: true }) }
   })
 }
@@ -50,8 +73,8 @@ export const warte = (ms: number) => { const bis = uhr.jetzt() + ms; return new 
 export const bewegt = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /* ---------- Bausteine ---------- */
-export const sag = (titel: string, text: Kind = '', weiter = 'Weiter', bildNr?: number) =>
-  zeige<void>(ok => [bildNr ? bild(bildNr, 'held') : null, h('h2', {}, titel), h('div', { class: 'text' }, text), h('div', { class: 'fuss' }, knopf(weiter, ok, 'haupt'))])
+export const sag = (titel: string, text: Kind = '', weiter = 'Weiter', bildNr?: number, klasse = '') =>
+  zeige<void>(ok => [bildNr ? bild(bildNr, 'held') : null, h('h2', {}, titel), h('div', { class: 'text' }, text), h('div', { class: 'fuss' }, knopf(weiter, ok, 'haupt'))], klasse)
 
 export const gibWeiter = (p: Spieler, grund = 'Die anderen schauen weg.') =>
   zeige<void>(ok => [vogel(p, 'gross'), h('h2', {}, `Handy an ${p.name}`), h('p', { class: 'text' }, grund), h('div', { class: 'fuss' }, knopf(`Ich bin ${p.name}`, ok, 'haupt'))], 'uebergabe')
@@ -121,4 +144,4 @@ export const serie = (sek: number, titel: string, zieh: () => { gross: string; s
     return [h('div', { class: 'uhr' }, z, h('span', {}, b)), h('h2', { class: 'klein' }, titel), k, n, h('div', { class: 'fuss zwei' }, knopf('Weiter', tu(() => r.weiter.push(jetzt.gross)), 'leise'), knopf('Treffer', tu(() => { r.treffer.push(jetzt.gross); sound.spiel('tick') }), 'haupt'),
       regelbruch ? knopf(regelbruch, () => { r.bruch++; if (regelbruch.includes('beendet')) ok(r); else tu(() => { })() }, 'warn') : null)]
   })
-export const drei = (titel: string) => zeige<void>((ok, l) => { const z = h('b', { class: 'riesig' }, '3'), t0 = uhr.jetzt(); let a = 3; sound.spiel('tick'); l.immer(() => { const n = 3 - Math.floor((uhr.jetzt() - t0) / 1000); if (n !== a) { a = n; if (n > 0) { z.textContent = String(n); sound.spiel('tick') } else ok() } }); return [h('h2', {}, titel), z] })
+export const drei = (titel: string, klasse = '') => zeige<void>((ok, l) => { const z = h('b', { class: 'riesig' }, '3'), t0 = uhr.jetzt(); let a = 3; sound.spiel('tick'); l.immer(() => { const n = 3 - Math.floor((uhr.jetzt() - t0) / 1000); if (n !== a) { a = n; if (n > 0) { z.textContent = String(n); sound.spiel('tick') } else ok() } }); return [h('h2', {}, titel), z] }, klasse)
