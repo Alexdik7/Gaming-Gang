@@ -808,7 +808,7 @@ function meet(s: GameState, w: WorldQuery, npc: unknown): CmdResult {
     case 'nico': {
       const d = dran('m14.nico'); if (d) return d;
       kenne(s, 'nico', ev);
-      s.flags[FLAG.nicoX] = POINTS['p:wette_start']!.x; s.flags[FLAG.wetteT] = 0;
+      s.flags[FLAG.nicoX] = POINTS['p:wette_start']!.x + WETTE.vorsprung; s.flags[FLAG.wetteT] = 0;
       setzeSchritt(s, 'm14.wette', ev); szene('s14_nico');
       return ja(ev);
     }
@@ -913,9 +913,13 @@ function act(s: GameState, w: WorldQuery, was: unknown): CmdResult {
 /** Nicos Wette: Er fährt den Radweg entlang; wer zuerst am Tor ist, gewinnt. Die Mission endet in beiden Fällen. */
 function wetteTick(s: GameState, dt: number, ev: GameEvent[]): void {
   const ziel = POINTS['p:wette_ziel']!.x;
-  const t = zahl(s, FLAG.wetteT) + dt; s.flags[FLAG.wetteT] = t;
+  // Nico wartet mit seinem Vorsprung, bis es wirklich losgeht – niemand verliert, während er noch aufsteigt.
+  const los = zahl(s, FLAG.wetteT) > 0 || radModus(s) === 'faehrt' || s.player.pos.x > POINTS['p:wette_start']!.x + 4;
   const nx = zahl(s, FLAG.nicoX);
-  if (t > WETTE.vorlauf && nx < ziel) s.flags[FLAG.nicoX] = Math.min(ziel, nx + WETTE.tempo * dt);
+  if (los) {
+    s.flags[FLAG.wetteT] = zahl(s, FLAG.wetteT) + dt;
+    if (nx < ziel) s.flags[FLAG.nicoX] = Math.min(ziel, nx + WETTE.tempo * dt);
+  }
   if (s.player.zone !== 'suedstrand' || s.player.pos.x < ziel - WETTE.nah) return;
   const sieg = zahl(s, FLAG.nicoX) < ziel;
   s.flags[FLAG.wette] = sieg ? 'sieg' : 'revanche';

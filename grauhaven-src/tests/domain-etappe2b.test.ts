@@ -138,10 +138,14 @@ describe('M14: Nicos Wette', () => {
   const start = () => { const r = spieleBis('m14.wette'); return r; };
   it('wer vor Nico am Tor ist, gewinnt – die Bahn gilt nicht', () => {
     const { s, w } = start();
-    expect(s.mission.step).toBe('m14.wette'); expect(s.flags[FLAG.nicoX]).toBe(POINTS['p:wette_start'].x);
+    expect(s.mission.step).toBe('m14.wette'); expect(s.flags[FLAG.nicoX]).toBe(POINTS['p:wette_start'].x + WETTE.vorsprung);
     stelle(s, w, standplatz('p:halt_strand')); expect(nein(s, w, { t: 'RideTram', nach: 'rummelpier' }, 'falscher_schritt')).toMatch(/gilt nicht/);
+    // Nico wartet, bis du im Sattel sitzt
     for (let i = 0; i < 200; i++) SIM.tick(s, w, STEP, null, 0, false);
-    const nx = s.flags[FLAG.nicoX] as number; expect(nx).toBeGreaterThan(POINTS['p:wette_start'].x + 5); expect(nx).toBeLessThan(POINTS['p:wette_ziel'].x);
+    expect(s.flags[FLAG.nicoX]).toBe(POINTS['p:wette_start'].x + WETTE.vorsprung); expect(s.flags[FLAG.wetteT]).toBe(0);
+    muss(s, w, { t: 'Bike', tun: 'auf' });
+    for (let i = 0; i < 200; i++) SIM.tick(s, w, STEP, null, 0, false);
+    const nx = s.flags[FLAG.nicoX] as number; expect(nx).toBeGreaterThan(POINTS['p:wette_start'].x + WETTE.vorsprung + 5); expect(nx).toBeLessThan(POINTS['p:wette_ziel'].x);
     const ev = stelle(s, w, knoten('k:su_ziel'));
     expect(s.flags[FLAG.wette]).toBe('sieg'); expect(s.mission.done).toContain('M14'); expect(s.mission.step).toBe('m15.fahrt');
     expect(ev.some(e => e.t === 'scene' && e.scene === 's14_ziel')).toBe(true);
@@ -150,7 +154,8 @@ describe('M14: Nicos Wette', () => {
   });
   it('kommt Nico zuerst an, endet die Mission trotzdem – mit Revanche', () => {
     const { s, w } = start();
-    const dauer = (POINTS['p:wette_ziel'].x - POINTS['p:wette_start'].x) / WETTE.tempo + WETTE.vorlauf + 1;
+    const dauer = (POINTS['p:wette_ziel'].x - POINTS['p:wette_start'].x) / WETTE.tempo + 1;
+    muss(s, w, { t: 'Bike', tun: 'auf' });
     for (let t = 0; t < dauer; t += STEP) SIM.tick(s, w, STEP, null, 0, false);
     expect(s.flags[FLAG.nicoX]).toBe(POINTS['p:wette_ziel'].x); expect(s.mission.step).toBe('m14.wette');
     stelle(s, w, knoten('k:su_ziel'));
@@ -159,7 +164,7 @@ describe('M14: Nicos Wette', () => {
     expect(SIM.validate(tiefeKopie(s)).ok).toBe(true);
   });
   it('Pause hält die Wette an', () => {
-    const { s, w } = start(); const vor = s.flags[FLAG.nicoX];
+    const { s, w } = start(); muss(s, w, { t: 'Bike', tun: 'auf' }); const vor = s.flags[FLAG.nicoX];
     for (let i = 0; i < 300; i++) SIM.tick(s, w, STEP, null, 0, true);
     expect(s.flags[FLAG.nicoX]).toBe(vor);
   });

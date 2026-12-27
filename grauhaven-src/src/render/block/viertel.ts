@@ -28,16 +28,17 @@ function tafel(g: THREE.Object3D, key: string, zeilen: readonly string[], bg: st
   const w = 512, h = Math.max(64, Math.round((512 * (v1 - v0)) / (u1 - u0) / 16) * 16);
   const tex = canvasTex('viertel:' + key, w, h, cx => {
     cx.fillStyle = bg; cx.fillRect(0, 0, w, h);
-    cx.strokeStyle = fg; cx.globalAlpha = 0.55; cx.lineWidth = 5; cx.strokeRect(12, 12, w - 24, h - 24); cx.globalAlpha = 1;
+    cx.strokeStyle = fg; cx.globalAlpha = 0.55; cx.lineWidth = 4; cx.strokeRect(8, 8, w - 16, h - 16); cx.globalAlpha = 1;
     if (male) male(cx, w, h);
     cx.fillStyle = fg; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    const n = zeilen.length; const links = male ? h * 0.9 : 0;
+    // Die Hauptzeile füllt das Schild (aus der Entfernung lesbar), die Unterzeile bekommt das untere Drittel.
+    const n = zeilen.length; const links = male ? h * 0.9 : 0; const rand = h * 0.15; const H = h - 2 * rand;
     zeilen.forEach((z, i) => {
-      let px = Math.min((h - 44) / n * (i === 0 ? 0.74 : 0.5), 120);
+      let px = Math.min(H * (n === 1 ? 0.8 : i === 0 ? 0.56 : 0.3), 150);
       cx.font = `${i === 0 ? 700 : 600} ${px}px Georgia, 'Times New Roman', serif`;
-      const breit = cx.measureText(z).width; const platz = w - 60 - links;
+      const breit = cx.measureText(z).width; const platz = w - 40 - links;
       if (breit > platz) { px *= platz / breit; cx.font = `${i === 0 ? 700 : 600} ${px}px Georgia, 'Times New Roman', serif`; }
-      cx.fillText(z, links + (w - links) / 2, 22 + ((h - 44) / n) * (i + 0.5) + (i === 0 && n > 1 ? 4 : 0));
+      cx.fillText(z, links + (w - links) / 2, rand + H * (n === 1 ? 0.52 : i === 0 ? 0.34 : 0.82));
     });
   }, { repeat: false });
   quader(g, s, c, u0 - 0.06, u1 + 0.06, v0 - 0.06, v1 + 0.06, 0.002, t - 0.006, am().eisen);

@@ -426,7 +426,7 @@ async function start(): Promise<void> {
         const np = world.npcPos('nico', st);
         if (np) {
           nicoX = Math.abs(np.x - nicoX) > 8 ? np.x : nicoX + (np.x - nicoX) * Math.min(1, dt * 9);
-          const rollt = zahl(st, FLAG.wetteT) > WETTE.vorlauf && np.x < POINTS['p:wette_ziel']!.x;
+          const rollt = zahl(st, FLAG.wetteT) > 0 && np.x < POINTS['p:wette_ziel']!.x;
           sitz2.x = nicoX; sitz2.y = np.y + RAD_SITZ; sitz2.z = np.z;
           nico.setVisible(true); da.nico = true; nico.setBase('rad'); nico.setPose(sitz2, Math.PI / 2); nico.setMotion(0, false, 0); nico.lookAt(null);
           rad2.root.visible = true; rad2.setze(nicoX, np.y, np.z, Math.PI / 2, rollt ? 0 : 0.05);

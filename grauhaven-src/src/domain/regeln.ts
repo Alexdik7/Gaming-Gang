@@ -63,7 +63,8 @@ export const RAD = { tempo: 6.4, eile: 7.8, schub: 3.6, rollen: 1.5, bremse: 9, 
 /** Fahrzeit der Kiezbahn zwischen zwei Haltestellen in Spielminuten. */
 export const BAHN_MINUTEN = 14;
 /** Nicos Wette (M14): sein Tempo in m/s, Vorsprung für dich in Sekunden, ab wie vielen Metern vor dem Ziel du angekommen bist. */
-export const WETTE = { tempo: 5.2, vorlauf: 1.5, nah: 6 } as const;
+/** Wette mit Nico: Er rollt mit Vorsprung los, sobald du im Sattel sitzt (oder zu Fuß über die Startlinie läufst). Das Rad schafft 6,4 m/s. */
+export const WETTE = { tempo: 4.7, vorsprung: 9, nah: 6 } as const;
 /** So nah an der Haltestelle (m) darf man einsteigen; so nah endet M07. */
 export const HALT_NAH = 5.5;
 export function radModus(s: GameState): import('./types').BikeMode {

@@ -65,7 +65,8 @@ Etappe 2 (M07–M22) ist in drei spielbare Teile geschnitten: **1. M07–M10** (
   `viertelNr(x)` 0–4 sagt, welches gezeichnet wird, `haltBei(x)` die nächste Haltestelle. Aussehen: `render/block/viertel.ts`
   (Werftkai mit Kran, Containern, Frachter; Speicherbogen mit Backsteinbogen und Kanal; Südstrand mit Radweg, Strand, Leuchtturm,
   Rummelpier mit Riesenrad). Schilder mit Text malt `tafel()` auf eine eigene Zeichenfläche.
-- Wette: `wetteTick` in sim.ts, Nico fährt 5,2 m/s (`WETTE` in regeln.ts), das Rad schafft 6,4 – wer zügig fährt, gewinnt.
+- Wette: `wetteTick` in sim.ts. Nico steht 9 m vor der Startlinie und rollt erst los, wenn du im Sattel sitzt (4,7 m/s,
+  `WETTE` in regeln.ts; das Rad schafft 6,4) – man sieht ihn vor sich, überholt ihn und hat rund 3 s Luft.
   Während der Wette fährt keine Bahn. Nicos Ort steht in `flags.nicoX`.
 - Neue Leute Emre, Yara, Nico, Levin = umgefärbte Vorlagen (`LEIH` in figures/portrait.ts); der Marktmeister ist nur ein Kontakt im Kiezphone.
 - **Stolperfalle:** `src/world/world.ts` hat eine eigene Schrittliste (`SCHRITTE`) für die Standorte der Leute – neue Schritte
