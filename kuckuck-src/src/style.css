@@ -41,7 +41,6 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .szene .nestbild{width:74%;left:13%;bottom:2%;z-index:2}
 .guck{left:31%;bottom:35%;overflow:hidden;z-index:2;aspect-ratio:1/.8;clip-path:inset(0 0 0 0)}.guck img{transform:translateY(100%);transition:transform .32s cubic-bezier(.2,1.3,.5,1)}.guck.hoch img{transform:translateY(6%)}
 .szene .guck{z-index:3}
-.orte{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.ort{display:grid;justify-items:center;align-content:start;gap:2px}.ort img{width:min(22vw,12vh,96px)}.ort b{font:800 18px/1.1 var(--titel)}.ort:first-child{grid-column:1/-1}
 .tabs{display:flex;gap:8px;width:100%}.tabs .knopf{flex:1;padding:8px 4px;font-size:16px}
 .spiele,.modi{display:grid;gap:10px;width:100%}.spiel,.modus{text-align:left}.spiel b,.modus b{font:800 20px/1.1 var(--titel)}.spiel.an,.modus.an,.figur.an{background:var(--gelb);color:var(--tief)}
 .leute{display:grid;gap:8px;width:100%}.leute>div{display:flex;align-items:center;gap:8px;border-radius:18px}.leute .figur{padding:2px;width:58px;height:58px}.leute .vogel{width:48px}.leute input{flex:1}.team0{box-shadow:inset 0 -4px 0 var(--gelb)}.team1{box-shadow:inset 0 -4px 0 var(--koralle)}
@@ -89,3 +88,33 @@ body:not(.nest) .ansicht:not(.wald) .fuss{position:sticky;bottom:8px;z-index:4}
 .finale h1{-webkit-text-stroke:8px var(--tief);paint-order:stroke fill;color:var(--gelb)}
 .text:has(.aeste){width:100%;max-width:none}.ast:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}.ast:has(>:nth-child(4):last-child)>div{font-size:14px}
 .tabs .knopf{font-size:15px}summary{background:#0b1d2acc;border-radius:14px;padding:12px 14px}
+/* Übersicht und Spielseite: eine bunte Kachel je Spiel, Farbe je Bereich */
+[data-b=Ei]{--f:#B392FF}[data-b=Blitz]{--f:#FFC93C}[data-b=Bühne]{--f:#FF7A6E}[data-b=Zweig]{--f:#5FD08F}[data-b=Feuer]{--f:#FF9F45}[data-b=Bibliothek]{--f:#5CB8FF}
+.uebersicht,.spielseite{background:#0b1d2ae0;align-items:stretch}.uebersicht{padding:10px 14px 24px;gap:14px}
+.uebersicht .leise,.spielseite .leise{background:#1b3546}.dach .rund:first-child,.buehnenbild .rund{font-size:42px;line-height:.6;padding-bottom:9px}.buehnenbild .rund{background:var(--tief)!important}
+.dach{display:flex;align-items:center;gap:8px}.dach h1{flex:1;text-align:left;font-size:29px;color:var(--gelb)}.dach .leuteknopf{display:flex;align-items:center;gap:7px;padding:2px 12px 2px 8px;font-size:18px}
+.vogelreihe{display:flex;align-items:center}.vogelreihe .vogel{width:32px}.vogelreihe .vogel+.vogel{margin-left:-10px}
+.mischkarte{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:24px;background:var(--gelb);color:var(--tief);overflow:hidden}.mischkarte b{display:block;font:800 27px/1 var(--titel);margin-bottom:4px}
+.mischbild{position:relative;aspect-ratio:1/.8}.mischbild img{position:absolute;width:62%;top:-8%}.mischbild img:nth-child(1){left:-8%}.mischbild img:nth-child(2){right:-8%;top:0}.mischbild img:nth-child(3){width:92%;left:4%;top:44%}
+.voll{width:100%}
+.ansicht.uebersicht>.filter.filter{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:8px 14px 10px;max-width:none;background:#0b1d2af2}.filter::-webkit-scrollbar,#buehne::-webkit-scrollbar{display:none}
+.filter .knopf{flex:none;min-height:48px;padding:6px 16px;border-radius:99px;font-size:16px;background:#1b3546}.filter .knopf.an{background:var(--creme);color:var(--tief)}
+.regal{display:grid;gap:22px}.regalkopf{display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:10px}.regalkopf img{width:42px}.regalkopf h2{font-size:25px}.regalkopf small{opacity:.85}
+.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kachel{display:flex;flex-direction:column;text-align:left;padding:8px 10px 10px;border-radius:22px;border-width:4px;background:var(--f);color:var(--tief);box-shadow:0 5px 0 var(--tief);overflow:hidden;font-size:14px}
+.kt>b{font:800 clamp(17px,5.1vw,21px)/1.05 var(--titel);margin-top:6px;overflow-wrap:break-word;hyphens:auto}.kt>small{font-size:14px;line-height:1.25;margin:3px 0 8px}.kachel .fakten{margin-top:auto}
+.kachel>.motiv{margin:-8px -10px 0;width:calc(100% + 20px)}.kt{display:flex;flex-direction:column;flex:1}
+.kachel:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:0 12px 0 0}.kachel:last-child:nth-child(odd)>.motiv{margin:0;width:47%;flex:none}.kachel:last-child:nth-child(odd) .kt{padding:10px 0;justify-content:center}.kachel:last-child:nth-child(odd) b{font-size:23px;margin-top:0}.kachel:last-child:nth-child(odd) .fakten{margin-top:0}
+.fakten{display:flex;flex-wrap:wrap;gap:5px}.fakten i{font:800 13px/1 Nunito,sans-serif;background:#0b1d2a24;border-radius:99px;padding:5px 8px}.fakten .dabei{background:var(--tief);color:var(--creme)}
+.wenig .motiv{opacity:.5;filter:grayscale(.6)}.wenig .fakten i:first-child{background:var(--tief);color:var(--creme)}
+.motiv{position:relative;display:block;width:100%;aspect-ratio:1/.72;clip-path:inset(-20% -20% 0);background:radial-gradient(closest-side,#fff9,#fff4 55%,#fff0)}.motiv .teil{position:absolute}.motiv svg{display:block;width:100%;overflow:visible}
+.motiv.mittel{width:min(62%,30vh);background:none}
+.extras{display:grid;gap:10px}.extras h2{font-size:25px;text-align:left}.mehr{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 14px}.mehr img{width:44px}.mehr b{font:800 19px/1.1 var(--titel)}
+.korb{background:#0b1d2af2;border-radius:22px;padding:8px;grid-template-columns:1fr auto auto;gap:8px;box-shadow:0 0 0 3px var(--gelb)}
+.spielseite{padding:0 0 10px;gap:0}.buehnenbild{background:var(--f);border-bottom:4px solid var(--tief);border-radius:0 0 34px 34px;padding:10px 14px 0;display:grid;justify-items:center}.buehnenbild .knopf{justify-self:start;margin-bottom:-48px;z-index:3;color:var(--creme)}.motiv.gross{width:min(80%,40vh)}
+.blatt{display:grid;gap:12px;padding:16px 18px 14px;text-align:left}.blatt h1{font-size:clamp(31px,9.6vw,42px)}.blatt .kurz{color:var(--gelb);font-size:18px;margin-top:-6px}.blatt .fakten i{background:#ffffff24;font-size:14px;padding:7px 11px}
+.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:9px;width:100%;text-align:left}.schritte li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}.schritte li:before{content:counter(s);font:800 19px/30px var(--titel);width:34px;height:34px;text-align:center;border-radius:50%;border:2px solid var(--tief);background:var(--gelb);color:var(--tief)}
+.blatt .tafel{display:grid;gap:8px}.rundeknopf{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;text-align:left;padding:10px 14px}.rundeknopf .vogelreihe{grid-column:1/-1;flex-wrap:wrap}.rundeknopf .vogel{width:38px}.rundeknopf small{opacity:.85;overflow-wrap:anywhere}.rundeknopf i{font-style:normal;color:var(--gelb)}
+.ansicht.spielseite>.fuss{padding:10px 18px 0;bottom:0!important;background:linear-gradient(#0b1d2a00,#0b1d2a 22%)}
+.vorschau .kurz{color:var(--gelb);font-size:18px;margin-top:-6px}.vorschau .schritte{font-size:15px;gap:8px;background:#0b1d2acc;border-radius:16px;padding:10px 12px}.vorschau .fuss{position:sticky;bottom:8px;z-index:4}.vorschau .schritte li{align-items:center}
+.kachel:active .haupttier,.buehnenbild .haupttier{animation:hopser .5s ease-out}@keyframes hopser{30%{translate:0 -9%}60%{translate:0 2%}}

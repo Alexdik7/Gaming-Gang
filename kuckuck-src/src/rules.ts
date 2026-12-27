@@ -12,6 +12,8 @@ export interface Stand {
   v: 1; id: string; spieler: Spieler[]; runde: number; plan: number[]; modus: Modus; stimmung: Stimmung
   extras: { mission: boolean; ei: boolean; fluch: boolean }; kategorien: string[]; teams: boolean
   gebucht: string[]; getauscht: boolean; letztesEi: number; fluchRunde: number; benutzt: string[]; letzterKuckuck: number
+  /** Einzeln gewähltes Spiel aus der Übersicht: ohne Vorschau, Finale und Speicherstand. */
+  solo?: boolean
 }
 export type Modus = 'klein' | 'krieg' | 'chaos' | 'frei'
 export type Stimmung = 'Familie' | 'Freunde' | '18+'

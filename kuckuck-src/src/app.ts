@@ -2,14 +2,16 @@ import '@fontsource/baloo-2/latin-800.css'
 import '@fontsource/nunito/latin-700.css'
 import '@fontsource/nunito/latin-800.css'
 import './style.css'
-import { HUETE, ORTE, VOEGEL } from './birds'
+import { HUETE, VOEGEL } from './birds'
 import { uhr } from './clock'
 import { alleKarten, deckZahlen, KARTEN, lesen, Stapel, wortKategorien } from './decks'
 import { DAUER, HANDLER, ROLLEN, Spielzug, enttarnen, type Ergebnis } from './games'
+import { motiv } from './motiv'
 import * as R from './rules'
 import type { Fund, Modus, Stand, Stimmung } from './rules'
 import { sound, vibriere } from './sound'
 import { ladeStand, profil, sichereStand, sichern, type Karte } from './store'
+import { BEREICHE, TEXTE } from './texte'
 import { abbrechen, Abbruch, bewegt, bild, buehne, federn, geheim, gibWeiter, h, knopf, sag, urteil, vogel, waehle, zeige } from './ui'
 
 const samen = (globalThis as any).__samen as number | undefined
@@ -19,13 +21,13 @@ app.append(leiste, buehne, decke)
 const ort = (nest: boolean) => { document.body.classList.toggle('nest', nest) }
 
 /* ---------- Pause ---------- */
-let imSpiel = false, geparkt: Node[] | null = null
+let imSpiel = false, einzeln = false, geparkt: Node[] | null = null
 function pause(grund: string, menue = false) {
   if (geparkt) return
   dispatchEvent(new Event('verbergen')); uhr.pause(); sound.pause(); geparkt = [...buehne.childNodes]; buehne.replaceChildren()
   const weg = (g?: string) => { decke.hidden = true; const k = geparkt!; geparkt = null; uhr.weiter(); sound.weiter(); if (g) abbrechen(g); else buehne.replaceChildren(...k) }
   decke.replaceChildren(h('div', {}, bild(5, 'held'), h('h2', {}, 'Pause'), h('p', {}, grund), knopf('Weiterspielen', () => weg(), 'haupt'),
-    ...(imSpiel && menue ? [knopf('Andere Karte, ohne Strafe', () => weg('karte')), knopf('Anderes Spiel, ohne Wertung', () => weg('tausch')), knopf('Partie verlassen', () => weg('ende'), 'leise')] : []), regler())); decke.hidden = false
+    ...(imSpiel && menue ? [knopf('Andere Karte, ohne Strafe', () => weg('karte')), einzeln ? null : knopf('Anderes Spiel, ohne Wertung', () => weg('tausch')), knopf(einzeln ? 'Zurück zur Spielauswahl' : 'Partie verlassen', () => weg('ende'), 'leise')] : []), regler())); decke.hidden = false
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && (imSpiel || document.body.classList.contains('nest'))) pause('Alles Geheime ist verdeckt. Weiter geht es erst, wenn ihr tippt.', imSpiel); else if (document.hidden) sound.pause(); else if (!geparkt) sound.weiter() })
 const quer = matchMedia('(orientation:landscape) and (max-height:480px)'); quer.addEventListener('change', () => { if (quer.matches) pause('Bitte dreht das Handy ins Hochformat.', imSpiel) })
@@ -33,7 +35,6 @@ function regler() {
   const r = (t: string, k: 'musik' | 'effekte') => h('label', {}, h('span', {}, t), h('input', { type: 'range', id: 'r-' + k, min: 0, max: 1, step: .05, value: profil[k], oninput: (e: any) => { profil[k] = +e.target.value; sound.regeln(); sichern() } }))
   return h('div', { class: 'regler' }, r('Musik', 'musik'), r('Effekte', 'effekte'), h('label', {}, h('span', {}, 'Vibration'), h('input', { type: 'checkbox', id: 'r-vib', ...(profil.vibration ? { checked: true } : {}), onchange: (e: any) => { profil.vibration = e.target.checked; sichern() } })))
 }
-const wertung = (t: string) => t.replace(/^Probe/, 'Geschafft bringt +1, sonst −1,').replace(/−1,\./, '−1.').replace(/−1, für ([^.,]+)/, '−1 (für $1)').replace(/−1,,/, '−1,').replace(/^Duell/, 'Gewinner +1, Verlierer −1. Duell')
 const kopf = (titel: string, zurueck: () => void) => h('div', { class: 'kopf' }, knopf('‹', zurueck, 'rund', { 'aria-label': 'Zurück' }), h('h1', {}, titel))
 
 /* ---------- Wald und Karte ---------- */
@@ -42,43 +43,85 @@ const wald = () => { ort(false); return zeige<string>((ok, l) => {
   const k = h('div', { class: 'guck' }, bild(1)); let t0 = uhr.jetzt() - 6500, ruf = -1e9
   if (bewegt()) l.immer(() => { const t = uhr.jetzt(); if (t - t0 > 7500) { t0 = t; k.classList.add('hoch'); if (t - ruf > 30000) { ruf = t; sound.spiel('cuckoo') } } else if (t - t0 > 1170) k.classList.remove('hoch') }, 100); else k.classList.add('hoch')
   return [h('h1', { class: 'logo' }, 'Kuckuck!'), h('p', { class: 'unter' }, 'Ein Handy, ein Nest, ein Betrüger.'),
-  h('div', { class: 'szene', onclick: () => ok('start') }, h('span', { class: 'v1' }, bild(5)), h('span', { class: 'v2' }, bild(4)), h('span', { class: 'v3' }, bild(3)), h('span', { class: 'v4' }, bild(6)), k, bild(7, 'nestbild')),
-  h('div', { class: 'fuss' }, knopf('Partie starten', () => ok('start'), 'haupt riesig'), ladeStand() ? knopf('Weiterspielen', () => ok('weiter')) : null, h('div', { class: 'reihe' }, knopf('Spiele wählen', () => ok('karte'), 'leise'), knopf('Ton', () => ok('ton'), 'leise')))]
+  h('div', { class: 'szene', onclick: () => ok('spiele') }, h('span', { class: 'v1' }, bild(5)), h('span', { class: 'v2' }, bild(4)), h('span', { class: 'v3' }, bild(3)), h('span', { class: 'v4' }, bild(6)), k, bild(7, 'nestbild')),
+  h('div', { class: 'fuss' }, knopf('Alle Spiele', () => ok('spiele'), 'haupt'), ladeStand() ? knopf('Weiterspielen', () => ok('weiter')) : null, knopf('Partie starten', () => ok('start')))]
 }, 'wald') }
-let seite = 0
-const karte = () => zeige<number>(ok => {
-  const g = h('div', { class: 'orte' }), tabs = h('div', { class: 'tabs' }); const mal = () => { g.replaceChildren(...ORTE.map((o, i) => ({ o, i })).slice(seite * 5, seite * 5 + 5).map(({ o, i }) => { const b = knopf('', () => ok(i), 'ort'); b.append(bild(o.icon), h('b', {}, o.name), h('small', {}, o.zeile)); return b })); tabs.replaceChildren(...['Am Nest', 'Im Wald'].map((t, i) => knopf(t, () => { seite = i; mal() }, i === seite ? 'an' : '', { 'aria-pressed': i === seite }))) }; mal()
-  return [kopf('Der Wald', () => ok(-1)), tabs, g]
-})
-async function bereich(i: number) {
-  const o = ORTE[i]
+let filter = '', rolle = 0
+const minuten = (id: number) => `${DAUER(id, profil.namen.length)} Min.`
+const REIHUM = [2, 11, 13, 19, 25, 29, 43]
+const besetzung = (id: number) => { const n = ROLLEN[id]; return n < 0 ? 'Zwei Teams' : n === 2 ? 'Zwei sind dran' : n === 1 && !REIHUM.includes(id) ? 'Eine Person ist dran' : 'Alle machen mit' }
+/** Vor dem ersten Eintragen stehen nur Platzhalter in der Liste. Dann nichts als „zu wenige“ markieren. */
+const bekannt = () => vorgestellt || profil.namen.some(x => x.name.trim())
+const vogelreihe = (n: number) => h('span', { class: 'vogelreihe' }, ...profil.namen.slice(0, n).map(x => vogel(x)))
+async function uebersicht(): Promise<string> {
+  ort(false)
+  const p = zeige<string>(ok => {
+    const n = profil.namen.length, weg = (w: string) => { rolle = buehne.scrollTop; ok(w) }
+    const kachel = (s: R.Spiel) => {
+      const dabei = wunsch.includes(s.id), wenig = bekannt() && s.min > n, b = knopf('', () => weg('s' + s.id), 'kachel' + (wenig ? ' wenig' : ''), { 'data-b': s.bereich, 'data-id': s.id })
+      b.append(motiv(s.id), h('span', { class: 'kt' }, h('b', {}, s.titel), h('small', {}, TEXTE[s.id].k), h('span', { class: 'fakten' }, h('i', {}, `ab ${s.min}`), h('i', {}, minuten(s.id)), dabei ? h('i', { class: 'dabei' }, '✓ gemerkt') : null))); return b
+    }
+    const liste = h('div', { class: 'regal' }), chips = h('nav', { class: 'filter', 'aria-label': 'Spiele filtern' })
+    const mal = () => {
+      liste.replaceChildren(...BEREICHE.filter(b => !filter || b.id === filter).map(b => h('section', {}, h('div', { class: 'regalkopf' }, bild(b.icon), h('div', {}, h('h2', {}, b.name), h('small', {}, b.zeile))), h('div', { class: 'kacheln' }, ...R.SPIELE.filter(s => s.bereich === b.id).map(kachel)))))
+      chips.replaceChildren(...[{ id: '', name: 'Alle' }, ...BEREICHE].map(b => knopf(b.name, () => { filter = b.id; mal(); const y = chips.offsetTop; if (buehne.scrollTop > y) buehne.scrollTop = y; chips.querySelector('.an')?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, b.id === filter ? 'an' : '', { 'aria-pressed': b.id === filter })))
+    }; mal()
+    const leute = knopf('', () => weg('leute'), 'leise leuteknopf', { 'aria-label': bekannt() ? `${n} Personen, Mitspieler ändern` : 'Mitspieler eintragen' }); leute.append(vogelreihe(3), h('b', {}, bekannt() ? String(n) : '+'))
+    const misch = knopf('', () => weg('start'), 'mischkarte'); misch.append(h('span', { class: 'mischbild' }, bild(4), bild(3), bild(7)), h('span', {}, h('b', {}, 'Bunte Partie'), h('small', {}, 'Ihr spielt, wir mischen: 5, 9 oder 12 Spiele am Stück mit Federn und Sieger.')))
+    const mehr = (nr: number, t: string, u: string, w: string) => { const b = knopf('', () => weg(w), 'mehr'); b.append(bild(nr), h('span', {}, h('b', {}, t), h('small', {}, u))); return b }
+    return [h('div', { class: 'dach' }, knopf('‹', () => ok('zurueck'), 'rund leise', { 'aria-label': 'Zurück zum Start' }), h('h1', {}, 'Kuckuck!'), leute, knopf('♪', () => weg('ton'), 'rund leise', { 'aria-label': 'Ton und Vibration' })),
+    misch, ladeStand() ? knopf('Angefangene Partie weiterspielen', () => weg('weiter'), 'voll') : null, chips, liste,
+    h('section', { class: 'extras' }, h('h2', {}, 'Mehr'), mehr(38, 'Baumwerkstatt', 'Eigene Karten und Spielsets', 'werkstatt'), mehr(36, 'Goldener Baum', 'Teamturnier und Ergebnisse', 'pokal'), mehr(37, 'Federkammer', 'Vögel und freigespielte Hüte', 'kammer')),
+    wunsch.length ? h('div', { class: 'fuss korb' }, knopf(wunsch.length === 1 ? '1 Spiel starten' : `${wunsch.length} Spiele starten`, () => ok('mix'), 'haupt', { 'aria-label': `${wunsch.length} gemerkte Spiele als Partie starten` }), knopf('Set', () => weg('set'), 'leise', { 'aria-label': 'Als Set speichern' }), knopf('✕', () => weg('leeren'), 'leise', { 'aria-label': 'Gemerkte Spiele leeren' })) : null]
+  }, 'uebersicht')
+  buehne.scrollTop = rolle; return p
+}
+/** Drei nummerierte Schritte, auf der Spielseite und vor jeder Runde. */
+const schritte = (id: number) => h('ol', { class: 'schritte' }, ...TEXTE[id].s.map(t => h('li', {}, t)))
+const STIMMUNGEN: [Stimmung, string][] = [['Familie', 'Familie'], ['Freunde', 'Freunde'], ['18+', '18+']]
+const wortwahl = () => h('details', {}, h('summary', {}, 'Wortkategorien'), h('div', { class: 'chips' }, ...wortKategorien(stimmung).map(k => { const b: HTMLButtonElement = knopf(k, () => { kategorien = kategorien.includes(k) ? kategorien.filter(x => x !== k) : [...kategorien, k]; b.classList.toggle('an', kategorien.includes(k)) }, kategorien.includes(k) ? 'an' : ''); return b })), h('small', {}, 'Ohne Auswahl sind alle dabei.'))
+const MIT_WORT = [1, 4, 10, 17, 28, 34, 43]
+async function volljaehrig() { if (await waehle('Sind alle volljährig?', ['Ja, alle sind mindestens 18'], 'Party 18+ enthält anzügliche Fragen. Niemand muss antworten, und jede Karte lässt sich ohne Strafe tauschen.', 'Zurück') === 0) { stimmung = '18+'; kategorien = [] } }
+async function spielseite(id: number) {
+  const s = R.spiel(id), T = TEXTE[id]
   for (; ;) {
-    const w = await zeige<number>(ok => {
-      const los = h('div', { class: 'fuss' }), mal = () => los.replaceChildren(...(wunsch.length ? [knopf(`${wunsch.length} ${wunsch.length === 1 ? 'Spiel' : 'Spiele'} starten`, () => ok(-2), 'haupt'), h('div', { class: 'reihe' }, knopf('Als Set merken', () => ok(-3), 'leise'), knopf('Leeren', () => { wunsch = []; ok(-4) }, 'leise'))] : []))
-      mal(); return [kopf(o.name, () => ok(-1)), h('p', { class: 'text' }, o.zeile + ' Tippe auf ein Spiel für die Regeln.'), h('div', { class: 'spiele' }, ...R.SPIELE.filter(s => s.bereich === o.bereich).map(s => { const n = wunsch.filter(x => x === s.id).length, b = knopf('', () => ok(s.id), 'spiel' + (n ? ' an' : '')); b.append(h('b', {}, s.titel), h('small', {}, `ab ${s.min} Personen${n ? `, ${n}× gewählt` : ''}`)); return b })), los]
-    }, 'zoom')
-    if (w === -1) return false; if (w === -2) return true; if (w === -4) continue
-    if (w === -3) { const n = await zeige<string>(ok => { const f = h('input', { type: 'text', id: 'setname', maxlength: 24, value: `Set ${profil.sets.length + 1}`, 'aria-label': 'Name' }); return [h('h2', {}, 'Wie heißt das Set?'), f, h('div', { class: 'fuss' }, knopf('Merken', () => ok(f.value.trim()), 'haupt'), knopf('Zurück', () => ok(''), 'leise'))] }); if (n) { profil.sets.push({ name: n, ids: [...wunsch] }); sichern() } continue }
-    const s = R.spiel(w), a = await zeige<number>(ok => [kopf(s.titel, () => ok(0)), h('p', { class: 'text gross' }, s.ablauf), h('p', { class: 'tafel' }, h('b', {}, 'Wertung: '), wertung(s.wertung)), h('p', { class: 'text' }, 'Zum Beispiel: ' + s.beispiel), h('div', { class: 'fuss' }, knopf('Zur Partie hinzufügen', () => ok(1), 'haupt'), wunsch.includes(w) ? knopf('Entfernen', () => ok(2), 'leise') : null)])
-    if (a === 1) wunsch.push(w); if (a === 2) wunsch.splice(wunsch.lastIndexOf(w), 1)
+    ort(false); const n = profil.namen.length, fehlt = bekannt() ? s.min - n : 0, dabei = wunsch.includes(id)
+    const w = await zeige<string>(ok => {
+      const leute = knopf('', () => ok('leute'), 'leise rundeknopf', { 'aria-label': `${n} Personen, Mitspieler ändern` }); leute.append(vogelreihe(12), h('span', {}, h('b', {}, bekannt() ? `Ihr seid ${n}` : 'Wer spielt mit?'), h('small', {}, bekannt() ? profil.namen.map(rufname).join(', ') : 'Namen und Vögel eintragen')), h('i', {}, bekannt() ? 'Ändern' : 'Los'))
+      return [h('div', { class: 'buehnenbild', 'data-b': s.bereich }, knopf('‹', () => ok('zurueck'), 'rund leise', { 'aria-label': 'Zurück zur Übersicht' }), motiv(id, 'gross')),
+      h('div', { class: 'blatt' }, h('h1', {}, s.titel), h('p', { class: 'kurz' }, T.k), h('div', { class: 'fakten' }, h('i', {}, `ab ${s.min} Personen`), h('i', {}, `etwa ${minuten(id)}`), h('i', {}, besetzung(id))),
+        h('p', {}, T.t), h('h2', { class: 'klein' }, 'So geht’s'), schritte(id), h('div', { class: 'tafel' }, h('p', {}, h('b', {}, 'Zum Beispiel: '), s.beispiel), h('p', {}, h('b', {}, 'Federn (Punkte): '), T.f)),
+        leute, h('div', { class: 'tabs', role: 'group', 'aria-label': 'Stimmung' }, ...STIMMUNGEN.map(([k, t]) => knopf(t, () => k === '18+' && stimmung !== k ? ok('18') : (stimmung = k, kategorien = [], ok('neu')), stimmung === k ? 'an' : '', { 'aria-pressed': stimmung === k }))), MIT_WORT.includes(id) ? wortwahl() : null),
+      h('div', { class: 'fuss' }, fehlt > 0 ? knopf(`Noch ${fehlt} ${fehlt === 1 ? 'Person' : 'Personen'} hinzufügen`, () => ok('leute'), 'haupt') : knopf('Jetzt spielen', () => ok('los'), 'haupt'), knopf(dabei ? '✓ Gemerkt, wieder entfernen' : 'Für eigene Partie merken', () => ok('merken'), 'leise'))]
+    }, 'spielseite')
+    if (w === 'zurueck') return
+    if (w === 'merken') { if (dabei) wunsch = wunsch.filter(x => x !== id); else wunsch.push(id); if (!dabei) return }
+    if (w === 'leute') await spielerliste(true)
+    if (w === '18') await volljaehrig()
+    if (w === 'los') {
+      if (!bekannt() && !await spielerliste(true) || profil.namen.length < s.min) continue
+      await partie({ ...R.neuerStand({ modus: 'frei', stimmung, extras: { mission: false, ei: false, fluch: false }, kategorien: [...kategorien], teams: false, namen: profil.namen.map(x => ({ ...x, name: rufname(x) })), plan: [id] }, zufall), solo: true }); return
+    }
   }
 }
+async function setSpeichern() { const n = await zeige<string>(ok => { const f = h('input', { type: 'text', id: 'setname', maxlength: 24, value: `Set ${profil.sets.length + 1}`, 'aria-label': 'Name' }); return [h('h2', {}, 'Wie heißt das Set?'), f, h('div', { class: 'fuss' }, knopf('Speichern', () => ok(f.value.trim()), 'haupt'), knopf('Zurück', () => ok(''), 'leise'))] }); if (n) { profil.sets.push({ name: n, ids: [...wunsch] }); sichern(); await sag('Gespeichert', `„${n}“ liegt jetzt in der Baumwerkstatt.`) } }
 
 /* ---------- Spielerliste und Einstellungen ---------- */
 if (profil.namen.length < 3) profil.namen = [3, 5, 4].map(v => ({ name: '', vogel: v, hut: 0 }))
+let vorgestellt = false
 let teams = false, modus: Modus = 'krieg', stimmung: Stimmung = 'Familie', kategorien: string[] = [], extras = { mission: true, ei: true, fluch: true }
 const rufname = (n: { name: string; vogel: number }) => n.name.trim() || VOEGEL[n.vogel]
-async function spielerliste(): Promise<boolean> {
+async function spielerliste(nurLeute = false): Promise<boolean> {
   ort(false)
   for (; ;) {
     const n = profil.namen, w = await zeige<string>(ok => {
-      const warn = h('p', { class: 'warnung', role: 'alert' }), weiter = knopf('Weiter', () => { const r = n.map(x => rufname(x).toLowerCase()), d = r.find((x, i) => r.indexOf(x) !== i); if (d) warn.textContent = `„${rufname(n[r.lastIndexOf(d)])}“ gibt es zweimal. Bitte ändert einen Namen.`; else { sichern(); ok('los') } }, 'haupt')
+      const warn = h('p', { class: 'warnung', role: 'alert' }), weiter = knopf(nurLeute ? 'Fertig' : 'Weiter', () => { const r = n.map(x => rufname(x).toLowerCase()), d = r.find((x, i) => r.indexOf(x) !== i); if (d) warn.textContent = `„${rufname(n[r.lastIndexOf(d)])}“ gibt es zweimal. Bitte ändert einen Namen.`; else { sichern(); ok('los') } }, 'haupt')
       return [kopf('Wer spielt mit?', () => ok('zurueck')), h('p', { class: 'text' }, 'Reihenfolge wie im Sitzkreis. Tippt auf einen Vogel, um ihn zu wechseln.'),
-      h('div', { class: 'leute' }, ...n.map((x, i) => { const v = knopf('', () => ok('v' + i), 'figur', { 'aria-label': `Vogel von ${rufname(x)} ändern` }); v.append(vogel(x)); return h('div', { class: teams ? 'team' + i % 2 : '' }, v, h('input', { type: 'text', id: 'name' + i, maxlength: 14, placeholder: VOEGEL[x.vogel], value: x.name, autocomplete: 'off', 'aria-label': `Name ${i + 1}`, oninput: (e: any) => { x.name = e.target.value } }), i ? knopf('↑', () => { [n[i - 1], n[i]] = [n[i], n[i - 1]]; ok('neu') }, 'rund', { 'aria-label': 'Nach oben' }) : null, n.length > 3 ? knopf('✕', () => { n.splice(i, 1); ok('neu') }, 'rund', { 'aria-label': `${rufname(x)} entfernen` }) : null) })),
+      h('div', { class: 'leute' }, ...n.map((x, i) => { const v = knopf('', () => ok('v' + i), 'figur', { 'aria-label': `Vogel von ${rufname(x)} ändern` }); v.append(vogel(x)); return h('div', { class: teams && !nurLeute ? 'team' + i % 2 : '' }, v, h('input', { type: 'text', id: 'name' + i, maxlength: 14, placeholder: VOEGEL[x.vogel], value: x.name, autocomplete: 'off', 'aria-label': `Name ${i + 1}`, oninput: (e: any) => { x.name = e.target.value } }), i ? knopf('↑', () => { [n[i - 1], n[i]] = [n[i], n[i - 1]]; ok('neu') }, 'rund', { 'aria-label': 'Nach oben' }) : null, n.length > 3 ? knopf('✕', () => { n.splice(i, 1); ok('neu') }, 'rund', { 'aria-label': `${rufname(x)} entfernen` }) : null) })),
       n.length < 12 ? knopf('Person hinzufügen', () => { const f = Object.keys(VOEGEL).map(Number).find(v => !n.some(x => x.vogel === v))!; n.push({ name: '', vogel: f, hut: 0 }); ok('neu') }, 'leise') : null,
-      h('label', { class: 'schalter' }, h('input', { type: 'checkbox', id: 'teams', ...(teams ? { checked: true } : {}), onchange: (e: any) => { teams = e.target.checked; ok('neu') } }), h('span', {}, h('b', {}, 'Zwei feste Teams'), h('small', {}, 'Abwechselnd im Sitzkreis, der Federdurchschnitt zählt.'))), warn, h('div', { class: 'fuss' }, weiter)]
+      nurLeute ? null : h('label', { class: 'schalter' }, h('input', { type: 'checkbox', id: 'teams', ...(teams ? { checked: true } : {}), onchange: (e: any) => { teams = e.target.checked; ok('neu') } }), h('span', {}, h('b', {}, 'Zwei feste Teams'), h('small', {}, 'Abwechselnd im Sitzkreis, der Federdurchschnitt zählt.'))), warn, h('div', { class: 'fuss' }, weiter)]
     })
-    sichern(); if (w === 'los') return true; if (w === 'zurueck') return false; if (w[0] === 'v') await figur(+w.slice(1))
+    sichern(); if (w === 'los') return vorgestellt = true; if (w === 'zurueck') return false; if (w[0] === 'v') await figur(+w.slice(1))
   }
 }
 async function figur(i: number) {
@@ -93,17 +136,17 @@ async function einstellungen(): Promise<boolean> {
       frei ? h('p', { class: 'tafel' }, h('b', {}, 'Freies Spiel: '), wunsch.map(i => R.spiel(i).titel).join(', ')) : h('div', { class: 'modi' }, ...M.map(([m, t, u]) => { const b = knopf('', () => { modus = m; const e = m !== 'klein'; extras = { mission: e, ei: e, fluch: e }; ok('neu') }, 'modus' + (modus === m ? ' an' : ''), { 'aria-pressed': modus === m }); b.append(h('b', {}, t), h('small', {}, u)); return b })),
       h('h3', {}, 'Stimmung'), h('div', { class: 'tabs' }, ...(['Familie', 'Freunde', '18+'] as Stimmung[]).map(s => knopf(s === 'Freunde' ? 'Freundeskreis' : s === '18+' ? 'Party 18+' : s, () => s === '18+' && stimmung !== s ? ok('18') : (stimmung = s, kategorien = [], ok('neu')), stimmung === s ? 'an' : '', { 'aria-pressed': stimmung === s }))),
       h('h3', {}, 'Sonderregeln'), ...E.map(([k, t, u]) => h('label', { class: 'schalter' }, h('input', { type: 'checkbox', id: 'x-' + k, ...(extras[k] ? { checked: true } : {}), onchange: (e: any) => { extras[k] = e.target.checked } }), h('span', {}, h('b', {}, t), h('small', {}, u)))),
-      h('details', {}, h('summary', {}, 'Wortkategorien'), h('div', { class: 'chips' }, ...wortKategorien(stimmung).map(k => { const b: HTMLButtonElement = knopf(k, () => { kategorien = kategorien.includes(k) ? kategorien.filter(x => x !== k) : [...kategorien, k]; b.classList.toggle('an', kategorien.includes(k)) }, kategorien.includes(k) ? 'an' : ''); return b })), h('small', {}, 'Ohne Auswahl sind alle dabei.')),
+      wortwahl(),
       h('div', { class: 'fuss' }, knopf('Ins Nest', () => ok('los'), 'haupt'))]
     })
     if (w === 'los') return true; if (w === 'zurueck') return false
-    if (w === '18' && await waehle('Sind alle volljährig?', ['Ja, alle sind mindestens 18'], 'Party 18+ enthält anzügliche Fragen. Niemand muss antworten, und jede Karte lässt sich ohne Strafe tauschen.', 'Zurück') === 0) { stimmung = '18+'; kategorien = [] }
+    if (w === '18') await volljaehrig()
   }
 }
 
 /* ---------- Partie ---------- */
 let mission: { wer: number; text: string; ab: number } | null = null
-const kopfzeile = (s: Stand, t: string) => { leiste.hidden = false; leiste.replaceChildren(h('span', {}, `Runde ${Math.min(s.runde + 1, s.plan.length)} von ${s.plan.length}`), h('b', {}, t), knopf('II', () => pause('Kurz durchatmen.', true), 'rund', { 'aria-label': 'Pause und Menü' })) }
+const kopfzeile = (s: Stand, t: string) => { leiste.hidden = false; leiste.replaceChildren(h('span', {}, s.solo ? `Runde ${s.runde + 1}` : `Runde ${Math.min(s.runde + 1, s.plan.length)} von ${s.plan.length}`), h('b', {}, t), knopf('II', () => pause('Kurz durchatmen.', true), 'rund', { 'aria-label': 'Pause und Menü' })) }
 const aeste = (s: Stand) => { const z = (von: number, bis: number) => h('div', { class: 'ast' }, ...s.spieler.slice(von, bis).map((p, i) => h('div', { class: s.teams ? 'team' + (von + i) % 2 : '' }, vogel(p), h('b', {}, p.name), h('span', { class: 'stand' }, bild(13), String(p.f), p.schutz ? h('i', { class: 'schild', title: 'Geschützt', 'aria-label': 'Geschützt' }, '◆') : '')))); return h('div', { class: 'aeste' }, z(0, s.spieler.length > 6 ? Math.ceil(s.spieler.length / 2) : 6), s.spieler.length > 6 ? z(Math.ceil(s.spieler.length / 2), 12) : '') }
 
 async function buchen(s: Stand, titel: string, text: string, d: R.Deltas, id: string, einsatz: number[] = []): Promise<{ s: Stand; gewertet: boolean }> {
@@ -133,7 +176,7 @@ async function goldenesEi(s: Stand): Promise<Stand> {
 const BEOBACHTE = ['Achte darauf, wer heute besonders viele Fragen stellt.', 'Achte darauf, wer andere zu etwas überreden will.', 'Achte darauf, wer auffällig unauffällig wirkt.', 'Achte darauf, wer plötzlich das Thema wechselt.']
 
 export async function partie(s: Stand): Promise<'ende' | 'fertig'> {
-  imSpiel = true; mission = null; ort(true); let ausgesetzt = R.imBlock(s.runde, s.plan.length) && !R.bloecke(s.plan.length).includes(s.runde)
+  imSpiel = true; einzeln = !!s.solo; mission = null; ort(true); let ausgesetzt = R.imBlock(s.runde, s.plan.length) && !R.bloecke(s.plan.length).includes(s.runde)
   try {
     while (s.runde < s.plan.length) {
       const N = s.plan.length, z = new Stapel(s, zufall)
@@ -150,9 +193,8 @@ export async function partie(s: Stand): Promise<'ende' | 'fertig'> {
       let fluch: string | null = null
       if (s.extras.fluch && s.runde >= s.fluchRunde) { const f = R.passendeFlueche(sp.id); if (f.length) fluch = R.eins(f, zufall).text }
       const rolle = ROLLEN[sp.id], wer = R.besetze(s, Math.max(1, rolle), zufall), teams = R.mannschaften(s, zufall).map(t => [...t].sort((a, b) => s.spieler[a].einsaetze - s.spieler[b].einsaetze)) as [number[], number[]]
-      const icon = ORTE.find(o => o.bereich === sp.bereich)!.icon
-      const los = await zeige<string>(ok => [bild(icon, 'held'), h('h2', {}, sp.titel), h('p', { class: 'text' }, sp.ablauf), rolle > 0 ? h('div', { class: 'reihe besetzung' }, ...wer.map(i => h('span', {}, vogel(s.spieler[i]), h('b', {}, s.spieler[i].name)))) : null,
-        h('p', { class: 'tafel' }, h('b', {}, `Etwa ${DAUER(sp.id, s.spieler.length)} Min. `), wertung(sp.wertung)), fluch ? h('p', { class: 'tafel fluch' }, h('b', {}, 'Nestfluch: '), fluch, ' Wer einen Verstoß bemerkt, ruft „Kuckuck!“. Entschieden wird nach dem Spiel.') : null, ausgesetzt ? h('p', { class: 'text' }, 'Der wandernde Kuckuck setzt bis zum nächsten Block aus.') : null, h('div', { class: 'fuss' }, knopf('Los geht’s', () => ok('los'), 'haupt'), knopf('Anderes Spiel', () => ok('tausch'), 'leise'))], 'vorschau')
+      const los = s.solo ? 'los' : await zeige<string>(ok => [motiv(sp.id, 'mittel'), h('h2', {}, sp.titel), h('p', { class: 'kurz' }, TEXTE[sp.id].k), schritte(sp.id), rolle > 0 ? h('div', { class: 'reihe besetzung' }, ...wer.map(i => h('span', {}, vogel(s.spieler[i]), h('b', {}, s.spieler[i].name)))) : null,
+        h('p', { class: 'tafel' }, h('b', {}, `Etwa ${DAUER(sp.id, s.spieler.length)} Min. `), 'Federn: ' + TEXTE[sp.id].f), fluch ? h('p', { class: 'tafel fluch' }, h('b', {}, 'Nestfluch: '), fluch, ' Wer einen Verstoß bemerkt, ruft „Kuckuck!“. Entschieden wird nach dem Spiel.') : null, ausgesetzt ? h('p', { class: 'text' }, 'Der wandernde Kuckuck setzt bis zum nächsten Block aus.') : null, h('div', { class: 'fuss' }, knopf('Los geht’s', () => ok('los'), 'haupt'), knopf('Anderes Spiel', () => ok('tausch'), 'leise'))], 'vorschau')
       const wechsel = () => { const p = [...s.plan]; p[s.runde] = R.tausche(s, zufall); s = { ...s, plan: p } }
       if (los === 'tausch') { wechsel(); continue }
       let e: Ergebnis | null = null, tauschen = false
@@ -180,11 +222,18 @@ export async function partie(s: Stand): Promise<'ende' | 'fertig'> {
       }
       if (R.eiFaellig(s, zufall)) { kopfzeile(s, 'Goldenes Ei'); s = await goldenesEi(s) }
       s = { ...s, runde: s.runde + 1 }; if (!R.imBlock(s.runde, N) || R.bloecke(N).includes(s.runde)) ausgesetzt = false
-      sichereStand(s.runde < N ? s : null)
+      if (!s.solo) sichereStand(s.runde < N ? s : null)
       if (s.runde < N) { kopfzeile(s, 'Hauptnest'); await sag('Im Nest', aeste(s), 'Nächstes Spiel') }
     }
-  } catch (x) { if (x instanceof Abbruch) return 'ende'; throw x } finally { imSpiel = false; mission = null; leiste.hidden = true }
-  return finale(s)
+  } catch (x) { if (x instanceof Abbruch) return 'ende'; throw x } finally { imSpiel = false; einzeln = false; mission = null; leiste.hidden = true }
+  return s.solo ? nochmal(s) : finale(s)
+}
+/** Nach einem einzeln gewählten Spiel: gleich noch eine Runde mit denselben Federn oder zurück zur Auswahl. */
+async function nochmal(s: Stand): Promise<'ende' | 'fertig'> {
+  const f = Math.max(...s.spieler.map(p => p.f)), vorn = s.spieler.filter(p => p.f === f), text = vorn.length === s.spieler.length ? 'Noch eine Runde?' : `${vorn.map(p => p.name).join(' und ')} ${vorn.length > 1 ? 'liegen' : 'liegt'} vorn`
+  const w = await zeige<string>(ok => [h('h1', {}, text), motiv(s.plan[0], 'mittel'), aeste(s), h('div', { class: 'fuss' }, knopf('Noch mal', () => ok('mal'), 'haupt'), knopf('Anderes Spiel', () => ok('fertig')))], 'finale')
+  if (w === 'mal') return partie({ ...s, plan: [...s.plan, s.plan[0]] })
+  profil.partien++; profil.ergebnisse.unshift({ tag: new Date().toLocaleDateString('de-DE'), text: `${R.spiel(s.plan[0]).titel}, ${s.runde} ${s.runde === 1 ? 'Runde' : 'Runden'}: ${vorn.length === s.spieler.length ? 'unentschieden' : vorn.map(p => p.name).join(', ') + ' vorn'}` }); profil.ergebnisse.splice(20); sichern(); return 'fertig'
 }
 async function finale(s: Stand): Promise<'ende' | 'fertig'> {
   const e = R.sieger(s), namen = e.wer.map(i => s.spieler[i].name).join(', '), text = e.team === null ? `${namen} ${e.wer.length > 1 ? 'gewinnen' : 'gewinnt'}!` : e.team === 2 ? 'Beide Teams gewinnen!' : `Team ${e.team + 1} gewinnt!`
@@ -231,17 +280,30 @@ async function start() {
   const s = R.neuerStand({ modus: wunsch.length ? 'frei' : modus, stimmung, extras: { ...extras }, kategorien: [...kategorien], teams, namen: profil.namen.map(x => ({ ...x, name: rufname(x) })), plan: wunsch.length ? frei : undefined }, zufall)
   wunsch = []; await partie(s)
 }
+async function fortsetzen() { const s = ladeStand(); if (s) { ort(true); await sag('Willkommen zurück', [h('p', {}, `Weiter mit Runde ${s.runde + 1} von ${s.plan.length}. Eine unterbrochene Runde beginnt neu.`), aeste(s)], 'Weiter'); await partie(s) } }
+/** Ein Besuch der Übersicht. Liefert true, wenn es zurück zum Startbild geht. */
+async function auswahl(): Promise<boolean> {
+  const w = await uebersicht()
+  if (w === 'zurueck') { filter = ''; rolle = 0; return true }
+  if (w[0] === 's' && +w.slice(1)) await spielseite(+w.slice(1))
+  else if (w === 'start') { const m = wunsch; wunsch = []; await start(); if (!wunsch.length) wunsch = m }
+  else if (w === 'weiter') await fortsetzen()
+  else if (w === 'leute') await spielerliste(true)
+  else if (w === 'ton') await zeige<void>(ok => [kopf('Ton und Vibration', ok), regler(), h('p', { class: 'text' }, 'Alle Spiele funktionieren auch stumm.')])
+  else if (w === 'mix') { extras = { mission: false, ei: false, fluch: false }; await start() }
+  else if (w === 'set') await setSpeichern()
+  else if (w === 'leeren') wunsch = []
+  else if (w === 'werkstatt') { if (await werkstatt()) { extras = { mission: false, ei: false, fluch: false }; await start() } }
+  else if (w === 'pokal') { if (await ergebnisse()) await start() }
+  else if (w === 'kammer') await kammer()
+  return false
+}
 async function haupt() {
   for (; ;) {
     const w = await wald()
     if (w === 'start') { wunsch = []; await start() }
-    if (w === 'weiter') { const s = ladeStand(); if (s) { ort(true); await sag('Willkommen zurück', [h('p', {}, `Weiter mit Runde ${s.runde + 1} von ${s.plan.length}. Eine unterbrochene Runde beginnt neu.`), aeste(s)], 'Weiter'); await partie(s) } }
-    if (w === 'ton') await zeige<void>(ok => [kopf('Ton und Vibration', ok), regler(), h('p', { class: 'text' }, 'Alle Spiele funktionieren auch stumm.')])
-    if (w === 'karte') for (; ;) {
-      const i = await karte(); if (i < 0) break; let los = false
-      if (i === 0) { wunsch = []; los = true } else if (i === 7) los = await ergebnisse(); else if (i === 8) await kammer(); else if (i === 9) los = await werkstatt(); else { los = await bereich(i); if (los) extras = { mission: false, ei: false, fluch: false } }
-      if (los) { await start(); break }
-    }
+    if (w === 'weiter') await fortsetzen()
+    if (w === 'spiele') while (!await auswahl()) { /* bleibt in der Übersicht, bis jemand zurückgeht */ }
   }
 }
 if (import.meta.env.DEV) console.info('Karten je Deck', deckZahlen(), alleKarten().length)

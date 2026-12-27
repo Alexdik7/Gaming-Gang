@@ -17,11 +17,19 @@ npm test               # Regeltests
 npm run test:browser   # Browser-Tests gegen ../kuckuck/ (Playwright mit Chromium nötig)
 ```
 
-`node tests/browser.mjs spiele`, `partien` oder `ablauf` startet nur einen Teil.
+`node tests/browser.mjs spiele`, `partien`, `ablauf` oder `uebersicht` startet nur einen Teil (alle vier parallel ≈ 1 Minute).
 
 ## Aufbau
 
-`rules.ts` reine Regeln · `games.ts` ein Handler je Spiel-ID · `ui.ts` Bausteine (Übergabe, geheimes Ei, Wahl, Uhr) · `decks.ts`, `extra.txt`, `startkarten.json` Karten · `clock.ts` anhaltbare Uhr · `sound.ts` Web-Audio · `store.ts` lokaler Speicher · `app.ts` Ansichten und Partieablauf.
+`rules.ts` reine Regeln · `games.ts` ein Handler je Spiel-ID · `ui.ts` Bausteine (Übergabe, geheimes Ei, Wahl, Uhr) · `decks.ts`, `extra.txt`, `startkarten.json` Karten · `clock.ts` anhaltbare Uhr · `sound.ts` Web-Audio · `store.ts` lokaler Speicher · `app.ts` Ansichten und Partieablauf · `texte.ts` Unterzeile, Beschreibung, drei Schritte und Federn je Spiel, dazu die sechs Bereiche der Übersicht · `motiv.ts` das kleine Bild je Spiel (Vögel aus `public/bilder/` plus gezeichnete SVG-Gegenstände `DING`, Lage in `MOTIV`).
+
+## Übersicht (v1.1.0)
+
+Startbild → „Alle Spiele“ → `uebersicht()`: gelbe Karte „Bunte Partie“ (gemischte Partie wie bisher), Filter nach Bereich, eine Kachel je Spiel, unten Werkstatt, Goldener Baum und Federkammer. Kachel → `spielseite(id)` mit großem Bild, Beschreibung, drei Schritten, Beispiel, Mitspielern und Stimmung → „Jetzt spielen“.
+
+- Einzelspiel: `Stand.solo`. Ohne Vorschau und Speicherstand (eine angefangene Partie bleibt liegen), danach `nochmal()` mit „Noch mal“ oder „Anderes Spiel“. Federn laufen über die Runden weiter.
+- „Für eigene Partie merken“ sammelt Spiele in `wunsch`, der Korb unten startet sie als Partie oder speichert sie als Set.
+- Neues Spiel: zusätzlich Eintrag in `TEXTE` (Unterzeile höchstens 34 Zeichen) und `MOTIV`. Eigene fertige Bilder je Spiel ließen sich in `motiv()` einsetzen.
 
 ## Stand
 
