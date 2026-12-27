@@ -2,6 +2,25 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.33.0: Flocke, Oma Moos, Frieda Funke
+
+Planer auf Mittel ohne Wissen, je 12 Partien (`HELD=flocke KARTE=strand node tools/balance.mjs 12 0/4 mittel`, Teile 0 bis 3). Zum Vergleich Helden, die es schon gab:
+
+| Held | Lichtung | Bananenstrand |
+|---|---|---|
+| Kiko | 12 von 12 | – |
+| Suri | 11 von 12 | – |
+| Luna | 6 von 12 | 11 von 12 |
+| Echo | 4 von 12 | – |
+| Flocke | 6 von 12 | 8 von 12 |
+| Oma Moos | 7 von 12 | 10 von 12 |
+| Frieda Funke | 9 von 12 | 12 von 12 |
+
+- Flocke war zuerst zu schwach (5 und 4 von 12), wirft jetzt rund ein Achtel schneller.
+- Zusammen spielen mit Oma Moos (zwei Spieler) und Frieda (drei Spieler): alle sechs Partien gewonnen, kein Auseinanderlaufen.
+- Oma Moos trifft vor allem viele Gelees auf einmal, gegen große Brocken ist sie die schwächste der drei.
+- Der Bot stellt den Helden erst ab Runde 5 und nicht besonders klug. Wie schwer es sich für Menschen anfühlt, ist offen.
+
 ## v0.32.0: Freies Spiel
 
 Nach dem Sieg geht es weiter, bis die Leben weg sind: auf Leicht ab Runde 41, auf Mittel ab 61, auf Schwer ab 81. Die Verschärfung beginnt überall mit Runde 81. Regler in `js/data/frei.js` und `js/config.js`:

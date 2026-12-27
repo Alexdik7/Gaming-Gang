@@ -123,7 +123,7 @@ Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verä
 
 **Wichtig für die Balance:** In Bloons entstehen Endformen oft erst nach dem eigentlichen Sieg im freien Weiterspielen. Das freie Spiel gibt es bei uns seit v0.32.0 auch, die Endformen sollen aber schon vor dem Sieg erreichbar sein. Deshalb müssen Kosten und Einnahmen so passen, dass eine Endform auf Schwer etwa ab Runde 60–65 erreichbar ist. Das wird mit simulierten Partien geprüft.
 
-## 6. Die 10 Helden
+## 6. Die Helden (zuerst 10, seit v0.33.0 sind es 13)
 
 Einer pro Partie, Level 1–20. Erste Fähigkeit auf Level 3, zweite auf Level 10, neues Aussehen auf Level 5, 10, 15 und 20.
 
@@ -139,6 +139,9 @@ Einer pro Partie, Level 1–20. Erste Fähigkeit auf Level 3, zweite auf Level 1
 | Mambo | fahrender Händler mit eigenem Laden voller Gegenstände |
 | Echo | Musiker, gibt Affen in der Nähe den Takt vor |
 | Pip & Pop | Zwillinge, werden an zwei Stellen aufgestellt und greifen verbunden an |
+| Flocke | warmer Zuber, Schneebälle bremsen und treffen Gruppen, Winterschlaf hält alles an |
+| Oma Moos | Gärtnerin, ihr Blumenbeet am Weg schnappt nach jedem Gelee |
+| Frieda Funke | Feuerwerkerin, Raketen mit großer Reichweite in dichte Gruppen |
 
 ## 7. Bedienung im Querformat
 
