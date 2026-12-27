@@ -1,6 +1,7 @@
 // Die vier Affen aus einfachen Formen, Vorlage: docs/vorlagen/01-Affen.webp und 03-Nusswerfer.webp.
 // Blick nach +z, Höhe etwa 2 Einheiten. Rechte Hand (Werkzeug) liegt bei −x. Jeder der 60 Ausbauten ändert eine sichtbare Form.
 import * as THREE from 'three';
+import { FORMS } from '../data/endformen.js';
 import { Kit } from './kit.js';
 import { makers } from './monkeys2.js';
 import { himmelMaker, himmelPose, BONES } from './himmel.js';
@@ -159,7 +160,7 @@ Object.assign(MAKE, makers({ J, face, torso, arm, fan }), makers3({ J }), makers
 // Fertige Modelle. Jedes wiegt gut 2 MB, deshalb bleiben neben den benutzten nur die letzten RUHT übrig. Vorher blieb jedes Vorschaubild als ganzes Modell liegen, bis das iPhone die App beendet hat
 const CACHE = new Map(), RUHT = 6, aufraeumen = () => { let n = -RUHT; for (const g of CACHE.values()) if (!g.users) n++; if (n > 0) for (const [k, g] of CACHE) { if (g.users) continue; g.dispose(); CACHE.delete(k); if (--n <= 0) break; } };
 export const modelle = () => CACHE.size;
-export function monkeyGeo(type, tiers, lod = 0, ko = 0) { const K = ko && KLEID[type], key = type + tiers.join('') + lod + (K ? 'k' : ''); let g = CACHE.get(key); if (!g) { const k = new Kit(lod); if (K) k.tausch = K.f; MAKE[type](k, ...tiers); if (K) { k.tausch = null; k.grob = !!lod; K.b?.(k, ...tiers); k.grob = false; } g = k.build(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.6); g.users = 0; } else CACHE.delete(key); CACHE.set(key, g); /* zuletzt benutzt = hinten */ return g; }
+export function monkeyGeo(type, tiers, lod = 0, ko = 0) { const K = ko && KLEID[type], key = type + tiers.join('') + lod + (K ? 'k' : ''); let g = CACHE.get(key); if (!g) { const k = new Kit(lod, FORMS[type] ? .45 : 1); if (K) k.tausch = K.f; MAKE[type](k, ...tiers); if (K) { k.tausch = null; k.grob = !!lod; K.b?.(k, ...tiers); k.grob = false; } g = k.build(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.6); g.users = 0; } else CACHE.delete(key); CACHE.set(key, g); /* zuletzt benutzt = hinten */ return g; }
 
 // Figur mit Gelenken. pose(t, zustand) bewegt sie; Zustand kommt aus der Simulation.
 export class Monkey {

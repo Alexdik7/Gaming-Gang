@@ -25,7 +25,7 @@ export const NEU2_H = {
 };
 export const NEU2_A = {
   krokodil: { name: 'Krokodil', type: 'pfleger', path: 1, cd: 34, info: 'Das Krokodil verschlingt alles an der vollsten Stelle der Karte.', lv: { 4: { n: 1, F: 105, Z: 40, D: 40, bx: 6 }, 5: { n: 3, F: 130, Z: 60, D: 160, bx: 8 } } },
-  paketp: { name: 'Paketpost', type: 'drachen', path: 1, cd: 62, info: 'Wirft ein Paket ab: Leben, wenn welche fehlen, sonst Münzen. Auf Stufe 5 beides.', lv: { 4: { m: 650, l: 12 }, 5: { m: 1700, l: 25, beides: 1 } } },
+  paketp: { name: 'Paketpost', type: 'drachen', path: 1, cd: 62, info: 'Wirft ein Paket ab: Leben, wenn welche fehlen, sonst Münzen. Auf Stufe 5 beides.', lv: { 4: { m: 400, l: 12 }, 5: { m: 1000, l: 25, beides: 1 } } },
 };
 
 // drachen: flug.v = Tempo, rad = Papierklingen, winde = Seilwinde, wind = Windstoß (big = auch Brocken, so stark), rett = trägt zum Eingang, sack = Beutel (n in einer Reihe, farbe = enttarnt), blitz, regen = Monsun

@@ -98,7 +98,7 @@ export const TOWERS = {
     paths: [
       { name: 'Schnellfeuer', ups: [U('Volle Fahrt', 180, 'Schießt 20 % schneller.'), U('Doppelreihe', 280, 'Schießt nach beiden Seiten je 2 Nüsse.'), U('Flinke Jolle', 760, 'Schmales Boot, schießt doppelt so schnell.'), U('Breitseite', 1450, 'Zehn Nüsse je Seite auf einmal, je 2 Schichten.'), U('Stolz der Lagune', 3600, 'Ein prächtiges Schiff. Vier kleine Beiboote schießen mit, je 5 Schichten, auch auf Dosen.')] },
       { name: 'Kanonen', ups: [U('Traubenschuss', 190, 'Schießt zusätzlich 5 kleine Früchte im Fächer.'), U('Zündpfeife', 290, 'Die Früchte brennen weiter und treffen auch Dosen.'), U('Bordkanone', 780, 'Dazu eine große Knallfrucht mit 4 Schichten.'), U('Enterhaken', 1500, 'Zwei Kanonen. Neue Fähigkeit: Enterhaken hält den stärksten Brocken fest.'), U('Schrecken der Brocken', 3800, 'Sechs Kanonen, achtfach gegen Brocken. Der Enterhaken packt drei auf einmal.')] },
-      { name: 'Handel', ups: [U('Fangnetz', 300, 'Bringt 60 Münzen je Runde.'), U('Krähennest', 400, 'Sieht getarnte Gelees und weiter.'), U('Handelskahn', 1550, 'Bringt 220 Münzen je Runde.'), U('Gewürzroute', 2900, 'Bringt 520 Münzen je Runde. Kapitäne und Angler kosten 10 % weniger.'), U('Hafenkönig', 8800, 'Bringt 1500 Münzen je Runde und verdoppelt alle anderen Handelsboote.')] },
+      { name: 'Handel', ups: [U('Fangnetz', 300, 'Bringt 35 Münzen je Runde.'), U('Krähennest', 400, 'Sieht getarnte Gelees und weiter.'), U('Handelskahn', 1550, 'Bringt 150 Münzen je Runde.'), U('Gewürzroute', 2900, 'Bringt 340 Münzen je Runde. Kapitäne und Angler kosten 10 % weniger.'), U('Hafenkönig', 8800, 'Bringt 900 Münzen je Runde. Alle anderen Handelsboote bringen die Hälfte mehr.')] },
     ],
   },
   angler: {
@@ -122,7 +122,7 @@ export const ABIL = {
   winter: { name: 'Inselwinter', type: 'eis', path: 1, cd: 30, info: 'Schneesturm auf der ganzen Karte.', lv: { 4: { n: 2, f: .35 }, 5: { n: 4, f: .45 } } },
   schauer: { name: 'Kometenschauer', type: 'stern', path: 1, cd: 30, info: 'Kometen stürzen auf die dichtesten Stellen der Karte.', lv: { 4: { n: 7, gap: .16, pre: 0, D: 3, F: 66, Z: 12 }, 5: { n: 14, gap: .11, pre: 0, D: 4, F: 80, Z: 16 } } },
   sabo: { name: 'Sabotage', type: 'schatten', path: 1, cd: 34, info: 'Alle Gelees laufen nur noch halb so schnell, auch die großen Brocken.', lv: { 4: { t: 6, f: .5 }, 5: { t: 10, f: .55, big: .2 } } },
-  post: { name: 'Papageienpost', type: 'blasrohr', path: 1, cd: 70, info: 'Der Papagei bringt Münzen, und die Fähigkeit mit der längsten Wartezeit ist sofort bereit.', lv: { 4: { m: 600, n: 1 }, 5: { m: 1200, n: 2 } } },
+  post: { name: 'Papageienpost', type: 'blasrohr', path: 1, cd: 70, info: 'Der Papagei bringt Münzen, und die Fähigkeit mit der längsten Wartezeit ist sofort bereit.', lv: { 4: { m: 350, n: 1 }, 5: { m: 700, n: 2 } } },
   trommelf: { name: 'Trommelfeuer', type: 'moerser', path: 1, cd: 30, info: 'Knallnüsse schlagen entlang des Weges ein.', lv: { 4: { n: 14, gap: .12, D: 3, F: 70, Z: 20 }, 5: { n: 30, gap: .08, D: 6, F: 84, Z: 24 } } },
   teppich: { name: 'Bombenteppich', type: 'doppel', path: 1, cd: 36, info: 'Fliegt einmal den ganzen Weg ab und wirft Melonen.', lv: { 4: { n: 20, D: 5, F: 74, Z: 20, bx: 2 }, 5: { n: 40, D: 8, F: 80, Z: 24, bx: 5, two: 1 } } },
   welle: { name: 'Flutwelle', type: 'wasser', path: 1, cd: 34, info: 'Eine Welle rollt den Weg entlang und schiebt alles zurück.', lv: { 4: { n: 1, D: 4, bx: 1, push: 150 }, 5: { n: 2, D: 8, bx: 3, push: 170, big: 1 } } },
@@ -139,7 +139,7 @@ export const ABIL = {
   woge: { name: 'Große Woge', type: 'koralle', lvl: 10, slot: 'cd2', cd: 46, info: 'Eine riesige Welle spült alle kleinen Gelees weit zurück.' },
   idee: { name: 'Blitzidee', type: 'zwirbel', lvl: 3, cd: 35, info: 'Alle Affen in seinem Kreis sehen weiter, auch Getarnte, und treffen jede Hülle.' },
   wunder: { name: 'Wundermaschine', type: 'zwirbel', lvl: 10, slot: 'cd2', cd: 48, info: 'Spuckt Münzen, Leben oder eine große Blitzwelle aus. Schlecht ist es nie.' },
-  angebot: { name: 'Sonderangebot', type: 'mambo', lvl: 3, cd: 45, info: 'Der nächste Ausbau kostet 25 % weniger und spart bis zu 1.500 Münzen. Gilt auch noch nach der Runde.' },
+  angebot: { name: 'Sonderangebot', type: 'mambo', lvl: 3, cd: 45, info: 'Der nächste Ausbau kostet 25 % weniger und spart bis zu 1.000 Münzen. Gilt auch noch nach der Runde.' },
   basar: { name: 'Fliegender Basar', type: 'mambo', lvl: 10, slot: 'cd2', cd: 42, info: 'Jeder Affe auf der Karte bekommt 10 Sekunden lang einen Gegenstand geschenkt.' },
   takt: { name: 'Taktwechsel', type: 'echo', lvl: 3, cd: 34, info: 'Alle Affen im Kreis schießen eine Zeit lang im gleichen Takt und 40 % schneller.' },
   auftritt: { name: 'Großer Auftritt', type: 'echo', lvl: 10, slot: 'cd2', cd: 50, info: 'Alle Gelees tanzen 4 Sekunden auf der Stelle und verlieren im Takt Schichten. Brocken werden nur langsamer.' },
@@ -313,7 +313,7 @@ const BUILD = {
   },
   // n = Nüsse je Salve, neben = Beiboote, traube = Fächer jede zweite Salve, kan = Bordkanone jede zweite Salve, geld = Münzen je Runde
   kapitaen(a, b, c) {
-    const s = { kind: 'boot', dt: a >= 5 ? 0 : S, see: c >= 2, bx: 1, R: 205 + (c >= 2 ? 45 : 0), D: [1, 1, 1, 1, 2, 3][a], n: [2, 2, 4, 4, 20, 24][a], shots: [0], neben: a >= 5 ? { n: 4, D: 5 } : null, traube: null, kan: null, geld: [0, 60, 60, 220, 520, 1500][c], rabatt: c >= 4 ? .1 : 0, doppelt: c >= 5 }; let I = [1, .8, .8, .5, .8, .7][a];
+    const s = { kind: 'boot', dt: a >= 5 ? 0 : S, see: c >= 2, bx: 1, R: 205 + (c >= 2 ? 45 : 0), D: [1, 1, 1, 1, 2, 3][a], n: [2, 2, 4, 4, 20, 24][a], shots: [0], neben: a >= 5 ? { n: 4, D: 5 } : null, traube: null, kan: null, geld: [0, 35, 35, 150, 340, 900][c], rabatt: c >= 4 ? .1 : 0, doppelt: c >= 5 }; let I = [1, .8, .8, .5, .8, .7][a];
     if (b >= 1) s.traube = { n: 5, D: b >= 5 ? 2 : 1, dt: b >= 2 ? 0 : S, dot: b >= 2 ? { D: 1, n: 1, gap: tk(.7) } : null };
     if (b >= 3) { const [n, D, F, Z, bx] = pick(b, { 3: [1, 4, 62, 12, 2], 4: [2, 5, 66, 14, 3], 5: [6, 8, 72, 18, 8] }); s.kan = { every: 2, n, D, F, Z, bx, dt: S | E, pre: 0, see: s.see, bord: b }; }
     s.I = tk(I); return s;

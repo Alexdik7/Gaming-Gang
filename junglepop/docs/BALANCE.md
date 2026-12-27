@@ -2,6 +2,37 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.38.0: Geld-Affen verdienen weniger
+
+Rückmeldung des Nutzers: Das Geld aus den einzelnen Affen war zu stark. Maß ist jetzt Bloons TD 6, dort hat sich eine unausgebaute Farm auf Mittel nach rund 16 Runden bezahlt. Gemessen auf Mittel, Flussschleife, je sechs Runden ab 14, 30 und 46.
+
+| Affe (Stufen) | gezahlt | Münzen je Runde vorher → jetzt | bezahlt nach Runden vorher → jetzt |
+|---|---:|---:|---:|
+| Obstbauer 0-0-0 | 970 | 80 → 60 | 12,1 → 16,2 |
+| Obstbauer 3-2-0 | 4.660 | 400 → 304 | 11,7 → 15,3 |
+| Obstbauer 5-2-0 | 26.910 | 2.800 → 1.904 | 9,6 → 14,1 |
+| Obstbauer 2-4-0 (Sparkasse) | 9.630 | 998 → 707 | 9,6 → 13,6 |
+| Obstbauer 2-0-5 (Markt) | 22.215 | 2.625 → 1.750 | 8,5 → 12,7 |
+| Kapitän 0-0-4 | 6.145 | 520 → 340 | 11,8 → 18,1 |
+| Kapitän 0-0-5 | 14.700 | 1.500 → 900 | 9,8 → 16,3 |
+| Taucher 0-0-4 | 4.580 | 420 → 270 | 10,9 → 17,0 |
+| Dorfältester 0-0-4 | 6.695 | 400 → 260 | 16,7 → 25,8 |
+
+- Ebenso gesenkt: Brauer, Bastler, Rankenflüsterer, Lassowerfer (Kopfgeld), Papageienpost, Paketpost, Zahltag, Professor Zwirbel, Mambo (samt Sonderangebot, höchstens 1.000 statt 1.500 gespart), Admiral und Werkstattkoloss.
+- Der Hafenkönig verdoppelt die anderen Handelsboote nicht mehr, sie bringen die Hälfte mehr.
+- Unverändert: Geld fürs Platzen, Rundengeld, Preise, Rabatte, Akademie. Partien ohne Geld-Affen verlaufen genau wie vorher.
+
+Planer, Lichtung, je 24 Partien, vorher → jetzt. Wert = alles, was am Ende in Affen steckt.
+
+| Plan | Mittel: Siege | Mittel: Wert | Schwer: Siege | Schwer: Wert |
+|---|---:|---:|---:|---:|
+| ohne Geld-Affen | 24 → 24 | 23.985 → 23.985 | 12 → 12 | 35.261 → 35.261 |
+| 35 % Ernte | 24 → 24 | 32.812 → 30.610 | 15 → 10 | 45.135 → 36.325 |
+| 35 % Markt | 24 → 24 | 31.411 → 30.342 | 15 → 12 | 43.613 → 36.503 |
+| 50 % Ernte, vier Bauern | 23 → 22 | 36.480 → 31.302 | 10 → 6 | 37.868 → 22.499 |
+
+Auf Schwer lohnt sich Sparen für den Planer jetzt nicht mehr von selbst. Bei 24 Partien sind Unterschiede von vier Siegen Zufall. Der Planer ist kein Mensch.
+
 ## v0.36.0: Drachenflieger und Tierpfleger
 
 Ein einzelner Affe am besten Platz gegen die Runden 32, 42 und 52 auf Mittel, wie unten bei v0.35.0. Die Zahl sagt, wie viel Prozent der Schichten er aufhält (Hauptpfad A, B, C, dazu 2 Stufen im nächsten Pfad).

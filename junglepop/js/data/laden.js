@@ -13,4 +13,4 @@ export const WARE = {
 };
 export const WAREN = Object.keys(WARE), BASAR = ['stein', 'tee', 'fern', 'brock'], AMULETT = 15;
 // Sonderangebot: Anteil und höchstens so viele Münzen je Ausbau
-export const ANGEBOT = { f: .25, max: 1500 };
+export const ANGEBOT = { f: .25, max: 1000 };

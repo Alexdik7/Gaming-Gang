@@ -96,4 +96,19 @@ Zusammen sind es 20.
     - Entschieden vom Nutzer (27.12.): Die neuen Figuren brauchen keine Kostüme, „nicht jeder Affe braucht ein Kostüm“. Kein Auftrag dafür
 13. ✅ v0.37.0 (Nutzer-Wunsch vom 27.12.): Informationsleiste oben beim Antippen eines Affen, kurze Bewegung beim Freischalten einer Stufe mit EP, Schlösser im Ausbaufenster wieder klein
 14. ✅ v0.37.1 (Meldung vom iPhone am 27.12.: weißer Bildschirm und Neustart um Runde 53, Mittel, erste fortgeschrittene Karte): Speicherleck bei den Vorschaubildern behoben
-15. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
+15. ✅ v0.38.0 (Nutzer-Wunsch vom 27.12.): Geld-Affen schwächer, App durchgesehen und leichter gemacht, Ideen für mehr Bloons-Gefühl gesammelt (Abschnitt 8)
+16. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
+
+## 8. Ideen für mehr Bloons-Gefühl (27.12., noch nicht beschlossen)
+
+Durchgang vom 27.12. gegen Bloons TD 6. Nichts davon ist gebaut, der Nutzer entscheidet. Bereits abgelehnt und deshalb nicht dabei: Wellenvorschau, Boss-Modus, Tagesaufgabe, Testplatz.
+
+| Idee | Warum | Umfang |
+|---|---|---|
+| **Runde wiederholen** nach einer Niederlage | Heute beginnt „Nochmal“ immer bei Runde 1. Bloons lässt den Anfang der verlorenen Runde neu spielen. Nicht bei Medaillen-Regeln wie „Ein Leben“ | klein |
+| **Kräfte**: einmalige Helfer für Goldnüsse, zum Beispiel Münzregen, Klebefalle auf dem Weg, Zeitlupe | fehlt ganz, gibt Goldnüssen einen dauernden Zweck | mittel |
+| **Erfolge** mit Goldnüssen als Lohn (1 Million Schichten, alle Karten auf Schwer …) | Langzeitziel neben Level und Medaillen | mittel |
+| **Gelee-Buch**: jede Gelee-Art mit Eigenschaften und Gegenmittel | erklärt Tarnung, Blech und Brocken, wie die Bloon-Übersicht | klein |
+| **Expedition**: mehrere Karten hintereinander mit begrenzter Affen-Auswahl und gemeinsamen Leben | Vorbild Odyssee | groß |
+| **Platz-Effekte und Trophäen**: andere Platzer, Deko, Rahmen, nur erspielt | passt zu „Aussehen nur erspielt“ | mittel |
+| **Lebendige Karten**: antippbare Kleinigkeiten auf jeder Karte | Überraschungen wie in Bloons | klein je Karte |

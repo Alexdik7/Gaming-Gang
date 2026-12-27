@@ -36,7 +36,7 @@ export const WALD_M = {
     paths: [
       { name: 'Kraftgebräu', ups: [U('Starker Sud', 180, 'Die Fläschchen nehmen 2 Schichten.'), U('Schluck für alle', 320, 'Ein Nachbar trifft 8 Sekunden lang 2 Gelees mehr. Dann ist der Nächste dran.'), U('Kraftgebräu', 900, 'Der Nachbar nimmt dazu 1 Schicht mehr.'), U('Doppelbräu', 1800, 'Zwei Nachbarn auf einmal. Sie schießen auch 15 % schneller.'), U('Ewiges Fass', 6800, 'Alle Affen im Umkreis nehmen immer 2 Schichten mehr und schießen 30 % schneller.')] },
       { name: 'Verwandlung', ups: [U('Zischpulver', 170, 'Die Spritzer werden größer.'), U('Zwei Flaschen', 290, 'Wirft zwei Fläschchen.'), U('Blubberkessel', 720, 'Der Kessel spuckt dazu heiße Blasen auf nahe Gelees.'), U('Froschzauber', 1400, 'Die Fläschchen nehmen 4 Schichten. Neue Fähigkeit: Froschzauber.'), U('Krötenkönig', 3900, 'Jeder zehnte Wurf verwandelt ein Gelee für immer. Der Froschzauber trifft doppelt so viele.')] },
-      { name: 'Gelee zu Gold', ups: [U('Pfandflasche', 260, 'Bringt 50 Münzen je Runde.'), U('Säureprobe', 280, 'Löst Blech und Zuckerguss.'), U('Goldwasser', 1300, 'Jedes getroffene Gelee bringt beim Platzen eine Münze extra.'), U('Goldrausch', 2900, 'Große Brocken bringen viel Geld. Die Fläschchen nehmen 5 Schichten.'), U('Stein der Süße', 7800, 'Verwandelt alle 12 Sekunden einen großen Brocken bis Puddingberg in 300 Münzen.')] },
+      { name: 'Gelee zu Gold', ups: [U('Pfandflasche', 260, 'Bringt 30 Münzen je Runde.'), U('Säureprobe', 280, 'Löst Blech und Zuckerguss.'), U('Goldwasser', 1300, 'Jedes getroffene Gelee bringt beim Platzen eine Münze extra.'), U('Goldrausch', 2900, 'Große Brocken bringen viel Geld. Die Fläschchen nehmen 5 Schichten.'), U('Stein der Süße', 7800, 'Verwandelt alle 12 Sekunden einen großen Brocken bis Puddingberg in 200 Münzen.')] },
     ],
   },
   ranke: {
@@ -44,7 +44,7 @@ export const WALD_M = {
     paths: [
       { name: 'Dornen', ups: [U('Scharfe Dornen', 160, 'Die Dornen nehmen 2 Schichten.'), U('Dornenfächer', 270, 'Schießt 7 Dornen im Fächer.'), U('Rosenhecke', 720, 'Eine Dornenhecke steht auf dem Weg und sticht alles, was durchläuft.'), U('Feuerrote Rose', 1380, 'Die Hecke nimmt 4 Schichten und wächst schnell nach.'), U('Dornröschen-Wald', 3700, 'Drei riesige Hecken, die nie verwelken. Je 10 Schichten, dreifach gegen große Brocken.')] },
       { name: 'Würgeranken', ups: [U('Kletterpflanze', 140, 'Getroffene Gelees werden langsamer.'), U('Lange Wurzel', 220, 'Größere Reichweite.'), U('Würgeranke', 700, 'Eine Ranke packt ein Gelee und drückt es ganz platt.'), U('Wurzelgriff', 1420, 'Drei Ranken, auch gegen Kandis. Neue Fähigkeit: Wurzelgriff.'), U('Urwaldherz', 3900, 'Fünf Ranken packen sogar Wackelpuddings und Puddingberge.')] },
-      { name: 'Blütenheilung', ups: [U('Morgentau', 200, 'Bringt 1 Leben je Runde.'), U('Duftblüte', 350, 'Affen im Kreis schießen 8 % schneller.'), U('Blütenregen', 760, 'Blüten nehmen 2 Schichten. Sie treffen und enttarnen auch getarnte Gelees.'), U('Heilgarten', 2700, 'Bringt 6 Leben und 200 Münzen je Runde.'), U('Mutter der Blüten', 7400, 'Bringt 20 Leben je Runde. Affen im Kreis: 25 % schneller, 2 Schichten mehr.')] },
+      { name: 'Blütenheilung', ups: [U('Morgentau', 200, 'Bringt 1 Leben je Runde.'), U('Duftblüte', 350, 'Affen im Kreis schießen 8 % schneller.'), U('Blütenregen', 760, 'Blüten nehmen 2 Schichten. Sie treffen und enttarnen auch getarnte Gelees.'), U('Heilgarten', 2700, 'Bringt 6 Leben und 130 Münzen je Runde.'), U('Mutter der Blüten', 7400, 'Bringt 20 Leben je Runde. Affen im Kreis: 25 % schneller, 2 Schichten mehr.')] },
     ],
   },
   titan: {
@@ -98,15 +98,15 @@ export const WALD_B = {
     s.I = tk(I); return s;
   },
   brauer(a, b, c) {
-    const s = { kind: 'flasche', dt: H, bx: 1, see: false, R: 165, D: a >= 1 ? 2 : 1, first: 0, shots: [0], F: b >= 1 ? 52 : 38, Z: b >= 1 ? 8 : 4, trank: null, kessel: null, frosch: 0, geld: c >= 1 ? 50 : 0, loest: c >= 2, gold: null, stein: null }; let I = 1.15;
+    const s = { kind: 'flasche', dt: H, bx: 1, see: false, R: 165, D: a >= 1 ? 2 : 1, first: 0, shots: [0], F: b >= 1 ? 52 : 38, Z: b >= 1 ? 8 : 4, trank: null, kessel: null, frosch: 0, geld: c >= 1 ? 30 : 0, loest: c >= 2, gold: null, stein: null }; let I = 1.15;
     if (a >= 2) s.trank = st(a - 2, { n: 1, Z: 2, mehr: 0, eil: 0 }, { n: 1, Z: 2, mehr: 1, eil: 0 }, { n: 2, Z: 3, mehr: 1, eil: .15 }, { immer: 1, Z: 4, mehr: 2, eil: .3 }); if (a >= 3) s.D = a >= 5 ? 6 : a >= 4 ? 4 : 3; if (a >= 5) { s.R = 185; I = .9; }
     if (s.trank && !s.trank.immer) Object.assign(s.trank, { t: tk(8), gap: tk(8) });
     if (b >= 2) s.shots = [0, tk(.14)]; if (b >= 3) s.kessel = { gap: tk(b >= 5 ? .35 : .55), Z: b >= 5 ? 9 : 5, D: st(b - 3, 1, 3, 7) }; if (b >= 4) { s.D = 4; I = .85; } if (b >= 5) { s.D = 7; s.bx = 3; s.F = 70; s.Z = 14; I = .6; s.frosch = 10; }
-    if (c >= 3) s.gold = { klein: 1, gross: c >= 4 ? 1 : 0 }; if (c >= 4) { s.D = 5; I *= .8; } if (c >= 5) { s.D = 8; s.F += 14; s.Z += 5; s.stein = { gap: tk(12), m: 300, max: 13 }; }
+    if (c >= 3) s.gold = { klein: 1, gross: c >= 4 ? 1 : 0 }; if (c >= 4) { s.D = 5; I *= .8; } if (c >= 5) { s.D = 8; s.F += 14; s.Z += 5; s.stein = { gap: tk(12), m: 200, max: 13 }; }
     s.I = tk(I); return s;
   },
   ranke(a, b, c) {
-    const s = { kind: 'dorn', dt: S, bx: 1, see: c >= 3, open: c >= 3, R: 160, D: a >= 1 ? 2 : 1, first: 0, shots: [0], n: a >= 2 ? 7 : 3, slow: b >= 1 ? { f: .3, t: tk(1.4) } : null, hecke: null, greif: null, leben: [0, 1, 1, 1, 6, 20][c], geld: c >= 4 ? 200 : 0, duft: c >= 5 ? { eil: .25, mehr: 2 } : c >= 2 ? { eil: .08, mehr: 0 } : null }; let I = .85;
+    const s = { kind: 'dorn', dt: S, bx: 1, see: c >= 3, open: c >= 3, R: 160, D: a >= 1 ? 2 : 1, first: 0, shots: [0], n: a >= 2 ? 7 : 3, slow: b >= 1 ? { f: .3, t: tk(1.4) } : null, hecke: null, greif: null, leben: [0, 1, 1, 1, 6, 20][c], geld: c >= 4 ? 130 : 0, duft: c >= 5 ? { eil: .25, mehr: 2 } : c >= 2 ? { eil: .08, mehr: 0 } : null }; let I = .85;
     if (b >= 2) s.R += 40;
     if (a >= 3) s.hecke = { n: a >= 5 ? 3 : 1, D: st(a - 3, 2, 4, 10), bx: a >= 5 ? 3 : 1, L: st(a - 3, 34, 40, 62), gap: tk(.35), stiche: st(a - 3, 110, 320, 1e9), nach: tk(a >= 4 ? 2 : 5) }; if (a >= 4) { s.D = 3; I = .75; } if (a >= 5) { s.D = 5; s.R += 30; s.dt = 0; }
     if (b >= 3) s.greif = { n: st(b - 3, 1, 3, 5), max: st(b - 3, 10, 11, 13), t: tk(st(b - 3, .8, .65, .55)), frei: tk(st(b - 3, .7, .5, .35)) }; if (b >= 4) s.D = Math.max(s.D, 2); if (b >= 5) { s.R += 40; s.D = 4; }

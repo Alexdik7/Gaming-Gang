@@ -78,7 +78,7 @@ export const wald = {
     for (const q of this.area(x, y, st.F, st.Z, g, null, st)) { if (st.loest) { this.peel(q); if (q.c === 10) this.hit(q, q.hp, t, { by: 'hitze', dt: 0 }); } if (st.gold && !q.dead) { q.gold = t; q.goldG = st.gold.gross; } this.hit(q, st.D, t, { by: 'hitze', dt: st.dt, bx: st.bx }); }
   },
   // Platzt ein vergoldetes Gelee ganz oder verliert seine Hülle, zahlt es extra
-  zahlt(g, c) { const t = g.gold; if (!this.towers.includes(t)) return; const B = GELS[c].big || 0; if (B) { g.gold = null; if (g.goldG) { const m = this.verdient(t, 40 * B * B); this.emit('goldig', { x: g.x, y: g.y, m }); } } else { g.gold = null; t.goldn = (t.goldn || 0) + 1; this.verdient(t, 1); if (t.goldn % 6 === 0) this.emit('goldig', { x: g.x, y: g.y, m: 6, klein: 1 }); } },
+  zahlt(g, c) { const t = g.gold; if (!this.towers.includes(t)) return; const B = GELS[c].big || 0; if (B) { g.gold = null; if (g.goldG) { const m = this.verdient(t, 30 * B * B); this.emit('goldig', { x: g.x, y: g.y, m }); } } else { g.gold = null; t.goldn = (t.goldn || 0) + 1; this.verdient(t, 1); if (t.goldn % 6 === 0) this.emit('goldig', { x: g.x, y: g.y, m: 6, klein: 1 }); } },
   brauen(t, T) {
     const st = t.st, K = st.trank, Q = st.kessel, P = st.stein;
     if (K && !K.immer && (t.trz = (t.trz || 0) - 1) <= 0) { const L = this.towers.filter(o => o !== t && !(o.st.ruhig && o.st.kind !== 'falle') && !(o.trank > T + 5) && d2(o.x, o.y, t.x, t.y) <= st.R ** 2).sort((a, b) => (a.trankN || 0) - (b.trankN || 0) || b.paid - a.paid || a.id - b.id).slice(0, K.n); t.trz = L.length ? K.gap : 10; for (const o of L) { o.trank = T + K.t; o.trk = K; o.trankN = (o.trankN || 0) + 1; this.setze(o); this.emit('trank', { t, o, dur: K.t }); } }

@@ -12,7 +12,7 @@ export const FORMS = {
   schemen: { name: 'Mitternachtsschatten', from: 'schatten', cost: 3200, col: '#5a4bd6', info: 'Greift aus jedem Schatten an, überall auf der Karte.', tat: 'Schlägt überall auf der Karte zu',
     looks: ['Trifft vier Gelees zugleich, egal wo sie sind.', 'Zwei Schattenkopien: zwei Ziele mehr.', 'Mondmaske: Jeder Treffer enttarnt und löst Zuckerguss.', 'Vier Schattenarme: zwei Ziele mehr, Fähigkeiten sind schneller wieder bereit.', 'Zehn Klingen kreisen um ihn und zerschneiden alles in der Nähe.'] },
   admiral: { name: 'Gezeitenadmiral', from: 'kapitaen', cost: 4200, col: '#1fb8c9', wo: 'see', info: 'Fährt auf seiner eigenen Welle, begleitet von einer kleinen Flotte. Bringt jede Runde Münzen.', tat: 'Seine Flotte schießt rundherum',
-    looks: ['Breitseite mit Beibooten, dazu 1.600 Münzen je Runde.', 'Zwei Delfine springen in die dichteste Menge.', 'Der Seedrache am Bug beißt den Stärksten in Reichweite.', 'Sechs goldene Kanonen je Seite, Fähigkeiten sind schneller wieder bereit.', 'Das Schiff schwebt: größere Reichweite, der Drache beißt doppelt so oft.'] },
+    looks: ['Breitseite mit Beibooten, dazu 1.000 Münzen je Runde.', 'Zwei Delfine springen in die dichteste Menge.', 'Der Seedrache am Bug beißt den Stärksten in Reichweite.', 'Sechs goldene Kanonen je Seite, Fähigkeiten sind schneller wieder bereit.', 'Das Schiff schwebt: größere Reichweite, der Drache beißt doppelt so oft.'] },
   koloss: { name: 'Werkstattkoloss', from: 'bastler', cost: 3600, col: '#c77a34', info: 'Eine laufende Werkstatt, die ständig Riesengeschütze baut. Alle Affen im Kreis sind schneller.', tat: 'Baut Riesengeschütze, treibt Nachbarn an',
     looks: ['Nagelt um sich und baut laufende Riesengeschütze.', 'Kran und Förderband: baut doppelt so schnell.', 'Riesenhammer: schlägt in die dichteste Menge und hält sie fest.', 'Kleine Bastelroboter: Nachbarn sind 35 % schneller, Fähigkeiten eher wieder bereit.', 'Herz aus Gelee: baut drei Geschütze auf einmal.'] },
   falke: { name: 'Himmelsfalke', from: 'doppel', cost: 4500, col: '#ffb52e', info: 'Halb Flugzeug, halb Vogel. Er landet nie und sieht alles.', tat: 'Kreist und wirft Früchte',
@@ -58,7 +58,7 @@ export const FORM = {
   admiral(g) {
     const s = look(g), n = kraft(g);
     return { kind: 'boot', dt: 0, see: true, bx: 2, R: 320 + s * 14 + (s >= 4 ? 50 : 0) + Math.round(g * .5), I: tk(.6), grad: g, look: s, D: n(9), n: 26 + s * 2, shots: [0], neben: { n: 6 + s, D: n(18) }, traube: { n: 8, D: n(6), dt: 0, dot: { D: n(3), n: 2, gap: tk(.6) } },
-      kan: { every: s >= 3 ? 1 : 2, n: s >= 3 ? 6 : 6, D: n(21), F: 78, Z: 20 + s * 4, bx: 6, dt: 0, pre: 0, see: true, bord: 5 }, geld: 1600, rabatt: .1, doppelt: true,
+      kan: { every: s >= 3 ? 1 : 2, n: s >= 3 ? 6 : 6, D: n(21), F: 78, Z: 20 + s * 4, bx: 6, dt: 0, pre: 0, see: true, bord: 5 }, geld: 1000, rabatt: .1, doppelt: true,
       delfin: s >= 1 ? { I: tk(1.8), n: 2, st: { dt: 0, see: true, bx: 3, pre: 0, F: 74, D: n(26), Z: 24, art: 'delfin' } } : null, biss: s >= 2 ? { I: tk(s >= 4 ? 1.1 : 2.2), D: n(110), bx: 5 } : null,
       breit: { n: 60, gap: tk(.1), st: { dt: 0, see: true, bx: 6, pre: 0, F: 74, D: n(26), Z: 20 } }, drache: { D: n(3600), t: tk(1.2) } };
   },
@@ -66,7 +66,7 @@ export const FORM = {
     const s = look(g), n = kraft(g), riese = f => ({ kind: 'nut', dt: 0, see: true, bx: 4, D: n(14) * f, first: 0, sec: { F: 58, D: n(8) * f, n: 4 }, crit: null, I: tk(.45), R: 210, shots: [0] });
     return { kind: 'koloss', see: true, dt: 0, bx: 3, R: 235 + s * 12 + Math.round(g * .4), I: tk(.5), grad: g, look: s, n: 6 + s, nagel: { dt: 0, see: true, bx: 3, D: n(20), first: 0, crit: null, sec: { F: 50, D: n(12), n: 3 + s }, halt: tk(.3) },
       hammer: s >= 2 ? { every: 3, dt: 0, see: true, bx: 6, pre: 0, F: 104 + s * 6, D: n(56), Z: 34, stop: tk(.6), art: 'hammer' } : null,
-      bau: { I: tk(s >= 1 ? 2.6 : 5.2), T: tk(20), n: s >= 4 ? 3 : 2, G: { riese: riese(1) }, L: ['riese'] }, dampf: s >= 3 ? .35 : .25, geld: 300, gross: { n: 8, t: tk(24), st: riese(2) }, strom: tk(8) };
+      bau: { I: tk(s >= 1 ? 2.6 : 5.2), T: tk(20), n: s >= 4 ? 3 : 2, G: { riese: riese(1) }, L: ['riese'] }, dampf: s >= 3 ? .35 : .25, geld: 200, gross: { n: 8, t: tk(24), st: riese(2) }, strom: tk(8) };
   },
   falke(g) {
     const s = look(g), n = kraft(g);

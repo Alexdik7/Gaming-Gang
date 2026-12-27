@@ -1,11 +1,15 @@
 // Baukasten: sammelt einfache Formen zu EINER Geometrie je Figur (Farbe, Glanz, Leuchten und Gelenk pro Eckpunkt).
 import * as THREE from 'three';
+import { leicht, LEICHT } from './leicht.js';
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), C = new THREE.Color(), v = new THREE.Vector3(), n3 = new THREE.Matrix3();
-const SPH = [new THREE.SphereGeometry(1, 22, 15), new THREE.SphereGeometry(1, 13, 9)], SPL = [new THREE.SphereGeometry(1, 12, 8), new THREE.SphereGeometry(1, 7, 5)], CYL = {}, TOR = {};
+const SPH = [new THREE.SphereGeometry(1, 22, 15), new THREE.SphereGeometry(1, 13, 9)], SPL = [new THREE.SphereGeometry(1, 12, 8), new THREE.SphereGeometry(1, 7, 5)], CYL = {}, TOR = {}, KUG = {};
+// Karte: so viele Ecken, dass ein Kreis vom Radius r höchstens einen halben Bildpunkt vom runden abweicht
+const eck = (r, max, fein = 1) => Math.max(4, Math.min(max, Math.ceil(Math.PI / Math.acos(Math.max(.3, 1 - LEICHT.bogen * fein / Math.max(r, .001))))));
+const kugel = (r, max, fein) => { const n = eck(r, max, fein), h = Math.max(3, Math.round(n * .64)); return KUG[n + '|' + h] ||= new THREE.SphereGeometry(1, n, h); };
 
 export class Kit {
   // tausch = Farbtausch eines Kostüms, grob = Kostümteile auf der Karte mit wenigen Flächen (dort ist die Figur nur 60 Punkte hoch)
-  constructor(lod = 0) { this.lod = lod; this.P = []; this.N = []; this.C = []; this.J = []; this.G = []; this.I = []; }
+  constructor(lod = 0, fein = 1) { this.lod = lod; this.fein = fein; /* unter 1: große Figuren wie die Endformen */ this.P = []; this.N = []; this.C = []; this.J = []; this.G = []; this.I = []; }
   // Rohdaten anhängen: geo mit Matrix m, Farbe, Gelenk j, Glanz g, Leuchten e
   geo(j, geo, m, col, o = {}) {
     const F = this.tausch; if (F) { const f = h => F[j + h] || F[h] || h; if (o.col2) o = { ...o, col2: F[col + '/' + o.col2] || f(o.col2) }; col = f(col); } // Kostüm: Farbe gegen Farbe, auf Wunsch nur an einem Gelenk oder nur in einem Verlauf
@@ -18,16 +22,16 @@ export class Kit {
     return this;
   }
   mat(pos, rot, s) { E.set(...(rot || [0, 0, 0])); Q.setFromEuler(E); return M.compose(V(pos), Q, V(s)); }
-  ball(j, col, pos, r, o = {}) { const s = typeof r === 'number' ? [r, r, r] : r; return this.geo(j, (o.lo || this.grob || Math.max(...s) < .128 ? SPL : SPH)[this.lod], this.mat(pos, o.rot, s), col, o); }
+  ball(j, col, pos, r, o = {}) { const s = typeof r === 'number' ? [r, r, r] : r; const R = Math.max(...s), lo = o.lo || this.grob || R < .128; return this.geo(j, this.lod && LEICHT.bogen ? kugel(R, lo ? 7 : 13, this.fein) : (lo ? SPL : SPH)[this.lod], this.mat(pos, o.rot, s), col, o); }
   // Kugelschale mit Öffnung nach vorn (Weste, Schürze): arc = Breite der Öffnung, th = [oben, unten] 0…1
   shell(j, col, pos, s, arc, th = [0, 1], o = {}) { const g = new THREE.SphereGeometry(1, this.lod ? 16 : 26, this.lod ? 8 : 12, -Math.PI * 1.5 + arc / 2, Math.PI * 2 - arc, th[0] * Math.PI, (th[1] - th[0]) * Math.PI); return this.geo(j, g, this.mat(pos, o.rot, s), col, o); }
-  cyl(j, col, pos, r1, r2, h, o = {}) { const k = r1.toFixed(3) + '|' + r2.toFixed(3) + '|' + h.toFixed(3) + (o.open ? 'o' : '') + (o.seg || 18); const g = CYL[k] ||= new THREE.CylinderGeometry(r2, r1, h, o.seg || 18, 1, !!o.open); return this.geo(j, g, this.mat(pos, o.rot, o.s || [1, 1, 1]), col, o); }
+  cyl(j, col, pos, r1, r2, h, o = {}) { const N = this.lod && LEICHT.bogen && !(o.seg < 9) ? eck(Math.max(r1, r2), o.seg || 18, this.fein) : o.seg || 18, k = r1.toFixed(3) + '|' + r2.toFixed(3) + '|' + h.toFixed(3) + (o.open ? 'o' : '') + N; const g = CYL[k] ||= new THREE.CylinderGeometry(r2, r1, h, N, 1, !!o.open); return this.geo(j, g, this.mat(pos, o.rot, o.s || [1, 1, 1]), col, o); }
   cone(j, col, pos, r, h, o = {}) { return this.cyl(j, col, pos, r, .001, h, { seg: 10, ...o }); }
   spike(j, col, base, dir, r, h, o = {}) { const d = V(dir).normalize(), p = V(base).addScaledVector(d, h / 2); Q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); const g = CYL['s' + r + h + (o.seg || 9)] ||= new THREE.CylinderGeometry(.001, r, h, o.seg || 9, 1); return this.geo(j, g, M.compose(p, Q, V([1, 1, 1])), col, o); }
-  ring(j, col, pos, R, r, o = {}) { const k = R.toFixed(3) + '|' + r.toFixed(3) + this.lod + (this.grob ? 'g' : ''), g = TOR[k] ||= new THREE.TorusGeometry(R, r, this.grob ? 4 : this.lod ? 6 : 8, this.grob ? R > .15 ? 14 : 8 : this.lod ? 18 : 28); return this.geo(j, g, this.mat(pos, o.rot, o.s || [1, 1, 1]), col, o); }
+  ring(j, col, pos, R, r, o = {}) { const B = this.lod && LEICHT.bogen, A = B ? eck(r, this.grob ? 4 : 6, this.fein) : this.grob ? 4 : this.lod ? 6 : 8, D = B ? Math.max(8, eck(R + r, this.grob ? 14 : 18, this.fein)) : this.grob ? R > .15 ? 14 : 8 : this.lod ? 18 : 28, g = TOR[R.toFixed(3) + '|' + r.toFixed(3) + '|' + A + '|' + D] ||= new THREE.TorusGeometry(R, r, A, D); return this.geo(j, g, this.mat(pos, o.rot, o.s || [1, 1, 1]), col, o); }
   // Schlauch durch Punkte mit Radiusverlauf, flat drückt ihn platt (Blätter, Haarbüschel, Schwanz)
   tube(j, col, pts, rad, o = {}) {
-    const cv = new THREE.CatmullRomCurve3(pts.map(V)), S = this.lod ? Math.max(2, Math.round((o.seg || 10) * (this.grob ? .45 : .65))) : o.seg || 10, K = this.lod ? Math.min(this.grob ? 4 : 6, o.ring || 7) : o.ring || 7, flat = o.flat ?? 1, P = [], N = [], I = [], fr = o.up ? null : cv.computeFrenetFrames(S, false), up = o.up && V(o.up);
+    const cv = new THREE.CatmullRomCurve3(pts.map(V)), S = this.lod ? Math.max(2, Math.round((o.seg || 10) * (this.grob ? .45 : .65))) : o.seg || 10, K = this.lod ? eck(LEICHT.bogen ? Math.max(...[0, .3, .6, 1].map(u => typeof rad === 'function' ? rad(u) : Array.isArray(rad) ? rad[0] + (rad[1] - rad[0]) * u : rad)) : 9, Math.min(this.grob ? 4 : 6, o.ring || 7), this.fein) : o.ring || 7, flat = o.flat ?? 1, P = [], N = [], I = [], fr = o.up ? null : cv.computeFrenetFrames(S, false), up = o.up && V(o.up);
     for (let i = 0; i <= S; i++) {
       const u = i / S, c = cv.getPointAt(u), t = cv.getTangentAt(u), r = Math.max(.001, typeof rad === 'function' ? rad(u) : Array.isArray(rad) ? rad[0] + (rad[1] - rad[0]) * u : rad); let a, b; if (up) { a = new THREE.Vector3().crossVectors(up, t).normalize(); b = new THREE.Vector3().crossVectors(t, a).normalize(); } else { a = fr.normals[i]; b = fr.binormals[i]; }
       for (let k = 0; k < K; k++) { const w = k / K * Math.PI * 2, x = Math.cos(w), y = Math.sin(w); P.push(c.x + a.x * x * r + b.x * y * r * flat, c.y + a.y * x * r + b.y * y * r * flat, c.z + a.z * x * r + b.z * y * r * flat); const nx = a.x * x * flat + b.x * y, ny = a.y * x * flat + b.y * y, nz = a.z * x * flat + b.z * y, l = Math.hypot(nx, ny, nz) || 1; N.push(nx / l, ny / l, nz / l); }
@@ -47,7 +51,7 @@ export class Kit {
   // Lachender Mund auf einer Ellipsoid-Fläche: Zähne, Rachen, Zunge
   // Loft zwischen Ellipsen: rings = [[y, rx, rz, dz]]
   loft(j, col, pos, rings, o = {}) {
-    const n = 26, P = [], I = []; rings.forEach(([y, rx, rz, dz = 0]) => { for (let i = 0; i < n; i++) { const w = i / n * Math.PI * 2; P.push(Math.cos(w) * rx, y + (o.tilt ? Math.sin(w) * o.tilt * (y > 0 ? 1 : 0) : 0), Math.sin(w) * rz + dz); } });
+    const n = this.lod && LEICHT.bogen ? Math.max(10, eck(Math.max(...rings.map(q => Math.max(q[1], q[2]))), 26, this.fein)) : 26, P = [], I = []; rings.forEach(([y, rx, rz, dz = 0]) => { for (let i = 0; i < n; i++) { const w = i / n * Math.PI * 2; P.push(Math.cos(w) * rx, y + (o.tilt ? Math.sin(w) * o.tilt * (y > 0 ? 1 : 0) : 0), Math.sin(w) * rz + dz); } });
     for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < n; i++) { const a = k * n + i, b = k * n + (i + 1) % n; I.push(a, a + n, b, b, a + n, b + n); } const t = (rings.length - 1) * n; for (let i = 1; i < n - 1; i++) I.push(t, t + i + 1, t + i);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return this.geo(j, g, this.mat(pos, o.rot, [1, 1, 1]), col, o);
   }
@@ -57,6 +61,7 @@ export class Kit {
     return this;
   }
   build(skin = true) {
+    if (skin && this.lod) return leicht(this.P, this.N, this.C, this.G, this.J, this.I, LEICHT.zelle * this.fein); // Karte: sparsam, Menü und Vorschaubilder: volle Feinheit
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.C, 3)); g.setAttribute('aM', new THREE.Float32BufferAttribute(this.G, 2));
     if (skin) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.J, 4)); const w = new Float32Array(this.J.length); for (let i = 0; i < w.length; i += 4) w[i] = 1; g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4)); }
     g.setIndex(this.I); return g;
