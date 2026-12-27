@@ -2,6 +2,24 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.35.0: Lassowerfer und Taucher
+
+Ein einzelner Affe am besten Platz gegen die Runden 32, 42 und 52 auf Mittel. Die Zahl sagt, wie viel Prozent der Schichten er aufhält. Erste Zahl je Feld: Hauptpfad A, B, C.
+
+| Affe | Stufe 3 | Stufe 4 | Stufe 5 |
+|---|---|---|---|
+| Lassowerfer | 20 / 5 / 23 | 56 / 29 / 38 | 87 / 100 / 65 |
+| Taucher (Strand) | 33 / 36 / 37 | 61 / 69 / 56 | 92 / 100 / 100 |
+| Zwillenschütze | 35 / 12 / 45 | 54 / 27 / 57 | 77 / 65 / 87 |
+| Sternenmagier | 39 / 33 / 17 | 55 / 81 / 30 | 87 / 100 / 70 |
+| Schattenaffe | 34 / 8 / 26 | 57 / 11 / 59 | 96 / 32 / 84 |
+| Kapitän (Strand) | 23 / 28 / 8 | 56 / 50 / 8 | 84 / 85 / 8 |
+
+- Perlenregen war zu stark (Stufe 3: 56 Prozent). Perlen treffen jetzt ein Gelee weniger und nehmen eine Schicht weniger.
+- Der Lasso-Pfad wirkt hier schwach, weil er vor allem aufhält. Allein bringt das wenig, neben anderen Affen mehr.
+- Planer auf Mittel mit zwei neuen Affen: je Pfad 12 von 12 auf Lichtung und Strand, 11 von 12 am Fluss. Ohne sie genauso.
+- Planer auf Schwer mit zwei Lassowerfern: Pfad A 7 von 8, B 5 von 8, C 8 von 8 (ohne: 6 von 8). Der Steckbrief-Pfad bringt früh Geld und ist damit eine gute Wahl, aber teuer.
+
 ## v0.34.0: Glimmer, Rollo Walze, Mimi Schlummer
 
 Planer auf Mittel ohne Wissen, je 12 Partien (gleicher Aufruf wie unten):

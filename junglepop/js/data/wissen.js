@@ -9,7 +9,7 @@ export const levelOf = sp => { let l = 1; while (l < MAXL && sp >= lvEp(l + 1)) 
 // Goldnüsse für einen Sieg: beim ersten Mal voll, danach ein Viertel (mit „Zweiter Schatz“ die Hälfte). Schwerere Karten zahlen mehr, neue Medaillen mit „Medaillenglanz“ auch. W = Gelerntes
 const LOHN = { leicht: 100, mittel: 200, schwer: 300 }, STUFE = { Anfänger: 1, Fortgeschritten: 1.5, Schwer: 2, Experte: 2.5 };
 export const lohn = (M, diff, erst, W, regel) => Math.round((LOHN[diff] || 0) * (STUFE[M.stufe] || 1) * (erst ? regel && W?.has('v52') ? 1.5 : 1 : W?.has('v53') ? .5 : .25) / 5) * 5;
-export const DSCHUNGEL = new Set(['nuss', 'trommel', 'boeller', 'eis', 'zwille', 'honig']);
+export const DSCHUNGEL = new Set(['nuss', 'trommel', 'boeller', 'eis', 'zwille', 'honig', 'lasso']);
 export const AESTE = {
   dschungel: { name: 'Dschungel', info: 'Nüsse, Kiesel, Trommeln, Böller, Eis, Honig', col: '#58c93c' },
   technik: { name: 'Technik', info: 'Maschinen, Boote und Angler', col: '#2fb4ff' },

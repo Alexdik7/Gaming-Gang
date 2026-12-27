@@ -91,6 +91,7 @@ Zusammen sind es 20.
 12. Neue Figuren (Nutzer-Wunsch vom 27.12.: mehr Rollen wie bei Bloons TD 6, aber eigene Figuren): sechs Helden (Flocke, Oma Moos, Frieda Funke, Glimmer, Rollo Walze, Mimi Schlummer) und vier Affen (Taucher, Tierpfleger, Drachenflieger, Lassowerfer), dazu der Alchemist mit Kittel und Destille. Alles ausgedacht in `docs/BILDER-AUFTRAG-6.txt` (Bild 118 bis 130). Zeichnungen sind seit dem 27.12. da (`docs/vorlagen/118-…` bis `130-…`). Je Etappe zwei bis drei Figuren, Helden zuerst:
     - ✅ v0.33.0: Flocke, Oma Moos, Frieda Funke
     - ✅ v0.34.0: Glimmer, Rollo Walze, Mimi Schlummer (alle 16 Helden da)
-    - v0.35.0 und danach: Alchemist nach Bild 124, Taucher, Tierpfleger, Drachenflieger, Lassowerfer
+    - ✅ v0.35.0: Alchemist nach Bild 124, Taucher, Lassowerfer (24 Affen)
+    - v0.36.0: Tierpfleger, Drachenflieger
     - Offen: Kostüme für die neuen Figuren (dafür gibt es noch keine Zeichnung, der Laden zeigt sie deshalb nicht)
 13. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen

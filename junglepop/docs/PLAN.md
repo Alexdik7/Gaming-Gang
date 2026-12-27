@@ -27,7 +27,7 @@ Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode
 
 | Bloons TD 6 | Jungle Pop Defense |
 |---|---|
-| 26 Türme in 4 Klassen | 22 Affen in 4 Klassen |
+| 26 Türme in 4 Klassen | 24 Affen in 4 Klassen |
 | 3 Pfade × 5 Stufen, ein Pfad bis 5, ein zweiter bis 2 | gleich, das ist der Kern des Ausbaus |
 | Jede Stufe 5 nur einmal gleichzeitig auf der Karte | gleich, dadurch zählt die Auswahl |
 | Endform: drei Türme mit Stufe 5 verschmelzen, Grad 1–100, alle 20 Grade neues Aussehen | gleich, mit eigenen Endformen (Abschnitt 5) |
@@ -38,9 +38,9 @@ Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode
 | Leicht 40, Mittel 60, Schwer 80 Runden | gleich, Spielstand wird nach jeder Runde gesichert |
 | Sondermodi und Medaillen je Karte | gleich, mit eigenen Regeln |
 
-## 3. Die 22 Affen
+## 3. Die 24 Affen
 
-Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verändert die Figur sichtbar. Die Tabelle nennt die Richtung der Pfade. Namen, Wirkung und Aussehen aller 240 noch fehlenden Ausbauten, der neun weiteren Helden (Level 1–20) und der sieben weiteren Endformen stehen in `BILDER-AUFTRAG-2.txt`. Die Zahlen dort sind Startwerte, geprüft wird beim Bau.
+Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 360 Ausbauten. Jede Stufe verändert die Figur sichtbar. Die Tabelle nennt die Richtung der Pfade. Namen, Wirkung und Aussehen aller 240 noch fehlenden Ausbauten, der neun weiteren Helden (Level 1–20) und der sieben weiteren Endformen stehen in `BILDER-AUFTRAG-2.txt`. Die Zahlen dort sind Startwerte, geprüft wird beim Bau.
 
 ### Dschungel – günstig, solide Grundlage
 | Affe | Aufgabe | Pfad A | Pfad B | Pfad C |
@@ -51,6 +51,7 @@ Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verä
 | Böllerwerfer | Fläche | größere Explosion | Raketen gegen Große | Streuböller |
 | Eisverkäufer | Einfrieren | sprödes Eis | Schneesturm | Eiszapfen |
 | Honigsammler | Verlangsamen | ätzender Honig | Honigregen | Superkleber |
+| Lassowerfer | fängt und trifft | springende Hufeisen | Lasso und Sandwirbel | Steckbriefe bringen Münzen |
 
 ### Technik – Reichweite und Maschinen
 | Affe | Aufgabe | Pfad A | Pfad B | Pfad C |
@@ -61,6 +62,7 @@ Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verä
 | Wasserwerfer | Strahl folgt dem Finger | Druckstrahl | Raketenwerfer | Sperrfeuer |
 | Kapitän | nur auf Wasser | Schnellfeuer-Boot | Kanonen und Enterhaken | Handel bringt Geld |
 | Angler | am und auf Wasser | zieht Gelees zurück | Harpune gegen Große | Netze |
+| Taucher | nur auf Wasser | Fischtorpedos und Wale | Echolot, spornt alle am Wasser an | Perlen und Geld |
 
 ### Magie – stark und besonders
 | Affe | Aufgabe | Pfad A | Pfad B | Pfad C |

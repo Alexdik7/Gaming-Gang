@@ -55,7 +55,7 @@ export const helden = {
   c_pop({ id, x, y }) { const t = this.tower(id); if (t?.st.kind !== 'seil' || this.over()) return false; const p = this.popNah(t, x, y); if (!p) return false; const von = [t.ax, t.ay]; [t.ax, t.ay] = p; t.cool = Math.max(t.cool, tk(.5)); this.emit('pop', { t, von }); return true; },
 
   // ───── Fähigkeiten ─────
-  gGeht(id, o) { const F = id === 'bruell' ? 1.4 : id === 'schlaflied' ? 1 : 0; return !F || this.gels.some(g => !g.dead && d2(g.x, g.y, o.x, o.y) <= (o.st.R * F) ** 2 && (F > 1 || !GELS[g.c].big)); },
+  gGeht(id, o) { if (id === 'rodeo') return this.gels.some(g => !g.dead && GELS[g.c].big); const F = id === 'bruell' ? 1.4 : id === 'schlaflied' ? 1 : 0; return !F || this.gels.some(g => !g.dead && d2(g.x, g.y, o.x, o.y) <= (o.st.R * F) ** 2 && (F > 1 || !GELS[g.c].big)); },
   gAbil(id, t, L) {
     const T = this.tick, st = t.st;
     if (id === 'bruell') { const dur = tk(L >= 14 ? 4.5 : 3), R = st.R * 1.4; for (const g of this.inRange(t.x, t.y, R)) { const d = GELS[g.c].big ? Math.round(dur / 3) : dur; if (!g.zug) { g.stopT = Math.max(g.stopT, T + d); g.guardT = Math.max(g.guardT, g.stopT + tk(BAL.stopGuard)); } g.angst = T + d + tk(4); } this.emit('bruell', { t, R, dur }); return true; }
