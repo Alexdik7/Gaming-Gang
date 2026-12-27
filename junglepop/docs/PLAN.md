@@ -19,7 +19,7 @@ Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode
 | Ablauf | Nach jedem Schritt spielbar und online |
 | Bilder | Du erstellst mit ChatGPT Figuren-Entwürfe und Titelbild, Texte dazu in `CHATGPT-AUFTRAG.txt` |
 
-**Nicht gewählt und deshalb nicht eingeplant:** Boss-Modus, Tagesaufgabe, Testplatz, Endlosmodus.
+**Nicht gewählt und deshalb nicht eingeplant:** Boss-Modus, Tagesaufgabe, Testplatz. (Der Endlosmodus war zuerst auch abgewählt, seit v0.32.0 gibt es auf Wunsch des Nutzers das freie Spiel nach dem Sieg.)
 
 **Grenze:** Von Bloons TD 6 übernehmen wir Spielregeln und Aufbau. Namen, Figuren, Bilder, Töne, Texte und Karten sind eigene.
 
@@ -68,7 +68,7 @@ Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verä
 | Sternenmagier | Zauberschüsse | Sternengeschosse | Kometenfeuer | Mondschatten, erweckt Gelees |
 | Blitzschamane | Kettenblitz | Gewitter | Kugelblitz | Zorn, wird bei Gefahr stärker |
 | Schattenaffe | schnell, sieht Getarnte | Wurfsterne | Sabotage | Haftladungen |
-| Braumeister | stärkt Nachbarn | Kraftgebräu | Verwandlung | Gelee zu Gold |
+| Alchemist | stärkt Nachbarn | Kraftgebräu | Verwandlung | Gelee zu Gold |
 | Rankenflüsterer | Pflanzen auf dem Weg | Dornen | Würgeranken | Blütenheilung |
 | Titan-Gorilla | teuer, extrem stark | Sonnenfäuste | Maschinenrüstung | Nachtwächter |
 
@@ -121,7 +121,7 @@ Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 330 Ausbauten. Jede Stufe verä
 | Himmelsfalke | Doppeldecker | Kreist und wirft Früchte | Sturzflug, Morgenröte |
 | Hüter des ersten Eises | Eisverkäufer | Friert alles ein, auch Brocken | Stillstand, Polarlicht |
 
-**Wichtig für die Balance:** In Bloons entstehen Endformen oft erst nach dem eigentlichen Sieg im freien Weiterspielen. Einen Endlosmodus gibt es bei uns nicht. Deshalb müssen Kosten und Einnahmen so passen, dass eine Endform auf Schwer etwa ab Runde 60–65 erreichbar ist. Das wird mit simulierten Partien geprüft.
+**Wichtig für die Balance:** In Bloons entstehen Endformen oft erst nach dem eigentlichen Sieg im freien Weiterspielen. Das freie Spiel gibt es bei uns seit v0.32.0 auch, die Endformen sollen aber schon vor dem Sieg erreichbar sein. Deshalb müssen Kosten und Einnahmen so passen, dass eine Endform auf Schwer etwa ab Runde 60–65 erreichbar ist. Das wird mit simulierten Partien geprüft.
 
 ## 6. Die 10 Helden
 
@@ -188,7 +188,7 @@ Jeder Schritt wird getestet, veröffentlicht und ist auf dem iPhone spielbar.
    - ✅ Etappe 2 (v0.12.0): Baumhausdorf (Hindernisse), Alter Tempel (Mauern) und Pilzwald (zwei Wege), sieben Sonderregeln und Medaillen
    - ✅ Etappe 3 (v0.13.0): Mambo mit Laden (acht Gegenstände) und Echo mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, Wissens-Ast „Helfer“ (sieben Felder)
 7. ✅ **Restliche Affen und Helden:** 6 Affen, 4 Helden, 3 Karten (Zeichnungen: Bild 28–37)
-   - ✅ Etappe 1 (v0.14.0): Zwillenschütze, Honigsammler, Blitzschamane, Braumeister, Rankenflüsterer und Titan-Gorilla mit allen 90 Ausbauten und sechs Fähigkeiten
+   - ✅ Etappe 1 (v0.14.0): Zwillenschütze, Honigsammler, Blitzschamane, Alchemist, Rankenflüsterer und Titan-Gorilla mit allen 90 Ausbauten und sechs Fähigkeiten
    - ✅ Etappe 2 (v0.15.0): Bruno Brocken, Suri, Luna, Pip und Pop mit je 20 Leveln, fünf Aussehen und zwei Fähigkeiten, Pop bekommt einen eigenen Platz
    - ✅ Etappe 3 (v0.16.0): Vulkanhang (Lava, Berg versperrt die Sicht), Nebelsumpf (Gelees im Nebel getarnt, Nebelblumen wegräumbar), Kristallhöhle (zwei Seiten, großer Kristall), Kartenwahl mit zehn Karten
    - Dazwischen auf Wunsch des Nutzers (Einzelheiten in `AUSBAU-PLAN.md`): ✅ v0.17.0 Goldnüsse je Runde, Helden freikaufen, Sofort-Affen · ✅ v0.18.0 Akademie mit Aufbaukurs · ✅ v0.19.0 Menü nach den Zeichnungen · ✅ v0.20.0 Meisterkurs (162 Felder) · danach neue Karten

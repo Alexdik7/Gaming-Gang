@@ -6,6 +6,7 @@ import { TECHNIK, HELFER, stats } from '../data/towers.js';
 import { HEROES } from '../data/heroes.js';
 import { DSCHUNGEL } from '../data/wissen.js';
 import { layers } from '../data/gels.js';
+import { eng, kern, zaeh } from '../data/frei.js';
 import { WALD } from '../data/wald.js';
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by), MAGIE = new Set(['stern', 'schatten', ...[...WALD].filter(k => !DSCHUNGEL.has(k))]);
 export const NAH = 130, BEDENK = tk(10);   // so nah stehen Freunde beieinander, so lange gilt die Bedenkzeit
@@ -35,7 +36,7 @@ export const akademie = {
     if (this.hat('fK')) for (const a of this.P.aus) { const s = this.P.bis(a) - 46, q = this.P.at(s, {}); this.haufen({ id: 0, type: 'falle', x: q.x, y: q.y, tiers: [0, 0, 0], st: stats('falle', [0, 0, 0]), pops: 0 }, s, 5, { saat: 1, reihe: 1, D: 1 }); this.emit('reihe', { x: q.x, y: q.y }); }
   },
   // Verlust am Ausgang: Weiches Moos und Zweite Luft
-  kostet(g) { const n = layers(g.c, g.fo, g.hp); return GELS[g.c].big && this.hat('v32') ? Math.ceil(n * .9) : n; },
+  kostet(g) { const n = eng(this.round) ? Math.ceil(kern(g.c, g.fo, GELS[g.c].big ? g.hp / zaeh(this.round) : g.hp)) : layers(g.c, g.fo, g.hp); return GELS[g.c].big && this.hat('v32') ? Math.ceil(n * .9) : n; },
   luft() { if (this.lives >= 10 || this.mal.luft || !this.hat('v31')) return; this.mal.luft = 1; this.heil(25); this.emit('luft', {}); },
   // Kleingeld: ein Gelee ist ganz weg
   zaehl(g) { this.klebt(g); if (!this.hat('v21')) return; if ((this.mal.gz = (this.mal.gz || 0) + 1) % 50 === 0) { this.geld(5); this.emit('klein', { x: g.x, y: g.y }); } },

@@ -1,4 +1,4 @@
-// Menü in 3D: das Dorf mit dem gewählten Helden, die Heldenhalle mit allen zehn und der Laden mit dem Drehpodest. Gezeichnet wird auf der Spielfläche,
+// Menü in 3D: das Dorf mit dem gewählten Helden, die Heldenhalle mit dem angetippten Helden und der Laden mit dem Drehpodest. Gezeichnet wird auf der Spielfläche,
 // solange keine Partie läuft. Maße in Bildschirmpunkten (y nach oben), die gemalten Bilder rechnen in ihren eigenen Punkten.
 import * as THREE from 'three';
 import { Monkey, lights } from './monkeys.js';
@@ -11,16 +11,15 @@ const BW = 1844, BH = 853, { min, max, sin, PI, random } = Math, klemm = (v, a =
 const BLATT = [[0, 0, 134, 139, 419, 0, .1, 1, 5.2], [138, 0, 129, 144, 330, 26, 0, .8, 4.4], [271, 0, 90, 77, 1299, 0, .9, 1, 5.8]];
 // Augen der drei Gelees im Bild: Mitte und Halbmesser, Farbe des Lids
 const AUGE = [['#e02222', '#b01016', [1437, 481, 17, 17, -.25], [1485.5, 468.5, 20, 18, -.2]], ['#9ad71c', '#6fae0c', [1566, 414, 17.5, 18, -.1], [1616.5, 411.5, 21, 19, .15]], ['#9c30dd', '#7a17b8', [1701.500, 387, 17, 16, .3], [1754, 373, 22, 18.5, -.35]]];
-// Podeste der Halle: x als Anteil der freien Breite, y als Anteil der Höhe, Größe, Reihe
-const POD = [[.085, .80, 1, 1], [.205, .93, 1, 1], [.055, .53, .86, 0], [.165, .60, .86, 0], [.275, .55, .86, 0], [.725, .55, .86, 0], [.835, .60, .86, 0], [.945, .53, .86, 0], [.795, .93, 1, 1], [.915, .80, 1, 1]];
 export const HOEHE = { pippop: 1.04, mambo: .8, echo: .86, kiko: 1.06 };   // breite und hohe Helden etwas kleiner, damit alle aufs Podest passen
 
 export class Menue {
   constructor(st) {
     this.st = st; const s = this.sc = new THREE.Scene(); s.background = new THREE.Color('#1f6b34'); lights(s); this.cam = new THREE.OrthographicCamera(0, 1, 1, 0, -2000, 2000); this.t = 0; this.art = ''; this.n = 0;
-    this.dunkel = new THREE.MeshBasicMaterial({ color: '#3b2210' }); this.G = { dorf: new THREE.Group(), halle: new THREE.Group(), laden: new THREE.Group(), feuer: new THREE.Group() }; this.traegt = () => false; for (const k in this.G) { this.G[k].visible = false; s.add(this.G[k]); }
+    this.dunkel = new THREE.MeshBasicMaterial({ color: '#3b2210' });   // Schattenbild für Affen, die im Sammelalbum noch fehlen (view.pics)
+    this.G = { dorf: new THREE.Group(), halle: new THREE.Group(), laden: new THREE.Group(), feuer: new THREE.Group() }; this.traegt = () => false; for (const k in this.G) { this.G[k].visible = false; s.add(this.G[k]); }
     const L = new THREE.TextureLoader(), T = n => new Promise((ja, nein) => L.load(`assets/${n}`, t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; ja(t); }, undefined, nein));
-    this.lade = { dorf: () => Promise.all([T('dorf.jpg'), T('blatt.webp')]).then(t => this.dorf(...t)), halle: () => Promise.all([T('halle.jpg'), T('podest.webp'), T('podest2.webp')]).then(t => this.halle(...t)), laden: () => T('laden.jpg').then(t => this.laden(t)), feuer: () => T('feuer.jpg').then(t => this.feuer(t)) }; this.da = {};
+    this.lade = { dorf: () => Promise.all([T('dorf.jpg'), T('blatt.webp')]).then(t => this.dorf(...t)), halle: () => Promise.all([T('halle.jpg'), T('podest.webp')]).then(t => this.halle(...t)), laden: () => T('laden.jpg').then(t => this.laden(t)), feuer: () => T('feuer.jpg').then(t => this.feuer(t)) }; this.da = {};
   }
   // Bereit, sobald die Bilder geladen sind. Schlägt es fehl, bleibt das gemalte Bild im Hintergrund stehen und der nächste Versuch lädt neu
   bereit(k) { return this.da[k] ||= this.lade[k]().then(() => { this.G[k].fertig = true; this.lage(); return true; }, () => { this.da[k] = null; return false; }); }
@@ -32,14 +31,13 @@ export class Menue {
     this.bl = BLATT.map(([x, y, w, h, X, Y, px, py, T], i) => { const m = this.flach(blatt, w, h, 300 + i, { aus: [x, y, w, h], dreh: [px, py] }); m.b = [X + w * px, Y + h * (1 - py), w, h, T]; G.add(m); return m; });
     this.lid = AUGE.map(([c, d, ...E], i) => { const k = document.createElement('canvas'); k.width = k.height = 64; const g = k.getContext('2d'); g.fillStyle = c; g.beginPath(); g.ellipse(32, 32, 31, 31, 0, 0, 7); g.fill(); g.strokeStyle = d; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(32, 25, 31, .55, PI - .55); g.stroke(); const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; const L = E.map(([x, y, a, b, r]) => { const m = this.flach(t, 1, 1, -1400, { dreh: [.5, 1] }); m.e = [x + sin(-r) * -b * 1.12, y - b * 1.12, a * 2.26, b * 2.26, r]; m.visible = false; G.add(m); return m; }); return { L, t: 1 + i * 1.7 + random() * 2 }; });
   }
-  halle(bild, gross, klein) {
-    const G = this.G.halle; this.hg = this.flach(bild, 1300, 601, -1500, { voll: 1 }); G.add(this.hg); this.pg = this.flach(gross, 1, 1, -200); G.add(this.pg); this.pk = POD.map(p => { const m = this.flach(klein, 1, 1, p[3] ? -500 : -900); G.add(m); return m; });
+  halle(bild, gross) {
+    const G = this.G.halle; this.hg = this.flach(bild, 1300, 601, -1500, { voll: 1 }); this.pg = this.flach(gross, 1, 1, -200); this.hs = this.flach(this.sT ||= this.schatten(), 1, 1, -150); G.add(this.hg, this.pg, this.hs);
   }
-  // Die zehn Figuren stehen nur da, solange man im Menü ist: vor der Partie wird ihr Speicher frei
-  auf() { if (this.H || !this.pk) return; this.wahl = -1; this.H = HERO_IDS.map((id, i) => { const f = this.figur(id); f.i = i; f.s = this.flach(this.sT ||= this.schatten(), 1, 1, -450); f.m.ph = i * 1.3; this.G.halle.add(f.g, f.s); return f; }); }
-  frei() { if (this.fF?.some(Boolean)) this.runde([]); for (const f of this.H || []) { this.G.halle.remove(f.g, f.s); f.m.dispose(); f.s.geometry.dispose(); f.s.material.dispose(); } this.H = null; }
+  // In der Halle steht nur der angetippte Held, vor der Partie wird sein Speicher frei
+  frei() { if (this.fF?.some(Boolean)) this.runde([]); const f = this.hf; if (f) { this.G.halle.remove(f.g); f.m.dispose(); this.hf = null; } }
   // Nach einem Besuch im Laden tragen die Figuren in Dorf und Halle, was jetzt angezogen ist
-  kleide() { for (const f of [this.hd, ...this.H || []]) if (f && !!f.m.ko !== this.traegt(f.id)) { f.m.ko = this.traegt(f.id); f.m.set(f.m.tiers); } }
+  kleide() { for (const f of [this.hd, this.hf]) if (f && !!f.m.ko !== this.traegt(f.id)) { f.m.ko = this.traegt(f.id); f.m.set(f.m.tiers); } }
   // ───── Laden: die gewählte Figur steht auf dem Drehpodest, der Finger dreht sie ─────
   laden(bild) { this.lg = this.flach(bild, 1300, 600, -1500, { voll: 1 }); this.ls = this.flach(this.sT ||= this.schatten(), 1, 1, -300); this.G.laden.add(this.lg, this.ls); }
   zeige(id, tiers = [0, 0, 0], ko = true) {
@@ -58,19 +56,12 @@ export class Menue {
   sitze() { const q = this.fq; return q && SCHILD.map(([x, y], i) => ({ x: q.x + x * q.s, y: q.y + y * q.s, b: 128 * q.s, h: 34 * q.s, fx: q.x + PLATZ[i][0] * q.s, fy: q.y + PLATZ[i][1] * q.s, fh: this.h * PLATZ[i][2] * 2.6 })); }
   // ───── Dorf ─────
   held(id, look = 0) { if (this.hd?.id === id && this.hd.look === look) return; if (this.hd) { this.G.dorf.remove(this.hd.g); this.hd.m.dispose(); } this.hd = this.figur(id); this.hd.look = look; if (look) this.hd.m.set([look, 0, 0]); this.G.dorf.add(this.hd.g); this.lage(); }
-  jubel() { const f = this.art === 'laden' ? this.lf : this.art === 'halle' ? this.H?.[this.wahl] : this.hd; if (f) { f.jub = 1.1; f.m.bounce('up'); } }
+  jubel() { const f = this.art === 'laden' ? this.lf : this.art === 'halle' ? this.hf : this.hd; if (f) { f.jub = 1.1; f.m.bounce('up'); } }
   // Wo steht der Held im Dorf? (fürs Antippen)
   ort() { const q = this.q; return q && this.hd ? { x: q.x, y: q.y, h: q.s * 2.5 } : null; }
   // ───── Halle ─────
-  waehle(i, sofort) {
-    if (this.wahl === i) return; const alt = this.H[this.wahl]; this.wahl = i; for (const f of [alt, this.H[i]]) if (f) { const o = f.p; f.von = o ? { ...o } : null; f.zu = this.platz(f); f.tt = sofort || !o ? 9 : 0; if (f.i !== i && f.look) { f.look = 0; f.m.set([0, 0, 0]); } } this.stoff(); if (!sofort) this.H[i].jub = -.3;
-  }
-  stufe(l) { const f = this.H[this.wahl]; if (f.look === l) return; f.look = l; f.m.set([l, 0, 0]); f.m.bounce('up'); this.stoff(); }
-  gesperrt(S) { this.zu = S; this.stoff(); }
-  stoff() { for (const f of this.H || []) f.m.m.material = this.zu?.has(f.id) && f.i !== this.wahl ? this.dunkel : this.st.mat; }
-  platz(f) { return f.i === this.wahl ? this.mitte : this.pl[f.i]; }
-  // Maße der Halle für die Knöpfe darüber (von oben gemessen)
-  orte() { return this.pl ? { pl: this.pl.map(p => ({ x: p.x, y: this.h - p.y, s: p.s, b: p.b })), mitte: { x: this.mitte.x, y: this.h - this.mitte.y, s: this.mitte.s, b: this.mitte.b } } : null; }
+  waehle(id, sofort) { if (this.hf?.id === id || !this.pg) return; this.frei(); const f = this.hf = this.figur(id); f.look = 0; f.tt = sofort ? 9 : 0; if (!sofort) f.jub = -.3; this.G.halle.add(f.g); }
+  stufe(l) { const f = this.hf; if (f.look === l) return; f.look = l; f.m.set([l, 0, 0]); f.m.bounce('up'); }
   // rand = {l, r}: was links und rechts für Knöpfe und Tafel frei bleiben muss
   lage(W = this.w, H = this.h, rand = this.rand || { l: 0, r: 0, t: 0, b: 0 }) {
     if (!W) return; this.w = W; this.h = H; this.rand = rand; const c = this.cam; c.right = W; c.top = H; c.updateProjectionMatrix();
@@ -88,10 +79,9 @@ export class Menue {
       const s = max(W / 1300, H / 600), ox = klemm((rand.x ?? 450 * s) - 452 * s, W - 1300 * s, 0), px = ox + PODEST[0] * s, py = (600 - PODEST[1]) * s; this.lg.scale.set(1300 * s, 600 * s, 1); this.lg.position.set(ox + 650 * s, 300 * s, -1500); this.podest = { x: px, y: H - py, b: PODEST[2] * 2 * s };
       const f = this.lf, g = min((H - rand.t - py) / 2.72, PODEST[2] * s * .74); this.ls.position.set(px, py, -300); this.ls.scale.set(g * 2.2, g * .62, 1); if (f) { f.g.position.set(px, py, 0); f.g.scale.setScalar(g * f.k); f.s = g * f.k; }
     }
-    if (this.pk) {
-      const A = W - rand.l - rand.r, mx = rand.l + A / 2, bw = min(A * .5, H * .74), bh = bw * 191 / 560, by = rand.b + H * .05; this.pg.scale.set(bw, bh, 1); this.pg.position.set(mx, by + bh / 2, -200); this.mitte = { x: mx, y: by + bh * .79, s: min(H * .222, A * .16), z: 0, b: bw };
-      const kb = klemm(A * .135, 54, 96), fr = H - rand.t; this.pl = POD.map(([x, y, g, v]) => { const b = kb * g; return { x: rand.l + x * A, y: rand.b * .6 + fr * (1 - y) + b * .22, s: b * .43, z: v ? -400 : -800, b }; }); this.pk.forEach((m, i) => { const p = this.pl[i]; m.scale.set(p.b, p.b * .48, 1); m.position.set(p.x, p.y - p.b * .1, m.position.z); });
-      const s = max(W / 1300, H / 601), w = 1300 * s, h = 601 * s; this.hg.scale.set(w, h, 1); this.hg.position.set(klemm(mx - .38 * w, W - w, 0) + w / 2, h / 2 - (h - H) * .3, -1500); for (const f of this.H || []) { f.p = f.von = null; f.zu = this.platz(f); f.tt = 9; }
+    if (this.pg) {
+      const A = W - rand.l - rand.r, mx = rand.l + A / 2, bw = min(A * 1.04, H * .74), bh = bw * 191 / 560, by = rand.b + H * .05; this.pg.scale.set(bw, bh, 1); this.pg.position.set(mx, by + bh / 2, -200); this.mitte = { x: mx, y: by + bh * .79, s: min((H - rand.t - by - bh * .79) / 2.95, A * .34) };
+      const s = max(W / 1300, H / 601), w = 1300 * s, h = 601 * s; this.hg.scale.set(w, h, 1); this.hg.position.set(klemm(mx - .5 * w, W - w, 0) + w / 2, h / 2 - (h - H) * .3, -1500);
     }
   }
   zeig(k) { if (this.art !== k) { if (this.art === 'laden') this.raeume(); this.kleide(); this.art = k; for (const g in this.G) this.G[g].visible = g === k; this.ruh = 0; } }
@@ -106,11 +96,11 @@ export class Menue {
       for (const f of this.fF) if (f) { f.m.lean.rotation.y = PLATZ[f.i][3] + (still ? 0 : sin(t * .6 + f.i) * .08); this.leben(f, still ? 1.2 : t, dt); }
     } else if (this.art === 'laden') {
       const f = this.lf; if (f) { if (!f.hand) { f.w += f.v * dt; f.v *= Math.exp(-dt * 4); if ((f.ruh -= dt) < 0 && !still) f.w += .55 * dt * min(1, -f.ruh); } this.leben(f, still ? 1.2 : t, dt); f.m.lean.rotation.y = f.w; }
-    } else for (const f of this.H || []) {
-      const Z = f.zu, o = f.von; let p = Z, sy = 1; if (f.tt < .3 && o) { const u = f.tt += dt; if (u < .05) { p = o; sy = 1 - u / .05 * .16; } else if (u < .25) { const e = (u - .05) / .2, w = e * e * (3 - 2 * e); p = { x: o.x + (Z.x - o.x) * w, y: o.y + (Z.y - o.y) * w + sin(e * PI) * this.h * .08, s: o.s + (Z.s - o.s) * w, z: 200, b: Z.b }; sy = 1.07; } else sy = 1 - sin((u - .25) / .05 * PI) * .12; }
-      f.p = p; const s = p.s * f.k; f.g.position.set(p.x, p.y, p.z); f.g.scale.set(s * (2 - sy) ** .5, s * sy, s); f.s.position.set(p.x, (p === Z || p === o ? p : Z).y, p.z - 45); f.s.scale.set(s * 1.9, s * .56, 1); f.s.renderOrder = f.s.position.z; f.m.lean.rotation.y = f.i === this.wahl ? .3 : (Z.x < this.mitte.x ? .5 : -.2); this.leben(f, still ? 1.2 : t, dt, f.i === this.wahl);
+    } else if (this.hf && this.mitte) {   // der Neue springt von oben aufs Podest und federt ab
+      const f = this.hf, Z = this.mitte; let y = 0, sy = 1; if (f.tt < .34) { f.tt += dt; const u = f.tt; if (u < .2) { y = (1 - (u / .2) ** 2) * this.h * .3; sy = 1.08; } else sy = 1 - sin((u - .2) / .14 * PI) * .14; }
+      const s = Z.s * f.k, n = 1 - y / this.h; f.g.position.set(Z.x, Z.y + y, 0); f.g.scale.set(s * (2 - sy) ** .5, s * sy, s); this.hs.position.set(Z.x, Z.y, -150); this.hs.scale.set(s * 1.9 * n, s * .56 * n, 1); f.m.lean.rotation.y = .3; this.leben(f, still ? 1.2 : t, dt);
     }
     this.st.r.render(this.sc, this.cam); return true;
   }
-  leben(f, t, dt, viel = true) { if (f.jub > 0) f.jub -= dt; else if (f.jub < 0) f.jub = min(0, f.jub + dt) || 1; const h = viel ? klemm(min(f.jub * 2.4, (1.1 - f.jub) * 8)) : 0; f.m.pose(t, viel ? dt : dt, 0, h); }
+  leben(f, t, dt) { if (f.jub > 0) f.jub -= dt; else if (f.jub < 0) f.jub = min(0, f.jub + dt) || 1; f.m.pose(t, dt, 0, klemm(min(f.jub * 2.4, (1.1 - f.jub) * 8))); }
 }

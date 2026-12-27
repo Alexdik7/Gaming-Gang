@@ -8,7 +8,6 @@ import { HEROES, needXp } from '../data/heroes.js';
 import { DSCHUNGEL } from '../data/wissen.js';
 import { TRUMPF } from '../data/meister.js';
 import { klasseOf } from '../data/regeln.js';
-import { layers } from '../data/gels.js';
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by), DICHT = 100, ALLEIN = 120, KIEL = 6;
 // Zusammenhängende Gewässer einer Karte: gleiche Nummer = dasselbe Wasser, 0 = Land. Raster aus Feldern zu 16 Punkten, einmal je Karte gerechnet.
 const SEEN = new Map(), Z = 16, gewaesser = M => {
@@ -64,7 +63,7 @@ export const meister = {
   trotzen() { if (this.trotz || this.rl < 10 || !this.hat('h41')) return; const HE = this.helden(); if (!HE.length) return; this.trotz = 1; for (const h of HE) { let n = 0; for (const k of ['cd', 'cd2']) if (h[k] > 0) { h[k] = 0; n++; } if (n) this.emit('trotz', { t: h }); } },
   // Rettende Hand: ein Gelee, das 5 Leben oder das letzte kosten würde, beginnt noch einmal von vorn. Liefert true, wenn es gerettet ist
   hand(g) {
-    if (this.mal.hand || !this.hat('h63')) return false; const h = this.helden()[0]; if (!h || layers(g.c, g.fo, g.hp) < Math.min(5, this.lives)) return false;
+    if (this.mal.hand || !this.hat('h63')) return false; const h = this.helden()[0]; if (!h || this.drin(g) < Math.min(5, this.lives)) return false;
     this.mal.hand = 1; g.s = this.P.von(g.s); g.rk = 0; this.emit('hand', { g, x: g.x, y: g.y, t: h }); this.P.at(g.s, g); return true;
   },
 
