@@ -93,5 +93,6 @@ Zusammen sind es 20.
     - ✅ v0.34.0: Glimmer, Rollo Walze, Mimi Schlummer (alle 16 Helden da)
     - ✅ v0.35.0: Alchemist nach Bild 124, Taucher, Lassowerfer (24 Affen)
     - ✅ v0.36.0: Drachenflieger und Tierpfleger (26 Affen, 78 Pfade, 390 Ausbauten). Damit sind alle Figuren aus Auftrag 6 im Spiel
-    - Offen: Kostüme für die neuen Figuren (dafür gibt es noch keine Zeichnung, der Laden zeigt sie deshalb nicht)
-13. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
+    - Entschieden vom Nutzer (27.12.): Die neuen Figuren brauchen keine Kostüme, „nicht jeder Affe braucht ein Kostüm“. Kein Auftrag dafür
+13. ✅ v0.37.0 (Nutzer-Wunsch vom 27.12.): Informationsleiste oben beim Antippen eines Affen, kurze Bewegung beim Freischalten einer Stufe mit EP, Schlösser im Ausbaufenster wieder klein
+14. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
