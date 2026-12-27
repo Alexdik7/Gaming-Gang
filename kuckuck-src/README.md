@@ -1,0 +1,36 @@
+# Kuckuck!
+
+Spielen: https://alexdik7.github.io/Gaming-Gang/kuckuck/
+
+Quelltext in `kuckuck-src/`, fertiges Paket in `kuckuck/` (nicht von Hand ändern). Veröffentlichen: hier `npm install && npm run build`, dann beide Ordner committen und auf `main` pushen. `sw.js` samt Cache-Name entsteht beim Build. Die Original-PNGs liegen nicht im Repo, nur die verkleinerten WebP-Bilder in `public/bilder/`.
+
+Partyspiel für 3 bis 12 Personen an einem Handy im Hochformat. TypeScript und Vite, ohne Konto, Server oder Tracking.
+
+## Befehle
+
+```
+npm install
+npm run dev            # Entwicklung, auch im WLAN erreichbar
+npm run build          # Typprüfung, Build nach ../kuckuck/, Offline-Dateiliste
+npm run preview        # gebauten Stand auf Port 4173 ansehen
+npm test               # Regeltests
+npm run test:browser   # Browser-Tests gegen ../kuckuck/ (Playwright mit Chromium nötig)
+```
+
+`node tests/browser.mjs spiele`, `partien` oder `ablauf` startet nur einen Teil.
+
+## Aufbau
+
+`rules.ts` reine Regeln · `games.ts` ein Handler je Spiel-ID · `ui.ts` Bausteine (Übergabe, geheimes Ei, Wahl, Uhr) · `decks.ts`, `extra.txt`, `startkarten.json` Karten · `clock.ts` anhaltbare Uhr · `sound.ts` Web-Audio · `store.ts` lokaler Speicher · `app.ts` Ansichten und Partieablauf.
+
+## Stand
+
+- Spielbar: IDs 1 bis 45, jede automatisiert bis zum Ergebnis durchgespielt. Dazu ganze Partien mit 3, 4 und 6 Personen und eine Kurzpartie mit 12.
+- Modi: Kleine Runde, Nestkrieg, Federchaos, freies Spiel, feste Teams. Wandernder Kuckuck, goldenes Ei, Nestfluch, Nestgeist, vier Hüte, Werkstatt und Spielsets.
+
+## Offen
+
+- **Kartenumfang:** 926 Karten statt der angestrebten 5 000. Je Deck: wort 318, aktion 37, mission 24, kategorie 46, tabu 40, quiz 36, fragenpaar 16, wahl 37, wahrheit 31, pflicht 26, thema 9, einfach 25, kunstwort 16, satz 12, geraeusch 18, lied 9, grimasse 9, drei 14, typ 12, anonym 16, absurd 14, eher 23, kennen 12, situation 17, nie 25, emoji 22, ordnung 10, alibi 8, person 30, luege 8, rede 6.
+- **Echte Handys:** noch nicht getestet. Kippen (26, 27) und Neigung (13) brauchen einen Test mit echtem Lagesensor; Tasten sind immer da.
+- **Tonaufnahmen fehlen:** cuckoo, tap, crack, tick, pop, roll, win, lose, forest. Alle neun sind durch erzeugte Web-Audio-Klänge ersetzt.
+- **Abweichungen:** Der Nestfluch wird immer nach dem Spiel verhandelt statt sofort zu pausieren. Sortiert wird mit Pfeiltasten, nicht per Ziehen. Geheime Mission (41) läuft nur als Einzelspiel. Eine gespeicherte Partie setzt einen laufenden geheimen Auftrag aus, damit keine Rolle gespeichert wird.

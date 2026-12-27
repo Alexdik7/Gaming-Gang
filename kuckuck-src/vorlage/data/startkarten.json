@@ -1,0 +1,4840 @@
+[
+  {
+    "id": "de-0001",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Erdmännchen"
+  },
+  {
+    "id": "de-0002",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Känguru"
+  },
+  {
+    "id": "de-0003",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Krokodil"
+  },
+  {
+    "id": "de-0004",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Ameisenbär"
+  },
+  {
+    "id": "de-0005",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Pinguin"
+  },
+  {
+    "id": "de-0006",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Faultier"
+  },
+  {
+    "id": "de-0007",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Nilpferd"
+  },
+  {
+    "id": "de-0008",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Qualle"
+  },
+  {
+    "id": "de-0009",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Waschbär"
+  },
+  {
+    "id": "de-0010",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Eichhörnchen"
+  },
+  {
+    "id": "de-0011",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Maulwurf"
+  },
+  {
+    "id": "de-0012",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Eule"
+  },
+  {
+    "id": "de-0013",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Dackel"
+  },
+  {
+    "id": "de-0014",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Giraffe"
+  },
+  {
+    "id": "de-0015",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Flamingo"
+  },
+  {
+    "id": "de-0016",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Krake"
+  },
+  {
+    "id": "de-0017",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Hummel"
+  },
+  {
+    "id": "de-0018",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Seehund"
+  },
+  {
+    "id": "de-0019",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Frosch"
+  },
+  {
+    "id": "de-0020",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Tiere",
+    "stufe": "Familie",
+    "inhalt": "Chamäleon"
+  },
+  {
+    "id": "de-0021",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Zahnärztin"
+  },
+  {
+    "id": "de-0022",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Pilot"
+  },
+  {
+    "id": "de-0023",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Koch"
+  },
+  {
+    "id": "de-0024",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Feuerwehrfrau"
+  },
+  {
+    "id": "de-0025",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Bäcker"
+  },
+  {
+    "id": "de-0026",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Hebamme"
+  },
+  {
+    "id": "de-0027",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Dirigentin"
+  },
+  {
+    "id": "de-0028",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Tierpfleger"
+  },
+  {
+    "id": "de-0029",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Astronautin"
+  },
+  {
+    "id": "de-0030",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Gärtner"
+  },
+  {
+    "id": "de-0031",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Friseurin"
+  },
+  {
+    "id": "de-0032",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Detektiv"
+  },
+  {
+    "id": "de-0033",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Försterin"
+  },
+  {
+    "id": "de-0034",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Schneider"
+  },
+  {
+    "id": "de-0035",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Kapitän"
+  },
+  {
+    "id": "de-0036",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Richterin"
+  },
+  {
+    "id": "de-0037",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Magier"
+  },
+  {
+    "id": "de-0038",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Clown"
+  },
+  {
+    "id": "de-0039",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Mechanikerin"
+  },
+  {
+    "id": "de-0040",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      26,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Berufe",
+    "stufe": "Familie",
+    "inhalt": "Fotograf"
+  },
+  {
+    "id": "de-0041",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Tischtennis"
+  },
+  {
+    "id": "de-0042",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Rudern"
+  },
+  {
+    "id": "de-0043",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Hochsprung"
+  },
+  {
+    "id": "de-0044",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Skispringen"
+  },
+  {
+    "id": "de-0045",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Handball"
+  },
+  {
+    "id": "de-0046",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Klettern"
+  },
+  {
+    "id": "de-0047",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Boxen"
+  },
+  {
+    "id": "de-0048",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Fußball"
+  },
+  {
+    "id": "de-0049",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Basketball"
+  },
+  {
+    "id": "de-0050",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Yoga"
+  },
+  {
+    "id": "de-0051",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Fechten"
+  },
+  {
+    "id": "de-0052",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Surfen"
+  },
+  {
+    "id": "de-0053",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Volleyball"
+  },
+  {
+    "id": "de-0054",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Eiskunstlauf"
+  },
+  {
+    "id": "de-0055",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Bogenschießen"
+  },
+  {
+    "id": "de-0056",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Minigolf"
+  },
+  {
+    "id": "de-0057",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Gewichtheben"
+  },
+  {
+    "id": "de-0058",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Seilspringen"
+  },
+  {
+    "id": "de-0059",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Schwimmen"
+  },
+  {
+    "id": "de-0060",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Sport",
+    "stufe": "Familie",
+    "inhalt": "Tauchen"
+  },
+  {
+    "id": "de-0061",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Sieb"
+  },
+  {
+    "id": "de-0062",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Schneebesen"
+  },
+  {
+    "id": "de-0063",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Toaster"
+  },
+  {
+    "id": "de-0064",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Pfanne"
+  },
+  {
+    "id": "de-0065",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Mixer"
+  },
+  {
+    "id": "de-0066",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Topflappen"
+  },
+  {
+    "id": "de-0067",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Reibe"
+  },
+  {
+    "id": "de-0068",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Schöpfkelle"
+  },
+  {
+    "id": "de-0069",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Kühlschrank"
+  },
+  {
+    "id": "de-0070",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Backofen"
+  },
+  {
+    "id": "de-0071",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Spülmaschine"
+  },
+  {
+    "id": "de-0072",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Brotmesser"
+  },
+  {
+    "id": "de-0073",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Teekanne"
+  },
+  {
+    "id": "de-0074",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Suppenteller"
+  },
+  {
+    "id": "de-0075",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Nudelholz"
+  },
+  {
+    "id": "de-0076",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Wasserkocher"
+  },
+  {
+    "id": "de-0077",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Korkenzieher"
+  },
+  {
+    "id": "de-0078",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Eieruhr"
+  },
+  {
+    "id": "de-0079",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Salatschüssel"
+  },
+  {
+    "id": "de-0080",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Küche",
+    "stufe": "Familie",
+    "inhalt": "Kochbuch"
+  },
+  {
+    "id": "de-0081",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Fahrrad"
+  },
+  {
+    "id": "de-0082",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "U-Bahn"
+  },
+  {
+    "id": "de-0083",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Heißluftballon"
+  },
+  {
+    "id": "de-0084",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Roller"
+  },
+  {
+    "id": "de-0085",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Kreuzfahrtschiff"
+  },
+  {
+    "id": "de-0086",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Koffer"
+  },
+  {
+    "id": "de-0087",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Kompass"
+  },
+  {
+    "id": "de-0088",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Straßenbahn"
+  },
+  {
+    "id": "de-0089",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Rucksack"
+  },
+  {
+    "id": "de-0090",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Reisepass"
+  },
+  {
+    "id": "de-0091",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Zebrastreifen"
+  },
+  {
+    "id": "de-0092",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Ampel"
+  },
+  {
+    "id": "de-0093",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Gondel"
+  },
+  {
+    "id": "de-0094",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Taxi"
+  },
+  {
+    "id": "de-0095",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Autobahn"
+  },
+  {
+    "id": "de-0096",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Rastplatz"
+  },
+  {
+    "id": "de-0097",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Fahrkarte"
+  },
+  {
+    "id": "de-0098",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Luftmatratze"
+  },
+  {
+    "id": "de-0099",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Schlafsack"
+  },
+  {
+    "id": "de-0100",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Unterwegs",
+    "stufe": "Familie",
+    "inhalt": "Leuchtturm"
+  },
+  {
+    "id": "de-0101",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Pfannkuchen"
+  },
+  {
+    "id": "de-0102",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Spaghetti"
+  },
+  {
+    "id": "de-0103",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Sauerkraut"
+  },
+  {
+    "id": "de-0104",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Lasagne"
+  },
+  {
+    "id": "de-0105",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Sushi"
+  },
+  {
+    "id": "de-0106",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Popcorn"
+  },
+  {
+    "id": "de-0107",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Apfelkuchen"
+  },
+  {
+    "id": "de-0108",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Eisbecher"
+  },
+  {
+    "id": "de-0109",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Brezel"
+  },
+  {
+    "id": "de-0110",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Schokolade"
+  },
+  {
+    "id": "de-0111",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Kokosnuss"
+  },
+  {
+    "id": "de-0112",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Ananas"
+  },
+  {
+    "id": "de-0113",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Zitrone"
+  },
+  {
+    "id": "de-0114",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Brokkoli"
+  },
+  {
+    "id": "de-0115",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Kartoffelsalat"
+  },
+  {
+    "id": "de-0116",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Marmelade"
+  },
+  {
+    "id": "de-0117",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Zuckerwatte"
+  },
+  {
+    "id": "de-0118",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Wassermelone"
+  },
+  {
+    "id": "de-0119",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Erdnuss"
+  },
+  {
+    "id": "de-0120",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Essen",
+    "stufe": "Familie",
+    "inhalt": "Käse"
+  },
+  {
+    "id": "de-0121",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Fernbedienung"
+  },
+  {
+    "id": "de-0122",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Regenschirm"
+  },
+  {
+    "id": "de-0123",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Zahnbürste"
+  },
+  {
+    "id": "de-0124",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Bumerang"
+  },
+  {
+    "id": "de-0125",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Staubsauger"
+  },
+  {
+    "id": "de-0126",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Wecker"
+  },
+  {
+    "id": "de-0127",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Taschenlampe"
+  },
+  {
+    "id": "de-0128",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Brille"
+  },
+  {
+    "id": "de-0129",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Schubkarre"
+  },
+  {
+    "id": "de-0130",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Hammer"
+  },
+  {
+    "id": "de-0131",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Stethoskop"
+  },
+  {
+    "id": "de-0132",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Besen"
+  },
+  {
+    "id": "de-0133",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Gießkanne"
+  },
+  {
+    "id": "de-0134",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Kopfhörer"
+  },
+  {
+    "id": "de-0135",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Schaukel"
+  },
+  {
+    "id": "de-0136",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Lupe"
+  },
+  {
+    "id": "de-0137",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Leiter"
+  },
+  {
+    "id": "de-0138",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Fernglas"
+  },
+  {
+    "id": "de-0139",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Stempel"
+  },
+  {
+    "id": "de-0140",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Gegenstände",
+    "stufe": "Familie",
+    "inhalt": "Kissen"
+  },
+  {
+    "id": "de-0141",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Schlagzeug"
+  },
+  {
+    "id": "de-0142",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Geige"
+  },
+  {
+    "id": "de-0143",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Klavier"
+  },
+  {
+    "id": "de-0144",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Trompete"
+  },
+  {
+    "id": "de-0145",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Flöte"
+  },
+  {
+    "id": "de-0146",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Gitarre"
+  },
+  {
+    "id": "de-0147",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Mikrofon"
+  },
+  {
+    "id": "de-0148",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Bühne"
+  },
+  {
+    "id": "de-0149",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Orchester"
+  },
+  {
+    "id": "de-0150",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Harfe"
+  },
+  {
+    "id": "de-0151",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Akkordeon"
+  },
+  {
+    "id": "de-0152",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Kontrabass"
+  },
+  {
+    "id": "de-0153",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Triangel"
+  },
+  {
+    "id": "de-0154",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Publikum"
+  },
+  {
+    "id": "de-0155",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Konzert"
+  },
+  {
+    "id": "de-0156",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Dudelsack"
+  },
+  {
+    "id": "de-0157",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Oper"
+  },
+  {
+    "id": "de-0158",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Chor"
+  },
+  {
+    "id": "de-0159",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Klarinette"
+  },
+  {
+    "id": "de-0160",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Musik",
+    "stufe": "Familie",
+    "inhalt": "Notenständer"
+  },
+  {
+    "id": "de-0161",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Zoo"
+  },
+  {
+    "id": "de-0162",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Bibliothek"
+  },
+  {
+    "id": "de-0163",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Eisdiele"
+  },
+  {
+    "id": "de-0164",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Schule"
+  },
+  {
+    "id": "de-0165",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Bäckerei"
+  },
+  {
+    "id": "de-0166",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Wüste"
+  },
+  {
+    "id": "de-0167",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Wasserfall"
+  },
+  {
+    "id": "de-0168",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Vulkan"
+  },
+  {
+    "id": "de-0169",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Bahnhof"
+  },
+  {
+    "id": "de-0170",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Schwimmbad"
+  },
+  {
+    "id": "de-0171",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Baumhaus"
+  },
+  {
+    "id": "de-0172",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Burgruine"
+  },
+  {
+    "id": "de-0173",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Strand"
+  },
+  {
+    "id": "de-0174",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Kino"
+  },
+  {
+    "id": "de-0175",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Museum"
+  },
+  {
+    "id": "de-0176",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Bauernhof"
+  },
+  {
+    "id": "de-0177",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Theater"
+  },
+  {
+    "id": "de-0178",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Marktplatz"
+  },
+  {
+    "id": "de-0179",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Zirkus"
+  },
+  {
+    "id": "de-0180",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Orte",
+    "stufe": "Familie",
+    "inhalt": "Spielplatz"
+  },
+  {
+    "id": "de-0181",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Regenbogen"
+  },
+  {
+    "id": "de-0182",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Tornado"
+  },
+  {
+    "id": "de-0183",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Wasserlilie"
+  },
+  {
+    "id": "de-0184",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Sonnenblume"
+  },
+  {
+    "id": "de-0185",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Schneeflocke"
+  },
+  {
+    "id": "de-0186",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Gewitter"
+  },
+  {
+    "id": "de-0187",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Eiszapfen"
+  },
+  {
+    "id": "de-0188",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Tannenzapfen"
+  },
+  {
+    "id": "de-0189",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Laubhaufen"
+  },
+  {
+    "id": "de-0190",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Kaktus"
+  },
+  {
+    "id": "de-0191",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Felsen"
+  },
+  {
+    "id": "de-0192",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Tautropfen"
+  },
+  {
+    "id": "de-0193",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Moos"
+  },
+  {
+    "id": "de-0194",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Gletscher"
+  },
+  {
+    "id": "de-0195",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Seerose"
+  },
+  {
+    "id": "de-0196",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Erdbeere"
+  },
+  {
+    "id": "de-0197",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Kastanie"
+  },
+  {
+    "id": "de-0198",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Sternschnuppe"
+  },
+  {
+    "id": "de-0199",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Löwenzahn"
+  },
+  {
+    "id": "de-0200",
+    "typ": "wort",
+    "spiele": [
+      1,
+      4,
+      10,
+      17,
+      27,
+      28,
+      34,
+      43
+    ],
+    "kategorie": "Natur",
+    "stufe": "Familie",
+    "inhalt": "Pusteblume"
+  },
+  {
+    "id": "de-0201",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Einen Luftballon aufblasen"
+  },
+  {
+    "id": "de-0202",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Auf einem Kaktus sitzen"
+  },
+  {
+    "id": "de-0203",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Im Wind einen Schirm öffnen"
+  },
+  {
+    "id": "de-0204",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Einen nassen Hund trocknen"
+  },
+  {
+    "id": "de-0205",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Auf heißem Sand laufen"
+  },
+  {
+    "id": "de-0206",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Ein Zelt im Sturm aufbauen"
+  },
+  {
+    "id": "de-0207",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Eine Fliege im Zimmer fangen"
+  },
+  {
+    "id": "de-0208",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Gegen einen Roboter tanzen"
+  },
+  {
+    "id": "de-0209",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Eine schwere Tür aufziehen"
+  },
+  {
+    "id": "de-0210",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Einen unsichtbaren Hund ausführen"
+  },
+  {
+    "id": "de-0211",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Auf einer Banane ausrutschen"
+  },
+  {
+    "id": "de-0212",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Ein viel zu enges Hemd anziehen"
+  },
+  {
+    "id": "de-0213",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Auf dem Mond hüpfen"
+  },
+  {
+    "id": "de-0214",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Eine Spinne aus dem Bad retten"
+  },
+  {
+    "id": "de-0215",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Ein klemmendes Fenster öffnen"
+  },
+  {
+    "id": "de-0216",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Einen Drachen steigen lassen"
+  },
+  {
+    "id": "de-0217",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Eine Achterbahn fahren"
+  },
+  {
+    "id": "de-0218",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Ein Orchester dirigieren"
+  },
+  {
+    "id": "de-0219",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Einen Schneemann im Sommer retten"
+  },
+  {
+    "id": "de-0220",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Ein Känguru fotografieren"
+  },
+  {
+    "id": "de-0221",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Bringe jemanden zum Gähnen"
+  },
+  {
+    "id": "de-0222",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Lass jemanden ein Tier nachmachen"
+  },
+  {
+    "id": "de-0223",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Bringe zwei Personen zum Klatschen"
+  },
+  {
+    "id": "de-0224",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Lass jemanden bis fünf zählen"
+  },
+  {
+    "id": "de-0225",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Erwähne dreimal eine Ananas"
+  },
+  {
+    "id": "de-0226",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Bringe jemanden dazu, eine Stadt zu nennen"
+  },
+  {
+    "id": "de-0227",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Lass jemanden eine Farbe wiederholen"
+  },
+  {
+    "id": "de-0228",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Bring jemanden dazu, deinen Satz zu beenden"
+  },
+  {
+    "id": "de-0229",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Lass jemanden den Wochentag sagen"
+  },
+  {
+    "id": "de-0230",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Erwähne unauffällig einen Gartenzwerg"
+  },
+  {
+    "id": "de-0231",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Lass jemanden einen Vogel nennen"
+  },
+  {
+    "id": "de-0232",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Bringe jemanden zum Pfeifen"
+  },
+  {
+    "id": "de-0233",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Erzähle beiläufig von einem roten Fahrrad"
+  },
+  {
+    "id": "de-0234",
+    "typ": "mission",
+    "spiele": [
+      9,
+      41
+    ],
+    "kategorie": "Heimlich",
+    "stufe": "Familie",
+    "inhalt": "Bringe jemanden dazu, eine Frage mit einer Gegenfrage zu beantworten"
+  },
+  {
+    "id": "de-0235",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Im Badezimmer"
+  },
+  {
+    "id": "de-0236",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Runde Dinge"
+  },
+  {
+    "id": "de-0237",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Auf dem Spielplatz"
+  },
+  {
+    "id": "de-0238",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Städte in Europa"
+  },
+  {
+    "id": "de-0239",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Dinge mit Rädern"
+  },
+  {
+    "id": "de-0240",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Was fliegen kann"
+  },
+  {
+    "id": "de-0241",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Im Wald"
+  },
+  {
+    "id": "de-0242",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Musikinstrumente"
+  },
+  {
+    "id": "de-0243",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Grüne Dinge"
+  },
+  {
+    "id": "de-0244",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Im Supermarkt"
+  },
+  {
+    "id": "de-0245",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Dinge aus Holz"
+  },
+  {
+    "id": "de-0246",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Im Zirkus"
+  },
+  {
+    "id": "de-0247",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Tiere mit Fell"
+  },
+  {
+    "id": "de-0248",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Am Strand"
+  },
+  {
+    "id": "de-0249",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Auf einem Geburtstag"
+  },
+  {
+    "id": "de-0250",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Sportarten"
+  },
+  {
+    "id": "de-0251",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Im Werkzeugkasten"
+  },
+  {
+    "id": "de-0252",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Unter Wasser"
+  },
+  {
+    "id": "de-0253",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Berufe mit Uniform"
+  },
+  {
+    "id": "de-0254",
+    "typ": "kategorie",
+    "spiele": [
+      2,
+      11,
+      14,
+      15,
+      37,
+      42
+    ],
+    "kategorie": "Wortketten",
+    "stufe": "Familie",
+    "inhalt": "Im Kino"
+  },
+  {
+    "id": "de-0255",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Schnee",
+      "verboten": [
+        "weiß",
+        "Winter",
+        "kalt",
+        "Flocke",
+        "Eis"
+      ]
+    }
+  },
+  {
+    "id": "de-0256",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Zelt",
+      "verboten": [
+        "Camping",
+        "Stoff",
+        "Hering",
+        "schlafen",
+        "draußen"
+      ]
+    }
+  },
+  {
+    "id": "de-0257",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Biene",
+      "verboten": [
+        "Honig",
+        "gelb",
+        "fliegen",
+        "stechen",
+        "Blume"
+      ]
+    }
+  },
+  {
+    "id": "de-0258",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Buch",
+      "verboten": [
+        "Seite",
+        "lesen",
+        "Papier",
+        "Geschichte",
+        "Autor"
+      ]
+    }
+  },
+  {
+    "id": "de-0259",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Schuh",
+      "verboten": [
+        "Fuß",
+        "Socke",
+        "laufen",
+        "Leder",
+        "Sohle"
+      ]
+    }
+  },
+  {
+    "id": "de-0260",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Zug",
+      "verboten": [
+        "Schiene",
+        "Bahnhof",
+        "fahren",
+        "Lok",
+        "Waggon"
+      ]
+    }
+  },
+  {
+    "id": "de-0261",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Mond",
+      "verboten": [
+        "Nacht",
+        "Himmel",
+        "Stern",
+        "Erde",
+        "rund"
+      ]
+    }
+  },
+  {
+    "id": "de-0262",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Pizza",
+      "verboten": [
+        "Käse",
+        "Tomate",
+        "Ofen",
+        "Italien",
+        "Teig"
+      ]
+    }
+  },
+  {
+    "id": "de-0263",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Uhr",
+      "verboten": [
+        "Zeit",
+        "Zeiger",
+        "Stunde",
+        "Minute",
+        "Armband"
+      ]
+    }
+  },
+  {
+    "id": "de-0264",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Ball",
+      "verboten": [
+        "rund",
+        "werfen",
+        "Fußball",
+        "spielen",
+        "Tor"
+      ]
+    }
+  },
+  {
+    "id": "de-0265",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Regen",
+      "verboten": [
+        "nass",
+        "Wolke",
+        "Wasser",
+        "Schirm",
+        "Tropfen"
+      ]
+    }
+  },
+  {
+    "id": "de-0266",
+    "typ": "tabu",
+    "spiele": [
+      20,
+      38
+    ],
+    "kategorie": "Sperrwörter",
+    "stufe": "Familie",
+    "inhalt": {
+      "wort": "Spiegel",
+      "verboten": [
+        "Bild",
+        "Glas",
+        "Bad",
+        "sehen",
+        "Reflexion"
+      ]
+    }
+  },
+  {
+    "id": "de-0267",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Wie viele Beine hat eine Spinne?",
+      "optionen": [
+        "8",
+        "6",
+        "10"
+      ],
+      "loesung": "8"
+    }
+  },
+  {
+    "id": "de-0268",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Welcher Planet ist der Sonne am nächsten?",
+      "optionen": [
+        "Merkur",
+        "Mars",
+        "Erde"
+      ],
+      "loesung": "Merkur"
+    }
+  },
+  {
+    "id": "de-0269",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Wie heißt die Hauptstadt Italiens?",
+      "optionen": [
+        "Rom",
+        "Mailand",
+        "Pisa"
+      ],
+      "loesung": "Rom"
+    }
+  },
+  {
+    "id": "de-0270",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Welche Zahl folgt auf 19?",
+      "optionen": [
+        "20",
+        "21",
+        "18"
+      ],
+      "loesung": "20"
+    }
+  },
+  {
+    "id": "de-0271",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Wie viele Tage hat eine Woche?",
+      "optionen": [
+        "7",
+        "6",
+        "8"
+      ],
+      "loesung": "7"
+    }
+  },
+  {
+    "id": "de-0272",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Auf welchem Kontinent liegt Brasilien?",
+      "optionen": [
+        "Südamerika",
+        "Afrika",
+        "Asien"
+      ],
+      "loesung": "Südamerika"
+    }
+  },
+  {
+    "id": "de-0273",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Welcher Monat hat die wenigsten Tage?",
+      "optionen": [
+        "Februar",
+        "März",
+        "Juni"
+      ],
+      "loesung": "Februar"
+    }
+  },
+  {
+    "id": "de-0274",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Wie viele Minuten hat eine Stunde?",
+      "optionen": [
+        "60",
+        "30",
+        "100"
+      ],
+      "loesung": "60"
+    }
+  },
+  {
+    "id": "de-0275",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Welches Tier baut Waben aus Wachs?",
+      "optionen": [
+        "Honigbiene",
+        "Adler",
+        "Maulwurf"
+      ],
+      "loesung": "Honigbiene"
+    }
+  },
+  {
+    "id": "de-0276",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Wie viele Seiten hat ein Dreieck?",
+      "optionen": [
+        "3",
+        "4",
+        "5"
+      ],
+      "loesung": "3"
+    }
+  },
+  {
+    "id": "de-0277",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Welche Farbe hat eine reife Zitrone typischerweise?",
+      "optionen": [
+        "Gelb",
+        "Blau",
+        "Violett"
+      ],
+      "loesung": "Gelb"
+    }
+  },
+  {
+    "id": "de-0278",
+    "typ": "quiz",
+    "spiele": [
+      39,
+      44
+    ],
+    "kategorie": "Wissen",
+    "stufe": "Familie",
+    "inhalt": {
+      "frage": "Was ist die Hälfte von 50?",
+      "optionen": [
+        "25",
+        "10",
+        "30"
+      ],
+      "loesung": "25"
+    }
+  },
+  {
+    "id": "de-0279",
+    "typ": "fragenpaar",
+    "spiele": [
+      7
+    ],
+    "kategorie": "Verwechslung",
+    "stufe": "Familie",
+    "inhalt": [
+      "Was nimmst du zum Strand mit?",
+      "Was nimmst du zum See mit?"
+    ]
+  },
+  {
+    "id": "de-0280",
+    "typ": "fragenpaar",
+    "spiele": [
+      7
+    ],
+    "kategorie": "Verwechslung",
+    "stufe": "Familie",
+    "inhalt": [
+      "Was findest du im Hotel?",
+      "Was findest du im Krankenhaus?"
+    ]
+  },
+  {
+    "id": "de-0281",
+    "typ": "fragenpaar",
+    "spiele": [
+      7
+    ],
+    "kategorie": "Verwechslung",
+    "stufe": "Familie",
+    "inhalt": [
+      "Was gehört auf eine Pizza?",
+      "Was gehört in einen Salat?"
+    ]
+  },
+  {
+    "id": "de-0282",
+    "typ": "fragenpaar",
+    "spiele": [
+      7
+    ],
+    "kategorie": "Verwechslung",
+    "stufe": "Familie",
+    "inhalt": [
+      "Wo versteckst du ein Geschenk?",
+      "Wo suchst du deinen Schlüssel?"
+    ]
+  },
+  {
+    "id": "de-0283",
+    "typ": "wahl",
+    "spiele": [
+      3
+    ],
+    "kategorie": "Wer würde am ehesten",
+    "stufe": "Familie",
+    "inhalt": "… den eigenen Koffer am Bahnhof vergessen?"
+  },
+  {
+    "id": "de-0284",
+    "typ": "wahl",
+    "spiele": [
+      3
+    ],
+    "kategorie": "Wer würde am ehesten",
+    "stufe": "Familie",
+    "inhalt": "… einen Papagei zum Bürgermeister wählen?"
+  },
+  {
+    "id": "de-0285",
+    "typ": "wahl",
+    "spiele": [
+      3
+    ],
+    "kategorie": "Wer würde am ehesten",
+    "stufe": "Familie",
+    "inhalt": "… im Fahrstuhl eine Rede halten?"
+  },
+  {
+    "id": "de-0286",
+    "typ": "wahl",
+    "spiele": [
+      3
+    ],
+    "kategorie": "Wer würde am ehesten",
+    "stufe": "Familie",
+    "inhalt": "… freiwillig im Garten zelten?"
+  },
+  {
+    "id": "de-0287",
+    "typ": "wahl",
+    "spiele": [
+      3
+    ],
+    "kategorie": "Wer würde am ehesten",
+    "stufe": "Familie",
+    "inhalt": "… auf einen Baum klettern, um die Aussicht zu genießen?"
+  },
+  {
+    "id": "de-0288",
+    "typ": "wahl",
+    "spiele": [
+      3
+    ],
+    "kategorie": "Wer würde am ehesten",
+    "stufe": "Familie",
+    "inhalt": "… einer Taube einen Namen geben?"
+  },
+  {
+    "id": "de-0289",
+    "typ": "wahrheit",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Wahrheit",
+    "stufe": "Familie",
+    "inhalt": "Welchen Tag würdest du gern wiederholen?"
+  },
+  {
+    "id": "de-0290",
+    "typ": "wahrheit",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Wahrheit",
+    "stufe": "Familie",
+    "inhalt": "Welches Essen magst du heimlich?"
+  },
+  {
+    "id": "de-0291",
+    "typ": "wahrheit",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Wahrheit",
+    "stufe": "Familie",
+    "inhalt": "Was war dein lustigstes Missverständnis?"
+  },
+  {
+    "id": "de-0292",
+    "typ": "wahrheit",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Wahrheit",
+    "stufe": "Familie",
+    "inhalt": "Welchen Beruf würdest du einen Tag ausprobieren?"
+  },
+  {
+    "id": "de-0293",
+    "typ": "wahrheit",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Wahrheit",
+    "stufe": "Familie",
+    "inhalt": "Mit welchem Tier würdest du tauschen?"
+  },
+  {
+    "id": "de-0294",
+    "typ": "pflicht",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Pflicht",
+    "stufe": "Familie",
+    "inhalt": "Erfinde einen Wetterbericht fürs Nest."
+  },
+  {
+    "id": "de-0295",
+    "typ": "pflicht",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Pflicht",
+    "stufe": "Familie",
+    "inhalt": "Stelle dich als König der Kartoffeln vor."
+  },
+  {
+    "id": "de-0296",
+    "typ": "pflicht",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Pflicht",
+    "stufe": "Familie",
+    "inhalt": "Erkläre einem Pinguin den Sommer."
+  },
+  {
+    "id": "de-0297",
+    "typ": "pflicht",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Pflicht",
+    "stufe": "Familie",
+    "inhalt": "Wirb für eine unsichtbare Brille."
+  },
+  {
+    "id": "de-0298",
+    "typ": "pflicht",
+    "spiele": [
+      5
+    ],
+    "kategorie": "Pflicht",
+    "stufe": "Familie",
+    "inhalt": "Begrüße die Gruppe in einer Fantasiesprache."
+  },
+  {
+    "id": "de-0299",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Eine Tür mit vollen Händen öffnen"
+  },
+  {
+    "id": "de-0300",
+    "typ": "aktion",
+    "spiele": [
+      17,
+      28,
+      29
+    ],
+    "kategorie": "Pantomime",
+    "stufe": "Familie",
+    "inhalt": "Einen Schneeball rollen"
+  }
+]

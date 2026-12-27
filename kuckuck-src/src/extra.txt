@@ -1,0 +1,681 @@
+# wahl | Familie
+… im Supermarkt mit dem falschen Einkaufswagen weitergehen?
+… einem Navi widersprechen?
+… beim Verstecken einschlafen?
+… eine Rede für einen Goldfisch halten?
+… im Urlaub nach drei Stunden Freunde fürs Leben finden?
+… beim Filmabend alle Fragen zur Handlung stellen?
+… einen Zug verpassen und trotzdem gut gelaunt sein?
+… mit einem Eichhörnchen verhandeln?
+… den letzten Keks nehmen und es zugeben?
+… im Regen tanzen statt sich unterzustellen?
+… eine Bedienungsanleitung komplett lesen?
+… zu einer Party eine Stunde zu früh kommen?
+… aus Versehen eine Sprachnachricht von acht Minuten schicken?
+… beim Kochen den Rauchmelder auslösen?
+… eine eigene Fernsehsendung bekommen?
+… auf einer einsamen Insel als Erstes ein Café eröffnen?
+… das eigene Handy suchen, während sie telefoniert?
+… einen Schneemann im Gefrierfach aufheben?
+# wahl | Freunde
+… eine Nachricht an genau die falsche Person schicken?
+… nach einer Trennung sofort die Frisur ändern?
+… beim ersten Date über Steuern reden?
+… eine Ausrede erfinden, um zu Hause zu bleiben?
+… heimlich alte Fotos von Ex-Partnern anschauen?
+… für eine verrückte Idee den Job kündigen?
+… auf einer Hochzeit als Letztes die Tanzfläche verlassen?
+… sich in jemanden aus dem Urlaub verlieben?
+# wahl | 18+
+… am Morgen nach der Party noch in Partykleidung frühstücken?
+… beim Flirten völlig vergessen, wie die andere Person heißt?
+… ein Date durch das Toilettenfenster verlassen?
+… eine Affäre in einem Gruppenchat verraten?
+… nach zwei Gläsern Wein die Ex-Liebe anrufen?
+# wahrheit | Familie
+Welcher Geruch erinnert dich an Urlaub?
+Was konntest du als Kind richtig gut?
+Welches Tier wärst du an einem Montagmorgen?
+Worüber hast du zuletzt laut gelacht?
+Welche kleine Sache macht dir sofort gute Laune?
+Welchen Beruf würdest du gern einen Tag lang ausprobieren?
+Was ist das merkwürdigste Ding in deinem Zimmer?
+Welches Lied kannst du komplett mitsingen?
+Was würdest du mit einer Stunde extra pro Tag machen?
+Welche Angewohnheit von dir ist ein bisschen komisch?
+Was hast du schon einmal viel zu lange geglaubt?
+Welche Person hier würdest du auf eine Expedition mitnehmen und warum?
+Was war dein bisher bestes Geschenk?
+# wahrheit | Freunde
+Was war deine schlechteste Ausrede?
+Wann warst du zuletzt richtig eifersüchtig?
+Welche Nachricht hast du gelöscht, bevor sie gelesen wurde?
+Was hast du von deinem peinlichsten Date gelernt?
+Welche Meinung behältst du meistens für dich?
+Was war dein größter Fehlkauf?
+Bei wem hier hast du dich beim ersten Eindruck geirrt?
+Welche Eigenschaft findest du bei anderen sofort anziehend?
+# wahrheit | 18+
+Was war dein ungeschicktester Flirtversuch?
+Was ist bei dir ein sofortiger Stimmungskiller beim Date?
+Was war die verrückteste Party deines Lebens?
+Welcher Spruch hat bei dir überraschend gut funktioniert?
+Wo hattest du deinen ungewöhnlichsten Kuss?
+# pflicht | Familie
+Sprich eine Minute lang wie ein Wetterfrosch.
+Laufe wie ein Pinguin einmal um deinen Stuhl.
+Halte eine Dankesrede für den besten Löffel des Jahres.
+Verkaufe der Gruppe eine unsichtbare Lampe.
+Mach drei Tiere nach, die anderen raten.
+Singe den nächsten Satz, den du sagst, wie in einer Oper.
+Erfinde einen Tanzschritt und gib ihm einen Namen.
+Moderiere zehn Sekunden lang ein Schneckenrennen.
+Sag einen Zungenbrecher deiner Wahl dreimal schnell hintereinander.
+Beschreibe deinen Tag nur mit Geräuschen.
+Mach jeder Person ein ehrliches Kompliment.
+Stell eine berühmte Statue nach und bleib zehn Sekunden still.
+Erkläre, warum Socken in der Waschmaschine verschwinden.
+# pflicht | Freunde
+Zeige dein dramatischstes Trennungsgesicht.
+Erfinde eine Kontaktanzeige für die Person links von dir, freundlich gemeint.
+Spiele vor, wie du jemanden anrufst und den Grund vergisst.
+Sprich bis zu deinem nächsten Zug wie in einer Seifenoper.
+Halte eine Hochzeitsrede für zwei Gegenstände im Raum.
+# pflicht | 18+
+Sag den schlechtesten Anmachspruch, den du kennst, zu einem Möbelstück.
+Lies einen Kassenzettel oder eine Zutatenliste so verführerisch wie möglich vor.
+Spiele das peinlichste erste Date der Welt mit einem Kissen.
+# fragenpaar | Familie
+Was packst du fürs Freibad ein? / Was packst du für eine Bootsfahrt ein?
+Was isst man gern zum Frühstück? / Was isst man gern im Kino?
+Welches Tier ist sehr schnell? / Welches Tier ist sehr mutig?
+Was hört man auf einem Bauernhof? / Was hört man im Zoo?
+Was macht man an einem Regentag? / Was macht man, wenn man krank ist?
+Was liegt in einer Küchenschublade? / Was liegt in einem Werkzeugkasten?
+Womit fährt man in den Urlaub? / Womit fährt man zur Arbeit?
+Was sagt man an einem Geburtstag? / Was sagt man an Silvester?
+Welche Farbe passt zum Sommer? / Welche Farbe passt zu einem Sportwagen?
+Wie viele Stunden schläfst du pro Nacht? / Wie viele Stunden könntest du im Zug sitzen?
+Was würdest du auf eine einsame Insel mitnehmen? / Was würdest du auf einen Berg mitnehmen?
+Was schenkt man einer Oma? / Was schenkt man einer Lehrkraft?
+# mission | Familie
+Bringe jemanden dazu, eine Uhrzeit zu nennen
+Lass jemanden das Wort „eigentlich“ sagen
+Bringe zwei Personen dazu, gleichzeitig zu lachen
+Lass dir von jemandem ein Getränk empfehlen
+Bringe jemanden dazu, aus dem Fenster zu schauen
+Erwähne zweimal einen Leuchtturm
+Lass jemanden eine Melodie summen
+Bringe jemanden dazu, dir recht zu geben
+Bringe jemanden dazu, eine Farbe zu nennen
+Lass jemanden etwas mit den Händen zeigen
+# thema | Familie
+Plant gemeinsam eine Reise mit nur einem Koffer.
+Gründet ein Restaurant. Was gibt es dort?
+Erfindet einen neuen Feiertag.
+Ihr habt ein Schloss geerbt. Was macht ihr damit?
+Plant das perfekte Baumhaus.
+Welche drei Regeln gelten auf eurer Insel?
+Plant eine Überraschungsparty für einen Pinguin.
+Erfindet eine Sportart, die jeder sofort versteht.
+Ihr eröffnet einen Zoo ohne Tiere. Was zeigt ihr?
+# kategorie | Familie
+Obst
+Musikinstrumente
+Dinge mit Rädern
+Im Kühlschrank
+Tiere mit vier Beinen
+Dinge, die fliegen
+Berufe mit Uniform
+Eissorten
+Sportarten mit Ball
+Dinge, die laut sind
+Länder in Europa
+Was man am Strand findet
+Dinge aus Holz
+Pizzabelag
+Kleidungsstücke
+Dinge im Schulranzen
+Märchenfiguren
+Hauptstädte
+Dinge, die kleben
+Süßigkeiten
+Dinge, die kaputtgehen können
+Gründe, zu spät zu kommen
+Was im Wald wächst
+Werkzeuge
+Gemüse
+Brettspiele und Kartenspiele
+Dinge, die leuchten
+Blaue Dinge
+Haustiere
+Dinge auf einem Jahrmarkt
+# tabu | Familie
+Pizza: Italien, Käse, rund, Teig, Belag
+Fahrrad: Räder, treten, Helm, Pedale, fahren
+Zahnarzt: Zähne, bohren, Praxis, Mund, Schmerzen
+Feuerwehr: Brand, löschen, rot, Schlauch, Notruf
+Regenschirm: nass, Wetter, aufspannen, trocken, Wasser
+Geburtstag: Kuchen, Kerzen, feiern, Jahr, Geschenk
+Pinguin: Vogel, Eis, schwarz, watscheln, Südpol
+Handy: telefonieren, Display, Nachricht, App, Akku
+Schule: lernen, Lehrer, Klasse, Noten, Pause
+Kaffee: trinken, Tasse, wach, Bohne, morgens
+Achterbahn: Looping, Freizeitpark, schnell, schreien, Schienen
+Spiegel: sehen, Glas, Bad, Gesicht, Reflexion
+Wecker: aufstehen, morgens, klingeln, Uhr, schlafen
+Koffer: Reise, packen, Urlaub, Rollen, Kleidung
+Vampir: Blut, Zähne, Nacht, Knoblauch, Dracula
+Friseur: Haare, schneiden, Schere, Salon, föhnen
+Gitarre: Saiten, Musik, spielen, Band, zupfen
+Kaktus: Stachel, Wüste, Pflanze, grün, gießen
+Bibliothek: Bücher, leise, ausleihen, lesen, Regal
+Fallschirm: springen, Flugzeug, Luft, fallen, öffnen
+Schatzkarte: Pirat, Gold, suchen, Insel, Kreuz
+Sauna: heiß, schwitzen, Aufguss, Handtuch, Holz
+Staubsauger: putzen, Boden, laut, Schmutz, Beutel
+Trampolin: hüpfen, Garten, Netz, springen, hoch
+Mond: Nacht, Himmel, Astronaut, rund, Sonne
+Popcorn: Kino, Mais, süß, Film, Tüte
+Taxi: Auto, gelb, fahren, bezahlen, Fahrer
+Lagerfeuer: Holz, Flamme, warm, Zelt, Stockbrot
+# quiz | Familie
+Wie viele Seiten hat ein Sechseck? = 6 / 5 / 8
+Welche Farbe entsteht aus Blau und Gelb? = Grün / Orange / Lila
+Wie viele Bundesländer hat Deutschland? = 16 / 14 / 18
+Welches Tier ist das größte der Welt? = Blauwal / Elefant / Giraffe
+Wie viele Spieler einer Fußballmannschaft stehen auf dem Feld? = 11 / 10 / 9
+Welches Organ pumpt das Blut? = Herz / Lunge / Leber
+Wie heißt die Hauptstadt von Österreich? = Wien / Graz / Salzburg
+Wie viele Minuten hat eine Stunde und eine halbe? = 90 / 75 / 100
+Woraus wird Papier meistens gemacht? = Holz / Sand / Wolle
+Welcher Vogel kann nicht fliegen? = Strauß / Schwalbe / Storch
+Wie viele Tasten hat ein übliches Klavier? = 88 / 76 / 96
+Welcher Fluss fließt durch Köln? = Rhein / Elbe / Donau
+Was messen wir mit einem Thermometer? = Temperatur / Gewicht / Luftdruck
+Wie viele Tage hat ein Schaltjahr? = 366 / 365 / 364
+In welchem Land steht der Eiffelturm? = Frankreich / Italien / Belgien
+Welcher Planet ist für seine Ringe bekannt? = Saturn / Mars / Venus
+Wie nennt man ein junges Pferd? = Fohlen / Kalb / Lamm
+Welche Sprache spricht man in Brasilien vor allem? = Portugiesisch / Spanisch / Französisch
+Wie viele Herzen hat ein Krake? = 3 / 1 / 2
+Welches Metall ist bei Raumtemperatur flüssig? = Quecksilber / Blei / Zinn
+Wie viele Ecken hat ein Würfel? = 8 / 6 / 12
+Was produzieren Bienen? = Honig / Seide / Milch
+Wie heißt der höchste Berg Deutschlands? = Zugspitze / Watzmann / Brocken
+In welche Himmelsrichtung geht die Sonne unter? = Westen / Osten / Norden
+# einfach | Familie
+Welche Farbe hat frischer Schnee?
+Wie viele Beine hat ein Hund?
+Was trinkt ein Baby?
+Was macht eine Katze für ein Geräusch?
+Wo schläft man normalerweise?
+Womit putzt man sich die Zähne?
+Welche Farbe hat eine Banane?
+Was fällt vom Himmel, wenn es regnet?
+Welcher Tag kommt nach Montag?
+Womit hört man?
+Was zieht man an die Füße?
+Wie viele Finger hat eine Hand?
+Was leuchtet tagsüber am Himmel?
+Womit schneidet man Papier?
+Welches Tier gibt Milch?
+Wo wohnen Fische?
+Was isst man mit dem Löffel?
+In welcher Jahreszeit ist es am kältesten?
+Womit öffnet man eine Tür?
+Was kauft man beim Bäcker?
+Was ist zwei plus zwei?
+Welche Farbe hat Gras?
+Was benutzt man bei Dunkelheit?
+Womit schreibt man?
+Wer löscht Brände?
+# kunstwort | Familie
+Flatterpause = der Moment kurz vor einem Nieser
+Knuspelgrad = wie laut ein Brötchen beim Reinbeißen kracht
+Sockenwaise = eine Socke, deren Partner verschwunden ist
+Türstarre = vergessen, warum man in den Raum gekommen ist
+Löffelneid = der Blick auf das Dessert der anderen
+Zipfelzorn = Ärger über einen klemmenden Reißverschluss
+Wartewippe = das Wippen mit dem Fuß in einer Schlange
+Krümelkarte = das Muster aus Krümeln nach dem Frühstück
+Gähnbrücke = wenn ein Gähnen von Person zu Person springt
+Pfützenmut = die Entscheidung, doch hineinzuspringen
+Deckenkrieg = nächtliches Ziehen an der gemeinsamen Bettdecke
+Schlummerlüge = „nur noch fünf Minuten“
+Kabelnudel = ein hoffnungslos verknotetes Ladekabel
+Winkirrtum = zurückwinken, obwohl jemand anderes gemeint war
+Senfecke = der Rest, der nie aus der Tube kommt
+Fensterfunkeln = Sonnenlicht, das nur den Staub zeigt
+# satz | Familie
+Eine Eule verkauft nachts Gurken. = Eule / Gurken
+Der König tanzt im Aufzug mit einem Besen. = König / Besen
+Sieben Schnecken fahren heimlich nach Portugal. = Schnecken / Portugal
+Opa repariert den Mond mit Klebeband. = Mond / Klebeband
+Ein Pirat sucht seine Brille im Käsekuchen. = Pirat / Käsekuchen
+Am Dienstag singt der Toaster in der Badewanne. = Toaster / Badewanne
+Die Giraffe hat meinen Regenschirm gemietet. = Giraffe / Regenschirm
+Drei Ritter streiten um eine Luftmatratze. = Ritter / Luftmatratze
+Meine Tante züchtet blaue Kartoffeln auf dem Balkon. = Tante / Kartoffeln
+Der Bürgermeister rutscht auf einer Melone ins Rathaus. = Bürgermeister / Melone
+Ein müder Drache bestellt Kamillentee. = Drache / Kamillentee
+Im Keller probt ein Chor aus Hamstern. = Keller / Hamstern
+# geraeusch | Familie
+Ein Zug fährt in einen Bahnhof ein
+Ein Gewitter zieht auf
+Jemand macht Popcorn
+Ein Baby wacht auf
+Ein Hubschrauber landet
+Zahnarztbesuch
+Auf dem Bauernhof am Morgen
+Ein altes Auto springt nicht an
+Achterbahnfahrt
+Jemand schnarcht und wird geweckt
+Eine Kaffeemaschine am Morgen
+Formel-1-Rennen
+Silvesterfeuerwerk
+Ein Hund bewacht das Haus
+Jemand geht durch tiefen Schnee
+Tennismatch
+Ein Geist im Schloss
+Eine Tür quietscht nachts
+# lied | Familie
+Ein Lied aus eurer Kindheit
+Ein Lied, das auf jeder Hochzeit läuft
+Ein Weihnachtslied
+Ein Lied aus einem Film
+Ein Sommerhit
+Ein Lied, das jeder mitsingen kann
+Eine Titelmelodie aus dem Fernsehen
+Ein Lied, das dir seit Tagen im Kopf ist
+Ein Lied, zu dem man tanzen muss
+# grimasse | Familie
+Mache das Gesicht eines beleidigten Toasters.
+Erzähle ernsthaft vom Liebesleben der Kartoffel.
+Sprich wie ein sehr müder Roboter.
+Kündigt gemeinsam die Ankunft einer berühmten Gurke an.
+Mache einen Fisch nach, der seinen Bus verpasst.
+Lies eine Speisekarte wie eine Gruselgeschichte vor.
+Gib Tanzunterricht für Regenwürmer.
+Verkaufe ein Loch im Socken.
+Imitiere ein Huhn im Vorstellungsgespräch.
+# drei | Familie
+Meer, Berge oder Stadt? = Meer / Berge / Stadt
+Was rettet jeden schlechten Tag? = Essen / Schlaf / Musik
+Welche Superkraft nehmen die meisten? = Fliegen / Unsichtbar sein / Zeitreisen
+Bestes Frühstück? = Süß / Herzhaft / Gar keins
+Was nervt am meisten? = Mücken / Stau / Kein WLAN
+Schönste Jahreszeit? = Frühling / Sommer / Herbst
+Was darf in keiner Küche fehlen? = Käse / Schokolade / Kaffee
+Mit welchem Tier würdet ihr tauschen? = Katze / Delfin / Adler
+Welche Pizza bestellt ihr? = Margherita / Salami / Hawaii
+Was macht ihr bei Regen? = Film schauen / Trotzdem raus / Schlafen
+Wo verbringt man am besten den Samstagabend? = Sofa / Party / Restaurant
+Was würdet ihr zuerst aus einem Haus retten, wenn alle sicher sind? = Fotos / Handy / Kuscheltier
+Welche Eissorte gewinnt? = Schokolade / Vanille / Erdbeere
+Womit reist ihr am liebsten? = Zug / Auto / Flugzeug
+# typ | Familie
+Bin ich eher … = Planer / Entdecker / Genießer
+Im Urlaub bin ich eher … = am Strand / im Museum / verloren gegangen
+In einer Bande wäre ich … = das Gehirn / der Charme / der Fluchtwagen
+Am Morgen bin ich … = Sonnenschein / Zombie / nicht erreichbar
+In einem Märchen wäre ich … = Held / Hexe / sprechendes Tier
+Beim Spielen bin ich … = ehrgeizig / gelassen / ein Schummler
+In der Küche bin ich … = Profi / Experimentator / Gefahr
+In der Schule war oder bin ich … = Streber / Clown / Träumer
+Auf einer Party bin ich … = auf der Tanzfläche / am Buffet / schon weg
+Mein Zimmer ist … = ordentlich / kreativ sortiert / ein Abenteuer
+Bei einem Zombieangriff würde ich … = führen / rennen / verhandeln
+Als Wetter wäre ich … = Sonne / Gewitter / Aprilwetter
+# anonym | Familie
+Mein seltsamster Lieblingssnack
+Das habe ich als Kind geglaubt
+Mein geheimes Talent
+Damit bringt man mich sofort zum Lachen
+Das würde ich mit einer Million als Erstes kaufen
+Mein peinlichster Ohrwurm
+Dieses Tier wäre ich gern
+Das kann ich überhaupt nicht
+Mein liebster Ort auf der Welt
+So würde meine Autobiografie heißen
+Das esse ich auf keinen Fall
+Mein Wort des Tages
+# anonym | Freunde
+Meine schlechteste Entscheidung in diesem Jahr
+Das finde ich an Menschen sofort sympathisch
+Mein größter Date-Fehler
+Darüber lüge ich manchmal ein bisschen
+# absurd | Familie
+Nur noch rückwärts gehen / Nur noch flüstern
+Hände aus Pudding / Füße aus Gummi
+Immer Konfetti niesen / Immer Glitzer weinen
+Ein sprechender Schuh / Ein singender Kühlschrank
+Jeden Tag Montag / Jeden Tag Regen
+Mit einem Wal telefonieren / Mit einer Ameise wandern
+Haare aus Spaghetti / Finger aus Pommes
+Nur noch in Reimen sprechen / Jeden Satz singen
+Auf einem Strauß zur Arbeit reiten / In einem Fass zur Arbeit rollen
+Ein Haus aus Käse / Ein Auto aus Brot
+Nur noch mit Stäbchen essen, auch Suppe / Nur noch mit einer Schaufel essen
+Ein Geweih tragen / Einen Fuchsschwanz haben
+Bei jedem Lachen hüpfen / Bei jedem Gähnen bellen
+Einen Tag lang eine Zimmerpflanze sein / Einen Tag lang ein Fahrstuhl sein
+# eher | Familie
+Fliegen können / Tiere verstehen
+Nie wieder Süßes / Nie wieder Salziges
+In die Vergangenheit reisen / In die Zukunft reisen
+Im Baumhaus wohnen / Im Hausboot wohnen
+Immer zehn Minuten zu spät / Immer zwanzig Minuten zu früh
+Berühmt sein / Reich sein, ohne dass es jemand weiß
+Eine Woche ohne Handy / Eine Woche ohne warmes Wasser
+Ein Pferd in der Größe einer Ente / Eine Ente in der Größe eines Pferdes
+Alle Sprachen sprechen / Alle Instrumente spielen
+Mit Dinosauriern leben / Mit Robotern leben
+Im Sommer frieren / Im Winter schwitzen
+Gedanken lesen / Unsichtbar sein
+Den Weltraum besuchen / Den Meeresgrund besuchen
+Ein Jahr Winter / Ein Jahr Sommer
+# eher | Freunde
+Alle können deine Gedanken lesen / Alle sehen deinen Suchverlauf
+Die große Liebe finden / Den perfekten Job finden
+Dein Chat wird laut vorgelesen / Deine Fotos werden öffentlich gezeigt
+Mit der Ex-Liebe im Aufzug stecken / Mit dem Chef im Zelt schlafen
+Beim ersten Date bezahlen und nie wieder hören / Eingeladen werden und dreimal absagen müssen
+# eher | 18+
+Ein Jahr ohne Alkohol / Ein Jahr ohne Flirten
+Nackt durch einen leeren Supermarkt / Im Badeanzug zum Vorstellungsgespräch
+Ein perfekter One-Night-Stand / Zehn mittelmäßige Dates
+Eltern lesen deine Dating-Chats / Dates lesen dein Kindertagebuch
+# kennen | Familie
+Mein perfekter Abend = Kino / Kochen / Tanz
+Mein liebster Snack = Chips / Schokolade / Obst
+Davor habe ich am ehesten Respekt = Spinnen / Höhe / Dunkelheit
+So stehe ich auf = sofort / nach fünfmal Schlummern / nur mit Hilfe
+Mein Traumhaus steht = am Meer / im Wald / mitten in der Stadt
+Das lese ich am ehesten = Krimi / Comic / gar nichts
+Mein Haustier wäre = Hund / Katze / etwas Ungewöhnliches
+Wenn ich verliere = lache ich / will ich Revanche / war das Spiel unfair
+Das mache ich im Stau = singen / schimpfen / schlafen
+Mein liebstes Getränk = Wasser / Saft oder Limo / Kaffee oder Tee
+So packe ich Koffer = eine Woche vorher / am Abend vorher / im Taxi
+Bei Gruselfilmen = schaue ich gebannt / verstecke ich mich / bin ich nicht dabei
+# situation | Familie
+Jemand plant jeden Ausflug minutengenau.
+Jemand isst Pizza mit Messer und Gabel.
+Jemand antwortet auf Nachrichten erst nach drei Tagen.
+Jemand singt laut unter der Dusche.
+Jemand spricht mit seinen Zimmerpflanzen.
+Jemand bringt zu jeder Einladung Spiele mit.
+Jemand klatscht nach der Landung im Flugzeug.
+Jemand teilt sein Essen niemals.
+Jemand erzählt immer, wie der Film ausgeht.
+Jemand trägt Socken in Sandalen.
+Jemand stellt fünf Wecker hintereinander.
+# situation | Freunde
+Jemand folgt nach der Trennung noch der ganzen Familie.
+Jemand googelt jedes Date vorher gründlich.
+Jemand sagt schon nach zwei Wochen „Ich liebe dich“.
+Jemand ist mit allen Ex-Partnern befreundet.
+Jemand schaut beim Date ständig aufs Handy.
+Jemand teilt die Rechnung auf den Cent genau.
+# nie | Familie
+Ich habe noch nie einen Geburtstag um einen Monat verpasst.
+Ich habe noch nie im Kino geschlafen.
+Ich habe noch nie heimlich genascht.
+Ich habe noch nie ein Geschenk weiterverschenkt.
+Ich habe noch nie mein Handy gesucht, während ich es in der Hand hatte.
+Ich habe noch nie so getan, als hätte ich ein Buch gelesen.
+Ich habe noch nie im falschen Zug gesessen.
+Ich habe noch nie mit einem Tier diskutiert.
+Ich habe noch nie eine Pflanze vertrocknen lassen.
+Ich habe noch nie beim Spielen geschummelt.
+Ich habe noch nie einem Fremden zurückgewinkt, der gar nicht mich meinte.
+Ich habe noch nie einen ganzen Tag im Schlafanzug verbracht.
+Ich habe noch nie einen Namen direkt nach der Begrüßung vergessen.
+# nie | Freunde
+Ich habe noch nie eine Nachricht an die falsche Person geschickt.
+Ich habe noch nie jemanden wegen einer Kleinigkeit blockiert.
+Ich habe noch nie bei einer Romanze im Film geweint.
+Ich habe noch nie eine Verabredung mit einer Ausrede abgesagt.
+Ich habe noch nie jemandem heimlich hinterherrecherchiert.
+Ich habe noch nie im Büro oder in der Schule so getan, als wäre ich beschäftigt.
+Ich habe noch nie zwei Verabredungen am selben Tag gehabt.
+# nie | 18+
+Ich habe noch nie nach einer Party auf einem fremden Sofa geschlafen.
+Ich habe noch nie jemanden geküsst, dessen Namen ich nicht kannte.
+Ich habe noch nie betrunken eine Nachricht geschickt, die ich bereut habe.
+Ich habe noch nie nackt gebadet.
+Ich habe noch nie ein Date mit nach Hause genommen und es sofort bereut.
+# emoji | Familie
+🌧️ 🏹 = Regenbogen
+🔥 🚗 = Feuerwehrauto
+☀️ 🌸 = Sonnenblume
+🧤 📦 = Handschuhfach
+🦷 🪥 = Zähneputzen, Zahnbürste
+🐺 👧 🧺 = Rotkäppchen
+🍎 🌳 = Apfelbaum
+⭐ 🐟 = Seestern, Sternfisch
+🌙 ☀️ 🌑 = Sonnenfinsternis, Mondfinsternis
+🧀 🎂 = Käsekuchen
+🥔 🍟 = Pommes, Kartoffelchips
+🐢 🏎️ = Schildkrötenrennen, Langsam gegen schnell
+🏠 🔑 = Hausschlüssel
+🦁 👑 = König der Löwen
+🚢 🧊 = Titanic
+👓 ☀️ = Sonnenbrille
+🌊 🐴 = Seepferdchen
+🕷️ 🧍 = Spider-Man
+🎒 🏫 = Schulranzen, Schulrucksack
+❄️ ⛄ 👭 = Die Eiskönigin
+🍝 🍨 = Spaghettieis
+🧊 🐻 = Eisbär
+# ordnung | Familie
+Nach Geburtsmonat, ab Januar
+Nach Körpergröße, die Kleinsten zuerst
+Nach Schuhgröße, die Kleinsten zuerst
+Nach Vornamen im Alphabet
+Nach Aufstehzeit heute, die Frühesten zuerst
+Nach Länge des Vornamens, die Kürzesten zuerst
+Nach Hausnummer, die Kleinsten zuerst
+Nach Anzahl der Geschwister, wenige zuerst
+Nach Tag im Geburtsmonat, von 1 bis 31
+Nach Länge der Haare, kurz zuerst
+# alibi | Familie
+Ihr wart zusammen picknicken. = Wie war das Wetter? : Sonnig, Windig, Regen ; Was gab es zu trinken? : Limo, Wasser, Tee ; Wann seid ihr gegangen? : 14 Uhr, 16 Uhr, 18 Uhr
+Ihr wart zusammen im Kino. = Welcher Film lief? : Komödie, Krimi, Trickfilm ; Wo habt ihr gesessen? : Vorne, Mitte, Hinten ; Was habt ihr gegessen? : Popcorn, Nachos, Nichts
+Ihr wart zusammen im Zoo. = Welches Tier war zuerst dran? : Affen, Pinguine, Löwen ; Was ging schief? : Tasche vergessen, Verlaufen, Eis gefallen ; Wie seid ihr hin? : Bus, Fahrrad, Auto
+Ihr wart zusammen auf dem Jahrmarkt. = Womit seid ihr gefahren? : Riesenrad, Autoscooter, Karussell ; Was habt ihr gewonnen? : Teddy, Rose, Gar nichts ; Wer hat bezahlt? : Beide, Einer, Eine Tante
+Ihr wart zusammen wandern. = Wohin ging es? : Berg, See, Wald ; Wer hatte die Karte? : Niemand, Beide, Nur einer ; Was war im Rucksack? : Brote, Äpfel, Schokolade
+Ihr wart zusammen im Schwimmbad. = Wer ist zuerst gesprungen? : Keiner, Gleichzeitig, Einer allein ; Was war kaputt? : Rutsche, Dusche, Automat ; Wie lange wart ihr da? : 1 Stunde, 3 Stunden, Den ganzen Tag
+Ihr habt zusammen gekocht. = Was gab es? : Nudeln, Suppe, Pfannkuchen ; Was ist angebrannt? : Zwiebeln, Nichts, Alles ; Wer kam zu Besuch? : Nachbar, Oma, Niemand
+Ihr wart zusammen im Museum. = Was wurde gezeigt? : Dinosaurier, Gemälde, Raumfahrt ; Wer hat euch ermahnt? : Aufsicht, Rentner, Niemand ; Was habt ihr gekauft? : Postkarte, Stift, Kuchen
+# person | Familie
+Astronautin
+Albert Einstein
+Pippi Langstrumpf
+Harry Potter
+Dracula
+Kleopatra
+Der Weihnachtsmann
+Sherlock Holmes
+Micky Maus
+Super Mario
+Mozart
+Spider-Man
+Schneewittchen
+Robin Hood
+Die Eiskönigin Elsa
+Darth Vader
+Pikachu
+SpongeBob
+Der Osterhase
+Goethe
+Napoleon
+Batman
+Wickie
+Biene Maja
+James Bond
+Leonardo da Vinci
+Barbie
+Asterix
+King Kong
+Peter Pan
+# wort:Film und Serien | Familie
+König der Löwen
+Titanic
+Jurassic Park
+Findet Nemo
+Star Wars
+Die Simpsons
+Der Herr der Ringe
+Sesamstraße
+Shrek
+Kevin allein zu Haus
+Tatort
+Ghostbusters
+Toy Story
+Fluch der Karibik
+Sendung mit der Maus
+# wort:Gaming | Familie
+Minecraft
+Tetris
+Pac-Man
+Mario Kart
+Joystick
+Endgegner
+Pokémon
+Speicherstand
+Level
+Die Sims
+Zelda
+Controller
+Fortnite
+Bonusrunde
+Highscore
+# wort:Disney | Familie
+Arielle
+Bambi
+Dumbo
+Goofy
+Donald Duck
+Aladdin
+Mulan
+Vaiana
+Simba
+Olaf
+Dschungelbuch
+Pinocchio
+Aristocats
+Cinderella
+Winnie Puuh
+# wort:Anime | Familie
+Naruto
+Son Goku
+Sailor Moon
+One Piece
+Totoro
+Detektiv Conan
+Ninja
+Manga
+Chihiros Reise ins Zauberland
+Dragon Ball
+Yu-Gi-Oh
+Kiki
+Digimon
+Death Note
+Mila Superstar
+# wort:Länder und Städte | Familie
+Italien
+Paris
+Ägypten
+New York
+Japan
+Hamburg
+Brasilien
+London
+Island
+Venedig
+Australien
+Berlin
+Norwegen
+Istanbul
+Mexiko
+Wien
+Kanada
+Rom
+# wort:Beziehungen | Freunde
+Fernbeziehung
+Heiratsantrag
+Schwiegermutter
+Erstes Date
+Liebesbrief
+Eifersucht
+Flitterwochen
+Trennung
+Beste Freundin
+Hochzeitstag
+Liebeskummer
+Dating-App
+Pärchenabend
+Kuschelecke
+# wort:Peinliche Situationen | Freunde
+Offener Hosenstall
+Spinat zwischen den Zähnen
+Falscher Vorname
+Mikrofon noch an
+Lautes Magenknurren
+In die falsche Toilette gehen
+Beim Lästern erwischt werden
+Toilettenpapier am Schuh
+Stolpern auf der Bühne
+Lachanfall in der Stille
+Vergessener Geburtstag
+Mama im Gruppenchat
+# wort:Erwachsene | 18+
+Kater
+One-Night-Stand
+Junggesellenabschied
+Türsteher
+Knutschfleck
+Reizwäsche
+Trinkspiel
+Affäre
+Stripclub
+Sperrstunde
+FKK-Strand
+Anmachspruch
+Champagnerdusche
+Rotlichtviertel
+# aktion | Familie
+Einen Drachen steigen lassen
+Auf Glatteis tanzen
+Eine unsichtbare Katze baden
+Ein Zelt bei Sturm aufbauen
+Mit Stäbchen eine Erbse essen
+Einen Säugling wickeln
+Einen störrischen Esel ziehen
+In einen zu engen Pullover schlüpfen
+Eine Mücke jagen
+Einen Koffer mit Gewalt schließen
+Im Aufzug stecken bleiben
+Eine Torte dekorieren
+Einen Fisch angeln, der gewinnt
+Auf Zehenspitzen an einem Bären vorbeigehen
+Ein Selfie mit einem Löwen machen
+Schlafwandeln
+# luege | Familie
+Drei Erlebnisse aus dem Urlaub
+Drei Dinge aus deiner Kindheit
+Drei Sachen, die du schon einmal gegessen hast
+Drei Talente
+Drei Begegnungen mit Tieren
+Drei Dinge, die dir kaputtgegangen sind
+Drei Orte, an denen du schon warst
+Drei Dinge, vor denen du dich gefürchtet hast
+# rede | Familie
+Du bist der letzte Vogel mit einem Regenschirm.
+Der Winter kommt und dein Nest hat ein Loch.
+Du hast den Wurm zuerst gesehen, aber zuletzt gesprochen.
+Du willst den Wurm gar nicht essen, sondern befreien.
+Der Wurm ist dein alter Schulfreund.
+Du hast dein Mittagessen einem Igel geschenkt.

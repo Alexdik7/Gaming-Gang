@@ -1,0 +1,452 @@
+[
+  {
+    "id": 1,
+    "titel": "Kuckucksei",
+    "min": 3,
+    "familie": "imposter",
+    "bereich": "Ei",
+    "ablauf": "Alle außer einem sehen dasselbe Wort, der Kuckuck nur die Kategorie. Jeder gibt einen Hinweis ohne Wortbestandteile. Nach 45 s Diskussion geheim wählen. Bei Treffer hat der Kuckuck einen letzten Rateversuch.",
+    "wertung": "Enttarnt ohne richtiges Wort −1 für Kuckuck, sonst +1 für ihn. Bei falscher Wahl keine Strafe für Unschuldige.",
+    "beispiel": "Küche → Schneebesen"
+  },
+  {
+    "id": 2,
+    "titel": "Heißes Ei",
+    "min": 3,
+    "familie": "kette",
+    "bereich": "Blitz",
+    "ablauf": "Kategorie zeigen, verdeckten Timer starten. Passendes neues Wort nennen und das Handy behutsam weiterreichen. Empfänger tippt erst nach Übernahme. Bis dahin bleibt der vorherige Name aktiv. Bei ungültigem Wort erneut versuchen.",
+    "wertung": "Bei Ablauf verliert der angezeigte Name 1.",
+    "beispiel": "Im Kühlschrank"
+  },
+  {
+    "id": 3,
+    "titel": "Schräger Vogel",
+    "min": 3,
+    "familie": "wahl",
+    "bereich": "Zweig",
+    "ablauf": "Wer würde am ehesten …? Alle wählen geheim einen anderen Vogel. Vor der Wahl darf die aktive Person verdeckt die häufigste Wahl tippen.",
+    "wertung": "Richtiger Tipp +1 für die aktive Person, sonst 0. Die gewählte Person bleibt straffrei.",
+    "beispiel": "… eine Woche im Baumhaus wohnen?"
+  },
+  {
+    "id": 4,
+    "titel": "Zwitschern",
+    "min": 3,
+    "familie": "erklaeren",
+    "bereich": "Bühne",
+    "ablauf": "60 s lang Wörter ohne Wortteile oder Gesten erklären, Gruppe rät. Treffer und Weiter per Taste. Ziel drei.",
+    "wertung": "Probe für Erklärer.",
+    "beispiel": "Regenschirm"
+  },
+  {
+    "id": 5,
+    "titel": "Federn lassen",
+    "min": 3,
+    "familie": "mut",
+    "bereich": "Feuer",
+    "ablauf": "Wahrheit oder Pflicht frei wählen, Karte lesen und auf eigene Weise beantworten oder ausführen. Jederzeit Ersatz oder Ende.",
+    "wertung": "Freiwillig abgeschlossen +1, sonst 0.",
+    "beispiel": "Welcher Geruch erinnert dich an Urlaub? Oder sprich wie ein Wetterfrosch."
+  },
+  {
+    "id": 6,
+    "titel": "Lügenvogel",
+    "min": 3,
+    "familie": "luege",
+    "bereich": "Ei",
+    "ablauf": "Drei nummerierte Aussagen, genau eine erfunden. Alle anderen tippen geheim 1 bis 3.",
+    "wertung": "+1 für Erzähler wenn weniger als die Hälfte richtig liegt, sonst +1 für richtige Rater.",
+    "beispiel": "Drei Erlebnisse aus dem Urlaub"
+  },
+  {
+    "id": 7,
+    "titel": "Falsches Nest",
+    "min": 3,
+    "familie": "imposter",
+    "bereich": "Ei",
+    "ablauf": "Eine Person sieht eine abweichende Frage. Alle schreiben privat eine kurze Antwort. Antworten samt Namen gleichzeitig zeigen, Fragen verbergen, 40 s diskutieren und abstimmen.",
+    "wertung": "Sonderperson bei Entdeckung −1, bei Fehlwahl +1, bei Patt 0.",
+    "beispiel": "Was packst du fürs Freibad ein? / Was packst du für eine Bootsfahrt ein?"
+  },
+  {
+    "id": 8,
+    "titel": "Papageienlüge",
+    "min": 3,
+    "familie": "luege",
+    "bereich": "Ei",
+    "ablauf": "Aktive Person sieht Kunstwort und erfundene Definition. Sie erklärt entweder diese oder eine eigene Erfindung. Gruppe tippt verdeckt Karte oder frei.",
+    "wertung": "+1 für Sprecher bei überwiegend falschen Tipps, sonst +1 für richtige Tipps.",
+    "beispiel": "Flatterpause = Moment vor einem Nieser"
+  },
+  {
+    "id": 9,
+    "titel": "Undercover-Küken",
+    "min": 3,
+    "familie": "mission",
+    "bereich": "Ei",
+    "ablauf": "Alle sehen ein Diskussionsthema, einer zusätzlich eine Aufgabe. Nach 90 s geheim Verdächtigen wählen und Auftrag prüfen.",
+    "wertung": "+1 für unerkannte erfüllte Mission, −1 bei Entdeckung, sonst 0.",
+    "beispiel": "Plant eine Reise. Erwähne zweimal einen Leuchtturm."
+  },
+  {
+    "id": 10,
+    "titel": "Doppeltes Spiel",
+    "min": 6,
+    "familie": "imposter",
+    "bereich": "Ei",
+    "ablauf": "Zwei Kuckucke sehen nur die Kategorie. Rest kennt das Wort. Reihum Hinweise geben. Jeder wählt privat eine Person. Kuckucke suchen den Partner, andere einen Täter. Nur Stimmen der übrigen zählen für den Verdacht.",
+    "wertung": "Beide +1 bei gegenseitigem Treffer und keiner enttarnt, beide −1 bei Enttarnung eines Täters, sonst 0.",
+    "beispiel": "Freizeit → Kletterpark"
+  },
+  {
+    "id": 11,
+    "titel": "Schnabelsalat",
+    "min": 3,
+    "familie": "kette",
+    "bereich": "Blitz",
+    "ablauf": "Reihum je 5 s für ein neues passendes Wort. Nach gültigem Begriff tippen. Maximal drei Umläufe.",
+    "wertung": "Erster Fehler, Wiederholung oder Zeitablauf −1, fehlerfreie Gruppe +1 je Person.",
+    "beispiel": "Runde Dinge"
+  },
+  {
+    "id": 12,
+    "titel": "Flatteralarm",
+    "min": 3,
+    "familie": "reaktion",
+    "bereich": "Blitz",
+    "ablauf": "Jeder spielt allein fünf Signale mit zufälligen Pausen. Nur beim abgebildeten goldenen Ei innerhalb von 900 ms tippen. Drei Zielsignale und zwei Täuschungen pro Person.",
+    "wertung": "Mindestens vier korrekte Reaktionen +1, sonst 0.",
+    "beispiel": "Goldenes Ei antippen, normales Ei ignorieren"
+  },
+  {
+    "id": 13,
+    "titel": "Eierlauf",
+    "min": 3,
+    "familie": "balance",
+    "bereich": "Blitz",
+    "ablauf": "In Sitzfolge zweimal herumreichen. Nach ruhiger Kalibrierung zeigt ein Balken die Neigung. Mehr als 25° Abweichung für 500 ms zählt als Fehler. Übergabe bestätigen. Ohne Sensor beobachtet Gruppe das Wackeln und bestätigt manuell.",
+    "wertung": "Erster Fehler −1 für aktiven Namen, sonst alle +1.",
+    "beispiel": "Haltet das Handy mit beiden Händen stabil."
+  },
+  {
+    "id": 14,
+    "titel": "Fünf-Sekunden-Flug",
+    "min": 3,
+    "familie": "sprint",
+    "bereich": "Blitz",
+    "ablauf": "Nach Vorlesen Start drücken und in 5 s drei verschiedene Beispiele nennen. Gruppe prüft.",
+    "wertung": "Probe.",
+    "beispiel": "Drei Dinge mit Rädern"
+  },
+  {
+    "id": 15,
+    "titel": "Schnabelduell",
+    "min": 3,
+    "familie": "duell",
+    "bereich": "Blitz",
+    "ablauf": "Zwei wechseln sich mit je 4 s pro Wort derselben Kategorie ab. Nach zehn gültigen Antworten endet das Duell unentschieden.",
+    "wertung": "Duell bis zum ersten Fehler.",
+    "beispiel": "Obst"
+  },
+  {
+    "id": 16,
+    "titel": "Lachmöwe",
+    "min": 3,
+    "familie": "ernst",
+    "bereich": "Bühne",
+    "ablauf": "30 s ernst bleiben, andere dürfen mit Worten und Grimassen ablenken. Kein Berühren, keine persönlichen Angriffe.",
+    "wertung": "Probe.",
+    "beispiel": "Mache das Gesicht eines beleidigten Toasters."
+  },
+  {
+    "id": 17,
+    "titel": "Vogelkino",
+    "min": 3,
+    "familie": "mime",
+    "bereich": "Bühne",
+    "ablauf": "Eine Person sieht ein Wort und stellt es stumm ohne Buchstabieren oder Zeigen auf Gegenstände dar. Gruppe hat 60 s.",
+    "wertung": "Probe für Darsteller.",
+    "beispiel": "Einen Drachen steigen lassen"
+  },
+  {
+    "id": 18,
+    "titel": "Singvogel",
+    "min": 3,
+    "familie": "laut",
+    "bereich": "Bühne",
+    "ablauf": "In 45 s eine Situation nur mit selbst erzeugten Geräuschen darstellen, ohne Wörter. Gruppe rät.",
+    "wertung": "Probe für Darsteller.",
+    "beispiel": "Zug fährt in einen Bahnhof ein"
+  },
+  {
+    "id": 19,
+    "titel": "Nestgeflüster",
+    "min": 4,
+    "familie": "post",
+    "bereich": "Zweig",
+    "ablauf": "Startperson liest einen Satz geheim. Einmal ins Ohr des nächsten flüstern. Letzte Person sagt den Satz laut. Original aufdecken und zwei markierte Schlüsselwörter prüfen.",
+    "wertung": "Beide Wörter erhalten bedeutet alle +1, sonst 0.",
+    "beispiel": "Eine Eule verkauft nachts Gurken. Schlüssel Eule und Gurken"
+  },
+  {
+    "id": 20,
+    "titel": "Schnabelverbot",
+    "min": 3,
+    "familie": "tabu",
+    "bereich": "Bühne",
+    "ablauf": "45 s für einen Begriff, ohne Zielwort, Wortteile und fünf Sperrwörter. Nachbar kontrolliert verdeckt, Rest rät.",
+    "wertung": "Probe für Sprecher, Regelbruch beendet Versuch.",
+    "beispiel": "Schnee – weiß, Winter, kalt, Flocke, Eis"
+  },
+  {
+    "id": 21,
+    "titel": "Schwarmintelligenz",
+    "min": 3,
+    "familie": "mehrheit",
+    "bereich": "Zweig",
+    "ablauf": "Alle beantworten dieselbe Frage verdeckt aus drei Optionen. Verteilung zeigen.",
+    "wertung": "Häufigste eindeutige Option +1 für alle dort, sonst 0.",
+    "beispiel": "Meer, Berge oder Stadt?"
+  },
+  {
+    "id": 22,
+    "titel": "Vogelfrei",
+    "min": 3,
+    "familie": "prognose",
+    "bereich": "Zweig",
+    "ablauf": "Aktive Person tippt geheim, welche von drei Eigenschaften andere ihr zuordnen. Übrige wählen ohne Einsicht.",
+    "wertung": "Übereinstimmung mit eindeutiger häufigster Antwort +1 für aktive Person, sonst 0.",
+    "beispiel": "Planer, Entdecker oder Genießer?"
+  },
+  {
+    "id": 23,
+    "titel": "Nestgeheimnisse",
+    "min": 4,
+    "familie": "anonym",
+    "bereich": "Zweig",
+    "ablauf": "Alle schreiben privat eine kurze unverfängliche Antwort. Eine zufällige fremde Antwort erscheint. Nur die aktive Person rät den Verfasser. Alle Eingaben anschließend löschen.",
+    "wertung": "Richtig +1 für Rater, sonst 0.",
+    "beispiel": "Mein seltsamster Lieblingssnack"
+  },
+  {
+    "id": 24,
+    "titel": "Entweder Ei",
+    "min": 3,
+    "familie": "entscheidung",
+    "bereich": "Zweig",
+    "ablauf": "Alle wählen geheim zwischen zwei absurden Optionen. Danach je ein Satz Begründung aus beiden Lagern.",
+    "wertung": "Kleinere Gruppe +1 pro Kopf. Einstimmig oder Patt 0.",
+    "beispiel": "Nur noch rückwärts gehen oder nur noch flüstern?"
+  },
+  {
+    "id": 25,
+    "titel": "Der letzte Wurm",
+    "min": 3,
+    "familie": "rede",
+    "bereich": "Bühne",
+    "ablauf": "Alle haben je 15 s für eine Rede, warum sie den Wurm verdienen. Danach geheim wählen.",
+    "wertung": "Sieger +1, bei Patt 0.",
+    "beispiel": "Du bist der letzte Vogel mit einem Regenschirm."
+  },
+  {
+    "id": 26,
+    "titel": "Wer bin ich?",
+    "min": 3,
+    "familie": "stirn",
+    "bereich": "Bühne",
+    "ablauf": "Gerät ohne Vorschau an die Stirn. Nach Countdown Identität anzeigen. Nur Ja-Nein-Fragen stellen. Gruppe bestätigt Auflösung oder Zeitende nach 90 s.",
+    "wertung": "Probe für Ratenden.",
+    "beispiel": "Astronautin"
+  },
+  {
+    "id": 27,
+    "titel": "Kopfkino",
+    "min": 3,
+    "familie": "stirn",
+    "bereich": "Bühne",
+    "ablauf": "Gerät an die Stirn, Gruppe umschreibt Begriffe. Neigen für richtig oder weiter. Kein Wortbestandteil erlaubt. Ziel ein Treffer je 20 s, aufgerundet.",
+    "wertung": "Probe für Ratenden.",
+    "beispiel": "Waschmaschine"
+  },
+  {
+    "id": 28,
+    "titel": "Schwarm-Scharade",
+    "min": 4,
+    "familie": "mime",
+    "bereich": "Bühne",
+    "ablauf": "Jedes Team spielt 60 s stumme Darstellung, nur eigenes Team rät. Gegner kontrolliert Treffer. Darsteller bei erneutem Spiel wechseln.",
+    "wertung": "Duell der Teams nach Treffern.",
+    "beispiel": "Auf Glatteis tanzen"
+  },
+  {
+    "id": 29,
+    "titel": "Stille Post XXL",
+    "min": 4,
+    "familie": "post",
+    "bereich": "Bühne",
+    "ablauf": "Alle bis auf erste Person schauen weg. Erste sieht Aktion, tippt nächste an und spielt sie 10 s stumm vor. So bis zum Ende. Letzte nennt Aktion, dann Original zeigen.",
+    "wertung": "Sinngemäß richtig alle +1, sonst 0.",
+    "beispiel": "Eine unsichtbare Katze baden"
+  },
+  {
+    "id": 30,
+    "titel": "Ich hab noch nie",
+    "min": 3,
+    "familie": "erfahrung",
+    "bereich": "Feuer",
+    "ablauf": "Aussage vorlesen, alle wählen privat Schon, Nie oder Passen. Nur Summen ab drei gültigen Stimmen anzeigen, anschließend Daten löschen.",
+    "wertung": "Gesprächsrunde ohne Wertung.",
+    "beispiel": "Ich habe noch nie einen Geburtstag um einen Monat verpasst."
+  },
+  {
+    "id": 31,
+    "titel": "Würdest du eher?",
+    "min": 3,
+    "familie": "entscheidung",
+    "bereich": "Zweig",
+    "ablauf": "Aktive Person tippt privat die häufigere von zwei Optionen. Alle übrigen entscheiden verdeckt. Danach freiwillige Begründungen.",
+    "wertung": "Richtiger Tipp +1, Patt 0.",
+    "beispiel": "Fliegen können oder Tiere verstehen?"
+  },
+  {
+    "id": 32,
+    "titel": "Wie gut kennst du mich?",
+    "min": 3,
+    "familie": "kennen",
+    "bereich": "Zweig",
+    "ablauf": "Eine Person wählt geheim aus drei Optionen. Alle anderen tippen ihre Wahl. Gleichzeitig aufdecken.",
+    "wertung": "Richtige Tipps je +1.",
+    "beispiel": "Mein perfekter Abend – Kino, Kochen oder Tanz?"
+  },
+  {
+    "id": 33,
+    "titel": "Rot oder Grün",
+    "min": 3,
+    "familie": "mehrheit",
+    "bereich": "Feuer",
+    "ablauf": "Situation vorlesen, privat positiv, negativ oder unentschieden wählen. Symbol und Text zusätzlich zur Farbe. Freiwillig diskutieren.",
+    "wertung": "Gesprächsrunde ohne Wertung.",
+    "beispiel": "Jemand plant jeden Ausflug minutengenau."
+  },
+  {
+    "id": 34,
+    "titel": "Schnabelmaler",
+    "min": 3,
+    "familie": "zeichnen",
+    "bereich": "Bühne",
+    "ablauf": "Wort geheim lesen, dann auf leerer Zeichenfläche 60 s ohne Buchstaben, Ziffern und Sprache malen. Rückgängig und Löschen erlauben. Gruppe rät.",
+    "wertung": "Probe für Zeichner.",
+    "beispiel": "Sandburg"
+  },
+  {
+    "id": 35,
+    "titel": "Emoji-Geflüster",
+    "min": 3,
+    "familie": "quiz",
+    "bereich": "Bibliothek",
+    "ablauf": "Zeige Bildzeichen 25 s. Aktive Person nennt die Lösung, dann Vergleich mit aufgedeckten akzeptierten Antworten.",
+    "wertung": "Probe.",
+    "beispiel": "🌧️ + 🏹 → Regenbogen"
+  },
+  {
+    "id": 36,
+    "titel": "Summvogel",
+    "min": 3,
+    "familie": "laut",
+    "bereich": "Bühne",
+    "ablauf": "Spieler wählt selbst ein der Gruppe bekanntes Lied und summt es live ohne Text. Andere raten 45 s. Keine Lieddatei, Aufnahme oder Melodie in der App.",
+    "wertung": "Probe für Summenden.",
+    "beispiel": "Ein Lied aus eurer Kindheit"
+  },
+  {
+    "id": 37,
+    "titel": "Gedankenlesen",
+    "min": 3,
+    "familie": "synchron",
+    "bereich": "Zweig",
+    "ablauf": "Zwei sagen nach 3-2-1 gleichzeitig einen Begriff zur Kategorie. Bei verschiedenen Worten nächster Versuch mit einer gemeinsamen Verbindung der letzten beiden Wörter. Keine Wiederholung. Maximal drei Versuche.",
+    "wertung": "Treffer beide +1, sonst 0.",
+    "beispiel": "Sommer → Strand und Eis"
+  },
+  {
+    "id": 38,
+    "titel": "Tabu-Nest",
+    "min": 4,
+    "familie": "tabu",
+    "bereich": "Bühne",
+    "ablauf": "Zwei Teams mit je 60 s. Gegner kontrolliert fünf verbotene Wörter je Karte. Treffer +1 Rundenzähler, Verstoß −1, Weiter 0. Zähler erst am Ende vergleichen.",
+    "wertung": "Duell nach Rundenzähler.",
+    "beispiel": "Zelt – Camping, Stoff, Hering, schlafen, draußen"
+  },
+  {
+    "id": 39,
+    "titel": "Blitzquiz",
+    "min": 3,
+    "familie": "quiz",
+    "bereich": "Bibliothek",
+    "ablauf": "Zwei Personen bekommen abwechselnd je drei Fragen mit drei Antwortmöglichkeiten und 8 s je Frage. Antwort erst nach Eingabe oder Ablauf zeigen.",
+    "wertung": "Duell nach richtigen Antworten.",
+    "beispiel": "Wie viele Seiten hat ein Sechseck? 5 / 6 / 8 → 6"
+  },
+  {
+    "id": 40,
+    "titel": "Sortier dich!",
+    "min": 4,
+    "familie": "sortieren",
+    "bereich": "Zweig",
+    "ablauf": "In 45 s Namen auf dem Handy per Ziehen oder Pfeiltasten sortieren. Gültige Reihenfolge gemeinsam prüfen. Gleiche Werte beliebig.",
+    "wertung": "Korrekt alle +1, sonst 0.",
+    "beispiel": "Nach Geburtsmonat ab Januar"
+  },
+  {
+    "id": 41,
+    "titel": "Geheime Mission",
+    "min": 3,
+    "familie": "mission",
+    "bereich": "Ei",
+    "ablauf": "Jeder erhält einen geheimen eigenen Auftrag. Im Einzelspiel 3 Minuten frei unterhalten. Optional im freien Modus bis zum Ende der Partie laufen lassen. Aufgaben am Ende nacheinander aufdecken und durch die jeweils anderen bestätigen lassen. Kein paralleler wandernder Kuckuck.",
+    "wertung": "Je mehrheitlich bestätigter Auftrag +1, sonst 0.",
+    "beispiel": "Lass jemanden ein Tier nachmachen."
+  },
+  {
+    "id": 42,
+    "titel": "Wer kennt mehr?",
+    "min": 3,
+    "familie": "duell",
+    "bereich": "Bibliothek",
+    "ablauf": "Zwei bieten abwechselnd höhere Anzahlen von Beispielen. Bei Stopp oder Gebot 15 muss Höchstbietender binnen 30 s liefern. Bei 5 s ohne Gebot gilt Stopp. Erstgebot mindestens eins.",
+    "wertung": "Duell, Höchstbietender gewinnt bei erfülltem Gebot.",
+    "beispiel": "Musikinstrumente"
+  },
+  {
+    "id": 43,
+    "titel": "Story-Chaos",
+    "min": 3,
+    "familie": "story",
+    "bereich": "Zweig",
+    "ablauf": "Reihum bekommt jede Person ein neues Pflichtwort. In 10 s die gemeinsame Geschichte um genau einen Satz mit dem Wort ergänzen. Ein Umlauf.",
+    "wertung": "Jeder stimmige Beitrag +1, sonst 0.",
+    "beispiel": "Gummistiefel"
+  },
+  {
+    "id": 44,
+    "titel": "Falsche Antworten",
+    "min": 3,
+    "familie": "sprint",
+    "bereich": "Blitz",
+    "ablauf": "Fünf einfache Fragen an die aktive Person. Je 3 s für eine eindeutig falsche, neue Antwort. Mindestens viermal gelingen.",
+    "wertung": "Probe.",
+    "beispiel": "Welche Farbe hat frischer Schnee?"
+  },
+  {
+    "id": 45,
+    "titel": "Das perfekte Alibi",
+    "min": 4,
+    "familie": "alibi",
+    "bereich": "Ei",
+    "ablauf": "Zwei sehen gemeinsam Ort und Situation, planen 45 s. Danach beantwortet jeder getrennt dieselben drei Detailfragen verdeckt per Auswahl. Rest tippt vorher auf mindestens zwei Übereinstimmungen oder weniger.",
+    "wertung": "Bei mindestens zwei Treffern beide +1, richtige Beobachtertipps je +1.",
+    "beispiel": "Picknick – Wetter, Getränk, Uhrzeit"
+  }
+]
