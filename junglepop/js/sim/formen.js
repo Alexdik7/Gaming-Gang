@@ -1,7 +1,6 @@
 // Regeln der sieben Endformen aus js/data/endformen.js (nur der Himmelsweber steht noch in world.js). Wird in world.js in die Klasse World gemischt.
 // w.keim = liegende Nüsse des Ur-Nusskönigs, w.lich = Lichtlinien des Himmelsfalken, w.starr/w.finst = bis dahin steht alles, w.polar = Polarlicht
 import { GELS, HZ, BAL, tk } from '../config.js';
-import { layers } from '../data/gels.js';
 import { vor } from '../data/map.js';
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by), ALLE = { see: true }, big = g => GELS[g.c].big || 0;
 const stark = (a, b) => b.c - a.c || b.hp - a.hp || vor(b) - vor(a) || a.id - b.id;
@@ -118,7 +117,7 @@ export const formen = {
       case 'biss': if (!g.dead && !g.leak && !g.tief) this.hit(g, p.D, t, { by: 'kapitaen', dt: 0, bx: p.bx }); return true;
       case 'tausend': for (const q of this.gels.slice()) this.hit(q, p.D, t, { by: 'schatten', dt: 0, bx: p.bx }); this.sweep(); return true;
       case 'breit': { const L = this.towers.filter(o => o.st.kind === 'boot'), K = t.st.breit.st, m = this.dense(p.used, K.F); if (!m) return true; p.used.add(m); const o = L[p.i % L.length] || t, dt = this.fly ? tk(.34) : 0, s = this.lead(m, dt), q = this.P.at(s, {}); this.emit('lob', { t: o, x: q.x, y: q.y, dt, bord: 5, i: p.i }); this.later(dt, { now: 1, t, f: 'boom', st: K, g: m, s, x: q.x, y: q.y, vol: { side: new Map() } }); return true; }
-      case 'seedrache': { if (g.dead || g.leak || g.tief) return true; const c = g.c; if (layers(g.c, g.fo, g.hp) <= p.D) { this.schluck(g, t); this.emit('schluck', { t, g, c, x: g.x, y: g.y, see: 1 }); } else this.hit(g, p.D, t, { by: 'kapitaen', dt: 0 }); this.sweep(); return true; }
+      case 'seedrache': { if (g.dead || g.leak || g.tief) return true; const c = g.c; if (this.drin(g) <= p.D) { this.schluck(g, t); this.emit('schluck', { t, g, c, x: g.x, y: g.y, see: 1 }); } else this.hit(g, p.D, t, { by: 'kapitaen', dt: 0 }); this.sweep(); return true; }
     } return false;
   },
 };

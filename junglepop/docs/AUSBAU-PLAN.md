@@ -87,4 +87,6 @@ Zusammen sind es 20.
 8. ✅ v0.29.0 Schritt 8: die sieben weiteren Endformen nach Bild 38 bis 44, Fähigkeits-Symbole aus Bild 104
 9. ✅ v0.30.0 Schritt 9: Zusammen spielen nach Bild 116 und 117, bis zu vier Spieler. Damit sind alle Zeichnungen 1 bis 117 eingebaut und alle neun Schritte fertig
 10. ✅ v0.31.0: Vorspann mit Ladebalken und „Tippen zum Starten“ (Nutzer-Wunsch vom 26.12.), Bild 04
-11. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
+11. ✅ v0.32.0: Freies Spiel nach dem Sieg bis zur Niederlage, mit Rekord je Karte und Schwierigkeit; Heldenhalle mit Kacheln statt Gedränge; Braumeister heißt jetzt Alchemist und sieht auch so aus (Nutzer-Wünsche vom 27.12.)
+12. Neue Figuren (Nutzer-Wunsch vom 27.12.: mehr Rollen wie bei Bloons TD 6, aber eigene Figuren): sechs Helden (Flocke, Oma Moos, Frieda Funke, Glimmer, Rollo Walze, Mimi Schlummer) und vier Affen (Taucher, Tierpfleger, Drachenflieger, Lassowerfer), dazu der Alchemist mit Kittel und Destille. Alles ausgedacht in `docs/BILDER-AUFTRAG-6.txt` (Bild 118 bis 130). Gebaut wird, sobald die Zeichnungen da sind: zuerst die Helden, dann die Affen, je Etappe zwei bis drei Figuren
+13. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen

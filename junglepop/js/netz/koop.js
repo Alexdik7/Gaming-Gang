@@ -8,7 +8,7 @@ import { MAPS } from '../data/map.js';
 import { REGELN } from '../data/regeln.js';
 export const TAKT = .1, PLAETZE = 4, FARBEN = ['Grün', 'Blau', 'Orange', 'Lila'], RUFE = ['Daumen hoch', 'Hilfe!', 'Achtung!', 'Danke', 'Haha', 'Moment', 'Los geht’s', 'Gut gemacht'];
 const PULS = 1, STUMM = 6, ALLEIN = 45, STAU = 25, TURBO = 15;   // Sekunden: Lebenszeichen, gilt als weg, geht ohne ihn weiter. Züge: Rückstand, auf den gewartet wird; ab hier wird nachgerechnet statt gezeigt
-const DARF = new Set(['build', 'sofort', 'up', 'sell', 'level', 'mode', 'aim', 'finger', 'pop', 'fuse', 'grad', 'opfer', 'halt', 'ernte', 'abheben', 'ware', 'trumpf', 'wechsel', 'raeumen', 'abil', 'start', 'gabe']);
+const DARF = new Set(['build', 'sofort', 'up', 'sell', 'level', 'mode', 'aim', 'finger', 'pop', 'fuse', 'grad', 'opfer', 'halt', 'ernte', 'abheben', 'ware', 'trumpf', 'wechsel', 'raeumen', 'abil', 'start', 'weiter', 'gabe']);
 const zahl = v => typeof v === 'number' && Number.isFinite(v), kurz = v => typeof v === 'string' && /^[\w.:-]{0,40}$/.test(v);
 // Fremde Befehle nur mit bekannten Feldern annehmen
 const kopie = o => JSON.parse(JSON.stringify(o));
@@ -17,7 +17,7 @@ export function sauber(c) { if (!c || !DARF.has(c.a)) return null; const o = {};
 export class Koop {
   // o = { netz, kid: Kennung dieses Geräts (zufällig), held, wis: [Wissen], v: Version, auf: { raum, beginn, neu, ruf, stand, ende, schritt } }
   constructor(o) { Object.assign(this, { host: false, code: '', ich: 0, sitze: [], map: 'lichtung', diff: 'leicht', regel: '', laeuft: false, w: null, stell: { tempo: 1, auto: false }, bereit: false, zu: false }, o); this.auf ||= {}; this.leer(); }
-  leer() { this.raus = []; this.q = 0; this.wart = new Map(); this.schlange = []; this.zug = null; this.u = this.k = 0; this.i = 0; this.zuege = []; this.snap = null; this.t = 0; this.pulsT = 0; this.hostT = 0; this.weg = false; this.nachT = 0; this.abw = 0; this.phase = ''; this.ruheT = 0; this.holt = false; }
+  leer() { this.raus = []; this.q = 0; this.wart = new Map(); this.schlange = []; this.zug = null; this.u = this.k = 0; this.i = 0; this.zuege = []; this.snap = null; this.t = 0; this.pulsT = 0; this.hostT = 0; this.weg = false; this.nachT = 0; this.abw = 0; this.phase = ''; this.ruheT = 0; this.holt = false; this.rufZ = -9; }
   sende(an, m) { if (this.netz) this.netz.send(an, JSON.stringify(m)); }
   hoere() { const N = this.netz; N.onMsg = (von, s) => { let m; try { m = JSON.parse(s); } catch { return; } if (m && typeof m === 'object') this.host ? this.vonGast(von, m) : this.vomHost(m); }; N.onLeave = id => this.fort(id); N.onJoin = () => {}; }
 
@@ -27,7 +27,7 @@ export class Koop {
   async komm(code) { this.host = false; this.code = code; this.hoere(); await this.netz.join(code); this.hallo(); }
   hallo() { this.hostT = 0; this.sende(null, { t: 'hallo', v: this.v, kid: this.kid, held: this.held, wis: this.wis }); }
   // Der Gastgeber teilt allen mit, wer wo sitzt. Kennungen und Wissen der anderen gehen niemanden etwas an
-  raum() { return { code: this.code, map: this.map, diff: this.diff, regel: this.regel, laeuft: this.laeuft && !this.w?.over(), sitze: this.sitze.map(s => ({ held: s.held, bereit: !!s.bereit, da: s.da, still: !!s.still, halt: !!s.halt })), stell: this.stell }; }
+  raum() { return { code: this.code, map: this.map, diff: this.diff, regel: this.regel, laeuft: this.laeuft && !this.w?.over(), offen: !!this.w, sitze: this.sitze.map(s => ({ held: s.held, bereit: !!s.bereit, da: s.da, still: !!s.still, halt: !!s.halt })), stell: this.stell }; }
   teile() { if (!this.host) return; const r = this.raum(); this.sitze.forEach((s, p) => { if (s.id) this.sende(s.id, { t: 'raum', r, p }); }); this.auf.raum?.(); }
   // Eigene Wahl am Lagerfeuer
   setz(o) { if (this.laeuft) return; const s = this.sitze[this.ich]; if (o.held) this.held = o.held; if (o.wis) this.wis = o.wis; if (s) Object.assign(s, o); if (this.host) this.teile(); else { this.sende(null, { t: 'setz', ...o }); this.auf.raum?.(); } }
@@ -53,10 +53,10 @@ export class Koop {
   nimm(s, m) { if (HEROES[m.held]) s.held = m.held; s.held ||= 'kiko'; if (Array.isArray(m.wis)) s.wis = m.wis.filter(kurz).slice(0, 400); }
   vomHost(m) {
     if (this.zu) return; this.hostT = 0; if (this.weg) { this.weg = false; this.auf.stand?.(); }
-    if (m.t === 'raum') { const r = m.r; if (!r || !Array.isArray(r.sitze)) return; this.ich = m.p; this.map = MAPS[r.map] ? r.map : 'lichtung'; this.diff = DIFF[r.diff] ? r.diff : 'leicht'; this.regel = REGELN[r.regel] ? r.regel : ''; this.laeuft = !!r.laeuft; this.sitze = r.sitze.slice(0, PLAETZE).map(s => ({ held: HEROES[s.held] ? s.held : 'kiko', bereit: !!s.bereit, da: s.da ? 1 : 0, still: !!s.still, halt: !!s.halt })); this.nimmStell(r.stell); this.auf.raum?.(); }
+    if (m.t === 'raum') { const r = m.r; if (!r || !Array.isArray(r.sitze)) return; this.ich = m.p; this.map = MAPS[r.map] ? r.map : 'lichtung'; this.diff = DIFF[r.diff] ? r.diff : 'leicht'; this.regel = REGELN[r.regel] ? r.regel : ''; this.laeuft = !!r.laeuft; this.offen = !!r.offen; this.sitze = r.sitze.slice(0, PLAETZE).map(s => ({ held: HEROES[s.held] ? s.held : 'kiko', bereit: !!s.bereit, da: s.da ? 1 : 0, still: !!s.still, halt: !!s.halt })); this.nimmStell(r.stell); this.auf.raum?.(); }
     else if (m.t === 'wer') this.hallo();
     else if (m.t === 'los') { this.ich = m.p; this.beginne(m.d); }
-    else if (m.t === 'zug') { if (this.w) this.schlange.push(m.z); }
+    else if (m.t === 'zug') { if (this.w) this.schlange.push(m.z); else if (this.t - this.rufZ > 2) { this.rufZ = this.t; this.hallo(); } }   // schon am Lagerfeuer, aber die anderen spielen weiter: mit hinein
     else if (m.t === 'rund') { if (this.w) this.schlange.push({ s: m.s }); }
     else if (m.t === 'nach') { this.ich = m.p; this.laeuft = true; this.schlange = [...m.z]; this.zug = null; this.i = m.i; this.raus = []; this.wart.clear(); this.lade(m.s, !this.w); }
     else if (m.t === 'stand') { this.nimmStell(m.stell); (m.sitze || []).forEach((s, i) => Object.assign(this.sitze[i] || {}, { da: s.da, still: !!s.still, halt: !!s.halt })); this.auf.stand?.(); }
@@ -93,6 +93,8 @@ export class Koop {
   // Was der Gastgeber sich merkt, falls das iPhone die App beendet
   merk() { return { code: this.code, snap: this.snap, stell: this.stell, sitze: this.sitze.map(({ kid, held, wis, da }) => ({ kid, held, wis, da })) }; }
   lade(s, erst) { this.snap = s; this.zuege = []; const w = World.load(s); w.ich = this.ich; this.w = w; this.phase = w.phase; if (erst) this.auf.beginn?.(w, true); else this.auf.neu?.(w); }
+  // Nach dem Sieg kann jeder das freie Spiel starten, solange die Partie beim Gastgeber noch steht
+  freiGeht() { return !!this.w && this.w.phase === 'won' && (this.host || (!!this.netz && !this.zu && !this.weg && this.offen !== false)); }
   // Zurück ans Lagerfeuer
   heim() { this.w = null; this.leer(); if (!this.host) { this.laeuft = false; this.auf.raum?.(); return; } this.laeuft = false; this.sitze = this.sitze.filter((s, i) => !i || s.id); for (const s of this.sitze) { s.da = 1; s.still = s.halt = false; } this.teile(); }
 
@@ -105,7 +107,7 @@ export class Koop {
   haengt() { return this.sitze.some((s, i) => i && s.da && s.id && this.i - (s.ack || 0) > STAU); }
   naechster() { const w = this.w, c = this.raus, n = w.phase === 'fight' && !this.steht() && !this.haengt() ? Math.round(HZ * TAKT) * this.stell.tempo : 0; if (!c.length && !n) return null; this.raus = []; const z = n ? { n } : {}; if (c.length) z.c = c; this.zuege.push(z); this.sende(null, { t: 'zug', z }); return z; }
   // Nach der Runde: Stand vergleichen bzw. verschicken
-  abgleich() { const w = this.w; if (this.phase === 'fight' && w.phase !== 'fight' && this.host) { this.snap = kopie(w.bild()); this.zuege = []; this.sende(null, { t: 'rund', s: this.snap }); this.auf.rund?.(); } this.phase = w.phase; }
+  abgleich() { const w = this.w; if (this.host && ((this.phase === 'fight' && w.phase !== 'fight') || (this.phase === 'won' && w.phase === 'build'))) { this.snap = kopie(w.bild()); this.zuege = []; this.sende(null, { t: 'rund', s: this.snap }); this.auf.rund?.(); } this.phase = w.phase; }
   pruefe(s) { if (this.w.over() && this.w.phase === s.phase) { this.snap = s; this.zuege = []; return true; } const a = JSON.stringify(this.w.bild()), b = JSON.stringify(s); if (a === b) { this.snap = s; this.zuege = []; return true; } this.abw++; this.lade(s); return false; }
 
   // dt Sekunden weiter. halt = eine Szene läuft, dann rechnet niemand. Antwort: { s: gerechnete Zeit, a: Anteil des nächsten Schritts }

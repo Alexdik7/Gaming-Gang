@@ -6,6 +6,7 @@ import { FORMS } from './endformen.js';
 import { HEROES } from './heroes.js';
 import { WISSEN, KURSE, ALT_C, levelOf, lvEp, LEVEL_NUSS, RUNDE_NUSS, MAXL } from './wissen.js';
 import { karteOf, fuerLevel, zieh } from './sofort.js';
+import { epTeil, SOFORT_AB, SOFORT_JE } from './frei.js';
 export const epRunde = r => r <= 20 ? 20 + 20 * r : r <= 50 ? 420 + 40 * (r - 20) : 1620 + 90 * (r - 50);
 const F = [.3, .7, 1.2, 2, 2.6];   // EP je Münze des Ausbaus, Stufe 1 bis 5
 // Der Titan ist sehr teuer und bekäme sonst unerreichbare Preise
@@ -60,9 +61,9 @@ export class Profil {
   lern(ty, p) { if (!TOWERS[ty] || !this.kann(ty, p)) return false; this.ep[ty] -= this.kosten(ty, p); (this.auf[ty] ||= [0, 0, 0])[p]++; return true; }
   // Runde geschafft: EP verteilen. Endformen zählen zu ihrer Art, der Held zählt nicht mit. Stehen nur Sofort-Affen da, teilen sie sich die EP.
   runde(w) {
-    const n0 = this.level, sp = Math.round(epRunde(w.round) * (this.wis.has('v51') ? 1.1 : 1)); this.sp += sp; const stieg = this.level - n0; const nuss = stieg * LEVEL_NUSS + (RUNDE_NUSS[w.diff] || 0) + (this.wis.has('v50') ? 1 : 0), sof = []; this.nuss += nuss; for (let l = n0 + 1; l <= this.level; l++) sof.push(this.gib(fuerLevel(l))); this.zuletzt = { sp, stieg, nuss, sof }; const mehr = this.wis.has('vk') ? 1.1 : 1;
+    const EP = epRunde(w.round) * (w.fs ? epTeil(w.round) : 1), n0 = this.level, sp = Math.round(EP * (this.wis.has('v51') ? 1.1 : 1)); this.sp += sp; const stieg = this.level - n0; const nuss = stieg * LEVEL_NUSS + (RUNDE_NUSS[w.diff] || 0) + (this.wis.has('v50') ? 1 : 0), sof = []; this.nuss += nuss; for (let l = n0 + 1; l <= this.level; l++) sof.push(this.gib(fuerLevel(l))); if (w.fs && w.round >= SOFORT_AB && w.round % SOFORT_JE === 0) sof.push(this.gib(w.round > SOFORT_AB ? 'kristall' : 'gold')); this.zuletzt = { sp, stieg, nuss, sof }; const mehr = this.wis.has('vk') ? 1.1 : 1;
     const G = {}, L = {}, S = {}, nur = w.towers.every(t => t.hero || !t.paid); let sum = 0; for (const t of w.towers) if (!t.hero) { const ty = t.end ? FORMS[t.type].from : t.type, c = nur ? 1 : t.paid; sum += c; if (w.ko && t.wer !== w.ich) continue; /* zusammen: jeder nach seinem Einsatz */ G[ty] = (G[ty] || 0) + c; if (this.wis.has('f51') && w.kreis(t)[0]) S[ty] = (S[ty] || 0) + c * .1; /* Dorfschule */ }
-    for (const ty in G) { const n = Math.round(epRunde(w.round) * mehr * (G[ty] + (S[ty] || 0)) / sum); if (n) { L[ty] = n; this.ep[ty] = this.hat(ty) + n; } } return L;
+    for (const ty in G) { const n = Math.round(EP * mehr * (G[ty] + (S[ty] || 0)) / sum); if (n) { L[ty] = n; this.ep[ty] = this.hat(ty) + n; } } return L;
   }
   // Was in einer laufenden Partie schon steht, ist offen (Stände von vor v0.5.0). Sofort-Affen schalten nichts frei.
   erbe(w) { let neu = false; const nimm = (ty, L) => { const A = this.auf[ty] ||= [0, 0, 0]; L.forEach((n, p) => { if (n > A[p]) { A[p] = n; neu = true; } }); }; for (const t of w.towers) if (t.end) nimm(FORMS[t.type].from, [5, 5, 5]); else if (!t.hero && !t.sof && Math.max(...t.tiers)) nimm(t.type, t.tiers); return neu; }

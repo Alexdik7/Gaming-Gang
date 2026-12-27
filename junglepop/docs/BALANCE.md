@@ -2,6 +2,29 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.32.0: Freies Spiel
+
+Nach dem Sieg geht es weiter, bis die Leben weg sind: auf Leicht ab Runde 41, auf Mittel ab 61, auf Schwer ab 81. Die Verschärfung beginnt überall mit Runde 81. Regler in `js/data/frei.js` und `js/config.js`:
+
+| Regler | Wirkung |
+|---|---|
+| `zaeh(r)` | Die Hüllen der großen Brocken halten jede Runde mehr aus |
+| `eile(r)` | Alle Gelees werden schneller |
+| `inhalt(c, r)` | Jede Hülle hat nur noch einen Nachfolger statt mehrerer, damit das Handy nicht zu viele Gelees rechnen muss |
+| `epTeil(r)` | Nach dem Sieg nur noch ein Drittel der Erfahrung, ab Runde 101 ein Zehntel |
+| `BAL.payEvery` | Schichten je Münze: bis Runde 85 neun, bis 100 achtzehn, bis 120 sechsunddreißig, bis 140 fünfundvierzig, danach neunzig |
+
+Ergebnis mit dem planenden Bot (kein Mensch), je vier Partien. Gezählt ist die Runde, in der die Leben weg waren, nur bei Partien mit Sieg:
+
+| Karte | Leicht | Mittel | Schwer |
+|---|---|---|---|
+| Lichtung | 81 bis 117 | 84 bis 103 | 81 bis 104 |
+| Nebelsumpf | 89 bis 102 | 84 bis 94 | 81 und 96 (zwei vorher verloren) |
+| Gelee-Fabrik | 81 bis 104 (eine vorher verloren) | 94 (drei vorher verloren) | 89 (drei vorher verloren) |
+
+- Jede Partie endet, höchstens 297 Gelees gleichzeitig.
+- Der Bot kennt nur seinen Bauplan für 80 Runden und keine Endformen. Wie weit ein Mensch kommt, ist offen.
+
 ## v0.30.0: Zusammen spielen
 
 Planer auf der Lichtung ohne Wissen, je 24 Partien. Zu mehreren baut er abwechselnd für jeden Spieler (`KO=2…4 node tools/balance.mjs 24 0/1 mittel`). Er spricht sich nicht ab und verschenkt nie Münzen, echte Gruppen haben es also leichter.
@@ -158,7 +181,7 @@ Planer auf der Lichtung. Der neue Affe wird an einer festen Stelle in den Baupla
 | Zwillenschütze | 340 | 24 von 24 | 6 von 8 (A und C) | 5 von 8 (B) |
 | Honigsammler | 360 | 24 von 24 | 3 von 8 (A und B) | 5 von 8 (C) |
 | Blitzschamane | 520 | 24 von 24 | 7 von 8 (A und B) | 4 von 8 (C) |
-| Braumeister | 550 | 24 von 24 | 6 von 8 (A und B) | 5 von 8 (C) |
+| Alchemist | 550 | 24 von 24 | 6 von 8 (A und B) | 5 von 8 (C) |
 | Rankenflüsterer | 470 | 24 von 24 | 7 von 8 (A und B) | 6 von 8 (C) |
 | Titan-Gorilla | 2.600 | 36 von 36 | 5 von 8 (A) | 5 von 8 (B), 5 von 8 (C) |
 

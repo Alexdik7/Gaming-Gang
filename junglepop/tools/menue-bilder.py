@@ -65,7 +65,6 @@ def podest(box, name, platte, form, breite, stein):
     for r, c in [(1, (226, 196, 142)), (.975, (246, 226, 182)), (.81, (208, 158, 62)), (.77, (238, 212, 162)), (.6, (243, 220, 174)), (.32, (247, 227, 182))]: d.ellipse([(ex - rx * r) * K, (ey - ry * r) * K, (ex + rx * r) * K, (ey + ry * r) * K], fill=c + (255,))
     p.putalpha(m); p.alpha_composite(P.resize((w, h), Image.LANCZOS)); p = p.crop(p.getbbox()); p = p.resize((breite, round(p.height * breite / p.width)), Image.LANCZOS); p.save(f'{Z}/{name}.webp', quality=86, method=6); print(name, p.size)
 podest((388, 552, 740, 252), 'podest', (378, 58, 226, 47), [(150, 40), (152, 100), (14, 20), (14, 252), (240, 252), (520, 252), (722, 252), (722, 40), (606, 40)], 560, [(152, 58), (604, 58), (604, 200), (590, 226), (480, 250), (270, 250), (170, 226), (152, 200)])
-podest((14, 548, 272, 154), 'podest2', (123, 30, 113, 27), [(0, 0), (1, 0), (1, 1)], 200, [(10, 30), (236, 30), (236, 84), (222, 98), (170, 108), (76, 108), (22, 98), (10, 84)])
 
 # Sammelalbum aus 49: leere Seiten, das Buch als eigenes Teil
 q = M(49); f_ = 1846 / 1150; X, Y = np.meshgrid(np.arange(1846), np.arange(852)); rg = np.random.default_rng(3); n = cv2.GaussianBlur(rg.normal(0, 1, (852, 1846)).astype(np.float32), (0, 0), 1.6) * 7 + cv2.GaussianBlur(rg.normal(0, 1, (852, 1846)).astype(np.float32), (0, 0), 14) * 40

@@ -1,0 +1,286 @@
+# BILDER-AUFTRAG 6 FÜR CHATGPT: NEUE HELDEN, NEUE AFFEN UND DER ALCHEMIST (Nummer 118 bis 130)
+
+Hallo ChatGPT. Du hast für mein Handyspiel „Jungle Pop Defense“ schon die Bilder 1 bis 117 gezeichnet, alle sind eingebaut. Jetzt bekommt das Spiel Zuwachs: sechs neue Helden, vier neue Affen und einen schöneren Alchemisten. Das sind 13 Bilder in drei Blöcken. Claude Code baut die Figuren danach als 3D-Modelle ins Spiel.
+
+**Du machst nur die Gestaltung.** Namen, Fähigkeiten und Regeln stehen fest.
+
+| Block | Bilder | Inhalt | Wichtigkeit |
+|---|---|---|---|
+| 1 | 118 bis 123 | sechs neue Helden | zuerst |
+| 2 | 124 bis 128 | Alchemist überarbeitet, vier neue Affen | danach |
+| 3 | 129 bis 130 | Symbole und Köpfe für die Knöpfe | zuletzt |
+
+## WAS IN DIESER ZIP LIEGT
+
+- `stil/alle-10-Helden.jpg` und `stil/alle-22-Affen.jpg`: deine bisherigen Figuren. **Alles Neue muss aussehen, als käme es aus derselben Hand**, und keine neue Figur darf mit einer alten verwechselt werden.
+- `stil/STIL-VORLAGE.jpg`: deine allerersten Figuren als Maßstab.
+- `heute/alchemist.png`: der Alchemist, wie er jetzt im Spiel steht.
+- `heute/heldenhalle.png`: dort stehen die neuen Helden später, als Kachel und groß auf dem Podest.
+
+## TEIL A: SO ARBEITEST DU
+
+- Entpack die ZIP, lies die ganze Datei und sieh dir die Bilder an. Arbeite danach **die Bilder der Reihe nach ab, ohne Rückfragen**.
+- Erzeuge in einer Antwort so viele Bilder, wie du kannst. Kommst du an eine Grenze, schreib nur „Weiter mit Bild X“. Wenn ich „weiter“ schreibe, machst du genau dort weiter.
+- Ein Bild je Nummer. Fass nie zwei Nummern zusammen. Wird eine Tafel zu voll, teile sie in zwei Bilder und häng `a` und `b` an den Dateinamen.
+- **Nach jedem Block:** Pack die Bilder in voller Auflösung mit den angegebenen Dateinamen in eine ZIP-Datei. Geht das nicht, sag es mir, dann speichere ich sie einzeln.
+- Hast du eine bessere Idee, zeichne trotzdem zuerst meine Version und schreib deinen Vorschlag am Ende des Blocks dazu, höchstens fünf Stück.
+
+## TEIL B: REGELN FÜR ALLE BILDER
+
+- Hochwertiger 3D-Cartoon, knuffig und frech: großer Kopf, große Augen, kurze Beine, klare einfache Formen, kräftige helle Farben, weiches Tageslicht.
+- **Hintergrund:** einfarbig helles Creme (#FFF3E6), kein Boden, keine Landschaft. Nur ein kleiner weicher Schatten unter den Füßen. Ausnahmen stehen beim Bild.
+- **Format:** quer, 3:2, höchste Auflösung, PNG.
+- **Kein Text im Bild:** keine Buchstaben, Zahlen, Namen, Pfeile, Rahmen oder Wasserzeichen.
+- **Abstand:** Figuren berühren sich nicht, nichts ist abgeschnitten, auch keine Schwänze, Geräte oder Effekte. Ich schneide die Figuren einzeln aus.
+- **Blickrichtung:** leicht von vorn und schräg oben, alle Figuren einer Tafel gleich ausgerichtet.
+- **Gut baubar:** Die 3D-Figuren entstehen aus Kugeln, Kapseln, Kegeln, Ringen und gebogenen Formen und sind im Spiel nur daumengroß. Große, klare Merkmale statt vieler Kleinteile.
+- **Eigenständig:** Alle Figuren sind neu erfunden. Keine Ähnlichkeit mit Figuren aus Bloons, anderen Spielen, Filmen oder Marken. Keine Ballons.
+- **Freundlich:** kein Blut, keine Verletzungen, keine echten Schusswaffen. Geworfen wird mit Schnee, Blüten, Funken, Kokosnüssen, Wasserblasen und Hufeisen.
+
+## TEIL C: DIE BEIDEN AUFBAUTEN
+
+**Aufbau A, Affe mit allen Ausbauten (16 Figuren in einem Bild)**
+Links, auf einem knappen Drittel der Breite, die Grundfigur groß und ganz zu sehen. Rechts daneben drei Reihen mit je fünf kleineren Figuren: oben Pfad A, Mitte Pfad B, unten Pfad C, jeweils Stufe 1 bis 5 von links nach rechts. Jede Stufe behält die Merkmale der vorigen und bekommt das Genannte dazu. Stufe 5 ist deutlich größer und beeindruckender. Es bleibt immer derselbe Affe mit demselben Gesicht.
+
+**Aufbau B, Held (5 Figuren in einem Bild)**
+Fünf gleich große Figuren nebeneinander: Level 1, 5, 10, 15 und 20. Jedes Aussehen baut auf dem vorigen auf.
+
+---
+
+# BLOCK 1: SECHS NEUE HELDEN (Bild 118 bis 123, alle Aufbau B)
+
+## Bild 118: Flocke
+*Datei `118-Flocke.png`*
+
+**Aufgabe:** Schneeballmeister, bremst den Ansturm. Sitzt gemütlich in seinem dampfenden Holzzuber und wirft daraus Schneebälle.
+**Farben:** Weiß, Eisblau, warmes Holz. **Umriss:** rund und breit durch den Zuber, Dampfwolke darüber.
+
+- **Level 1:** Schneeaffe mit rosarotem Gesicht und dickem hellgrauem Fell, gefaltetes blaues Handtuch auf dem Kopf, sitzt bis zum Bauch in einem runden Holzzuber mit Dampf, ein Schneeball in der Hand
+- **Level 5:** kleiner Berg aus Schneebällen auf dem Zuberrand, Eiszapfen am Holz
+- **Level 10:** Zuber mit Kufen wie ein Schlitten, Schal aus blauer Wolle
+- **Level 15:** Zuber aus klarem Eis mit silbernen Reifen, Schneeflocken schweben um ihn
+- **Level 20:** thront auf einer Eisscholle mit Krone aus Eiskristallen, zwei kleine Schneemänner reichen ihm Schneebälle
+
+**Fähigkeiten:** „Schneeballschlacht“ (ab Level 3): Alle Affen im Kreis werfen 6 Sekunden lang zusätzlich Schneebälle. „Winterschlaf“ (ab Level 10): Alle Gelees frieren 4 Sekunden lang ein, große Brocken werden langsamer.
+
+## Bild 119: Oma Moos
+*Datei `119-Oma-Moos.png`*
+
+**Aufgabe:** Gärtnerin, lässt Pflanzen am Weg wachsen, die für sie arbeiten. Sehr klein, sehr alt, sehr stur.
+**Farben:** Moosgrün, Pilzrot, Erdbraun. **Umriss:** klein und kugelig, riesiger Pilzhut.
+
+- **Level 1:** Plumplori mit riesigen runden Augen und braunem Augenring, roter Pilzhut mit hellen Punkten, Schultertuch aus Moos, Gießkanne aus Kupfer in der Hand
+- **Level 5:** zwei kleine Pilze wachsen auf den Schultern, Blütenkette
+- **Level 10:** sitzt auf einer dicken Wurzel, die sie trägt, Gießkanne leuchtet innen grün
+- **Level 15:** Wurzel hat vier laufende Beine, Pilzhut mit Glühpilzen am Rand
+- **Level 20:** sitzt in der Krone eines kleinen lebenden Baums mit freundlichem Gesicht, Blüten in allen Farben, Hut wie ein großes Dach
+
+**Fähigkeiten:** „Schnellwuchs“ (ab Level 3): Drei Schnappblumen wachsen am Weg und fressen 10 Sekunden lang kleine Gelees. „Alter Wald“ (ab Level 10): Wurzeln halten alle Gelees kurz fest, und du bekommst einige Leben zurück.
+
+## Bild 120: Frieda Funke
+*Datei `120-Frieda-Funke.png`*
+
+**Aufgabe:** Feuerwerkerin, trifft große Gruppen von weit weg. Laut, fröhlich, immer rußig im Gesicht.
+**Farben:** Schwarz-weißes Fell, Pink, Gold. **Umriss:** hoch, langer weißer Fellmantel, Bündel Feuerwerk auf dem Rücken.
+
+- **Level 1:** Stummelaffe mit schwarzem Fell und langem weißem Schultermantel aus Fell, pinke Zirkusjacke, kleiner schiefer Zylinder, Wunderkerze in der Hand, drei bunte Feuerwerksraketen aus Papier auf dem Rücken
+- **Level 5:** fünf Raketen, Zündschnur als Gürtel
+- **Level 10:** kleiner Handkarren mit einem Fächer aus Papprohren, Sterne auf der Jacke
+- **Level 15:** Jacke mit goldenen Schnüren, Funken sprühen aus dem Zylinder
+- **Level 20:** steht auf einem großen Feuerrad, das sich dreht, Fellmantel schimmert in Regenbogenfarben
+
+**Fähigkeiten:** „Funkenregen“ (ab Level 3): Goldene Funken rieseln auf den ganzen Weg. „Großes Finale“ (ab Level 10): Fünf riesige Feuerwerke platzen nacheinander über den dichtesten Gruppen.
+
+## Bild 121: Glimmer
+*Datei `121-Glimmer.png`*
+
+**Aufgabe:** Laternenwächter mit einem Schwarm Glühwürmchen. Der Schwarm fliegt von selbst zu Gelees und findet Getarnte.
+**Farben:** Nachtblau, warmes Gelb. **Umriss:** schmal, sehr große Ohren, lange Laterne am Stab.
+
+- **Level 1:** Fingertier mit großen Fledermausohren, zotteligem dunkelgrauem Fell und einem auffallend langen Finger, dunkelblauer Umhang, krummer Stab mit runder Glaslaterne, darin drei Glühwürmchen mit freundlichen Gesichtern
+- **Level 5:** sechs Glühwürmchen, zwei fliegen frei um ihn herum
+- **Level 10:** zweite Laterne am Stab, Umhang mit leuchtenden Punkten
+- **Level 15:** Laternen aus Gold und buntem Glas, die Glühwürmchen bilden einen Ring
+- **Level 20:** Umhang aus Sternenhimmel, die Laterne ist so groß wie sein Kopf und leuchtet wie der Vollmond, ein Glühwürmchen mit winziger Krone sitzt auf dem langen Finger
+
+**Fähigkeiten:** „Licht an“ (ab Level 3): Alle getarnten Gelees sind 12 Sekunden lang für jeden Affen sichtbar. „Leuchtschwarm“ (ab Level 10): Hunderte Glühwürmchen sausen 8 Sekunden lang über den Weg.
+
+## Bild 122: Rollo Walze
+*Datei `122-Rollo-Walze.png`*
+
+**Aufgabe:** Walzenfahrer, robust und stark gegen große Brocken. Seine Dampfwalze spuckt Kokosnüsse.
+**Farben:** Sonnengelb, Kupfer, Schwarz. **Umriss:** breit und niedrig, vorne eine große runde Steinwalze.
+
+- **Level 1:** Brüllaffe mit rotgoldenem Fell, dickem Kehlsack und weit offenem Mund, Schirmmütze und ölige Latzhose, sitzt auf einer kleinen gelben Dampfwalze aus Holz und Blech mit einer runden Steinwalze vorn und einem bauchigen Kupferrohr, aus dem Kokosnüsse rollen
+- **Level 5:** zweites Kupferrohr, Hupe aus einem Horn
+- **Level 10:** größere Walze mit eingemeißeltem Affengesicht, Schornstein mit Dampfwölkchen
+- **Level 15:** Blechpanzer mit Nieten, glühender Kessel, drei Rohre
+- **Level 20:** prachtvolle Walze mit goldenen Beschlägen und zwei Steinwalzen, Dampf in Form eines brüllenden Affenkopfs
+
+**Fähigkeiten:** „Volldampf“ (ab Level 3): Schießt 8 Sekunden lang dreimal so schnell. „Plattmacher“ (ab Level 10): Eine riesige Steinwalze rollt vom Ausgang zum Eingang und drückt alles platt.
+
+## Bild 123: Mimi Schlummer
+*Datei `123-Mimi-Schlummer.png`*
+
+**Aufgabe:** Traumweberin, schickt Gelees schlafen und verwirrt sie. Gähnt ständig, wird trotzdem nie besiegt.
+**Farben:** Lavendel, Creme, Silber. **Umriss:** winziger Affe auf einem großen schwebenden Kissen.
+
+- **Level 1:** Seidenäffchen mit langen weißen Ohrpuscheln, gestreiftem Schwanz und halb geschlossenen Augen, Schlafanzug mit Wolken, lange Zipfelmütze mit Mondanhänger, sitzt im Schneidersitz auf einem schwebenden lavendelfarbenen Kissen, eine schillernde Traumblase über der Hand
+- **Level 5:** drei Traumblasen, Kissen mit silbernen Quasten
+- **Level 10:** Kissen liegt auf einer kleinen Wolke, Bettdecke als Umhang
+- **Level 15:** Zipfelmütze schwebt und leuchtet, in den Traumblasen sind winzige Gelees, die schlafen
+- **Level 20:** Himmelbett aus Wolken und Mondlicht, Augen leuchten sanft silbern, ein Ring aus Traumblasen
+
+**Fähigkeiten:** „Gutenachtlied“ (ab Level 3): Alle kleinen Gelees im Kreis schlafen 5 Sekunden. „Schlafwandler“ (ab Level 10): Der stärkste Brocken dreht um und läuft 6 Sekunden lang zurück.
+
+---
+
+# BLOCK 2: DER ALCHEMIST UND VIER NEUE AFFEN (Bild 124 bis 128, alle Aufbau A)
+
+## Bild 124: Alchemist (überarbeitet)
+*Datei `124-Alchemist.png`*
+
+**Aufgabe:** wirft Tränke, stärkt Nachbarn und macht aus Gelee Gold. Er ist schon im Spiel, soll aber viel deutlicher wie ein Alchemist aussehen. `heute/alchemist.png` zeigt ihn jetzt.
+**Bleibt:** Uakari mit knallrotem, fast kahlem Gesicht, zotteliges rostbraunes Fell, breites Grinsen, Lederschürze, Schutzbrille aus Messing auf der Stirn.
+**Grundfigur neu:** dazu ein kurzer dunkelvioletter Kittel mit hochgekrempelten Ärmeln unter der Schürze, in der Hand ein großer runder Glaskolben mit violettem Trank, auf dem Rücken eine kleine Destille aus Kupfer und Glas mit gebogenem Rohr.
+
+**Pfad A, Kraftgebräu** (obere Reihe): A1 orangefarbener Trank im Kolben · A2 langer Rührlöffel · A3 großer Becher mit rotem dampfendem Trank · A4 zwei Becher an einer Tragestange · A5 riesige Destille mit goldenen Reifen und drei Zapfhähnen
+
+**Pfad B, Verwandlung** (mittlere Reihe): B1 zischender grüner Kolben · B2 in jeder Hand ein Kolben · B3 blubbernder Kessel vor ihm · B4 kleiner grüner Frosch auf dem Kopf · B5 reitet auf einer großen freundlichen Kröte mit Krone
+
+**Pfad C, Gelee zu Gold** (untere Reihe): C1 leere Glasflaschen am Gürtel · C2 gelber Kolben mit Tropfen · C3 goldener Trank, Goldtropfen im Fell · C4 Waage und Kessel voll Gold · C5 schwebender goldener Bonbon-Stein, goldene Handschuhe
+
+## Bild 125: Taucher
+*Datei `125-Taucher.png`*
+
+**Aufgabe:** steht nur im Wasser, taucht ab und schickt Wasserblasen los, die ihr Ziel suchen.
+**Grundfigur:** Goldstumpfnase mit blauem Gesicht und goldorangem Fell, runder Taucherhelm aus Messing mit offener Klappe, gestreifter Badeanzug, Schwimmflossen, sitzt halb in einem türkisen Wasserring mit Schaum.
+
+**Pfad A, Blasentorpedo** (obere Reihe)
+- **A1 Dicke Blase:** Blasen nehmen 2 Schichten. *Zu sehen:* große Blase in den Händen
+- **A2 Doppelblase:** schickt zwei Blasen. *Zu sehen:* zwei Blasen
+- **A3 Fischtorpedo:** Holzfische platzen und treffen Gruppen. *Zu sehen:* bunter Holzfisch mit Propeller unter dem Arm
+- **A4 Wal voraus:** sehr stark gegen große Brocken. *Zu sehen:* großer Holzwal auf einem Gestell
+- **A5 Tiefsee-Riese:** ein Riesenwal springt aus dem Wasser. *Zu sehen:* reitet auf einem freundlichen blauen Wal mit Messinghelm
+
+**Pfad B, Echolot** (mittlere Reihe)
+- **B1 Gutes Gehör:** größere Reichweite. *Zu sehen:* kleiner Trichter am Helm
+- **B2 Echolot:** sieht Getarnte. *Zu sehen:* Delfin aus Holz als Antenne
+- **B3 Schallwelle:** enttarnt Gelees im Kreis für alle. *Zu sehen:* leuchtende blaue Ringe um den Helm
+- **B4 Tauchfahrt:** Fähigkeit: alle Affen am Wasser schießen kurz schneller. *Zu sehen:* kleines rundes Tauchboot aus Messing mit Bullauge
+- **B5 Stadt in der Tiefe:** Wasseraffen sind dauerhaft stark verbessert. *Zu sehen:* Tauchboot wie ein Schloss mit Korallentürmen
+
+**Pfad C, Perlentaucher** (untere Reihe)
+- **C1 Muschelsack:** etwas Geld je Runde. *Zu sehen:* Netz mit Muscheln
+- **C2 Scharfe Schale:** Blasen knacken Dosen. *Zu sehen:* Muschel als Schild
+- **C3 Perlenregen:** Perlen springen von Gelee zu Gelee. *Zu sehen:* offene Riesenmuschel mit Perlen vor ihm
+- **C4 Schatztruhe:** viel Geld je Runde. *Zu sehen:* Schatztruhe mit Goldmünzen im Wasserring
+- **C5 Perlenkönig:** eine Riesenperle rollt über den Weg. *Zu sehen:* schimmernde Perle so groß wie er selbst, Umhang aus Perlmutt
+
+## Bild 126: Tierpfleger
+*Datei `126-Tierpfleger.png`*
+
+**Aufgabe:** seine Tiere erledigen die Arbeit. Er pfeift, füttert und feuert sie an.
+**Grundfigur:** Dschelada mit löwenartiger brauner Mähne und rotem Herzfleck auf der Brust, khakifarbene Weste mit vielen Taschen, breiter Hut, Eimer mit Obst, Trillerpfeife um den Hals.
+
+**Pfad A, Tukane** (obere Reihe)
+- **A1 Frecher Schnabel:** ein Tukan pickt Gelees. *Zu sehen:* Tukan auf der Schulter
+- **A2 Lange Runde:** fliegt weiter. *Zu sehen:* Tukan mit Fliegerbrille
+- **A3 Tukan-Trio:** drei Tukane. *Zu sehen:* drei Tukane auf einer Stange
+- **A4 Sturzflug:** trifft große Brocken hart. *Zu sehen:* großer Tukan mit rotem Halstuch
+- **A5 Himmelskönig:** ein Riesentukan trägt Brocken zurück. *Zu sehen:* riesiger Tukan mit Federkrone hinter ihm
+
+**Pfad B, Panzertiere** (mittlere Reihe)
+- **B1 Kleine Schildkröte:** läuft den Weg entlang und bremst. *Zu sehen:* kleine grüne Schildkröte
+- **B2 Harter Panzer:** hält länger. *Zu sehen:* Schildkröte mit Holzhelm
+- **B3 Schnappschildkröte:** frisst kleine Gelees. *Zu sehen:* große Schildkröte mit offenem Maul
+- **B4 Krokodil im Einsatz:** Fähigkeit: verschlingt eine ganze Gruppe. *Zu sehen:* freundliches Krokodil mit Lätzchen
+- **B5 Urzeit-Schildkröte:** versperrt den Weg. *Zu sehen:* riesige Schildkröte mit kleinem Dschungel auf dem Panzer, er steht obendrauf
+
+**Pfad C, Dickhäuter** (untere Reihe)
+- **C1 Erdnüsse:** arbeitet schneller. *Zu sehen:* Tüte Erdnüsse
+- **C2 Laute Pfeife:** Tiere treffen Getarnte. *Zu sehen:* goldene Trillerpfeife
+- **C3 Babyelefant:** spritzt Gelees nass und bremst. *Zu sehen:* blauer Babyelefant
+- **C4 Stampfer:** bebt alle paar Sekunden. *Zu sehen:* größerer Elefant mit bunter Decke
+- **C5 Herdenruf:** eine Elefantenherde zieht über den Weg. *Zu sehen:* sitzt auf einem prächtig geschmückten Elefanten
+
+## Bild 127: Drachenflieger
+*Datei `127-Drachenflieger.png`*
+
+**Aufgabe:** hängt an einem großen Papierdrachen und schwebt immer dorthin, wo du hintippst.
+**Grundfigur:** Hanuman-Langur mit silbergrauem Fell, schwarzem Gesicht und sehr langem Schwanz, kurze rote Hose, hängt an den Schnüren eines rautenförmigen Drachens in Orange und Türkis mit Schleifenschwanz.
+
+**Pfad A, Wurfpfeile** (obere Reihe)
+- **A1 Volle Taschen:** wirft schneller. *Zu sehen:* Tasche mit Papierpfeilen
+- **A2 Vier auf einmal:** vier Papierpfeile. *Zu sehen:* Fächer aus Pfeilen
+- **A3 Windrad:** wirft Klingen aus Papier im Kreis. *Zu sehen:* Windräder an beiden Drachenspitzen
+- **A4 Doppeldrachen:** viel stärker gegen Brocken. *Zu sehen:* zwei Drachen übereinander
+- **A5 Drachenkönig:** *Zu sehen:* langer bunter Papierdrache mit Drachenkopf, er sitzt darauf
+
+**Pfad B, Rettungsflieger** (mittlere Reihe)
+- **B1 Rückenwind:** fliegt schneller. *Zu sehen:* rot-weiße Fähnchen
+- **B2 Seilwinde:** zieht Gelees ein Stück zurück. *Zu sehen:* Seil mit Haken
+- **B3 Windstoß:** pustet Gruppen zurück. *Zu sehen:* großer Blasebalg
+- **B4 Paketpost:** Fähigkeit: wirft Kisten mit Münzen oder Leben ab. *Zu sehen:* Paket am kleinen Fallschirm
+- **B5 Wolkenstation:** *Zu sehen:* schwebende Plattform aus Holz mit vier Drachen
+
+**Pfad C, Wasserbomben** (untere Reihe)
+- **C1 Wassersack:** wirft einen Wasserbeutel. *Zu sehen:* blauer Lederbeutel
+- **C2 Farbbeutel:** enttarnt Gelees. *Zu sehen:* bunte Farbkleckse auf dem Drachen
+- **C3 Teppichwurf:** eine ganze Reihe Beutel. *Zu sehen:* Leiste mit sechs Beuteln
+- **C4 Gewitterdrachen:** Blitze aus dem Drachen. *Zu sehen:* dunkelblauer Drachen mit Blitzmuster
+- **C5 Monsun:** Dauerregen auf dem Weg. *Zu sehen:* riesige Regenwolke mit freundlichem Gesicht als Drachen
+
+## Bild 128: Lassowerfer
+*Datei `128-Lassowerfer.png`*
+
+**Aufgabe:** fängt Gelees mit dem Lasso und wirft Hufeisen, die abprallen.
+**Grundfigur:** Husarenaffe mit rotem Rücken, weißem Schnurrbart und langen Beinen, großer Strohhut, gestreiftes Tuch, Weste mit Fransen, ein leuchtendes Seil kreist über dem Kopf.
+
+**Pfad A, Hufeisen** (obere Reihe)
+- **A1 Glückseisen:** nimmt 2 Schichten. *Zu sehen:* silbernes Hufeisen
+- **A2 Abpraller:** springt zu drei Gelees. *Zu sehen:* zwei Hufeisen
+- **A3 Glühendes Eisen:** löst Blech. *Zu sehen:* rot glühendes Hufeisen
+- **A4 Eisenhagel:** sehr schnell. *Zu sehen:* Gürtel voller Hufeisen
+- **A5 Goldene Glückssträhne:** *Zu sehen:* Ring aus acht goldenen Hufeisen, goldener Hut
+
+**Pfad B, Lasso** (mittlere Reihe)
+- **B1 Langes Seil:** größere Reichweite. *Zu sehen:* dicke Seilrolle an der Hüfte
+- **B2 Fester Knoten:** hält länger fest. *Zu sehen:* Seil mit Metallring
+- **B3 Einfangen:** zieht Gelees zurück. *Zu sehen:* leuchtend oranges Lasso
+- **B4 Rodeo:** Fähigkeit: fesselt alle Brocken kurz. *Zu sehen:* drei kreisende Lassos
+- **B5 Wirbelwind-Reiter:** *Zu sehen:* reitet auf einem Wirbelwind aus Sand
+
+**Pfad C, Dorfwache** (untere Reihe)
+- **C1 Scharfer Blick:** sieht Getarnte. *Zu sehen:* Fernrohr
+- **C2 Steckbrief:** markierte Gelees bringen Münzen. *Zu sehen:* Papierrolle mit Gelee-Gesicht
+- **C3 Stern der Wache:** Nachbarn treffen markierte Gelees stärker. *Zu sehen:* großer Holzstern auf der Brust
+- **C4 Große Belohnung:** Brocken bringen viel Geld. *Zu sehen:* Geldsack und langer Mantel
+- **C5 Legende der Prärie:** *Zu sehen:* langer weißer Mantel, leuchtender Stern, treues Pony neben sich
+
+---
+
+# BLOCK 3: SYMBOLE UND KÖPFE (Bild 129 und 130)
+
+## Bild 129: Fähigkeits-Symbole
+*Datei `129-Faehigkeiten.png` · Raster 4 Spalten × 4 Reihen, 16 Symbole*
+
+Durchsichtiger Hintergrund. Geht das nicht, nimm reines Magenta (#FF00FF). Alle gleich groß, mit deutlichem Abstand, ohne Kreis oder Rahmen. Dick umrandet, wenige große Formen, auch in Fingernagelgröße sofort erkennbar. Von links nach rechts, von oben nach unten:
+
+1. Schneeballschlacht: drei fliegende Schneebälle · 2. Winterschlaf: schlafendes Gelee im Eiswürfel · 3. Schnellwuchs: Schnappblume · 4. Alter Wald: Baum mit Wurzeln und Herz
+5. Funkenregen: goldene Funken · 6. Großes Finale: buntes Feuerwerk · 7. Licht an: strahlende Laterne · 8. Leuchtschwarm: Schwarm Glühwürmchen
+9. Volldampf: Kupferrohr mit Dampf und Kokosnuss · 10. Plattmacher: Steinwalze · 11. Gutenachtlied: Mond mit Note · 12. Schlafwandler: Gelee mit Zipfelmütze, das umdreht
+13. Tauchfahrt: Messing-Tauchboot · 14. Krokodil im Einsatz: offenes Krokodilmaul · 15. Paketpost: Paket am Fallschirm · 16. Rodeo: Lasso mit Knoten
+
+## Bild 130: Köpfe
+*Datei `130-Koepfe.png` · Raster 4 Spalten × 3 Reihen, 11 Köpfe, das zwölfte Feld bleibt leer*
+
+Brustbilder auf Creme (#FFF3E6), Kopf und Schultern groß im Feld, freundlich und wach, alle gleich groß, leicht nach rechts gedreht. Von links nach rechts, von oben nach unten:
+
+Flocke, Oma Moos, Frieda Funke, Glimmer
+Rollo Walze, Mimi Schlummer, Alchemist, Taucher
+Tierpfleger, Drachenflieger, Lassowerfer, leer
+
+---
+
+**Zum Schluss:** Vergleiche jede neue Figur mit `stil/alle-10-Helden.jpg` und `stil/alle-22-Affen.jpg`. Umriss und Hauptfarbe müssen sich klar unterscheiden, damit man sie auch in Daumengröße nie verwechselt.

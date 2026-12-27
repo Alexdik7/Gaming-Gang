@@ -1,4 +1,4 @@
-// Zwillenschütze und Honigsammler (Dschungel), Blitzschamane, Braumeister, Rankenflüsterer und Titan-Gorilla (Magie).
+// Zwillenschütze und Honigsammler (Dschungel), Blitzschamane, Alchemist, Rankenflüsterer und Titan-Gorilla (Magie).
 // Preise, Texte und Werte wie in towers.js, Regeln in js/sim/wald.js.
 import { tk } from '../config.js';
 import { S, E, H, M } from './gels.js';
@@ -32,7 +32,7 @@ export const WALD_M = {
     ],
   },
   brauer: {
-    name: 'Braumeister', cost: 550, role: 'Stärkt Nachbarn', info: 'Wirft heiße Fläschchen und gibt Affen in seiner Nähe einen Schluck Stärkung.', col: '#d8452c',
+    name: 'Alchemist', cost: 550, role: 'Tränke und Gold', info: 'Wirft heiße Tränke und gibt Affen in seiner Nähe einen Schluck Stärkung.', col: '#d8452c',
     paths: [
       { name: 'Kraftgebräu', ups: [U('Starker Sud', 180, 'Die Fläschchen nehmen 2 Schichten.'), U('Schluck für alle', 320, 'Ein Nachbar trifft 8 Sekunden lang 2 Gelees mehr. Dann ist der Nächste dran.'), U('Kraftgebräu', 900, 'Der Nachbar nimmt dazu 1 Schicht mehr.'), U('Doppelbräu', 1800, 'Zwei Nachbarn auf einmal. Sie schießen auch 15 % schneller.'), U('Ewiges Fass', 6800, 'Alle Affen im Umkreis nehmen immer 2 Schichten mehr und schießen 30 % schneller.')] },
       { name: 'Verwandlung', ups: [U('Zischpulver', 170, 'Die Spritzer werden größer.'), U('Zwei Flaschen', 290, 'Wirft zwei Fläschchen.'), U('Blubberkessel', 720, 'Der Kessel spuckt dazu heiße Blasen auf nahe Gelees.'), U('Froschzauber', 1400, 'Die Fläschchen nehmen 4 Schichten. Neue Fähigkeit: Froschzauber.'), U('Krötenkönig', 3900, 'Jeder zehnte Wurf verwandelt ein Gelee für immer. Der Froschzauber trifft doppelt so viele.')] },

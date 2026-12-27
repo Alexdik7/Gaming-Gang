@@ -67,7 +67,7 @@ export const wald = {
     }
   },
 
-  // Braumeister: Fläschchen, Stärkung, Kessel, Frösche und Gold
+  // Alchemist: Fläschchen, Stärkung, Kessel, Frösche und Gold
   flasche(t, st, g, i) {
     t.cnt++; const dt = this.fly ? tk(BAL.lob) : 0, s = this.lead(g, dt), p = this.P.at(s, {}), f = st.frosch && t.cnt % st.frosch === 0; this.emit('flasche', { t, x: p.x, y: p.y, dt, i, art: f ? 'frosch' : st.gold ? 'gold' : st.kessel ? 'gruen' : 'rot' }); this.later(dt, { now: 1, t, f: 'flasche', st, g, x: p.x, y: p.y, frosch: f, zwei: st.zwei && t.cnt % st.zwei === 0 ? 1 : 0 });
   },
@@ -167,7 +167,7 @@ export const wald = {
   },
   wWeg(t) { this.pfu = this.pfu.filter(p => p.t !== t); this.kug = this.kug.filter(p => p.t !== t); this.faust = this.faust.filter(p => p.t !== t); for (const g of this.gels) if (g.szV === t) g.szT = 0; if (this.hreg?.t === t) this.hreg.t = null; if (this.nacht === t) this.nacht = null; for (const A of t.gr || []) if (A.g) { A.g.fest = 0; A.g.stopT = Math.min(A.g.stopT, this.tick); } },
 
-  // Was Nachbarn dazugeben: Ewiges Fass, Schluck vom Braumeister und Duft der Blüten. Von mehreren zählt je Art der stärkste. Liefert [schneller, mehr Schichten, mehr Ziele]
+  // Was Nachbarn dazugeben: Ewiges Fass, Schluck vom Alchemisten und Duft der Blüten. Von mehreren zählt je Art der stärkste. Liefert [schneller, mehr Schichten, mehr Ziele]
   schluckt(t) {
     let e = 0, m = 0, Z = 0, de = 0, dm = 0; const P = t.trank > this.tick ? t.trk : null; if (P) { e = P.eil; m = P.mehr; Z = P.Z; }
     for (const o of this.towers) { if (o === t) continue; const K = o.st?.trank, D = o.st?.duft; if (!(K?.immer) && !D) continue; if (d2(o.x, o.y, t.x, t.y) > o.st.R ** 2) continue; if (K?.immer) { e = Math.max(e, K.eil); m = Math.max(m, K.mehr); Z = Math.max(Z, K.Z); } if (D) { de = Math.max(de, D.eil); dm = Math.max(dm, D.mehr); } }

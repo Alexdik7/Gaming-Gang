@@ -1,7 +1,6 @@
 // Regeln der Helfer (Obstbauer, Fallensteller, Dorfältester, Bastler). Wird in world.js in die Klasse World gemischt.
 // korb = reife Körbe auf der Karte, dorn = Haufen und Schnappfallen auf dem Weg, gesch = Mini-Geschütze
 import { GELS, HZ, tk } from '../config.js';
-import { layers } from '../data/gels.js';
 import { mehrZiel } from '../data/helfer.js';
 import { vor } from '../data/map.js';
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FACH = 24, ALLE = { see: true };
@@ -83,7 +82,7 @@ export const helfer = {
   },
   schnapp(p, g, T) { const K = p.t.st.schnapp, big = GELS[g.c].big; if (!K || (big && (!K.big || g.hkT > T))) return; p.n = 0; g.stopT = Math.max(g.stopT, T + K.t); g.guardT = g.stopT + tk(.8); if (big) g.hkT = T + K.t * 2; this.emit('schnapp', { t: p.t, g, x: p.x, y: p.y, dur: K.t, gold: K.big }); this.hit(g, K.D, p.t, { by: 'falle', dt: 0, dot: 1 }); },
   // Gelee verschwindet am Stück. Liefert die Schichten, die es hatte.
-  schluck(g, t) { const n = layers(g.c, g.fo, g.hp); g.dead = true; this.zaehl(g); t.pops += n; this.pay(g.c <= 6 ? Math.min(g.c, g.low) : wert(g.c)); return n; },
+  schluck(g, t) { const n = this.drin(g); g.dead = true; this.zaehl(g); t.pops += n; this.pay(g.c <= 6 ? Math.min(g.c, g.low) : wert(g.c)); return n; },
   // Ewige Falle am Ausgang: schnappt ein paarmal je Sekunde zu
   maulen(t, T) {
     const K = t.st.maul; if (t.gefressen >= K.cap || (t.mz = (t.mz || 0) - 1) > 0) return; const L = this.gels.filter(g => !g.dead && !g.zug && g.s > this.P.bis(g.s) - 70).sort((a, b) => vor(b) - vor(a) || a.id - b.id); if (!L.length) return; t.mz = K.I; let k = 0;
@@ -101,7 +100,7 @@ export const helfer = {
   saugen(t, T) {
     const K = t.st.glas; let G = t.glas; if (!G) { const L = this.strecke(t); if (!L.length) return; const s = L[Math.floor(L.length * .62)], q = this.P.at(s, {}); G = t.glas = { s, x: q.x, y: q.y, n: 0, z: 0, rest: 0 }; this.emit('glas', { t }); }
     if (G.n >= K.cap || --G.z > 0) return; let g = null; for (const q of this.gels) if (!q.dead && !q.zug && Math.abs(this.P.kan(q.s) - this.P.kan(G.s)) <= 30 && (!GELS[q.c].big || (K.big && q.c <= 13)) && (!g || q.s > g.s)) g = q; if (!g) return;
-    const c = g.c, L = layers(c, g.fo, g.hp); if (GELS[c].big && L > K.cap - G.n) { G.n += this.hit(g, K.cap - G.n, t, { by: 'bastler', dt: 0, dot: 1 }); } else { this.schluck(g, t); this.emit('schluck', { t, g, c, x: g.x, y: g.y }); G.n += L; } G.z = K.I + (GELS[c].big ? tk(.8) : 0);
+    const c = g.c, L = this.drin(g); if (GELS[c].big && L > K.cap - G.n) { G.n += this.hit(g, K.cap - G.n, t, { by: 'bastler', dt: 0, dot: 1 }); } else { this.schluck(g, t); this.emit('schluck', { t, g, c, x: g.x, y: g.y }); G.n += L; } G.z = K.I + (GELS[c].big ? tk(.8) : 0);
     G.rest += L; const m = Math.floor(G.rest / K.je); if (m) { G.rest -= m * K.je; this.verdient(t, m); } if (G.n >= K.cap) { G.n = K.cap; this.emit('voll', { t, x: G.x, y: G.y }); } this.sweep();
   },
 
