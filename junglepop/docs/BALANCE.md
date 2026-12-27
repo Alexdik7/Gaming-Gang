@@ -2,6 +2,22 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.36.0: Drachenflieger und Tierpfleger
+
+Ein einzelner Affe am besten Platz gegen die Runden 32, 42 und 52 auf Mittel, wie unten bei v0.35.0. Die Zahl sagt, wie viel Prozent der Schichten er aufhält (Hauptpfad A, B, C, dazu 2 Stufen im nächsten Pfad).
+
+| Affe | Stufe 3 | Stufe 4 | Stufe 5 |
+|---|---|---|---|
+| Drachenflieger | 27 / 17 / 45 | 71 / 47 / 67 | 87 / 100 / 100 |
+| Tierpfleger | 20 / 35 / 22 | 61 / 64 / 79 | 82 / 100 / 100 |
+
+- Planer auf Mittel mit einem neuen Affen im Plan: je Pfad 12 von 12 auf Lichtung und Strand. Zu zweit und zu viert (Lichtung) 4 von 4.
+- Mittel, 8 Partien, Pfad A/B/C: Maulwurfshügel Drachenflieger 7/7/7, Tierpfleger 8/7/5 (ohne: 4). Vier Winde Drachenflieger 8/8/8, Tierpfleger 6/5/4 (ohne: 6).
+- Schwer, Lichtung, 12 Partien: Drachenflieger 7/9/11, Tierpfleger 5/12/11, ohne neue Affen 8. Der Tukan-Pfad ist auf Schwer die schwächste Wahl.
+- Der Pfleger als allererster Affe verlor mit dem Dickhäuter-Pfad zuerst jede Partie, weil die ersten beiden Stufen selbst nichts treffen. Er wirft jetzt zwei Früchte auf einmal und gewinnt damit 12 von 12.
+- Krokodil und Stampfer hielten auf Stufe 4 zuerst 84 Prozent auf, mehr als jeder andere Affe. Beide sind zurückgenommen.
+- Die Partien auf Maulwurfshügel und Vier Winde liefen vor dieser letzten Rücknahme.
+
 ## v0.35.0: Lassowerfer und Taucher
 
 Ein einzelner Affe am besten Platz gegen die Runden 32, 42 und 52 auf Mittel. Die Zahl sagt, wie viel Prozent der Schichten er aufhält. Erste Zahl je Feld: Hauptpfad A, B, C.

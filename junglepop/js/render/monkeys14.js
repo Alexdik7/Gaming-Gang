@@ -272,3 +272,4 @@ export const pose14 = {
   },
 };
 const ACH = new THREE.Vector3(1, 0, 0).applyEuler(new THREE.Euler(...R3));
+export { fell, pelz, fleck, schrumpf, seil, zahm };

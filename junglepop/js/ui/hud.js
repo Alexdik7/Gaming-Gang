@@ -142,7 +142,7 @@ export class Hud {
   zielwahl(t) {
     const k = t.st.kind, F = t.st.flug, B = (s, kl = '') => `<button class="zb ${kl}" data-zi aria-label="${s}">${ZN(10)}${kl ? '' : `<span>${s}</span>`}</button>`;
     if (t.st.bank) return this.bankRow(t); const F0 = { obst: t.st.geld ? 'Verkauft auf dem Markt' : 'Lässt Obst reifen', falle: 'Legt Fallen auf den Weg', dorf: 'Hilft allen im Kreis' }[k]; if (F0) return `<div class="zb txt"><span>${F0}</span></div>`;
-    if (k === 'seil') return B('Pop umstellen'); if (k === 'mortar') return B('Zielpunkt setzen'); if (k === 'jet') return `<div class="tg zw"><button data-mode="finger" class="${t.mode === 'finger' ? 'on' : ''}">Folgt dem Finger</button><button data-mode="fest" class="${t.mode === 'fest' ? 'on' : ''}">Fest</button></div>`;
+    if (k === 'seil') return B('Pop umstellen'); if (k === 'mortar') return B('Zielpunkt setzen'); if (k === 'jet' || k === 'drachen') return `<div class="tg zw"><button data-mode="finger" class="${t.mode === 'finger' ? 'on' : ''}">Folgt dem Finger</button><button data-mode="fest" class="${t.mode === 'fest' ? 'on' : ''}">Fest</button></div>`;
     if (k === 'plane' && !t.st.ziel) return t.st.aim ? B('Flugbahn schieben') : '<div class="zb txt"><span>Kreist um seinen Platz</span></div>'; if (F?.jagd) return `<div class="zb txt"><span>${F.jagd > 1 ? 'Bleibt über den Brocken' : 'Folgt dem Stärksten'}</span></div>`;
     return (F ? B('Flugbahn schieben', 'kl') : '') + `<div class="tg"><button data-mv="-1" aria-label="Voriges Ziel">${I.le}</button><button class="md" data-m aria-label="Zielwahl"><small>Ziel</small>${MODES.find(m => m[0] === t.mode)[1]}</button><button data-mv="1" aria-label="Nächstes Ziel">${I.ri}</button></div>`;
   }

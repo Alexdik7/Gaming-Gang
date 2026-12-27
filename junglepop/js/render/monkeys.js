@@ -16,6 +16,7 @@ import { makers11, pose11 } from './monkeys11.js';
 import { makers12, pose12 } from './monkeys12.js';
 import { makers13, pose13 } from './monkeys13.js';
 import { makers14, pose14 } from './monkeys14.js';
+import { makers15, pose15 } from './monkeys15.js';
 import { makersF1, poseF1 } from './formen1.js';
 import { makersF2, poseF2 } from './formen2.js';
 import { KLEID } from './kostueme.js';
@@ -154,7 +155,7 @@ export const MAKE = {
 };
 let HEX; const hex = () => { if (HEX) return HEX; const g = new THREE.OctahedronGeometry(.2, 0); g.scale(1, 1.25, 1); const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); return HEX = g; };
 
-Object.assign(MAKE, makers({ J, face, torso, arm, fan }), makers3({ J }), makers4({ J }), makers5({ J }), makers6({ J }), makers7({ J }), makers8({ J }), makers9({ J }), makers10({ J }), makers11({ J }), makers12({ J }), makers13({ J }), makers14({ J }), { himmel: himmelMaker({ J, face }) }, makersF1({ J, face, torso, MAKE }), makersF2({ J, MAKE }));
+Object.assign(MAKE, makers({ J, face, torso, arm, fan }), makers3({ J }), makers4({ J }), makers5({ J }), makers6({ J }), makers7({ J }), makers8({ J }), makers9({ J }), makers10({ J }), makers11({ J }), makers12({ J }), makers13({ J }), makers14({ J }), makers15({ J }), { himmel: himmelMaker({ J, face }) }, makersF1({ J, face, torso, MAKE }), makersF2({ J, MAKE }));
 const CACHE = new Map();
 export function monkeyGeo(type, tiers, lod = 0, ko = 0) { const K = ko && KLEID[type], key = type + tiers.join('') + lod + (K ? 'k' : ''); let g = CACHE.get(key); if (!g) { const k = new Kit(lod); if (K) k.tausch = K.f; MAKE[type](k, ...tiers); if (K) { k.tausch = null; k.grob = !!lod; K.b?.(k, ...tiers); k.grob = false; } g = k.build(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.6); CACHE.set(key, g); if (CACHE.size > 60) { const o = CACHE.keys().next().value; if (o !== key && !(CACHE.get(o).users > 0)) { CACHE.get(o).dispose(); CACHE.delete(o); } } } return g; }
 
@@ -172,7 +173,7 @@ export class Monkey {
     const B = this.bones, s = Math.sin, u = t + this.ph, k = this.act += dt, hit = k < .22 ? Math.exp(-k * 16) * Math.cos(k * 16) : 0, big = Math.max(...this.tiers) >= 5 ? 1 : 0; for (const b of B) { b.rotation.set(0, 0, 0); b.position.copy(b.rest); b.scale.set(1, 1, 1); }
     B[1].scale.set(1 + s(u * 2.6) * .012, 1 + s(u * 2.6 + 1.5) * .02, 1); B[2].rotation.set(s(u * 1.3) * .03, s(u * .7) * .09, s(u * 1.1) * .04); B[5].rotation.set(0, s(u * 1.7) * .22, s(u * 1.2) * .1); B[4].rotation.z = s(u * 1.9) * .05;
     this.blink -= dt; if (this.blink < 0) { B[8].scale.y = Math.max(.08, Math.abs(this.blink + .07) / .07); if (this.blink < -.14) this.blink = 1.5 + Math.random() * 4; }
-    const P3 = pose3[this.type] || pose4[this.type] || pose5[this.type] || pose6[this.type] || pose7[this.type] || pose8[this.type] || pose9[this.type] || pose10[this.type] || pose11[this.type] || pose12[this.type] || pose13[this.type] || pose14[this.type] || poseF1[this.type] || poseF2[this.type]; if (P3) P3(this, B, t, u, s, hit, wind, k);
+    const P3 = pose3[this.type] || pose4[this.type] || pose5[this.type] || pose6[this.type] || pose7[this.type] || pose8[this.type] || pose9[this.type] || pose10[this.type] || pose11[this.type] || pose12[this.type] || pose13[this.type] || pose14[this.type] || pose15[this.type] || poseF1[this.type] || poseF2[this.type]; if (P3) P3(this, B, t, u, s, hit, wind, k);
     else if (this.type === 'nuss') { B[3].rotation.x = -wind * 1.0 + hit * 1.5; B[3].rotation.z = wind * .25; B[1].rotation.y = wind * .3 - hit * .5; B[1].rotation.x = hit * .22; B[6].scale.setScalar(k < .16 && !big ? .001 + k / .16 : 1); if (this.tiers[1] >= 3) B[4].rotation.x = hit * -1.2 * (this.side ? 1 : .3); B[7].rotation.x = hit * .12; }
     else if (this.type === 'trommel') { const a = B[this.side ? 3 : 4], b = B[this.side ? 4 : 3]; a.rotation.x = -wind * .7 + hit * .75; b.rotation.x = -.18 - wind * .3; B[1].position.y += hit * -.05 + Math.abs(s(u * 3.4)) * .012; B[2].rotation.x += hit * .22; B[9].rotation.y = this.tiers[0] >= 5 || this.tiers[1] >= 5 ? t * 1.4 : 0; B[9].position.y += s(u * 2.2) * .05; }
     else if (this.type === 'boeller') { B[3].rotation.x = -wind * .9 + hit * 1.6; B[1].rotation.y = wind * .25 - hit * .35; B[6].scale.setScalar(k < .34 && this.tiers[1] < 3 ? Math.max(.001, (k - .16) / .18) : 1); if (k > .1 && k < .5) B[4].rotation.x = s((k - .1) / .4 * pi) * .35; B[7].position.z -= this.tiers[1] >= 3 ? hit * .14 : 0; }

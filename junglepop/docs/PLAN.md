@@ -27,7 +27,7 @@ Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode
 
 | Bloons TD 6 | Jungle Pop Defense |
 |---|---|
-| 26 Türme in 4 Klassen | 24 Affen in 4 Klassen |
+| 26 Türme in 4 Klassen | 26 Affen in 4 Klassen |
 | 3 Pfade × 5 Stufen, ein Pfad bis 5, ein zweiter bis 2 | gleich, das ist der Kern des Ausbaus |
 | Jede Stufe 5 nur einmal gleichzeitig auf der Karte | gleich, dadurch zählt die Auswahl |
 | Endform: drei Türme mit Stufe 5 verschmelzen, Grad 1–100, alle 20 Grade neues Aussehen | gleich, mit eigenen Endformen (Abschnitt 5) |
@@ -38,9 +38,9 @@ Stand: 25.12.2026 · Ergebnis aus Recherche und Interview · Noch kein Spielcode
 | Leicht 40, Mittel 60, Schwer 80 Runden | gleich, Spielstand wird nach jeder Runde gesichert |
 | Sondermodi und Medaillen je Karte | gleich, mit eigenen Regeln |
 
-## 3. Die 24 Affen
+## 3. Die 26 Affen
 
-Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 360 Ausbauten. Jede Stufe verändert die Figur sichtbar. Die Tabelle nennt die Richtung der Pfade. Namen, Wirkung und Aussehen aller 240 noch fehlenden Ausbauten, der neun weiteren Helden (Level 1–20) und der sieben weiteren Endformen stehen in `BILDER-AUFTRAG-2.txt`. Die Zahlen dort sind Startwerte, geprüft wird beim Bau.
+Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 390 Ausbauten. Jede Stufe verändert die Figur sichtbar. Die Tabelle nennt die Richtung der Pfade. Namen, Wirkung und Aussehen aller 240 noch fehlenden Ausbauten, der neun weiteren Helden (Level 1–20) und der sieben weiteren Endformen stehen in `BILDER-AUFTRAG-2.txt`. Die Zahlen dort sind Startwerte, geprüft wird beim Bau.
 
 ### Dschungel – günstig, solide Grundlage
 | Affe | Aufgabe | Pfad A | Pfad B | Pfad C |
@@ -63,6 +63,7 @@ Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 360 Ausbauten. Jede Stufe verä
 | Kapitän | nur auf Wasser | Schnellfeuer-Boot | Kanonen und Enterhaken | Handel bringt Geld |
 | Angler | am und auf Wasser | zieht Gelees zurück | Harpune gegen Große | Netze |
 | Taucher | nur auf Wasser | Fischtorpedos und Wale | Echolot, spornt alle am Wasser an | Perlen und Geld |
+| Drachenflieger | schwebt zum Finger, sein Platz bleibt | Papierpfeile und Klingen | zieht und pustet Gelees zurück, Paketpost | Wassersäcke, Blitze, Dauerregen |
 
 ### Magie – stark und besonders
 | Affe | Aufgabe | Pfad A | Pfad B | Pfad C |
@@ -81,6 +82,7 @@ Jeder Affe hat 3 Pfade mit je 5 Stufen, zusammen 360 Ausbauten. Jede Stufe verä
 | Fallensteller | legt Fallen auf den Weg | Stachelminen | Fallenteppich | Dauerfallen |
 | Dorfältester | stärkt den Umkreis | Kampfkunst | Späher und Aufruf | Rabatt und Handel |
 | Bastler | baut kleine Geschütze | Geschütze | Übertakten | Gelee-Fänger |
+| Tierpfleger | lässt Tiere arbeiten | Tukane picken und tragen | Schildkröten und Krokodil auf dem Weg | Elefanten spritzen, stampfen, ziehen durch |
 
 ## 4. Gelee-Monster
 
