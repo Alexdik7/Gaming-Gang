@@ -21,7 +21,7 @@ class Fehler extends Error {}
 const fehl = (text: string): never => { throw new Fehler(text); };
 
 type Obj = Record<string, unknown>;
-const NPCS: readonly NpcId[] = ['mo', 'benno', 'kalle', 'paula', 'wilhelm', 'mira', 'else', 'emre', 'yara', 'nico', 'levin', 'marktmeister'];
+const NPCS: readonly NpcId[] = ['mo', 'benno', 'kalle', 'paula', 'wilhelm', 'mira', 'else', 'emre', 'yara', 'nico', 'levin', 'marktmeister', 'juna', 'rika', 'ede'];
 const ITEMS: readonly ItemId[] = ['schluessel', 'brief', 'broetchen', 'glocke001', 'muster001', 'topf', 'rad', 'rahmen', 'gruenderfoto', 'ankerschluessel', 'schildentwurf'];
 const APPS: readonly PhoneApp[] = ['chat', 'auftraege', 'kontakte', 'ziele', 'rucksack', 'album', 'karte', 'einstellungen'];
 const ZONEN: readonly string[] = ZONES.map(z => z.id);
@@ -57,7 +57,7 @@ function aus<T extends string>(v: unknown, wo: string, erlaubt: readonly T[]): T
 }
 function vec(v: unknown, wo: string): Vec3 {
   const o = obj(v, wo);
-  return { x: zahl(o.x, `${wo}.x`, -500, 1500), y: zahl(o.y, `${wo}.y`, -20, 100), z: zahl(o.z, `${wo}.z`, -500, 500) };
+  return { x: zahl(o.x, `${wo}.x`, -500, 2000), y: zahl(o.y, `${wo}.y`, -20, 100), z: zahl(o.z, `${wo}.z`, -500, 500) };
 }
 function einmalig(ids: string[], wo: string): void {
   const s = new Set<string>();
@@ -123,6 +123,8 @@ function pruefe(raw: unknown): GameState {
   if (step === 'frei' && Array.isArray(m.done) && m.done.includes('M06') && !m.done.includes('M07')) { step = 'm07.mira'; current = 'M07'; }
   // Stände aus Etappe 2 Teil 1 endeten nach M10. Sie machen bei Mo im Hof weiter.
   if (step === 'frei' && Array.isArray(m.done) && m.done.includes('M10') && !m.done.includes('M11')) { step = 'm11.mo'; current = 'M11'; }
+  // Stände aus Etappe 2 Teil 2 endeten nach M16. Sie machen beim roten Umschlag weiter.
+  if (step === 'frei' && Array.isArray(m.done) && m.done.includes('M16') && !m.done.includes('M17')) { step = 'm17.umschlag'; current = 'M17'; }
   const done = liste(m.done, 'mission.done', MISSION_FOLGE.length).map((v, i) => aus(v, `mission.done[${i}]`, MISSION_FOLGE));
   einmalig(done, 'mission.done');
   const hofWeg = m.hofWeg === null ? null : aus(m.hofWeg, 'mission.hofWeg', ['laden', 'gasse'] as const);

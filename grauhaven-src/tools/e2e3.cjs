@@ -163,15 +163,15 @@ const SCHRITTE = ['m11.mo', 'm11.plan', 'm11.liefern', 'm11.quittung', 'm12.fahr
     await tipp(page, '[data-id="wahl-010"]'); await tipp(page, '[data-id="wahl-001"]'); await tipp(page, '.gs-zuordnen .gs-haupt'); await page.waitForTimeout(500);
     pruefe('falsche Auslage wird abgelehnt', (await st(page)).step === 'm16.sortiment');
     await tipp(page, '[data-id="wahl-007"]'); await bild(page, 'sortiment-gewaehlt');
-    await tipp(page, '.gs-zuordnen .gs-haupt'); await bis(page, "GH.state().mission.step === 'frei'"); s = await st(page);
-    pruefe('M16 erledigt: 16 Missionen, 60 Euro mehr', s.done.length === 16 && s.step === 'frei' && s.cent === 21800, JSON.stringify([s.step, s.done.length, s.cent]));
+    await tipp(page, '.gs-zuordnen .gs-haupt'); await bis(page, "GH.state().mission.step === 'm17.umschlag'"); s = await st(page);
+    pruefe('M16 erledigt: 16 Missionen, 60 Euro mehr', s.done.length === 16 && s.step === 'm17.umschlag' && s.cent === 21800, JSON.stringify([s.step, s.done.length, s.cent]));
     await page.waitForTimeout(4200); await bild(page, 'teil2-ende'); await page.waitForTimeout(4500);
     await page.evaluate(() => GH.session.save('test')).catch(() => {});
     await page.waitForTimeout(800); await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => window.GH && GH.ready && document.querySelector('#ui button'), null, { timeout: 120000 });
     await page.evaluate(() => GH.starte('weiter')); await page.waitForFunction(() => { try { return !!GH.state(); } catch { return false; } }, null, { timeout: 60000 });
     await page.waitForTimeout(1200); s = await st(page);
-    pruefe('nach dem Neuladen stimmt der Stand', s.step === 'frei' && s.done.length === 16 && s.cent === 21800 && s.zone === 'nordmarkt' && s.flags.schildHaengt === true, JSON.stringify([s.step, s.done.length, s.cent, s.zone]));
+    pruefe('nach dem Neuladen stimmt der Stand', s.step === 'm17.umschlag' && s.done.length === 16 && s.cent === 21800 && s.zone === 'nordmarkt' && s.flags.schildHaengt === true, JSON.stringify([s.step, s.done.length, s.cent, s.zone]));
     await bild(page, 'geladen');
     }
     const info = await page.evaluate(() => GH.info()); console.log('  Bild:', JSON.stringify(info));

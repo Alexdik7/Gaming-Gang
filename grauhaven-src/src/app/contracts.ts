@@ -202,7 +202,7 @@ export interface FiguresApi {
   preload(): Promise<void>;
   /** look = null → Ankunft: Regenjacke mit Kapuze (Figur noch nicht gewählt) */
   createPlayer(look: Appearance | null): FigureApi;
-  createNpc(id: 'mo' | 'benno' | 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin'): FigureApi;
+  createNpc(id: 'mo' | 'benno' | 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin' | 'juna' | 'rika' | 'ede'): FigureApi;
   createKalle(): KalleApi;
   /** Brustbild als Bild-URL (für Kontakte, Chat, Übergabe). 'du' braucht look. */
   portrait(id: NpcId | 'du', px: number, look?: Appearance | null): Promise<string>;

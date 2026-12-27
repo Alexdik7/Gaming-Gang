@@ -56,6 +56,17 @@ export const FLAG = {
   wunsch: 'wunsch',           // Bits: 1 Else gefragt, 2 Levin gefragt
   auslage: 'auslage',         // ausgelegte Sorten, z. B. '001+007'
   bewertung: 'bewertungen',   // true ab M16
+  // Etappe 2 Teil 3
+  akte: 'gebaeudeakte',       // true ab M17
+  termin: 'termin',           // gewählter Besichtigungstermin
+  fotovergleich: 'fotovergleich', // true ab M18
+  angebote: 'angebote',       // true ab M19: vier Finanzierungswege liegen vor
+  zusage: 'zusagen',          // Bits: 1 Else, 2 Benno, 4 Mo
+  mieterrat: 'mieterrat',     // true ab M20
+  haus: 'haus',               // HausWahl nach M21 ('' = noch offen)
+  wohnrecht: 'wohnrecht',     // true ab M21: bleibt bei jeder Wahl
+  mietkauf: 'mietkauf',       // nur Eigenkauf: bisher gezahlte Cent (Ziel 3.200.000)
+  werft: 'werftzugang',       // true ab M22
 } as const;
 
 /** Rad: Höchsttempo, Beschleunigung, Ausrollen, Bremse (m/s, m/s²) und Lenkrate (rad/s). */

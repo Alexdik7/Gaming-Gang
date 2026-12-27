@@ -1,5 +1,5 @@
 /**
- * Missionen M01–M16 (Etappe 1 und Etappe 2 Teil 1 und 2) als Daten. Titel, Ziel, Kernzeile und Abschluss stehen wörtlich so in
+ * Missionen M01–M22 (Etappe 1 und Etappe 2) als Daten. Titel, Ziel, Kernzeile und Abschluss stehen wörtlich so in
  * referenz/Daten/Missionen.json und im Baubuch Kapitel 8. Die Schritt-Texte (Wegpunkt, Zieltext) sind eigene,
  * kurze Anweisungen in du-Form.
  */
@@ -99,17 +99,47 @@ export const MISSIONEN: Record<MissionId, MissionDef> = {
     ziel: 'Befrage zwei Besucher zu ihren Wünschen. Stelle ein passendes Sortiment aus.',
     sprecher: 'yara', dialog: 'Schreib auch auf, was liegen bleibt.', abschluss: 'Kundenbewertungen, 60 €',
   },
+  M17: {
+    id: 'M17', kapitel: 2, titel: 'Der rote Umschlag', voraussetzung: 'M16', ausloeser: 'Schaufenster Eck 24',
+    ziel: 'Lies mit Benno die Verkaufsankündigung und vereinbare einen Besichtigungstermin.',
+    sprecher: 'benno', dialog: 'Die wollten sogar wissen, wie breit meine Tür ist.', abschluss: 'Gebäudeakte',
+  },
+  M18: {
+    id: 'M18', kapitel: 2, titel: 'Das zweite Foto', voraussetzung: 'M17', ausloeser: 'Junas Einladung',
+    ziel: 'Vergleiche am Kanal zwei Aufnahmen der Markthalle. Markiere den fehlenden Seitenflügel.',
+    sprecher: 'juna', dialog: 'Ein ganzer Bahnsteig. Auf dem neuen Plan ist da eine Toilette.', abschluss: 'Juna und Fotovergleich',
+  },
+  M19: {
+    id: 'M19', kapitel: 2, titel: 'Was ist ein Haus wert?', voraussetzung: 'M18', ausloeser: 'Immobilienbüro',
+    ziel: 'Prüfe Kaufpreis, Gewerbefläche und Wohnrecht. Nimm vier Angebote mit.',
+    sprecher: 'rika', dialog: 'Mich interessiert der Hof. Den Laden können Sie behalten.', abschluss: 'Vier Finanzierungswege',
+  },
+  M20: {
+    id: 'M20', kapitel: 2, titel: 'Drei Klingeln', voraussetzung: 'M19', ausloeser: 'Treppenhaus',
+    ziel: 'Sprich mit Else, Benno und Mo über die Nutzung des Hofs. Notiere ihre Zusagen.',
+    sprecher: 'else', dialog: 'Die Bank im Hof hab ich bezahlt. Die zieht nirgendwohin.', abschluss: 'Mieterrat',
+  },
+  M21: {
+    id: 'M21', kapitel: 2, titel: 'Wem gehört Eck 24?', voraussetzung: 'M20', ausloeser: 'Hausversammlung',
+    ziel: 'Wähle Benno, Eigenkauf, Falkenberg oder die Genossenschaft. Prüfe Eigentum und Kosten vor der Unterschrift.',
+    sprecher: 'benno', dialog: 'Wenn du unterschreibst, guck vorher noch einmal aus dem Fenster.', abschluss: 'Wahl HAUS, Wohnrecht bleibt',
+  },
+  M22: {
+    id: 'M22', kapitel: 2, titel: 'Schichtende', voraussetzung: 'M21', ausloeser: 'Einladung der Werft',
+    ziel: 'Triff Ede nach seiner Schicht. Zeig das Foto und frag nach Wilhelm.',
+    sprecher: 'ede', dialog: 'Du hast seine Augen. Hoffentlich nicht auch seinen Starrsinn.', abschluss: 'Werftzugang, Rang 4',
+  },
 };
 
-export const MISSION_FOLGE: readonly MissionId[] = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16'];
+export const MISSION_FOLGE: readonly MissionId[] = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22'];
 
 /** Ausblick für die Ziele-App: Die nächste Mission ist sichtbar, aber gesperrt (Hinweis statt totem Knopf). */
 export const AUSBLICK = {
-  id: 'M17', titel: 'Der rote Umschlag', unterzeile: 'Danach liegt Post im Briefkasten', grund: 'Folgt im nächsten Teil',
+  id: 'M23', titel: 'Ein eigener Schlüssel', unterzeile: 'Danach hat Mo zwei Schlüssel für dich', grund: 'Folgt im nächsten Teil',
 } as const;
 
 export const KAPITEL = { nr: 1, titel: 'Drei Töpfe und ein Traum', missionen: 10 } as const;
-export const KAPITEL2 = { nr: 2, titel: 'Der Preis der Freundschaft', missionen: 6 } as const;
+export const KAPITEL2 = { nr: 2, titel: 'Der Preis der Freundschaft', missionen: 12 } as const;
 
 export interface SchrittDef {
   mission: MissionId | null;
@@ -127,7 +157,9 @@ export const SCHRITT_FOLGE: readonly StepId[] = [
   'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno',
   'm07.mira', 'm07.rad', 'm08.fahrt', 'm08.else', 'm08.cafe', 'm09.heim', 'm09.verkleidung', 'm09.foto', 'm10.benno',
   'm11.mo', 'm11.plan', 'm11.liefern', 'm11.quittung', 'm12.fahrt', 'm12.emre', 'm12.karten', 'm13.fahrt', 'm13.yara', 'm13.farbe', 'm13.schild',
-  'm14.fahrt', 'm14.nico', 'm14.wette', 'm15.fahrt', 'm15.buchen', 'm15.stand', 'm16.besucher', 'm16.sortiment', 'frei',
+  'm14.fahrt', 'm14.nico', 'm14.wette', 'm15.fahrt', 'm15.buchen', 'm15.stand', 'm16.besucher', 'm16.sortiment',
+  'm17.umschlag', 'm17.termin', 'm18.fahrt', 'm18.juna', 'm18.foto', 'm19.fahrt', 'm19.rika', 'm19.pruefen',
+  'm20.heim', 'm20.klingeln', 'm21.versammlung', 'm21.wahl', 'm22.fahrt', 'm22.ede', 'm22.foto', 'frei',
 ];
 
 export const SCHRITTE: Record<StepId, SchrittDef> = {
@@ -174,7 +206,22 @@ export const SCHRITTE: Record<StepId, SchrittDef> = {
   'm15.stand': { mission: 'M15', ziel: 'Die Schicht ist gebucht. Dein Stand steht links auf dem Markt unter den Bäumen. Mo wartet schon.', weg: 'Besetz deinen Stand', kurz: 'Stand besetzen' },
   'm16.besucher': { mission: 'M16', ziel: 'Frag zwei Leute auf dem Markt, was sie sich wünschen: Else an der Uhr und Levin vor der Bäckerei.', weg: 'Frag Else und Levin nach ihren Wünschen', kurz: 'Zwei Besucher befragen' },
   'm16.sortiment': { mission: 'M16', ziel: 'Geh zurück an deinen Stand und leg aus, was zu den beiden Wünschen passt.', weg: 'Leg am Stand das passende Sortiment aus', kurz: 'Sortiment auslegen' },
-  'frei': { mission: null, ziel: 'Dein Stand steht, das Team wächst. Sieh dich frei um: fünf Stadtteile, zwei Bahnlinien und dein Rad gehören dir. Im Briefkasten liegt bald ein roter Umschlag.', weg: 'Sieh dich frei um', kurz: 'Freies Erkunden' },
+  'm17.umschlag': { mission: 'M17', ziel: 'Benno hat geschrieben: Am Schaufenster von Eck 24 klebt ein roter Umschlag. Fahr zur Kiezstraße und sieh ihn dir an.', weg: 'Sieh dir den roten Umschlag am Schaufenster an', kurz: 'Roten Umschlag ansehen' },
+  'm17.termin': { mission: 'M17', ziel: 'Das Haus soll verkauft werden. Such mit Benno einen Termin für die Besichtigung, der allen passt.', weg: 'Such mit Benno einen Besichtigungstermin', kurz: 'Termin vereinbaren' },
+  'm18.fahrt': { mission: 'M18', ziel: 'Eine Juna Park hat nach dir gefragt. Sie wartet am Speicherbogen am Fleet. Am Nordmarkt steigst du in die Hafenbahn 2 um.', weg: 'Fahr zum Speicherbogen', kurz: 'Zum Speicherbogen fahren' },
+  'm18.juna': { mission: 'M18', ziel: 'Juna steht auf dem Platz am Speicherbogen, bei der Bank mit Blick aufs Fleet.', weg: 'Sprich mit Juna', kurz: 'Juna treffen' },
+  'm18.foto': { mission: 'M18', ziel: 'Juna hat zwei Aufnahmen der Markthalle: eine alte und den neuen Plan der Stadt. Finde, was fehlt.', weg: 'Vergleich mit Juna die zwei Aufnahmen', kurz: 'Aufnahmen vergleichen' },
+  'm19.fahrt': { mission: 'M19', ziel: 'Das Exposé für Eck 24 hängt im Büro Falkenberg aus. Es liegt im Glasviertel, Endstation der Hafenbahn 2.', weg: 'Fahr ins Glasviertel', kurz: 'Ins Glasviertel fahren' },
+  'm19.rika': { mission: 'M19', ziel: 'Vor dem Bürohaus mit der goldenen Strebe wartet Rika Falkenberg.', weg: 'Sprich mit Rika Falkenberg', kurz: 'Rika treffen' },
+  'm19.pruefen': { mission: 'M19', ziel: 'Prüf das Exposé gegen deine Gebäudeakte: Kaufpreis, Gewerbefläche und Wohnrecht.', weg: 'Prüf mit Rika das Exposé', kurz: 'Exposé prüfen' },
+  'm20.heim': { mission: 'M20', ziel: 'Vier Angebote, ein Haus. Fahr zurück zur Kiezstraße. Im Hof warten die Nachbarn.', weg: 'Fahr zurück zur Kiezstraße', kurz: 'Zur Kiezstraße fahren' },
+  'm20.klingeln': { mission: 'M20', ziel: 'Sprich im Innenhof mit Else, Benno und Mo darüber, wie der Hof genutzt werden soll. Merk dir ihre Zusagen.', weg: 'Sprich im Hof mit Else, Benno und Mo', kurz: 'Drei Zusagen sammeln' },
+  'm21.versammlung': { mission: 'M21', ziel: 'Der Mieterrat steht. Benno eröffnet die Hausversammlung im Hof.', weg: 'Geh zu Benno, die Versammlung beginnt', kurz: 'Hausversammlung eröffnen' },
+  'm21.wahl': { mission: 'M21', ziel: 'Vier Wege für Eck 24 liegen auf dem Tisch. Lies bei jedem, wem das Haus gehört und was es kostet. Dann unterschreib bei Benno.', weg: 'Entscheide bei Benno, wem Eck 24 gehört', kurz: 'Über das Haus entscheiden' },
+  'm22.fahrt': { mission: 'M22', ziel: 'Ede Kröger will dich nach seiner Schicht sehen. Fahr zum Werftkai.', weg: 'Fahr zum Werftkai', kurz: 'Zum Werftkai fahren' },
+  'm22.ede': { mission: 'M22', ziel: 'Ede sitzt nach der Schicht auf der Bank vor der Werftkantine.', weg: 'Sprich mit Ede', kurz: 'Ede treffen' },
+  'm22.foto': { mission: 'M22', ziel: 'Zeig Ede das Gründerfoto aus dem Fach und frag ihn nach Wilhelm.', weg: 'Zeig Ede das Foto', kurz: 'Foto zeigen' },
+  'frei': { mission: null, ziel: 'Eck 24 hat eine Zukunft, und an der Werft kennt man deinen Namen. Sieh dich frei um: sechs Stadtteile, zwei Bahnlinien und dein Rad gehören dir. Kapitel 3 folgt.', weg: 'Sieh dich frei um', kurz: 'Freies Erkunden' },
 };
 
 /** Sondertexte, die nicht an einem einzelnen Schritt hängen. */

@@ -25,13 +25,16 @@ export const KONTAKTE: Record<NpcId, KontaktDef> = {
   nico: { id: 'nico', name: 'Nico', voll: 'Nico Hansen', ort: 'Südstrand · Radverleih', notiz: 'Radkurier mit Verleih an den Strandhütten. Träumt vom eigenen Radladen.', imHandy: true },
   levin: { id: 'levin', name: 'Levin', voll: 'Levin', ort: 'Nordmarkt · Bäckerei am Markt', notiz: 'Bäcker am Markt. Gibt Mo gern zwei Brötchen mit.', imHandy: false },
   marktmeister: { id: 'marktmeister', name: 'Marktmeister', voll: 'Marktmeister Nordmarkt', ort: 'Nordmarkt · Marktamt', notiz: 'Vergibt die Stände auf dem Nordmarkt. Antwortet nur mit Stempel.', imHandy: true },
+  juna: { id: 'juna', name: 'Juna', voll: 'Juna Park', ort: 'Speicherbogen · am Fleet', notiz: 'Journalistin im dunkelblauen Mantel. Sucht die Wahrheit über die alte Markthalle und belegt alles zweimal.', imHandy: true },
+  rika: { id: 'rika', name: 'Rika', voll: 'Rika Falkenberg', ort: 'Glasviertel · Falkenberg-Gruppe', notiz: 'Führt die Falkenberg-Gruppe. Kauft Häuser und spricht in ganzen Verträgen.', imHandy: true },
+  ede: { id: 'ede', name: 'Ede', voll: 'Ede Kröger', ort: 'Werftkai · Bank vor der Kantine', notiz: 'Spricht für die Werft und ihre Arbeitsplätze. Steht mit Wilhelm auf dem Gründerfoto.', imHandy: true },
   wilhelm: { id: 'wilhelm', name: 'Wilhelm', voll: 'Wilhelm', ort: 'Kiezstraße 24', notiz: 'Dein Opa. Von ihm sind die Wohnung, der Brief und die drei Töpfe.', imHandy: false },
 };
 
 /** Sprechername für Untertitel. */
 export const SPRECHER: Record<NpcId | 'du', string> = {
-  mo: 'Mo', paula: 'Paula', benno: 'Benno', kalle: 'Kalle', wilhelm: 'Wilhelm', mira: 'Mira', else: 'Else', emre: 'Emre', yara: 'Yara', nico: 'Nico', levin: 'Levin', marktmeister: 'Marktmeister', du: 'Du',
+  mo: 'Mo', paula: 'Paula', benno: 'Benno', kalle: 'Kalle', wilhelm: 'Wilhelm', mira: 'Mira', else: 'Else', emre: 'Emre', yara: 'Yara', nico: 'Nico', levin: 'Levin', marktmeister: 'Marktmeister', juna: 'Juna', rika: 'Rika', ede: 'Ede', du: 'Du',
 };
 
 /** Reihenfolge in der Kontaktliste. */
-export const KONTAKT_FOLGE: readonly NpcId[] = ['benno', 'mo', 'paula', 'mira', 'else', 'emre', 'yara', 'nico', 'marktmeister'];
+export const KONTAKT_FOLGE: readonly NpcId[] = ['benno', 'mo', 'paula', 'mira', 'else', 'emre', 'yara', 'nico', 'marktmeister', 'juna', 'rika', 'ede'];

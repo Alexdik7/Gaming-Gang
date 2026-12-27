@@ -50,6 +50,24 @@ export const ZEILEN = {
   'm16.else.wunsch': { sprecher: 'else', text: 'Für mich was Blaues, wie Wilhelm es hatte. Und mild, bitte. Ich will dabei noch Kreuzworträtsel lösen können.', ergaenzt: true },
   'm16.levin.wunsch': { sprecher: 'levin', text: 'Ich steh seit vier am Ofen. Ich will was, das nach Hafen riecht und nicht nach Hefe.', ergaenzt: true },
   'm16.mo.fertig': { sprecher: 'mo', text: 'Sechzig Euro in der Kasse und zwei Leute, die wiederkommen. Chef, das läuft.', ergaenzt: true },
+  // Etappe 2 Teil 3
+  'm17.benno.kern': { sprecher: 'benno', text: MISSIONEN.M17.dialog },
+  'm18.juna.kern': { sprecher: 'juna', text: MISSIONEN.M18.dialog },
+  'm19.rika.kern': { sprecher: 'rika', text: MISSIONEN.M19.dialog },
+  'm20.else.kern': { sprecher: 'else', text: MISSIONEN.M20.dialog },
+  'm21.benno.kern': { sprecher: 'benno', text: MISSIONEN.M21.dialog },
+  'm22.ede.kern': { sprecher: 'ede', text: MISSIONEN.M22.dialog },
+  'm17.du.termin': { sprecher: 'du', text: 'Donnerstag, halb sieben. Benno hat zu, und das Büro schickt noch jemanden.', ergaenzt: true },
+  'm17.benno.akte': { sprecher: 'benno', text: 'Im Keller liegt die Gebäudeakte. Ich schick dir ab, was drinsteht. Lies sie, bevor die kommen.', ergaenzt: true },
+  'm18.juna.danke': { sprecher: 'juna', text: 'Wer einen Bahnsteig verschwinden lässt, will auch den Rest loswerden. Ich bleib dran. Meine Nummer hast du jetzt.', ergaenzt: true },
+  'm19.rika.angebote': { sprecher: 'rika', text: 'Zwei Fehler gefunden. Die meisten finden keinen. Hier sind alle vier Wege, schwarz auf weiß. Meiner ist der schnellste.', ergaenzt: true },
+  'm19.du.angebote': { sprecher: 'du', text: 'Vier Angebote. Das entscheide ich nicht allein.', ergaenzt: true },
+  'm20.else.zusage': { sprecher: 'else', text: 'Schreib auf: Else gießt die Kübel und passt auf, wer durchs Tor kommt. Solange die Bank bleibt.', ergaenzt: true },
+  'm20.benno.zusage': { sprecher: 'benno', text: 'Ich brauch den Hof für die Lieferungen, dienstags und freitags. Sonst gehört er allen. Das unterschreib ich.', ergaenzt: true },
+  'm20.benno.kiezkind': { sprecher: 'benno', text: 'Und dem Mieterrat stell ich dich selbst vor. Die kennen dich noch mit Schulranzen.', ergaenzt: true },
+  'm20.mo.zusage': { sprecher: 'mo', text: 'Ich schließ abends das Tor ab und trag Else die Einkäufe hoch. Dafür will ich eine Werkbank im Hof. Chef, schreib das auf.', ergaenzt: true },
+  'm20.du.rat': { sprecher: 'du', text: 'Drei Zusagen, drei Unterschriften. Das ist ein Mieterrat.', ergaenzt: true },
+  'm22.ede.1': { sprecher: 'ede', text: 'Du bist das also. Emre sagt, du hast etwas, das ich sehen soll.', ergaenzt: true },
 } satisfies Record<string, Zeile>;
 export type ZeilenKey = keyof typeof ZEILEN;
 
@@ -105,6 +123,20 @@ export const NACHRICHTEN = {
   'msg:markt:1': { id: 'msg:markt:1', von: 'marktmeister', kontakt: 'marktmeister', text: 'Probeschicht bestätigt. Stand 7, links unter den Bäumen. Kostenlos. Stempel folgt.', ergaenzt: true },
   'msg:yara:auslage': { id: 'msg:yara:auslage', von: 'yara', kontakt: 'yara', text: MISSIONEN.M16.dialog },
   'msg:mo:unternehmer': { id: 'msg:mo:unternehmer', von: 'mo', kontakt: 'mo', text: 'Dein alter Geschäftspartner hat angerufen. Er hat von deinem ersten Kassenbon gehört. Ich hab nur gesagt, du meldest dich.', ergaenzt: true },
+  // Etappe 2 Teil 3
+  'msg:benno:umschlag': { id: 'msg:benno:umschlag', von: 'benno', kontakt: 'benno', text: 'Am Schaufenster klebt ein roter Umschlag. Ich fass den nicht an, bis du da bist.', ergaenzt: true },
+  'msg:benno:akte': { id: 'msg:benno:akte', von: 'benno', kontakt: 'benno', text: 'Gebäudeakte Eck 24: Baujahr 1898. Laden 46 m². Der Hof gehört zum Haus und allen, die drin wohnen. Wohnrecht Dachgeschoss: eingetragen, bleibt bei Verkauf. Kaufpreis laut Ankündigung: 32.000 €. Besichtigung Donnerstag, halb sieben.', ergaenzt: true },
+  'msg:else:juna': { id: 'msg:else:juna', von: 'else', kontakt: 'else', text: 'Eine Juna Park hat an der Uhr nach dir gefragt. Journalistin, dunkelblauer Mantel. Sie wartet am Speicherbogen am Fleet und hat alte Fotos von der Markthalle dabei.', ergaenzt: true },
+  'msg:juna:foto': { id: 'msg:juna:foto', von: 'juna', kontakt: 'juna', text: 'Ich hab den Seitenflügel markiert und ans Archiv geschickt. Wenn du noch mehr alte Fotos findest: erst zu mir.', ergaenzt: true },
+  'msg:benno:buero': { id: 'msg:benno:buero', von: 'benno', kontakt: 'benno', text: 'Falkenberg hat angerufen. Das Exposé fürs Haus hängt in ihrem Büro im Glasviertel aus. Hafenbahn 2, Endstation. Nimm die Akte mit.', ergaenzt: true },
+  'msg:rika:angebote': { id: 'msg:rika:angebote', von: 'rika', kontakt: 'rika', text: 'Die vier Wege, wie besprochen: 1. Der Ladeninhaber kauft. 2. Sie kaufen, 32.000 € oder Mietkauf. 3. Die Falkenberg-Gruppe kauft und saniert. 4. Die Bewohner gründen eine Genossenschaft. Mein Angebot gilt bis zur Hausversammlung.', ergaenzt: true },
+  'msg:else:hof': { id: 'msg:else:hof', von: 'else', kontakt: 'else', text: 'Komm heim. Benno läuft seit einer Stunde im Hof im Kreis, und Mo hat schon Stühle rausgestellt.', ergaenzt: true },
+  'msg:haus:benno': { id: 'msg:haus:benno', von: 'benno', kontakt: 'benno', text: 'Der Maler war da. „Eck 24“ in Gold, wie früher. Samstag ist deine erste Schicht.', ergaenzt: true },
+  'msg:haus:eigen': { id: 'msg:haus:eigen', von: 'benno', kontakt: 'benno', text: 'Dein Schild hängt jetzt unter meinem. Die Miete überweis ich ab sofort dir. Komisches Gefühl.', ergaenzt: true },
+  'msg:haus:falkenberg': { id: 'msg:haus:falkenberg', von: 'rika', kontakt: 'rika', text: 'Der Vertrag ist durch. Das Bauschild hängt, das Glasvordach ist montiert. Ihr Wohnrecht ist vermerkt.', ergaenzt: true },
+  'msg:haus:genossenschaft': { id: 'msg:haus:genossenschaft', von: 'else', kontakt: 'else', text: 'Die Tafel hängt im Hof. Du stehst ganz unten, weil du zuletzt eingezogen bist. Beschwer dich bei Benno.', ergaenzt: true },
+  'msg:emre:ede': { id: 'msg:emre:ede', von: 'emre', kontakt: 'emre', text: 'Ede Kröger hat von der Sache mit dem Haus gehört. Er will dich sehen, nach der Schicht, auf der Bank vor der Kantine. Bring das alte Foto mit.', ergaenzt: true },
+  'msg:ede:werft': { id: 'msg:ede:werft', von: 'ede', kontakt: 'ede', text: 'Am Tor weiß man Bescheid. Komm, wenn du Fragen hast. Nicht alle beantworte ich.', ergaenzt: true },
 } satisfies Record<string, NachrichtDef>;
 export type NachrichtId = keyof typeof NACHRICHTEN;
 
@@ -127,6 +159,7 @@ export const STICHWORTE = {
   s06_benno: ['benno_nimmt', 'benno_schaut', 'zeile', 'benno_nickt', 'kamera_zurueck'],
   s07_mira: ['zeile'], s07_mo: ['zeile'], s08_else: ['zeile'], s10_benno: ['zeile'], s_fahrt: ['bahn_faehrt'],
   s11_mo: ['zeile'], s12_emre: ['zeile'], s13_yara: ['zeile'], s14_nico: ['zeile'], s14_ziel: ['zeile'], s15_mo: ['zeile'],
+  s17_benno: ['zeile'], s18_juna: ['zeile'], s19_rika: ['zeile'], s21_benno: ['zeile'], s21_wahl: ['zeile'], s22_ede: ['zeile'],
 } as const;
 
 /**
@@ -194,7 +227,7 @@ export function szene(id: SceneId, s?: GameState | null): Szene {
     default: {
       // Etappe 2: einfache Gespräche zu zweit – Zeile für Zeile, ohne weitere Stichworte
       const schritte: RegieSchritt[] = []; let t = 0.6;
-      for (const zl of (id === 's14_ziel' && s?.flags['wette'] === 'revanche' ? ZIEL_REVANCHE : DIALOGE[id])) { schritte.push({ ab: t, sek: zl.sek, stichwort: 'zeile', sprecher: zl.sprecher, text: zl.text, key: zl.key, ...(zl.ergaenzt ? { ergaenzt: true as const } : {}) }); t += zl.sek; }
+      for (const zl of dialog(id, s)) { schritte.push({ ab: t, sek: zl.sek, stichwort: 'zeile', sprecher: zl.sprecher, text: zl.text, key: zl.key, ...(zl.ergaenzt ? { ergaenzt: true as const } : {}) }); t += zl.sek; }
       if (id === 's_fahrt') schritte.push({ ab: 0, sek: 5, stichwort: 'bahn_faehrt' });
       return { id, titel: SZENEN_TITEL[id], dauer: Math.max(t, 5), schritte };
     }
@@ -258,7 +291,69 @@ const DIALOGE: Record<Exclude<SceneId, 's01_bahn' | 's03_kalle' | 's03_mo' | 's0
     dz('m15.mo.kern', 4.5),
     de('du', 'Rang drei, sagt das Handy. Kiezkenner.', 3.5, 'm15.du.1'),
   ],
+  s17_benno: [
+    de('benno', 'Rot heißt bei denen dringend. Lies du, meine Brille liegt im Laden.', 4.5, 'm17.benno.1'),
+    de('du', '„Verkaufsankündigung. Das Haus Kiezstraße 24 wird veräußert. Besichtigung nach Vereinbarung.“', 6, 'm17.du.1'),
+    dz('m17.benno.kern', 4.5),
+    de('benno', 'Dreißig Jahre Miete, und jetzt messen die meine Tür aus. Wir sehen uns das zusammen an. Such einen Termin.', 6, 'm17.benno.2'),
+  ],
+  s18_juna: [
+    de('juna', 'Du wohnst bei Wilhelm unterm Dach. Ich bin Juna Park, ich schreibe über die alte Markthalle.', 5.5, 'm18.juna.1'),
+    de('juna', 'Ich hab zwei Aufnahmen. Eine von 1962 und den Plan, den die Stadt letzte Woche ausgehängt hat.', 5.5, 'm18.juna.2'),
+    de('du', 'Und was soll ich darauf finden?', 2.5, 'm18.du.1'),
+    de('juna', 'Das, was fehlt. Vier Augen sehen mehr als zwei.', 3.5, 'm18.juna.3'),
+  ],
+  s19_rika: [
+    de('rika', 'Sie wohnen unterm Dach von Eck 24. Rika Falkenberg. Bleiben wir stehen, es dauert nicht lang.', 5.5, 'm19.rika.1'),
+    de('rika', 'Das Exposé hängt hier aus. Kaufpreis, Flächen, Rechte. Prüfen Sie es ruhig.', 5, 'm19.rika.2'),
+    de('du', 'Warum wollen Sie ein Haus mit einem Späti?', 3, 'm19.du.1'),
+    dz('m19.rika.kern', 4.5),
+  ],
+  s21_benno: [
+    de('benno', 'So. Alle da, die hier wohnen. Else hat sogar Kuchen mitgebracht.', 4.5, 'm21.benno.1'),
+    de('benno', 'Vier Wege liegen auf dem Tisch: Ich kaufe, du kaufst, Falkenberg kauft oder wir alle zusammen.', 6, 'm21.benno.2'),
+    dz('m21.benno.kern', 5),
+    de('else', 'Und lies das Kleingedruckte. Meine Brille kannst du haben.', 4, 'm21.else.1'),
+  ],
+  s21_wahl: [],
+  s22_ede: [
+    de('ede', 'Wilhelm, ich, Elisabeth, Friedrich. Vor dem Tor, einundneunzig. Wo hast du das her?', 5.5, 'm22.ede.2'),
+    de('du', 'Aus einem Fach hinter der Wand. Was war zwischen dir und Wilhelm?', 4.5, 'm22.du.1'),
+    dz('m22.ede.kern', 5),
+    de('ede', 'Frag mich das ein andermal. Aber komm ruhig wieder: Am Werfttor sagst du meinen Namen, dann lassen sie dich rein.', 6.5, 'm22.ede.3'),
+    de('du', 'Rang vier, sagt das Handy. Selbstständiger.', 3.5, 'm22.du.2'),
+  ],
 };
+/** Nach der Unterschrift (M21): je Weg eigene Zeilen, das Wohnrecht bleibt immer. */
+const NACH_WAHL: Record<import('../domain/types').HausWahl, DialogZeile[]> = {
+  benno: [
+    de('benno', 'Dann mach ich das. Mein Erspartes, mein Risiko. Und du übernimmst samstags eine Ladenschicht.', 6, 'm21.benno.w1'),
+    de('du', 'Abgemacht. Und der alte Schriftzug kommt wieder dran.', 4, 'm21.du.w1'),
+  ],
+  eigen: [
+    de('du', 'Ich kaufe. Mietkauf: zwanzig Prozent von dem, was der Laden übrig lässt, bis die 32.000 voll sind.', 6.5, 'm21.du.w2'),
+    de('benno', 'Dann bist du jetzt mein Vermieter. Sei ein besserer als der letzte.', 4.5, 'm21.benno.w2'),
+    de('mo', 'Chef hat ein Haus. Chef hat ein HAUS!', 3.5, 'm21.mo.w2'),
+  ],
+  falkenberg: [
+    de('du', 'Falkenberg kauft. Neue Fassade, und keiner von uns muss Geld auftreiben.', 5, 'm21.du.w3'),
+    de('benno', 'Dann hab ich hier nichts mehr zu sagen. Komm in den Hof, wenn du reden willst.', 5, 'm21.benno.w3'),
+    de('else', 'Die Bank bleibt trotzdem.', 3, 'm21.else.w3'),
+  ],
+  genossenschaft: [
+    de('du', 'Wir kaufen zusammen. Jeder zeichnet Anteile, keiner allein.', 4.5, 'm21.du.w4'),
+    de('else', 'Ich nehm zwei. Einen für mich, einen für die Bank.', 4, 'm21.else.w4'),
+    de('benno', 'Dann brauchen wir eine Tafel im Hof. Mit allen Namen.', 4, 'm21.benno.w4'),
+  ],
+};
+const WOHNRECHT_ZEILE = de('benno', 'Dein Wohnrecht unterm Dach bleibt, egal wie. Das steht im Grundbuch, und Wilhelm hat es selbst hingeschrieben.', 6, 'm21.benno.wohnrecht');
+const istHausWahl = (v: unknown): v is import('../domain/types').HausWahl => v === 'benno' || v === 'eigen' || v === 'falkenberg' || v === 'genossenschaft';
+/** Zeilen einer einfachen Szene – manche hängen am Spielstand (Wette, Hauswahl). */
+function dialog(id: keyof typeof DIALOGE, s?: GameState | null): DialogZeile[] {
+  if (id === 's14_ziel' && s?.flags['wette'] === 'revanche') return ZIEL_REVANCHE;
+  if (id === 's21_wahl') { const h = s?.flags['haus']; return [...NACH_WAHL[istHausWahl(h) ? h : 'benno'], WOHNRECHT_ZEILE]; }
+  return DIALOGE[id];
+}
 /** Nicos Wette verloren: gleiche Szene, andere Zeilen – mit Einladung zur Revanche (Baubuch M14). */
 const ZIEL_REVANCHE: DialogZeile[] = [
   de('nico', 'Erster! Aber du warst dicht dran.', 3.5, 'm14.nico.6'),
@@ -281,12 +376,13 @@ export function szenenZeilen(id: SceneId, s?: GameState | null): SzenenZeile[] {
   return out;
 }
 
-export const SZENEN_IDS: readonly SceneId[] = ['s01_bahn', 's03_kalle', 's03_mo', 's06_benno', 's07_mira', 's07_mo', 's08_else', 's10_benno', 's_fahrt', 's11_mo', 's12_emre', 's13_yara', 's14_nico', 's14_ziel', 's15_mo'];
+export const SZENEN_IDS: readonly SceneId[] = ['s01_bahn', 's03_kalle', 's03_mo', 's06_benno', 's07_mira', 's07_mo', 's08_else', 's10_benno', 's_fahrt', 's11_mo', 's12_emre', 's13_yara', 's14_nico', 's14_ziel', 's15_mo', 's17_benno', 's18_juna', 's19_rika', 's21_benno', 's21_wahl', 's22_ede'];
 /** Titel der Szenen fürs Album. */
 export const SZENEN_TITEL: Record<SceneId, string> = {
   s01_bahn: 'Ankunft im Regen', s03_kalle: 'Halbes Brötchen', s03_mo: 'Mo an der Tür', s06_benno: 'Der kurze Weg',
   s07_mira: 'Platter Hinterreifen', s07_mo: 'Die Klingel', s08_else: 'Unter der Uhr', s10_benno: 'G. A. 1991', s_fahrt: 'Bahnfahrt',
   s11_mo: 'Chef', s12_emre: 'Kein Lagerplatz', s13_yara: 'Am Eisvogel', s14_nico: 'Die Wette', s14_ziel: 'Am Tor', s15_mo: 'Der Stempel',
+  s17_benno: 'Der rote Umschlag', s18_juna: 'Am Fleet', s19_rika: 'Der Hof', s21_benno: 'Hausversammlung', s21_wahl: 'Die Unterschrift', s22_ede: 'Schichtende',
 };
 
 /* ------------------------------ Gespräche ------------------------------ */
@@ -295,8 +391,8 @@ type Lage = StepId | 'kein_muster';
 const g = (sprecher: NpcId | 'du', text: string): Zeile => ({ sprecher, text, ergaenzt: true });
 
 /** Zeilen beim freien Ansprechen, je nach Schritt. Mehrere Zeilen wechseln sich ab. Alle ergänzt. */
-export type Redner = 'mo' | 'benno' | 'kalle' | 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin';
-export const istRedner = (n: string): n is Redner => n === 'mo' || n === 'benno' || n === 'kalle' || n === 'mira' || n === 'else' || n === 'emre' || n === 'yara' || n === 'nico' || n === 'levin';
+export type Redner = 'mo' | 'benno' | 'kalle' | 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin' | 'juna' | 'rika' | 'ede';
+export const istRedner = (n: string): n is Redner => n === 'mo' || n === 'benno' || n === 'kalle' || n === 'mira' || n === 'else' || n === 'emre' || n === 'yara' || n === 'nico' || n === 'levin' || n === 'juna' || n === 'rika' || n === 'ede';
 const GESPRAECH: Record<Redner, Partial<Record<Lage, Zeile[]>> & { sonst: Zeile[] }> = {
   mo: {
     'm04.toepfe': [g('mo', 'Paula kennt jedes Blatt im Kiez. Zeig ihr die Zeichen unter den Töpfen.'), g('mo', 'Dreh die Töpfe ruhig um. Wilhelm hat unten immer was eingeritzt.')],
@@ -341,6 +437,15 @@ const GESPRAECH: Record<Redner, Partial<Record<Lage, Zeile[]>> & { sonst: Zeile[
   },
   levin: {
     sonst: [g('levin', 'Die Brötchen sind seit sechs fertig. Mo nimmt immer zwei mit.'), g('levin', 'Wer hinterm Stand steht, isst im Stehen. Gewöhn dich dran.')],
+  },
+  juna: {
+    sonst: [g('juna', 'Die Halle hatte mal vier Flügel. Zähl nach, wenn du davorstehst.'), g('juna', 'Ich schreib erst, wenn ich es zweimal belegt hab.')],
+  },
+  rika: {
+    sonst: [g('rika', 'Mein Angebot liegt schriftlich vor. Mündlich sage ich nichts anderes.'), g('rika', 'Von der Dachbar sieht man die Werft. Abends lohnt sich das.')],
+  },
+  ede: {
+    sonst: [g('ede', 'Die Spätschicht geht um zehn. Bis dahin sitz ich hier.'), g('ede', 'Dein Großvater konnte gut zuhören. Reden mochte er nicht.')],
   },
   kalle: {
     sonst: [g('du', 'Du schuldest mir ein halbes Brötchen.'), g('du', 'Schmeckt’s wenigstens?'), g('du', 'Guck nicht so. Mehr hab ich nicht.')],
@@ -471,6 +576,17 @@ export const HINWEIS = {
   buchenNochNicht: 'Die Probeschicht buchst du, wenn Mo dir vom freien Stand geschrieben hat.',
   marktamt: 'Aushang des Marktmeisters: Probeschichten sind kostenlos. Stand 7 ist frei.',
   wunschSchon: (name: string) => `${name} hast du schon gefragt.`,
+  // Etappe 2 Teil 3
+  bahnGlas: 'Im Glasviertel hast du noch nichts zu erledigen. Die Strecke lohnt sich später.',
+  umschlagWeit: 'Stell dich vor das Schaufenster von Eck 24. Der rote Umschlag klebt unten rechts.',
+  zusageSchon: (name: string) => `${name} hat schon zugesagt.`,
+  buero: 'Das Bürohaus der Falkenberg-Gruppe. Ohne Termin kommt man nur bis zum Aushang im Foyer.',
+  dachbar: 'Der Aufzug zur Dachbar fährt nur mit Firmenausweis.',
+  hausBenno: 'Über dem Laden glänzt der alte Schriftzug wieder. Benno hat ihn restaurieren lassen.',
+  hausEigen: 'Unter „Eck 24“ hängt jetzt dein eigenes Schild.',
+  hausFalkenberg: 'Ein Glasvordach und ein Bauschild der Falkenberg-Gruppe. Benno wartet im Hof.',
+  hausGenossenschaft: 'Der Laden gehört jetzt allen im Haus. Die Tafel mit den Namen hängt im Hof.',
+  hofTafel: 'Hausgenossenschaft Eck 24. Dein Name steht ganz unten.',
   kantine: 'Die Werftkantine gibt nur an die Schicht aus. Emre nimmt dich später mit rein.',
   werkhalle: 'Die freie Werkstatt zeigt dir Emre, wenn es so weit ist.',
   atelier: 'Im Atelier trocknet Farbe. Yara lässt gerade niemanden rein.',
@@ -546,11 +662,16 @@ export const ZIEL_TEXT = {
   schaufenster: 'Schaufenster', schaufensterSchild: 'Entwurf anbringen', nico: 'Nico ansprechen', pierTor: 'Rummelpier',
   standBuchen: 'Probeschicht buchen', standBesetzen: 'Stand besetzen', standAuslage: 'Sortiment auslegen', stand: 'Marktstand',
   levin: 'Levin ansprechen', wunsch: 'Nach Wünschen fragen',
+  // Etappe 2 Teil 3
+  umschlag: 'Roten Umschlag lesen', termin: 'Termin aussuchen', juna: 'Juna ansprechen', junaFoto: 'Aufnahmen vergleichen',
+  rika: 'Rika ansprechen', rikaExpose: 'Exposé prüfen', zusage: 'Nach dem Hof fragen', versammlung: 'Versammlung eröffnen', hausWahl: 'Über Eck 24 entscheiden',
+  ede: 'Ede ansprechen', edeFoto: 'Foto zeigen', buero: 'Büro Falkenberg', dachbar: 'Aufzug zur Dachbar', hofTafel: 'Tafel der Genossenschaft',
   kantine: 'Werftkantine', werkhalle: 'Freie Werkstatt', atelier: 'Atelier am Eisvogel', galerie: 'Galerie',
 } as const;
 
 /* ----------------------- Etappe 2 Teil 1: feste Daten ----------------------- */
 
+export const HAUS_NAME: Record<import('../domain/types').HausWahl, string> = { benno: 'Benno kauft', eigen: 'Du kaufst', falkenberg: 'Falkenberg kauft', genossenschaft: 'Genossenschaft' };
 export const RAENGE = ['Balkongärtner', 'Hinterhofhändler', 'Kiezkenner', 'Selbstständiger'] as const;
 export const HALTE: Record<import('../domain/types').StopId, { name: string; unter: string }> = {
   kiezstrasse: { name: 'Kiezstraße', unter: 'Eck 24 · Hafen' },
@@ -559,6 +680,7 @@ export const HALTE: Record<import('../domain/types').StopId, { name: string; unt
   speicherbogen: { name: 'Speicherbogen', unter: 'Atelier am Eisvogel · Galerie' },
   suedstrand: { name: 'Südstrand', unter: 'Strandhütten · Radverleih' },
   rummelpier: { name: 'Rummelpier', unter: 'Tor zum Pier · Riesenrad' },
+  glasviertel: { name: 'Glasviertel', unter: 'Goldene Strebe · Büro Falkenberg' },
 };
 /** Beide Bahnlinien in Fahrtrichtung (Baubuch). `offen: false` = noch nicht gebaut. */
 export const LINIEN: ReadonlyArray<{ id: 'L1' | 'L2'; name: string; halte: ReadonlyArray<{ id: string; name: string; offen: boolean }> }> = [
@@ -567,7 +689,7 @@ export const LINIEN: ReadonlyArray<{ id: 'L1' | 'L2'; name: string; halte: Reado
     { id: 'kiezstrasse', name: 'Kiezstraße', offen: true }, { id: 'suedstrand', name: 'Südstrand', offen: true }, { id: 'rummelpier', name: 'Rummelpier', offen: true },
   ] },
   { id: 'L2', name: 'Hafenbahn 2', halte: [
-    { id: 'glasviertel', name: 'Glasviertel', offen: false }, { id: 'nordmarkt', name: 'Nordmarkt', offen: true }, { id: 'altstadt', name: 'Altstadt', offen: false },
+    { id: 'glasviertel', name: 'Glasviertel', offen: true }, { id: 'nordmarkt', name: 'Nordmarkt', offen: true }, { id: 'altstadt', name: 'Altstadt', offen: false },
     { id: 'speicherbogen', name: 'Speicherbogen', offen: true }, { id: 'werftkai', name: 'Werftkai', offen: true },
   ] },
 ];
@@ -593,7 +715,9 @@ export const BANNER = {
   erledigt: 'Erledigt',
   etappeEnde: { titel: 'Rang 2', unterzeile: 'Hinterhofhändler · Kapitel 2 beginnt' },
   rang3: { titel: 'Rang 3', unterzeile: 'Kiezkenner · Dein Stand am Nordmarkt' },
-  teil2Ende: { titel: 'Stand 7', unterzeile: 'Zwei Stammgäste · Fortsetzung folgt' },
+  teil2Ende: { titel: 'Stand 7', unterzeile: 'Zwei Stammgäste · Ein roter Umschlag wartet' },
+  haus: { titel: 'Eck 24', unterzeile: 'Die Unterschrift steht · Dein Wohnrecht bleibt' },
+  rang4: { titel: 'Rang 4', unterzeile: 'Selbstständiger · Zugang zur Werft' },
 } as const;
 
 /** Texte des Übergabe-Bildschirms (Bild 05-05). Der Betrag kommt aus dem Auftrag, nie aus diesem Text. */

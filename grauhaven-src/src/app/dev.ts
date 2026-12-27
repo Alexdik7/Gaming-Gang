@@ -101,6 +101,21 @@ export function installDev(app: App, o: { snap(): void; version: string; start(m
         ['m15.stand', async () => { ort('k:nm_stand'); await need().send({ t: 'Act', was: 'stand' }); await szene(); }],
         ['m16.besucher', async () => { ort('k:nm_uhr'); await need().send({ t: 'Meet', npc: 'else' }); ort('k:nm_levin'); await need().send({ t: 'Meet', npc: 'levin' }); }],
         ['m16.sortiment', async () => { ort('k:nm_stand'); await need().send({ t: 'Assign', was: 'm16', wahl: ['001', '007'] }); }],
+        ['m17.umschlag', async () => { ort('k:nm_schild'); await need().send({ t: 'RideTram', nach: 'kiezstrasse' }); await szene(); ort('k:schaufenster'); await need().send({ t: 'Act', was: 'umschlag' }); await szene(); }],
+        ['m17.termin', async () => { ort('k:schaufenster'); await need().send({ t: 'Assign', was: 'm17', wahl: ['do'] }); }],
+        ['m18.fahrt', async () => { ort('k:halt'); await need().send({ t: 'RideTram', nach: 'nordmarkt' }); await szene(); ort('k:nm_schild'); await need().send({ t: 'RideTram', nach: 'speicherbogen' }); await szene(); need().step(STEP, null, 0); }],
+        ['m18.juna', async () => { ort('k:sb_juna'); await need().send({ t: 'Meet', npc: 'juna' }); await szene(); }],
+        ['m18.foto', async () => { await need().send({ t: 'Assign', was: 'm18', wahl: ['fluegel'] }); }],
+        ['m19.fahrt', async () => { ort('k:sb_schild'); await need().send({ t: 'RideTram', nach: 'glasviertel' }); await szene(); need().step(STEP, null, 0); }],
+        ['m19.rika', async () => { ort('k:gv_rika'); await need().send({ t: 'Meet', npc: 'rika' }); await szene(); }],
+        ['m19.pruefen', async () => { await need().send({ t: 'Assign', was: 'm19', wahl: ['ja', 'nein', 'nein'] }); }],
+        ['m20.heim', async () => { ort('k:gv_schild'); await need().send({ t: 'RideTram', nach: 'nordmarkt' }); await szene(); ort('k:nm_schild'); await need().send({ t: 'RideTram', nach: 'kiezstrasse' }); await szene(); need().step(STEP, null, 0); }],
+        ['m20.klingeln', async () => { ort('k:else_hof'); await need().send({ t: 'Meet', npc: 'else' }); ort('k:benno'); await need().send({ t: 'Meet', npc: 'benno' }); ort('k:mo_hof'); await need().send({ t: 'Meet', npc: 'mo' }); }],
+        ['m21.versammlung', async () => { ort('k:benno'); await need().send({ t: 'Meet', npc: 'benno' }); await szene(); }],
+        ['m21.wahl', async () => { ort('k:benno'); await need().send({ t: 'Assign', was: 'm21', wahl: [(globalThis as { GH_HAUS?: string }).GH_HAUS ?? 'genossenschaft'] }); await szene(); }],
+        ['m22.fahrt', async () => { ort('k:halt'); await need().send({ t: 'RideTram', nach: 'nordmarkt' }); await szene(); ort('k:nm_schild'); await need().send({ t: 'RideTram', nach: 'werftkai' }); await szene(); need().step(STEP, null, 0); }],
+        ['m22.ede', async () => { ort('k:wk_ede'); await need().send({ t: 'Meet', npc: 'ede' }); }],
+        ['m22.foto', async () => { await need().send({ t: 'Act', was: 'foto' }); await szene(); }],
       ];
       for (const [von, tu] of weg) { const st = need().state.mission.step; if (st === ziel) break; if (st === von) await tu(); }
       app.ui.closeAll(); o.snap(); return need().state.mission.step;

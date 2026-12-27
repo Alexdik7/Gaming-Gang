@@ -22,7 +22,7 @@ beforeAll(() => {
   offen = flute(w, zustand({ dachOffen: true }), POINTS['p:start']);
   nachts = flute(w, zustand({ minute: 180 }), POINTS['p:start']);
   nord = flute(w, zustand({}), POINTS['p:ankunft_nord']);
-  fern = ['p:ankunft_werft', 'p:ankunft_bogen', 'p:ankunft_strand'].map(p => flute(w, zustand({}), POINTS[p]));
+  fern = ['p:ankunft_werft', 'p:ankunft_bogen', 'p:ankunft_strand', 'p:ankunft_glas'].map(p => flute(w, zustand({}), POINTS[p]));
 });
 
 describe('Erreichbar von p:start', () => {

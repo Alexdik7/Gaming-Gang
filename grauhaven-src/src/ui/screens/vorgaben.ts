@@ -81,6 +81,7 @@ export const MISSIONSTITEL: Record<MissionId, string> = {
   M01: 'Ankunft', M02: 'Wer bist du?', M03: 'Halbes Brötchen', M04: 'Drei Töpfe', M05: 'Das erste Glöckchen', M06: 'Der kurze Weg',
   M07: 'Platter Hinterreifen', M08: 'Unter der Uhr', M09: 'Hinterm Holz', M10: 'G. A. 1991',
   M11: 'Zwei linke Hände', M12: 'Schichtwechsel', M13: 'Farbe bekennen', M14: 'Nicos Wette', M15: 'Papierkram', M16: 'In eigener Sache',
+  M17: 'Der rote Umschlag', M18: 'Das zweite Foto', M19: 'Was ist ein Haus wert?', M20: 'Drei Klingeln', M21: 'Wem gehört Eck 24?', M22: 'Schichtende',
 };
 
 /** Wuchsstufen von Flora 001 (referenz/Daten/Flora.json). */

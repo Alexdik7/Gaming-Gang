@@ -21,7 +21,7 @@ Offline-Start, Update-Hinweis, Untertitel, getrennte Lautstärken, „Weniger Be
 
 ## Etappe 2 Teil 1 (v0.2.0) – Missionen M07 bis M10
 
-Etappe 2 (M07–M22) ist in drei spielbare Teile geschnitten: **1. M07–M10** (fertig), **2. M11–M16** (fertig, v0.3.0), 3. M17–M22.
+Etappe 2 (M07–M22) ist in drei spielbare Teile geschnitten: **1. M07–M10** (fertig), **2. M11–M16** (fertig, v0.3.0), **3. M17–M22** (fertig, v0.4.0).
 
 | Mission | Inhalt | Stand |
 |---|---|---|
@@ -75,6 +75,37 @@ Etappe 2 (M07–M22) ist in drei spielbare Teile geschnitten: **1. M07–M10** (
 - Spielstände aus v0.2 (Schritt `frei` nach M10) machen bei Mo im Hof weiter (`m11.mo`).
 - Erwarteter Kontostand nach M16 ohne Einkäufe: 118 + 40 + 60 = 218 €.
 
+## Etappe 2 Teil 3 (v0.4.0) – Missionen M17 bis M22
+
+| Mission | Inhalt | Stand |
+|---|---|---|
+| M17 Der rote Umschlag | Roter Umschlag am Schaufenster, Benno davor, Termin für die Hausversammlung wählen (nur Donnerstag 18 Uhr passt allen), Gebäudeakte als Nachricht | spielbar |
+| M18 Das zweite Foto | Juna am Fleet im Speicherbogen, altes Foto der Markthalle gegen den neuen Plan halten: der Seitenflügel mit dem Bahnsteig fehlt | spielbar |
+| M19 Was ist ein Haus wert? | Hafenbahn 2 ins neue Glasviertel, Rika Falkenberg vor ihrem Bürohaus, Exposé gegen die Gebäudeakte prüfen (Preis stimmt, Fläche und Wohnrecht nicht) | spielbar |
+| M20 Drei Klingeln | Zurück nach Hause, Else, Benno und Mo im Hof fragen (Reihenfolge egal), Mieterrat | spielbar |
+| M21 Wem gehört Eck 24? | Hausversammlung bei Benno, vier Wege zur Wahl (Benno behält, Mietkauf, Falkenberg, Genossenschaft), Unterschrift mit Nachfrage | spielbar |
+| M22 Schichtende | Ede am Werftkai, Gründerfoto zeigen, Werftzugang, Rang 4 „Selbstständiger“ | spielbar |
+
+- **Vier Rückkehr-Zustände (HAUS):** `flags.haus` ändert Eck 24 sofort sichtbar – neues Schild über dem Laden und je Wahl
+  ein eigenes Teil: Benno = Blumenkästen unter den Schaufenstern, Mietkauf = dein Aufsteller neben der Tür (Schild in
+  deiner Farbe aus M13), Falkenberg = Glasvordach und Bauschild, Genossenschaft = Wimpelkette und Tafel der
+  Hausgemeinschaft im Hof. Dazu je Wahl eigene Schlusszeilen von Benno, eine eigene Nachricht und ein eigener Hinweis
+  am Schaufenster. Das Wohnrecht bleibt in jedem Fall (`flags.wohnrecht`). Gebaut in `bauHauswahl` (`render/block/viertel.ts`).
+- **Glasviertel** (`GV` in layout.ts, x ab 1500, `viertelNr` 5): Halt der Hafenbahn 2, erst ab M19 anfahrbar
+  (`HINWEIS.bahnGlas`). Platz mit Wasserbecken, Glasturm der Falkenberg-Gruppe mit goldener Strebe, Tür zur Dachbar –
+  beide Türen sind zu (Hinweise). Rika steht draußen.
+- **Aufgaben** laufen über denselben Bildschirm wie in Teil 2 (`AUFGABEN.m17/m18/m19/m21`). Neu: Vergleichsbild
+  (`bild: 'halle'`, zwei gezeichnete Ansichten, Stilname `.gs-hallen` – `.gs-zbild` war schon vergeben) und Nachfrage vor
+  dem Abschicken (`bestaetigen`, zweiter Tipp gilt).
+- **Neue Leute:** Juna (dunkelblauer Mantel, Brille), Rika (Elfenbein und Tannengrün), Ede (grauer Mantel, breit) –
+  umgefärbte Vorlagen wie in Teil 2. Else sitzt während M20/M21 im Hof (`n:else_hof`), Mo steht dort bei ihr,
+  Benno steht in M17 vor dem Schaufenster (`n:benno_fenster`).
+- **Neue Befehle:** keine neuen Arten; `Act` kennt `umschlag` und `foto`, `Meet` die drei Neuen und die Zusagen,
+  `Assign` die vier neuen Aufgaben (`meet3`/`assign3` in sim.ts).
+- Spielstände aus v0.3 (Schritt `frei` nach M16) machen beim roten Umschlag weiter (`m17.umschlag`). Spielerort darf
+  jetzt bis x = 2000 gehen. Kein Geld in Teil 3: Kontostand bleibt 218 €.
+- Danach zeigt das Handy als Ausblick M23 „Ein eigener Schlüssel“ (Kapitel 3, noch nicht gebaut).
+
 ## v0.2.1 – Zurück-Taste im Querformat (Nutzer-Meldung)
 
 Der Nutzer kam aus Shop und Töpfen nicht mehr heraus. Ursache: `base.css` wird NACH `screens.css` geladen (Reihenfolge der
@@ -92,6 +123,22 @@ die Sicht** (`takeLook` liefert die Drehung, 115 °/s im Stand, 85 °/s im Lauf)
 die Kamera muss niemand mehr ziehen. Weiter außen drücken = rennen. Neben dem Kreuz bleibt die Fläche für Blick und Antippen.
 Umschalten: Einstellungen → „Steuerkreuz“ (aus = alter Joystick). Gespeichert je Gerät in `localStorage` (`gh.steuerung`),
 nicht im Spielstand. Tastatur unverändert. Nicht auf einem echten iPhone ausprobiert.
+
+## Geprüft (27.12., v0.4.0)
+
+- `npx tsc --noEmit` ohne Fehler, `npx vitest run`: 33 Dateien, 759 Tests grün (neu: `tests/domain-etappe2c.test.ts` –
+  alle sechs Missionen, falsche Antworten, alle vier Hauswahlen mit eigenem Zustand, Durchlauf M01–M22 in der echten Welt,
+  Umstieg alter Stände).
+- `node tools/e2e4.cjs`: M17–M22 mit Fingertipps, Hochformat 390×844 (Genossenschaft) und Querformat 844×390 (Mietkauf)
+  je 53 Prüfungen, 0 Fehler – „Zurück“ schließt alle vier neuen Aufgaben, falsche Antworten werden mit Hinweis
+  abgelehnt, Glasviertel erst ab M19, Nachfrage vor der Unterschrift, Rang 4, 218 €, Stand nach dem Neuladen.
+- Regression: `AB=m16.besucher node tools/e2e3.cjs` 9 Prüfungen (M16 endet jetzt im Schritt `m17.umschlag`),
+  `AB=m09 node tools/e2e2.cjs` 15 Prüfungen, je 0 Fehler. `node tools/offline-test.cjs`: 11 von 11.
+  Nicht wiederholt: e2e3 und e2e2 von vorn (M11–M15 und M07–M08 – dort hat sich nur die Reihenfolge Gespräch/Titel geändert).
+- Gezielte Bilder: alle vier Haus-Zustände an Eck 24 (`docs/bilder/v0.4.0-haus.png`), Glasviertel bei Tag, Hof-Tafel.
+- Dabei geändert: Gehört zu einem Missionsende eine Filmszene, kommt der Abschluss-Titel jetzt NACH dem Gespräch
+  (vorher davor – betraf auch M11, M14, M15). `spaeter` in `app/regie.ts`.
+- Nicht wiederholt: `tools/e2e.cjs` (Etappe 1) – daran wurde nichts geändert.
 
 ## Geprüft (27.12., v0.3.0)
 
@@ -148,12 +195,16 @@ das Spiel regelt Pixelverhältnis und Schatten selbst herunter (Einstellungen �
 - Etappe 2 Teil 2: Werftkai, Speicherbogen und Südstrand sind Kulissen mit geschlossenen Türen und ohne Passanten;
   Emre, Yara, Nico und Levin teilen sich die zwei Gesichter der Vorlagen; der Marktmeister tritt nicht als Figur auf;
   bei der Wette tritt Nico nicht in die Pedale; das Schild am Schaufenster ist ein flaches Bild in der gewählten Farbe.
-- Stilnamen (CSS) vor dem Vergeben mit grep prüfen: `.gs-bahn`, `.gs-farbe`, `.gs-fkarte`, `.gs-paar` gab es schon.
+- Etappe 2 Teil 3: Das Glasviertel ist Kulisse (Büro und Dachbar zu, keine Passanten); der „Kanal“ aus dem Baubuch ist
+  das Fleet im Speicherbogen (die Altstadt ist noch nicht gebaut); Juna, Rika und Ede teilen sich die Gesichter der
+  Vorlagen; die Hauswahl ändert Aussehen, Texte und Nachrichten, aber noch keine Spielregeln (Mietkauf-Raten,
+  Genossenschafts-Dienste und Falkenbergs Umbau kommen erst in Kapitel 3); die Gebäudeakte ist eine Handy-Nachricht,
+  kein eigener Bildschirm; die Versammlung zeigt nur Benno im Gespräch, Else und Mo stehen daneben.
+- Stilnamen (CSS) vor dem Vergeben mit grep prüfen: `.gs-bahn`, `.gs-farbe`, `.gs-fkarte`, `.gs-paar`, `.gs-zbild` gab es schon.
 
 ## Nächste Schritte
 
-Bei „Weiter“: Etappe 2 Teil 3 (M17–M22, u. a. HAUS mit vier Rückkehr-Zuständen).
-Etappen 3–8 erst nach Rückmeldung des Inhabers. Sinnvoll vorher: iPhone-Test (Leistung, Rad-Steuerung, Ton).
+Etappe 2 ist mit v0.4.0 fertig (M07–M22). Etappen 3–8 (ab M23 „Ein eigener Schlüssel“) erst nach Rückmeldung des Inhabers. Sinnvoll vorher: iPhone-Test (Leistung, Rad-Steuerung, Ton).
 Rückmeldung des Inhabers erledigt (v0.2.0): Der Pizzakarton lag nur auf Mos rechter Hand – er liegt jetzt auf beiden
 (`griff.x` in `src/render/props/index.ts`).
 
@@ -167,6 +218,7 @@ node tools/server.cjs 8090 &       # http://localhost:8090/Gaming-Gang/grauhaven
 node tools/e2e.cjs [bildordner]    # TEIL=a|b|c|d für einzelne Durchläufe (Etappe 1)
 node tools/e2e2.cjs [bildordner]   # M07–M10 mit Fingertipps (~4 min); AB=m09 beginnt beim Heimweg, GROESSE=844x390
 node tools/e2e3.cjs [bildordner]   # M11–M16 mit Fingertipps; AB=m14.fahrt beginnt später, GROESSE=844x390
+node tools/e2e4.cjs [bildordner]   # M17–M22 mit Fingertipps; AB=m20.heim beginnt später, HAUS=benno|eigen|falkenberg|genossenschaft
 node tools/blick.cjs <ordner> neu "return await GH.bis('m04.toepfe')" …   # gezielte Aufnahmen
 node tools/offline-test.cjs ../grauhaven 8197
 tools/figuren/bau.sh               # Figuren neu bauen (braucht quellen/figuren)

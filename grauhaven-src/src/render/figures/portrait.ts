@@ -8,11 +8,11 @@ import { createKalle } from './kalle';
 import { Mensch, type Bestand, type FigurId } from './mensch';
 
 type Wer = NpcId | 'du';
-const FIGUR: Partial<Record<Wer, FigurId>> = { mo: 'mo', benno: 'benno', paula: 'paula', mira: 'spieler_c', else: 'spieler_c', emre: 'spieler_a', yara: 'spieler_c', nico: 'spieler_a', levin: 'spieler_a' };
+const FIGUR: Partial<Record<Wer, FigurId>> = { mo: 'mo', benno: 'benno', paula: 'paula', mira: 'spieler_c', else: 'spieler_c', emre: 'spieler_a', yara: 'spieler_c', nico: 'spieler_a', levin: 'spieler_a', juna: 'spieler_c', rika: 'spieler_c', ede: 'spieler_a' };
 
 /** Nachbarn ohne eigenes Modell: Vorlage A oder C mit eigener Kleidung, Frisur und Größe (Farben nach Baubuch 04-E/04-F). */
-export type LeihId = 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin';
-export const istLeih = (id: string): id is LeihId => id === 'mira' || id === 'else' || id === 'emre' || id === 'yara' || id === 'nico' || id === 'levin';
+export type LeihId = 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin' | 'juna' | 'rika' | 'ede';
+export const istLeih = (id: string): id is LeihId => id === 'mira' || id === 'else' || id === 'emre' || id === 'yara' || id === 'nico' || id === 'levin' || id === 'juna' || id === 'rika' || id === 'ede';
 export const LEIH: Record<LeihId, { look: Appearance; farben: Record<string, string> }> = {
   mira: { look: { template: 'C', name: 'Mira', anrede: 'sie', haut: 2, frisur: 'geschoren', haarfarbe: 2, augen: 0, bart: 'kein', brille: false, statur: 0.3, groesse: 1.74, jacke: 1, hose: 1, schuhe: 1 },
     farben: { jacke: '#295357', hose: '#2f5a5e', haar: '#6b2f1c', schuhe: '#3a2c22' } },
@@ -26,6 +26,13 @@ export const LEIH: Record<LeihId, { look: Appearance; farben: Record<string, str
     farben: { jacke: '#E8762B', hose: '#2f3a44', haar: '#b8894a', schuhe: '#e9e2d2' } },
   levin: { look: { template: 'A', name: 'Levin', anrede: 'er', haut: 1, frisur: 'geschoren', haarfarbe: 1, augen: 0, bart: 'kein', brille: false, statur: 0.45, groesse: 1.76, jacke: 0, hose: 0, schuhe: 0 },
     farben: { jacke: '#A95433', hose: '#d9d2c4', haar: '#5a4632', schuhe: '#4a3a30' } },
+  // Etappe 2 Teil 3 (Baubuch 04-F/04-G): Juna im dunkelblauen Mantel, Rika in Elfenbein und Tannengrün, Ede im grauen Mantel mit rotem Pullover
+  juna: { look: { template: 'C', name: 'Juna', anrede: 'sie', haut: 1, frisur: 'dutt', haarfarbe: 0, augen: 0, bart: 'kein', brille: true, statur: 0.05, groesse: 1.68, jacke: 1, hose: 1, schuhe: 1 },
+    farben: { jacke: '#1F3354', hose: '#2a2d36', haar: '#15110f', schuhe: '#1d1a18' } },
+  rika: { look: { template: 'C', name: 'Rika', anrede: 'sie', haut: 0, frisur: 'dutt', haarfarbe: 1, augen: 0, bart: 'kein', brille: false, statur: 0.15, groesse: 1.76, jacke: 1, hose: 1, schuhe: 1 },
+    farben: { jacke: '#ECE4D2', hose: '#1F4A3A', haar: '#b8894a', schuhe: '#2a2420' } },
+  ede: { look: { template: 'A', name: 'Ede', anrede: 'er', haut: 1, frisur: 'geschoren', haarfarbe: 0, augen: 0, bart: 'vollbart_kurz', brille: false, statur: 0.75, groesse: 1.8, jacke: 0, hose: 0, schuhe: 0 },
+    farben: { jacke: '#6b6f73', hose: '#3a3d42', haar: '#b9b6b0', schuhe: '#2a2420' } },
 };
 
 function verlauf(c: CanvasRenderingContext2D, px: number): void {

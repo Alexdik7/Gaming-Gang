@@ -95,10 +95,34 @@ Wer vor `AcceptOrder` schon im Hof steht: Schritt bleibt `m06.auftrag`, Benno ve
 | `m15.buchen` | `Act buchen` an `p:markthalle` | Kontakt Marktmeister, `flags.marktstand` = `gebucht` |
 | `m15.stand` | `Act stand` an `p:marktstand` | `besetzt`, `flags.rang` 3, M15 fertig, Szene `s15_mo` |
 | `m16.besucher` | `Meet else` und `Meet levin` (Reihenfolge egal) | `flags.wunsch` (Bits 1 und 2) |
-| `m16.sortiment` | `Assign m16` = Muster 001 und 007 am Stand | +60 € (`rcpt:m16:auslage`), `flags.auslage`, M16 fertig, danach `frei` |
+| `m16.sortiment` | `Assign m16` = Muster 001 und 007 am Stand | +60 € (`rcpt:m16:auslage`), `flags.auslage`, M16 fertig, danach `m17.umschlag` |
 
 Falsche Antworten bei `Assign` ändern nichts und liefern den Hinweis aus `content/aufgaben.ts`. `RideTram` verlangt eine
 gemeinsame Linie beider Haltestellen (`linieZwischen`), sonst Hinweis „umsteigen“.
+
+### Etappe 2 Teil 3 (M17–M22)
+| Schritt | Abschluss durch | Wirkung |
+|---|---|---|
+| `m17.umschlag` | `Act umschlag` an `p:schaufenster` (Benno steht bei `n:benno_fenster`) | Szene `s17_benno` |
+| `m17.termin` | `Assign m17` = `do` (Donnerstag 18 Uhr) | `flags.termin`, `flags.gebaeudeakte`, Nachrichten von Benno und Else, M17 fertig |
+| `m18.fahrt` | Zone `speicherbogen` | – |
+| `m18.juna` | `Meet juna` am Fleet (`n:juna`) | Szene `s18_juna` |
+| `m18.foto` | `Assign m18` = `fluegel` (Bild „Markthalle 1962“ gegen Plan) | `flags.fotovergleich`, Kontakt Juna, M18 fertig |
+| `m19.fahrt` | Zone `glasviertel` (Hafenbahn 2, vorher gesperrt) | – |
+| `m19.rika` | `Meet rika` | Kontakt Rika, Szene `s19_rika` |
+| `m19.pruefen` | `Assign m19` = `ja, nein, nein` (Preis stimmt, Fläche und Wohnrecht nicht) | `flags.angebote`, M19 fertig |
+| `m20.heim` | Ankunft in der Kiezstraße (`viertelNr` 0) | – |
+| `m20.klingeln` | `Meet else`, `Meet benno`, `Meet mo` im Hof (Reihenfolge egal) | `flags.zusagen` (Bits 1, 2, 4), bei 7: `flags.mieterrat`, M20 fertig |
+| `m21.versammlung` | `Meet benno` | Szene `s21_benno` |
+| `m21.wahl` | `Assign m21` = `benno`, `eigen`, `falkenberg` oder `genossenschaft` (zweimal tippen) | `flags.haus`, `flags.wohnrecht`, bei `eigen` `flags.mietkauf` 0, Nachricht `msg:haus:<wahl>`, M21 fertig, Szene `s21_wahl` |
+| `m22.fahrt` | Zone `werftkai` | – |
+| `m22.ede` | `Meet ede` (`n:ede`) | Kontakt Ede |
+| `m22.foto` | `Act foto` bei Ede (braucht `gruenderfoto`) | `flags.werftzugang`, `flags.rang` 4, M22 fertig, Szene `s22_ede`, danach `frei` |
+
+`flags.haus` ändert Eck 24 sichtbar (`bauHauswahl` in `render/block/viertel.ts`): neues Schild über dem Laden und je Wahl
+ein eigenes Teil (Blumenkästen, Aufsteller, Glasvordach mit Bauschild, Wimpelkette mit Tafel im Hof), dazu eigene
+Schlusszeilen (`NACH_WAHL`), eigene Nachricht und ein eigener Hinweis am Schaufenster. Geld gibt es in Teil 3 nicht.
+Das Glasviertel (`GV` in layout.ts, `viertelNr` 5, x ab 1500) ist Kulisse; Rika steht vor dem Bürohaus.
 
 ## Bauteile und Besitzer (Ordner)
 | Bauteil | Ordner | Schnittstelle |

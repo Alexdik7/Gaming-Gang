@@ -343,3 +343,9 @@
   .gs-bau[data-lage="wand"] .gs-wandf { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .gs-fotokarte { transition: none; } }
+
+/* Etappe 2 Teil 3: Fotovergleich (M18) – altes Foto neben neuem Plan */
+.gs .gs-hallen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 12px; }
+.gs .gs-hallen figure { margin: 0; border: 2px solid #3a2c22; border-radius: 10px; overflow: hidden; }
+.gs .gs-hallen svg { display: block; width: 100%; height: auto; }
+@media (orientation: landscape) and (max-height: 480px) { .gs .gs-hallen { max-width: 440px; margin-left: auto; margin-right: auto; } }

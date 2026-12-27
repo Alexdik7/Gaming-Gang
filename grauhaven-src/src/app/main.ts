@@ -35,14 +35,14 @@ import { createHost } from './host';
 import { installDev } from './dev';
 import { showBoot, showFatal } from './boot';
 
-export const APP_VERSION = '0.3.0';
+export const APP_VERSION = '0.4.0';
 
 /** Alles, was die Regie und die Hilfsdateien der App brauchen. */
 export interface App {
   stage: StageApi; block: BlockApi; figures: FiguresApi; props: PropsApi; rig: CameraRigApi; input: InputApi; ui: UiApi;
   audio: AudioApi; world: World;
   session: SessionApi | null;
-  player: FigureApi | null; mo: FigureApi; benno: FigureApi; mira: FigureApi; els: FigureApi; emre: FigureApi; yara: FigureApi; nico: FigureApi; levin: FigureApi; kalle: KalleApi;
+  player: FigureApi | null; mo: FigureApi; benno: FigureApi; mira: FigureApi; els: FigureApi; emre: FigureApi; yara: FigureApi; nico: FigureApi; levin: FigureApi; juna: FigureApi; rika: FigureApi; ede: FigureApi; kalle: KalleApi;
   /** Figuren, die gerade von einer Szene geführt werden (die Schleife lässt sie in Ruhe) */
   gefuehrt: Set<string>;
   /** Blick der Spielfigur (yaw) im Bild; die Schleife setzt ihn, Szenen dürfen ihn übersteuern */
@@ -79,9 +79,10 @@ async function start(): Promise<void> {
   const mira = figures.createNpc('mira'); const els = figures.createNpc('else'); const rad = buildRad();
   // Etappe 2 Teil 2: vier neue Leute und Nicos Rad für die Wette
   const emre = figures.createNpc('emre'); const yara = figures.createNpc('yara'); const nico = figures.createNpc('nico'); const levin = figures.createNpc('levin'); const rad2 = buildRad();
-  stage.scene.add(mo.root, benno.root, kalle.root, mira.root, els.root, rad.root, emre.root, yara.root, nico.root, levin.root, rad2.root);
+  const juna = figures.createNpc('juna'); const rika = figures.createNpc('rika'); const ede = figures.createNpc('ede');
+  stage.scene.add(mo.root, benno.root, kalle.root, mira.root, els.root, rad.root, emre.root, yara.root, nico.root, levin.root, rad2.root, juna.root, rika.root, ede.root);
   mo.setVisible(false); mira.setVisible(false); els.setVisible(false); rad2.root.visible = false;
-  for (const f of [emre, yara, nico, levin]) f.setVisible(false);
+  for (const f of [emre, yara, nico, levin, juna, rika, ede]) f.setVisible(false);
   const rig = createCameraRig(stage.camera, world);
   const input = createInput(canvas, uiRoot);
   const ui = createUi();
@@ -89,7 +90,7 @@ async function start(): Promise<void> {
   const sessionBoot = createBoot({ sim: SIM, world, store });
 
   const app: App = {
-    stage, block, figures, props, rig, input, ui, audio, world, session: null, player: null, mo, benno, mira, els, emre, yara, nico, levin, kalle,
+    stage, block, figures, props, rig, input, ui, audio, world, session: null, player: null, mo, benno, mira, els, emre, yara, nico, levin, juna, rika, ede, kalle,
     gefuehrt: new Set(), regie: null as unknown as Regie, titel: true,
     setPlayerLook, send, walkTo, stopWalk, snap,
     stelle(p: Vec3 | null, yaw = 0) { figurOrt = p ? { ...p } : null; figurYaw = yaw; if (p && app.player) app.player.setPose(p, yaw); },
@@ -421,6 +422,7 @@ async function start(): Promise<void> {
       // Nachbarn: stehen, wo die Welt sie hinstellt, und schauen her
       place(benno, 'benno', st, 'lehnen'); place(mo, 'mo', st, 'stehen'); place(mira, 'mira', st, 'lehnen'); place(els, 'else', st, 'stehen');
       place(emre, 'emre', st, 'stehen'); place(yara, 'yara', st, 'stehen'); place(levin, 'levin', st, 'stehen');
+      place(juna, 'juna', st, 'stehen'); place(rika, 'rika', st, 'stehen'); place(ede, 'ede', st, 'stehen');
       // Nico: steht am Verleih oder am Tor – während der Wette sitzt er auf dem Rad und fährt den Radweg entlang
       if (st.mission.step === 'm14.wette' && !app.gefuehrt.has('nico')) {
         const np = world.npcPos('nico', st);
@@ -457,9 +459,10 @@ async function start(): Promise<void> {
     block.update(dt, frame); props.update(dt, frame); stage.update(dt, frame);
     app.player?.update(dt); if (da.benno) benno.update(dt); if (da.mo) mo.update(dt); if (da.mira) mira.update(dt); if (da.else) els.update(dt); kalle.update(dt);
     if (da.emre) emre.update(dt); if (da.yara) yara.update(dt); if (da.nico) nico.update(dt); if (da.levin) levin.update(dt);
+    if (da.juna) juna.update(dt); if (da.rika) rika.update(dt); if (da.ede) ede.update(dt);
     stage.render(dt);
   }
-  const kalleP = { x: NaN, y: 0, z: 0 }; const da = { mo: false, benno: false, mira: false, else: false, emre: false, yara: false, nico: false, levin: false };
+  const kalleP = { x: NaN, y: 0, z: 0 }; const da = { mo: false, benno: false, mira: false, else: false, emre: false, yara: false, nico: false, levin: false, juna: false, rika: false, ede: false };
   const sitz2 = { x: 0, y: 0, z: 0 }; let nicoX = 0; const kopf = { x: 0, y: 0, z: 0 };
   const sitz = { x: 0, y: 0, z: 0 }; let radYaw = 0, radVor = 0, radNeig = 0;
   /** Blickrichtung eines Standplatzes: der Punkt aus dem Bauplan, an dem die Figur steht. */

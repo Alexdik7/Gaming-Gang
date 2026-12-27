@@ -129,7 +129,8 @@ describe('Befehle im falschen Schritt', () => {
       geprueft++;
     }
     // auf dem Heimweg schaltet schon das Betreten der Wohnung weiter: dort bleiben nur die Ziele außerhalb übrig
-    expect(geprueft).toBeGreaterThanOrEqual(step === 'm09.heim' ? 3 : 13);
+    // m20.heim: jeder Ort der Tabelle liegt in der Kiezstraße, und schon die Ankunft dort schaltet weiter
+    expect(geprueft).toBeGreaterThanOrEqual(step === 'm09.heim' ? 3 : step === 'm20.heim' ? 0 : 13);
   });
 
   it('während der Bahnfahrt geht nichts außer Szene, Kamera und Einstellungen', () => {

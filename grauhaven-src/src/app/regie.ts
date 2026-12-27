@@ -40,7 +40,7 @@ export function createRegie(app: App): Regie {
   /** Versprechen einer Fahrt/Geste, das beim Überspringen nicht aufhält */
   const bis = <T>(p: Promise<T>, maxSek = 12) => Promise.race([p.then(() => undefined, () => undefined), new Promise<void>(res => { if (skip) res(); else { warten.push(res); setTimeout(res, maxSek * 1000); } })]);
   const figur = (wer: NpcId | 'du') => (wer === 'du' ? app.player : wer === 'mo' ? app.mo : wer === 'benno' ? app.benno : wer === 'mira' ? app.mira : wer === 'else' ? app.els
-    : wer === 'emre' ? app.emre : wer === 'yara' ? app.yara : wer === 'nico' ? app.nico : wer === 'levin' ? app.levin : null);
+    : wer === 'emre' ? app.emre : wer === 'yara' ? app.yara : wer === 'nico' ? app.nico : wer === 'levin' ? app.levin : wer === 'juna' ? app.juna : wer === 'rika' ? app.rika : wer === 'ede' ? app.ede : null);
 
   async function sag(wer: NpcId | 'du', text: string, sek?: number): Promise<void> {
     if (skip) return;
@@ -201,7 +201,7 @@ export function createRegie(app: App): Regie {
 
   /* ------------------- Etappe 2 Teil 1: Gespräche und Bahnfahrt ------------------- */
   /** Zwei stehen sich gegenüber, die Kamera schaut von der Seite (wie bei Bennos Übergabe). */
-  const zwei = (id: SceneId, wer: 'mo' | 'benno' | 'mira' | 'else' | 'emre' | 'yara' | 'nico', ort: string, ruhe: 'stehen' | 'lehnen', danach?: () => Promise<void>) => () => szene(id, async () => {
+  const zwei = (id: SceneId, wer: 'mo' | 'benno' | 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'juna' | 'rika' | 'ede', ort: string, ruhe: 'stehen' | 'lehnen', danach?: () => Promise<void>) => () => szene(id, async () => {
     const pl = app.player!; const f = figur(wer)!; const b = POINTS[ort]!; const se = app.session!; const p = { ...se.state.player.pos };
     // nicht ineinander stehen: mindestens 1,3 m Abstand halten
     const dx = p.x - b.x, dz = p.z - b.z; const d = Math.hypot(dx, dz) || 1;
@@ -242,6 +242,13 @@ export function createRegie(app: App): Regie {
   const s14nico = zwei('s14_nico', 'nico', 'n:nico', 'stehen', async () => { if (!skip) app.audio.play('klingel'); await wait(0.4); });
   const s14ziel = zwei('s14_ziel', 'nico', 'n:nico_pier', 'stehen', async () => { await bis(app.nico.play('lachen'), 2); });
   const s15mo = zwei('s15_mo', 'mo', 'n:mo_stand', 'stehen');
+  // Etappe 2 Teil 3
+  const s17benno = zwei('s17_benno', 'benno', 'n:benno_fenster', 'stehen', async () => { if (!skip) app.audio.play('papier'); await wait(0.4); });
+  const s18juna = zwei('s18_juna', 'juna', 'n:juna', 'stehen');
+  const s19rika = zwei('s19_rika', 'rika', 'n:rika', 'stehen');
+  const s21benno = zwei('s21_benno', 'benno', 'n:benno', 'lehnen');
+  const s21wahl = zwei('s21_wahl', 'benno', 'n:benno', 'lehnen', async () => { if (!skip) app.audio.play('papier'); await wait(0.4); });
+  const s22ede = zwei('s22_ede', 'ede', 'n:ede', 'stehen');
 
   /** Bahnfahrt: Die Simulation hat dich schon an die andere Haltestelle gesetzt; hier fährt die Bahn dort ein. */
   const fahrt = () => szene('s_fahrt', async () => {
@@ -273,8 +280,11 @@ export function createRegie(app: App): Regie {
     s01_bahn: s01, s03_kalle: s03k, s03_mo: s03m, s06_benno: s06,
     s07_mira: s07mira, s07_mo: s07mo, s08_else: s08else, s10_benno: s10benno, s_fahrt: fahrt,
     s11_mo: s11mo, s12_emre: s12emre, s13_yara: s13yara, s14_nico: s14nico, s14_ziel: s14ziel, s15_mo: s15mo,
+    s17_benno: s17benno, s18_juna: s18juna, s19_rika: s19rika, s21_benno: s21benno, s21_wahl: s21wahl, s22_ede: s22ede,
   };
-  const spiele = (id: SceneId) => { kette = kette.then(async () => { while (app.ui.modal) await new Promise(r => setTimeout(r, 120)); await SZENEN[id](); }); };
+  /** Abschluss-Banner, die erst nach der gerade beginnenden Filmszene kommen (erst das Gespräch, dann der Titel). */
+  const spaeter: Array<() => Promise<void>> = [];
+  const spiele = (id: SceneId) => { kette = kette.then(async () => { while (app.ui.modal) await new Promise(r => setTimeout(r, 120)); await SZENEN[id](); for (const f of spaeter.splice(0)) await f(); }); };
 
   /* ------------------- Zeilen und Titel außerhalb von Szenen ------------------- */
   function zeile(e: Extract<GameEvent, { t: 'line' }>): void {
@@ -292,13 +302,15 @@ export function createRegie(app: App): Regie {
       if (e.t === 'scene') spiele(e.scene);
       else if (e.t === 'line') zeile(e);
       else if (e.t === 'missionDone' && e.mission !== 'M03') {
-        const m = e.mission; kette = kette.then(async () => {
+        const m = e.mission; const zeig = async (): Promise<void> => {
           while (app.ui.modal || laeuft) await new Promise(r => setTimeout(r, 150));
           await app.ui.banner(missionsTitel(m), 'Mission abgeschlossen', 2.4);
           // nach der letzten Mission dieses Teils: sagen, dass hier vorerst Schluss ist
-          const b = m === 'M10' ? BANNER.etappeEnde : m === 'M15' ? BANNER.rang3 : m === 'M16' ? BANNER.teil2Ende : null;
+          const b = m === 'M10' ? BANNER.etappeEnde : m === 'M15' ? BANNER.rang3 : m === 'M16' ? BANNER.teil2Ende : m === 'M21' ? BANNER.haus : m === 'M22' ? BANNER.rang4 : null;
           if (b) { await new Promise(r => setTimeout(r, 500)); await app.ui.banner(b.titel, b.unterzeile, 3.6); }
-        });
+        };
+        // Gehört zur selben Eingabe eine Filmszene, läuft sie zuerst
+        if (typeof app.session?.state.flags['szene'] === 'string' && app.session.state.flags['szene']) spaeter.push(zeig); else kette = kette.then(zeig);
       } else if (e.t === 'step' && e.step === 'm03.tuer') {
         // Es klopft: kurzer Blick zur Tür
         app.audio.play('klingel'); const d = POINTS['p:dachtuer'];

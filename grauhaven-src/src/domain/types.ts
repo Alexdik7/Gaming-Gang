@@ -15,7 +15,8 @@ export const GAME_MIN_PER_SEC = 48 / 60;
 
 export interface Vec3 { x: number; y: number; z: number }
 
-export type MissionId = 'M01' | 'M02' | 'M03' | 'M04' | 'M05' | 'M06' | 'M07' | 'M08' | 'M09' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15' | 'M16';
+export type MissionId = 'M01' | 'M02' | 'M03' | 'M04' | 'M05' | 'M06' | 'M07' | 'M08' | 'M09' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15' | 'M16'
+  | 'M17' | 'M18' | 'M19' | 'M20' | 'M21' | 'M22';
 /** Teilschritte in fester Reihenfolge. 'frei' = alle gebauten Missionen abgeschlossen, freies Erkunden. */
 export type StepId =
   | 'm01.bahn'      // Szene: Bahn im Regen (überspringbar)
@@ -49,6 +50,13 @@ export type StepId =
   | 'm14.fahrt' | 'm14.nico' | 'm14.wette'
   | 'm15.fahrt' | 'm15.buchen' | 'm15.stand'
   | 'm16.besucher' | 'm16.sortiment'
+  // Etappe 2 Teil 3
+  | 'm17.umschlag' | 'm17.termin'
+  | 'm18.fahrt' | 'm18.juna' | 'm18.foto'
+  | 'm19.fahrt' | 'm19.rika' | 'm19.pruefen'
+  | 'm20.heim' | 'm20.klingeln'
+  | 'm21.versammlung' | 'm21.wahl'
+  | 'm22.fahrt' | 'm22.ede' | 'm22.foto'
   | 'frei';
 
 export type CameraChoice = 'schulter' | 'ich';
@@ -57,14 +65,17 @@ export type TemplateId = 'A' | 'C';
 export type Weather = 'regen' | 'klar';
 export type DayPhase = 'morgen' | 'tag' | 'abend' | 'nacht';
 export type HofWeg = 'laden' | 'gasse';
-export type NpcId = 'mo' | 'benno' | 'kalle' | 'paula' | 'wilhelm' | 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin' | 'marktmeister';
+export type NpcId = 'mo' | 'benno' | 'kalle' | 'paula' | 'wilhelm' | 'mira' | 'else' | 'emre' | 'yara' | 'nico' | 'levin' | 'marktmeister' | 'juna' | 'rika' | 'ede';
 export type ItemId = 'schluessel' | 'brief' | 'broetchen' | 'glocke001' | 'muster001' | 'topf' | 'rad' | 'rahmen' | 'gruenderfoto' | 'ankerschluessel' | 'schildentwurf';
 export type SceneId = 's01_bahn' | 's03_kalle' | 's03_mo' | 's06_benno' | 's07_mira' | 's07_mo' | 's08_else' | 's10_benno' | 's_fahrt'
-  | 's11_mo' | 's12_emre' | 's13_yara' | 's14_nico' | 's14_ziel' | 's15_mo';
+  | 's11_mo' | 's12_emre' | 's13_yara' | 's14_nico' | 's14_ziel' | 's15_mo'
+  | 's17_benno' | 's18_juna' | 's19_rika' | 's21_benno' | 's21_wahl' | 's22_ede';
 /** Haltestellen der Kiezbahn 1, die schon gebaut sind. */
-export type StopId = 'kiezstrasse' | 'nordmarkt' | 'werftkai' | 'speicherbogen' | 'suedstrand' | 'rummelpier';
+export type StopId = 'kiezstrasse' | 'nordmarkt' | 'werftkai' | 'speicherbogen' | 'suedstrand' | 'rummelpier' | 'glasviertel';
 /** Aufgaben mit Karten zum Zuordnen (Bildschirm „zuordnen“). */
-export type AssignId = 'm11' | 'm12' | 'm13' | 'm16';
+export type AssignId = 'm11' | 'm12' | 'm13' | 'm16' | 'm17' | 'm18' | 'm19' | 'm21';
+/** Die vier Wege für Eck 24 (M21, Baubuch „Folgen der drei Entscheidungen“). */
+export type HausWahl = 'benno' | 'eigen' | 'falkenberg' | 'genossenschaft';
 /** Rad: steht irgendwo, wird geschoben oder gefahren. '' = noch keins. */
 export type BikeMode = '' | 'steht' | 'schiebt' | 'faehrt';
 export type FinishId = 'kalk' | 'salbei' | 'ocker' | 'hafenblau';
@@ -216,7 +227,7 @@ export type CommandBody =
   // Etappe 2 Teil 2 (M11–M16)
   | { t: 'Assign'; was: AssignId; wahl: string[] }
   | { t: 'Meet'; npc: NpcId }
-  | { t: 'Act'; was: 'liefern' | 'schild' | 'buchen' | 'stand' }
+  | { t: 'Act'; was: 'liefern' | 'schild' | 'buchen' | 'stand' | 'umschlag' | 'foto' }
   | { t: 'SetCamera'; choice: CameraChoice }
   | { t: 'SetSetting'; key: keyof GameState['settings']; value: number | boolean };
 

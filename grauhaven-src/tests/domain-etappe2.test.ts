@@ -222,8 +222,8 @@ describe('M09 und M10: das Fach und der Ankerschlüssel', () => {
     let n = 0;
     const { s } = spieleBis('frei', { nach: z => { n++; const v = SIM.validate(tiefeKopie(z)); if (!v.ok) throw new Error(`${z.mission.step}: ${JSON.stringify(v)}`); } }, createWorld());
     expect(n).toBeGreaterThan(80);
-    expect(s.mission.done).toHaveLength(16);
-    expect(s.player.zone).toBe('nordmarkt');
+    expect(s.mission.done).toHaveLength(22);
+    expect(s.player.zone).toBe('werftkai');
     expect(SIM.goal(s)).toMatchObject({ mission: '' });
   });
 

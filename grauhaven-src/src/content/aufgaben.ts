@@ -1,6 +1,6 @@
 /**
  * Aufgaben mit Karten (Etappe 2 Teil 2): Aufträge verteilen (M11), Abholtage zuordnen (M12), Farbe wählen (M13),
- * Sortiment auslegen (M16). Reine Daten und eine Prüfung ohne DOM – der Bildschirm „zuordnen“ und die Simulation
+ * Sortiment auslegen (M16), Termin (M17), Fotovergleich (M18), Exposé (M19), Hauswahl (M21). Reine Daten und eine Prüfung ohne DOM – der Bildschirm „zuordnen“ und die Simulation
  * lesen beide von hier. Falsche Antworten kosten nichts: Es kommt ein Hinweis, und man versucht es noch einmal.
  */
 import type { AssignId } from '../domain/types';
@@ -13,6 +13,13 @@ export interface AufgabeDef {
   wahl: ReadonlyArray<{ id: string; name: string; unter?: string; hex?: string }>;
   anzahl: number;
   knopf: string;
+  /** Symbol der Zeilen (Standard: Paket bei Karten, Pflanze bei der Auswahl) und Wort an der gewählten Zeile */
+  symbol?: 'uhr' | 'auge' | 'bericht' | 'schluessel';
+  status?: string;
+  /** Zeichnung über der Auswahl */
+  bild?: 'halle';
+  /** Unwiderrufliche Wahl: Der Knopf fragt einmal nach */
+  bestaetigen?: string;
 }
 
 export const SCHILD_FARBEN = {
@@ -62,6 +69,43 @@ export const AUFGABEN: Record<AssignId, AufgabeDef> = {
     wahl: (Object.keys(SORTIMENT) as Array<keyof typeof SORTIMENT>).map(id => ({ id, name: SORTIMENT[id].name, unter: SORTIMENT[id].unter })),
     anzahl: 2, knopf: 'So auslegen',
   },
+  m17: {
+    art: 'eine', oberzeile: 'Mit Benno am Schaufenster', titel: 'Wann passt die Besichtigung?',
+    unter: 'Benno kann erst nach Ladenschluss um 18 Uhr. Das Büro Falkenberg schickt bis 19 Uhr jemanden. Mittwochs stehst du am Marktstand.',
+    karten: [],
+    wahl: [{ id: 'mi', name: 'Mittwoch, 18:30 Uhr' }, { id: 'do17', name: 'Donnerstag, 17:00 Uhr' }, { id: 'do', name: 'Donnerstag, 18:30 Uhr' }, { id: 'fr', name: 'Freitag, 19:30 Uhr' }],
+    anzahl: 1, knopf: 'Termin zusagen', symbol: 'uhr', status: 'Gewählt',
+  },
+  m18: {
+    art: 'eine', oberzeile: 'Mit Juna am Fleet', titel: 'Was fehlt auf dem neuen Plan?',
+    unter: 'Links die Aufnahme von 1962, rechts der Plan der Stadt. Tipp an, was verschwunden ist.', bild: 'halle',
+    karten: [],
+    wahl: [{ id: 'turm', name: 'Der Uhrturm' }, { id: 'tor', name: 'Das Haupttor mit dem Anker' }, { id: 'fluegel', name: 'Der Seitenflügel mit dem Bahnsteig' }, { id: 'dach', name: 'Das Glasdach' }],
+    anzahl: 1, knopf: 'Das fehlt', symbol: 'auge', status: 'Markiert',
+  },
+  m19: {
+    art: 'zuweisen', oberzeile: 'Exposé der Falkenberg-Gruppe', titel: 'Stimmt, was hier steht?',
+    unter: 'Deine Gebäudeakte sagt: 32.000 €. Laden 46 m². Der Hof gehört allen im Haus. Das Wohnrecht im Dach bleibt bei Verkauf.',
+    karten: [
+      { id: 'preis', titel: 'Kaufpreis', text: '„Das Objekt wird für 32.000 € angeboten.“' },
+      { id: 'flaeche', titel: 'Gewerbefläche', text: '„Gewerbefläche 131 m², bestehend aus Laden und Hof.“' },
+      { id: 'wohnrecht', titel: 'Wohnrecht', text: '„Das Wohnrecht im Dachgeschoss erlischt mit dem Verkauf.“' },
+    ],
+    wahl: [{ id: 'ja', name: 'Stimmt' }, { id: 'nein', name: 'Stimmt nicht' }],
+    anzahl: 3, knopf: 'So ist es', symbol: 'bericht',
+  },
+  m21: {
+    art: 'eine', oberzeile: 'Hausversammlung im Hof', titel: 'Wem gehört Eck 24?',
+    unter: 'Lies bei jedem Weg, wem das Haus danach gehört und was es dich kostet. Dein Wohnrecht bleibt in jedem Fall.',
+    karten: [],
+    wahl: [
+      { id: 'benno', name: 'Benno kauft', unter: 'Eigentum: Benno. Gegenleistung: Du übernimmst eine Ladenschicht. Kosten für dich: keine.' },
+      { id: 'eigen', name: 'Du kaufst', unter: 'Eigentum: du. Kosten: 32.000 € als Mietkauf, 20 % vom Überschuss des Ladens, bis die Summe erreicht ist. Bei Verlust kein Abzug.' },
+      { id: 'falkenberg', name: 'Falkenberg kauft', unter: 'Eigentum: Falkenberg-Gruppe. Rika bezahlt eine neue Fassade. Kosten für dich: keine. Benno verliert sein Mitspracherecht.' },
+      { id: 'genossenschaft', name: 'Genossenschaft', unter: 'Eigentum: alle Bewohner mit Anteilen. Gegenleistung: Du organisierst eine Versammlung. Der Laden wird gemeinsam geführt.' },
+    ],
+    anzahl: 1, knopf: 'Unterschreiben', bestaetigen: 'Wirklich unterschreiben? Das gilt.', symbol: 'schluessel', status: 'Gewählt',
+  },
 };
 
 const TEXT = {
@@ -73,6 +117,9 @@ const TEXT = {
   m12falsch: (titel: string) => `Fast. Lies die Karte „${titel}“ noch einmal.`,
   m16doppelt: 'Zweimal dieselbe Sorte ist keine Auswahl.',
   m16falsch: 'Das passt noch nicht zu beiden. Else will es blau und mild, Levin etwas vom Hafen.',
+  m17: { mi: 'Mittwoch ist Markttag. Da stehst du am Stand.', do17: 'Um fünf hat Benno den Laden noch offen.', fr: 'Halb acht ist dem Büro zu spät. Die schicken nur bis 19 Uhr jemanden.' } as Record<string, string>,
+  m18: { turm: 'Der Uhrturm steht auf beiden Bildern.', tor: 'Das Haupttor ist auf beiden Bildern da, samt Anker.', dach: 'Das Glasdach ist auf beiden Bildern zu sehen.' } as Record<string, string>,
+  m19: (titel: string) => `Lies „${titel}“ noch einmal und vergleich mit deiner Akte.`,
 } as const;
 
 /** Prüft eine Antwort. '' = stimmt, sonst der Hinweis für die Ablehnung. */
@@ -91,6 +138,13 @@ export function pruefeAufgabe(id: AssignId, wahl: readonly string[]): string {
   if (id === 'm16') {
     if (wahl[0] === wahl[1]) return TEXT.m16doppelt;
     return wahl.includes('001') && wahl.includes('007') ? '' : TEXT.m16falsch;
+  }
+  if (id === 'm17') return wahl[0] === 'do' ? '' : TEXT.m17[wahl[0]!] ?? TEXT.unbekannt;
+  if (id === 'm18') return wahl[0] === 'fluegel' ? '' : TEXT.m18[wahl[0]!] ?? TEXT.unbekannt;
+  if (id === 'm19') {
+    const soll = ['ja', 'nein', 'nein'];
+    const i = wahl.findIndex((w, k) => w !== soll[k]);
+    return i < 0 ? '' : TEXT.m19(a.karten[i]!.titel);
   }
   return '';
 }

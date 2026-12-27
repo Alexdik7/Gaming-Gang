@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { bake, canvasTex, rng, std } from '../kit';
 import type { FrameCtx } from '../../app/contracts';
-import { B, FURNITURE, POINTS, SB, SU, WK } from '../../world/layout';
+import { B, FURNITURE, GV, POINTS, SB, SU, WK } from '../../world/layout';
 import { SCHILD_FARBEN, istSchildFarbe } from '../../content/aufgaben';
 import { am } from './aussen-material';
 import { flaeche, gesims, klumpen, quader, schildUV, stab, viereck, type BauCtx, type Seite } from './fassade';
@@ -18,6 +18,9 @@ export interface ViertelApi {
   readonly root: THREE.Group; readonly werftkai: THREE.Group; readonly speicherbogen: THREE.Group; readonly suedstrand: THREE.Group;
   /** Entwurf im Schaufenster von Eck 24 – gehört zur Kiezstraße und ist nur dort sichtbar. */
   readonly ladenschild: THREE.Mesh;
+  readonly glasviertel: THREE.Group;
+  /** Eck 24 nach der Hauswahl (M21) und der rote Umschlag (M17): nur in der Kiezstraße sichtbar */
+  readonly hauswahl: THREE.Group;
   update(dt: number, f: FrameCtx): void;
 }
 
@@ -361,17 +364,173 @@ function schildBild(hex: string): THREE.CanvasTexture {
   }, { repeat: false });
 }
 
+/* ================================ Glasviertel ================================ */
+
+/** Vorhangfassade: Glasfelder mit dünnen Sprossen, je Feld leicht anders getönt (kachelt über wuv). */
+function glasfassade(): THREE.MeshStandardMaterial {
+  const tex = canvasTex('viertel:glasfassade', 256, 256, (c, w, h) => {
+    const r = rng(77);
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const v = r(); c.fillStyle = `rgb(${Math.round(38 + v * 26)},${Math.round(84 + v * 40)},${Math.round(96 + v * 44)})`; c.fillRect(x * 64, y * 64, 64, 64);
+      const gr = c.createLinearGradient(x * 64, y * 64, x * 64 + 64, y * 64 + 64); gr.addColorStop(0, 'rgba(255,255,255,0.20)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)');
+      c.fillStyle = gr; c.fillRect(x * 64, y * 64, 64, 64);
+    }
+    c.fillStyle = '#16282c'; for (let i = 0; i <= 4; i++) { c.fillRect(i * 64 - 2, 0, 4, h); c.fillRect(0, i * 64 - 1.5, w, 3); }
+  }, { repeat: true });
+  // einzelne Büros sind noch besetzt: warm leuchtende Felder (bei Tag kaum zu sehen, abends das Gesicht des Turms)
+  const licht = canvasTex('viertel:glasfassade-licht', 256, 256, (c, w, h) => {
+    const r = rng(78); c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const v = r(); if (v < 0.3) { c.fillStyle = v < 0.1 ? '#ffd9a0' : '#c98f4a'; c.fillRect(x * 64 + 4, y * 64 + 4, 56, 56); } }
+  }, { repeat: true });
+  const m = std('viertel:glasfassade', { map: tex, rough: 0.18, metal: 0.45, emissive: 0xffffff, emissiveIntensity: 0.5 }); m.emissiveMap = licht; return m;
+}
+
+function bauGlasviertel(): THREE.Group {
+  const m = am(); const root = new THREE.Group(); root.name = 'glasviertel';
+  const ctx: BauCtx = { roh: new THREE.Group(), dach: new THREE.Group(), kette: new THREE.Group(), lichter: [], flecken: [] };
+  const g = ctx.roh; const r = rng(1650); const S = GV.strasse, P = GV.platz; const W0 = S.x0 - 14, W1 = S.x1 + 14;
+  const wasser = std('viertel:glaswasser', { color: 0x2f5a66, rough: 0.15, metal: 0.3 }), glas = glasfassade();
+  const gold = farbe('strebe', 0xd9a73a, 0.35, 0.7), hell = farbe('glasstein', 0xd8d4c8, 0.8), tanne = farbe('tanne', 0x1f4a3a, 0.7), becken = farbe('becken', 0x9aa0a0, 0.6);
+  strasse(g, W0, W1, [1628, 1650, 1672], m.gehweg);
+  kaimauer(g, W0, W1, wasser, 60);
+  // Platz: helle Platten mit einem dunklen Band zur Drehtür
+  boden(g, P.x0, P.x1, P.z0, 0.1, 0, m.gehweg, 3.2);
+  boden(g, GV.buero.tuer - 1.4, GV.buero.tuer + 1.4, P.z0, 0, 0.004, m.granit); boden(g, P.x0, P.x1, -0.12, 0.12, 0.005, m.granit);
+  bauende(ctx, S.x0, r, -1); bauende(ctx, S.x1, r, 1);
+  // Nachbarhäuser: heller Stein, ruhig
+  koerper(g, W0, P.x0, P.z0 - 14, 0, 13, hell, 2.4); fassade(g, 'S', 0, W0, P.x0, { wand: hell, wuv: 2.4, etagen: 4, dunkel: 0.35 }, r);
+  fassade(g, 'O', P.x0, P.z0, 0, { wand: hell, wuv: 2.4, etagen: 4, dunkel: 0.35 }, r);
+  koerper(g, P.x1, W1, P.z0 - 14, 0, 13, hell, 2.4); fassade(g, 'S', 0, P.x1, W1, { wand: hell, wuv: 2.4, etagen: 4, dunkel: 0.35 }, r);
+  fassade(g, 'W', P.x1, P.z0, 0, { wand: hell, wuv: 2.4, etagen: 4, dunkel: 0.35 }, r);
+  // Turm der Falkenberg-Gruppe: Glas bis in den Himmel, Sockel aus dunklem Stein, quer davor die goldene Strebe
+  const tz = P.z0 - 9;
+  kasten(g, (P.x0 + P.x1) / 2, 0, tz, P.x1 - P.x0, 46, 18, glas).userData.wuv = 3.2;
+  kasten(g, (P.x0 + P.x1) / 2, 46, tz, P.x1 - P.x0 + 0.6, 0.5, 18.6, m.eisen);
+  kasten(g, (P.x0 + P.x1) / 2 + 4, 46.5, tz, 12, 3.2, 8, glas).userData.wuv = 3.2;                 // Dachbar
+  quader(g, 'S', P.z0, P.x0, P.x1, 0, 0.5, 0.002, 0.08, m.granit); quader(g, 'S', P.z0, P.x0, P.x1, 3.5, 3.9, 0.002, 0.5, m.eisen);
+  stab(g, P.x0 + 4.2, 0, P.z0 + 0.85, P.x1 - 3.5, 44, P.z0 + 0.85, 0.7, gold);
+  stab(g, P.x0 + 4.6, 0.2, P.z0 + 0.5, P.x0 + 4.6, 3.4, P.z0 + 0.1, 0.25, gold);
+  // Eingang: zweiflügelige Glastür unter einem Vordach, daneben der Aufzug zur Dachbar
+  const bt = GV.buero.tuer, dt2 = GV.dachbar.tuer;
+  quader(g, 'S', P.z0, bt - 1.5, bt + 1.5, 0, 2.9, 0.002, 0.09, m.eisen); flaeche(g, 'S', P.z0, bt - 1.35, bt - 0.04, 0.12, 2.75, 0.1, m.glas[1]!, [0.25, 0, 0.5, 1]); flaeche(g, 'S', P.z0, bt + 0.04, bt + 1.35, 0.12, 2.75, 0.1, m.glas[1]!, [0.25, 0, 0.5, 1]);
+  quader(g, 'S', P.z0, bt - 2.4, bt + 2.4, 3.0, 3.14, 0, 2.2, m.eisen);
+  tafel(g, 'gv-falkenberg', ['FALKENBERG GRUPPE', 'Wohnen · Gewerbe · Quartiere'], '#ECE4D2', '#1F4A3A', 'S', P.z0, bt - 3.4, bt + 3.4, 4.05, 5.15, 0.08);
+  tafel(g, 'gv-aushang', ['Termine nur nach Vereinbarung'], '#1F4A3A', '#ECE4D2', 'S', P.z0, bt - 4.3, bt - 1.9, 1.3, 1.75, 0.05);
+  quader(g, 'S', P.z0, dt2 - 0.7, dt2 + 0.7, 0, 2.4, 0.002, 0.07, gold); flaeche(g, 'S', P.z0, dt2 - 0.55, dt2 + 0.55, 0.1, 2.25, 0.08, m.eisen);
+  tafel(g, 'gv-dachbar', ['GOLDENE STREBE', 'Dachbar · 14. Etage'], '#16282c', '#d9a73a', 'S', P.z0, dt2 - 1.4, dt2 + 1.4, 2.6, 3.3, 0.06);
+  // Möbel aus dem Bauplan
+  for (const f of FURNITURE) {
+    if (!f.art.startsWith('gv_')) continue;
+    const cx = (f.x0 + f.x1) / 2, cz = (f.z0 + f.z1) / 2;
+    if (f.art === 'gv_laterne') laterne(ctx, cx, cz);
+    else if (f.art === 'gv_baum') { baum(g, cx, cz, { h: 3.2, r: 0.2, kr: 2.1, n: 6, saat: Math.round(cx * 3 + cz) }); ctx.flecken.push([cx - 3.4, cx + 3.4, cz - 3, Math.min(cz + 3, 3.8)]); }
+    else if (f.art === 'gv_bank') bank(g, f, 'N');
+    else if (f.art === 'gv_halt') halt(g, cx, cz, 'gv', 'Hafenbahn 2', 'Glasviertel', '#235a86');
+    else if (f.art === 'gv_becken') {
+      kasten(g, cx, 0, cz, f.x1 - f.x0, 0.45, f.z1 - f.z0, becken); const w = boden(g, f.x0 + 0.25, f.x1 - 0.25, f.z0 + 0.25, f.z1 - 0.25, 0.46, wasser); w.userData.cast = false;
+      kasten(g, cx, 0.45, cz, 0.5, 1.5, 0.5, tanne); klumpen(g, cx, 2.25, cz, 0.42, gold);
+    }
+  }
+  const nie = new Set<THREE.Material>([m.gehweg, m.klein, m.kopf, m.kegel, m.schein, m.schild, m.lampe, m.zaun, wasser]);
+  einheitlich(g, nie); root.add(bake(g, 'glasviertel-starr')); root.add(laubschatten(ctx.flecken)); root.add(lichtstreifen(ctx.lichter));
+  return root;
+}
+
+/* ============================ Eck 24 nach der Hauswahl ============================ */
+
+type Haus = 'benno' | 'eigen' | 'falkenberg' | 'genossenschaft';
+const HAUS_SCHILD: Record<Haus, { bg: string; fg: string; oben: string; unten: string }> = {
+  benno: { bg: '#1d3a2c', fg: '#e3b44a', oben: 'KRAUTKIEZ', unten: 'Eck 24 · Bennos Haus · seit 1991' },
+  eigen: { bg: '#2F5D7C', fg: '#fff3d6', oben: 'KRAUTKIEZ', unten: 'Eck 24 · inhabergeführt' },
+  falkenberg: { bg: '#ECE4D2', fg: '#1F4A3A', oben: 'ECK 24', unten: 'Ein Quartier der Falkenberg-Gruppe' },
+  genossenschaft: { bg: '#7a2f2a', fg: '#fff3d6', oben: 'KRAUTKIEZ eG', unten: 'Eck 24 gehört dem Haus' },
+};
+function hausBild(wahl: Haus, bg: string): THREE.CanvasTexture {
+  const d = HAUS_SCHILD[wahl];
+  return canvasTex(`viertel:haus-${wahl}-${bg}`, 1024, 144, (c, w, h) => {
+    c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = d.fg; c.lineWidth = 5; c.strokeRect(9, 9, w - 18, h - 18);
+    c.fillStyle = d.fg; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = "700 76px Georgia, 'Times New Roman', serif"; c.fillText(d.oben, w / 2, 56);
+    c.font = "600 30px Georgia, 'Times New Roman', serif"; c.fillText(d.unten, w / 2, 114);
+  }, { repeat: false });
+}
+function textBild(key: string, zeilen: readonly string[], bg: string, fg: string, w: number, h: number): THREE.CanvasTexture {
+  return canvasTex('viertel:' + key, w, h, c => {
+    c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = fg; c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12);
+    c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
+    zeilen.forEach((z, i) => { c.font = `${i === 0 ? 700 : 500} ${i === 0 ? 34 : 24}px Georgia, 'Times New Roman', serif`; c.fillText(z, w / 2, 36 + i * ((h - 60) / Math.max(1, zeilen.length - 1))); });
+  }, { repeat: false });
+}
+
+/** Sichtbare Folgen der Wahl in M21 und der rote Umschlag aus M17. Alles steht an Eck 24 (Viertel 0). */
+function bauHauswahl(): { root: THREE.Group; update(f: FrameCtx): void } {
+  const root = new THREE.Group(); root.name = 'hauswahl';
+  const sm = new THREE.MeshStandardMaterial({ roughness: 0.7 });
+  const schild = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 0.7), sm); schild.position.set(4, 3.275, 0.425); root.add(schild);
+  const teil = (k: Haus): THREE.Group => { const t = new THREE.Group(); t.name = 'haus-' + k; t.visible = false; root.add(t); return t; };
+  const platte = (t: THREE.Object3D, tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, ry = 0): THREE.Mesh => {
+    const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, side: THREE.DoubleSide })); me.position.set(x, y, z); me.rotation.y = ry; t.add(me); return me;
+  };
+  const kiste = (t: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, mm: THREE.Material): THREE.Mesh => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mm); me.position.set(x, y, z); t.add(me); return me; };
+  const eisen = farbe('haus-eisen', 0x2a2d30, 0.6, 0.4), holz = farbe('haus-holz', 0x8a6a45, 0.85), gruen = farbe('haus-laub', 0x5f8a2e, 0.9), rot = farbe('haus-rot', 0xc23a2f, 0.8), gelb = farbe('haus-gelb', 0xe3b44a, 0.8);
+  // Benno behält das Haus: Blumenkästen unter den Schaufenstern, das Schild neu vergoldet
+  const tb = teil('benno');
+  for (const [a, b] of [[0.5, 2.8], [5.2, 7.5]] as const) {
+    kiste(tb, b - a, 0.16, 0.2, (a + b) / 2, 0.5, 0.29, holz);
+    for (let i = 0; i < 7; i++) { const x = a + 0.18 + i * ((b - a - 0.36) / 6); const bl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), i % 3 === 0 ? rot : i % 3 === 1 ? gelb : gruen); bl.position.set(x, 0.66 + (i % 2) * 0.04, 0.3); tb.add(bl); }
+  }
+  // Mietkauf: dein Aufsteller neben der Tür
+  const te = teil('eigen');
+  const auf = textBild('haus-aufsteller', ['MEIN LADEN', 'Rate 1 von 120', 'Geöffnet, wenn Licht brennt'], '#2F5D7C', '#fff3d6', 256, 384);
+  platte(te, auf, 0.56, 0.84, 2.45, 0.5, 0.86, 0).rotation.x = -0.2; platte(te, auf, 0.56, 0.84, 2.45, 0.5, 0.56, Math.PI).rotation.x = -0.2;
+  // Falkenberg: Glasvordach über dem Laden und ein Bauschild an der Hauswand
+  const tf = teil('falkenberg');
+  const dach = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.05, 1.5), new THREE.MeshStandardMaterial({ color: 0x9fc4c8, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.3 }));
+  dach.position.set(4, 2.86, 0.92); tf.add(dach);
+  for (const x of [0.4, 4, 7.6]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.75, 5), eisen); s.position.set(x, 3.35, 0.95); s.rotation.x = -1.02; tf.add(s); }
+  kiste(tf, 1.9, 1.3, 0.05, 9.0, 3.55, 0.2, eisen);
+  platte(tf, textBild('haus-bauschild', ['HIER ENTSTEHT', 'Quartier Eck 24', 'Falkenberg-Gruppe · Ihr Wohnrecht bleibt'], '#ECE4D2', '#1F4A3A', 384, 256), 1.8, 1.2, 9.0, 3.55, 0.23);
+  // Genossenschaft: Tafel der Hausgemeinschaft im Hof (Ostwand) und eine Wimpelkette über dem Laden
+  const tg = teil('genossenschaft');
+  const ht = POINTS['p:hof_tafel']!;
+  kiste(tg, 0.05, 1.15, 1.75, 11.83, ht.y, ht.z, holz);
+  platte(tg, textBild('haus-hoftafel', ['HAUSGEMEINSCHAFT ECK 24', 'Mo · Hofdienst', 'Else · Bank & Hortensien', 'Benno · Werkstatt', 'Du · Laden & Kasse'], '#f4ecd9', '#3a2c22', 384, 256), 1.65, 1.05, 11.8, ht.y, ht.z, -Math.PI / 2);
+  for (let i = 0; i < 12; i++) { const w = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 3), i % 3 === 0 ? rot : i % 3 === 1 ? gelb : gruen); w.rotation.x = Math.PI; w.position.set(0.6 + i * 0.62, 2.72 - Math.sin((i / 11) * Math.PI) * 0.16, 0.5); w.scale.z = 0.15; tg.add(w); }
+  // M17: der rote Umschlag klebt innen am Schaufenster
+  const sp = POINTS['p:schaufenster']!;
+  const brief = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.23), new THREE.MeshStandardMaterial({ roughness: 0.8, emissive: 0x3a0a08, map: canvasTex('viertel:umschlag', 136, 92, (c, w, h) => {
+    c.fillStyle = '#c62b23'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8f1b15'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(w / 2, h * 0.58); c.lineTo(w, 0); c.stroke(); c.strokeRect(1.5, 1.5, w - 3, h - 3);
+    c.fillStyle = '#fff3d6'; c.fillRect(w * 0.3, h * 0.66, w * 0.4, 5); c.fillRect(w * 0.36, h * 0.78, w * 0.28, 4);
+  }, { repeat: false }) }));
+  brief.position.set(sp.x + 0.75, 1.62, 0.2); brief.rotation.z = -0.07; root.add(brief);
+  const teile: Record<Haus, THREE.Group> = { benno: tb, eigen: te, falkenberg: tf, genossenschaft: tg };
+  let jetzt = '';
+  return {
+    root,
+    update(f: FrameCtx): void {
+      const st = f.state.mission.step; brief.visible = st === 'm17.umschlag';
+      const h = f.state.flags['haus']; const wahl = h === 'benno' || h === 'eigen' || h === 'falkenberg' || h === 'genossenschaft' ? h : null;
+      schild.visible = !!wahl;
+      for (const k in teile) teile[k as Haus].visible = k === wahl;
+      if (!wahl) return;
+      const id = String(f.state.flags['schildFarbe'] ?? ''); const bg = wahl === 'eigen' && istSchildFarbe(id) ? SCHILD_FARBEN[id].hex : HAUS_SCHILD[wahl].bg;
+      if (wahl + bg !== jetzt) { jetzt = wahl + bg; sm.map = hausBild(wahl, bg); sm.needsUpdate = true; }
+    },
+  };
+}
+
 export function buildViertel(): ViertelApi {
   const root = new THREE.Group(); root.name = 'viertel';
-  const wk = bauWerftkai(), sb = bauSpeicherbogen(), su = bauSuedstrand();
-  root.add(wk.g, sb, su.g); wk.g.visible = false; sb.visible = false; su.g.visible = false;
+  const wk = bauWerftkai(), sb = bauSpeicherbogen(), su = bauSuedstrand(), gv = bauGlasviertel(), hw = bauHauswahl();
+  root.add(wk.g, sb, su.g, gv); wk.g.visible = false; sb.visible = false; su.g.visible = false; gv.visible = false;
   const sp = POINTS['p:schaufenster']!;
   const sm = new THREE.MeshStandardMaterial({ roughness: 0.75 });
   const ladenschild = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.52), sm); ladenschild.position.set(sp.x, 1.32, 0.085); ladenschild.visible = false; ladenschild.name = 'ladenschild';
   let farbeJetzt = '';
   return {
-    root, werftkai: wk.g, speicherbogen: sb, suedstrand: su.g, ladenschild,
+    root, werftkai: wk.g, speicherbogen: sb, suedstrand: su.g, ladenschild, glasviertel: gv, hauswahl: hw.root,
     update(dt: number, f: FrameCtx): void {
+      hw.update(f);
       const haengt = f.state.flags['schildHaengt'] === true; ladenschild.visible = haengt;
       if (haengt) {
         const id = String(f.state.flags['schildFarbe'] ?? '');

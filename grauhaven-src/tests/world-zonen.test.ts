@@ -34,6 +34,9 @@ describe('Zonen', () => {
       'p:halt_bogen': 'speicherbogen', 'p:ankunft_bogen': 'speicherbogen', 'p:atelier': 'speicherbogen', 'p:galerie': 'speicherbogen', 'n:yara': 'speicherbogen',
       'p:halt_strand': 'suedstrand', 'p:ankunft_strand': 'suedstrand', 'p:halt_pier': 'suedstrand', 'p:ankunft_pier': 'suedstrand', 'p:pier_tor': 'suedstrand',
       'p:wette_start': 'suedstrand', 'p:wette_ziel': 'suedstrand', 'n:nico': 'suedstrand', 'n:nico_pier': 'suedstrand',
+      // Etappe 2 Teil 3
+      'n:benno_fenster': 'strasse', 'n:else_hof': 'hof', 'p:hof_tafel': 'hof', 'n:juna': 'speicherbogen', 'n:ede': 'werftkai',
+      'p:halt_glas': 'glasviertel', 'p:ankunft_glas': 'glasviertel', 'p:buero': 'glasviertel', 'p:dachbar': 'glasviertel', 'n:rika': 'glasviertel',
     };
     expect(Object.keys(soll).sort()).toEqual(Object.keys(POINTS).sort());
     for (const [id, zone] of Object.entries(soll)) expect(w.zoneAt(POINTS[id]), id).toBe(zone);

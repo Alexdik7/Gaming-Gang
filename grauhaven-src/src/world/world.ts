@@ -16,7 +16,9 @@ const SCHRITTE: readonly StepId[] = [
   'm04.toepfe', 'm04.paula', 'm05.glocke', 'm05.tisch', 'm06.auftrag', 'm06.hof', 'm06.benno',
   'm07.mira', 'm07.rad', 'm08.fahrt', 'm08.else', 'm08.cafe', 'm09.heim', 'm09.verkleidung', 'm09.foto', 'm10.benno',
   'm11.mo', 'm11.plan', 'm11.liefern', 'm11.quittung', 'm12.fahrt', 'm12.emre', 'm12.karten', 'm13.fahrt', 'm13.yara', 'm13.farbe', 'm13.schild',
-  'm14.fahrt', 'm14.nico', 'm14.wette', 'm15.fahrt', 'm15.buchen', 'm15.stand', 'm16.besucher', 'm16.sortiment', 'frei',
+  'm14.fahrt', 'm14.nico', 'm14.wette', 'm15.fahrt', 'm15.buchen', 'm15.stand', 'm16.besucher', 'm16.sortiment',
+  'm17.umschlag', 'm17.termin', 'm18.fahrt', 'm18.juna', 'm18.foto', 'm19.fahrt', 'm19.rika', 'm19.pruefen',
+  'm20.heim', 'm20.klingeln', 'm21.versammlung', 'm21.wahl', 'm22.fahrt', 'm22.ede', 'm22.foto', 'frei',
 ];
 const nr = (step: StepId) => SCHRITTE.indexOf(step);
 const NR_BLICK = nr('m03.blick');
@@ -25,6 +27,7 @@ const NR_TISCH = nr('m05.tisch');
 const NR_MIRA = nr('m07.mira');
 const NR_RAD = nr('m07.rad');
 const NR_HOF = nr('m11.mo'); const NR_WETTE = nr('m14.wette'); const NR_STAND = nr('m15.stand');
+const NR_UMSCHLAG = nr('m17.umschlag'); const NR_HEIM = nr('m20.heim'); const NR_WERFT = nr('m22.fahrt');
 
 /** Halbe Kantenlänge und Höhe des Quaders, mit dem eine stehende Person die Spielfigur aufhält. */
 export const NPC_HALB = 0.2;
@@ -62,9 +65,14 @@ export function pointPos(id: string): Vec3 | null {
 export function npcPos(npc: NpcId, s: GameState): Vec3 | null {
   const i = nr(s.mission.step);
   switch (npc) {
-    case 'benno': return pointPos('n:benno');
+    // M17: Benno steht mit dem roten Umschlag vor dem Schaufenster, sonst im Hof
+    case 'benno': return pointPos(i === NR_UMSCHLAG || i === NR_UMSCHLAG + 1 ? 'n:benno_fenster' : 'n:benno');
     case 'mira': return i >= NR_MIRA ? pointPos('n:mira') : null;
-    case 'else': return pointPos('n:else');
+    // M20/M21: Else sitzt im Hof (ihre Bank), bis du zur Werft aufbrichst
+    case 'else': return pointPos(i >= NR_HEIM && i <= NR_WERFT ? 'n:else_hof' : 'n:else');
+    case 'juna': return s.mission.done.includes('M17') ? pointPos('n:juna') : null;
+    case 'rika': return s.mission.done.includes('M18') ? pointPos('n:rika') : null;
+    case 'ede': return s.mission.done.includes('M21') ? pointPos('n:ede') : null;
     case 'levin': return pointPos('n:levin');
     case 'emre': return pointPos('n:emre');
     case 'yara': return pointPos('n:yara');
@@ -78,6 +86,7 @@ export function npcPos(npc: NpcId, s: GameState): Vec3 | null {
       if (i >= NR_HOF && i <= NR_HOF + 1) return pointPos('n:mo_hof');
       if (i === NR_HOF + 2) return null;
       if (i === NR_HOF + 3 || i === NR_HOF + 4) return pointPos('n:mo_hof');
+      if (i >= NR_HEIM && i <= NR_WERFT) return pointPos('n:mo_hof');   // Hausversammlung
       if (i >= NR_STAND && (i < SCHRITTE.length - 1 || s.mission.done.includes('M16'))) return pointPos('n:mo_stand');
       if (i > NR_HOF + 4 && i < NR_STAND) return null;
       if (i === NR_TUER) return pointPos('n:mo_tuer');
@@ -101,7 +110,7 @@ export function npcPos(npc: NpcId, s: GameState): Vec3 | null {
 /** Quader der Personen, die gerade in der Welt stehen (Kalle ist ein Vogel und sperrt nichts). */
 function npcBoxes(s: GameState): Box[] {
   const out: Box[] = [];
-  for (const id of ['benno', 'mo', 'mira', 'else', 'emre', 'yara', 'levin', 'nico'] as const) {
+  for (const id of ['benno', 'mo', 'mira', 'else', 'emre', 'yara', 'levin', 'nico', 'juna', 'rika', 'ede'] as const) {
     if (id === 'nico' && s.mission.step === 'm14.wette') continue;   // auf dem Radweg sperrt Nico nichts
     const p = npcPos(id, s);
     if (p) out.push({ x0: p.x - NPC_HALB, x1: p.x + NPC_HALB, z0: p.z - NPC_HALB, z1: p.z + NPC_HALB, y0: p.y, y1: p.y + NPC_HOCH });

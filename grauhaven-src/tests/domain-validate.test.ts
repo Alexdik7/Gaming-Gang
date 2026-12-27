@@ -107,7 +107,7 @@ describe('validate', () => {
       r => { r.mission.hofWeg = 'dach'; },
       r => { r.flags.szene = 's99'; },
       r => { r.flags.kaputt = { a: 1 }; },
-      r => { r.contacts[0].id = 'rika'; },
+      r => { r.contacts[0].id = 'niemand'; },
       r => { r.contacts.push({ ...r.contacts[0] }); },
       r => { r.messages[0].von = 'unbekannt'; },
       r => { r.messages[0].minute = -5; },

@@ -26,7 +26,7 @@ const ohne = (s: GameState, w: WorldQuery, b: CommandBody): void => {
 
 describe('Inhalte von Teil 2', () => {
   it('sechs Missionen mit Titel, Ziel und Kernzeile; Schritte lückenlos', () => {
-    expect(MISSION_FOLGE.slice(10)).toEqual(['M11', 'M12', 'M13', 'M14', 'M15', 'M16']);
+    expect(MISSION_FOLGE.slice(10, 16)).toEqual(['M11', 'M12', 'M13', 'M14', 'M15', 'M16']);
     for (const m of MISSION_FOLGE.slice(10)) { expect(MISSIONEN[m].titel.length).toBeGreaterThan(3); expect(MISSIONEN[m].dialog.length).toBeGreaterThan(10); }
     for (const st of SCHRITT_FOLGE) expect(SCHRITTE[st].ziel.length, st).toBeGreaterThan(8);
     expect(SCHRITT_FOLGE[SCHRITT_FOLGE.length - 1]).toBe('frei');
@@ -197,7 +197,7 @@ describe('M15 und M16: der Marktstand', () => {
     nein(s, w, { t: 'Assign', was: 'm16', wahl: ['010', '017'] }, 'ungueltig');
     const cent = s.cent; muss(s, w, { t: 'Assign', was: 'm16', wahl: ['007', '001'] });
     expect(s.cent).toBe(cent + 6000); expect(s.flags[FLAG.auslage]).toBe('001+007');
-    expect(s.mission.step).toBe('frei'); expect(s.mission.current).toBeNull(); expect(s.mission.done).toHaveLength(16);
+    expect(s.mission.step).toBe('m17.umschlag'); expect(s.mission.current).toBe('M17'); expect(s.mission.done).toHaveLength(16);
     expect(s.messages.map(m => m.id)).toContain('msg:yara:auslage');
     ohne(s, w, { t: 'Assign', was: 'm16', wahl: ['001', '007'] });
     expect(SIM.validate(tiefeKopie(s)).ok).toBe(true);
