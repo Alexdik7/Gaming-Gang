@@ -156,8 +156,10 @@ export const MAKE = {
 let HEX; const hex = () => { if (HEX) return HEX; const g = new THREE.OctahedronGeometry(.2, 0); g.scale(1, 1.25, 1); const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); return HEX = g; };
 
 Object.assign(MAKE, makers({ J, face, torso, arm, fan }), makers3({ J }), makers4({ J }), makers5({ J }), makers6({ J }), makers7({ J }), makers8({ J }), makers9({ J }), makers10({ J }), makers11({ J }), makers12({ J }), makers13({ J }), makers14({ J }), makers15({ J }), { himmel: himmelMaker({ J, face }) }, makersF1({ J, face, torso, MAKE }), makersF2({ J, MAKE }));
-const CACHE = new Map();
-export function monkeyGeo(type, tiers, lod = 0, ko = 0) { const K = ko && KLEID[type], key = type + tiers.join('') + lod + (K ? 'k' : ''); let g = CACHE.get(key); if (!g) { const k = new Kit(lod); if (K) k.tausch = K.f; MAKE[type](k, ...tiers); if (K) { k.tausch = null; k.grob = !!lod; K.b?.(k, ...tiers); k.grob = false; } g = k.build(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.6); CACHE.set(key, g); if (CACHE.size > 60) { const o = CACHE.keys().next().value; if (o !== key && !(CACHE.get(o).users > 0)) { CACHE.get(o).dispose(); CACHE.delete(o); } } } return g; }
+// Fertige Modelle. Jedes wiegt gut 2 MB, deshalb bleiben neben den benutzten nur die letzten RUHT übrig. Vorher blieb jedes Vorschaubild als ganzes Modell liegen, bis das iPhone die App beendet hat
+const CACHE = new Map(), RUHT = 6, aufraeumen = () => { let n = -RUHT; for (const g of CACHE.values()) if (!g.users) n++; if (n > 0) for (const [k, g] of CACHE) { if (g.users) continue; g.dispose(); CACHE.delete(k); if (--n <= 0) break; } };
+export const modelle = () => CACHE.size;
+export function monkeyGeo(type, tiers, lod = 0, ko = 0) { const K = ko && KLEID[type], key = type + tiers.join('') + lod + (K ? 'k' : ''); let g = CACHE.get(key); if (!g) { const k = new Kit(lod); if (K) k.tausch = K.f; MAKE[type](k, ...tiers); if (K) { k.tausch = null; k.grob = !!lod; K.b?.(k, ...tiers); k.grob = false; } g = k.build(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.6); g.users = 0; } else CACHE.delete(key); CACHE.set(key, g); /* zuletzt benutzt = hinten */ return g; }
 
 // Figur mit Gelenken. pose(t, zustand) bewegt sie; Zustand kommt aus der Simulation.
 export class Monkey {
@@ -165,8 +167,8 @@ export class Monkey {
     this.type = type; this.lod = lod; this.ko = ko; this.g = new THREE.Group(); this.lean = new THREE.Group(); this.g.add(this.lean); const X = BONES[type], PV = PIV.map((p, i) => X?.piv[i] || p).concat(X ? X.add.map(q => q[0]) : []), PA = PAR.concat(X ? X.add.map(q => q[1]) : []); this.bones = PV.map((p, i) => { const b = new THREE.Bone(), q = PA[i] < 0 ? [0, 0, 0] : PV[PA[i]]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); b.rest = b.position.clone(); return b; }); PA.forEach((q, i) => { if (q >= 0) this.bones[q].add(this.bones[i]); });
     this.mat = mat; this.bones[0].updateMatrixWorld(true); this.skel = new THREE.Skeleton(this.bones); this.ph = Math.random() * 9; this.blink = 1 + Math.random() * 4; this.yaw = 0; this.pop = 0; this.act = 9; this.side = 0; this.set(tiers);
   }
-  set(tiers) { const geo = monkeyGeo(this.type, tiers, this.lod, this.ko); this.tiers = [...tiers]; if (this.m) { this.m.geometry.users--; this.lean.remove(this.m); } geo.users = (geo.users || 0) + 1; const m = this.m = new THREE.SkinnedMesh(geo, this.mat); m.frustumCulled = false; m.add(this.bones[0]); m.bind(this.skel, new THREE.Matrix4()); this.lean.add(m); }
-  dispose() { this.m.geometry.users--; this.skel.dispose(); }
+  set(tiers) { const geo = monkeyGeo(this.type, tiers, this.lod, this.ko); this.tiers = [...tiers]; geo.users++; if (this.m) { this.m.geometry.users--; this.lean.remove(this.m); } aufraeumen(); const m = this.m = new THREE.SkinnedMesh(geo, this.mat); m.frustumCulled = false; m.add(this.bones[0]); m.bind(this.skel, new THREE.Matrix4()); this.lean.add(m); }
+  dispose() { if (this.weg) return; this.weg = 1; this.m.geometry.users--; this.skel.dispose(); aufraeumen(); }
   hit() { this.act = 0; this.side ^= 1; }
   // t Zeit, dt Bildzeit, wind 0…1 Ausholen, happy Jubel 0…1
   pose(t, dt, wind = 0, happy = 0) {

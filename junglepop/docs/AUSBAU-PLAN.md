@@ -95,4 +95,5 @@ Zusammen sind es 20.
     - ✅ v0.36.0: Drachenflieger und Tierpfleger (26 Affen, 78 Pfade, 390 Ausbauten). Damit sind alle Figuren aus Auftrag 6 im Spiel
     - Entschieden vom Nutzer (27.12.): Die neuen Figuren brauchen keine Kostüme, „nicht jeder Affe braucht ein Kostüm“. Kein Auftrag dafür
 13. ✅ v0.37.0 (Nutzer-Wunsch vom 27.12.): Informationsleiste oben beim Antippen eines Affen, kurze Bewegung beim Freischalten einer Stufe mit EP, Schlösser im Ausbaufenster wieder klein
-14. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
+14. ✅ v0.37.1 (Meldung vom iPhone am 27.12.: weißer Bildschirm und Neustart um Runde 53, Mittel, erste fortgeschrittene Karte): Speicherleck bei den Vorschaubildern behoben
+15. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
