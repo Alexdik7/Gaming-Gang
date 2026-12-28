@@ -113,7 +113,7 @@ Durchgang vom 27.12. gegen Bloons TD 6. Nichts davon ist gebaut, der Nutzer ents
 | **Gelee-Buch**: jede Gelee-Art mit Eigenschaften und Gegenmittel | erklärt Tarnung, Blech und Brocken, wie die Bloon-Übersicht | klein |
 | **Expedition**: mehrere Karten hintereinander mit begrenzter Affen-Auswahl und gemeinsamen Leben | Vorbild Odyssee | groß |
 | **Platz-Effekte und Trophäen**: andere Platzer, Deko, Rahmen, nur erspielt | passt zu „Aussehen nur erspielt“ | mittel |
-| **Eigenleben der Affen** (28.12.): kleine Gesten, wenn gerade kein Gelee da ist (umsehen, gähnen, winken, Nachbarn anstupsen) | Bei der Messung bewegten sich mehrere Figuren in der Ruhe kaum, vor allem Dorf, Angler, Trommler, Obstbauer | mittel |
+| **Eigenleben der Affen** (28.12.): kleine Gesten, wenn gerade kein Gelee da ist (umsehen, gähnen, winken, Nachbarn anstupsen) | Bei der Messung bewegten sich mehrere Figuren in der Ruhe kaum, vor allem Dorfältester, Angler, Titan, Kiko, Koralle, Luna und Zwirbel | mittel |
 | **Abrechnung nach der Partie** (28.12.): bester Affe, meiste Schichten, verdiente Münzen als Rangliste | Das Siegfenster zeigt nur drei Zahlen | klein |
 | **Kartenränder** (28.12.): eigene Bilder für den Rand statt gespiegelter Kanten | Auf breiten iPhones spiegelt sich der Kartenrand, sichtbar bei Seen (Höhle, Sumpf) | mittel, braucht Bilder |
 | **Lebendige Karten**: antippbare Kleinigkeiten auf jeder Karte | Überraschungen wie in Bloons | klein je Karte |
