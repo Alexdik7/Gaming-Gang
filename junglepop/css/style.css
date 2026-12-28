@@ -370,3 +370,22 @@ b, .btn, .go, .big, h2 { font-family: Lilita, Nunito, sans-serif; font-weight: 4
 #sw { width: 244px; } :is(.nar, .eng) #sw { width: 184px; } @media (prefers-reduced-motion: reduce) { #bAuto.an svg { animation: none; } }
 .eng3 #foot, .eng3 #sw { gap: 4px; } .eng3 #sw { width: 168px; } .eng3 #bAuto, .eng3 #bPause { width: 44px; } .eng3 .pill .zn { width: 20px; height: 20px; } .eng3 #foot .pill { padding: 0 5px 0 3px; gap: 2px; } .eng3 #foot .pill b { font-size: 17px; } .eng4 #bAuto { display: none; } .eng4 #sw { width: 120px; }
 #modal .col .sw[data-a=auto] { font-size: 14.2px; padding-inline: 6px; gap: 4px; } #modal .col .sw[data-a=auto] > i { width: 46px; height: 25px; }
+/* v0.40.0: Durchsicht. Texte bleiben im Rahmen, auch auf dem kleinsten iPhone */
+.ad q, .ks q { quotes: none; }
+.ad { height: 70px; } .ad > div { line-height: 16.5px; } .dl .ad p { font-size: 13px; line-height: 1.12; }
+.szp strong small { max-width: calc(100% - 44px); text-wrap: balance; }
+.rgd { min-height: 88px; padding: 6px 24px 12px; } .dl .rgd p { font-size: 14px; line-height: 1.16; }
+.nar .fus.da .dots { display: none; } .nar .fus { font-size: 13.4px; gap: 5px; } .nar .fus > b { min-width: 54px; font-size: 15.5px; } .nar .fus .fn small { font-size: 10.4px; letter-spacing: -.15px; }
+.nar .row.gr .buy { width: 51px; } .nar .row.gr .nm { padding-left: 2px; } .nar .row.gr .nm span { font-size: 10.2px !important; line-height: 1.08; letter-spacing: -.2px; }
+.nar .hab:not(.drei) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nar .hab:not(.drei) button { font-size: 10.2px; letter-spacing: -.3px; } .nar .hab:not(.drei) .ab { width: 27px; height: 27px; } .nar .hab:not(.drei) button small { font-size: 9.2px; letter-spacing: -.3px; }
+.nar .im .nl + .nm span { font-size: 10.4px; line-height: 1.06; letter-spacing: -.25px; } .nar .row:has(.nl) .buy { width: 58px; } .nar .halt button { font-size: 12px; letter-spacing: -.2px; }
+@media (max-width: 660px) {
+  .dl:has(.erg) .pair { gap: 7px; } .dl:has(.erg) .pair button, .dl:has(.erg) .pair .o, .dl:has(.erg) .pair .y { min-width: 0; padding: 0 12px; font-size: 16px; white-space: nowrap; }
+  .opt button { padding: 4px 12px 7px; } .opt small { font-size: 11px; line-height: 1.12; letter-spacing: -.1px; }
+  .ad q, .ks q { display: none; } .ks button { font-size: 13px; padding: 1px 2px; } .ks small { font-size: 10.4px; } .ks .sy { width: 19px; height: 19px; }
+  .dif small { font-size: 11px; letter-spacing: -.2px; } .rei button { font-size: 10.8px !important; letter-spacing: -.2px; }
+  .szp strong small { max-width: none; } .ad strong { width: 78px; font-size: 16px; } .ad b { font-size: 15.5px; }
+  .bm .kr > span { transform: scale(.82); } .bm .kr > b { font-size: 9.8px !important; letter-spacing: -.2px; }
+}
+@media (max-height: 345px) { .rgd { min-height: 80px; } .dl .rgd p { font-size: 13.2px; } .ad { height: 64px; } .ad > div { line-height: 15px; } .dl .ad p { font-size: 12px; line-height: 1.08; letter-spacing: -.1px; } }
+@media (max-width: 660px) and (max-height: 345px) { .lds button { padding-inline: 3px 2px; column-gap: 2px; } .lds button b { font-size: 11.2px !important; line-height: 1.02; letter-spacing: -.3px; } .lds button small, .lds button em { font-size: 11.5px; } .low .hab.drei small { display: none; } .low .hab.drei button { min-height: 46px; font-size: 10.4px; } }

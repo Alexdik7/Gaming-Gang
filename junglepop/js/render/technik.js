@@ -32,7 +32,7 @@ export const technik = {
     }
     if (k === 'lob' && e.fall) { const x = m?.px ?? t.fx, y = m?.py ?? t.fy, h = (m?.ph ?? HOCH) - 6; S({ kind: ['bfrucht', 'bmel', 'bmel2'][e.mel], x, y, h, x0: x, y0: y, h0: h, x1: e.x, y1: e.y, h1: 8, T: sec(e.dt), spin: 8, arc: 4, sch: 1 }); return true; }
     if (k === 'lob' && e.flasche) { const x = t.x + 26 + (e.i % 3) * 7, y = t.y - 4, h = 36; S({ kind: 'flasche', x, y, h, x0: x, y0: y, h0: h, x1: e.x, y1: e.y, h1: 14, T: sec(e.dt), rk: 2, arc: 34, tr: C.w2, tail: 1 }); this.burst(spar ? 2 : 4, SH.drop, x, y, h, C.w2, 60, { T: .3, s0: 9 }); return true; }
-    if (k === 'ring') {
+    if (k === 'ring') { m?.hit();
       const x0 = m?.px ?? e.x, y0 = m?.py ?? e.y, h0 = (m?.ph ?? HOCH) - 2, zi = t.st.ziel, kind = zi ? 'zielkern' : a[0] >= 2 ? 'kern2' : 'kern';
       for (const z of e.Z) { const wi = z.i >= 100, q = wi ? [[-38, -30], [38, -30], [-40, 26], [40, 26]][z.i - 100] : [0, 0], x = x0 + q[0], y = y0 + q[1], u = z.g ? 0 : cos(z.a), v = z.g ? 0 : sin(z.a); S({ kind, x, y, h: h0, x0: x, y0: y, h0, g: z.g, x1: x0 + u * e.R, y1: y0 + v * e.R, h1: z.g ? 18 : 4, T: sec(z.dt), rk: 1, arc: 1, tr: zi ? C.w2 : null }); if (wi) this.part(SH.star, x, y, h0, C.gold, { T: .1, s0: 20, s1: 30 }); } return true;
     }

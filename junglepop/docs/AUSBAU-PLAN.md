@@ -98,7 +98,8 @@ Zusammen sind es 20.
 14. ✅ v0.37.1 (Meldung vom iPhone am 27.12.: weißer Bildschirm und Neustart um Runde 53, Mittel, erste fortgeschrittene Karte): Speicherleck bei den Vorschaubildern behoben
 15. ✅ v0.38.0 (Nutzer-Wunsch vom 27.12.): Geld-Affen schwächer, App durchgesehen und leichter gemacht, Ideen für mehr Bloons-Gefühl gesammelt (Abschnitt 8)
 16. ✅ v0.39.0 (Nutzer-Meldung vom 27.12., erster Versuch mit zwei echten Handys): Gastgeber blieb beim Start am Lagerfeuer hängen, behoben. Autodurchlauf als Schalter in der Leiste
-17. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
+17. ✅ v0.40.0 (Nutzer-Wunsch vom 28.12.): Durchsicht des ganzen Spiels. Gemessen: Bewegung aller 42 Figuren in Ruhe und im Angriff, alle 74 Fähigkeiten, 8 Endformen, Gelee-Wege auf 20 Karten, Bauzonen, alle Fenster, 863 Texte in vier Größen. Behoben: Sprung am Wegende, Wasserwerfer und Doppeldecker ohne Rückstoß, harter Jubel, springende Blasen (Alchemist, Titan), abgeschnittene Texte und das Siegfenster auf 568
+18. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
 
 ## 8. Ideen für mehr Bloons-Gefühl (27.12., noch nicht beschlossen)
 
@@ -112,4 +113,7 @@ Durchgang vom 27.12. gegen Bloons TD 6. Nichts davon ist gebaut, der Nutzer ents
 | **Gelee-Buch**: jede Gelee-Art mit Eigenschaften und Gegenmittel | erklärt Tarnung, Blech und Brocken, wie die Bloon-Übersicht | klein |
 | **Expedition**: mehrere Karten hintereinander mit begrenzter Affen-Auswahl und gemeinsamen Leben | Vorbild Odyssee | groß |
 | **Platz-Effekte und Trophäen**: andere Platzer, Deko, Rahmen, nur erspielt | passt zu „Aussehen nur erspielt“ | mittel |
+| **Eigenleben der Affen** (28.12.): kleine Gesten, wenn gerade kein Gelee da ist (umsehen, gähnen, winken, Nachbarn anstupsen) | Bei der Messung bewegten sich mehrere Figuren in der Ruhe kaum, vor allem Dorf, Angler, Trommler, Obstbauer | mittel |
+| **Abrechnung nach der Partie** (28.12.): bester Affe, meiste Schichten, verdiente Münzen als Rangliste | Das Siegfenster zeigt nur drei Zahlen | klein |
+| **Kartenränder** (28.12.): eigene Bilder für den Rand statt gespiegelter Kanten | Auf breiten iPhones spiegelt sich der Kartenrand, sichtbar bei Seen (Höhle, Sumpf) | mittel, braucht Bilder |
 | **Lebendige Karten**: antippbare Kleinigkeiten auf jeder Karte | Überraschungen wie in Bloons | klein je Karte |
