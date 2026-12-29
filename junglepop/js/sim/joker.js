@@ -2,12 +2,13 @@
 // Ob jemand den Joker überhaupt besitzt, weiß nur sein eigenes Gerät (js/data/erfahrung.js). Hier zählt nur, was er tut und wie oft es geht.
 import { GELS, tk } from '../config.js';
 import { JOKER, JOKER_MAX } from '../data/joker.js';
+import { X_JOK } from '../data/expedition.js';
 const NAH = 58, ENG = 30, ZUEND = tk(.17), GUSS = tk(.42), LANG = 1e12;
 export const joker = {
-  jokMax() { return this.regel === 'pur' ? 0 : JOKER_MAX; },
+  jokMax() { return this.regel === 'pur' ? 0 : this.x ? X_JOK : JOKER_MAX; },
   // '' = lässt sich gerade einsetzen
   jokWarum(k) {
-    const J = JOKER[k]; if (!J || this.over()) return 'Geht gerade nicht'; if (!this.jokMax()) return 'Bei „Ein Leben“ nicht erlaubt'; if (this.jok.length >= this.jokMax()) return `Schon ${this.jokMax()} in dieser Partie`;
+    const J = JOKER[k]; if (!J || this.over()) return 'Geht gerade nicht'; if (!this.jokMax()) return 'Bei „Ein Leben“ nicht erlaubt'; if (this.jok.length >= this.jokMax()) return `Schon ${this.jokMax()} in dieser ${this.x ? 'Etappe' : 'Partie'}`;
     if (k === 'sack' && !this.gf) return 'Hier gibt es keine Münzen'; if (J.kampf && !this.gels.length) return 'Erst, wenn Gelees da sind'; return '';
   },
   // Nächste Stelle auf dem Weg. null = zu weit weg, im Tunnel oder schon belegt

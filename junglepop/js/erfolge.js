@@ -7,6 +7,7 @@ import { REGELN, REGEL_IDS, medaille } from './data/regeln.js';
 import { FORMS } from './data/endformen.js';
 import { GELS } from './data/gels.js';
 import { HEROES } from './data/heroes.js';
+import { FESTE } from './data/expedition.js';
 const ZETTEL = () => ({ leak: 0, ab: 0, sell: 0, max: 0, held: 0, arten: [] }), D3 = Object.keys(DIFF);
 export class Erfolge {
   // won(id) = geschaffte Schwierigkeiten und Medaillen einer Karte
@@ -29,23 +30,26 @@ export class Erfolge {
     else if (k === 'sell') t.sell++;
     else if (k === 'fuse') { if (mein(e.t)) this.dazu('ef', e.t.type); }
     else if (k === 'gabe') { if (e.von === w.ich) this.plus('gabe', e.m); }
-    else if (k === 'end') this.runde(w); else if (k === 'won') this.sieg(w); else if (k === 'lost') { this.schicht(w); this.kniffe(w, 'lost'); }
+    else if (k === 'end') this.runde(w); else if (k === 'won') { if (!w.x) this.sieg(w); } else if (k === 'lost') { this.schicht(w); this.kniffe(w, 'lost'); }
   }
   schicht(w) { const n = w.popped - this.gez; if (n > 0) this.plus('pop', n); this.gez = w.popped; }
   runde(w) { this.schicht(w); this.plus('rd'); for (const t of w.towers) if (!w.ko || t.wer === w.ich) { if (t.hero && t.lvl >= 20) this.dazu('h20', t.type); if (t.end) this.hoch('grad', t.grad); } this.kniffe(w, 'end'); }
-  sieg(w) {
-    this.plus('siege'); if (w.ko) this.plus('koop'); const n = PUNKT[w.diff] + (w.regel ? 1 : 0), G = new Set(); this.punkte = n;
+  // Ganze Expedition geschafft: Siegpunkte für die Figuren der letzten Etappe
+  reise(w) { this.plus('xr'); this.punkten(w); }
+  sieg(w) { this.plus('siege'); if (w.ko) this.plus('koop'); this.punkten(w); this.kniffe(w, 'won'); }
+  punkten(w) {
+    const n = PUNKT[w.diff] + (w.regel ? 1 : 0), G = new Set(); this.punkte = n;
     for (const t of w.towers) if ((!w.ko || t.wer === w.ich) && (t.end || (t.hero ? t.lvl >= AB_LEVEL : Math.max(...t.tiers) >= AB_STUFE))) G.add(t.end ? FORMS[t.type].from : t.type);
-    for (const k of G) this.P.fig[k] = (this.P.fig[k] || 0) + n; this.kniffe(w, 'won');
+    for (const k of G) this.P.fig[k] = (this.P.fig[k] || 0) + n;
   }
-  kniffe(w, wann) { if (w.ko || this.t.luecke || this.t.jok) return; for (const k of KNIFF_IDS) if (KNIFFE[k].wann === wann && !this.P.za.kn?.includes(k) && KNIFFE[k].f(w, this.t)) this.dazu('kn', k); }
+  kniffe(w, wann) { if (w.ko || w.x || this.t.luecke || this.t.jok) return; for (const k of KNIFF_IDS) if (KNIFFE[k].wann === wann && !this.P.za.kn?.includes(k) && KNIFFE[k].f(w, this.t)) this.dazu('kn', k); }
   // ───── Stand ─────
   werte() {
     const P = this.P, Z = P.za, W = MAP_IDS.map(id => this.won(id)), S = f => W.reduce((s, w) => s + f(w), 0), da = (w, d) => w[d] || w['zu_' + d];
     return { pop: Z.pop || 0, rd: Z.rd || 0, big: Z.big || 0, ab: Z.ab || 0, frei: Math.max(0, ...W.flatMap(w => Object.keys(w).filter(k => k.startsWith('f_')).map(k => w[k]))),
       sterne: S(w => D3.filter(d => w[d]).length), med: S(w => REGEL_IDS.filter(r => w[medaille(r)]).length), reise: S(w => D3.some(d => da(w, d)) || REGEL_IDS.some(r => da(w, medaille(r))) ? 1 : 0), schwer: S(w => da(w, 'schwer') || REGEL_IDS.some(r => REGELN[r].diff === 'schwer' && da(w, medaille(r))) ? 1 : 0), siege: Z.siege || 0, koop: Z.koop || 0, gabe: Z.gabe || 0,
       bau: Z.bau || 0, s5: Z.s5 || 0, pfad: Z.pf?.length || 0, end: Z.ef?.length || 0, grad: Z.grad || 0, saga: Z.h20?.length || 0, abz: FIGUREN.reduce((s, k) => s + (P.abz[k] || 0), 0),
-      lvl: P.level, held: P.hel.size, akad: P.wis.size, kost: P.kos.size, sof: Z.sof || 0, jok: Z.jok || 0 };
+      lvl: P.level, held: P.hel.size, akad: P.wis.size, kost: P.kos.size, sof: Z.sof || 0, jok: Z.jok || 0, xr: Z.xr || 0, xs: FESTE.filter(k => P.rei[k] > 1).length, xe: P.rei.ewig || 0 };
   }
   hatKniff(k) { return !!this.P.za.kn?.includes(k); }
   // Stufe eines Ziels: abgeholt und erreicht

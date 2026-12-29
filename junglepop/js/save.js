@@ -12,7 +12,7 @@ const kasten = K => ({
 // Jede Karte hat ihre eigene Partie. Die Lichtung behält die Plätze von früher.
 const KA = {}, spiel = id => KA[id] ||= kasten(['a', 'b'].map(k => `junglepop.${k}${id === 'lichtung' ? '' : '.' + id}`));
 export const save = {
-  ok: true, prof: kasten(['junglepop.p1', 'junglepop.p2']),
+  ok: true, prof: kasten(['junglepop.p1', 'junglepop.p2']), reise: kasten(['junglepop.x1', 'junglepop.x2']),
   put(d) { const id = d.map || 'lichtung'; if (this.set.letzte !== id) { this.set.letzte = id; this.keep(); } return spiel(id).put(d); }, clear(id) { for (const k of id ? [id] : MAP_IDS) spiel(k).clear(); },
   // Ohne Karte: die zuletzt gespielte, sonst irgendeine offene Partie
   get(id) { if (!id) { for (const k of [this.set.letzte, ...MAP_IDS]) { const d = MAPS[k] && this.get(k); if (d) return d; } return null; } const d = spiel(id).get(); return !d || d.phase === 'won' || d.phase === 'lost' ? null : d; },

@@ -1,0 +1,13 @@
+// Spielt ganze Expeditionen ohne Bild: node tools/reise.mjs <Reise|alle> [Durchläufe] [Teil/Teile] [plan|anf]. Der Planer (plan) baut überlegt, der Anfänger (anf) irgendwo am Weg.
+// WISSEN=grund|halb wie in bot.mjs, FUND=0|1|2 nimmt immer aus derselben Gruppe (Leben, Kraft, Beute), sonst nach Gefühl. EWIG=30: so weit höchstens.
+import { play } from './bot.mjs'; import { pro, casual, saat } from './balance.mjs'; import { Reise } from '../js/expedition.js'; import { REISEN, REISE_IDS } from '../js/data/expedition.js'; import { WISSEN, WISSEN_IDS } from '../js/data/wissen.js';
+const [, , was = 'alle', N = 8, teil = '0/1', wer = 'plan'] = process.argv, [PI, PN] = teil.split('/').map(Number), EWIG = +process.env.EWIG || 20, WIS = { grund: WISSEN_IDS.filter(k => !WISSEN[k].kurs), halb: WISSEN_IDS.filter(k => !WISSEN[k].kurs && WISSEN[k].s < 2) }[process.env.WISSEN] || [];
+const zufall = s => { let a = s; return () => (a = a * 16807 % 2147483647) / 2147483647; }, TEAM = [['boeller', 'stern', 'schatten', 'nuss', 'trommel', 'eis'], ['nuss', 'stern', 'schatten', 'boeller', 'blasrohr', 'doppel'], ['schatten', 'moerser', 'boeller', 'stern', 'nuss', 'eis']], HAUPT = [['boeller', 1, 0], ['stern', 0, 2], ['schatten', 2, 0], ['nuss', 2, 0], ['trommel', 0, 2], ['eis', 1, 0], ['blasrohr', 2, 0], ['moerser', 0, 1], ['doppel', 2, 0], ['boeller', 0, 1], ['stern', 1, 2], ['schatten', 0, 2], ['nuss', 0, 1], ['stern', 2, 0], ['eis', 2, 0], ['boeller', 2, 0], ['schatten', 1, 0], ['nuss', 1, 0]];
+for (const id of was === 'alle' ? REISE_IDS.filter(k => k !== 'ewig') : [was]) {
+  let sieg = 0, weit = []; const Z = [];
+  for (let v = 0; v < +N; v++) { if (v % PN !== PI) continue; const r = zufall(77 + v * 991), R = Reise.neu(id, TEAM[v % 3], 'kiko', r), z = R.z, L = []; saat(300 + v * 57);
+    for (let i = 0; i < 40 && z.stand !== 'aus' && z.e < EWIG; i++) { const E = R.etappe(), vor = z.leben, q = play([], { w: R.welt({ wis: new Set(WIS) }), abil: true, tail: w => wer === 'plan' ? pro(w, { main: HAUPT, off: v % 4 }) : casual(w) });
+      if (!q.won) { const s = R.verloren(); L.push(`${E.map} R${q.round}/${E.ab + E.n - 1} ✗`); if (s === 'noch') R.nochmal(); continue; } R.geschafft(q.w, true, r); L.push(`${E.map} ${vor}→${q.lives}`); if (z.stand === 'lager') { const g = process.env.FUND != null ? +process.env.FUND : z.leben < 45 ? 0 : 1; R.nimm(g); R.start(); } else if (z.stand === 'aus') { sieg++; break; } }
+    weit.push(z.e + (z.stand === 'aus' && z.leben > 0 && !L.at(-1).endsWith('✗') ? 1 : 0)); Z.push(`   ${v}: ${L.join(' · ')}`); }
+  console.log(`${REISEN[id].name} (${wer}): ${id === 'ewig' ? 'Etappen ' + weit.sort((a, b) => a - b).join(' ') : `${sieg}/${weit.length} geschafft`}`); if (process.env.V !== '0') console.log(Z.join('\n'));
+}
