@@ -76,10 +76,10 @@ export const appReise = {
   // Etappe vorbei: Lohn sofort gutschreiben und sichern, erst danach zeigen
   rFertig(sieg) {
     const r = this.reise, z = r.z, w = this.w, P = this.prof, id = z.id, vor = P.rei[id] || 0; delete P.ein.x; delete P.jein.x; if (!sieg) { r.verloren(); this.rSichern(); return this.keepProf(); }
-    const L = r.geschafft(w, !vor); P.nuss += L.nuss; z.nuss = (z.nuss || 0) + L.nuss; this.lohn = L.nuss; if (L.sel) this.sofG.push(P.gib(L.sel)); if (!r.R.E) { this.rRek = z.e > (P.rei.ewig || 0); if (this.rRek) P.rei.ewig = z.e; }
+    const L = r.geschafft(w, !vor); P.nuss += L.nuss; z.nuss = (z.nuss || 0) + L.nuss; this.lohn = L.nuss; if (L.sel) this.sofG.push(P.gib(L.sel)); if (!r.R.E) { if (z.e > (P.rei.ewig || 0)) { P.rei.ewig = z.e; z.rek = 1; } }
     if (L.ziel) { P.rei[id] = Math.max(vor, z.ohne ? 2 : 1); this.erf.reise(w); this.rZiel = { L, vorher: vor, stempel: P.rei[id] > vor ? P.rei[id] : 0 }; } this.keepProf(); this.rSichern();
   },
   // Nach kurzer Pause: Lager, zweite Chance oder Abrechnung
   rZeig(sieg) { const r = this.reise, z = r.z; if (!sieg && z.stand === 'noch') return this.hud.nochBox(); if (z.stand === 'aus') return this.rAus(sieg); this.vorhang.wechsel(() => { this.toTitle(true); this.hud.fundBox(true); }); },
-  rAus(sieg) { const z = this.reise.z, D = { z, sieg, nuss: z.nuss || 0, rek: z.id === 'ewig' && this.rRek, ...(sieg ? this.rZiel : {}) }; this.rEnde(); this.hud.zielBox(D); this.rRek = false; this.rZiel = null; },
+  rAus(sieg) { const z = this.reise.z, D = { z, sieg, nuss: z.nuss || 0, rek: !!z.rek, ...(sieg ? this.rZiel : {}) }; this.rEnde(); this.hud.zielBox(D); this.rZiel = null; },
 };

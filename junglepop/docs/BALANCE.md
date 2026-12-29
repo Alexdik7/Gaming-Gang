@@ -2,6 +2,22 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.43.0: Expedition
+
+Gemessen mit `node tools/reise.mjs <Reise> <Anzahl> <Teil/Teile> <plan|anf>`, ohne Wissen aus der Akademie. „Planer“ baut überlegt und hat alle Ausbauten offen, „Anfänger“ baut nebenbei.
+
+| Reise | Etappen | Runden | Leben | Planer schafft | Anfänger schafft |
+|---|---|---|---|---|---|
+| Ausflug ins Grüne (Leicht) | 3 | 1 bis 25 | 100 | 6 von 6 | 6 von 6 |
+| Süße Spur (Leicht) | 3 | 14 bis 40 | 90 | 6 von 6 | 3 von 6 |
+| Immer am Wasser (Mittel) | 4 | 18 bis 52 | 90 | 6 von 8 | 0 von 6 |
+| Im Dunkeln (Mittel) | 4 | 22 bis 58 | 80 | 4 von 6 | 0 von 6 |
+| Feuer und Eis (Schwer) | 4 | 30 bis 64 | 75 | 7 von 8 | nicht gemessen |
+| Zum Gelee-Kaiser (Schwer) | 5 | 32 bis 80 | 75 | 4 von 7 | nicht gemessen |
+| Reise ohne Ende | offen | je 8 | 100 | 5, 5, 9, 10, 10 Etappen | 2 bis 4 Etappen |
+
+Kleine Stichproben, also nur eine grobe Einordnung. Das Startgeld einer Etappe ist das 1,75-Fache der Münzen, die die Gelees bis zu dieser Runde gebracht hätten (`startGeld`), sonst war ab Mittel fast jede erste Runde verloren. In der Reise ohne Ende wird es mit jeder Etappe knapper (`knapp`). Mit den drei neuen Zielen gibt es 28 Ziele und höchstens 875 Pokale, „Legende“ braucht weiter 750.
+
 ## v0.42.0: Joker
 
 Ein Joker soll eine brenzlige Runde retten, aber keine Partie gewinnen. Gemessen mit dem Anfänger-Spieler auf der Lichtung, je 20 Partien, fünf Joker am Ausgang eingesetzt (dreimal Kokosregen, Siesta-Glocke, Verbandskasten): `JOKER="regen regen siesta regen kasten" node tools/balance.mjs 10 0/1 leicht 1`
