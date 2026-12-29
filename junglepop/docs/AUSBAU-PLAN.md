@@ -100,7 +100,7 @@ Zusammen sind es 20.
 16. ✅ v0.39.0 (Nutzer-Meldung vom 27.12., erster Versuch mit zwei echten Handys): Gastgeber blieb beim Start am Lagerfeuer hängen, behoben. Autodurchlauf als Schalter in der Leiste
 17. ✅ v0.40.0 (Nutzer-Wunsch vom 28.12.): Durchsicht des ganzen Spiels. Gemessen: Bewegung aller 42 Figuren in Ruhe und im Angriff, alle 74 Fähigkeiten, 8 Endformen, Gelee-Wege auf 20 Karten, Bauzonen, alle Fenster, 863 Texte in vier Größen. Behoben: Sprung am Wegende, Wasserwerfer und Doppeldecker ohne Rückstoß, harter Jubel, springende Blasen (Alchemist, Titan), abgeschnittene Texte und das Siegfenster auf 568
 18. ✅ v0.41.0 (Nutzer-Wunsch vom 29.12.: „auf ein neues Level bringen“, Langzeitziele, Punkt 6 der Liste): **Erfolge**. 24 Ziele mit bis zu fünf Stufen, 16 Kniffe (drei davon geheim), Abzeichen in vier Stufen für alle 42 Figuren, 12 Ränge aus Pokalen. Lohn: Goldnüsse und Sofort-Affen. Daten in `js/data/erfolge.js`, Zählen und Auszahlen in `js/erfolge.js`, Bildschirm in `js/ui/erfolge.js`
-19. **Helfer für Goldnüsse** (Punkt 6, zweite Etappe): einmalige Helfer für die Partie, gibt Goldnüssen einen dauernden Zweck
+19. ✅ v0.42.0 (Punkt 6, zweite Etappe): **Joker**, acht einmalige Helfer für Goldnüsse (15 bis 60 Stück). Heißen „Joker“, weil „Helfer“ schon eine Affenklasse ist. Regeln in `js/sim/joker.js`, Daten in `js/data/joker.js`, eigene einfache 3D-Modelle in `js/render/joker.js` (daraus auch die Kartenbilder, `tools/joker-bilder.cjs` und `.py`), Fenster und Laden in `js/ui/joker.js`. Bricht die App mitten in der Runde ab, kommen eingesetzte Joker zurück. Kniffe zählen nur ohne Joker. Neues Ziel „Volle Trickkiste“. Nebenbei behoben: Nach einem Sofort-Affen im Zusammenspiel hielten sich beide Geräte kurz für verschieden und glichen unnötig ab
 20. **Expedition** (Punkt 6, dritte Etappe): mehrere Karten hintereinander mit gemeinsamen Leben, Abzeichen und Helfern
 21. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
 
@@ -111,7 +111,7 @@ Durchgang vom 27.12. gegen Bloons TD 6. Der Nutzer entscheidet. Beschlossen am 2
 | Idee | Warum | Umfang |
 |---|---|---|
 | **Runde wiederholen** nach einer Niederlage | Heute beginnt „Nochmal“ immer bei Runde 1. Bloons lässt den Anfang der verlorenen Runde neu spielen. Nicht bei Medaillen-Regeln wie „Ein Leben“ | klein |
-| **Kräfte**: einmalige Helfer für Goldnüsse, zum Beispiel Münzregen, Klebefalle auf dem Weg, Zeitlupe | fehlt ganz, gibt Goldnüssen einen dauernden Zweck | mittel |
+| **Kräfte** ✅ v0.42.0 als „Joker“: einmalige Helfer für Goldnüsse, zum Beispiel Münzregen, Klebefalle auf dem Weg, Zeitlupe | fehlt ganz, gibt Goldnüssen einen dauernden Zweck | mittel |
 | **Erfolge** ✅ v0.41.0 | Langzeitziel neben Level und Medaillen | mittel |
 | **Gelee-Buch**: jede Gelee-Art mit Eigenschaften und Gegenmittel | erklärt Tarnung, Blech und Brocken, wie die Bloon-Übersicht | klein |
 | **Expedition**: mehrere Karten hintereinander mit begrenzter Affen-Auswahl und gemeinsamen Leben | Vorbild Odyssee | groß |

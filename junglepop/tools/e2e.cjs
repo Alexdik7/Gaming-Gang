@@ -17,7 +17,7 @@ const los = async (p, d = 'leicht', k = 'lichtung') => { const da = q => p.waitF
 const halle = async (p, k = '#bHeld') => { await p.tap(k); await p.waitForSelector('.hh .szp'); await p.waitForTimeout(40); };
 const lohn = async p => { if (await p.isVisible('[data-a=weiter]')) await p.tap('[data-a=weiter]'); };
 const TIPS = ['zieh', 'start', 'seiten', 'orange', 'ausbau', 'pfade', 'ziel', 'tempo', 'stufe3', 'abil', 'held', 'level', 'fusion', 'himmel', 'ep', 'korb', 'bank', 'dorf', 'falle', 'wege', 'hind', 'mauer', 'laden', 'nebel', 'sofort'];
-const mid = async (p, sel) => { const r = await (await p.$(sel)).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+const mid = async (p, sel) => { if (sel.startsWith('.card')) await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'nearest' }), sel); const r = await (await p.$(sel)).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
 
 async function play(b, [name, w, h, safe]) {
   const p = await page(b, w, h, safe), f = await finger(p), [sl, sr, sb] = safe.split(',').map(Number), L = s => `${name}: ${s}`; await shot(p, name + '-titel'); await los(p); await step(p, .3); ok(await W(p, () => JPD.app.scr === 'game'), L('Spielen öffnet die Lichtung'));

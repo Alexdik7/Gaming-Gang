@@ -2,6 +2,17 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.42.0: Joker
+
+Ein Joker soll eine brenzlige Runde retten, aber keine Partie gewinnen. Gemessen mit dem Anfänger-Spieler auf der Lichtung, je 20 Partien, fünf Joker am Ausgang eingesetzt (dreimal Kokosregen, Siesta-Glocke, Verbandskasten): `JOKER="regen regen siesta regen kasten" node tools/balance.mjs 10 0/1 leicht 1`
+
+| Schwierigkeit | ohne Joker | mit fünf Jokern (270 Goldnüsse) |
+|---|---|---|
+| Leicht | 9 von 20 Siegen | 12 von 20 |
+| Mittel | 0 von 20, im Mittel bis Runde 37 | 0 von 20, bis Runde 38 |
+
+Preise: 15 (Kletten) bis 60 Goldnüsse (Kokosregen). Zum Vergleich: Der erste Sieg auf Leicht bringt 100 bis 250. Mit dem neuen Ziel „Volle Trickkiste“ gibt es 25 Ziele und höchstens 830 Pokale.
+
 ## v0.41.0: Lohn der Erfolge
 
 Alle Belohnungen zusammen: 21.770 Goldnüsse (Ziele 10.030, Kniffe 1.450, Abzeichen 10.290) und 815 Pokale, „Legende“ braucht 750. Zu kaufen gibt es Wissen für 27.900, Helden für 13.000 und Kostüme für 16.500. Gerechnet mit einer gemischten Laufbahn:

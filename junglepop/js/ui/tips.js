@@ -53,6 +53,8 @@ export class Tips {
   done(id) { if (this.cur?.d[0] === id) { this.a.set.tips[id] = 1; this.a.keepSet(); this.stop(); this.wait = 1; } }
   tick(dt) {
     const a = this.a, F = a.set.tips; if (this.wait > 0) { this.wait -= dt; return; }
+    // Ein neues Gelee stellt sich sofort vor, der andere Hinweis kommt danach noch einmal
+    if (this.cur && !this.cur.d[6] && !a.place && !a.modal && NEU.some(d => !F[d[0]] && d[1](a))) this.stop();
     if (this.cur) { const c = this.cur; c.t += dt; if (c.d[4](a) || c.t > c.d[5]) { if (!(c.t < .3)) { F[c.d[0]] = 1; a.keepSet(); } this.stop(); this.wait = .5; return; } this.place(); return; }
     if (a.place || a.modal) return; for (const d of T) if (!F[d[0]] && d[1](a)) { this.cur = { d, t: 0 }; const s = $('#say'); s.innerHTML = typeof d[2] === 'function' ? d[2](a) : d[2]; s.classList.remove('off'); if (d[3].spot) a.view.hint = a.w.map.spots[d[3].spot]; if (d[3].card) document.querySelector(`${KARTE(d[3].card)}`)?.classList.add('tip'); if (d[3].go) for (const b of document.querySelectorAll('.go')) { b.classList.remove('puls'); void b.offsetWidth; b.classList.add('puls'); } this.place(); return; }
   }
