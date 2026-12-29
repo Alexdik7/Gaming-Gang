@@ -2,6 +2,18 @@
 
 Oben der neueste Schritt, darunter unverändert die älteren.
 
+## v0.41.0: Lohn der Erfolge
+
+Alle Belohnungen zusammen: 21.770 Goldnüsse (Ziele 10.030, Kniffe 1.450, Abzeichen 10.290) und 815 Pokale, „Legende“ braucht 750. Zu kaufen gibt es Wissen für 27.900, Helden für 13.000 und Kostüme für 16.500. Gerechnet mit einer gemischten Laufbahn:
+
+| Partien | Goldnüsse aus Erfolgen | zum Vergleich aus Runden | Rang |
+|---:|---:|---:|---|
+| 10 | 1.095 | 920 | 4 Lianenläufer |
+| 40 | 4.385 | 4.800 | 7 Baumwächter |
+| 150 | 10.205 | 20.400 | 10 Urwaldmeister |
+
+Kniffe mit dem Planer geprüft (je sechs Partien, ohne Wissen): Mittel mit höchstens vier Affen 6/6 Siege, davon 4 ohne ein verlorenes Leben. Mittel nur mit Nusswerfern, Sternenmagiern oder Böllerwerfern je 6/6. Mittel ohne Fähigkeiten 5/6, ohne Helden 1/6. Schwer mit höchstens sechs Affen 3/6. Leicht mit einem einzigen Affen 1/6, das ist deshalb der wertvollste (und geheime) Kniff.
+
 ## v0.38.0: Geld-Affen verdienen weniger
 
 Rückmeldung des Nutzers: Das Geld aus den einzelnen Affen war zu stark. Maß ist jetzt Bloons TD 6, dort hat sich eine unausgebaute Farm auf Mittel nach rund 16 Runden bezahlt. Gemessen auf Mittel, Flussschleife, je sechs Runden ab 14, 30 und 46.

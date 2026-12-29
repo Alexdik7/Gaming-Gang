@@ -128,7 +128,7 @@ export class World {
     const t = this.tower(id); if (!t || this.over() || this.upBlock(t, path) || (tier != null && t.tiers[path] !== tier)) return false;
     const c = this.upCost(t, path); if (this.coins < c) return false;
     const gratis = this.gratis(t, t.tiers[path] + 1); this.coins -= c; t.paid += c; if (gratis) this.mal.dM = 1; else { if (this.ang) this.ang--; if (this.hat('v61')) this.mal.tag = this.round; } t.tiers[path]++; const I = t.st.I; this.setze(t); if (KREIS.has(t.type)) this.alle(); t.cool = Math.round(t.cool / I * t.st.I); this.unlock(t);
-    this.emit('up', { t, path }); if (gratis) this.emit('geschenkt', { t }); return true;
+    this.emit('up', { t, path, n: t.tiers[path] }); if (gratis) this.emit('geschenkt', { t }); return true;
   }
   // Zielpunkt des Mörsers, Richtung des Strahls oder Mitte der Flugbahn. Ohne Zutun: naheliegende Vorgabe.
   vorgabe(t) {

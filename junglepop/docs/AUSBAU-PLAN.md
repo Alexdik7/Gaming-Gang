@@ -99,17 +99,20 @@ Zusammen sind es 20.
 15. ✅ v0.38.0 (Nutzer-Wunsch vom 27.12.): Geld-Affen schwächer, App durchgesehen und leichter gemacht, Ideen für mehr Bloons-Gefühl gesammelt (Abschnitt 8)
 16. ✅ v0.39.0 (Nutzer-Meldung vom 27.12., erster Versuch mit zwei echten Handys): Gastgeber blieb beim Start am Lagerfeuer hängen, behoben. Autodurchlauf als Schalter in der Leiste
 17. ✅ v0.40.0 (Nutzer-Wunsch vom 28.12.): Durchsicht des ganzen Spiels. Gemessen: Bewegung aller 42 Figuren in Ruhe und im Angriff, alle 74 Fähigkeiten, 8 Endformen, Gelee-Wege auf 20 Karten, Bauzonen, alle Fenster, 863 Texte in vier Größen. Behoben: Sprung am Wegende, Wasserwerfer und Doppeldecker ohne Rückstoß, harter Jubel, springende Blasen (Alchemist, Titan), abgeschnittene Texte und das Siegfenster auf 568
-18. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
+18. ✅ v0.41.0 (Nutzer-Wunsch vom 29.12.: „auf ein neues Level bringen“, Langzeitziele, Punkt 6 der Liste): **Erfolge**. 24 Ziele mit bis zu fünf Stufen, 16 Kniffe (drei davon geheim), Abzeichen in vier Stufen für alle 42 Figuren, 12 Ränge aus Pokalen. Lohn: Goldnüsse und Sofort-Affen. Daten in `js/data/erfolge.js`, Zählen und Auszahlen in `js/erfolge.js`, Bildschirm in `js/ui/erfolge.js`
+19. **Helfer für Goldnüsse** (Punkt 6, zweite Etappe): einmalige Helfer für die Partie, gibt Goldnüssen einen dauernden Zweck
+20. **Expedition** (Punkt 6, dritte Etappe): mehrere Karten hintereinander mit gemeinsamen Leben, Abzeichen und Helfern
+21. Danach: Rückmeldung vom iPhone abwarten (Verbindung zwischen echten Geräten, Leistung mit vielen Affen, Schwierigkeit), dann nachstellen
 
 ## 8. Ideen für mehr Bloons-Gefühl (27.12., noch nicht beschlossen)
 
-Durchgang vom 27.12. gegen Bloons TD 6. Nichts davon ist gebaut, der Nutzer entscheidet. Bereits abgelehnt und deshalb nicht dabei: Wellenvorschau, Boss-Modus, Tagesaufgabe, Testplatz.
+Durchgang vom 27.12. gegen Bloons TD 6. Der Nutzer entscheidet. Beschlossen am 29.12.: Erfolge, Kräfte (als „Helfer“) und Expedition. Bereits abgelehnt und deshalb nicht dabei: Wellenvorschau, Boss-Modus, Tagesaufgabe, Testplatz.
 
 | Idee | Warum | Umfang |
 |---|---|---|
 | **Runde wiederholen** nach einer Niederlage | Heute beginnt „Nochmal“ immer bei Runde 1. Bloons lässt den Anfang der verlorenen Runde neu spielen. Nicht bei Medaillen-Regeln wie „Ein Leben“ | klein |
 | **Kräfte**: einmalige Helfer für Goldnüsse, zum Beispiel Münzregen, Klebefalle auf dem Weg, Zeitlupe | fehlt ganz, gibt Goldnüssen einen dauernden Zweck | mittel |
-| **Erfolge** mit Goldnüssen als Lohn (1 Million Schichten, alle Karten auf Schwer …) | Langzeitziel neben Level und Medaillen | mittel |
+| **Erfolge** ✅ v0.41.0 | Langzeitziel neben Level und Medaillen | mittel |
 | **Gelee-Buch**: jede Gelee-Art mit Eigenschaften und Gegenmittel | erklärt Tarnung, Blech und Brocken, wie die Bloon-Übersicht | klein |
 | **Expedition**: mehrere Karten hintereinander mit begrenzter Affen-Auswahl und gemeinsamen Leben | Vorbild Odyssee | groß |
 | **Platz-Effekte und Trophäen**: andere Platzer, Deko, Rahmen, nur erspielt | passt zu „Aussehen nur erspielt“ | mittel |

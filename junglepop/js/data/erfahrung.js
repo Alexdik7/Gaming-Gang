@@ -7,6 +7,7 @@ import { HEROES } from './heroes.js';
 import { WISSEN, KURSE, ALT_C, levelOf, lvEp, LEVEL_NUSS, RUNDE_NUSS, MAXL } from './wissen.js';
 import { karteOf, fuerLevel, zieh } from './sofort.js';
 import { epTeil, SOFORT_AB, SOFORT_JE } from './frei.js';
+import { ZIELE, KNIFFE, FIGUREN } from './erfolge.js';
 export const epRunde = r => r <= 20 ? 20 + 20 * r : r <= 50 ? 420 + 40 * (r - 20) : 1620 + 90 * (r - 50);
 const F = [.3, .7, 1.2, 2, 2.6];   // EP je Münze des Ausbaus, Stufe 1 bis 5
 // Der Titan ist sehr teuer und bekäme sonst unerreichbare Preise
@@ -20,6 +21,8 @@ export class Profil {
     this.kos = new Set((d?.kos || []).filter(k => KOST[k])); this.an = new Set((d?.an || []).filter(k => this.kos.has(k)));
     // wahl = offene Entscheidungen aus „Qual der Wahl“: [Karte in der Sammlung, Karte zum Tauschen]
     this.wahl = (d?.wahl || []).filter(([a, b]) => this.sof[a] && karteOf(b));
+    // Erfolge (js/erfolge.js): za = Zähler (fehlt bis v0.40.0), erf = abgeholte Stufen, abz = abgeholte Abzeichen, fig = Siegpunkte je Figur
+    const zahl = (o, gilt) => Object.fromEntries(Object.entries(o || {}).filter(([k, n]) => gilt(k) && n > 0).map(([k, n]) => [k, n | 0])), fi = k => FIGUREN.includes(k); this.za = d?.za ? structuredClone(d.za) : null; this.erf = zahl(d?.erf, k => ZIELE[k] || KNIFFE[k]); this.abz = zahl(d?.abz, fi); this.fig = zahl(d?.fig, fi);
   }
   // ───── Kostüme: kos = gekauft, an = angezogen. Reines Aussehen, die Regeln kennen sie nicht ─────
   kostKauf(id) { const c = KOST[id]?.[1]; if (!c || this.kos.has(id) || this.nuss < c) return false; this.nuss -= c; this.kos.add(id); this.an.add(id); return true; }
@@ -68,5 +71,5 @@ export class Profil {
   // Was in einer laufenden Partie schon steht, ist offen (Stände von vor v0.5.0). Sofort-Affen schalten nichts frei.
   erbe(w) { let neu = false; const nimm = (ty, L) => { const A = this.auf[ty] ||= [0, 0, 0]; L.forEach((n, p) => { if (n > A[p]) { A[p] = n; neu = true; } }); }; for (const t of w.towers) if (t.end) nimm(FORMS[t.type].from, [5, 5, 5]); else if (!t.hero && !t.sof && Math.max(...t.tiers)) nimm(t.type, t.tiers); return neu; }
   alles() { for (const ty in TOWERS) this.auf[ty] = [5, 5, 5]; for (const k in HEROES) this.hel.add(k); return this; }
-  daten() { return { v: 3, ep: this.ep, auf: this.auf, sp: this.sp, nuss: this.nuss, wis: [...this.wis], hel: [...this.hel], sof: this.sof, frisch: [...this.frisch], ein: this.ein, ...(this.wahl.length ? { wahl: this.wahl } : {}), ...(this.kos.size ? { kos: [...this.kos], an: [...this.an] } : {}) }; }
+  daten() { return { v: 3, ep: this.ep, auf: this.auf, sp: this.sp, nuss: this.nuss, wis: [...this.wis], hel: [...this.hel], sof: this.sof, frisch: [...this.frisch], ein: this.ein, ...(this.wahl.length ? { wahl: this.wahl } : {}), ...(this.za ? { za: this.za, erf: this.erf, abz: this.abz, fig: this.fig } : {}), ...(this.kos.size ? { kos: [...this.kos], an: [...this.an] } : {}) }; }
 }
