@@ -1,9 +1,9 @@
 // Bildschirm „Erfolge“: fünf Reiter mit Zielen, dazu die Abzeichen aller Affen und Helden. Rechts auf dem Pergament steht der Rang.
 import { ZIELE, ZIEL_IDS, GRUPPEN, KNIFFE, KNIFF_IDS, ABZ, FIGUREN, RAENGE, AB_STUFE, AB_LEVEL, figName, N } from '../data/erfolge.js';
 import { HEROES } from '../data/heroes.js';
-import { $, I, SY, DG, KS, ZN, RUHIG, kick } from './hud.js';
+import { $, I, SY, DG, JO, KS, ZN, RUHIG, kick } from './hud.js';
 import { KF } from './fenster.js';
-const SYL = Object.values(SY), BILD = s => { const n = +s.slice(2), a = s.slice(0, 2); return a === 'sy' ? SYL[n] : a === 'dg' ? DG(n) : a === 'ko' ? KS(n) : ZN(n); }, REITER = { ...GRUPPEN, abz: 'Abzeichen' }, PK = KS(11);
+const SYL = Object.values(SY), BILD = s => { const n = +s.slice(2), a = s.slice(0, 2); return a === 'sy' ? SYL[n] : a === 'dg' ? DG(n) : a === 'ko' ? KS(n) : a === 'jo' ? JO(n) : ZN(n); }, REITER = { ...GRUPPEN, abz: 'Abzeichen' }, PK = KS(11);
 const balken = (v, z) => `<i class="efb"><u style="width:${Math.min(100, v / z * 100)}%"></u><span>${N(Math.min(v, z))} / ${N(z)}</span></i>`;
 // Kleine Plakette für andere Bildschirme: zeigt das abgeholte Abzeichen einer Figur
 export const plakette = (P, k) => { const n = P.abz[k] || 0; return n ? `<i class="abm b${n}" aria-label="Abzeichen in ${ABZ[n - 1].n}"></i>` : ''; };
@@ -23,7 +23,7 @@ export const hudErfolge = {
     const kniff = k => { const K = KNIFFE[k], hat = E.hatKniff(k), weg = !!P.erf[k], zu = K.geheim && !hat; return zeile('h_' + k, zu ? '<i class="eff">?</i>' : BILD(K.i), zu ? 'Geheim' : K.n, zu ? 'Den musst du selbst herausfinden' : K.d, '', '', K.c, hat && !weg, weg, zu); };
     const liste = () => {
       const e = $('.efl'), y = e.scrollTop; e.classList.toggle('kacheln', t === 'abz'); if (t === 'abz') e.innerHTML = FIGUREN.map(k => { const q = E.figur(k), n = q.da, von = n ? ABZ[n - 1].p : 0; return `<button data-a="f_${k}" class="efa b${n}${q.n > q.da ? ' da' : ''}${k === fig ? ' on' : ''}" style="--p:${n >= ABZ.length ? 100 : Math.min(100, (q.p - von) / (q.ziel - von) * 100)}" aria-label="${figName(k)}, ${n ? ABZ[n - 1].n : 'noch kein Abzeichen'}">${KF(k)}</button>`; }).join('');
-      else if (t === 'kniff') e.innerHTML = '<p class="efh">Kniffe zählen nur, wenn du allein spielst</p>' + KNIFF_IDS.map(kniff).join(''); else { const V = E.werte(); e.innerHTML = ZIEL_IDS.filter(id => ZIELE[id][0] === t).map(id => ziel(id, V)).join(''); } e.scrollTop = y;
+      else if (t === 'kniff') e.innerHTML = '<p class="efh">Kniffe zählen nur, wenn du allein und ohne Joker spielst</p>' + KNIFF_IDS.map(kniff).join(''); else { const V = E.werte(); e.innerHTML = ZIEL_IDS.filter(id => ZIELE[id][0] === t).map(id => ziel(id, V)).join(''); } e.scrollTop = y;
     };
     const blatt = () => {
       const e = $('.efn'), n = E.reif().length, r = E.rang, w = RAENGE[r + 1]; if (t === 'abz' && fig) { const q = E.figur(fig), da = q.n > q.da, voll = q.da >= ABZ.length, H = HEROES[fig];

@@ -36,6 +36,7 @@ export const ZIELE = {
   akad: ['samml', 'sy5', 'Bücherwurm', n => `${n} Felder der Akademie lernen`, [5, 25, 60, 110, WISSEN_IDS.length]],
   kost: ['samml', 'sy9', 'Modeaffe', n => n > 1 ? `${n} Kostüme kaufen` : 'Ein Kostüm kaufen', [1, 5, 12, 22, Object.keys(KOST).length]],
   sof: ['samml', 'sy2', 'Aus dem Ärmel', n => n > 1 ? `${n} Sofort-Affen aufstellen` : 'Einen Sofort-Affen aufstellen', [1, 10, 40, 100]],
+  jok: ['samml', 'jo5', 'Volle Trickkiste', n => n > 1 ? `${n} Joker einsetzen` : 'Einen Joker einsetzen', [1, 10, 40, 120, 300]],
 };
 export const ZIEL_IDS = Object.keys(ZIELE);
 // Kniffe: besondere Siege, jeder nur einmal, nur allein. t = Merkzettel der Partie { leak, ab, sell, max, held, arten }. wann: 'won' Sieg, 'end' nach jeder Runde, 'lost' Niederlage

@@ -3,12 +3,14 @@ import { TOWERS, TOWER_IDS, ABIL } from '../data/towers.js';
 import { HEROES, HERO_IDS, kurz } from '../data/heroes.js';
 import { SELTEN, SELTEN_IDS, karteOf } from '../data/sofort.js';
 import { KOST } from '../data/kostueme.js';
+import { JOKER } from '../data/joker.js';
 import { KLASSEN } from '../data/regeln.js';
 import { save } from '../save.js';
 import { $, I, FB, SY, SYT, KOPF, Z, LOCK, RUHIG, kick } from './hud.js'; import { plakette } from './erfolge.js';
 import { KF } from './fenster.js';
 const LOOKS = [1, 5, 10, 15, 20], KOPFZ = (t, r = '', m = '') => `<div class="szk"><button class="rk" data-a="x" aria-label="Zurück">${I.zur}</button><h2>${t}</h2>${m}<div class="wp">${r}</div></div>`;
 
+const LKOPF = `<div class="sz la">${KOPFZ('Laden', `<span class="gp" role="status" aria-label="Goldnüsse">${SY.nuss}<b></b></span>`, '<div class="lta"><button data-a="t0">Affen</button><button data-a="t1">Helden</button><button data-a="t2">Joker</button></div>')}</div>`;
 // Blättervorhang: 250 ms zu, dahinter wird gewechselt, 300 ms auf. Es gibt immer nur einen Zeitgeber und ein Ziel: Wer schnell tippt, landet beim letzten.
 export class Vorhang {
   constructor(app) { this.app = app; this.e = $('#vorh'); this.stand = ''; this.ziel = null; this.tm = 0; this.nr = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) this.sofort(); }); }
@@ -50,7 +52,7 @@ export const menue = {
   },
 
   // ───── Laden: links dreht sich die Figur im Kostüm, rechts stehen alle Kostüme im Regal. Bezahlt wird nur mit erspielten Goldnüssen ─────
-  kostBox(back, id) { this.app.vorhang.wechsel(() => this.kostRaum(back, id), () => this.app.view.menue.bereit('laden')); },
+  kostBox(back, id) { this.app.vorhang.wechsel(() => { this.kostRaum(back, JOKER[id] ? undefined : id); if (JOKER[id]) { this.jsel = id; $('.lta [data-a=t2]').click(); } }, () => this.app.view.menue.bereit('laden')); },
   kostRaum(back, id = this.lid || 'nuss') {
     const a = this.app, P = a.prof, M = a.view.menue, ALLE = [...TOWER_IDS, ...HERO_IDS].filter(k => KOST[k]); let frag = false, ohne = false, st = 0; const held = k => !!HEROES[k], nam = k => (HEROES[k] || TOWERS[k]).name, KB = k => { const i = ALLE.indexOf(k); return `background-position:${i % 8 / 7 * 100}% ${(i >> 3) / 3 * 100}%,50% 0`; };
     const SCHAU = k => held(k) ? [[0, 0, 0], [2, 0, 0], [4, 0, 0]] : [[0, 0, 0], [5, 0, 0], [0, 5, 0], [0, 0, 5]], wie = () => held(id) ? 'Level ' + [1, 10, 20][st] : SCHAU(id)[st].join('-');
@@ -61,16 +63,22 @@ export const menue = {
       const [n, c] = KOST[id], da = P.kos.has(id), an = P.an.has(id), fehlt = c - P.nuss, frei = P.held(id); $('.la .gp b').textContent = Z(P.nuss); $('.lna').innerHTML = `<b>${n}</b><small>${nam(id)}</small>`; $('.lst b').textContent = wie(); $('.lst').setAttribute('aria-label', `Zu sehen: ${wie()}. Tippen zeigt den nächsten Ausbau`);
       const b = $('.lok'); b.innerHTML = da ? `<span>${an ? 'Ausziehen' : 'Anziehen'}</span>` : held(id) && !frei ? '<span>Zum Helden</span><small>erst freikaufen</small>' : fehlt > 0 ? `<span>${SY.schloss}Noch ${Z(fehlt)}</span><small>kostet ${Z(c)} Goldnüsse</small>` : `<span>${frag ? 'Wirklich?' : 'Kaufen'}</span><small>für ${Z(c)} Goldnüsse</small>`; b.className = 'kbl lok hok' + (!da && frei && fehlt > 0 ? ' arm' : '') + (frag ? ' puls' : '') + (an ? ' da' : '');
     };
-    const nimm = k => { if (k === id) { M.jubel(); return; } const t = held(k) !== held(id); id = this.lid = k; frag = ohne = false; st = 0; zeig(); regal(t); mal(); }, acts = { x: () => this.heim(back || (() => { this.dialog(''); a.titleLook(); })), t0: () => held(id) && nimm(this.lidA || TOWER_IDS[0]), t1: () => { if (!held(id)) { this.lidA = id; nimm(KOST[a.held()] ? a.held() : HERO_IDS[0]); } }, st: () => { st = (st + 1) % SCHAU(id).length; zeig(); M.jubel(); mal(); },
+    const nimm = k => { if (k === id) { M.jubel(); return; } const t = held(k) !== held(id); id = this.lid = k; frag = ohne = false; st = 0; zeig(); regal(t); mal(); }, acts = { x: () => this.heim(back || (() => { this.dialog(''); a.titleLook(); })), t0: () => held(id) && nimm(this.lidA || TOWER_IDS[0]), t1: () => { if (!held(id)) { this.lidA = id; nimm(KOST[a.held()] ? a.held() : HERO_IDS[0]); } }, t2: () => { this.jokRaum(LKOPF, { x: acts.x, t0: () => this.kostRaum(back, held(id) ? this.lidA || TOWER_IDS[0] : id), t1: () => this.kostRaum(back, held(id) ? id : KOST[a.held()] ? a.held() : HERO_IDS[0]) }, back); }, st: () => { st = (st + 1) % SCHAU(id).length; zeig(); M.jubel(); mal(); },
       ok: () => {
         if (P.kos.has(id)) { P.kostAn(id); ohne = !P.an.has(id); a.keepProf(); a.snd('grab'); zeig(); M.jubel(); regal(); return mal(); }
         if (!P.held(id)) return this.heldBox(() => this.kostBox(back, id), id); if (P.nuss < KOST[id][1]) { a.snd('no'); return kick($('.lok'), 'shake'); } if (!frag) { frag = true; return mal(); }
         frag = ohne = false; P.kostKauf(id); a.keepProf(); a.snd('sieg'); zeig(); M.jubel(); regal(); mal(); } };
     for (const k of ALLE) acts['k_' + k] = () => nimm(k);
-    this.dialog(`<div class="reg"><div class="lsc"></div></div><div class="sz la">${KOPFZ('Laden', `<span class="gp" role="status" aria-label="Goldnüsse">${SY.nuss}<b></b></span>`, '<div class="lta"><button data-a="t0">Affen</button><button data-a="t1">Helden</button></div>')}</div><div class="ldr"></div><button class="lst" data-a="st">${SYT}<b></b></button><div class="lli"><div class="lna"></div><button class="kbl lok" data-a="ok"></button></div>`, acts);
-    this.passe = () => { const r = $('.reg').getBoundingClientRect(), h = $('.la .szk').getBoundingClientRect(); M.lage(a.W, a.H, { l: a.safe.sl, r: a.W - r.left, t: h.bottom - 4, b: a.safe.sb, x: r.left + r.width * .02 }); const o = M.podest, L = $('.lli'), b = Math.min(236, 2 * Math.min(o.x - a.safe.sl - 4, r.left + r.width * .025 - o.x)); L.style.left = o.x - b / 2 + 'px'; L.style.width = b + 'px'; $('.ldr').style.width = $('.lst').style.right = ''; $('.ldr').style.cssText = `left:${a.safe.sl}px;top:${h.bottom}px;width:${r.left + r.width * .02 - a.safe.sl}px;height:${o.y - h.bottom + 14}px`; $('.lst').style.cssText = `left:${r.left + r.width * .02 - 58}px;top:${o.y - 46}px`; };
-    const d = $('.ldr'); let x0 = null, weit = 0; d.onpointerdown = e => { x0 = e.clientX; weit = 0; d.setPointerCapture?.(e.pointerId); }; d.onpointermove = e => { if (x0 == null) return; const w = e.clientX - x0; x0 = e.clientX; weit += Math.abs(w); a.leer = 0; M.dreh(w); }; d.onpointerup = d.onpointercancel = () => { if (x0 == null) return; x0 = null; M.dreh(0, true); if (weit < 6) M.jubel(); };
+    this.dialog(`<div class="reg"><div class="lsc"></div></div>${LKOPF}<div class="ldr"></div><button class="lst" data-a="st">${SYT}<b></b></button><div class="lli"><div class="lna"></div><button class="kbl lok" data-a="ok"></button></div>`, acts);
+    this.ladenLage(M);
     M.zeig('laden'); zeig(); this.passe(); regal(true); mal();
+  },
+
+  // Podest, Regal und Knöpfe in Lage bringen, dazu das Drehen mit dem Finger
+  ladenLage(M) {
+    this.passe = () => { const r = $('.reg').getBoundingClientRect(), h = $('.la .szk').getBoundingClientRect(); M.lage(this.app.W, this.app.H, { l: this.app.safe.sl, r: this.app.W - r.left, t: h.bottom - 4, b: this.app.safe.sb, x: r.left + r.width * .02 }); const o = M.podest, st = $('.lst'), L = $('.lli'), b = Math.min(236, 2 * Math.min(o.x - this.app.safe.sl - 4, r.left + r.width * .025 - o.x)); L.style.left = o.x - b / 2 + 'px'; L.style.width = b + 'px'; $('.ldr').style.cssText = `left:${this.app.safe.sl}px;top:${h.bottom}px;width:${r.left + r.width * .02 - this.app.safe.sl}px;height:${o.y - h.bottom + 14}px`; if (st) st.style.cssText = `left:${r.left + r.width * .02 - 58}px;top:${o.y - 46}px`; };
+    const d = $('.ldr'); let x0 = null, weit = 0; d.onpointerdown = e => { x0 = e.clientX; weit = 0; d.setPointerCapture?.(e.pointerId); }; d.onpointermove = e => { if (x0 == null) return; const w = e.clientX - x0; x0 = e.clientX; weit += Math.abs(w); this.app.leer = 0; M.dreh(w); }; d.onpointerup = d.onpointercancel = () => { if (x0 == null) return; x0 = null; M.dreh(0, true); if (weit < 6) M.jubel(); };
+    this.passe();
   },
 
   // ───── Sammelalbum: vier Karten je Seite, umgeblättert wird um den Buchrücken. In der Partie (spiel) zum Aufstellen, so lange steht die Runde still ─────

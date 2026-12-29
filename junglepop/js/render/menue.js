@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { Monkey, lights } from './monkeys.js';
 import { HERO_IDS } from '../data/heroes.js';
+import { Kit } from './kit.js';
+import { JM } from './joker.js';
 // Lagerfeuer in feuer.jpg (1300 × 600): Standflächen der vier Plätze, Mitte der Schilder, Glut, Funken
 const PLATZ = [[345, 278, .108, .5], [652, 278, .108, -.35], [250, 353, .122, .55], [768, 353, .122, -.4]], SCHILD = [[358, 306], [653, 307], [262, 416], [763, 416]], GLUT = [505, 372];
 const PODEST = [256, 387, 142]; // Mitte und halbe Breite der Standfläche in laden.jpg (1300 × 600)
@@ -42,6 +44,12 @@ export class Menue {
   laden(bild) { this.lg = this.flach(bild, 1300, 600, -1500, { voll: 1 }); this.ls = this.flach(this.sT ||= this.schatten(), 1, 1, -300); this.G.laden.add(this.lg, this.ls); }
   zeige(id, tiers = [0, 0, 0], ko = true) {
     const w = this.lf?.id === id ? this.lf.w : .35; this.raeume(); const f = this.lf = this.figur(id, ko); f.w = w; f.v = 0; f.ruh = 1.2; if (tiers.some(Boolean)) f.m.set(tiers); const g = f.m.m.geometry; g.computeBoundingBox(); const b = g.boundingBox; f.k = min(1.22, 2.7 / b.max.y, 3.3 / max(b.max.x - b.min.x, (b.max.z - b.min.z) * .9)); this.G.laden.add(f.g); this.lage();
+  }
+  // Joker auf dem Drehpodest: ein Gegenstand, der sich wie eine Figur bedienen lässt
+  ware(k) {
+    const w = this.lf?.w ?? .35; this.raeume(); const q = new Kit(0); JM[k](q); const geo = q.build(false), mesh = new THREE.Mesh(geo, this.st.mat), lean = new THREE.Group(), in2 = new THREE.Group(), g = new THREE.Group(); lean.add(mesh); in2.add(lean); g.add(in2); g.rotation.x = .2; geo.computeBoundingBox(); const b = geo.boundingBox, H = b.max.y - b.min.y, B = max(b.max.x - b.min.x, b.max.z - b.min.z); mesh.position.y = -b.min.y;
+    const m = { g: in2, m: mesh, lean, tiers: [0, 0, 0], dr: 0, pose: (t, dt, _, jub = 0) => { m.dr = max(0, m.dr - dt * 2.4); const u = sin(m.dr * PI) * .16; lean.position.y = jub * H * .16 + sin(t * 1.8) * H * .012; lean.scale.set(1 + u, 1 - u, 1 + u); }, bounce: () => { m.dr = 1; }, set() {}, dispose: () => geo.dispose() };
+    this.lf = { id: 'jo_' + k, m, g, jub: 0, k: min(2.15 / H, 2.5 / B), w, v: 0, ruh: 1.2 }; this.G.laden.add(g); this.lage();
   }
   raeume() { const f = this.lf; if (f) { this.G.laden.remove(f.g); f.m.dispose(); this.lf = null; } }
   dreh(dx, los) { const f = this.lf; if (!f) return; if (los) { f.hand = 0; f.ruh = 1.6; return; } f.hand = 1; f.w += dx * .012; f.v = f.v * .6 + dx * .012 * 24; }

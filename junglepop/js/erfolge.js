@@ -25,6 +25,7 @@ export class Erfolge {
     else if (k === 'abil') { t.ab++; if (mein(e.t)) this.plus('ab'); }
     else if (k === 'build') { t.max = Math.max(t.max, w.towers.length); if (HEROES[e.t.type]) t.held = 1; else if (!t.arten.includes(e.t.type)) t.arten.push(e.t.type); if (mein(e.t)) { this.plus('bau'); if (e.sof) this.plus('sof'); } }
     else if (k === 'up') { if (mein(e.t) && e.n === 5) { this.plus('s5'); this.dazu('pf', e.t.type + e.path); } }
+    else if (k === 'joker') { t.jok = (t.jok || 0) + 1; if (!w.ko || e.wer === w.ich) this.plus('jok'); }
     else if (k === 'sell') t.sell++;
     else if (k === 'fuse') { if (mein(e.t)) this.dazu('ef', e.t.type); }
     else if (k === 'gabe') { if (e.von === w.ich) this.plus('gabe', e.m); }
@@ -37,14 +38,14 @@ export class Erfolge {
     for (const t of w.towers) if ((!w.ko || t.wer === w.ich) && (t.end || (t.hero ? t.lvl >= AB_LEVEL : Math.max(...t.tiers) >= AB_STUFE))) G.add(t.end ? FORMS[t.type].from : t.type);
     for (const k of G) this.P.fig[k] = (this.P.fig[k] || 0) + n; this.kniffe(w, 'won');
   }
-  kniffe(w, wann) { if (w.ko || this.t.luecke) return; for (const k of KNIFF_IDS) if (KNIFFE[k].wann === wann && !this.P.za.kn?.includes(k) && KNIFFE[k].f(w, this.t)) this.dazu('kn', k); }
+  kniffe(w, wann) { if (w.ko || this.t.luecke || this.t.jok) return; for (const k of KNIFF_IDS) if (KNIFFE[k].wann === wann && !this.P.za.kn?.includes(k) && KNIFFE[k].f(w, this.t)) this.dazu('kn', k); }
   // ───── Stand ─────
   werte() {
     const P = this.P, Z = P.za, W = MAP_IDS.map(id => this.won(id)), S = f => W.reduce((s, w) => s + f(w), 0), da = (w, d) => w[d] || w['zu_' + d];
     return { pop: Z.pop || 0, rd: Z.rd || 0, big: Z.big || 0, ab: Z.ab || 0, frei: Math.max(0, ...W.flatMap(w => Object.keys(w).filter(k => k.startsWith('f_')).map(k => w[k]))),
       sterne: S(w => D3.filter(d => w[d]).length), med: S(w => REGEL_IDS.filter(r => w[medaille(r)]).length), reise: S(w => D3.some(d => da(w, d)) || REGEL_IDS.some(r => da(w, medaille(r))) ? 1 : 0), schwer: S(w => da(w, 'schwer') || REGEL_IDS.some(r => REGELN[r].diff === 'schwer' && da(w, medaille(r))) ? 1 : 0), siege: Z.siege || 0, koop: Z.koop || 0, gabe: Z.gabe || 0,
       bau: Z.bau || 0, s5: Z.s5 || 0, pfad: Z.pf?.length || 0, end: Z.ef?.length || 0, grad: Z.grad || 0, saga: Z.h20?.length || 0, abz: FIGUREN.reduce((s, k) => s + (P.abz[k] || 0), 0),
-      lvl: P.level, held: P.hel.size, akad: P.wis.size, kost: P.kos.size, sof: Z.sof || 0 };
+      lvl: P.level, held: P.hel.size, akad: P.wis.size, kost: P.kos.size, sof: Z.sof || 0, jok: Z.jok || 0 };
   }
   hatKniff(k) { return !!this.P.za.kn?.includes(k); }
   // Stufe eines Ziels: abgeholt und erreicht

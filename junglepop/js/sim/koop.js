@@ -1,5 +1,5 @@
 // Regeln für zusammen spielen (zwei bis vier). Wird in world.js in die Klasse World gemischt und tut allein nichts: Ohne ko läuft alles wie bisher.
-// ko = { n: Spieler, held: [Held], da: [1 = dabei], kassen: [Münzen], sof: [[Sofort-Affen]], topf: noch nicht teilbare Münzen }, t.wer = Besitzer.
+// ko = { n: Spieler, held: [Held], da: [1 = dabei], kassen: [Münzen], sof: [[Sofort-Affen]], jok: [[Joker]], topf: noch nicht teilbare Münzen }, t.wer = Besitzer.
 // wer = wer gerade handelt (nur während eines Befehls), ich = wer an diesem Gerät sitzt (nur für die Anzeige, zählt nie für die Regeln).
 import { BAL } from '../config.js';
 const d2 = (ax, ay, bx, by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
@@ -8,8 +8,8 @@ export const EIGEN = new Set(['up', 'sell', 'level', 'mode', 'aim', 'pop', 'fuse
 export const koop = {
   koopen(K) {
     const n = K.n, L = v => Array.from({ length: n }, (_, i) => v(i)), start = this.regel === 'fest' ? Math.floor(this.coins / n) : Math.max(100, this.coins - 50 * n);
-    this.ko = { n, held: [...K.held], da: K.da ? [...K.da] : L(() => 1), kassen: K.kassen ? [...K.kassen] : L(() => start), sof: L(i => [...(K.sof?.[i] || [])]), topf: K.topf || 0 }; this.wer = -1; this.ich = 0;
-    const feld = (k, l) => Object.defineProperty(this, k, { get: () => this.ko[l][this.am()], set: v => { this.ko[l][this.am()] = v; }, configurable: true, enumerable: true }); feld('coins', 'kassen'); feld('held', 'held'); feld('sof', 'sof');
+    this.ko = { n, held: [...K.held], da: K.da ? [...K.da] : L(() => 1), kassen: K.kassen ? [...K.kassen] : L(() => start), sof: L(i => [...(K.sof?.[i] || [])]), jok: L(i => [...(K.jok?.[i] || [])]), topf: K.topf || 0 }; this.wer = -1; this.ich = 0;
+    const feld = (k, l) => Object.defineProperty(this, k, { get: () => this.ko[l][this.am()], set: v => { this.ko[l][this.am()] = v; }, configurable: true, enumerable: true }); feld('coins', 'kassen'); feld('held', 'held'); feld('sof', 'sof'); feld('jok', 'jok');
   },
   am() { return this.wer < 0 ? this.ich : this.wer; },
   // Darf der Handelnde diesen Affen steuern? Wer gerade weg ist, dessen Affen übernehmen die anderen

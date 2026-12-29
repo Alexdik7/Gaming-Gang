@@ -8,6 +8,7 @@ import { WISSEN, KURSE, ALT_C, levelOf, lvEp, LEVEL_NUSS, RUNDE_NUSS, MAXL } fro
 import { karteOf, fuerLevel, zieh } from './sofort.js';
 import { epTeil, SOFORT_AB, SOFORT_JE } from './frei.js';
 import { ZIELE, KNIFFE, FIGUREN } from './erfolge.js';
+import { JOKER, JOKER_START } from './joker.js';
 export const epRunde = r => r <= 20 ? 20 + 20 * r : r <= 50 ? 420 + 40 * (r - 20) : 1620 + 90 * (r - 50);
 const F = [.3, .7, 1.2, 2, 2.6];   // EP je Münze des Ausbaus, Stufe 1 bis 5
 // Der Titan ist sehr teuer und bekäme sonst unerreichbare Preise
@@ -18,6 +19,7 @@ export class Profil {
     this.wis = new Set((d?.wis || []).filter(k => WISSEN[k])); this.nuss = d?.nuss | 0; this.med = 0; /* Medaillen, kommen aus save.won */ this.alt = !!d && d.sp == null; this.sp = d?.sp ?? this.bisher(); if (this.alt) this.nuss = LEVEL_NUSS * (this.level - 1); this.zuletzt = { sp: 0, stieg: 0, nuss: 0, sof: [] };
     // hel = freigekaufte Helden, sof = Sofort-Affen (Karte → Anzahl), frisch = noch nicht angesehen, ein = in offenen Partien aufgestellt
     this.v17 = !!d && !(d.v >= 2); this.v18 = !!d && !(d.v >= 3); this.hel = new Set((d?.hel || []).filter(k => HEROES[k])); this.sof = {}; for (const k in d?.sof || {}) if (karteOf(k) && d.sof[k] > 0) this.sof[k] = d.sof[k] | 0; this.frisch = new Set((d?.frisch || []).filter(k => this.sof[k])); this.ein = { ...d?.ein };
+    this.jok = {}; for (const k in d?.jok || JOKER_START) if (JOKER[k] && (d?.jok || JOKER_START)[k] > 0) this.jok[k] = (d?.jok || JOKER_START)[k] | 0; this.jein = { ...d?.jein };   // Joker im Vorrat und die in laufenden Partien eingesetzten
     this.kos = new Set((d?.kos || []).filter(k => KOST[k])); this.an = new Set((d?.an || []).filter(k => this.kos.has(k)));
     // wahl = offene Entscheidungen aus „Qual der Wahl“: [Karte in der Sammlung, Karte zum Tauschen]
     this.wahl = (d?.wahl || []).filter(([a, b]) => this.sof[a] && karteOf(b));
@@ -31,6 +33,13 @@ export class Profil {
   held(id) { return !HEROES[id]?.nuss || this.hel.has(id); }
   kauf(id) { const c = HEROES[id]?.nuss; if (!c || this.hel.has(id) || this.nuss < c) return false; this.nuss -= c; this.hel.add(id); return true; }
   // ───── Sofort-Affen ─────
+  // ───── Joker ─────
+  get joker() { let n = 0; for (const k in this.jok) n += this.jok[k]; return n; }
+  jDazu(k, n = 1) { this.jok[k] = (this.jok[k] || 0) + n; }
+  jKauf(k) { const c = JOKER[k]?.c; if (!c || this.nuss < c) return false; this.nuss -= c; this.jDazu(k); return true; }
+  jNimm(k, map) { if (!this.jok[k]) return false; if (!--this.jok[k]) delete this.jok[k]; if (map) (this.jein[map] ||= []).push(k); return true; }
+  // Wie bei den Sofort-Affen: Bricht die App mitten in der Runde ab, kommt zurück, was der gespeicherte Stand noch nicht kennt
+  jGleich(map, da = []) { const L = [...da], z = (this.jein[map] || []).filter(k => { const i = L.indexOf(k); if (i < 0) return true; L.splice(i, 1); return false; }); for (const k of z) if (JOKER[k]) this.jDazu(k); if (da.length) this.jein[map] = [...da]; else delete this.jein[map]; return z.length; }
   get karten() { let n = 0; for (const k in this.sof) n += this.sof[k]; return n; }
   gib(sel, rnd) { const k = zieh(sel, this.sof, rnd); this.dazu(k); if (this.wis.has('v42')) { const b = zieh(sel, { ...this.sof, [k]: 1 }, rnd); if (b !== k) this.wahl.push([k, b]); } return k; }
   // Qual der Wahl: andere(k) = womit sich die Karte tauschen lässt, tausch(k) tauscht und liefert die neue, fertig() schließt die Wahl ab
@@ -71,5 +80,5 @@ export class Profil {
   // Was in einer laufenden Partie schon steht, ist offen (Stände von vor v0.5.0). Sofort-Affen schalten nichts frei.
   erbe(w) { let neu = false; const nimm = (ty, L) => { const A = this.auf[ty] ||= [0, 0, 0]; L.forEach((n, p) => { if (n > A[p]) { A[p] = n; neu = true; } }); }; for (const t of w.towers) if (t.end) nimm(FORMS[t.type].from, [5, 5, 5]); else if (!t.hero && !t.sof && Math.max(...t.tiers)) nimm(t.type, t.tiers); return neu; }
   alles() { for (const ty in TOWERS) this.auf[ty] = [5, 5, 5]; for (const k in HEROES) this.hel.add(k); return this; }
-  daten() { return { v: 3, ep: this.ep, auf: this.auf, sp: this.sp, nuss: this.nuss, wis: [...this.wis], hel: [...this.hel], sof: this.sof, frisch: [...this.frisch], ein: this.ein, ...(this.wahl.length ? { wahl: this.wahl } : {}), ...(this.za ? { za: this.za, erf: this.erf, abz: this.abz, fig: this.fig } : {}), ...(this.kos.size ? { kos: [...this.kos], an: [...this.an] } : {}) }; }
+  daten() { return { v: 3, ep: this.ep, auf: this.auf, sp: this.sp, nuss: this.nuss, wis: [...this.wis], hel: [...this.hel], sof: this.sof, frisch: [...this.frisch], ein: this.ein, jok: this.jok, jein: this.jein, ...(this.wahl.length ? { wahl: this.wahl } : {}), ...(this.za ? { za: this.za, erf: this.erf, abz: this.abz, fig: this.fig } : {}), ...(this.kos.size ? { kos: [...this.kos], an: [...this.an] } : {}) }; }
 }
