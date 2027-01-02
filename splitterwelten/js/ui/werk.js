@@ -2,7 +2,7 @@
 import { S, ID, GRUPPEN } from '../data/blocks.js';
 import { I, D, REZEPTE, RGRUPPEN, GR, GRN, SCHMELZ, BRENN, GARZEIT } from '../data/dinge.js';
 import { habe, wieOft, werke, nimmWeg } from '../sim/regeln.js';
-import { bildVon } from './hud.js'; import { WIRK } from '../data/hof.js'; import { ton } from '../audio.js'; import { DorfFenster } from './dorf.js'; import { MagieFenster } from './magie.js'; import { TechnikFenster } from './technik.js';
+import { bildVon } from './hud.js'; import { WIRK } from '../data/hof.js'; import { ton } from '../audio.js'; import { DorfFenster } from './dorf.js'; import { MagieFenster } from './magie.js'; import { GlutFenster } from './glut.js'; import { TechnikFenster } from './technik.js';
 const $ = s => document.querySelector(s), img = (id, t = '') => `<img src="${bildVon(id)}" alt="${t}">`, erste = k => ID[k[0] === '#' ? GR[k][0] : k];
 export class Fenster {
   constructor(spiel) { this.s = spiel; this.gr = 'alle'; this.rg = 'alle'; this.r = null; }
@@ -44,4 +44,5 @@ export class Fenster {
 }
 for (const k in MagieFenster) { if (k in Fenster.prototype) throw Error('Name doppelt: ' + k); Fenster.prototype[k] = MagieFenster[k]; }
 for (const k in TechnikFenster) { if (k in Fenster.prototype) throw Error('Name doppelt: ' + k); Fenster.prototype[k] = TechnikFenster[k]; }
+for (const k in GlutFenster) { if (k in Fenster.prototype) throw Error('Name doppelt: ' + k); Fenster.prototype[k] = GlutFenster[k]; }
 for (const k in DorfFenster) { if (k in Fenster.prototype) throw Error('Name doppelt: ' + k); Fenster.prototype[k] = DorfFenster[k]; }

@@ -6,7 +6,7 @@ const $ = s => document.querySelector(s), key = (x, y, z) => x + ',' + y + ',' +
 const M = {
   magieBau() { this.mb = new MagieBild(this); this.zk = []; this.zwT = 0; },
   magieStart() { const w = this.w, m = this.p.magie ||= {}; m.m ??= 40; m.st ||= {}; m.wz ||= {}; w.tore ||= {}; this.zk = []; this.zwT = this.zeit; this.satzT = this.sanft = 0; this.ank = null; this.mb?.leer(); $('#sog').classList.remove('an'); },
-  magieWelt() { return { tore: this.w.tore || {}, regen: this.w.regen || 0 }; },
+  magieWelt() { return { ...this.glutWelt(), tore: this.w.tore || {}, regen: this.w.regen || 0 }; },
   regnet() { return (this.w?.regen || 0) > (this.w?.zeit || 0); },
   // ---- Der Stab in der Hand ----
   rune() { const d = this.hud.ding; if (!d?.stab) return ''; const l = runenIm(this.p, d.id, this.frei); return l.includes(this.p.magie.i) ? this.p.magie.i : l[0] || ''; },
@@ -66,18 +66,19 @@ const M = {
     else if (m.a === 'wachs') { for (const k in w.felder || {}) { const [x, y, z] = k.split(',').map(Number); if (Math.abs(x - m.x) < 6 && Math.abs(z - m.z) < 6 && Math.abs(y - m.y) < 5) { w.felder[k][0] = Math.min(1, w.felder[k][0] + .335); this.spritz(x + .5, y + .4, z + .5, [0x8fe07a, 0xd6ffb0], 2, .4); } } for (const k in w.setz || {}) { const [x, y, z] = k.split(',').map(Number); if (Math.abs(x - m.x) < 7 && Math.abs(z - m.z) < 7 && Math.abs(y - m.y) < 5) w.setz[k][0] = -9; } this.fk = null; this.ft = this.seT = 0; }
     else if (m.a === 'lock') { const n = this.herde.ruft(m, 34, 24); this.sagAn(wer, n ? `${n} ${n === 1 ? 'Tier hört' : 'Tiere hören'} dich.` : 'Niemand in der Nähe hört dich.'); }
     else if (m.a === 'regen') { w.regen = w.zeit + REGEN / TAG; this.fk = null; this.alle({ t: 'zb', was: 'regen', bis: w.regen }); }
+    else if (m.a === 'offen' || m.a === 'ruf') this.glutTun(wer, m);
     else if (m.a === 'tor' && w.tore[m.k]) { w.tore[m.k] = String(m.n).slice(0, 18) || 'Torstein'; this.toreMeld(); }
   },
-  magieDa(m) { if (m.was === 'zeig') this.zeige(m.m, 1); else if (m.was === 'regen') this.w.regen = m.bis; else if (m.was === 'tore') { this.w.tore = m.d; this.toreBild(); } },
+  magieDa(m) { if (m.was === 'zeig') this.zeige(m.m, 1); else if (m.was === 'regen') this.w.regen = m.bis; else if (m.was === 'glut') { this.w.welten = m.welten; this.w.opfer = m.opfer; if (this.menue.art === 'anker') this.fenster.anker(); } else if (m.was === 'tore') { this.w.tore = m.d; this.toreBild(); } },
   toreMeld() { this.alle({ t: 'zb', was: 'tore', d: this.w.tore }); this.toreBild(); },
   toreBild() { if (this.menue.art === 'tore' && document.activeElement?.tagName !== 'INPUT') this.fenster.tore(); },
   magieMerk(l) { const T = this.w?.tore; if (!T) return; let neu = 0; for (const [x, y, z, v] of l) { const k = key(x, y, z), da = stoff(v) === ID.torstein; if (da && !T[k]) { let n = 1; while (Object.values(T).includes('Torstein ' + n)) n++; T[k] = 'Torstein ' + n; neu = 1; } else if (!da && T[k]) { delete T[k]; neu = 1; } } if (neu) this.toreMeld(); },
   // ---- Reisen ----
-  reise(k) { const p = this.p, [x, y, z] = k.split(',').map(Number); if (p.reit) { this.hud.sag('Dein Reittier wartet hier auf dich.', 3000); this.absitzen(); } if (p.fahr) this.aussteigen(1); p.sitz = p.lift = null; p.flug = false; this.hilfe(null); this.rundum('tor'); Object.assign(p, { x: x + .5, y: y + 1.02, z: z + .5, vx: 0, vy: 0, vz: 0, landung: 0 }); this.ank = { x, y, z, t: 0 }; this.unv = 3; this.satzT = 0; this.camP = null; $('#sog').classList.add('an'); this.welt.mitte(p.x, p.z); this.tat('reise'); },
+  reise(k, n) { const p = this.p, [x, y, z] = k.split(',').map(Number); if (p.reit) { this.hud.sag('Dein Reittier wartet hier auf dich.', 3000); this.absitzen(); } if (p.fahr) this.aussteigen(1); p.sitz = p.lift = null; p.flug = false; this.hilfe(null); this.rundum('tor'); Object.assign(p, { x: x + .5, y: y + 1.02, z: z + .5, vx: 0, vy: 0, vz: 0, landung: 0 }); this.ank = { x, y, z, t: 0, n }; this.unv = 3; this.satzT = 0; this.camP = null; $('#sog').classList.add('an'); this.welt.mitte(p.x, p.z); if (!n) this.tat('reise'); },
   ankommen(dt) {
     const A = this.ank, p = this.p, W = this.welt; A.t += dt; p.vx = p.vy = p.vz = 0; p.x = A.x + .5; p.y = A.y + 1.02; p.z = A.z + .5; this.unv = 2; if (A.t < .5 || !W.da(A.x, A.z) || !W.da(A.x + 3, A.z) || !W.da(A.x - 3, A.z) || !W.da(A.x, A.z + 3) || !W.da(A.x, A.z - 3)) return; let o = null;
     for (let r = 1; r < 4 && !o; r++) for (const h of [0, 1, -1]) for (let a = -r; a <= r && !o; a++) for (let b = -r; b <= r && !o; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; const q = [A.x + a, A.y + h, A.z + b]; if (fest(W.hol(q[0], q[1] - 1, q[2])) && passt(W.hol, q[0] + .5, q[1] + .01, q[2] + .5) && S[stoff(W.hol(...q))]?.art !== 'wasser') o = q; }
-    if (o) { p.x = o[0] + .5; p.y = o[1] + .01; p.z = o[2] + .5; } else if (!passt(W.hol, p.x, p.y, p.z)) this.wacht = 1; this.ank = null; $('#sog').classList.remove('an'); this.rundum('tor'); const n = this.w.tore[key(A.x, A.y, A.z)]; if (n) this.hud.ort(n); else this.hud.sag('Dieser Torstein steht nicht mehr.'); this.sichern();
+    if (o) { p.x = o[0] + .5; p.y = o[1] + .01; p.z = o[2] + .5; } else if (!passt(W.hol, p.x, p.y, p.z)) this.wacht = 1; this.ank = null; $('#sog').classList.remove('an'); this.rundum('tor'); const n = A.n || this.w.tore[key(A.x, A.y, A.z)]; if (n) this.hud.ort(n); else this.hud.sag('Dieser Torstein steht nicht mehr.'); this.sichern();
   },
   // ---- Stofftausch: aus dem Fenster heraus ----
   tausche(t, neu) {
@@ -101,7 +102,7 @@ const M = {
     ladeMagie(this.p, dt, this.frei); this.hud.magie(); if (this.ank) this.ankommen(dt);
     if (this.zk.length) { const L = [...this.herde.l.filter(w => !w.bw && (w.nm == null || this.sl)), ...(this.ko?.kampf ? [...this.ko.mit.values()].map(m => m) : [])]; this.zk = this.zk.filter(k => { if (!this.welt.da(k.x, k.z)) return false; this.mb.spur(k, dt); const e = flieg(this.welt.hol, k, dt, L); if (e && !e.aus) this.einschlag(k, e); return !e; }); }
     const h = !!this.p.wirk.huelle; if (h !== this.huAn) { this.huAn = h; $('#sog').classList.toggle('huelle', h); }
-    const rg = this.regnet(); this.nass = (this.nass || 0) + ((rg ? 1 : 0) - (this.nass || 0)) * (1 - Math.exp(-dt * .8)); if (rg && (this.rgT = (this.rgT || 0) - dt) < 0) { this.rgT = .5; ton('regenlied'); }
+    const rg = this.regnet() && !this.imGlut(); this.nass = (this.nass || 0) + ((rg ? 1 : 0) - (this.nass || 0)) * (1 - Math.exp(-dt * .8)); if (rg && (this.rgT = (this.rgT || 0) - dt) < 0) { this.rgT = .5; ton('regenlied'); }
   },
   magieBild(dt) { this.mb.tick(dt); },
 };

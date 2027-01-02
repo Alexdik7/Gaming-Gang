@@ -130,7 +130,7 @@ export function netz(nachbarn, farbe) {
         const P = SEITE[f].e.map(e => { const p = [e[0] * 16, e[1] * (offen ? 14 : 16), e[2] * 16]; return [X + p[0], Y + p[1], Z + p[2], p[0], p[2], e]; });
         // Schaum an Ecken, die Land berühren
         const ufer = P.map(p => { const ex = p[5][0], ez = p[5][2]; let n = 0; for (const i of [ex - 1, ex]) for (const k of [ez - 1, ez]) { const w2 = R[a + i + k * W]; if (w2 !== v && w2 !== 0) n = 1; } return n * 255; });
-        wasser.viereck(P, 0, f, P.map(() => [SL[b < N ? b : a], BL[b < N ? b : a], 3]), [Math.min(255, t * 28), 0, 0], 0, ufer); }
+        wasser.viereck(P, 0, f, P.map(() => [SL[b < N ? b : a], BL[b < N ? b : a], 3]), [Math.min(255, t * 28), s.heiss ? 255 : 0, 0], 0, ufer); }
       continue;
     }
     if (form(v) || s.modell) {

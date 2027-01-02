@@ -15,6 +15,10 @@ Spielgefühl einer Blockwelt, aber eigener Name, eigene Wesen, Texturen, Figuren
 | Aufgabenbuch | führt durch die Story, lässt aber frei spielen |
 | Magie | volle Magie: Zauberstäbe, Runen, verzauberte Werkzeuge |
 | Andere Welten | Glutwelt, Himmelsinseln, Kristalltiefe, Versunkene Welt |
+| Weg in andere Welten | Selbst gebautes Tor: vier Säulen mit Licht, in der Mitte ein Weltenanker |
+| Gefahr in der Glutwelt | Spürbar härter, mit Eisen und gutem Essen zu schaffen |
+| Boss | Selbst rufen, mit Opfer, auch mehrmals |
+| Lava | Auf einem gezähmten Waran darüber reiten |
 | Mitspieler angreifen | aus, vom Gastgeber einschaltbar |
 | Nach dem Grundspiel | zuerst zu viert spielen |
 | Reiten | ja, mit Sattel: schneller und höher springen, kein Gepäck |
@@ -44,6 +48,6 @@ Maschinen (schneller Ofen, Erzspalter, der mehr aus Erz holt), Aufgabenbuch mit 
 5. ✅ v0.5.0 Farmen, Tiere, Zucht, Reiten, Kochen mit Wirkung
 6. ✅ v0.6.0 Aufgabenbuch mit Kapiteln, Ruinen mit Seiten, Bewohner mit Berufen, Handel, Wache
 7. ✅ v0.7.0 Maschinen und Kraft: Wasserrad, Windrad, Dampfkessel, Erzspalter, Hochofen, Sägewerk, Bohrer, Holzfäller, Förderbänder, Greifarm, Schalter, Geheimtüren, Loren, Aufzug, Setzlinge
-8. In fünf Teilen: 8a Magie ✅ (v0.8.0, dazu neues Aussehen der Oberfläche auf Nutzer-Wunsch), danach je Welt ein Teil mit Erzen, Wesen, Lebensräumen und Boss: 8b Glutwelt, 8c Himmelsinseln, 8d Kristalltiefe, 8e Versunkene Welt
+8. In fünf Teilen: 8a Magie ✅ (v0.8.0, dazu neues Aussehen der Oberfläche auf Nutzer-Wunsch), danach je Welt ein Teil mit Erzen, Wesen, Lebensräumen und Boss: 8b Glutwelt ✅ (v0.9.0), 8c Himmelsinseln, 8d Kristalltiefe, 8e Versunkene Welt
 
 Vom Nutzer nicht ausdrücklich bestätigt (Vorschläge): Einzelheiten zu Etappe 8. Vor dem Bau kurz per Auswahlfenster fragen.

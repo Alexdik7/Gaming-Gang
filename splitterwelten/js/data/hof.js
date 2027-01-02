@@ -26,6 +26,7 @@ export const WIRK = {
   huelle: ['Schutzhülle', 'Die nächsten Treffer prallen ab', '#6fe3d6', 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8'],
   feder: ['Schweben', 'Du sinkst sanft', '#e9f4ff', 'M20 4C11 4 6 9 5 19M20 4c0 8-4 12-12 12'],
   weit: ['Weite Hand', 'Du reichst viel weiter', '#f6b54a', 'M4 12h15M14 7l5 5-5 5M4 8v8'],
+  feuer: ['Feuerfest', 'Lava und Flammen tun dir nichts', '#ff9a3c', 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z'],
   glueck: ['Glück', 'Mehr aus Erz und Ernte', '#ffe27a', 'M12 3l2.500 6 6.500.5-5 4 1.700 6.500L12 16.500 6.300 20 8 13.500l-5-4L9.500 9z'],
 };
 // Gerichte von der Kochstelle: Kennung, Name, Gruppe, satt, heilt, Wirkung in Sekunden, Zutaten

@@ -15,7 +15,7 @@ float schatten(vec3 w,vec3 n){ if(uSchAn<.5) return 1.; vec4 q=uSchM*vec4(w+n*.0
 vec3 beleuchte(vec3 f,vec3 n,vec3 w,float sky,float feuer,float ao){ float s=sky*sky*(.35+.65*sky); float d=max(dot(n,uSonne),0.);
   vec3 l=uUmgeb*s*(.74+.26*n.y)*ao; l+=uSonnFarbe*d*smoothstep(.55,.95,sky)*schatten(w,n); l+=vec3(1.5,.86,.42)*pow(feuer,2.2)*1.25*mix(1.,ao,.6); l+=mix(vec3(.019,.022,.034),vec3(.52,.62,.8)*(.8+.2*n.y),uNacht*(1.-uTag*.8))*ao; return f*l; }
 vec3 nebel(vec3 c,vec3 w,float sky){ vec3 v=w-cameraPosition; float d=length(v); vec3 r=v/max(d,.001); float k=smoothstep(uWeit*.5,uWeit,length(v.xz)); k=1.-(1.-k)*exp(-d*.0022); vec3 h=himmel(vec3(r.x,max(r.y,.02),r.z)); h=mix(h,vec3(.012,.014,.024),uTief);
-  if(uUnter>.5){ k=1.-exp(-d*.085); h=vec3(.02,.13,.19)*(uTag*.9+.1); } return mix(c,h,k); }
+  if(uUnter>.5){ k=1.-exp(-d*.085); h=vec3(.02,.13,.19)*(uTag*.9+.1); if(uUnter>1.5){ k=1.-exp(-d*.9); h=vec3(1.3,.34,.05); } } return mix(c,h,k); }
 vec4 aus(vec3 c,float a){ c=c*(1.+c*.16)/(1.+c*.62)*1.28; return vec4(sqrt(max(c,0.)),a); }`;
 export function bildlagen() {
   const t = new THREE.DataArrayTexture(alle(), G, G, TEX.length); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -33,10 +33,12 @@ export function blockMaterial(tex) {
 }
 export function wasserMaterial() {
   return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: true, side: THREE.DoubleSide, uniforms: { ...U, uN: { value: NORM.map(n => V3(...n)) } },
-    vertexShader: `${kopf} varying float vD; uniform float uZeit; void main(){ vec4 w=modelMatrix*vec4(position,1.); w.y+=(sin(w.x*.9+uZeit*1.3)+sin(w.z*1.1-uZeit*1.1))*.03; vW=w.xyz; vN=uN[int(aI.y+.5)]; vS=aL.x/255.; vB=aL.y/255.; vA=aI.w/255.; vD=aC.r/255.; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `out vec4 o; varying vec3 vW,vN; varying float vS,vB,vA,vD; ${GL}
+    vertexShader: `${kopf} varying float vD,vL; uniform float uZeit; void main(){ vec4 w=modelMatrix*vec4(position,1.); vL=min(aC.g,1.); w.y+=(sin(w.x*.9+uZeit*1.3)+sin(w.z*1.1-uZeit*1.1))*mix(.03,.018,vL); vW=w.xyz; vN=uN[int(aI.y+.5)]; vS=aL.x/255.; vB=aL.y/255.; vA=aI.w/255.; vD=aC.r/255.; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `out vec4 o; varying vec3 vW,vN; varying float vS,vB,vA,vD,vL; ${GL}
+    float h2(vec2 p){ p=fract(p*vec2(.1031,.11369)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.)),f.x),f.y); }
     vec2 we(vec2 p){ vec2 g=vec2(0.); float a=.16; for(int i=0;i<4;i++){ vec2 d=vec2(cos(float(i)*2.1+.4),sin(float(i)*2.1+.4)); g+=d*cos(dot(p,d)*(1.3+float(i)*.9)+uZeit*(1.1+float(i)*.45))*a; a*=.72; } return g; }
-    void main(){ vec3 n=vN; if(vN.y>.5){ vec2 g=we(vW.xz); n=normalize(vec3(g.x*.42,1.,g.y*.42)); } vec3 v=normalize(cameraPosition-vW); float fr=.04+.96*pow(1.-clamp(abs(dot(n,v)),0.,1.),4.); vec3 r=reflect(-v,n); r.y=abs(r.y);
+    void main(){ if(vL>.5){ vec2 p=mod(vN.y>.5?vW.xz:vec2(vW.x+vW.z,vW.y*1.6+uZeit*.5),256.); p=floor(p*10.)/10.; vec2 q=p*.42+vec2(vn(p*.3+uZeit*.05),vn(p*.3+7.-uZeit*.04))*1.9; float a=vn(q+uZeit*.035),b=vn(q*2.7-uZeit*.06),k=a*.62+b*.38; float riss=1.-smoothstep(.0,.13,abs(k-.5)); float heiss=clamp(riss+smoothstep(.55,.8,a)*.7+vA*.35,0.,1.); vec3 c=mix(vec3(.17,.035,.02),vec3(1.25,.26,.03),smoothstep(.05,.5,heiss)); c=mix(c,vec3(2.1,1.05,.22),smoothstep(.55,1.,heiss)); c*=.9+.16*sin(uZeit*.8+a*9.); o=aus(nebel(c,vW,vS),1.); return; }
+      vec3 n=vN; if(vN.y>.5){ vec2 g=we(vW.xz); n=normalize(vec3(g.x*.42,1.,g.y*.42)); } vec3 v=normalize(cameraPosition-vW); float fr=.04+.96*pow(1.-clamp(abs(dot(n,v)),0.,1.),4.); vec3 r=reflect(-v,n); r.y=abs(r.y);
       vec3 fl=mix(vec3(.10,.42,.43),vec3(.012,.09,.17),smoothstep(.05,.9,vD)); vec3 c=beleuchte(fl,vec3(0.,1.,0.),vW,vS,vB,1.); float sh=schatten(vW,vec3(0.,1.,0.)); c=mix(c,himmel(r)*vS,fr*.8); c+=uSonnFarbe*pow(max(dot(r,uSonne),0.),180.)*1.7*sh*vS;
       float w=sin(vA*9.-uZeit*1.6+sin(vW.x*2.)*.7+sin(vW.z*2.3)*.7); float sch=smoothstep(.62,.95,vA+w*.13)*step(.5,vN.y); c=mix(c,beleuchte(vec3(.85,.93,.95),vec3(0.,1.,0.),vW,vS,vB,1.),sch*.75);
       o=aus(nebel(c,vW,vS),mix(.62+.3*smoothstep(.0,.6,vD),1.,max(fr,sch))); }` });
@@ -61,9 +63,11 @@ export class Himmel {
         // der zerbrochene Mond: drei Scherben, die auseinanderdriften
         vec3 r=normalize(cross(uMond,vec3(0.,0.,1.))),u=cross(r,uMond); vec2 m=vec2(dot(d,r),dot(d,u))/.075; if(dot(d,uMond)>0.&&length(m)<2.2){ float k=0.,sch=0.; for(int i=0;i<3;i++){ float a=float(i)*2.09+.5; vec2 e=vec2(cos(a),sin(a)); vec2 p=m-e*(.17+.05*float(i)); float g=dot(p,e); float w=acos(clamp(g/max(length(p),.001),-1.,1.)); float z=sin(length(p)*9.+float(i)*2.)*.06; if(length(p)<1.&&w<1.0+z){ k=1.; sch=.72+.28*texture(uRau,p*.35+float(i)*.3).r+p.x*.12; } } c=mix(c,vec3(.95,.97,.9)*sch,k*nacht); c+=vec3(.25,.32,.45)*exp(-length(m)*1.6)*nacht*.5; }
         if(d.y>.015){ vec2 p=d.xz/(d.y+.12)*.16; float w=uZeit*.0016; float n=texture(uRau,p*.55+w).r*.66+texture(uRau,p*1.9-w*1.4).r*.34; float k=smoothstep(.5,.72,n)*smoothstep(.015,.16,d.y); float n2=texture(uRau,p*.55+w+uSonne.xz*.02).r; vec3 wf=mix(uUmgeb*1.05,uUmgeb*.72+uSonnFarbe*.62,clamp(.55+(n-n2)*5.,0.,1.)); c=mix(c,wf,k*.86); }
-        c=mix(c,vec3(.02,.13,.19)*(uTag*.9+.1),uUnter); c=mix(c,vec3(.012,.014,.024),uTief*(1.-smoothstep(-.1,.4,d.y))*.9); o=aus(c,1.); }` });
+        c=mix(c,uUnter>1.5?vec3(1.3,.34,.05):vec3(.02,.13,.19)*(uTag*.9+.1),min(uUnter,1.)); c=mix(c,vec3(.012,.014,.024),uTief*(1.-smoothstep(-.1,.4,d.y))*.9); o=aus(c,1.); }` });
     this.o = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), this.m); this.o.frustumCulled = false; this.o.renderOrder = -10;
   }
+  // Über der Glutwelt steht immer dieselbe Dämmerung
+  glut() { const f = .94 + Math.sin(U.uZeit.value * .35) * .06; U.uSonne.value.set(.62, .5, .36).normalize(); U.uSonnFarbe.value.set(1.02 * f, .5 * f, .25 * f); U.uHimmel.value.set(.085, .03, .045); U.uRand.value.set(.5 * f, .16 * f, .065 * f); U.uUmgeb.value.set(.44, .31, .31); U.uTag.value = .42; this.m.uniforms.uMond.value.set(0, -1, 0); }
   // Tageszeit 0–1 (0 = Sonnenaufgang, .25 = Mittag, .5 = Sonnenuntergang)
   zeit(t, nass = 0) {
     const a = t * Math.PI * 2, s = V3(Math.cos(a), Math.sin(a), .36).normalize(), L = (x, y, k) => x + (y - x) * k, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, M = (a, b, k) => a.map((x, i) => L(x, b[i], k));

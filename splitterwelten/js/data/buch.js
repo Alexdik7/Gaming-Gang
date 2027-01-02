@@ -1,7 +1,7 @@
 // Das Aufgabenbuch: Kapitel, Aufgaben und die Seiten aus den Ruinen.
 // Aufgabe: k = Kennung (nie ändern, steht im Spielstand), t = Titel, h = Hilfe, f(s) = erledigt?, z(s) = [Stand, Ziel] für die Anzeige, l = Lohn
 import { ID } from './blocks.js'; import { GR } from './dinge.js'; 
-const hat = (...k) => s => k.some(q => s.p.tat[ID[q]]), st = n => s => [1, 2, 3, 4, 5].slice(n - 1).some(i => s.p.tat[ID['hacke' + i]]), tat = k => s => !!s.p.tat[k], bau = k => s => !!s.p.tat['bau' + ID[k]];
+const hat = (...k) => s => k.some(q => s.p.tat[ID[q]]), st = n => s => [1, 2, 3, 4, 5, 6].slice(n - 1).some(i => s.p.tat[ID['hacke' + i]]), tat = k => s => !!s.p.tat[k], bau = k => s => !!s.p.tat['bau' + ID[k]];
 const leute = (s, n = 1) => (s.w.dorf?.b.length || 0) >= n, beruf = (s, k) => !!s.w.dorf?.b.some(r => k ? r.beruf === k : r.beruf), ruinen = s => Object.keys(s.p.buch.r).length, zahl = (f, n) => ({ f: s => f(s) >= n, z: s => [Math.min(n, f(s)), n] });
 export const KAPITEL = [
   { n: 'Auf festem Boden', t: 'Du bist auf einer Wiese aufgewacht, und der Himmel ist voller Bruchstücke. Niemand ist da, der dir etwas erklärt. Also fängst du mit dem an, was vor dir steht: einem Baum.', a: [
@@ -59,9 +59,26 @@ export const KAPITEL = [
     { k: 'seite12', t: 'Lies alle zwölf Seiten', h: 'Die letzten drei Seiten gehören zusammen.', ...zahl(s => s.p.buch.n, 12), weg: 1, l: [['splitter_d', 2]] },
     { k: 'dorf5', t: 'Fünf Bewohner', h: 'Ein Gasthof hat Platz für mehrere. Den Bauplan gibt es beim Händler.', ...zahl(s => s.w.dorf?.b.length || 0, 5), l: [['festmahl', 1]] },
     { k: 'herz', t: 'Stell einen Herzstein auf', h: 'Vier Weltensplitter, zwei Goldbarren, zwei Sonnenquarz und vier glatte Steine am Werktisch. In seinem Umkreis tauchen keine Nachtwesen mehr auf.', f: bau('herzstein'), l: [['harfe', 1]] }] },
+  { n: 'Wo der Stein brennt', t: 'Eines der vier großen Stücke fiel dorthin, wo der Stein brennt. Olm hat nie herausgefunden, wie man dort hinkommt. Aber auf dem letzten Blatt ist etwas gezeichnet: vier Säulen, vier Lichter, und in der Mitte ein Anker.', a: [
+    { k: 'ganker', t: 'Werke einen Weltenanker', h: 'Acht glatte Steine, vier Goldbarren, zwei Weltensplitter und vier Sonnenquarz am Werktisch unter „Magie“.', f: s => !!(s.p.tat[ID.anker] || s.p.tat['bau' + ID.anker]), l: [['quarz_d', 2]] },
+    { k: 'gtor', t: 'Öffne den Weg in die Glutwelt', h: 'Stell den Anker auf, baue ringsum vier Säulen und setz auf jede ein Licht. Aus welchen Steinen, entscheidest du. Dann brauchst du noch den Glutschlüssel.', f: s => !!s.w.welten?.glut, l: [['feuertee', 2]] },
+    { k: 'greise', t: 'Tritt durch dein Tor', h: 'Eisenwerkzeug und warmes Essen solltest du dabeihaben. Der alte Anker drüben bringt dich jederzeit nach Hause.', f: tat('glut'), l: [['fackel', 16]] },
+    { k: 'gwaran', t: 'Reite über einen Lavasee', h: 'Schlackenwarane mögen Schwefel und Feuerblumen. Ist einer zahm, leg ihm einen Sattel an. Lava macht ihm nichts aus.', f: tat('lavaritt'), l: [['glutkristall_d', 1]] },
+    { k: 'gwerk', t: 'Schmiede ein Glutwerkzeug', h: 'Gluteisen liegt im Glutstein. Schmilz es ein und verbinde es am Werktisch mit einem Splitterwerkzeug.', f: hat('hacke6', 'axt6', 'schaufel6', 'klinge6'), l: [['glut_b', 1]] },
+    { k: 'gseite', t: 'Lies vier Glutseiten', h: 'In den alten Schmieden stehen Lesesteine. Die erste Seite liegt gleich am alten Tor.', ...zahl(s => s.p.buch.g || 0, 4), weg: 1, l: [['glutkristall_d', 2]] },
+    { k: 'gboss', t: 'Weck den letzten Schmied', h: 'Folge der beleuchteten Straße vom alten Tor bis zum Krater. Der Amboss am Rand nimmt drei Glutkristalle. Komm ausgeruht und mit vollem Bauch.', f: tat('vulkor'), l: [['festmahl', 2]] }] },
 ];
 export const AUFGABEN = KAPITEL.flatMap((k, i) => k.a.map(a => ({ ...a, kap: i }))), AUFGABE = Object.fromEntries(AUFGABEN.map(a => [a.k, a]));
 // ---- Die Seiten: [wer, Text]. Gefunden werden sie immer in dieser Reihenfolge, egal in welcher Ruine ----
+// Aus der Glutwelt. Sie zählen getrennt (p.buch.g)
+export const GLUTSEITEN = [
+  ['Marte, Lehrling', 'Als das Stück vom Himmel fiel, dachten wir, es sei eine zweite Sonne. Es schlug einen Krater, und seitdem ist hier kein Feuer mehr ausgegangen. Dreißig Schmiede kamen, um es zu sehen. Meister Vulkor war der Erste unten.'],
+  ['Marte, Lehrling', 'Er sagt, man kann es wieder ganz machen. Ein Stück Herz ist auch nur ein Werkstück, sagt er, und jedes Werkstück wird fertig, wenn man nicht aufhört. Also hören wir nicht auf. Wir schlafen in Schichten.'],
+  ['Hauer Tjelk', 'Die Tiere haben sich schneller daran gewöhnt als wir. Die Warane laufen über die Lava, als wäre es ein Bach. Gib ihnen Schwefel, dann tragen sie dich hinüber. Ich habe so meine Familie ans andere Ufer gebracht. Wir kommen nicht zurück.'],
+  ['Marte, Lehrling', 'Heute sind die Letzten gegangen. Ich habe ihn gebeten mitzukommen. Er hat mich gar nicht gesehen. In seiner Brust ist eine Tür, die er selbst geschmiedet hat, und dahinter liegt das Herzstück. Dort ist es am wärmsten, sagt er. Dort wird es nicht kalt.'],
+  ['Marte, Lehrling', 'Er ist nicht böse. Er lässt nur nichts los, was noch nicht fertig ist. Nach jedem schweren Schlag muss er die Tür öffnen, sonst verbrennt er von innen. Wer ihm helfen will, muss genau dann da sein.'],
+  ['Marte, Lehrling', 'Ich lege diese Seiten in die alten Schmieden. Wer sie findet: Bring drei Kristalle zum Amboss. Er kommt immer, wenn ihm jemand Arbeit bringt. Und wenn es vorbei ist, sag ihm, dass es fertig ist. Das wollte er immer hören.'],
+];
 export const SEITEN = [
   ['Ysa, Glöcknerin', 'Falls jemand das liest: Hier stand eine Stadt. Ich habe ihre Glocke geläutet, morgens und abends, dreißig Jahre lang. Ich schreibe auf, was geschehen ist, und lege jede Seite an einen anderen Ort. Sie sollen nicht alle auf einmal verloren gehen.'],
   ['Ysa, Glöcknerin', 'Unter uns lag das Herz. So nannten wir es, weil es schlug, langsam, einmal am Tag. Es war ein Kristall, groß wie ein Berg, und er hielt das Land zusammen wie eine Hand voller Sand. Niemand hat das damals so gesagt. Wir fanden ihn nur schön.'],

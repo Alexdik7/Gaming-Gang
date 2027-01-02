@@ -10,6 +10,13 @@ export const WESEN = {
   splitterling: { name: 'Splitterling', boese: 1, b: .3, hh: .8, leben: 10, geh: 2.4, renn: 4.9, stoss: 3, beute: [['staub', 1, 3]] },
   hohlgaenger: { name: 'Hohlgänger', boese: 1, b: .34, hh: 2.3, leben: 26, geh: 1.5, renn: 3.1, stoss: 6, beute: [['kohle_d', 1, 3], ['eisen_d', 0, 1]] },
   speiling: { name: 'Speiling', boese: 1, b: .36, hh: 1, leben: 14, geh: 2, renn: 3.6, stoss: 3, beute: [['quarz_d', 0, 2], ['staub', 1, 2]] },
+  // Glutwelt. lava = läuft über Lava, fliegt = Höhe über dem Boden, panzer = panzerung() in sim/glut.js, schwer = Rückstoß, glut = Feuer schadet nicht, Frost umso mehr
+  schlackenwaran: { name: 'Schlackenwaran', b: .48, hh: 1.1, leben: 24, geh: 1.3, renn: 6, gruppe: [1, 3], wo: ['asche', 'schwefel', 'saeulen', 'lavasee'], beute: [['fleisch', 1, 2], ['schlacke', 1, 3]], zahm: 4, mag: ['schwefel_d', 'feuerblume'], gibt: ['schlacke', 2, 4, .4], sattel: [1, 9.4, 9.2], lava: 1, glut: 1 },
+  funkelmotte: { name: 'Funkelmotte', b: .2, hh: .4, leben: 2, geh: 1.6, renn: 4.6, gruppe: [3, 5], wo: ['glutwald', 'asche', 'tor'], beute: [['funken', 1, 2]], zahm: 2, mag: ['feuerblume', 'glutgras'], gibt: ['funken', 1, 2, .3], fliegt: 1.6, glut: 1 },
+  schlackling: { name: 'Schlackling', boese: 1, b: .44, hh: .9, leben: 20, geh: 2.2, renn: 9, stoss: 5, beute: [['schlacke', 1, 3], ['gluteisen_d', 0, 1]], panzer: 1, schwer: 2.5, glut: 1 },
+  aschgeist: { name: 'Aschgeist', boese: 1, b: .36, hh: 1.1, leben: 18, geh: 2.4, renn: 4.4, stoss: 4, beute: [['funken', 1, 3], ['schwefel_d', 0, 2]], fliegt: 3.4, glut: 1 },
+  obsidianer: { name: 'Obsidianwächter', boese: 1, b: .56, hh: 2.5, leben: 44, geh: 1.5, renn: 2.3, stoss: 9, beute: [['obsidian', 2, 4], ['glut_b', 0, 1], ['glutkristall_d', 1, 1]], panzer: 1, schwer: 1, glut: 1 },
+  vulkor: { name: 'Vulkor, der letzte Schmied', boese: 1, boss: 1, b: .95, hh: 4.2, leben: 420, geh: 2.2, renn: 3.4, stoss: 7, beute: [['glutherz', 1, 1], ['glut_b', 5, 8], ['obsidian', 8, 14], ['splitter_d', 2, 4]], panzer: 1, schwer: 0, glut: 1 },
   bewohner: { name: 'Bewohner', mensch: 1, b: .28, hh: 1.75, leben: 20, geh: 2, renn: 4.7, beute: [] },
 };
 // Hof: zahm = so oft füttern, mag = Futter, gibt = [Ding, von, bis, Welttage, Hilfsmittel im Beutel], sattel = [Sitzhöhe über dem Boden, Tempo im Galopp, Sprungkraft]

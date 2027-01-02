@@ -3,7 +3,7 @@ import { S, ID, stoff } from '../data/blocks.js';
 import { FELD, NAMEN } from '../data/hof.js'; import { WESEN, MAX_ZAHM } from '../data/wesen.js';
 const abst = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // Wasser bis vier Felder weit, auch eine Stufe tiefer, oder ein Brunnen
-export function nassBei(hol, x, y, z) { for (let a = -4; a < 5; a++) for (let b = -4; b < 5; b++) { if (S[stoff(hol(x + a, y, z + b))]?.art === 'wasser' || S[stoff(hol(x + a, y - 1, z + b))]?.art === 'wasser' || stoff(hol(x + a, y + 1, z + b)) === ID.brunnen || stoff(hol(x + a, y, z + b)) === ID.brunnen) return true; } return false; }
+export function nassBei(hol, x, y, z) { for (let a = -4; a < 5; a++) for (let b = -4; b < 5; b++) { if (stoff(hol(x + a, y, z + b)) === ID.wasser || stoff(hol(x + a, y - 1, z + b)) === ID.wasser || stoff(hol(x + a, y + 1, z + b)) === ID.brunnen || stoff(hol(x + a, y, z + b)) === ID.brunnen) return true; } return false; }
 export function scheucheBei(hol, x, y, z) { for (let a = -6; a < 7; a++) for (let b = -6; b < 7; b++) for (let c = -1; c < 2; c++) if (stoff(hol(x + a, y + c, z + b)) === ID.scheuche_u) return true; return false; }
 export const stufe = p => p >= 1 ? 3 : Math.floor(p * 3 + 1e-6);
 // e = [Fortschritt 0–1, letzte Weltzeit]. Holt auch lange Abwesenheit nach, liefert die Stufe

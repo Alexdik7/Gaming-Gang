@@ -15,8 +15,8 @@
 
 ## Prüfen
 - `node --test splitterwelten/tools/test*.mjs`
-- `TEIL=a|b|c|d|e|f|g|h|i|j node splitterwelten/tools/e2e.cjs [Bildordner]` höchstens drei gleichzeitig starten (je unter 1 min, eigener Server)
-- `TEIL=a|b|c|d node splitterwelten/tools/e2e-mit.cjs [Bildordner]`: zwei bis drei Spieler im selben Browser (`?net=local&als=Name`). Mit `PEER=9100` läuft dasselbe über echtes WebRTC; dafür in einem Hilfsordner `npm i peer` und `npx peerjs --port 9100 --host 127.0.0.1`. Nach Änderungen an der Leitung IMMER auch so prüfen.
+- `TEIL=a|…|p node splitterwelten/tools/e2e.cjs [Bildordner]` höchstens drei gleichzeitig starten (je unter 1 min, eigener Server)
+- `TEIL=a|…|g node splitterwelten/tools/e2e-mit.cjs [Bildordner]`: zwei bis drei Spieler im selben Browser (`?net=local&als=Name`). Mit `PEER=9100` läuft dasselbe über echtes WebRTC; dafür in einem Hilfsordner `npm i peer` und `npx peerjs --port 9100 --host 127.0.0.1`. Nach Änderungen an der Leitung IMMER auch so prüfen.
 - Adresse mit `?test` hält die Zeit an, `SPW.schritt(.05)` rechnet weiter. Am Rechner: WASD, Maus, 1–7, E Beutel, F Form, V Blick.
 
 ## Stolperfallen
@@ -81,6 +81,17 @@ Ablauf: Wanderstab am Werktisch → Runentisch → Leere Rune → Zauber-Rune �
 - Zu mehreren: Wer zaubert, rechnet Flug und Treffer; Schaden, Felder, Lockruf, Regen und Torsteine ändert nur der Gastgeber (`magieTun`, Nachricht `magie` hin, `zb` zurück). Zauber verletzen Mitspieler nur, wenn der Gastgeber es erlaubt, zahme Tiere nur beim Schleichen.
 - Neuer Zauber: Eintrag in `RUNEN`, Methode `z_<k>`, Ton in `audio.js`, Farben in `FARBEN` (render/magie.js). Neue Stoffe immer ganz ans Ende von `blocks.js`, auch hinter die `_aus`-Lampen, sonst verrutschen alte Spielstände.
 - Prüfen: `tools/test7.mjs`, e2e `TEIL=m|n`, zu zweit `TEIL=f`.
+
+## Glutwelt (v0.9.0)
+- Andere Welten liegen im selben Koordinatenraum weit draußen (`js/data/welten.js`: `GLUT` um x 20480, `weltVon(x, z)`). Bauen, Speichern, Kisten und Mitspielen gelten dort ohne Sonderfall. Neue Welt: eigener Platz in `weltVon`, Eintrag in `WELTEN`, eigener Generator wie `js/world/glut.js` mit `saeule`, `stueck`, `ruineBei`, `ruineNah`, verteilt in `js/world/gen.js`.
+- Tor: `torPruef(hol, x, y, z)` sucht vier Säulen schräg um den Weltenanker (Abstand 2 bis 4, mindestens zwei hoch, obenauf ein Licht über 9). Offene Wege `w.welten`, Glutschlüssel einmal für alle. `anker_alt` geht immer. Zurück kommt man an `p.anker`, den eigenen Anker.
+- Ablauf in `js/glut.js` (Reise, Himmel, Lava, Geysir, Amboss, Bosszeile), Nachrichten laufen über `magieBitte` und `glutTun`, Anzeige bei Gästen über `{ t: 'zb', was: 'glut' }`.
+- Lava hat `art: 'wasser'` und `heiss: 1`. Wer „Wasser“ meint (Feld, Löschen, Ertrinken), fragt `ID.wasser`. Der Schlackenwaran und sein Reiter bewegen sich mit `lavaFest(hol)` (koerper.js). Wer in der Lava fällt, findet sein Bündel am letzten Ufer (`this.ufer`).
+- Wesen `js/sim/glut.js` (je Art eine Funktion, `panzerung()` entscheidet, was von einem Treffer durchkommt, `glutAuftauchen`), Aussehen `js/render/glutwesen.js`. Merkmale in `wesen.js`: `glut` (kein Verbrennen am Tag, Feuer schwach, Frost stark), `lava`, `fliegt`, `panzer`, `schwer`, `boss`. Für Glutwesen ist immer Dämmerung (`tagBei`).
+- Vulkor: `rufBoss`, Zustände erwacht, jagt, hammer, offen, wurf, ruft. Schaden nur bei `offen` ganz. Druckwelle `welle()`: wer springt, bleibt heil. Mehr Leben je Spieler (`VULKOR.mehr`). Das Opfer bleibt auf dem Amboss, bis er besiegt ist (`w.opfer`). Stärke messen: `node tools/kampf.mjs [Wucht] [Anteil Patzer] [Spieler]`.
+- Glutseiten zählen getrennt (`p.buch.g`, `GLUTSEITEN`).
+- Prüfen: `tools/test8.mjs`, e2e `TEIL=o|p`, zu zweit `TEIL=g`.
+- Teile einzeln starten: `TEIL=jk` und zu zweit `TEIL=cd` in einem Lauf scheitern seit v0.8.0 je an einer Stelle (Wasserrad, Bett beim Gast), weil der zweite Teil den Spielstand des ersten erbt. Einzeln bestehen alle.
 
 ## Aussehen (v0.8.0)
 Alle Flächen kommen aus dem letzten Block von `css/style.css`: `--pa` Schieferfläche, `--ka` Messingkante, `--gold` Hauptknopf, `--fa` gemeißeltes Fach. Der Block ändert nur Farbe und Licht, keine Maße, darum bleiben die Fensterprüfungen gültig. Neue Bauteile damit bauen, keine eigenen Farben erfinden. Der Bau-Knopf zeigt Würfel, Hand oder Rune (`hud.knopf`). Beim Verlassen bekommt die Welt ein Bild (`w.bild`, `foto()` in main.js).

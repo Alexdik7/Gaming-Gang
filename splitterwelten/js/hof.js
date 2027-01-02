@@ -79,7 +79,7 @@ const M = {
   },
   // Tempo und Sprungkraft aus Reittier und Gerichten; w sind die Wünsche für bewege()
   kraefte(w, e) {
-    const p = this.p, k = p.wirk || {}; if (p.reit) { const r = this.reitTier(); if (e.ab || !r || r.tot) { this.absitzen(!r || r.tot); return; } const g = WESEN[r.art].sattel; w.ab = false; this.sl = false; w.v = e.lauf ? g[1] : g[1] * .6; w.satz = g[2]; w.lauf = e.lauf; return; }
+    const p = this.p, k = p.wirk || {}; if (p.reit) { const r = this.reitTier(); if (e.ab && r && !r.tot && this.aufLava && stoff(this.welt.hol(Math.floor(p.x), Math.floor(p.y - .1), Math.floor(p.z))) === ID.lava) { e.ab = 0; if (!(this.labT > this.zeit)) { this.labT = this.zeit + 3; this.hud.sag('Hier unten ist Lava. Reite erst ans Ufer.'); } } if (e.ab || !r || r.tot) { this.absitzen(!r || r.tot); return; } const g = WESEN[r.art].sattel; w.ab = false; this.sl = false; w.v = e.lauf ? g[1] : g[1] * .6; w.satz = g[2]; w.lauf = e.lauf; return; }
     if (k.flink && !p.flug && !p.nass && !e.ab) w.v = (w.lauf ? SP.lauf : SP.geh) * 1.35; if (k.sprung) w.satz = 10.4;
   },
   reitBild() {

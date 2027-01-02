@@ -16,6 +16,8 @@ function schieb(hol, p, a, d) {                    // eine Achse bewegen, liefer
   p['xyz'[a]] += w; return Math.abs(w - d) > 1e-7;
 }
 export const passt = (hol, x, y, z, k = {}) => { mass(k); return !trifft(hol, x, y, z); };
+// wer Lava als festen Boden erlebt (Schlackenwaran und sein Reiter)
+export const lavaFest = hol => (x, y, z) => { const v = hol(x, y, z); return v === ID.lava ? ID.obsidian : v; };
 // p: x y z vx vy vz boden, e: { x, z } Wunschrichtung (Welt), sprung, ab, flug, lauf, auto
 export function bewege(hol, p, e, dt) {
   mass(p);
@@ -24,7 +26,7 @@ export function bewege(hol, p, e, dt) {
   const zx = n ? e.x * v : 0, zz = n ? e.z * v : 0, k = 1 - Math.exp(-dt * (p.flug ? 7 : p.boden ? 14 : inW ? 5 : 4)); p.vx += (zx - p.vx) * k; p.vz += (zz - p.vz) * k;
   const lt = !p.flug && !inW && S[stoff(hol(Math.floor(p.x), Math.floor(p.y + .05), Math.floor(p.z)))]?.leiter; p.leiter = !!lt;
   if (lt) { p.vy = e.sprung || (n > .3 && p.klemm) ? 3.1 : e.ab ? 0 : n > .3 && p.boden ? 0 : Math.max(-2.6, p.vy - SP.g * dt); }
-  else if (p.flug) p.vy += ((e.sprung ? 8 : e.ab ? -8 : 0) - p.vy) * (1 - Math.exp(-dt * 9));
+  else if (p.flug) p.vy += ((e.vy ?? (e.sprung ? 8 : e.ab ? -8 : 0)) - p.vy) * (1 - Math.exp(-dt * 9));
   else if (inW) { p.vy += ((e.sprung ? 3.6 : e.ab ? -3.2 : -.9) - p.vy) * (1 - Math.exp(-dt * 5)); }
   else { p.vy = Math.max(e.fall ?? -42, p.vy - SP.g * dt); if (e.sprung && p.boden) { p.vy = e.satz || SP.sprung; p.boden = false; p.sprang = 1; } }
   const war = p.boden, vy0 = p.vy, x0 = p.x, z0 = p.z, y0 = p.y;
