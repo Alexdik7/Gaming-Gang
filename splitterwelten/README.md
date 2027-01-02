@@ -1,4 +1,4 @@
-# Splitterwelten v0.7.0
+# Splitterwelten v0.8.0
 
 3D-Blockwelt fürs iPhone im Querformat. Plan und Entscheidungen: `docs/PLAN.md`.
 
@@ -33,7 +33,7 @@
 - Glieder der Figur: nach vorn ist positives `rotation.x`.
 
 ## Bekannte Grenzen
-v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.7.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
+v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.8.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
 
 ## Bau-Paket (v0.4.0)
 - Eine Zelle ist weiter EINE Zahl (Stoff | Form | Lage). 15 Formen in `FORMEN`, Möbel sind Stoffe mit `art: 'modell'`: Kästen `modell`, Halt `an` ('wand', 'decke', 'boden'), Benutzen `nutz` ('sitz', 'kiste', 'matte', 'klappe', 'tuer'), zweite Hälfte `paar`. Zweiteiliges immer über `partner(v)` setzen, räumen und prüfen, nie mit festen Kennungen.
@@ -72,3 +72,15 @@ v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.7.0 dort noch u
 - Bewegliche Teile stehen nicht im Kartennetz. Jede Art ist ein `InstancedMesh` mit Licht je Stück (`aO`). Neues Teil: Bauanleitung in `TEIL`, Ort in `male`. In `dinge` und Vorschaubildern zeigt `ZEIG.an` das volle Modell `voll`.
 - Technik-Handgriffe des Bauen-Knopfs liefert `technikTat`, ob ein Block benutzt oder weitergebaut wird `nutzVon`.
 - `hud.stoff` nennt den Platz im Gürtel auch dann, wenn nichts mehr da ist. Für „liegt wirklich in der Hand“ `hud.wahl` nehmen und mit 0 rechnen.
+
+## Magie (v0.8.0)
+Ablauf: Wanderstab am Werktisch → Runentisch → Leere Rune → Zauber-Rune → in den Stab setzen → Stab in die Hand, Bau-Knopf zaubert, Knopf links vom Gürtel (Taste R) wählt die Rune.
+- Zahlen und Texte nur in `js/data/magie.js` (`RUNEN` 14 Zauber, `STAEBE` drei Stäbe, `ZAUBER` Verzauberungen mit Preis je Stufe). Regeln ohne Bild in `js/sim/magie.js`, Spiel `js/magie.js` (ein Zauber = Methode `z_<k>`: nichts = gelungen, `false` = noch nicht bezahlen, Text = Grund, warum es nicht ging), Bild `js/render/magie.js`, Fenster `js/ui/magie.js`.
+- Stand am Spieler: `p.magie = { m Kraft, v Höchstwert, st: { Stab: [Runen] }, wz: { Werkzeug: { Zauber: Stufe } }, i gewählte Rune }`. Runen gehören also zur Stab-Art, Verzauberungen zum obersten Stück einer Werkzeug-Art. Über Kisten wandern sie nicht mit, und zerbricht das Stück, sind sie fort.
+- Welt: `w.tore` (Torsteine, gepflegt in `magieMerk`), `w.regen` (Ende in Tagen; alle Felder gelten so lange als nass).
+- Zu mehreren: Wer zaubert, rechnet Flug und Treffer; Schaden, Felder, Lockruf, Regen und Torsteine ändert nur der Gastgeber (`magieTun`, Nachricht `magie` hin, `zb` zurück). Zauber verletzen Mitspieler nur, wenn der Gastgeber es erlaubt, zahme Tiere nur beim Schleichen.
+- Neuer Zauber: Eintrag in `RUNEN`, Methode `z_<k>`, Ton in `audio.js`, Farben in `FARBEN` (render/magie.js). Neue Stoffe immer ganz ans Ende von `blocks.js`, auch hinter die `_aus`-Lampen, sonst verrutschen alte Spielstände.
+- Prüfen: `tools/test7.mjs`, e2e `TEIL=m|n`, zu zweit `TEIL=f`.
+
+## Aussehen (v0.8.0)
+Alle Flächen kommen aus dem letzten Block von `css/style.css`: `--pa` Schieferfläche, `--ka` Messingkante, `--gold` Hauptknopf, `--fa` gemeißeltes Fach. Der Block ändert nur Farbe und Licht, keine Maße, darum bleiben die Fensterprüfungen gültig. Neue Bauteile damit bauen, keine eigenen Farben erfinden. Der Bau-Knopf zeigt Würfel, Hand oder Rune (`hud.knopf`). Beim Verlassen bekommt die Welt ein Bild (`w.bild`, `foto()` in main.js).

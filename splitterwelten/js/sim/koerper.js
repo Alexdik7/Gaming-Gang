@@ -26,7 +26,7 @@ export function bewege(hol, p, e, dt) {
   if (lt) { p.vy = e.sprung || (n > .3 && p.klemm) ? 3.1 : e.ab ? 0 : n > .3 && p.boden ? 0 : Math.max(-2.6, p.vy - SP.g * dt); }
   else if (p.flug) p.vy += ((e.sprung ? 8 : e.ab ? -8 : 0) - p.vy) * (1 - Math.exp(-dt * 9));
   else if (inW) { p.vy += ((e.sprung ? 3.6 : e.ab ? -3.2 : -.9) - p.vy) * (1 - Math.exp(-dt * 5)); }
-  else { p.vy = Math.max(-42, p.vy - SP.g * dt); if (e.sprung && p.boden) { p.vy = e.satz || SP.sprung; p.boden = false; p.sprang = 1; } }
+  else { p.vy = Math.max(e.fall ?? -42, p.vy - SP.g * dt); if (e.sprung && p.boden) { p.vy = e.satz || SP.sprung; p.boden = false; p.sprang = 1; } }
   const war = p.boden, vy0 = p.vy, x0 = p.x, z0 = p.z, y0 = p.y;
   // Schleichen: nicht über Kanten fallen (wichtig beim Bauen)
   const kante = e.ab && war && !p.flug && !inW;

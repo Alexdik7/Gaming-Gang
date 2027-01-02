@@ -182,11 +182,16 @@ for (const [k, n, tx] of [['ziegel', 'Ziegelwand', 'ziegel'], ['mauer', 'Bruchst
 export const BAUMART = ['linde', 'bernstein', 'tanne', 'bluete', 'palme']; for (const [i, k] of BAUMART.entries()) neu('setz_' + k, 'Setzling: ' + ['Linde', 'Bernsteinbaum', 'Blautanne', 'Blütenbaum', 'Dünenpalme'][i], 'z_' + k, { ...kraut, baum: k, bleibt: 1 });
 // Lampen mit Schalter: zu jeder gehört eine dunkle
 export const DUNKEL = {}, HELL = {}; for (const k of ['laterne', 'papier', 'kuerbis_l', 'haengelampe', 'wandlampe', 'stehlampe', 'kronleuchter', 'klampe']) { const s = S[ID[k]], { modell, k: _, id: __, t, name, ...o } = s; neu(k + '_aus', name, t.map(i => TEX[i]).join(' '), { ...o, licht: 0, gr: '', gibt: k, ...(modell ? { modell: (a, b, c) => modell(a, b, c).map(x => x.slice(0, 7)) } : {}) }); DUNKEL[s.id] = ID[k + '_aus']; HELL[ID[k + '_aus']] = s.id; }
+// v0.8 Magie
+const gl8 = { ton: 'stein', gr: 'magie' };
+m('runentisch', 'Runentisch', 'tief', () => [q(2, 0, 2, 14, 3, 14, 'tief'), q(4, 3, 4, 12, 9, 12, 'glatt'), q(5.500, 4, 3.600, 10.500, 8, 12.400, 'azur'), q(3.600, 4, 5.500, 12.400, 8, 10.500, 'azur'), q(1, 9, 1, 15, 12, 15, 'tief'), q(1.500, 12, 1.500, 14.500, 12.600, 14.500, 'gold_bl'), q(3, 12.600, 3, 13, 13, 13, 'br_moor'), q(7, 13, 4, 9, 13.400, 12, 'splitter', 1), q(4, 13, 7, 12, 13.400, 9, 'splitter', 1), ...[[2, 2], [12.500, 2], [2, 12.500], [12.500, 12.500]].map(([a, b]) => q(a, 12.600, b, a + 1.500, 15.500, b + 1.500, 'splitter', 1))], { ...gl8, hart: 1.6, licht: 9, glut: 150, nutz: 'runen' });
+m('torstein', 'Torstein', 'glatt', () => [q(1, 0, 1, 15, 2, 15, 'tief'), q(2, 2, 5, 5, 14, 11, 'glatt'), q(11, 2, 5, 14, 14, 11, 'glatt'), q(1.500, 13, 4.500, 14.500, 16, 11.500, 'glatt'), q(5, 2, 7.500, 11, 13, 8.500, 'splitter', 1), q(7, 13.500, 4, 9, 15.500, 12, 'gold_bl'), q(3, 5, 4.700, 4, 11, 11.300, 'azur'), q(12, 5, 4.700, 13, 11, 11.300, 'azur')], { ...gl8, hart: 2, licht: 11, glut: 190, nutz: 'torstein' });
+m('schwebelicht', 'Schwebelicht', 'papier', () => [q(6.500, 6.500, 6.500, 9.500, 9.500, 9.500, 'papier', 1), q(7.200, 5.300, 7.200, 8.800, 10.700, 8.800, 'papier', 1), q(5.300, 7.200, 7.200, 10.700, 8.800, 8.800, 'papier', 1), q(7.200, 7.200, 5.300, 8.800, 8.800, 10.700, 'papier', 1)], { ton: 'glas', gr: '', hart: .15, licht: 14, glut: 235, durch: 1 });
 
 // Bilder, die nur in Möbeln vorkommen, gleich anmelden, sonst fehlen sie in den fertigen Bildlagen
 for (const s of S) if (s?.modell) for (const o of [false, true]) { s.modell(o, () => 0, 0); s.voll?.(o, () => 0, 0); }
 
-export const GRUPPEN = { natur: 'Natur', stein: 'Stein', holz: 'Holz', erz: 'Erze', pflanze: 'Pflanzen', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', technik: 'Technik', werk: 'Werkzeug', roh: 'Material', hof: 'Hof', essen: 'Essen' };
+export const GRUPPEN = { natur: 'Natur', stein: 'Stein', holz: 'Holz', erz: 'Erze', pflanze: 'Pflanzen', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', technik: 'Technik', magie: 'Magie', werk: 'Werkzeug', roh: 'Material', hof: 'Hof', essen: 'Essen' };
 // Bauformen: jeder Baustoff kann jede Form
 export const FORMEN = [
   ['block', 'Block'], ['platte', 'Platte'], ['schraege', 'Schräge'], ['treppe', 'Treppe'], ['saeule', 'Säule'], ['wand', 'Wandplatte'], ['klein', 'Kleiner Würfel'],

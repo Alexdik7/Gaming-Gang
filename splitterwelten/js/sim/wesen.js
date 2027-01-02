@@ -3,7 +3,7 @@
 import { H } from '../config.js';
 import { S, ID, stoff, form, lage as lageVon, fest } from '../data/blocks.js';
 import { WESEN, MAX_TIERE, MAX_BOESE } from '../data/wesen.js';
-import { bewege, strahl, passt } from './koerper.js'; import { HofTiere } from './hof.js'; import { DorfLeute } from './dorf.js';
+import { bewege, strahl, passt } from './koerper.js'; import { HofTiere } from './hof.js'; import { DorfLeute } from './dorf.js'; import { MagieTiere } from './magie.js';
 const boden = Math.floor, abst = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), drehZu = (a, b, k) => { let d = (b - a + Math.PI) % (Math.PI * 2); if (d < 0) d += Math.PI * 2; d -= Math.PI; return a + Math.max(-k, Math.min(k, d)); };
 const offenTuer = v => /^(tuer|klappe)$/.test(S[stoff(v)]?.nutz) && (lageVon(v) & 4), zu = v => fest(v) && !offenTuer(v), nass = v => S[stoff(v)]?.art === 'wasser';
 // kann hier jemand mit Höhe h stehen?
@@ -22,6 +22,7 @@ export function wegSuche(hol, a, b, h = 2, max = 420) {
 }
 export class Herde {
   constructor(hol, { licht = () => [1, 0], da = () => true, biom = () => 'wiese', zufall = Math.random } = {}) { Object.assign(this, { hol, licht, da, biom, r: zufall }); this.l = []; this.schuss = []; this.ev = []; this.nr = 1; this.uhr = 0; this.angriff = null; this.wegSuche = wegSuche; }
+  friedlich(w) { return !WESEN[w.art].boese && !WESEN[w.art].mensch; }
   neu(art, x, y, z) { const a = WESEN[art], w = { id: this.nr++, art, x, y, z, vx: 0, vy: 0, vz: 0, b: a.b, hh: a.hh, yaw: this.r() * 6.28, leben: a.leben, zu: 'ruht', t: 1 + this.r() * 3, boden: false, los: this.r() * 6.28, sicht: 0, wut: 0, hau: 0 }; this.l.push(w); return w; }
   hell(x, y, z, tag) { const [h, f] = this.licht(x, y, z); return Math.max(h * h * tag, f); }
   sieht(w, s, weit) { const d = Math.hypot(s.x - w.x, s.y - w.y, s.z - w.z); if (d > weit || s.tot) return false; const o = [w.x, w.y + w.hh * .85, w.z], q = [s.x - o[0], s.y + 1.3 - o[1], s.z - o[2]], l = Math.hypot(...q) || 1, t = strahl(this.hol, o, q.map(a => a / l), l); return !t || S[stoff(t.v)].art !== 'voll' && S[stoff(t.v)].art !== 'laub'; }
@@ -29,7 +30,7 @@ export class Herde {
   // ---- Einen Schritt für alle ----
   schritt(dt, L) {
     this.dt = dt; this.uhr += dt; this.tag = L.tag; this.sp = L.spieler; this.dz = Math.max(0, Math.min(1, (L.zeit ?? 0) - (this.zeitWar ?? L.zeit ?? 0))); this.zeitWar = L.zeit; if (this.angriff && (this.uhr > this.angriff.bis || !this.l.includes(this.angriff.w))) this.angriff = null;
-    for (const w of this.l) { if (w.tot) { w.tot += dt; continue; } if (w.nm != null) { this.hofUhr(w, dt); if (w.reiter != null) continue; } if (!this.da(w.x, w.z)) continue; this.denke(w, dt); }
+    for (const w of this.l) { if (w.tot) { w.tot += dt; continue; } if (w.nm != null) { this.hofUhr(w, dt); if (w.reiter != null) continue; } if (!this.da(w.x, w.z)) continue; const d = w.brand || w.frost > 0 ? this.zauberZeit(w, dt) : dt; if (!w.tot) this.denke(w, d); }
     this.stossen(); this.fliegen(dt);
     this.l = this.l.filter(w => { if (w.tot) return w.tot < 1.1; if (w.bw) return true; if (w.nm != null) { if (w.y < 1) { w.y = H; w.vy = 0; } return true; } const d = Math.min(...this.sp.map(s => abst(w, s))), b = WESEN[w.art].boese; if (d > (b ? 58 : 110) || w.y < 1) return false; return true; });
   }
@@ -37,7 +38,7 @@ export class Herde {
     if (w.bw && this.bwRuht(w, dt)) return; const a = WESEN[w.art]; w.hau = Math.max(0, w.hau - dt); w.wund = Math.max(0, (w.wund || 0) - dt); w.t -= dt; w.nahS = this.sp.filter(s => !s.tot).sort((p, q) => abst(w, p) - abst(w, q))[0] || null; w.nd = w.nahS ? Math.hypot(w.nahS.x - w.x, w.nahS.y - w.y, w.nahS.z - w.z) : 99;
     if (!w.nahS) { w.siehtS = false; if (['duckt', 'springt', 'holt', 'lauscht', 'scharrt', 'schaut', 'droht'].includes(w.zu)) this.setz(w, 'ruht', 1); }
     if ((w.sicht -= dt) < 0) { w.sicht = .25 + this.r() * .15; const s = w.nahS, leise = s?.leise && !w.wut ? .5 : 1; w.siehtS = !!s && this.sieht(w, s, (a.boese ? 20 : 11) * leise); if (w.siehtS) w.zuletzt = { x: s.x, y: s.y, z: s.z, uhr: this.uhr }; else if (s?.laut && w.nd < 16 && a.boese) w.zuletzt = { x: s.x, y: s.y, z: s.z, uhr: this.uhr }; }
-    w.e = { x: 0, z: 0, auto: 1, v: 0 }; if (a.boese || !this.hofDenke(w, a, dt)) this[w.art](w, a, dt); if (!a.boese && !w.e.mutig && this.zaunVor(w)) w.e.auto = 0;
+    w.e = { x: 0, z: 0, auto: 1, v: 0 }; if (a.boese || !this.lockDenke(w, a, dt) && !this.hofDenke(w, a, dt)) this[w.art](w, a, dt); if (!a.boese && !w.e.mutig && this.zaunVor(w)) w.e.auto = 0;
     if (a.boese) { const [h] = this.licht(w.x, w.y + .5, w.z); if (h > .7 && this.tag > .55) { w.brennt = (w.brennt || 0) + dt; if (w.brennt > .5) { w.brennt = 0; this.treffer(w, 2, null, 'licht'); if (w.tot) return; } } }
     // Abgründe und Wasser meiden
     const e = w.e, n = Math.hypot(e.x, e.z); if (n > .01 && w.boden && !e.mutig) { const x = w.x + e.x / n * (w.b + .55), z = w.z + e.z / n * (w.b + .55), y = boden(w.y + .1); let t = 0; while (t < 5 && !fest(this.hol(boden(x), y - t - 1, boden(z))) && !fest(this.hol(boden(x), y - t, boden(z)))) t++; if (t > 3 || nass(this.hol(boden(x), y - t, boden(z))) || nass(this.hol(boden(x), y - 1, boden(z)))) { e.x = e.z = 0; w.kante = 1; } else w.kante = 0; }
@@ -127,5 +128,5 @@ export class Herde {
   sichern() { return this.l.filter(w => !w.tot && !w.bw && !WESEN[w.art].boese).map(w => [w.art, +w.x.toFixed(1), +w.y.toFixed(2), +w.z.toFixed(1), w.leben, ...this.hofSichern(w)]); }
   laden(l = []) { this.l = []; this.schuss = []; this.ev = []; this.angriff = null; for (const [a, x, y, z, n, h] of l) if (WESEN[a] && !WESEN[a].mensch) { const w = this.neu(a, x, y, z); w.leben = n; this.hofLaden(w, h); } this.zeitWar = null; }
 }
-for (const X of [HofTiere, DorfLeute]) for (const k in X) { if (k in Herde.prototype) throw Error('Name doppelt: ' + k); Herde.prototype[k] = X[k]; }
+for (const X of [HofTiere, DorfLeute, MagieTiere]) for (const k in X) { if (k in Herde.prototype) throw Error('Name doppelt: ' + k); Herde.prototype[k] = X[k]; }
 export { passt };

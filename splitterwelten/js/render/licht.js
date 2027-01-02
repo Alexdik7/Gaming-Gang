@@ -65,11 +65,11 @@ export class Himmel {
     this.o = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), this.m); this.o.frustumCulled = false; this.o.renderOrder = -10;
   }
   // Tageszeit 0–1 (0 = Sonnenaufgang, .25 = Mittag, .5 = Sonnenuntergang)
-  zeit(t) {
+  zeit(t, nass = 0) {
     const a = t * Math.PI * 2, s = V3(Math.cos(a), Math.sin(a), .36).normalize(), L = (x, y, k) => x + (y - x) * k, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, M = (a, b, k) => a.map((x, i) => L(x, b[i], k));
     const tag = sm(-.16, .14, s.y), abend = sm(-.22, .02, s.y) * (1 - sm(.06, .4, s.y)), nacht = s.y < -.05;
     const S = M(M([.10, .14, .27], [1.32, 1.2, .98], sm(0, .22, s.y)), [1.15, .52, .24], abend * .8), k = nacht ? sm(-.05, -.2, s.y) : sm(-.05, .08, s.y);
     U.uSonne.value.copy(nacht ? s.clone().negate().setZ(.36).normalize() : s); U.uSonnFarbe.value.set(...S).multiplyScalar(k); this.m.uniforms.uMond.value.copy(s).negate().setZ(.36).normalize();
-    U.uHimmel.value.set(...M(M([.006, .011, .035], [.13, .33, .72], tag), [.16, .17, .42], abend * .6)); U.uRand.value.set(...M(M([.018, .028, .066], [.56, .74, .88], tag), [.95, .45, .22], abend * .8)); U.uUmgeb.value.set(...M(M([.075, .1, .19], [.56, .66, .78], tag), [.5, .4, .46], abend * .6)); U.uTag.value = tag; return tag;
+    U.uHimmel.value.set(...M(M([.006, .011, .035], [.13, .33, .72], tag), [.16, .17, .42], abend * .6)); U.uRand.value.set(...M(M([.018, .028, .066], [.56, .74, .88], tag), [.95, .45, .22], abend * .8)); U.uUmgeb.value.set(...M(M([.075, .1, .19], [.56, .66, .78], tag), [.5, .4, .46], abend * .6)); U.uTag.value = tag; if (nass > .01) { const g = .3 * tag + .012, n = nass * .85; U.uSonnFarbe.value.multiplyScalar(1 - n * .8); U.uHimmel.value.lerp(V3(g * .8, g * .92, g * 1.1), n); U.uRand.value.lerp(V3(g * 1.05, g * 1.2, g * 1.35), n); U.uUmgeb.value.multiplyScalar(1 - n * .22); } return tag;
   }
 }

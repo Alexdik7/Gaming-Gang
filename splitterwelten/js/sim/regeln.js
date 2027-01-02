@@ -1,6 +1,6 @@
 // Spielregeln ohne Bild: Werken, Ofen, Werkzeugwahl, Leben und Hunger
 import { ID } from '../data/blocks.js';
-import { I, GR, SCHMELZ, GARZEIT, BRENN, dauer, werkArt } from '../data/dinge.js';
+import { ZAUBER } from '../data/magie.js'; import { I, GR, SCHMELZ, GARZEIT, BRENN, dauer, werkArt } from '../data/dinge.js';
 export const habe = (b, k) => k[0] === '#' ? GR[k].reduce((n, q) => n + (b[ID[q]] || 0), 0) : b[ID[k]] || 0;
 export const wieOft = (b, r) => Math.min(...r.aus.map(([k, n]) => Math.floor(habe(b, k) / n)));
 export function nimmWeg(b, id, n) { const k = Math.min(n, b[id] || 0); if (k) { b[id] -= k; if (b[id] <= 0) delete b[id]; } return k; }
@@ -10,7 +10,7 @@ export function werke(b, r, n = 1) { n = Math.min(n, wieOft(b, r)); if (n < 1) r
 export function besteWahl(b, s, hand) { if (I(hand)?.wz && I(hand).wz === werkArt(s)) return I(hand); if (s.hart < .2) return null; let w = null, t = dauer(s, null); for (const id in b) { const d = I(+id); if (d?.wz && b[id] > 0) { const q = dauer(s, d); if (q < t - 1e-6) { t = q; w = d; } } } return w; }
 export function besteWaffe(b, hand) { const h = I(hand); if (h?.wz) return h; let w = null; for (const id in b) { const d = I(+id); if (b[id] > 0 && (d?.wz === 'klinge' || d?.wz === 'axt') && d.wucht > (w?.wucht || 0)) w = d; } return w; }
 // Abnutzung gilt für das oberste Stück; liefert true, wenn es zerbricht
-export function abnutzen(p, d, n = 1) { const a = p.abnutz ||= {}; a[d.id] = (a[d.id] ?? d.haelt) - n; if (a[d.id] > 0) return false; delete a[d.id]; nimmWeg(p.beutel, d.id, 1); return true; }
+export function abnutzen(p, d, n = 1) { const a = p.abnutz ||= {}, z = p.magie?.wz, h = z?.[d.id]?.hart; a[d.id] = (a[d.id] ?? d.haelt) - n / (h ? ZAUBER.hart.st[h - 1] : 1); if (a[d.id] > 0) return false; delete a[d.id]; if (z) delete z[d.id]; nimmWeg(p.beutel, d.id, 1); return true; }
 // Ofen: e Eingang, b Brennstoff, a Ausgang je [Nummer, Anzahl]; f Fortschritt, g Glut in Sekunden
 export const neuerOfen = () => ({ e: null, b: null, a: null, f: 0, g: 0, gv: 1 });
 export function ofenTick(o, dt) {

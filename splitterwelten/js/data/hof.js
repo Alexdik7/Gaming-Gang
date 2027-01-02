@@ -23,6 +23,9 @@ export const WIRK = {
   sprung: ['Sprungkraft', 'Du springst zwei Blöcke hoch', '#7fd6f2', 'M5 14l7-8 7 8M7 20h10'],
   schild: ['Dicke Haut', 'Treffer tun weniger weh', '#9fb4c8', 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'],
   atem: ['Langer Atem', 'Unter Wasser geht dir die Luft nicht aus', '#5cc8ff', 'M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 8h.1'],
+  huelle: ['Schutzhülle', 'Die nächsten Treffer prallen ab', '#6fe3d6', 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8'],
+  feder: ['Schweben', 'Du sinkst sanft', '#e9f4ff', 'M20 4C11 4 6 9 5 19M20 4c0 8-4 12-12 12'],
+  weit: ['Weite Hand', 'Du reichst viel weiter', '#f6b54a', 'M4 12h15M14 7l5 5-5 5M4 8v8'],
   glueck: ['Glück', 'Mehr aus Erz und Ernte', '#ffe27a', 'M12 3l2.500 6 6.500.5-5 4 1.700 6.500L12 16.500 6.300 20 8 13.500l-5-4L9.500 9z'],
 };
 // Gerichte von der Kochstelle: Kennung, Name, Gruppe, satt, heilt, Wirkung in Sekunden, Zutaten

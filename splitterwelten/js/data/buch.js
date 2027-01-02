@@ -48,6 +48,13 @@ export const KAPITEL = [
     { k: 'schalter', t: 'Schalte etwas', h: 'Ein Hebel schaltet alles im Umkreis von zwei Blöcken: Türen, Lampen, Maschinen. Mit Kupferdraht reicht er viel weiter.', f: tat('geschaltet'), l: [['draht', 1], ['geheim_ziegel', 2]] },
     { k: 'lore', t: 'Fahr mit einer Lore', h: 'Leg Schienen, stell eine Lore darauf und steig ein.', f: tat('gefahren'), l: [['schiene', 24], ['schiene_s', 4]] },
     { k: 'bohren', t: 'Lass für dich graben', h: 'Der Tiefenbohrer braucht 6 Kraft und einen Weltensplitter. Ein Windrad direkt daneben reicht auf einem Hügel aus.', f: tat('mach_bohrer'), l: [['gold_b', 3]] }] },
+  { n: 'Lied der Splitter', t: 'Halte dir einen Splitter ans Ohr, schreibt Brandur, und du hörst ihn summen. Die Alten haben aus diesem Summen Zeichen gemacht. Wer das Zeichen in einen Stab setzt, kann den Ton zurückgeben.', a: [
+    { k: 'mstab', t: 'Werke einen Wanderstab', h: 'Drei Stöcke und drei Splitterstaub am Werktisch. Splitterstaub lassen die Splitterlinge fallen, oder du zerreibst einen Weltensplitter.', f: hat('stab1', 'stab3', 'stab5'), l: [['staub', 6]] },
+    { k: 'mtisch', t: 'Stell einen Runentisch auf', h: 'Du findest ihn am Werktisch unter „Magie“. Er braucht Glatten Stein, Kupfer und Splitterstaub.', f: bau('runentisch'), l: [['rune', 2]] },
+    { k: 'mrune', t: 'Setz eine Rune in den Stab', h: 'Werke am Runentisch zuerst eine Leere Rune und mach daraus einen Zauber. Unter „Stab“ setzt du sie ein.', f: tat('runeRein'), l: [['staub', 4]] },
+    { k: 'mzauber', t: 'Sprich deinen ersten Zauber', h: 'Nimm den Stab in die Hand und tippe auf den Bau-Knopf. Links neben dem Gürtel wählst du die Rune.', f: tat('zauber'), l: [['quarz_d', 2]] },
+    { k: 'mwerk', t: 'Verzaubere ein Werkzeug', h: 'Runentisch → Verzaubern. Der Preis steht dabei, nichts ist Zufall.', f: tat('verzaubert'), l: [['splitter_d', 1]] },
+    { k: 'mtor', t: 'Reise zwischen zwei Torsteinen', h: 'Stell einen Torstein zu Hause auf und einen dort, wo du oft hinwillst. Tippe einen an, um zum anderen zu reisen.', f: tat('reise'), l: [['splitter_d', 2]] }] },
   { n: 'Was zusammenhält', t: 'Ysa, Brandur und Olm haben aufgeschrieben, was sie wussten. Jetzt weißt du es auch. Vielleicht lässt sich die Welt nicht heilen. Aber ein Stück von ihr schon.', a: [
     { k: 'seite12', t: 'Lies alle zwölf Seiten', h: 'Die letzten drei Seiten gehören zusammen.', ...zahl(s => s.p.buch.n, 12), weg: 1, l: [['splitter_d', 2]] },
     { k: 'dorf5', t: 'Fünf Bewohner', h: 'Ein Gasthof hat Platz für mehrere. Den Bauplan gibt es beim Händler.', ...zahl(s => s.w.dorf?.b.length || 0, 5), l: [['festmahl', 1]] },

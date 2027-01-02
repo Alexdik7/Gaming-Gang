@@ -1,5 +1,5 @@
 // Alles, was kein Baustoff ist: Werkzeuge, Rohstoffe, Essen. Dazu Rezepte, Schmelzen, Beute. Nummern ab 1000, nur hinten anhängen.
-import { S, ID, stoff, lage } from './blocks.js'; import { FELD, GERICHTE } from './hof.js';
+import { S, ID, stoff, lage } from './blocks.js'; import { FELD, GERICHTE } from './hof.js'; import { RUNEN, RGR, STAEBE } from './magie.js';
 export const D = [], AB = 1000;
 const neu = (k, name, o) => { const d = { k, name, ding: 1, ...o }; d.id = D.push(d) - 1 + AB; ID[k] = d.id; };
 export const I = id => id >= AB ? D[id - AB] : S[id];
@@ -27,6 +27,10 @@ for (const [k, n, , satt, heil, wirk] of GERICHTE) neu(k, n, { gr: 'essen', satt
 // v0.7 Technik
 R('kupfer_g', 'Kupfergrieß', 'Aus dem Erzspalter. Jeder Grieß wird ein Barren'); R('eisen_g', 'Eisengrieß', 'Aus dem Erzspalter. Jeder Grieß wird ein Barren'); R('gold_g', 'Goldgrieß', 'Aus dem Erzspalter. Jeder Grieß wird ein Barren');
 neu('draht', 'Kupferdraht', { gr: 'technik', text: 'Erst einen Schalter antippen, dann alles, was er schalten soll. Nutzt sich nicht ab' }); neu('lore', 'Lore', { gr: 'technik', text: 'Auf Schienen setzen, antippen und losfahren' });
+
+// v0.8 Magie
+const Ma = (k, n, text, o) => neu(k, n, { gr: 'magie', text, ...o }); for (const k in STAEBE) Ma(k, STAEBE[k].n, `${STAEBE[k].plaetze} Runen, ${STAEBE[k].kraft} Magiekraft` + (STAEBE[k].macht > 1 ? `, Zauber treffen ${Math.round(STAEBE[k].macht * 100 - 100)} % stärker` : ''), { stab: 1 });
+Ma('rune', 'Leere Rune', 'Wird am Runentisch zu einem Zauber'); for (const k in RUNEN) Ma('r_' + k, 'Rune ' + RUNEN[k].n, RUNEN[k].t, { rune: k });
 
 for (const [k, t] of [['herd', 'Hier kochst du alles vom Hof'], ['trog', 'Futter hinein, zahme Tiere bedienen sich'], ['brunnen', 'Macht Ackerboden ringsum feucht'], ['scheuche_u', 'Pflanzen in der Nähe wachsen schneller'], ['heu', 'Baustoff vom Feld']]) S[ID[k]].text = t;
 // ---- Abbauen ----
@@ -82,7 +86,7 @@ moe('bild1', 1, ['tuch_weiss', 1], ['stock', 4], ['farn', 1]); moe('bild2', 1, [
 const hof = (k, n, ...a) => rz('hof', 'tisch', k, n, ...a); hof('harke1', 1, ['#br', 2], ['stock', 2]); hof('harke3', 1, ['kupfer_b', 2], ['stock', 2]); hof('herd', 1, ['#stein', 6], ['#st', 1], ['#kohle', 1]); hof('schere', 1, ['kupfer_b', 2]); hof('krug', 1, ['ton', 3]); hof('sattel', 1, ['fell', 3], ['faser', 4], ['kupfer_b', 1]);
 hof('trog', 1, ['#br', 4], ['faser', 2]); hof('brunnen', 1, ['mauer', 6], ['#br', 2], ['kupfer_b', 1]); hof('heu', 2, ['korn', 2], ['faser', 2]); hof('scheuche_u', 1, ['kuerbis', 1], ['stock', 3], ['heu', 1]); hof('kuerbis_l', 1, ['kuerbis', 1], ['fackel', 1]); hof('saat_kuerbis', 3, ['kuerbis', 1]); rz('farbe', 'tisch', 'tuch_weiss', 4, ['wolle', 1]); rz('grund', 'tisch', 'matte', 1, ['wolle', 2], ['#br', 2]);
 const zut = (k, n, ...a) => rz('zutat', 'topf', k, n, ...a); zut('mehl', 1, ['korn', 2]); zut('zucker', 2, ['schilf', 1]); zut('butter', 1, ['milch', 1]); zut('kaese', 1, ['milch', 2]); rz('topf', 'topf', 'eintopf', 1, ['braten', 1], ['pilz', 1], ['beere', 2]); for (const [k, , gr, , , , aus] of GERICHTE) rz(gr, 'topf', k, 1, ...aus);
-export const RGRUPPEN = { zutat: 'Zutaten', topf: 'Herzhaft', back: 'Gebackenes', trunk: 'Getränke', grund: 'Grundlagen', technik: 'Technik', werk: 'Werkzeug', hof: 'Hof', roh: 'Material', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', essen: 'Essen' };
+export const RGRUPPEN = { ...RGR, zutat: 'Zutaten', topf: 'Herzhaft', back: 'Gebackenes', trunk: 'Getränke', grund: 'Grundlagen', technik: 'Technik', magie: 'Magie', werk: 'Werkzeug', hof: 'Hof', roh: 'Material', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', essen: 'Essen' };
 // ---- v0.6 ----
 for (const [k, t] of [['herzstein', 'Nachtwesen tauchen im Umkreis von 24 Blöcken nicht mehr auf'], ['globus', 'Zeigt den Himmel, wie er früher war'], ['standuhr', 'Geht seit Jahrhunderten nach'], ['harfe', 'Spielt leise, wenn es windig ist'], ['vogelbauer', 'Macht warmes Licht']]) S[ID[k]].text = t;
 rz('grund', 'tisch', 'herzstein', 1, ['splitter_d', 4], ['gold_b', 2], ['quarz_d', 2], ['glatt', 4]);
@@ -98,6 +102,10 @@ for (const [k, t] of [['welle', 'Trägt die Kraft in gerader Linie weiter'], ['z
   ['band', 'Trägt alles in Blickrichtung davon, auch dich. Läuft ohne Kraft'], ['band_s', 'Förderband, das einen Block hinaufführt'], ['greifer', 'Nimmt hinter sich etwas heraus und legt es vor sich ab. Mit Filter wird er zum Sortierer'], ['schiene', 'Verbindet sich von selbst, auch zu Kurven und Kreuzungen'], ['schiene_s', 'Führt einen Block hinauf'], ['aufzug', 'In jedes Stockwerk einen, genau übereinander. Springen fährt hoch, Schleichen hinunter'],
   ['hebel', 'Schaltet Türen, Lampen und Maschinen an und aus'], ['knopf', 'Schaltet für vier Sekunden an'], ['tritt', 'Schaltet, solange jemand darauf steht'], ['klampe', 'Helles Licht, lässt sich schalten'], ['geheim_ziegel', 'Sieht aus wie eine Wand und öffnet sich nur mit einem Schalter'], ['geheim_mauer', 'Sieht aus wie eine Wand und öffnet sich nur mit einem Schalter'], ['geheim_buch', 'Sieht aus wie ein Regal und öffnet sich nur mit einem Schalter']]) S[ID[k]].text = t;
 for (const k of ['linde', 'bernstein', 'tanne', 'bluete', 'palme']) S[ID['setz_' + k]].text = 'Auf Erde, Wiese oder Sand pflanzen. Wächst in einem halben Tag';
+// ---- v0.8 Magie ('runen' = am Runentisch) ----
+const mg = (k, n, ...a) => rz('magie', 'tisch', k, n, ...a); mg('runentisch', 1, ['glatt', 4], ['kupfer_b', 2], ['staub', 4]); mg('stab1', 1, ['stock', 3], ['staub', 3]); mg('stab3', 1, ['stab1', 1], ['quarz_d', 4], ['gold_b', 1]); mg('stab5', 1, ['stab3', 1], ['splitter_d', 3], ['azur_d', 4]); mg('torstein', 1, ['glatt', 6], ['gold_b', 1], ['splitter_d', 1]); mg('staub', 5, ['splitter_d', 1]);
+rz('magie', 'runen', 'rune', 2, ['#stein', 2], ['staub', 1]); for (const k in RUNEN) rz(RUNEN[k].gr, 'runen', 'r_' + k, 1, ['rune', 1], ...RUNEN[k].aus);
+for (const [k, t] of [['runentisch', 'Hier entstehen Runen. Du setzt sie in den Stab und verzauberst dein Werkzeug'], ['torstein', 'Zwischen Torsteinen reist du in einem Augenblick. Jeder bekommt einen Namen'], ['schwebelicht', 'Hängt in der Luft und leuchtet']]) S[ID[k]].text = t;
 // ---- Ofen ----
 export const SCHMELZ = {}; for (const [a, b] of [['kupfer_g', 'kupfer_b'], ['eisen_g', 'eisen_b'], ['gold_g', 'gold_b'], ['kupfer_d', 'kupfer_b'], ['kupfer', 'kupfer_b'], ['eisen_d', 'eisen_b'], ['eisen', 'eisen_b'], ['gold_d', 'gold_b'], ['gold', 'gold_b'], ['sand', 'glas'], ['ton', 'backstein'], ['stein', 'marmor'], ['fleisch', 'braten'], ['kappe', 'pilz'], ['apfel', 'bratapfel'], ...GR['#st'].map(k => [k, 'kohle_d'])]) SCHMELZ[ID[a]] = ID[b];
 export const GARZEIT = 6, BRENN = { [ID.kohle_d]: 48, [ID.kohle]: 48, [ID.stock]: 3 }; for (const k of GR['#br']) BRENN[ID[k]] = 6; for (const k of GR['#st']) BRENN[ID[k]] = 12;

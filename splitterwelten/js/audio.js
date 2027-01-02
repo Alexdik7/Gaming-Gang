@@ -41,6 +41,26 @@ export function ton(k, art = 'stein') {
   else if (k === 'koch') { for (let i = 0; i < 6; i++) pling(240 + r() * 260, .09, .08, 'sine', 420 + r() * 200, aus, c.currentTime + i * .08); pling(880, .35, .08, 'triangle', 880, hall, c.currentTime + .5); }
   else if (k === 'wirkt') for (const [i, f] of [392, 523, 659, 784].entries()) pling(f, .4, .06, 'sine', f, hall, c.currentTime + i * .07);
   else if (k === 'seite') { puff(3200 * z, .7, .18, .22, 'bandpass', 1400); setTimeout(() => puff(2400 * z, .8, .1, .14, 'bandpass', 1100), 110); }
+  else if (k === 'feuer') { puff(500, .7, .45, .5, 'bandpass', 1800); pling(160 * z, .3, .14, 'sawtooth', 320); }
+  else if (k === 'feuer_ein') { puff(240, .6, .5, .8, 'lowpass', 60); puff(1600, .7, .25, .3); pling(95, .35, .35, 'sine', 42); }
+  else if (k === 'frost') { puff(4200, 2, .3, .2, 'bandpass', 2200); for (let i = 0; i < 3; i++) pling(1900 + i * 420, .3, .05, 'sine', 1500, hall, c.currentTime + i * .035); }
+  else if (k === 'frost_ein') { puff(5200, 3, .25, .35, 'bandpass', 2600); for (let i = 0; i < 5; i++) pling(2400 + r() * 2200, .3, .045, 'triangle', 1900, hall); }
+  else if (k === 'knister') puff(2600 * z, 3, .06, .18);
+  else if (k === 'blitz') { puff(3200, .5, .09, .9, 'highpass', 900); puff(420, .5, 1.1, .75, 'lowpass', 55); pling(1400, .08, .2, 'square', 120); }
+  else if (k === 'huelle') { pling(330, .7, .13, 'sine', 495, hall); pling(660 * z, .5, .08, 'triangle', 990, hall); }
+  else if (k === 'satz') { puff(500, .8, .4, .5, 'bandpass', 2400); pling(220, .28, .14, 'sine', 620); }
+  else if (k === 'feder') { puff(1500, .6, .7, .16, 'bandpass', 700); pling(880, .8, .07, 'sine', 660, hall); pling(1320, .8, .05, 'sine', 990, hall); }
+  else if (k === 'blink') { pling(1200, .16, .14, 'sine', 240); pling(260, .28, .14, 'sine', 1500, hall, c.currentTime + .12); puff(2400, 1.5, .22, .2); }
+  else if (k === 'tor') { for (let i = 0; i < 5; i++) pling([196, 294, 392, 587, 784][i], 1.3, .07, 'sine', [196, 294, 392, 587, 784][i] * 1.01, hall, c.currentTime + i * .07); puff(300, .7, .9, .3, 'bandpass', 1800); }
+  else if (k === 'licht') { pling(1568, .5, .06, 'sine', 1568, hall); pling(2093, .6, .045, 'sine', 2093, hall, c.currentTime + .07); }
+  else if (k === 'wachs') { for (let i = 0; i < 6; i++) pling([392, 440, 523, 587, 659, 784][i], .5, .05, 'triangle', [392, 440, 523, 587, 659, 784][i], hall, c.currentTime + i * .07); puff(900, .6, .6, .14); }
+  else if (k === 'lock') { pling(523, .3, .1, 'triangle', 659, hall); pling(659, .5, .1, 'triangle', 523, hall, c.currentTime + .26); }
+  else if (k === 'regen') { puff(180, .5, 1.6, .6, 'lowpass', 60); pling(330, 1, .06, 'sine', 220, hall); }
+  else if (k === 'regenlied') puff(5200 * z, .4, .75, .05, 'highpass', 4200);
+  else if (k === 'rune') { pling(740, .25, .08, 'triangle', 740, hall); pling(1110, .35, .05, 'sine', 1110, hall, c.currentTime + .06); }
+  else if (k === 'wandel') { for (let i = 0; i < 4; i++) { puff(900 + i * 300, 2, .07, .25); pling(500 + i * 130, .2, .05, 'triangle', 560 + i * 130, hall, c.currentTime + i * .06); } }
+  else if (k === 'verzaubert') { for (let i = 0; i < 7; i++) pling(523 * 2 ** ([0, 4, 7, 11, 12, 16, 19][i] / 12), .9, .05, 'sine', 523 * 2 ** ([0, 4, 7, 11, 12, 16, 19][i] / 12), hall, c.currentTime + i * .06); }
+  else if (k === 'leer') { pling(260 * z, .14, .1, 'triangle', 190); puff(600, 1, .08, .12); }
   else if (k === 'klick') { pling(1300 * z, .05, .1, 'square', 700); puff(1800, 2, .04, .25); }
   else if (k === 'werkt') { puff(art === 'holz' ? 1500 * z : 620 * z, 1.6, .22, .09, 'bandpass', art === 'holz' ? 2300 : 380); pling(92 * z, .12, .05, 'triangle', 70); }
   else if (k === 'lift') { pling(130, .7, .09, 'triangle', 260); puff(500, .8, .5, .1, 'bandpass', 900); }
