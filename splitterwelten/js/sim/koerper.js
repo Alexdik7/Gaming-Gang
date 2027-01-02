@@ -70,7 +70,7 @@ export function bauplatz(hol, t, m, f, blick) {
   if ((s.art === 'kraut' || s.nurForm) && !fest(hol(x, y - 1, z))) return null; if (s.nurForm === 1) l = 0; if (s.feld) l = 3; /* nur beim freien Bauen in der Hand: gleich ausgewachsen */
   if (s.nurForm === 5) { if (y + 1 >= H || !ersetzbar(hol(x, y + 1, z))) return null; l = blick + 2 & 3; }
   if (s.modell) {
-    l = haengt === 'wand' ? (wand < 0 ? blick : wand) : blick; if (haengt === 'boden' && !fest(hol(x, y - 1, z))) return null; if (haengt === 'decke' && !fest(hol(x, y + 1, z))) return null;
+    l = s.achse === 1 ? (n[0] ? 1 : n[2] ? 2 : 0) : s.achse ? 1 + (blick & 1) : haengt === 'wand' ? (wand < 0 ? blick : wand) : blick; if (haengt === 'boden' && !fest(hol(x, y - 1, z))) return null; if (haengt === 'decke' && !fest(hol(x, y + 1, z))) return null;
     if (haengt === 'wand' && wand < 0) { const d = [[1, 0], [0, 1], [-1, 0], [0, -1]][l]; if (!fest(hol(x + d[0], y, z + d[1]))) return null; }
     const w = partner(pack(m, 0, l)); if (w && (!ersetzbar(hol(x + w[0], y + w[1], z + w[2])) || !fest(hol(x, y - 1, z)))) return null;
   }

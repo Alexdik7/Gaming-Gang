@@ -41,6 +41,10 @@ export function ton(k, art = 'stein') {
   else if (k === 'koch') { for (let i = 0; i < 6; i++) pling(240 + r() * 260, .09, .08, 'sine', 420 + r() * 200, aus, c.currentTime + i * .08); pling(880, .35, .08, 'triangle', 880, hall, c.currentTime + .5); }
   else if (k === 'wirkt') for (const [i, f] of [392, 523, 659, 784].entries()) pling(f, .4, .06, 'sine', f, hall, c.currentTime + i * .07);
   else if (k === 'seite') { puff(3200 * z, .7, .18, .22, 'bandpass', 1400); setTimeout(() => puff(2400 * z, .8, .1, .14, 'bandpass', 1100), 110); }
+  else if (k === 'klick') { pling(1300 * z, .05, .1, 'square', 700); puff(1800, 2, .04, .25); }
+  else if (k === 'werkt') { puff(art === 'holz' ? 1500 * z : 620 * z, 1.6, .22, .09, 'bandpass', art === 'holz' ? 2300 : 380); pling(92 * z, .12, .05, 'triangle', 70); }
+  else if (k === 'lift') { pling(130, .7, .09, 'triangle', 260); puff(500, .8, .5, .1, 'bandpass', 900); }
+  else if (k === 'schiene') { puff(1100 * z, 2, .05, .1); pling(210 * z, .06, .06, 'triangle', 150); }
   else if (k === 'nein') pling(190, .12, .1, 'triangle', 140);
 }
 let warte = 6, akk = 0; const LAGE = [[0, 7, 14, 16], [-4, 3, 8, 15], [-2, 5, 12, 14], [-7, 0, 9, 16]], LEITER = [0, 2, 4, 7, 9, 12, 14, 16];

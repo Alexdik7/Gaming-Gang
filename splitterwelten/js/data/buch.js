@@ -40,6 +40,14 @@ export const KAPITEL = [
     { k: 'hacke4', t: 'Werke eine Eisenhacke', h: 'Eisen liegt tiefer. Nimm Fackeln und Essen mit.', f: st(4), l: [['eisen_b', 2]] },
     { k: 'splitter', t: 'Finde einen Weltensplitter', h: 'Ganz unten im Tiefenstein leuchten Splitterkristalle. Nur eine Eisenhacke löst sie.', f: hat('splitter_d') },
     { k: 'hacke5', t: 'Werke eine Splitterhacke', h: 'Drei Weltensplitter und zwei Stöcke.', f: st(5), l: [['splitter_d', 1]] }] },
+  { n: 'Räder und Riemen', t: 'In den alten Mauern stehen noch Achsen, an denen längst kein Rad mehr hängt. Die Leute damals ließen Wasser und Wind für sich arbeiten. Das Wasser fließt noch. Der Wind weht auch noch.', a: [
+    { k: 'kraftquelle', t: 'Stell ein Rad auf', h: 'Ein Wasserrad muss Wasser berühren, ein Windrad steht am besten hoch oben. Beide entstehen am Werktisch unter „Technik“.', f: s => bau('wasserrad')(s) || bau('windrad')(s) || bau('dampf')(s), l: [['welle', 4], ['zahnrad', 1]] },
+    { k: 'maschine', t: 'Bring eine Maschine zum Laufen', h: 'Die Kraft kommt hinten aus dem Rad. Eine Welle trägt sie geradeaus, ein Getriebe um die Ecke. Das Sägewerk ist ein guter Anfang.', f: tat('kraft'), l: [['band', 8]] },
+    { k: 'spalten', t: 'Spalte Erz', h: 'Der Erzspalter macht aus einem Erz zwei Grieß. Aus jedem Grieß schmilzt der Ofen einen Barren.', f: tat('mach_spalter'), l: [['eisen_b', 3]] },
+    { k: 'foerdern', t: 'Leg ein Förderband', h: 'Es läuft in die Richtung, in die du beim Bauen schaust. Kisten, Öfen und Maschinen am Ende füllt es von selbst.', f: bau('band'), l: [['greifer', 2]] },
+    { k: 'schalter', t: 'Schalte etwas', h: 'Ein Hebel schaltet alles im Umkreis von zwei Blöcken: Türen, Lampen, Maschinen. Mit Kupferdraht reicht er viel weiter.', f: tat('geschaltet'), l: [['draht', 1], ['geheim_ziegel', 2]] },
+    { k: 'lore', t: 'Fahr mit einer Lore', h: 'Leg Schienen, stell eine Lore darauf und steig ein.', f: tat('gefahren'), l: [['schiene', 24], ['schiene_s', 4]] },
+    { k: 'bohren', t: 'Lass für dich graben', h: 'Der Tiefenbohrer braucht 6 Kraft und einen Weltensplitter. Ein Windrad direkt daneben reicht auf einem Hügel aus.', f: tat('mach_bohrer'), l: [['gold_b', 3]] }] },
   { n: 'Was zusammenhält', t: 'Ysa, Brandur und Olm haben aufgeschrieben, was sie wussten. Jetzt weißt du es auch. Vielleicht lässt sich die Welt nicht heilen. Aber ein Stück von ihr schon.', a: [
     { k: 'seite12', t: 'Lies alle zwölf Seiten', h: 'Die letzten drei Seiten gehören zusammen.', ...zahl(s => s.p.buch.n, 12), weg: 1, l: [['splitter_d', 2]] },
     { k: 'dorf5', t: 'Fünf Bewohner', h: 'Ein Gasthof hat Platz für mehrere. Den Bauplan gibt es beim Händler.', ...zahl(s => s.w.dorf?.b.length || 0, 5), l: [['festmahl', 1]] },

@@ -160,5 +160,5 @@ export function generator(saat, ohne = []) {
     for (let i = 0; i < 4000; i++) { const a = i * .7, d = 4 * Math.sqrt(i), x = Math.round(Math.cos(a) * d), z = Math.round(Math.sin(a) * d), c = saeule(x, z); if (c.h > SEE + 2 && c.h < 54 && (c.b === 'wiese' || i > 1500) && !hohl(x, c.h, z)) return { x: x + .5, y: c.h + 2, z: z + .5 }; }
     return { x: .5, y: H - 4, z: .5 };
   }
-  return { saeule, stueck, start, ruine, ruineBei, ruineNah, feldVon };
+  return { baum, saeule, stueck, start, ruine, ruineBei, ruineNah, feldVon };
 }

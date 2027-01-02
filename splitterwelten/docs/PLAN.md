@@ -24,6 +24,10 @@ Spielgefühl einer Blockwelt, aber eigener Name, eigene Wesen, Texturen, Figuren
 | Aufgaben der Bewohner | handeln, mitarbeiten, Dorf bewachen; keine kleinen Bitten |
 | Gefahr im Dorf | Bewohner verstecken sich und sterben nie, schlimmstenfalls ruht am nächsten Tag die Arbeit |
 | Geschichte | Kapitel im Aufgabenbuch, dazu Seiten als Fundstücke in Ruinen |
+| Kraft | sichtbare Wellen und Zahnräder vom Wasserrad, Windrad oder Dampfkessel zur Maschine |
+| Maschinen | Erze verarbeiten, Förderbänder, automatisch abbauen, Loren und Aufzüge (alle vier) |
+| Anspruch der Technik | entspannt: nichts geht kaputt, bei zu wenig Kraft läuft alles nur langsamer |
+| Schalter | einfach: Hebel, Knöpfe, Trittplatten für Türen, Lampen, Maschinen; keine Logik |
 
 Aus dem ersten Auftrag: Bauen soll sehr groß werden (Architekten sollen sich austoben), viel Farmen und Kochen, ein Werktisch für alles,
 Maschinen (schneller Ofen, Erzspalter, der mehr aus Erz holt), Aufgabenbuch mit Story, realistische Animationen beim Kämpfen, Bauen, Abbauen.
@@ -35,7 +39,7 @@ Maschinen (schneller Ofen, Erzspalter, der mehr aus Erz holt), Aufgabenbuch mit 
 4. ✅ v0.4.0 Großes Bau-Paket: mehr Formen und Stoffe, Möbel, Türen, Kopieren, Spiegeln, Baupläne
 5. ✅ v0.5.0 Farmen, Tiere, Zucht, Reiten, Kochen mit Wirkung
 6. ✅ v0.6.0 Aufgabenbuch mit Kapiteln, Ruinen mit Seiten, Bewohner mit Berufen, Handel, Wache
-7. Maschinen und Energie: Wasserrad, Windrad, Dampf, Förderbänder, schneller Ofen, Erzspalter
+7. ✅ v0.7.0 Maschinen und Kraft: Wasserrad, Windrad, Dampfkessel, Erzspalter, Hochofen, Sägewerk, Bohrer, Holzfäller, Förderbänder, Greifarm, Schalter, Geheimtüren, Loren, Aufzug, Setzlinge
 8. Magie und die vier anderen Welten, je mit Erzen, Wesen, Lebensräumen und Boss
 
-Vom Nutzer nicht ausdrücklich bestätigt (Vorschläge): Dorfbewohner, Energie. Vor dem Bau kurz per Auswahlfenster fragen.
+Vom Nutzer nicht ausdrücklich bestätigt (Vorschläge): Einzelheiten zu Etappe 8. Vor dem Bau kurz per Auswahlfenster fragen.

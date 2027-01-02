@@ -1,5 +1,5 @@
 // Alle Regler an einer Stelle
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 export const CH = 16, H = 96, SEE = 36;          // Teilstück-Breite, Welthöhe, Wasserspiegel
 export const TAG = 960;                            // Sekunden je Tag
 export const SP = {                                // Spieler

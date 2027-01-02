@@ -23,6 +23,9 @@ function bau(d) {
     case 'fell': return klotz([[0, 0, 0, .4, .1, .32, 0xefe3cc, 0, .05], [.1, .05, .05, .2, .08, .16, 0xf9f1e0, 0, .04], [-.1, .05, -.05, .18, .08, .15, 0xe2d3b8, 0, .04]]);
     case 'kohle_d': return brocken(0x2a2a32, 0x42424e); case 'kupfer_d': return brocken(0xc9683c, 0x58b09a); case 'eisen_d': return brocken(0xa98a78, 0xd9bca8); case 'gold_d': return brocken(0xe0a92c, 0xfff0a0);
     case 'kupfer_b': return barren(0xd97b47, 0xf7b488); case 'eisen_b': return barren(0xbcc6cf, 0xf2f7fa); case 'gold_b': return barren(0xf0bd3c, 0xfff0a8);
+    case 'kupfer_g': return grus(0xc9683c, 0xf7a878); case 'eisen_g': return grus(0xa9b4bf, 0xe6eef4); case 'gold_g': return grus(0xe0a92c, 0xfff0a0);
+    case 'draht': return [...[0, 1, 2, 3].map(i => Q(.34, .05, .34, i % 2 ? 0xd97b47 : 0xf0a070, .02, { y: -.1 + i * .055, glut: .05 })), Q(.12, .3, .12, 0x6a4a30, .03), Q(.05, .05, .2, 0xf7b488, .015, { x: .16, y: .1, z: .2 })];
+    case 'lore': return [Q(.56, .28, .4, 0x5f6b76, .03, { y: .02, oben: 1.15 }), Q(.48, .05, .32, 0x2e343c, .01, { y: .15 }), Q(.6, .05, .44, 0xc98a5a, .015, { y: .14 }), ...[-.17, .17].flatMap(x => [-.19, .19].map(z => Q(.13, .13, .05, 0x2e343c, .05, { x, y: -.16, z })))];
     case 'quarz_d': return klotz([[0, .03, 0, .12, .4, .12, 0xffd766, .5, .05], [.11, -.04, .03, .09, .26, .09, 0xff9f38, .5, .04], [-.1, -.06, -.02, .09, .2, .09, 0xfff0b0, .5, .04]]); case 'azur_d': return brocken(0x2f6fd6, 0x8fd0ff, .1); case 'splitter_d': return [Q(.16, .34, .13, 0x7ff0e6, .05, { y: .05, glut: .5, oben: .35 }), Q(.16, .16, .13, 0x8f7bff, .05, { y: -.17, glut: .4 }), Q(.07, .2, .06, 0xe6fbff, .02, { x: .12, y: -.06, glut: .6, oben: .3 })];
     case 'staub': return klotz([[0, -.06, 0, .32, .08, .26, 0x8f7bff, .35], [.03, 0, .02, .2, .08, .16, 0x7ff0e6, .45], [0, .06, 0, .09, .07, .08, 0xe6fbff, .6], [.17, -.07, .1, .06, .05, .06, 0xe6fbff, .6]]);
     case 'beere': return klotz([[-.08, 0, 0, .15, .15, .15, 0xb33a5c, .05, .07], [.08, -.02, .05, .15, .15, .15, 0xd0486a, .05, .07], [.02, .03, -.1, .14, .14, .14, 0x8e2c4c, .05, .06], [0, .12, 0, .05, .08, .05, 0x5b8f43]]).concat(Q(.16, .03, .08, 0x6fa84c, .01, { x: .06, y: .14 }));
@@ -53,6 +56,7 @@ function bau(d) {
     case 'kompott': return becher(0xb33a5c, 0xe9f4f8); case 'schilftee': return [...becher(0x8fbf6a, 0xc97b52), Q(.1, .02, .1, 0x7fb4ff, .01, { y: .16 })]; case 'mondmilch': return becher(0xcbb9ff, 0x3a4470, .6); case 'beerensaft': return [...becher(0xd0486a, 0xe9f4f8), Q(.02, .22, .02, 0xffe27a, .008, { x: .05, y: .2 })];
   } throw Error('Modell fehlt: ' + d.k);
 }
+function grus(a, b) { return klotz([[0, -.09, 0, .36, .1, .3, a], [.02, -.02, .01, .24, .09, .2, b], [0, .05, 0, .12, .07, .1, a], [.17, -.1, .12, .07, .06, .07, b], [-.16, -.1, -.12, .07, .06, .07, b]]); }
 const geo = {}, bilder = {};
 export const dingGeo = id => geo[id] ||= zusammen(bau(I(id)));
 // Bildchen: einmal mit dem Renderer gemalt, dann als Bild gemerkt

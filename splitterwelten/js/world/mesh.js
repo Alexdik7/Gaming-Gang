@@ -1,6 +1,6 @@
 // Licht und Netz eines Teilstücks. Eingang: 3×3 Teilstücke, Ausgang: fertige Puffer. Ohne three.js.
 import { CH, H } from '../config.js';
-import { S, koerperAn, teile, arme, ecke, kennt, form, lage, EINZEL, NULL } from '../data/blocks.js';
+import { S, koerperAn, teile, arme, ecke, kennt, form, lage, EINZEL, NULL, ZEIG } from '../data/blocks.js';
 export const FEIN = 8; // Netze rechnen in 1/128 Block (Kästen in Sechzehnteln × FEIN), damit auch dünne Möbelteile stimmen
 const W = 48, F = W * W, N = F * H;
 const R = new Uint16Array(N), SL = new Uint8Array(N), BL = new Uint8Array(N), Q = new Int32Array(1 << 20);
@@ -99,17 +99,17 @@ const kraut = (pf, v, X, Y, Z, l, farbe, hash = 0) => {
 };
 // Einzelner Block für Hand, Vorschau und Bildchen
 export function einzel(v, farbe = [118, 168, 84], n = form(v) === 7 || form(v) === 8 ? (a, b) => b ? 0 : v : NULL) {
-  const pf = new Puffer(64), s = S[v & 511];
+  const pf = new Puffer(64), s = S[v & 511]; ZEIG.an = true;
   if (s.art === 'kraut') kraut(pf, v, 0, 0, 0, [15, 0, 3], farbe);
   else sonder(pf, form(v) || s.modell ? v : s.nurForm ? v | s.nurForm << 9 : v | EINZEL << 9, 0, 0, 0, () => false, () => [15, 0, 3], farbe, n);
-  return pf.fertig();
+  ZEIG.an = false; return pf.fertig();
 }
 // Ganzer Bauplan als ein Netz (Vorschau, Bildchen). l: [[x, y, z, Wert]…]
 export function planNetz(l, farbe = [118, 168, 84]) {
-  const pf = new Puffer(1024), m = new Map(l.map(([x, y, z, v]) => [x + ',' + y + ',' + z, v])), hol = (x, y, z) => m.get(x + ',' + y + ',' + z) || 0, L = [15, 0, 3];
+  const pf = new Puffer(1024), m = new Map(l.map(([x, y, z, v]) => [x + ',' + y + ',' + z, v])), hol = (x, y, z) => m.get(x + ',' + y + ',' + z) || 0, L = [15, 0, 3]; ZEIG.an = true;
   for (const [x, y, z, v] of l) { const s = S[v & 511]; if (!s) continue; const X = x * 16, Y = y * 16, Z = z * 16; if (s.art === 'kraut') { kraut(pf, v, X, Y, Z, L, farbe); continue; } const gl = s.art !== 'voll';
     sonder(pf, form(v) || s.modell ? v : v | EINZEL << 9, X, Y, Z, f => { const d = SEITE[f].d, w = hol(x + d[0], y + d[1], z + d[2]); return ART[w] === 1 || (gl && w === v); }, () => L, farbe, (a, b) => hol(x + a, y, z + b)); }
-  return pf.fertig();
+  ZEIG.an = false; return pf.fertig();
 }
 // teile: 9 Felder (z außen, x innen), farbe: Wiesenfarbe der Mitte
 export function netz(nachbarn, farbe) {

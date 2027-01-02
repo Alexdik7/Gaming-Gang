@@ -1,4 +1,4 @@
-# Splitterwelten v0.6.0
+# Splitterwelten v0.7.0
 
 3D-Blockwelt fürs iPhone im Querformat. Plan und Entscheidungen: `docs/PLAN.md`.
 
@@ -33,7 +33,7 @@
 - Glieder der Figur: nach vorn ist positives `rotation.x`.
 
 ## Bekannte Grenzen
-v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.6.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
+v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.7.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
 
 ## Bau-Paket (v0.4.0)
 - Eine Zelle ist weiter EINE Zahl (Stoff | Form | Lage). 15 Formen in `FORMEN`, Möbel sind Stoffe mit `art: 'modell'`: Kästen `modell`, Halt `an` ('wand', 'decke', 'boden'), Benutzen `nutz` ('sitz', 'kiste', 'matte', 'klappe', 'tuer'), zweite Hälfte `paar`. Zweiteiliges immer über `partner(v)` setzen, räumen und prüfen, nie mit festen Kennungen.
@@ -61,3 +61,14 @@ v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.6.0 dort noch u
 - **Ereignisse der `Herde` und Nachrichten im Netz teilen sich das Feld `t`:** Neue Ereignisse dürfen nie heißen wie eine Nachricht (`dorf`, `leute`, `tier`, `plan`, `b`, `w` …). „dorf“ hatte beim Gast den ganzen Dorfstand gelöscht.
 - Ruinen: `gen.ruine(gx, gz)` im Raster von acht Kartenteilen, vier Arten. In bestehenden Welten bleiben bebaute Gegenden frei (`w.ohneR`, einmal beim ersten Laden ermittelt).
 - Jeder Spieler hat sein eigenes Buch (`p.buch`: `t` erledigt, `n` Seiten, `z` angeheftet). Alte Spielstände bekommen Erledigtes still abgehakt, ohne Lohn.
+
+## Technik (v0.7.0)
+- Zahlen `js/data/technik.js` (`MASCH`, Kraft der Quellen), reine Rechnung `js/sim/technik.js` (`Technik`, kennt nur `W` mit `hol`, `setz`, `kiste` …) und `js/sim/schienen.js` (Loren). Ablauf im Spiel `js/technik.js`, Bild `js/render/technik.js`, Fenster `js/ui/technik.js`. Prüfung `tools/test6.mjs`, e2e `TEIL=k` (Maschinen, Bänder) und `l` (Schalter, Loren, Aufzug, Setzlinge), zu zweit `TEIL=e`.
+- Kraft fließt durch angrenzende Wellen, Getriebe und Maschinen. Reicht sie nicht, läuft alles langsamer. Kaputt geht nie etwas (Wunsch des Nutzers).
+- Zustand je Technikblock in `w.tk["x,y,z"]`, Loren in `w.loren`, Setzlinge in `w.setz`, selbst gewachsene Bäume in `w.gew`. Nur der Gastgeber rechnet. Ändern immer über `spiel.technik(m)`, er prüft in `technikTun`.
+- Abgleich: `technikMeld` schickt zweimal je Sekunde nur, was sich in `kurz(r)` geändert hat. Fortschritt, Glut und Armstellung rechnet der Gast selbst weiter. Nachrichten heißen `technik` (Gast) und `tk`, `einst` (Gastgeber).
+- Bohrer und Holzfäller fassen nur Gewachsenes an (`gewachsen`): nichts, was ein Spieler gesetzt hat.
+- Hebel, Knopf und Trittplatte schalten im Umkreis von zwei Blöcken, mit Draht bis 32 Blöcke weit und bis acht Ziele. Lampen haben eine dunkle Fassung `<name>_aus` (`DUNKEL`, `HELL`).
+- Bewegliche Teile stehen nicht im Kartennetz. Jede Art ist ein `InstancedMesh` mit Licht je Stück (`aO`). Neues Teil: Bauanleitung in `TEIL`, Ort in `male`. In `dinge` und Vorschaubildern zeigt `ZEIG.an` das volle Modell `voll`.
+- Technik-Handgriffe des Bauen-Knopfs liefert `technikTat`, ob ein Block benutzt oder weitergebaut wird `nutzVon`.
+- `hud.stoff` nennt den Platz im Gürtel auch dann, wenn nichts mehr da ist. Für „liegt wirklich in der Hand“ `hud.wahl` nehmen und mit 0 rechnen.

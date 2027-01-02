@@ -3,6 +3,9 @@ import { FELD } from './hof.js';
 export const pack = (m, form = 0, lage = 0) => m | form << 9 | lage << 13;
 export const stoff = v => v & 511, form = v => v >> 9 & 15, lage = v => v >> 13 & 7;
 
+export const RI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const dreh = (b, r) => { let [x0, y0, z0, x1, y1, z1] = b; for (; r > 0; r--) [x0, z0, x1, z1] = [16 - z1, x0, 16 - z0, x1]; return [x0, y0, z0, x1, y1, z1]; };
+export const ZEIG = { an: false };                 // Bildchen, Hand und Vorschau zeigen auch die sonst bewegten Teile
 export const TEX = [];                             // Namen der Bildlagen, Reihenfolge = Nummer
 const T = n => { let i = TEX.indexOf(n); if (i < 0) i = TEX.push(n) - 1; return i; };
 export const S = [null];                           // Stoffe nach Nummer
@@ -145,17 +148,51 @@ m('standuhr', 'Standuhr', 'uhr', () => [q(5, 0, 3, 15, 2, 13, 'br_moor'), q(6, 2
 m('harfe', 'Harfe', 'gold_bl', () => [q(6, 0, 2, 10, 1.500, 14, 'br_moor'), q(7, 1.500, 2, 9, 16, 4, 'gold_bl'), q(7, 14, 4, 9, 16, 9, 'gold_bl'), q(7, 12, 8, 9, 14.500, 12, 'gold_bl'), q(7, 1.500, 11.500, 9, 12.500, 14, 'br_bernstein'), ...[5, 6.500, 8, 9.500, 11].map((z, i) => q(7.900, 1.500, z, 8.100, 14 - i * .4, z + .2, 'papier'))]);
 m('vogelbauer', 'Glühvogelkäfig', 'gold_bl', () => [q(4, 0, 4, 12, 1, 12, 'gold_bl'), ...[4, 6.500, 9, 11.500].flatMap(a => [q(a, 1, 4, a + .4, 12, 4.400, 'gold_bl'), q(a, 1, 11.600, a + .4, 12, 12, 'gold_bl'), q(4, 1, a, 4.400, 12, a + .4, 'gold_bl'), q(11.600, 1, a, 12, 12, a + .4, 'gold_bl')]), q(4, 12, 4, 12, 13, 12, 'gold_bl'), q(6, 13, 6, 10, 14.500, 10, 'gold_bl'), q(7.700, 14.500, 7.700, 8.300, 16, 8.300, 'gold_bl'), q(5, 4, 7.700, 11, 4.500, 8.300, 'br_moor'), q(6.500, 4.500, 6.800, 9, 7, 9.200, 'papier', 1), q(5.800, 6, 7.200, 7.500, 8, 8.800, 'papier', 1)], { ton: 'glas', licht: 13, glut: 160 });
 
-// Bilder, die nur in Möbeln vorkommen, gleich anmelden, sonst fehlen sie in den fertigen Bildlagen
-for (const s of S) if (s?.modell) for (const o of [false, true]) s.modell(o, () => 0);
+// ---- v0.7 Technik. tk = Art der Technik: welle | rad | quelle | mach | band | greif | schalt | schiene | lift. voll = Modell fürs Bildchen (im Spiel zeichnet render/technik.js die bewegten Teile).
+// achse = Lage ist eine Achse (0 hoch, 1 x, 2 z), achse 2 = nur liegend nach Blickrichtung. Sonst zeigt die Lage in Blickrichtung (+x im Modell).
+const t7 = (k, n, tex, modell, o = {}) => m(k, n, tex, modell, { gr: 'technik', hart: 1, ton: 'holz', ...o }), eis = { ton: 'stein' };
+t7('welle', 'Welle', 'eisen_bl', () => [q(5, 5, 5, 11, 11, 11, 'eisen_bl')], { tk: 'welle', achse: 1, voll: (o, n, l) => [q(5, 5, 5, 11, 11, 11, 'eisen_bl'), l === 1 ? q(0, 6.500, 6.500, 16, 9.500, 9.500, 'balken') : l === 2 ? q(6.500, 6.500, 0, 9.500, 9.500, 16, 'balken') : q(6.500, 0, 6.500, 9.500, 16, 9.500, 'balken')] });
+const gest = [0, 14].flatMap(y => [q(0, y, 0, 16, y + 2, 2, 'balken'), q(0, y, 14, 16, y + 2, 16, 'balken'), q(0, y, 2, 2, y + 2, 14, 'balken'), q(14, y, 2, 16, y + 2, 14, 'balken')]).concat([[0, 0], [14, 0], [0, 14], [14, 14]].map(([x, z]) => q(x, 2, z, x + 2, 14, z + 2, 'balken')));
+t7('zahnrad', 'Getriebe', 'balken', () => gest, { tk: 'rad', voll: () => [...gest, q(3, 6, 5, 13, 10, 11, 'kupfer_bl'), q(5, 6, 3, 11, 10, 13, 'kupfer_bl'), q(6.500, 2, 6.500, 9.500, 14, 9.500, 'eisen_bl')] });
+const lager = [q(10, 4, 4, 16, 12, 12, 'balken'), q(8.500, 5.500, 5.500, 10, 10.500, 10.500, 'eisen_bl')], quelle = { tk: 'quelle', nutz: 'maschine' };
+t7('wasserrad', 'Wasserrad', 'br_linde', () => lager, { ...quelle, voll: () => [q(8, 6.500, 6.500, 16, 9.500, 9.500, 'eisen_bl'), q(4, 1, 5, 11, 3, 11, 'br_linde'), q(4, 13, 5, 11, 15, 11, 'br_linde'), q(4, 5, 1, 11, 11, 3, 'br_linde'), q(4, 5, 13, 11, 11, 15, 'br_linde'), q(4, 3, 3, 11, 5, 5, 'br_moor'), q(4, 11, 3, 11, 13, 5, 'br_moor'), q(4, 3, 11, 11, 5, 13, 'br_moor'), q(4, 11, 11, 11, 13, 13, 'br_moor'), q(6, 3, 7, 9, 13, 9, 'balken'), q(6, 7, 3, 9, 9, 13, 'balken')] });
+t7('windrad', 'Windrad', 'tuch_weiss', () => lager, { ...quelle, voll: () => [q(6, 6.500, 6.500, 16, 9.500, 9.500, 'eisen_bl'), q(4, 7.300, 0, 5, 8.700, 16, 'balken'), q(4, 0, 7.300, 5, 16, 8.700, 'balken'), q(4.200, 9, 0, 4.700, 12.500, 6, 'tuch_weiss'), q(4.200, 3.500, 10, 4.700, 7, 16, 'tuch_weiss'), q(4.200, 10, 9, 4.700, 16, 12.500, 'tuch_rot'), q(4.200, 0, 3.500, 4.700, 6, 7, 'tuch_rot')] });
+t7('dampf', 'Dampfkessel', 'kupfer_bl', () => [q(0, 0, 0, 16, 5, 16, 'backstein'), q(-0 + 0, 1, 5, .5, 4, 11, 'basalt'), q(2, 5, 1, 14, 13, 15, 'kupfer_bl'), q(1, 5, 3, 15, 13, 13, 'kupfer_bl'), q(1.500, 7, .5, 14.500, 8, 15.500, 'eisen_bl'), q(4, 13, 4, 12, 14.500, 12, 'kupfer_bl'), q(10, 13, 6, 13, 16, 9, 'eisen_bl'), q(.5, 9.500, 7, 1, 11.500, 9, 'papier', 1)], { ...quelle, ...eis, hart: 1.8 });
+const mach = { tk: 'mach', nutz: 'maschine', ...eis, hart: 1.6 }, fuss = q(0, 0, 0, 16, 3, 16, 'glatt');
+t7('spalter', 'Erzspalter', 'masch', () => [fuss, q(1, 3, 0, 15, 9, 2, 'masch'), q(1, 3, 14, 15, 9, 16, 'masch'), q(0, 3, 2, 2, 9, 14, 'masch'), q(14, 3, 2, 16, 9, 14, 'masch'), q(0, 13, 0, 16, 16, 2, 'eisen_bl'), q(0, 13, 14, 16, 16, 16, 'eisen_bl'), q(0, 13, 2, 2, 16, 14, 'eisen_bl'), q(14, 13, 2, 16, 16, 14, 'eisen_bl'), q(0, 9, 0, 2, 13, 2, 'eisen_bl'), q(14, 9, 0, 16, 13, 2, 'eisen_bl'), q(0, 9, 14, 2, 13, 16, 'eisen_bl'), q(14, 9, 14, 16, 13, 16, 'eisen_bl')], { ...mach, voll: () => [fuss, q(0, 3, 0, 16, 9, 16, 'masch'), q(0, 13, 0, 16, 16, 2, 'eisen_bl'), q(0, 13, 14, 16, 16, 16, 'eisen_bl'), q(0, 13, 2, 2, 16, 14, 'eisen_bl'), q(14, 13, 2, 16, 16, 14, 'eisen_bl'), q(0, 9, 0, 2, 13, 2, 'eisen_bl'), q(0, 9, 14, 2, 13, 16, 'eisen_bl'), q(14, 9, 0, 16, 13, 2, 'eisen_bl'), q(3, 9, 2, 7.500, 13, 14, 'tief'), q(8.500, 9, 2, 13, 13, 14, 'tief')] });
+t7('hochofen', 'Hochofen', 'backstein', () => [q(0, 0, 0, 16, 2, 16, 'basalt'), q(1, 2, 1, 15, 11, 15, 'backstein'), q(0, 2, 0, 3, 11, 3, 'masch'), q(0, 2, 13, 3, 11, 16, 'masch'), q(13, 2, 0, 16, 11, 3, 'masch'), q(13, 2, 13, 16, 11, 16, 'masch'), q(0, 9, 0, 16, 11, 16, 'masch'), q(3, 11, 3, 13, 14, 13, 'backstein'), q(4.500, 14, 4.500, 11.500, 16, 11.500, 'basalt'), q(.6, 3, 4, 1, 8, 12, 'basalt')], { ...mach, hart: 1.9 });
+t7('saege', 'Sägewerk', 'br_linde', () => [q(1, 0, 1, 4, 10, 4, 'balken'), q(12, 0, 1, 15, 10, 4, 'balken'), q(1, 0, 12, 4, 10, 15, 'balken'), q(12, 0, 12, 15, 10, 15, 'balken'), q(0, 10, 0, 16, 12, 16, 'br_linde'), q(2, 5, 4, 14, 10, 12, 'masch')], { ...mach, ton: 'holz', voll: () => [q(1, 0, 1, 4, 10, 4, 'balken'), q(12, 0, 1, 15, 10, 4, 'balken'), q(1, 0, 12, 4, 10, 15, 'balken'), q(0, 10, 0, 16, 12, 16, 'br_linde'), q(2, 5, 4, 14, 10, 12, 'masch'), q(4, 12, 7.600, 12, 15, 8.400, 'eisen_bl'), q(6, 15, 7.600, 10, 16, 8.400, 'eisen_bl')] });
+t7('bohrer', 'Tiefenbohrer', 'masch', () => [...[[0, 0], [13, 0], [0, 13], [13, 13]].map(([x, z]) => q(x, 0, z, x + 3, 16, z + 3, 'eisen_bl')), q(0, 9, 0, 16, 14, 16, 'masch'), q(3, 14, 3, 13, 16, 13, 'kupfer_bl')], { ...mach, voll: () => [...[[0, 0], [13, 0], [0, 13], [13, 13]].map(([x, z]) => q(x, 0, z, x + 3, 16, z + 3, 'eisen_bl')), q(0, 9, 0, 16, 14, 16, 'masch'), q(3, 14, 3, 13, 16, 13, 'kupfer_bl'), q(5, 5, 5, 11, 9, 11, 'tief'), q(6.500, 1, 6.500, 9.500, 5, 9.500, 'eisen_bl')] });
+t7('holzer', 'Holzfäller', 'masch', () => [fuss, q(2, 3, 2, 14, 11, 14, 'masch'), q(5, 11, 5, 11, 13, 11, 'kupfer_bl')], { ...mach, voll: () => [fuss, q(2, 3, 2, 14, 11, 14, 'masch'), q(7, 11, 7, 9, 14, 9, 'eisen_bl'), q(1, 14, 7, 15, 15, 9, 'eisen_bl'), q(7, 14, 1, 9, 15, 15, 'eisen_bl')] });
+const bn = { tk: 'band', nutz: 'band', hart: .5 }; t7('band', 'Förderband', 'band', () => [q(0, 0, 2, 16, 3, 14, 'band'), q(0, 0, 0, 16, 4, 2, 'masch'), q(0, 0, 14, 16, 4, 16, 'masch')], { ...bn, flach: 1 });
+t7('band_s', 'Steigband', 'band', () => [0, 1, 2, 3].flatMap(i => [q(i * 4, 0, 2, i * 4 + 4, 5 + i * 3.500, 14, 'band'), q(i * 4, 0, 0, i * 4 + 4, 5.500 + i * 3.500, 2, 'masch'), q(i * 4, 0, 14, i * 4 + 4, 5.500 + i * 3.500, 16, 'masch')]), bn);
+t7('greifer', 'Greifarm', 'kupfer_bl', () => [q(2, 0, 2, 14, 3, 14, 'masch'), q(5, 3, 5, 11, 6, 11, 'kupfer_bl')], { tk: 'greif', nutz: 'maschine', hart: .8, voll: () => [q(2, 0, 2, 14, 3, 14, 'masch'), q(5, 3, 5, 11, 6, 11, 'kupfer_bl'), q(7, 6, 7, 9, 13, 9, 'eisen_bl'), q(7, 12, 7, 15, 14, 9, 'eisen_bl'), q(13, 8, 5.500, 15, 12, 7, 'kupfer_bl'), q(13, 8, 9, 15, 12, 10.500, 'kupfer_bl')] });
+// Schienen: d = Richtungen, in denen es weitergeht. Dieselbe Regel benutzt die Lore (sim/schienen.js)
+export const schienenArme = n => RI.map(([a, b], i) => { const w = n(a, b), s = S[w & 511]; return s?.k === 'schiene' || (s?.k === 'schiene_s' && (w >> 13 & 3) === i); });
+const gleis = (r, x0 = 0) => [q(x0, 1, 3, 16, 2.500, 4.500, 'eisen_bl'), q(x0, 1, 11.500, 16, 2.500, 13, 'eisen_bl')].map(b => dreh(b, r).concat(b.slice(6))), schwelle = (x, r) => dreh([x, 0, 1, x + 2.500, 1, 15], r).concat(T('br_moor'));
+t7('schiene', 'Schiene', 'eisen_bl', (o, n, l) => { const a = schienenArme(n), d = [0, 1, 2, 3].filter(i => a[i]); if (d.length > 2) return [schwelle(1, 0), schwelle(12.500, 0), ...gleis(0), ...gleis(1)]; if (d.length === 2 && (d[0] ^ d[1]) & 1) { const r = d[1] === 3 && d[0] === 0 ? 3 : d[0]; return [[8, 1, 3, 16, 2.5, 4.5], [6, 1, 3, 8, 2.5, 5], [4.5, 1, 4.5, 6.5, 2.5, 6.5], [3, 1, 6, 5, 2.5, 8], [3, 1, 8, 4.5, 2.5, 16], [13, 1, 11.5, 16, 2.5, 13], [11.5, 1, 13, 13, 2.5, 16], [12, 1, 12, 13.5, 2.5, 13.5]].map(b => dreh(b, r).concat(T('eisen_bl'))).concat([dreh([12, 0, 1, 14.5, 1, 15], r), dreh([1, 0, 12, 15, 1, 14.5], r), dreh([5, 0, 5, 10, 1, 10], r)].map(b => b.concat(T('br_moor')))); } const r = d.length ? d[0] & 1 : l === 2 ? 1 : 0; return [schwelle(1, r), schwelle(6.750, r), schwelle(12.500, r), ...gleis(r)]; }, { tk: 'schiene', achse: 2, an: 'boden', durch: 1, hart: .4, flach: 1 });
+t7('schiene_s', 'Schienenrampe', 'eisen_bl', () => [...[0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [q(i * 2, i * 2, 3, i * 2 + 2, i * 2 + 2, 4.500, 'eisen_bl'), q(i * 2, i * 2, 11.500, i * 2 + 2, i * 2 + 2, 13, 'eisen_bl')]), ...[1, 5, 9, 13].map(x => q(x, Math.max(0, x - 1.500), 1, x + 2, x + .2, 15, 'br_moor'))], { tk: 'schiene', an: 'boden', durch: 1, hart: .4 });
+t7('aufzug', 'Aufzug', 'masch', () => [q(0, 0, 0, 16, 2, 16, 'masch'), ...[[0, 0], [15, 0], [0, 15], [15, 15]].map(([x, z]) => q(x, 2, z, x + 1, 16, z + 1, 'eisen_bl'))], { tk: 'lift', hart: 1 });
+const wandT = { tk: 'schalt', an: 'wand', durch: 1, hart: .4 }; t7('hebel', 'Hebel', 'glatt', o => [q(14, 4, 5, 16, 12, 11, 'glatt'), ...(o ? [q(11, 8.500, 7, 14, 10, 9, 'br_linde'), q(9.500, 9.500, 6.800, 12, 11.800, 9.200, 'papier', 1)] : [q(11, 6, 7, 14, 7.500, 9, 'br_linde'), q(9.500, 4.200, 6.800, 12, 6.500, 9.200, 'putz_rot')])], { ...wandT, nutz: 'hebel', licht: 0 });
+t7('knopf', 'Knopf', 'glatt', o => [q(15, 5, 5, 16, 11, 11, 'glatt'), q(o ? 14.600 : 13.500, 6.500, 6.500, 15, 9.500, 9.500, 'kupfer_bl')], { ...wandT, nutz: 'hebel' });
+t7('tritt', 'Trittplatte', 'glatt', o => [q(1, 0, 1, 15, o ? .5 : 1.500, 15, 'glatt')], { tk: 'schalt', an: 'boden', durch: 1, hart: .4, flach: 1, ...eis });
+t7('klampe', 'Kristalllampe', 'eisen_bl', () => [q(2, 2, 2, 14, 14, 14, 'splitter', 1), ...gest.map(b => [...b.slice(0, 6), T('eisen_bl')])], { ton: 'glas', licht: 15, glut: 190, hart: .6 });
+for (const [k, n, tx] of [['ziegel', 'Ziegelwand', 'ziegel'], ['mauer', 'Bruchsteinwand', 'mauer'], ['buch', 'Bücherwand', 'buch']]) t7('geheim_' + k, 'Geheimtür: ' + n, tx, o => [o ? q(0, 0, 14, 16, 16, 16, tx) : q(0, 0, 0, 16, 16, 16, tx)], { ...eis, geheim: 1, hart: 1.4 });
+// Setzlinge: daraus wächst ein Baum
+export const BAUMART = ['linde', 'bernstein', 'tanne', 'bluete', 'palme']; for (const [i, k] of BAUMART.entries()) neu('setz_' + k, 'Setzling: ' + ['Linde', 'Bernsteinbaum', 'Blautanne', 'Blütenbaum', 'Dünenpalme'][i], 'z_' + k, { ...kraut, baum: k, bleibt: 1 });
+// Lampen mit Schalter: zu jeder gehört eine dunkle
+export const DUNKEL = {}, HELL = {}; for (const k of ['laterne', 'papier', 'kuerbis_l', 'haengelampe', 'wandlampe', 'stehlampe', 'kronleuchter', 'klampe']) { const s = S[ID[k]], { modell, k: _, id: __, t, name, ...o } = s; neu(k + '_aus', name, t.map(i => TEX[i]).join(' '), { ...o, licht: 0, gr: '', gibt: k, ...(modell ? { modell: (a, b, c) => modell(a, b, c).map(x => x.slice(0, 7)) } : {}) }); DUNKEL[s.id] = ID[k + '_aus']; HELL[ID[k + '_aus']] = s.id; }
 
-export const GRUPPEN = { natur: 'Natur', stein: 'Stein', holz: 'Holz', erz: 'Erze', pflanze: 'Pflanzen', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', werk: 'Werkzeug', roh: 'Material', hof: 'Hof', essen: 'Essen' };
+// Bilder, die nur in Möbeln vorkommen, gleich anmelden, sonst fehlen sie in den fertigen Bildlagen
+for (const s of S) if (s?.modell) for (const o of [false, true]) { s.modell(o, () => 0, 0); s.voll?.(o, () => 0, 0); }
+
+export const GRUPPEN = { natur: 'Natur', stein: 'Stein', holz: 'Holz', erz: 'Erze', pflanze: 'Pflanzen', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', technik: 'Technik', werk: 'Werkzeug', roh: 'Material', hof: 'Hof', essen: 'Essen' };
 // Bauformen: jeder Baustoff kann jede Form
 export const FORMEN = [
   ['block', 'Block'], ['platte', 'Platte'], ['schraege', 'Schräge'], ['treppe', 'Treppe'], ['saeule', 'Säule'], ['wand', 'Wandplatte'], ['klein', 'Kleiner Würfel'],
   ['zaun', 'Zaun'], ['scheibe', 'Scheibe'], ['kante', 'Balken'], ['bogen', 'Bogen'], ['rund', 'Rundsäule'], ['flach', 'Flache Schräge'], ['brett', 'Brett'], ['first', 'Dachfirst'],
 ];
 // Körper einer Form in Sechzehnteln
-const dreh = (b, r) => { let [x0, y0, z0, x1, y1, z1] = b; for (; r > 0; r--) [x0, z0, x1, z1] = [16 - z1, x0, 16 - z0, x1]; return [x0, y0, z0, x1, y1, z1]; };
 const kopf = b => [b[0], 16 - b[4], b[2], b[3], 16 - b[1], b[5]];
 function bau(f, l) {
   const r = l & 3, um = l & 4, fertig = a => a.map(b => dreh(um ? kopf(b) : b, r));
@@ -175,7 +212,7 @@ function bau(f, l) {
   return [[0, 0, 0, 16, 16, 16]];
 }
 // ---- Formen, die ihre Nachbarn kennen. n(dx, dz) = Wert des Feldes daneben. Nichts davon wird gespeichert ----
-export const RI = [[1, 0], [0, 1], [-1, 0], [0, -1]], NULL = () => 0, EINZEL = 15; // EINZEL: voller Würfel, der an allen Seiten gezeichnet wird
+export const NULL = () => 0, EINZEL = 15; // EINZEL: voller Würfel, der an allen Seiten gezeichnet wird
 const KON = new Set([2, 3, 7, 8, 12, 14]), voll = v => v > 0 && form(v) === 0 && (S[v & 511].art === 'voll');
 export const kennt = v => KON.has(form(v)) || !!S[v & 511]?.modell;
 // Zaun und Scheibe: in welche Richtungen verbunden
@@ -188,7 +225,7 @@ export function ecke(v, n) {
 }
 const schnitt = (a, b) => { const c = [0, 1, 2].map(i => Math.max(a[i], b[i])).concat([3, 4, 5].map(i => Math.min(a[i], b[i]))); return c[0] < c[3] && c[1] < c[4] && c[2] < c[5] ? c : null; };
 // Kästen eines Möbels, gedreht: [x0 y0 z0 x1 y1 z1 Bild Glut]
-export function teile(v, n = NULL) { const s = S[v & 511], l = lage(v), r = l & 3, c = Math.round(Math.cos(r * Math.PI / 2)), d = Math.round(Math.sin(r * Math.PI / 2)); return s.modell(!!(l & 4), (a, b) => n(a * c - b * d, a * d + b * c)).map(b => [...dreh(b, r), b[6], b[7]]); }
+export function teile(v, n = NULL) { const s = S[v & 511], l = lage(v), M = ZEIG.an && s.voll || s.modell; if (s.achse) return M(false, n, l); const r = l & 3, c = Math.round(Math.cos(r * Math.PI / 2)), d = Math.round(Math.sin(r * Math.PI / 2)); return M(!!(l & 4), (a, b) => n(a * c - b * d, a * d + b * c)).map(b => [...dreh(b, r), b[6], b[7]]); }
 export function koerperAn(v, n) {
   if (!kennt(v)) return koerper(v); const f = form(v);
   if (S[v & 511].modell) return teile(v, n);
@@ -197,7 +234,7 @@ export function koerperAn(v, n) {
   const A = koerper(v), B = koerper(pack(v & 511, f, e[0] | lage(v) & 4)); if (e[1]) return [...A, ...B.slice(1)]; return A.flatMap((a, i) => { const c = schnitt(a, B[i]); return c ? [c] : []; });
 }
 // ---- Drehen und Spiegeln eines Wertes (Baupläne, Spiegelbau) ----
-const RICHT = new Set([2, 3, 5, 9, 10, 12]), richt = v => S[v & 511].modell || RICHT.has(form(v)), mitL = (v, l) => v & 8191 | l << 13;
+const RICHT = new Set([2, 3, 5, 9, 10, 12]), richt = v => (S[v & 511].modell && !S[v & 511].achse) || RICHT.has(form(v)), mitL = (v, l) => v & 8191 | l << 13;
 export const drehV = (v, r) => { r &= 3; if (!v || !r) return v; const l = lage(v), f = form(v); if (richt(v)) return mitL(v, l & 4 | (l & 3) + r & 3); if (f === 4 || f === 11 || (!f && S[v & 511].achse)) return r & 1 && l ? mitL(v, 3 - l) : v; if (f === 6) { let x = l & 1, z = l >> 2; for (let i = 0; i < r; i++) [x, z] = [1 - z, x]; return mitL(v, x | l & 2 | z << 2); } return v; };
 export const spiegelV = (v, achse) => { if (!v) return v; const l = lage(v), x = achse === 'x'; if (richt(v)) return mitL(v, l & 4 | (x ? 2 - (l & 3) : -(l & 3)) & 3); if (form(v) === 6) return mitL(v, l ^ (x ? 1 : 4)); return v; };
 // Zweite Hälfte von Tür oder Bett: [dx, dy, dz, Wert] oder null
