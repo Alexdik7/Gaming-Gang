@@ -106,5 +106,16 @@ Ablauf: Wanderstab am Werktisch → Runentisch → Leere Rune → Zauber-Rune �
 - Milas Seiten zählen getrennt (`p.buch.h`, `HIMMELSEITEN`, Nummern ab 19).
 - Prüfen: `tools/test9.mjs`, e2e `TEIL=q|r`, zu zweit `TEIL=h`. Teil i („Nachts liegt er im Bett“) scheitert selten, weil der Bewohner zufällig läuft. Dann einmal wiederholen.
 
+## Kristalltiefe (v0.11.0)
+- Welt `KRISTALL` (x um −20480, `js/world/kristall.js`): eine geschlossene Höhlenwelt mit Decke, sechs Landschaften, Weg vom Tor zum Echodom. Schlüssel `kristallschluessel`. Licht, Nebel und Himmelsfarbe je Landschaft in `render/licht.js` (`TIEFE`, `hi.tiefe(biome, k)`). Schummrig, aber nie schwarz (Nutzer-Wunsch).
+- Spielregeln in `js/kristall.js`, Wesen und Boss in `js/sim/kristall.js`, Modelle in `js/render/kristallwesen.js`.
+- Kletterhaken geht in jeder Welt: `hakenWurf()`, Zustand `this.hak` (läuft statt `bewege()`), Seile aller Spieler in `this.seile`. An der Oberkante einer Wand zieht er hinauf, an Decke und Wand bleibt man hängen und kann bauen.
+- Graben: Reittier mit `graeber: 1` + Abbauen gehalten → `wuehle()`, drei mal drei Blöcke, hoch schauen gräbt eine Rampe, runter schauen nach unten. Was er wegschiebt, entscheidet `grabbar()`: nur Gewachsenes, nie Gebautes, nie in Ruinen.
+- Klang: Stoffe mit `klang` 1 bis 4, `klang(t)`. Klangkammer = Ruine `art` 1, Folge `lied(R)` (3 bis 6 Töne). Gelöst heißt: Die Tür fehlt in der Welt, kein eigener Spielstand. Töne aller Spieler zählen zusammen. Farbe UND Form in `#noten`, es geht ohne Ton.
+- Wesen hören statt sehen: `hoert()`, Rennen ist laut, Schleichen leise.
+- Mornak: Opfer `w.opferK`, `rufMornak`, leuchtender Ton `w.farbe`, `mornakTon(n, x, z)`. Ganz verwundbar nur bei `offen`. Stärke: `node tools/kampf.mjs 12 .3 1 mornak` (72 s, wie Aurun).
+- Jettes Seiten zählen getrennt (`p.buch.k`, `TIEFENSEITEN`, Nummern ab 25).
+- Prüfen: `tools/test10.mjs`, e2e `TEIL=s|t`, zu zweit `TEIL=i`. Die Aufschrift des Knopfes wird erst nach einigen Schritten neu geschrieben, im Test also `S(4)` abwarten.
+
 ## Aussehen (v0.8.0)
 Alle Flächen kommen aus dem letzten Block von `css/style.css`: `--pa` Schieferfläche, `--ka` Messingkante, `--gold` Hauptknopf, `--fa` gemeißeltes Fach. Der Block ändert nur Farbe und Licht, keine Maße, darum bleiben die Fensterprüfungen gültig. Neue Bauteile damit bauen, keine eigenen Farben erfinden. Der Bau-Knopf zeigt Würfel, Hand oder Rune (`hud.knopf`). Beim Verlassen bekommt die Welt ein Bild (`w.bild`, `foto()` in main.js).

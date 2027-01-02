@@ -1,5 +1,5 @@
 // Wie schwer ist Vulkor? Ein Bot kämpft auf ebenem Boden: weicht aus, springt (nicht immer), schlägt zu, wenn die Brust offen ist.
-// node tools/kampf.mjs [Waffenwucht] [Anteil verpasster Sprünge] [Spieler] [aurun]
+// node tools/kampf.mjs [Waffenwucht] [Anteil verpasster Sprünge] [Spieler] [aurun|mornak]
 import { ID } from '../js/data/blocks.js'; import { Herde } from '../js/sim/wesen.js'; import { zufall } from '../js/world/noise.js'; import { WESEN } from '../js/data/wesen.js'; const WELLE = 3; import { pathToFileURL } from 'node:url';
 export function duell(saat, wucht = 10, patzer = .3, n = 1) {
   const Q = {}, H = new Herde((x, y) => y < 1 ? ID.glutstein : 0, { zufall: zufall(saat) }), r = zufall(saat + 99), P = Array.from({ length: n }, (_, i) => ({ nr: i, x: 6 + i, y: 1, z: 3 * i, vy: 0, hau: 0, leid: 0 })), w = H.rufBoss(.5, 1, .5); let t = 0;
@@ -26,4 +26,22 @@ export function duellAurun(saat, wucht = 12, patzer = .3, n = 1) {
   }
   return { sieg: !!w.tot, t, leid: P.map(p => p.leid), leben: w.leben, Q, Z, faellt, tief, hoch };
 }
-if (import.meta.url === pathToFileURL(process.argv[1]).href) { const B = process.argv[5] === 'aurun' ? duellAurun : duell, [wu = 10, pa = .3, n = 1] = process.argv.slice(2, 5).map(Number), L = Array.from({ length: 30 }, (_, i) => B(i + 1, wu, pa, n)), m = f => (L.reduce((a, q) => a + f(q), 0) / L.length).toFixed(1); console.log(`Wucht ${wu}, Patzer ${pa}, ${n} Spieler: besiegt ${L.filter(q => q.sieg).length}/30, Dauer ${m(q => q.t)} s, Schaden je Kopf ${m(q => q.leid.reduce((a, b) => a + b, 0) / n)} (20 = ein Leben)`, Object.fromEntries([...new Set(L.flatMap(q => Object.keys(q.Q)))].map(k => [k, +m(q => q.Q[k] || 0)]))); if (B === duellAurun) console.log('Zustände', L[0].Z, 'gefallen', m(q => q.faellt), 'Höhe', L[0].tief, L[0].hoch); void WESEN; }
+// Mornak im Echodom: runde Halle, vier Klangkristalle. Der Bot schlägt den Kristall der leuchtenden Farbe an, manchmal den falschen
+export function duellMornak(saat, wucht = 12, patzer = .3, n = 1) {
+  const Q = {}, Z = {}, H = new Herde((x, y, z) => y < 1 || Math.hypot(x, z) > 30 ? ID.tfels : 0, { zufall: zufall(saat) }), r = zufall(saat + 99), P = Array.from({ length: n }, (_, i) => ({ nr: i, x: 8 + i * 2, y: 1, z: 4 * i, vx: 0, vy: 0, vz: 0, hau: 0, leid: 0, plan: {} })), K = [0, 1, 2, 3].map(i => [Math.cos(i * 1.571 + .8) * 15, Math.sin(i * 1.571 + .8) * 15]), w = (H.sp = P, H.rufMornak(.5, 1, .5)); let t = 0, toene = 0, weit = 0;
+  for (; t < 500 && !w.tot; t += .05) {
+    H.schritt(.05, { spieler: P, tag: 0 }); Z[w.zu] = (Z[w.zu] || 0) + .05; weit = Math.max(weit, Math.hypot(w.x, w.z));
+    for (const e of H.ev.splice(0)) if (e.t === 'hieb') { P[e.wen].leid += e.n; Q[e.art + e.n] = (Q[e.art + e.n] || 0) + e.n / n; }
+    for (const p of P) { p.hau -= .05; const x0 = p.x, z0 = p.z; let vx = 0, vz = 0; const zu = (x, z, v) => { const d = Math.hypot(x - p.x, z - p.z) || 1; if (d > .2) { vx = (x - p.x) / d * v; vz = (z - p.z) / d * v; } }, weg = H.male?.find(m => { m.plan ||= {}; return Math.hypot(p.x - m.x, p.z - m.z) < m.r + .5 && m.t < .9 && (m.plan[p.nr] ??= r() > patzer); });
+      if (w.zu !== 'rennt' && w.zu !== 'scharrt') p.aus = undefined; const dw = Math.hypot(w.x - p.x, w.z - p.z) || 1;
+      if (weg) { const d = Math.hypot(p.x - weg.x, p.z - weg.z) || 1; vx = (p.x - weg.x) / d * 5 || 5; vz = (p.z - weg.z) / d * 5; }
+      else if ((w.zu === 'rennt' || w.zu === 'scharrt' && w.t < .3) && w.r) { p.aus ??= r() > patzer; if (p.aus) { const s = (p.x - w.x) * -w.r[1] + (p.z - w.z) * w.r[0] >= 0 ? 1 : -1; vx = -w.r[1] * s * 5.6; vz = w.r[0] * s * 5.6; } }
+      else if (w.zu === 'offen') { if (dw > 3) zu(w.x, w.z, 5.6); } else if (w.zu === 'hammer' && dw < 5) zu(2 * p.x - w.x, 2 * p.z - w.z, 5);
+      else if (w.farbe && p.nr === 0) { p.ziel = p.fuer === w.farbe ? p.ziel : (p.fuer = w.farbe, r() > patzer * .6 ? w.farbe : 1 + (r() * 4 | 0)); const k = K[p.ziel - 1]; if (Math.hypot(k[0] - p.x, k[1] - p.z) < 2.2) { toene++; H.mornakTon(p.ziel, ...k); p.fuer = 0; } else zu(...k, 5.6); } else if (dw < 7) zu(2 * p.x - w.x, 2 * p.z - w.z, 4);
+      p.y = Math.max(1, p.y + p.vy * .05); p.vy = p.y > 1 ? p.vy - 1.35 : 0; for (const k of H.ringe || []) { const q = Math.hypot(p.x - k.x, p.z - k.z) - k.r; if (q > 0 && q < 2 && p.y === 1) { k.plan ||= {}; k.plan[p.nr] ??= r() > patzer; if (k.plan[p.nr]) { p.vy = 8; p.y = 1.01; } } }
+      p.x += vx * .05; p.z += vz * .05; const R = Math.hypot(p.x, p.z); if (R > 28.5) { p.x *= 28.5 / R; p.z *= 28.5 / R; } p.vx = (p.x - x0) / .05; p.vz = (p.z - z0) / .05; p.laut = Math.hypot(p.vx, p.vz) > 5;
+      const q = [w, ...H.l.filter(q => q !== w && !q.tot)].sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y, a.z - p.z) - Math.hypot(b.x - p.x, b.y - p.y, b.z - p.z))[0]; if (p.hau <= 0 && Math.hypot(q.x - p.x, (q.y - p.y) * .8, q.z - p.z) < 3.6) { p.hau = .55; H.treffer(q, wucht, p); } }
+  }
+  return { sieg: !!w.tot, t, leid: P.map(p => p.leid), leben: w.leben, Q, Z, toene, weit };
+}
+if (import.meta.url === pathToFileURL(process.argv[1]).href) { const B = { aurun: duellAurun, mornak: duellMornak }[process.argv[5]] || duell, [wu = 10, pa = .3, n = 1] = process.argv.slice(2, 5).map(Number), L = Array.from({ length: 30 }, (_, i) => B(i + 1, wu, pa, n)), m = f => (L.reduce((a, q) => a + f(q), 0) / L.length).toFixed(1); console.log(`Wucht ${wu}, Patzer ${pa}, ${n} Spieler: besiegt ${L.filter(q => q.sieg).length}/30, Dauer ${m(q => q.t)} s, Schaden je Kopf ${m(q => q.leid.reduce((a, b) => a + b, 0) / n)} (20 = ein Leben)`, Object.fromEntries([...new Set(L.flatMap(q => Object.keys(q.Q)))].map(k => [k, +m(q => q.Q[k] || 0)]))); if (B === duellAurun) console.log('Zustände', L[0].Z, 'gefallen', m(q => q.faellt), 'Höhe', L[0].tief, L[0].hoch); if (B === duellMornak) console.log('Zustände', L[0].Z, 'Töne', m(q => q.toene), 'weit', Math.max(...L.map(q => q.weit))); void WESEN; }

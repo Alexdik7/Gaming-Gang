@@ -1,8 +1,8 @@
 // Licht und Netz eines Teilstücks. Eingang: 3×3 Teilstücke, Ausgang: fertige Puffer. Ohne three.js.
 import { CH, H } from '../config.js';
-import { S, koerperAn, teile, arme, ecke, kennt, form, lage, EINZEL, NULL, ZEIG } from '../data/blocks.js';
+import { S, koerperAn, teile, arme, ecke, kennt, form, lage, EINZEL, NULL, ZEIG, ID } from '../data/blocks.js';
 export const FEIN = 8; // Netze rechnen in 1/128 Block (Kästen in Sechzehnteln × FEIN), damit auch dünne Möbelteile stimmen
-const W = 48, F = W * W, N = F * H;
+const W = 48, F = W * W, N = F * H; const URFELS = ID.urfels; // die Oberseite der obersten Schicht sieht nie jemand
 const R = new Uint16Array(N), SL = new Uint8Array(N), BL = new Uint8Array(N), Q = new Int32Array(1 << 20);
 // je Zahl: 1 dicht, 2 bekommt Licht, gibt aber keins weiter (Dächer aus Platten, Schrägen, Treppen)
 const ART = new Uint8Array(65536), KOST = new Uint8Array(65536);
@@ -139,7 +139,7 @@ export function netz(nachbarn, farbe) {
       sonder(sl ? hell : dunkel, v, X, Y, Z, f => { const b = a + SEITE[f].o; return b >= 0 && b < N && ART[R[b]] === 1; }, (ex, ey) => ey < 4 ? unten : L, fa, (p, q) => R[a + p + q * W]); continue;
     }
     for (let f = 0; f < 6; f++) {
-      const S6 = SEITE[f], b = a + S6.o; if (b < 0) continue; const w = b < N ? R[b] : 0; if (ART[w] === 1 || (w === v && s.art !== 'laub') || (w === v && s.art === 'laub' && f & 1)) continue;
+      const S6 = SEITE[f], b = a + S6.o; if (b < 0 || (b >= N && v === URFELS)) continue; const w = b < N ? R[b] : 0; if (ART[w] === 1 || (w === v && s.art !== 'laub') || (w === v && s.art === 'laub' && f & 1)) continue;
       const P = [], n = b < N; let summe = 0;
       for (let k = 0; k < 4; k++) {
         const e = S6.e[k], t = uvL(s, lage(v), f, e[0] * 16, e[1] * 16, e[2] * 16); P.push([X + e[0] * 16, Y + e[1] * 16, Z + e[2] * 16, t[0], t[1]]);

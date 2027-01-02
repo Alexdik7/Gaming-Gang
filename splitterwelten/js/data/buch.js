@@ -75,6 +75,15 @@ export const KAPITEL = [
     { k: 'hsturm', t: 'Werke einen Sturmgleiter', h: 'Himmelssilber liegt im Wolkenstein, Windkristall wächst an Graten und Unterseiten. Dazu kommen Wolkendaunen und dein alter Gleiter.', f: hat('gleiter2'), l: [['sternentee', 2]] },
     { k: 'hseite', t: 'Lies vier Seiten von Mila', h: 'In den Ruinen auf den Inseln stehen Lesesteine. Die erste Seite liegt am alten Tor.', ...zahl(s => s.p.buch.h || 0, 4), weg: 1, l: [['sturmperle_d', 1]] },
     { k: 'haurun', t: 'Läute die Sturmglocke', h: 'Folge den Wolkenbrücken vom alten Tor bis zum Sturmhorst. Die Glocke nimmt drei Sturmperlen. Komm ausgeruht und mit vollem Bauch.', f: tat('aurun'), l: [['wolkenkuchen', 2]] }] },
+  { n: 'Eigene Sterne', t: 'Ein Stück des Herzens liegt so tief, dass dort eigene Sterne leuchten. In der letzten Nacht trugen sie die Lichter hinunter, schreibt Brandur. Er schreibt nicht, wer als Letzte auf der Treppe war.', a: [
+    { k: 'khaken', t: 'Werke einen Kletterhaken', h: 'Drei Eisenbarren, acht Pflanzenfasern und ein Stock am Werktisch. Nimm ihn in die Hand, ziel auf eine Wand oder Decke und tippe auf „Haken“.', f: tat('haken'), l: [['faser', 6]] },
+    { k: 'kschluessel', t: 'Werke den Kristallschlüssel', h: 'Am Werktisch unter „Magie“: zwei Goldbarren, sechs Sonnenquarz, zwei Weltensplitter und sechzehn Steine.', f: hat('kristallschluessel'), l: [['schleim', 2]] },
+    { k: 'ktor', t: 'Öffne den Weg in die Kristalltiefe', h: 'Setz den Kristallschlüssel an deinem Weltenanker ein. Es ist schummrig dort unten, aber du wirst genug sehen.', f: tat('kristall'), l: [['glimmsuppe', 2]] },
+    { k: 'kklang', t: 'Öffne eine Klangkammer', h: 'Vor jeder Kammer steht ein singender Stein. Tippe ihn an, hör zu und schlag die Kristalle in derselben Reihenfolge an. Die Farben leuchten mit, es geht also auch ohne Ton.', f: tat('klangkammer'), l: [['tsplitter_d', 6]] },
+    { k: 'kgrab', t: 'Grab dich auf einem Wühlbären durch den Fels', h: 'Wühlbären mögen Glimmpilze. Zähm einen, sattle ihn, steig auf und halte „Graben“ gedrückt.', f: tat('wuehlritt'), l: [['glimmpilz', 8]] },
+    { k: 'kseiten', t: 'Lies vier Seiten von Jette', h: 'Sie liegen in den Steigerlagern und in den Klangkammern. Der Wegweiser zeigt dir die nächste.', ...zahl(s => s.p.buch.k || 0, 4), weg: 1, l: [['splitter_d', 2]] },
+    { k: 'kmornak', t: 'Weck Mornak und hol das Weltenherz der Tiefe', h: 'Drei Echosteine bringen die große Stimmgabel im Echodom zum Klingen. Wenn sein Rücken leuchtet, schlag den Klangkristall in derselben Farbe an: Das bringt ihn aus dem Takt.', f: tat('mornak'), l: [['splitter_d', 3]] },
+  ] },
 ];
 export const AUFGABEN = KAPITEL.flatMap((k, i) => k.a.map(a => ({ ...a, kap: i }))), AUFGABE = Object.fromEntries(AUFGABEN.map(a => [a.k, a]));
 // ---- Die Seiten: [wer, Text]. Gefunden werden sie immer in dieser Reihenfolge, egal in welcher Ruine ----
@@ -95,6 +104,15 @@ export const HIMMELSEITEN = [
   ['Mila, zweiundzwanzig', 'In der Schulglocke steckt ein Stück vom Herzen. Darum fliegen wir. Ich habe sie Aurun um den Hals gehängt, damit sie niemand herausbricht. Gib auf sie acht, habe ich gesagt. Ich hätte sagen sollen, wie lange.'],
   ['Mila, einundsechzig', 'Die anderen sind nach und nach hinuntergesprungen, mit Tüchern und viel Mut. Ich bin geblieben, wegen ihm. Er lässt jetzt niemanden mehr an die Glocke, auch mich nicht. Er ist nicht wild. Er hat nur ein Versprechen gegeben und keiner hat ihm gesagt, dass es vorbei ist.'],
   ['Mila, neunundsechzig, an Olm', 'Falls du noch lebst: Ich habe dich gesehen, damals. Du hast mit beiden Armen gewunken. Morgen gleite ich hinunter und suche dich. Wer das hier findet, läute die Glocke am Sturmhorst und nimm sie ihm ab. Er wird kämpfen. Aber danach, glaube ich, wird er zum ersten Mal einfach nur fliegen.'],
+];
+// Aus der Kristalltiefe, von Brandurs Tochter. Sie zählen getrennt (p.buch.k)
+export const TIEFENSEITEN = [
+  ['Jette, neunzehn', 'Ich war die Letzte auf der Treppe, als alles auseinanderging. Ich hatte einen Korb voller Lichter im Arm. Ich bin sehr lange gefallen, und die ganze Zeit war es hell um mich. Komisch, dass ich ausgerechnet das noch weiß.'],
+  ['Jette, neunzehn', 'Wir sind elf. Wir haben Lampen, Seile und Streit. Über uns ist Fels, so weit man hört. Man hört hier unten nämlich weit. Gestern hat Harm geniest, und heute kam es aus dem Nachbarstollen zurück, ganz freundlich, wie ein Gruß.'],
+  ['Jette, zwanzig', 'Die Kristalle behalten jeden Ton. Wenn man sie anschlägt, geben sie ihn wieder her. Wir verschließen unsere Vorräte jetzt mit Liedern statt mit Schlössern. Ein Schloss kann jeder aufbrechen. Ein Lied muss man sich anhören.'],
+  ['Jette, zweiundzwanzig', 'Beim Graben haben wir ein Junges gefunden, blind, kaum größer als ein Brot. Es legt den Kopf schief, wenn ich singe. Ich nenne es Mornak. Es hat alles nachgesummt, bis der ganze Stollen gesungen hat. Zum ersten Mal hat niemand gestritten.'],
+  ['Jette, dreißig', 'Der Gang nach oben ist fertig. Mornak passt längst nicht mehr hinein. Ich habe ihm gesagt: Bleib hier und hör zu, bis du mich wieder singen hörst. Er hat die Stirn an meine gelegt. Auf seinem Rücken wachsen Kristalle, und in jedem steckt eines meiner Lieder.'],
+  ['Jette, an Vater und Olm', 'Ich habe euch gesucht und nur Wiese gefunden. Jetzt bin ich alt und gehe noch einmal hinunter, so weit ich komme. Falls ich es nicht schaffe: Er greift an, was fremd klingt. Schlagt seine Töne an, dann erinnert er sich. Und Vater, falls du das liest: Ich hatte im Dunkeln nie wieder Angst.'],
 ];
 export const SEITEN = [
   ['Ysa, Glöcknerin', 'Falls jemand das liest: Hier stand eine Stadt. Ich habe ihre Glocke geläutet, morgens und abends, dreißig Jahre lang. Ich schreibe auf, was geschehen ist, und lege jede Seite an einen anderen Ort. Sie sollen nicht alle auf einmal verloren gehen.'],

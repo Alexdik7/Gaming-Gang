@@ -48,6 +48,6 @@ Maschinen (schneller Ofen, Erzspalter, der mehr aus Erz holt), Aufgabenbuch mit 
 5. ✅ v0.5.0 Farmen, Tiere, Zucht, Reiten, Kochen mit Wirkung
 6. ✅ v0.6.0 Aufgabenbuch mit Kapiteln, Ruinen mit Seiten, Bewohner mit Berufen, Handel, Wache
 7. ✅ v0.7.0 Maschinen und Kraft: Wasserrad, Windrad, Dampfkessel, Erzspalter, Hochofen, Sägewerk, Bohrer, Holzfäller, Förderbänder, Greifarm, Schalter, Geheimtüren, Loren, Aufzug, Setzlinge
-8. In fünf Teilen: 8a Magie ✅ (v0.8.0, dazu neues Aussehen der Oberfläche auf Nutzer-Wunsch), danach je Welt ein Teil mit Erzen, Wesen, Lebensräumen und Boss: 8b Glutwelt ✅ (v0.9.0), 8c Himmelsinseln ✅ (v0.10.0; Nutzer: Gleiter, Flugtier und Wolkenbrücken, der Wind trägt nach einem Absturz zurück, Fliegen geht auch in der Heimat), 8d Kristalltiefe, 8e Versunkene Welt
+8. In fünf Teilen: 8a Magie ✅ (v0.8.0, dazu neues Aussehen der Oberfläche auf Nutzer-Wunsch), danach je Welt ein Teil mit Erzen, Wesen, Lebensräumen und Boss: 8b Glutwelt ✅ (v0.9.0), 8c Himmelsinseln ✅ (v0.10.0; Nutzer: Gleiter, Flugtier und Wolkenbrücken, der Wind trägt nach einem Absturz zurück, Fliegen geht auch in der Heimat), 8d Kristalltiefe ✅ (v0.11.0; Nutzer: Kletterhaken und Grabtier, schummrig und schön, Klangrätsel; nicht gewählt: Kristallschienen, Springpilze, Lichtstrahlen), 8e Versunkene Welt
 
 Vom Nutzer nicht ausdrücklich bestätigt (Vorschläge): Einzelheiten zu Etappe 8. Vor dem Bau kurz per Auswahlfenster fragen.

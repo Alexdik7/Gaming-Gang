@@ -4,12 +4,12 @@ const B = Math.floor, abst = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), DAEMMER
 export const VULKOR = { opfer: ['glutkristall_d', 3], halle: 19, ring: 9, weit: 14, offen: 3.6, mehr: 1.1 };
 const istGlut = w => weltVon(w.x, w.z) === 'glut';
 export const GlutTiere = {
-  tagBei(w, tag) { return istGlut(w) ? DAEMMER : tag; },
+  tagBei(w, tag) { return istGlut(w) ? DAEMMER : weltVon(w.x, w.z) === 'kristall' ? .2 : tag; },
   // Flieger halten ihre Höhe über dem Boden
   schwebe(w, a) { w.flug = true; let g = 0; const x = B(w.x), z = B(w.z); while (g < 14) { const v = this.hol(x, B(w.y) - g, z); if (fest(v) || S[stoff(v)]?.art === 'wasser') break; g++; } /* über dem offenen Himmel zählt die Höhe der letzten Insel */ const leer = g > 13 && w.gy != null; if (g < 14) w.gy = B(w.y) - g + 1; const ist = leer ? w.y - w.gy : w.y - B(w.y) + g - 1, soll = (w.nm != null ? .55 : w.hoehe ?? a.fliegt) + Math.sin(this.uhr * 1.7 + w.los) * .25; w.e.vy = w.e.vy ?? Math.max(-4, Math.min(4, (soll - ist) * 2)); w.e.auto = 0; w.e.sprung = 0; w.e.mutig = 1; },
   // wie viel von einem Treffer durchkommt
   panzerung(w, n, von) {
-    const hp = this.himmelPanzer(w, n); if (hp !== null) return hp;
+    const hp = this.himmelPanzer(w, n) ?? this.tiefenPanzer(w, n, von); if (hp !== null) return hp;
     if (w.art === 'vulkor') { if (w.zu === 'erwacht') return 0; return w.zu === 'offen' ? n : Math.max(1, Math.round(n * .35)); }
     if (w.art === 'schlackling' && w.zu === 'rennt') return Math.max(1, Math.round(n * .5));
     if (w.art === 'obsidianer' && von && w.zu !== 'taumelt') { const d = abst(w, von) || 1; if (((von.x - w.x) * -Math.sin(w.yaw) + (von.z - w.z) * -Math.cos(w.yaw)) / d > .25) return Math.max(1, Math.round(n * .2)); } return n;
@@ -42,7 +42,7 @@ export const GlutTiere = {
   },
   // ---- Vulkor ----
   rufBoss(x, y, z, heim) { if (this.l.some(w => w.art === 'vulkor' && !w.tot)) return null; const w = this.neu('vulkor', x, y, z), n = this.sp?.filter(s => abst(s, w) < 60).length || 1; w.voll = w.leben = Math.round(WESEN.vulkor.leben * (1 + (n - 1) * VULKOR.mehr)); w.heim = heim || [x, z]; w.stuf = 0; w.hau = 1; this.setz(w, 'erwacht', 3); this.ev.push({ t: 'boss', was: 'da', w }); return w; },
-  bossHp(w) { return Math.max(0, w.leben) / (w.voll || WESEN.vulkor.leben); },
+  bossHp(w) { return Math.max(0, w.leben) / (w.voll || WESEN[w.art].leben); },
   vulkor(w, a) {
     const L = this.sp.filter(s => !s.tot && Math.hypot(s.x - w.heim[0], s.z - w.heim[1]) < 48); if (!L.length) { w.leer = (w.leer || 0) + this.dt; if (w.leer > 8) { w.tot = 99; this.ev.push({ t: 'boss', was: 'geht', w }); } return; } w.leer = 0;
     const s = L.sort((p, q) => abst(p, w) - abst(q, w))[0], d = abst(s, w) || 1, hp = this.bossHp(w), st = hp < .34 ? 2 : hp < .67 ? 1 : 0, blick = () => w.e.blick = [s.x - w.x, s.z - w.z];
@@ -59,7 +59,7 @@ export const GlutTiere = {
   },
   // Druckwelle am Boden: wer springt, bleibt heil
   welle(w, x, y, z, n) { (this.ringe ||= []).push({ x, y, z, r: 1, n, von: w, da: new Set() }); this.ev.push({ t: 'boss', was: 'welle', x, y, z }); },
-  glutSchritt(dt) { if (!this.ringe?.length) return; for (const k of this.ringe) { const r0 = k.r; k.r += VULKOR.ring * dt; for (const s of this.sp) { const d = Math.hypot(s.x - k.x, s.z - k.z); if (s.tot || k.da.has(s) || k.da.has(s.nr ?? 0) || d < r0 - .3 || d > k.r + .3) continue; if (s.y < k.y + .55 && s.y > k.y - 2) { k.da.add(s.nr ?? 0); this.ev.push({ t: 'hieb', wen: this.sp.indexOf(s), n: k.n, wucht: 7, von: [k.x, k.z], art: 'vulkor' }); } } } this.ringe = this.ringe.filter(k => k.r < VULKOR.weit); },
+  glutSchritt(dt) { if (!this.ringe?.length) return; for (const k of this.ringe) { const r0 = k.r; k.r += VULKOR.ring * dt; for (const s of this.sp) { const d = Math.hypot(s.x - k.x, s.z - k.z); if (s.tot || k.da.has(s) || k.da.has(s.nr ?? 0) || d < r0 - .3 || d > k.r + .3) continue; if (s.y < k.y + .55 && s.y > k.y - 2) { k.da.add(s.nr ?? 0); this.ev.push({ t: 'hieb', wen: this.sp.indexOf(s), n: k.n, wucht: 7, von: [k.x, k.z], art: k.von.art }); } } } this.ringe = this.ringe.filter(k => k.r < VULKOR.weit); },
   // Auftauchen in der Glutwelt: nur auf gewachsenem Boden, nie am alten Tor, nie bei einem Herzstein
   glutAuftauchen(L, s, gefahr) {
     const hier = this.l.filter(istGlut), boese = hier.filter(w => WESEN[w.art].boese && !w.tot).length, tiere = hier.filter(w => !WESEN[w.art].boese && w.nm == null && !w.bw).length, a = this.r() * 6.28, d = 20 + this.r() * 18, x = B(s.x + Math.cos(a) * d), z = B(s.z + Math.sin(a) * d); if (!this.da(x, z) || L.spieler.some(q => Math.hypot(q.x - x, q.z - z) < 17)) return;

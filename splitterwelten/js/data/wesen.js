@@ -25,6 +25,14 @@ export const WESEN = {
   gewitterling: { name: 'Gewitterling', boese: 1, b: .46, hh: .9, leben: 22, geh: 2.2, renn: 3.8, stoss: 5, beute: [['windkristall_d', 1, 2], ['sturmperle_d', 0, 1]], fliegt: 3.2, himmel: 1 },
   saeulenwaechter: { name: 'Säulenwächter', boese: 1, b: .56, hh: 2.5, leben: 44, geh: 1.4, renn: 2.2, stoss: 5, beute: [['hstein_gold', 2, 4], ['silber_b', 0, 1], ['sturmperle_d', 1, 1]], panzer: 1, schwer: 1, himmel: 1 },
   aurun: { name: 'Aurun, der Sturmvogel', boese: 1, boss: 1, b: 1.1, hh: 2.8, leben: 400, geh: 6, renn: 11, stoss: 7, beute: [['himmelsherz', 1, 1], ['silber_b', 5, 8], ['daune', 8, 14], ['splitter_d', 2, 4]], panzer: 1, schwer: 0, fliegt: 8, himmel: 1 },
+  // Kristalltiefe. graeber = gräbt Gänge, solange jemand auf ihm reitet; tiefe = Tageszeit spielt keine Rolle
+  wuehlbaer: { name: 'Wühlbär', b: .72, hh: 1.35, leben: 40, geh: 1.3, renn: 4.8, gruppe: [1, 2], wo: ['moosgrund', 'pilzwald', 'wurzelhalle', 'sternsee'], beute: [['fell', 1, 3], ['fleisch', 1, 2]], zahm: 4, mag: ['glimmpilz', 'pilz'], sattel: [1.28, 6.6, 9.2], graeber: 1, tiefe: 1 },
+  glimmschnecke: { name: 'Glimmschnecke', b: .46, hh: .95, leben: 18, geh: .5, renn: .9, gruppe: [1, 3], wo: ['moosgrund', 'pilzwald', 'sternsee', 'kristallgarten'], beute: [['schleim', 1, 3]], zahm: 3, mag: ['klangblume', 'glimmpilz'], gibt: ['schleim', 1, 2, .4], tiefe: 1 },
+  sternfalter: { name: 'Sternfalter', b: .18, hh: .3, leben: 2, geh: 1.6, renn: 4, gruppe: [3, 6], wo: ['moosgrund', 'pilzwald', 'wurzelhalle', 'sternsee', 'kristallgarten', 'ktor'], beute: [['funken', 0, 1]], fliegt: 2.6, tiefe: 1 },
+  hallflatter: { name: 'Hallflatter', boese: 1, b: .34, hh: .7, leben: 16, geh: 3, renn: 6.2, stoss: 4, beute: [['faser', 0, 2], ['mondstein_d', 0, 1]], fliegt: 4.5, tiefe: 1 },
+  splitterkrebs: { name: 'Splitterkrebs', boese: 1, b: .62, hh: 1, leben: 40, geh: 1.7, renn: 3.4, stoss: 6, beute: [['tsplitter_d', 2, 4], ['echo_d', 1, 1]], panzer: 1, schwer: 1, tiefe: 1 },
+  fadenweber: { name: 'Fadenweber', boese: 1, b: .5, hh: .9, leben: 24, geh: 2, renn: 3.6, stoss: 4, beute: [['faser', 2, 5], ['mondstein_d', 0, 1], ['echo_d', 0, 1]], tiefe: 1 },
+  mornak: { name: 'Mornak, der Lauscher', boese: 1, boss: 1, b: 1.5, hh: 3, leben: 460, geh: 2.2, renn: 6, stoss: 8, beute: [['tiefenherz', 1, 1], ['mond_b', 5, 8], ['tsplitter_d', 8, 14], ['splitter_d', 2, 4]], panzer: 1, schwer: 1, tiefe: 1 },
   bewohner: { name: 'Bewohner', mensch: 1, b: .28, hh: 1.75, leben: 20, geh: 2, renn: 4.7, beute: [] },
 };
 // Hof: zahm = so oft füttern, mag = Futter, gibt = [Ding, von, bis, Welttage, Hilfsmittel im Beutel], sattel = [Sitzhöhe über dem Boden, Tempo im Galopp, Sprungkraft]

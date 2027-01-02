@@ -4,17 +4,18 @@ import { TEX } from '../data/blocks.js';
 import { NORM } from '../world/mesh.js';
 import { alle, G } from './texturen.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-export const U = { uZeit: { value: 0 }, uSonne: { value: V3(0, 1, 0) }, uSonnFarbe: { value: V3(1, 1, 1) }, uHimmel: { value: V3() }, uRand: { value: V3() }, uUmgeb: { value: V3() }, uWeit: { value: 80 }, uSch: { value: null }, uSchM: { value: new THREE.Matrix4() }, uSchAn: { value: 1 }, uSchPix: { value: 1 / 1024 }, uTief: { value: 0 }, uTag: { value: 1 }, uUnter: { value: 0 }, uNacht: { value: 0 } };
+export const U = { uZeit: { value: 0 }, uSonne: { value: V3(0, 1, 0) }, uSonnFarbe: { value: V3(1, 1, 1) }, uHimmel: { value: V3() }, uRand: { value: V3() }, uUmgeb: { value: V3() }, uWeit: { value: 80 }, uSch: { value: null }, uSchM: { value: new THREE.Matrix4() }, uSchAn: { value: 1 }, uSchPix: { value: 1 / 1024 }, uTief: { value: 0 }, uTag: { value: 1 }, uUnter: { value: 0 }, uNacht: { value: 0 }, uHoehle: { value: 0 }, uTiefF: { value: V3(.012, .014, .024) }, uGrund: { value: V3(.019, .022, .034) }, uFeuer: { value: V3(1.5, .86, .42) } };
+const TIEFE = Object.fromEntries([['moosgrund', [.03, .075, .1], [.17, .22, .31], [1, 1.12, 1.05]], ['pilzwald', [.02, .1, .115], [.15, .24, .3], [.85, 1.2, 1.1]], ['sternsee', [.025, .05, .13], [.16, .19, .36], [.85, 1.02, 1.35]], ['kristallgarten', [.085, .04, .145], [.24, .18, .36], [1.15, .92, 1.3]], ['wurzelhalle', [.1, .05, .085], [.26, .19, .27], [1.3, .98, .9]], ['tropfhalle', [.045, .045, .09], [.19, .19, .29], [1.1, 1, 1.05]], ['ktor', [.06, .05, .13], [.22, .2, .34], [1.15, 1, 1.15]], ['echodom', [.06, .025, .11], [.2, .16, .32], [1.2, .9, 1.25]]].map(([k, ...a]) => [k, a.map((q, i) => V3(...q).multiplyScalar([1, 1.28, 1.8][i]))]));
 export const GL = `
-uniform float uZeit,uWeit,uSchAn,uSchPix,uTief,uTag,uUnter,uNacht; uniform vec3 uSonne,uSonnFarbe,uHimmel,uRand,uUmgeb; uniform sampler2D uSch; uniform mat4 uSchM;
+uniform float uZeit,uWeit,uSchAn,uSchPix,uTief,uTag,uUnter,uNacht; uniform float uHoehle; uniform vec3 uSonne,uSonnFarbe,uHimmel,uRand,uUmgeb,uTiefF,uGrund,uFeuer; uniform sampler2D uSch; uniform mat4 uSchM;
 vec3 himmel(vec3 d){ float h=clamp(d.y,0.,1.); vec3 c=mix(uRand,uHimmel,1.-pow(1.-h,3.)); float s=max(dot(d,uSonne),0.); return c+uSonnFarbe*(pow(s,7.)*.11+pow(s,48.)*.16)*step(-.1,uSonne.y); }
 float schatten(vec3 w,vec3 n){ if(uSchAn<.5) return 1.; vec4 q=uSchM*vec4(w+n*.07,1.); vec3 p=q.xyz*.5+.5; vec2 r=abs(p.xy-.5)*2.; float rand=max(r.x,r.y); if(rand>.98||p.z>1.) return 1.;
   float s=0.; vec2 f=fract(p.xy/uSchPix-.5); vec2 b=(floor(p.xy/uSchPix-.5)+.5)*uSchPix; float z=p.z-.0009;
   float a=step(z,texture2D(uSch,b).r),c=step(z,texture2D(uSch,b+vec2(uSchPix,0.)).r),d=step(z,texture2D(uSch,b+vec2(0.,uSchPix)).r),e=step(z,texture2D(uSch,b+vec2(uSchPix)).r);
   s=mix(mix(a,c,f.x),mix(d,e,f.x),f.y); return mix(s,1.,smoothstep(.8,.98,rand)); }
 vec3 beleuchte(vec3 f,vec3 n,vec3 w,float sky,float feuer,float ao){ float s=sky*sky*(.35+.65*sky); float d=max(dot(n,uSonne),0.);
-  vec3 l=uUmgeb*s*(.74+.26*n.y)*ao; l+=uSonnFarbe*d*smoothstep(.55,.95,sky)*schatten(w,n); l+=vec3(1.5,.86,.42)*pow(feuer,2.2)*1.25*mix(1.,ao,.6); l+=mix(vec3(.019,.022,.034),vec3(.52,.62,.8)*(.8+.2*n.y),uNacht*(1.-uTag*.8))*ao; return f*l; }
-vec3 nebel(vec3 c,vec3 w,float sky){ vec3 v=w-cameraPosition; float d=length(v); vec3 r=v/max(d,.001); float k=smoothstep(uWeit*.5,uWeit,length(v.xz)); k=1.-(1.-k)*exp(-d*.0022); vec3 h=himmel(vec3(r.x,max(r.y,.02),r.z)); h=mix(h,vec3(.012,.014,.024),uTief);
+  vec3 l=uUmgeb*s*(.74+.26*n.y)*ao; l+=uSonnFarbe*d*smoothstep(.55,.95,sky)*schatten(w,n); l+=uFeuer*pow(feuer,2.2)*1.25*mix(1.,ao,.6); l+=mix(uGrund*(.86+.14*n.y+.1*n.x),vec3(.52,.62,.8)*(.8+.2*n.y),uNacht*(1.-uTag*.8))*ao; return f*l; }
+vec3 nebel(vec3 c,vec3 w,float sky){ vec3 v=w-cameraPosition; float d=length(v); vec3 r=v/max(d,.001); float k=smoothstep(uWeit*.5,uWeit,length(v.xz)); k=1.-(1.-k)*exp(-d*.0022); vec3 h=himmel(vec3(r.x,max(r.y,.02),r.z)); h=mix(h,uTiefF,uTief);
   if(uUnter>.5){ k=1.-exp(-d*.085); h=vec3(.02,.13,.19)*(uTag*.9+.1); if(uUnter>1.5){ k=1.-exp(-d*.9); h=vec3(1.3,.34,.05); } } return mix(c,h,k); }
 vec4 aus(vec3 c,float a){ c=c*(1.+c*.16)/(1.+c*.62)*1.28; return vec4(sqrt(max(c,0.)),a); }`;
 export function bildlagen() {
@@ -63,13 +64,16 @@ export class Himmel {
         // der zerbrochene Mond: drei Scherben, die auseinanderdriften
         vec3 r=normalize(cross(uMond,vec3(0.,0.,1.))),u=cross(r,uMond); vec2 m=vec2(dot(d,r),dot(d,u))/.075; if(dot(d,uMond)>0.&&length(m)<2.2){ float k=0.,sch=0.; for(int i=0;i<3;i++){ float a=float(i)*2.09+.5; vec2 e=vec2(cos(a),sin(a)); vec2 p=m-e*(.17+.05*float(i)); float g=dot(p,e); float w=acos(clamp(g/max(length(p),.001),-1.,1.)); float z=sin(length(p)*9.+float(i)*2.)*.06; if(length(p)<1.&&w<1.0+z){ k=1.; sch=.72+.28*texture(uRau,p*.35+float(i)*.3).r+p.x*.12; } } c=mix(c,vec3(.95,.97,.9)*sch,k*nacht); c+=vec3(.25,.32,.45)*exp(-length(m)*1.6)*nacht*.5; }
         if(d.y>.015){ vec2 p=d.xz/(d.y+.12)*.16; float w=uZeit*.0016; float n=texture(uRau,p*.55+w).r*.66+texture(uRau,p*1.9-w*1.4).r*.34; float k=smoothstep(.5,.72,n)*smoothstep(.015,.16,d.y); float n2=texture(uRau,p*.55+w+uSonne.xz*.02).r; vec3 wf=mix(uUmgeb*1.05,uUmgeb*.72+uSonnFarbe*.62,clamp(.55+(n-n2)*5.,0.,1.)); c=mix(c,wf,k*.86); }
-        c=mix(c,uUnter>1.5?vec3(1.3,.34,.05):vec3(.02,.13,.19)*(uTag*.9+.1),min(uUnter,1.)); c=mix(c,vec3(.012,.014,.024),uTief*(1.-smoothstep(-.1,.4,d.y))*.9); o=aus(c,1.); }` });
+        c=mix(c,uUnter>1.5?vec3(1.3,.34,.05):vec3(.02,.13,.19)*(uTag*.9+.1),min(uUnter,1.)); c=mix(c,uTiefF,max(uHoehle,uTief*(1.-smoothstep(-.1,.4,d.y))*.9)); o=aus(c,1.); }` });
     this.o = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), this.m); this.o.frustumCulled = false; this.o.renderOrder = -10;
   }
   // Über der Glutwelt steht immer dieselbe Dämmerung
   glut() { const f = .94 + Math.sin(U.uZeit.value * .35) * .06; U.uSonne.value.set(.62, .5, .36).normalize(); U.uSonnFarbe.value.set(1.02 * f, .5 * f, .25 * f); U.uHimmel.value.set(.085, .03, .045); U.uRand.value.set(.5 * f, .16 * f, .065 * f); U.uUmgeb.value.set(.44, .31, .31); U.uTag.value = .42; this.m.uniforms.uMond.value.set(0, -1, 0); }
   // Auf den Himmelsinseln ist die Luft klarer: tieferes Blau oben, heller Dunst am Rand
   hoch(tag) { U.uHimmel.value.lerp(V3(.1, .3, .78), tag * .45); U.uRand.value.lerp(V3(.74, .84, .97), tag * .6); U.uUmgeb.value.multiplyScalar(1 - tag * .14); U.uSonnFarbe.value.multiplyScalar(1 - tag * .2); }
+  // In der Kristalltiefe gibt es keine Sonne. Jede Landschaft leuchtet in ihrer eigenen Farbe: [Ferne, Grundlicht, Lampenlicht]
+  tiefe(b, k) { const F = TIEFE[b] || TIEFE.moosgrund; U.uTiefF.value.lerp(F[0], k); U.uGrund.value.lerp(F[1], k); U.uFeuer.value.lerp(F[2], k); U.uSonnFarbe.value.setScalar(0); U.uHimmel.value.copy(U.uTiefF.value); U.uRand.value.copy(U.uTiefF.value); U.uUmgeb.value.copy(U.uGrund.value); U.uTag.value = 0; this.m.uniforms.uMond.value.set(0, -1, 0); this.tf = U.uHoehle.value = 1; }
+  tiefeAus() { if (!this.tf) return; this.tf = U.uHoehle.value = 0; U.uTiefF.value.set(.012, .014, .024); U.uGrund.value.set(.019, .022, .034); U.uFeuer.value.set(1.5, .86, .42); }
   // Tageszeit 0–1 (0 = Sonnenaufgang, .25 = Mittag, .5 = Sonnenuntergang)
   zeit(t, nass = 0) {
     const a = t * Math.PI * 2, s = V3(Math.cos(a), Math.sin(a), .36).normalize(), L = (x, y, k) => x + (y - x) * k, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, M = (a, b, k) => a.map((x, i) => L(x, b[i], k));

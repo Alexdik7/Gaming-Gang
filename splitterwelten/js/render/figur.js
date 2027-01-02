@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 import { figurMaterial } from './licht.js';
 const hex = h => [(h >> 16) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
+const E = new THREE.Euler();
 // weicher Quader: Ecken rund gezogen
-export function quader(w, h, d, f, r = .03, { x = 0, y = 0, z = 0, glut = 0, oben = 1, seg = 3 } = {}) {
+export function quader(w, h, d, f, r = .03, { x = 0, y = 0, z = 0, glut = 0, oben = 1, seg = 3, rx = 0, rz = 0 } = {}) {
   const g = new THREE.BoxGeometry(w, h, d, seg, seg, seg).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, c = new Float32Array(p.count * 3), gl = new Float32Array(p.count).fill(glut), F = hex(f), v = new THREE.Vector3(), i = new THREE.Vector3(); r = Math.min(r, w / 2, h / 2, d / 2);
-  for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); i.set(Math.max(-w / 2 + r, Math.min(w / 2 - r, v.x)), Math.max(-h / 2 + r, Math.min(h / 2 - r, v.y)), Math.max(-d / 2 + r, Math.min(d / 2 - r, v.z))); v.sub(i); if (v.lengthSq() > 1e-9) { v.normalize(); n.setXYZ(k, v.x, v.y, v.z); } v.multiplyScalar(r).add(i); const q = oben + (1 - oben) * (.5 - v.y / h); const e = oben === 1 ? 1 : q; p.setXYZ(k, v.x * e + x, v.y + y, v.z * e + z); c.set(F, k * 3); }
+  for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); i.set(Math.max(-w / 2 + r, Math.min(w / 2 - r, v.x)), Math.max(-h / 2 + r, Math.min(h / 2 - r, v.y)), Math.max(-d / 2 + r, Math.min(d / 2 - r, v.z))); v.sub(i); if (v.lengthSq() > 1e-9) { v.normalize(); n.setXYZ(k, v.x, v.y, v.z); } v.multiplyScalar(r).add(i); const q = oben + (1 - oben) * (.5 - v.y / h); const e = oben === 1 ? 1 : q; v.x *= e; v.z *= e; if (rx || rz) { E.set(rx, 0, rz); v.applyEuler(E); i.fromBufferAttribute(n, k).applyEuler(E); n.setXYZ(k, i.x, i.y, i.z); } p.setXYZ(k, v.x + x, v.y + y, v.z + z); c.set(F, k * 3); }
   g.setAttribute('farbe', new THREE.BufferAttribute(c, 3)); g.setAttribute('glut', new THREE.BufferAttribute(gl, 1)); g.deleteAttribute('uv'); return g;
 }
 export function zusammen(l) { const g = new THREE.BufferGeometry(); for (const [k, s] of [['position', 3], ['normal', 3], ['farbe', 3], ['glut', 1]]) { const a = new Float32Array(l.reduce((n, q) => n + q.attributes[k].array.length, 0)); let o = 0; for (const q of l) { a.set(q.attributes[k].array, o); o += q.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, s)); } return g; }

@@ -48,7 +48,7 @@ const M = {
   rundum(art) { const p = this.p, m = { art, o: [p.x, p.y, p.z].map(rot), nr: this.ko?.nr || 0 }; this.zeige(m); this.zeigAn(m); },
   // ---- Zeigen: bei mir und bei allen anderen ----
   zeigAn(m) { if (!this.ko) return; if (this.ko.gast) this.anWirt({ t: 'magie', m: { a: 'zeig', m } }); else this.alle({ t: 'zb', was: 'zeig', m }); },
-  zeige(m, fremd) { const p = this.p, o = m.o || m.P[0], nah = Math.min(...(m.P || [o]).map(q => Math.hypot(q[0] - p.x, q[1] - p.y, q[2] - p.z))); if (nah > 50) return; if (fremd && m.d) return this.geschoss(m.art, m.o, m.d); this.mb.zeig(m); if (nah < 26) ton({ feder: 'feder', weit: 'rune', irr: 'licht' }[m.art] || m.art); },
+  zeige(m, fremd) { if (this.tiefeZeig(m, fremd)) return; const p = this.p, o = m.o || m.P[0], nah = Math.min(...(m.P || [o]).map(q => Math.hypot(q[0] - p.x, q[1] - p.y, q[2] - p.z))); if (nah > 50) return; if (fremd && m.d) return this.geschoss(m.art, m.o, m.d); this.mb.zeig(m); if (nah < 26) ton({ feder: 'feder', weit: 'rune', irr: 'licht' }[m.art] || m.art); },
   funken(e) { const d = Math.hypot(e.x - this.p.x, e.z - this.p.z); if (d > 30) return; this.spritz(e.x, e.y, e.z, e.art === 'feuer' ? [0xff8a2c, 0xffd070, 0xff5a2c] : [0xbfeaff, 0xffffff, 0x8fdcff], 5, .5); if (e.art === 'feuer' && d < 14) ton('knister'); },
   // ---- Treffer ----
   zauberTreff(w, art, macht) { if (w.mensch) { const n = Math.round((SCHADEN[art] || 0) * macht * .6); if (n && this.ko?.kampf) this.triff(w, n / .6); return; } if (this.ko?.gast) this.anWirt({ t: 'magie', m: { a: 'treff', id: w.id, art, macht } }); else this.magieTreffer(0, w, art, macht); },
@@ -66,10 +66,10 @@ const M = {
     else if (m.a === 'wachs') { for (const k in w.felder || {}) { const [x, y, z] = k.split(',').map(Number); if (Math.abs(x - m.x) < 6 && Math.abs(z - m.z) < 6 && Math.abs(y - m.y) < 5) { w.felder[k][0] = Math.min(1, w.felder[k][0] + .335); this.spritz(x + .5, y + .4, z + .5, [0x8fe07a, 0xd6ffb0], 2, .4); } } for (const k in w.setz || {}) { const [x, y, z] = k.split(',').map(Number); if (Math.abs(x - m.x) < 7 && Math.abs(z - m.z) < 7 && Math.abs(y - m.y) < 5) w.setz[k][0] = -9; } this.fk = null; this.ft = this.seT = 0; }
     else if (m.a === 'lock') { const n = this.herde.ruft(m, 34, 24); this.sagAn(wer, n ? `${n} ${n === 1 ? 'Tier hört' : 'Tiere hören'} dich.` : 'Niemand in der Nähe hört dich.'); }
     else if (m.a === 'regen') { w.regen = w.zeit + REGEN / TAG; this.fk = null; this.alle({ t: 'zb', was: 'regen', bis: w.regen }); }
-    else if (m.a === 'offen' || m.a === 'ruf') this.glutTun(wer, m);
+    else if (m.a === 'offen' || m.a === 'ruf' || m.a === 'ton') this.glutTun(wer, m);
     else if (m.a === 'tor' && w.tore[m.k]) { w.tore[m.k] = String(m.n).slice(0, 18) || 'Torstein'; this.toreMeld(); }
   },
-  magieDa(m) { if (m.was === 'zeig') this.zeige(m.m, 1); else if (m.was === 'regen') this.w.regen = m.bis; else if (m.was === 'glut') { this.w.welten = m.welten; this.w.opfer = m.opfer; this.w.opferH = m.opferH; if (this.menue.art === 'anker') this.fenster.anker(); } else if (m.was === 'tore') { this.w.tore = m.d; this.toreBild(); } },
+  magieDa(m) { if (m.was === 'zeig') this.zeige(m.m, 1); else if (m.was === 'regen') this.w.regen = m.bis; else if (m.was === 'glut') { this.w.welten = m.welten; this.w.opfer = m.opfer; this.w.opferH = m.opferH; this.w.opferK = m.opferK; if (this.menue.art === 'anker') this.fenster.anker(); } else if (m.was === 'tore') { this.w.tore = m.d; this.toreBild(); } },
   toreMeld() { this.alle({ t: 'zb', was: 'tore', d: this.w.tore }); this.toreBild(); },
   toreBild() { if (this.menue.art === 'tore' && document.activeElement?.tagName !== 'INPUT') this.fenster.tore(); },
   magieMerk(l) { const T = this.w?.tore; if (!T) return; let neu = 0; for (const [x, y, z, v] of l) { const k = key(x, y, z), da = stoff(v) === ID.torstein; if (da && !T[k]) { let n = 1; while (Object.values(T).includes('Torstein ' + n)) n++; T[k] = 'Torstein ' + n; neu = 1; } else if (!da && T[k]) { delete T[k]; neu = 1; } } if (neu) this.toreMeld(); },
