@@ -26,14 +26,14 @@ export function blockMaterial(tex) {
   return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.FrontSide, uniforms: { ...U, uTex: { value: tex }, uN: { value: NORM.map(n => V3(...n)) }, uDeck: { value: 1 }, uEigen: { value: new THREE.Vector2(-1, 0) } },
     vertexShader: `${kopf} uniform float uZeit; uniform mat3 normalMatrix2;
     void main(){ vec4 w=modelMatrix*vec4(position,1.); float s=aI.w/255.; if(s>0.){ float p=uZeit*1.7+w.x*.6+w.z*.45; w.xz+=vec2(sin(p)+sin(p*2.3+1.)*.4,cos(p*.8))*.075*s; }
-      vW=w.xyz; vN=normalize(mat3(modelMatrix)*uN[int(aI.y+.5)]); vT=aI.x; vA=.4+.6*aI.z/255.; vS=aL.x/255.; vB=aL.y/255.; vU=aL.zw/128.; vF=aC.rgb/255.; vG=aC.a/255.; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      vW=w.xyz; float hb=floor(aI.y/64.); vN=normalize(mat3(modelMatrix)*uN[int(aI.y-hb*64.+.5)]); vT=aI.x+hb*256.; vA=.4+.6*aI.z/255.; vS=aL.x/255.; vB=aL.y/255.; vU=aL.zw/128.; vF=aC.rgb/255.; vG=aC.a/255.; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `precision highp sampler2DArray; out vec4 o; uniform sampler2DArray uTex; uniform float uDeck; uniform vec2 uEigen; varying vec3 vW,vN,vF; varying vec2 vU; varying float vT,vS,vB,vA,vG; ${GL}
     void main(){ vec4 t=texture(uTex,vec3(vU,floor(vT+.5))); if(t.a<.36) discard; vec3 c=t.rgb*mix(vF*1.12,vec3(1.),smoothstep(.8,.97,t.a)); c*=c; float s=uEigen.x<0.?vS:uEigen.x,b=uEigen.x<0.?vB:uEigen.y;
       vec3 l=beleuchte(c,vN,vW,s,b,vA); float h=dot(t.rgb,vec3(.333)); l+=c*vG*smoothstep(.45,.95,h)*1.5; o=aus(nebel(l,vW,s),uDeck); }` });
 }
 export function wasserMaterial() {
   return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: true, side: THREE.DoubleSide, uniforms: { ...U, uN: { value: NORM.map(n => V3(...n)) } },
-    vertexShader: `${kopf} varying float vD,vL; uniform float uZeit; void main(){ vec4 w=modelMatrix*vec4(position,1.); vL=min(aC.g,1.); w.y+=(sin(w.x*.9+uZeit*1.3)+sin(w.z*1.1-uZeit*1.1))*mix(.03,.018,vL); vW=w.xyz; vN=uN[int(aI.y+.5)]; vS=aL.x/255.; vB=aL.y/255.; vA=aI.w/255.; vD=aC.r/255.; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    vertexShader: `${kopf} varying float vD,vL; uniform float uZeit; void main(){ vec4 w=modelMatrix*vec4(position,1.); vL=min(aC.g,1.); w.y+=(sin(w.x*.9+uZeit*1.3)+sin(w.z*1.1-uZeit*1.1))*mix(.03,.018,vL); vW=w.xyz; vN=uN[int(mod(aI.y,64.)+.5)]; vS=aL.x/255.; vB=aL.y/255.; vA=aI.w/255.; vD=aC.r/255.; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `out vec4 o; varying vec3 vW,vN; varying float vS,vB,vA,vD,vL; ${GL}
     float h2(vec2 p){ p=fract(p*vec2(.1031,.11369)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.)),f.x),f.y); }
     vec2 we(vec2 p){ vec2 g=vec2(0.); float a=.16; for(int i=0;i<4;i++){ vec2 d=vec2(cos(float(i)*2.1+.4),sin(float(i)*2.1+.4)); g+=d*cos(dot(p,d)*(1.3+float(i)*.9)+uZeit*(1.1+float(i)*.45))*a; a*=.72; } return g; }
@@ -68,6 +68,8 @@ export class Himmel {
   }
   // Über der Glutwelt steht immer dieselbe Dämmerung
   glut() { const f = .94 + Math.sin(U.uZeit.value * .35) * .06; U.uSonne.value.set(.62, .5, .36).normalize(); U.uSonnFarbe.value.set(1.02 * f, .5 * f, .25 * f); U.uHimmel.value.set(.085, .03, .045); U.uRand.value.set(.5 * f, .16 * f, .065 * f); U.uUmgeb.value.set(.44, .31, .31); U.uTag.value = .42; this.m.uniforms.uMond.value.set(0, -1, 0); }
+  // Auf den Himmelsinseln ist die Luft klarer: tieferes Blau oben, heller Dunst am Rand
+  hoch(tag) { U.uHimmel.value.lerp(V3(.1, .3, .78), tag * .45); U.uRand.value.lerp(V3(.74, .84, .97), tag * .6); U.uUmgeb.value.multiplyScalar(1 - tag * .14); U.uSonnFarbe.value.multiplyScalar(1 - tag * .2); }
   // Tageszeit 0–1 (0 = Sonnenaufgang, .25 = Mittag, .5 = Sonnenuntergang)
   zeit(t, nass = 0) {
     const a = t * Math.PI * 2, s = V3(Math.cos(a), Math.sin(a), .36).normalize(), L = (x, y, k) => x + (y - x) * k, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, M = (a, b, k) => a.map((x, i) => L(x, b[i], k));

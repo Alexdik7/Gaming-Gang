@@ -25,5 +25,7 @@ export class Welt {
   // Wert einer Stelle, auch wenn das Teilstück gerade nicht geladen ist. null = unbekannt
   wert(x, y, z) { const k = (x >> 4) + ',' + (z >> 4); return this.t.has(k) ? this.hol(x, y, z) : this.edits.get(k)?.get((x & 15) + (z & 15) * CH + y * 256) ?? null; }
   // EINZIGER Weg, die Blöcke zu ändern. Im Spiel immer über spiel.aendere(), damit Mitspieler es mitbekommen
+  // nur im eigenen Bild: nichts davon wird gespeichert oder gemeldet
+  nurBild(l) { for (const [x, y, z, v] of l) { const t = this.t.get((x >> 4) + ',' + (z >> 4)); if (t) t.v[(x & 15) + (z & 15) * CH + y * 256] = v; } this.w.postMessage({ t: 'setz', l, fluechtig: 1 }); }
   setz(l) { for (const [x, y, z, v] of l) { const k = (x >> 4) + ',' + (z >> 4), i = (x & 15) + (z & 15) * CH + y * 256; let e = this.edits.get(k); if (!e) this.edits.set(k, e = new Map()); e.set(i, v); this.neu.add(k); const t = this.t.get(k); if (t) t.v[i] = v; } this.w.postMessage({ t: 'setz', l }); }
 }

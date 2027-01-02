@@ -27,11 +27,12 @@ export function bewege(hol, p, e, dt) {
   const lt = !p.flug && !inW && S[stoff(hol(Math.floor(p.x), Math.floor(p.y + .05), Math.floor(p.z)))]?.leiter; p.leiter = !!lt;
   if (lt) { p.vy = e.sprung || (n > .3 && p.klemm) ? 3.1 : e.ab ? 0 : n > .3 && p.boden ? 0 : Math.max(-2.6, p.vy - SP.g * dt); }
   else if (p.flug) p.vy += ((e.vy ?? (e.sprung ? 8 : e.ab ? -8 : 0)) - p.vy) * (1 - Math.exp(-dt * 9));
+  else if (e.hub != null && !inW) { p.vy += (e.hub - p.vy) * (1 - Math.exp(-dt * 6)); if (e.hub > 0) p.boden = false; }
   else if (inW) { p.vy += ((e.sprung ? 3.6 : e.ab ? -3.2 : -.9) - p.vy) * (1 - Math.exp(-dt * 5)); }
   else { p.vy = Math.max(e.fall ?? -42, p.vy - SP.g * dt); if (e.sprung && p.boden) { p.vy = e.satz || SP.sprung; p.boden = false; p.sprang = 1; } }
   const war = p.boden, vy0 = p.vy, x0 = p.x, z0 = p.z, y0 = p.y;
   // Schleichen: nicht über Kanten fallen (wichtig beim Bauen)
-  const kante = e.ab && war && !p.flug && !inW;
+  const kante = e.ab && war && !p.flug && !inW && e.hub == null;
   const geh = (a, d) => { if (!d) return false; const x = p.x, z = p.z, y = p.y; let an = schieb(hol, p, a, d);
     if (an && (war || inW) && !p.flug) { const q = { x, y, z }; schieb(hol, q, 1, inW ? 1.05 : SP.stufe); if (!schieb(hol, q, a, d) || Math.abs((a ? q.z - z : q.x - x)) > Math.abs(a ? p.z - z : p.x - x) + E) { schieb(hol, q, 1, -(q.y - y)); p.x = q.x; p.y = q.y; p.z = q.z; an = false; p.hoch = (p.hoch || 0) + q.y - y; } }
     if (kante && !trifft(hol, p.x, p.y - SP.stufe, p.z)) { p.x = x; p.z = z; p.y = y; } return an; };
@@ -39,7 +40,7 @@ export function bewege(hol, p, e, dt) {
   if (ax) p.vx = 0; if (az) p.vz = 0; p.klemm = ax || az;
   const st = schieb(hol, p, 1, p.vy * dt); p.boden = st && p.vy <= 0; if (st) { if (p.boden && !war && vy0 < -7) p.landung = -vy0; p.vy = 0; }
   // auf Schrägen und Stufen abwärts am Boden bleiben
-  if (war && !p.boden && vy0 <= 0 && !p.flug && !inW) { const q = { x: p.x, y: p.y, z: p.z }; if (schieb(hol, q, 1, -SP.stufe)) { p.hoch = (p.hoch || 0) + q.y - p.y; p.y = q.y; p.boden = true; p.vy = 0; } }
+  if (war && !p.boden && vy0 <= 0 && !p.flug && !inW && e.hub == null) { const q = { x: p.x, y: p.y, z: p.z }; if (schieb(hol, q, 1, -SP.stufe)) { p.hoch = (p.hoch || 0) + q.y - p.y; p.y = q.y; p.boden = true; p.vy = 0; } }
   // Auto-Sprung auf volle Blöcke
   if (e.auto && p.boden && (ax || az) && n > .3) { const dx = ax ? Math.sign(e.x) * .25 : 0, dz = az ? Math.sign(e.z) * .25 : 0; if (!trifft(hol, p.x + dx, p.y + 1.05, p.z + dz) && !trifft(hol, p.x, p.y + 1.05, p.z)) { p.vy = SP.sprung; p.boden = false; p.sprang = 1; } }
   if (p.y < -12) { p.y = H + 2; p.vy = 0; }

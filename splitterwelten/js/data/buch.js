@@ -67,6 +67,14 @@ export const KAPITEL = [
     { k: 'gwerk', t: 'Schmiede ein Glutwerkzeug', h: 'Gluteisen liegt im Glutstein. Schmilz es ein und verbinde es am Werktisch mit einem Splitterwerkzeug.', f: hat('hacke6', 'axt6', 'schaufel6', 'klinge6'), l: [['glut_b', 1]] },
     { k: 'gseite', t: 'Lies vier Glutseiten', h: 'In den alten Schmieden stehen Lesesteine. Die erste Seite liegt gleich am alten Tor.', ...zahl(s => s.p.buch.g || 0, 4), weg: 1, l: [['glutkristall_d', 2]] },
     { k: 'gboss', t: 'Weck den letzten Schmied', h: 'Folge der beleuchteten Straße vom alten Tor bis zum Krater. Der Amboss am Rand nimmt drei Glutkristalle. Komm ausgeruht und mit vollem Bauch.', f: tat('vulkor'), l: [['festmahl', 2]] }] },
+  { n: 'Milas Stück', t: 'Olm hat Mila gewunken, und dann ist ihr Stück Land nach oben geflogen, mit der ganzen Schule darauf. Er hat nie erfahren, wie es ausging.', a: [
+    { k: 'hgleit', t: 'Werke einen Gleiter', h: 'Sechs Stöcke, vier Fasern und sechs Wolle oder Fell am Werktisch unter „Werkzeug“. Spring von einem Hügel und tippe in der Luft noch einmal auf Springen.', f: tat('gleiter'), l: [['faser', 6]] },
+    { k: 'htor', t: 'Öffne den Weg zu den Himmelsinseln', h: 'Den Himmelsschlüssel machst du am Werktisch unter „Magie“ aus Gold, Azur, Glas und zwei Weltensplittern. Setz ihn an deinem Weltenanker ein.', f: tat('himmel'), l: [['gleiter', 1], ['schilftee', 1]] },
+    { k: 'hwind', t: 'Lass dich vom Aufwind tragen', h: 'Auf manchen Inseln bläst eine Windquelle nach oben. Stell dich darauf, oben öffnest du den Gleiter.', f: tat('aufwind'), l: [['daune', 3]] },
+    { k: 'hrochen', t: 'Flieg auf einem Wolkenrochen', h: 'Die Rochen kreisen tief über den Wiesen. Halte ihnen Silbersterne hin, fünf Mal, dann gib ihnen einen Sattel. Sie tragen dich auch zu Hause.', f: tat('flugritt'), l: [['windkristall_d', 2]] },
+    { k: 'hsturm', t: 'Werke einen Sturmgleiter', h: 'Himmelssilber liegt im Wolkenstein, Windkristall wächst an Graten und Unterseiten. Dazu kommen Wolkendaunen und dein alter Gleiter.', f: hat('gleiter2'), l: [['sternentee', 2]] },
+    { k: 'hseite', t: 'Lies vier Seiten von Mila', h: 'In den Ruinen auf den Inseln stehen Lesesteine. Die erste Seite liegt am alten Tor.', ...zahl(s => s.p.buch.h || 0, 4), weg: 1, l: [['sturmperle_d', 1]] },
+    { k: 'haurun', t: 'Läute die Sturmglocke', h: 'Folge den Wolkenbrücken vom alten Tor bis zum Sturmhorst. Die Glocke nimmt drei Sturmperlen. Komm ausgeruht und mit vollem Bauch.', f: tat('aurun'), l: [['wolkenkuchen', 2]] }] },
 ];
 export const AUFGABEN = KAPITEL.flatMap((k, i) => k.a.map(a => ({ ...a, kap: i }))), AUFGABE = Object.fromEntries(AUFGABEN.map(a => [a.k, a]));
 // ---- Die Seiten: [wer, Text]. Gefunden werden sie immer in dieser Reihenfolge, egal in welcher Ruine ----
@@ -78,6 +86,15 @@ export const GLUTSEITEN = [
   ['Marte, Lehrling', 'Heute sind die Letzten gegangen. Ich habe ihn gebeten mitzukommen. Er hat mich gar nicht gesehen. In seiner Brust ist eine Tür, die er selbst geschmiedet hat, und dahinter liegt das Herzstück. Dort ist es am wärmsten, sagt er. Dort wird es nicht kalt.'],
   ['Marte, Lehrling', 'Er ist nicht böse. Er lässt nur nichts los, was noch nicht fertig ist. Nach jedem schweren Schlag muss er die Tür öffnen, sonst verbrennt er von innen. Wer ihm helfen will, muss genau dann da sein.'],
   ['Marte, Lehrling', 'Ich lege diese Seiten in die alten Schmieden. Wer sie findet: Bring drei Kristalle zum Amboss. Er kommt immer, wenn ihm jemand Arbeit bringt. Und wenn es vorbei ist, sag ihm, dass es fertig ist. Das wollte er immer hören.'],
+];
+// Von den Himmelsinseln, von Mila. Sie zählen getrennt (p.buch.h)
+export const HIMMELSEITEN = [
+  ['Mila, neun Jahre', 'Wir sind nach oben geflogen. Die ganze Schule und der Hof und der Apfelbaum. Ich habe Olm gewunken bis er ein Punkt war. Frau Edda sagt wir kommen bald wieder runter. Sie hat das Wort bald dreimal gesagt.'],
+  ['Mila, zehn Jahre', 'Auf dem Dach war ein Ei, blau mit weißen Wolken drauf. Keiner wollte es haben weil es brummt, genau wie Olms Licht. Ich habe es in meine Mütze gelegt. Heute ist er geschlüpft. Er heißt Aurun und er denkt ich bin seine Mama.'],
+  ['Mila, dreizehn', 'Er ist jetzt größer als die Schule. Wenn jemand von der Kante fällt, ist er schneller unten als der Wind und bringt ihn zurück. Seitdem spielen wir wieder Fangen. Frau Edda sagt, sie hat aufgehört, bald zu sagen.'],
+  ['Mila, zweiundzwanzig', 'In der Schulglocke steckt ein Stück vom Herzen. Darum fliegen wir. Ich habe sie Aurun um den Hals gehängt, damit sie niemand herausbricht. Gib auf sie acht, habe ich gesagt. Ich hätte sagen sollen, wie lange.'],
+  ['Mila, einundsechzig', 'Die anderen sind nach und nach hinuntergesprungen, mit Tüchern und viel Mut. Ich bin geblieben, wegen ihm. Er lässt jetzt niemanden mehr an die Glocke, auch mich nicht. Er ist nicht wild. Er hat nur ein Versprechen gegeben und keiner hat ihm gesagt, dass es vorbei ist.'],
+  ['Mila, neunundsechzig, an Olm', 'Falls du noch lebst: Ich habe dich gesehen, damals. Du hast mit beiden Armen gewunken. Morgen gleite ich hinunter und suche dich. Wer das hier findet, läute die Glocke am Sturmhorst und nimm sie ihm ab. Er wird kämpfen. Aber danach, glaube ich, wird er zum ersten Mal einfach nur fliegen.'],
 ];
 export const SEITEN = [
   ['Ysa, Glöcknerin', 'Falls jemand das liest: Hier stand eine Stadt. Ich habe ihre Glocke geläutet, morgens und abends, dreißig Jahre lang. Ich schreibe auf, was geschehen ist, und lege jede Seite an einen anderen Ort. Sie sollen nicht alle auf einmal verloren gehen.'],

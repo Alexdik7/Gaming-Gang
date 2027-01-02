@@ -1,12 +1,14 @@
 // Die anderen Welten liegen weit draußen im selben Koordinatenraum. So gelten Bauen, Speichern und Mitspielen dort ohne Ausnahme.
 import { S, stoff, fest } from './blocks.js';
 export const GLUT = { k: 'glut', n: 'Glutwelt', x: 20480, z: 0, y: 44, halb: 8192, lava: 31 };
+export const HIMMEL = { k: 'himmel', n: 'Himmelsinseln', x: 20480, z: 20480, y: 52, halb: 8192, tief: 9, wolken: 13 }; // unter tief fängt einen der Wind
 export const WELTEN = {
   heim: { n: 'Heimat', t: 'Zurück zu den Wiesen, Wäldern und deinem Zuhause' },
-  glut: { n: 'Glutwelt', t: 'Lavaseen, Aschewälder und eine Schmiede, die nie erkaltet', schluessel: 'glutschluessel' },
-  himmel: { n: 'Himmelsinseln', zu: 1 }, kristall: { n: 'Kristalltiefe', zu: 1 }, meer: { n: 'Versunkene Welt', zu: 1 },
+  glut: { n: 'Glutwelt', t: 'Lavaseen, Aschewälder und eine Schmiede, die nie erkaltet', im: 'in die Glutwelt', schluessel: 'glutschluessel' },
+  himmel: { n: 'Himmelsinseln', im: 'zu den Himmelsinseln', t: 'Schwebende Inseln über einem Wolkenmeer und ein Vogel, der auf jemanden wartet', schluessel: 'himmelsschluessel' },
+  kristall: { n: 'Kristalltiefe', zu: 1 }, meer: { n: 'Versunkene Welt', zu: 1 },
 };
-export const weltVon = (x, z) => Math.abs(x - GLUT.x) < GLUT.halb && Math.abs(z - GLUT.z) < GLUT.halb ? 'glut' : 'heim';
+export const weltVon = (x, z) => Math.abs(x - GLUT.x) < GLUT.halb && Math.abs(z - GLUT.z) < GLUT.halb ? 'glut' : Math.abs(x - HIMMEL.x) < HIMMEL.halb && Math.abs(z - HIMMEL.z) < HIMMEL.halb ? 'himmel' : 'heim';
 // Das Tor: vier Säulen um den Weltenanker, jede mindestens zwei Blöcke hoch, obenauf ein Licht. Abstand zwei bis vier Blöcke.
 export const ECKEN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 export function torPruef(hol, x, y, z) {
@@ -16,3 +18,5 @@ export function torPruef(hol, x, y, z) {
 }
 // Beute in den Truhen der alten Schmieden
 export const GLUTFUNDE = [[['gluteisen_d', 1, 3], ['glut_b', 1, 1], ['glutkristall_d', 1, 2]], [['schwefel_d', 3, 7], ['schlacke', 3, 8], ['kohle_d', 6, 12]], [['gold_b', 1, 2], ['splitter_d', 1, 2], ['funken', 2, 5]], [['feuertee', 1, 2], ['braten', 1, 3], ['magmalampe', 2, 4], ['obsidian_zi', 6, 12]]];
+// Beute in den Truhen der Himmelsruinen
+export const HIMMELFUNDE = [[['silber_d', 1, 3], ['silber_b', 1, 1], ['sturmperle_d', 1, 1]], [['windkristall_d', 2, 4], ['daune', 2, 5], ['wolke', 6, 14]], [['gold_b', 1, 2], ['splitter_d', 1, 2], ['azur_d', 2, 4]], [['sternentee', 1, 2], ['braten', 1, 3], ['sternlampe', 2, 4], ['hstein_zi', 6, 12]]];

@@ -6,9 +6,10 @@ const istGlut = w => weltVon(w.x, w.z) === 'glut';
 export const GlutTiere = {
   tagBei(w, tag) { return istGlut(w) ? DAEMMER : tag; },
   // Flieger halten ihre Höhe über dem Boden
-  schwebe(w, a) { w.flug = true; let g = 0; const x = B(w.x), z = B(w.z); while (g < 14) { const v = this.hol(x, B(w.y) - g, z); if (fest(v) || S[stoff(v)]?.art === 'wasser') break; g++; } const ist = w.y - B(w.y) + g - 1, soll = (w.hoehe ?? a.fliegt) + Math.sin(this.uhr * 1.7 + w.los) * .25; w.e.vy = w.e.vy ?? Math.max(-4, Math.min(4, (soll - ist) * 2)); w.e.auto = 0; w.e.sprung = 0; w.e.mutig = 1; },
+  schwebe(w, a) { w.flug = true; let g = 0; const x = B(w.x), z = B(w.z); while (g < 14) { const v = this.hol(x, B(w.y) - g, z); if (fest(v) || S[stoff(v)]?.art === 'wasser') break; g++; } /* über dem offenen Himmel zählt die Höhe der letzten Insel */ const leer = g > 13 && w.gy != null; if (g < 14) w.gy = B(w.y) - g + 1; const ist = leer ? w.y - w.gy : w.y - B(w.y) + g - 1, soll = (w.nm != null ? .55 : w.hoehe ?? a.fliegt) + Math.sin(this.uhr * 1.7 + w.los) * .25; w.e.vy = w.e.vy ?? Math.max(-4, Math.min(4, (soll - ist) * 2)); w.e.auto = 0; w.e.sprung = 0; w.e.mutig = 1; },
   // wie viel von einem Treffer durchkommt
   panzerung(w, n, von) {
+    const hp = this.himmelPanzer(w, n); if (hp !== null) return hp;
     if (w.art === 'vulkor') { if (w.zu === 'erwacht') return 0; return w.zu === 'offen' ? n : Math.max(1, Math.round(n * .35)); }
     if (w.art === 'schlackling' && w.zu === 'rennt') return Math.max(1, Math.round(n * .5));
     if (w.art === 'obsidianer' && von && w.zu !== 'taumelt') { const d = abst(w, von) || 1; if (((von.x - w.x) * -Math.sin(w.yaw) + (von.z - w.z) * -Math.cos(w.yaw)) / d > .25) return Math.max(1, Math.round(n * .2)); } return n;

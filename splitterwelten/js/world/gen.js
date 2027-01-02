@@ -1,11 +1,11 @@
 // Weltgenerator: gleicher Startwert = gleiche Welt. Ohne Grafik, läuft im Worker und im Test.
 import { CH, H, SEE } from '../config.js';
 import { ID, pack, S } from '../data/blocks.js'; import { WILD } from '../data/hof.js';
-import { rauschen, zufall, misch } from './noise.js'; import { glutwelt, GLUTBIOME } from './glut.js'; import { weltVon } from '../data/welten.js';
+import { rauschen, zufall, misch } from './noise.js'; import { glutwelt, GLUTBIOME } from './glut.js'; import { himmelswelt, HIMMELBIOME } from './himmel.js'; import { weltVon } from '../data/welten.js';
 const B = ID, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mi = (a, b, t) => a + (b - a) * t;
 export const BIOME = {
   wiese: 'Lichtwiesen', linde: 'Lindenhain', bernstein: 'Bernsteinwald', tann: 'Blautann', firn: 'Firnfelder', duene: 'Dünenmeer',
-  bluete: 'Blütenhain', moor: 'Pilzmoor', zacken: 'Felszacken', strand: 'Küste', see: 'Gewässer', ...GLUTBIOME,
+  bluete: 'Blütenhain', moor: 'Pilzmoor', zacken: 'Felszacken', strand: 'Küste', see: 'Gewässer', ...GLUTBIOME, ...HIMMELBIOME,
 };
 const BAUM = { wiese: [.25, 'linde'], linde: [4.5, 'linde'], bernstein: [4.5, 'bernstein'], tann: [5, 'tanne'], firn: [.6, 'tanne'], duene: [.35, 'palme'], bluete: [3, 'bluete'], moor: [2, 'pilz'] };
 const KRAUT = { wiese: [.34, ['halm', 'halm', 'halm', 'mohn', 'stern', 'glocke']], linde: [.2, ['halm', 'halm', 'farn', 'glocke']], bernstein: [.16, ['halm', 'farn', 'mohn']], tann: [.12, ['farn', 'farn', 'halm']], firn: [.01, ['dorn']], duene: [.015, ['dorn']], bluete: [.3, ['halm', 'halm', 'stern', 'stern', 'mohn']], moor: [.22, ['halm', 'schilf', 'kappe', 'farn']] };
@@ -161,6 +161,6 @@ export function generator(saat, ohne = []) {
     return { x: .5, y: H - 4, z: .5 };
   }
   // jede Welt hat ihren eigenen Generator; wer fragt, merkt davon nichts
-  const glut = glutwelt(saat), G = (x, z) => weltVon(x, z) === 'glut';
-  return { baum, start, ruine, feldVon, glut, saeule: (x, z) => G(x, z) ? glut.saeule(x, z) : saeule(x, z), stueck: (cx, cz) => G(cx * CH, cz * CH) ? glut.stueck(cx, cz) : stueck(cx, cz), ruineBei: (x, z) => G(x, z) ? glut.ruineBei(x, z) : ruineBei(x, z), ruineNah: (x, z, k) => G(x, z) ? glut.ruineNah(x, z, k) : ruineNah(x, z, k) };
+  const E = { baum: setzBaum, saeule, stueck, ruineBei, ruineNah }, glut = glutwelt(saat), himmel = himmelswelt(saat), G = { glut, himmel }, W = (x, z) => G[weltVon(x, z)] || E; function setzBaum(art, setze, x, y, z, r) { art === 'weide' ? himmel.baum(setze, x, y, z, r) : baum(art, setze, x, y, z, r); }
+  return { baum: setzBaum, start, ruine, feldVon, glut, himmel, anders: G, saeule: (x, z) => W(x, z).saeule(x, z), stueck: (cx, cz) => W(cx * CH, cz * CH).stueck(cx, cz), ruineBei: (x, z) => W(x, z).ruineBei(x, z), ruineNah: (x, z, k) => W(x, z).ruineNah(x, z, k) };
 }

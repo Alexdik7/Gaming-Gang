@@ -4,12 +4,12 @@ import { SP } from './config.js';
 import { S, ID, stoff, lage, pack, ersetzbar } from './data/blocks.js'; import { I, beute } from './data/dinge.js'; import { WESEN } from './data/wesen.js'; import { FELD, WIRK, NAMEN } from './data/hof.js';
 import { nimmWeg, abnutzen } from './sim/regeln.js'; import { nassBei, scheucheBei, waechst, stufe } from './sim/hof.js'; import { passt } from './sim/koerper.js'; import { ton } from './audio.js'; import { LEUTE } from './data/dorf.js';
 const key = (x, y, z) => x + ',' + y + ',' + z, istAcker = m => m === ID.acker || m === ID.acker_n, r01 = Math.random;
-const weich = v => { const s = S[stoff(v)]; return !!s && (s.k === 'gras' || s.k === 'erde' || s.k === 'moor' || s.gibt === 'erde') && !istAcker(stoff(v)) && v < 512; };
+const weich = v => { const s = S[stoff(v)]; return !!s && (s.k === 'gras' || s.k === 'erde' || s.k === 'moor' || s.k === 'herde' || s.gibt === 'erde') && !istAcker(stoff(v)) && v < 512; };
 export const nameVon = w => w.bw ? LEUTE[w.bw.n % LEUTE.length] : w.nm != null ? NAMEN[w.nm] : '';
 const M = {
   // ---- Was der Bau-Knopf hier am Hof täte: { n: Aufschrift, f: tun } oder null ----
   hofTat(t, zt) {
-    const p = this.p, d = this.hud.ding, b = p.beutel; if (zt?.bw) return { n: 'Reden', f: () => this.reden(zt) }; if (zt && !zt.mensch && !WESEN[zt.art].boese) return this.tierTat(zt, d, b); if (zt) return null; if (!t) return p.reit ? { n: 'Absteigen', f: () => this.absitzen() } : null;
+    const p = this.p, d = this.hud.ding, b = p.beutel; if (zt?.bw) return { n: 'Reden', f: () => this.reden(zt) }; if (zt && !zt.mensch && !WESEN[zt.art].boese) return this.tierTat(zt, d, b); if (zt) return null; if (!t) return p.reit ? { n: 'Absteigen', f: () => this.flugTier() && !p.boden ? this.hud.sag('Lande erst, mit dem Pfeil nach unten.', 2200) : this.absitzen() } : null;
     const s = S[stoff(t.v)]; if (s.feld && (lage(t.v) & 3) === 3) return { n: 'Ernten', f: () => this.ernten(t) };
     if (d?.wz === 'harke') { const k = this.feldBoden(t, weich); if (k) return { n: 'Pflügen', f: () => this.pfluegen(k, d) }; }
     if (d?.saat) { const k = this.feldBoden(t, v => istAcker(stoff(v))); if (k && !s.feld) return { n: 'Säen', f: () => this.saeen(k, d) }; if (!d.satt) return { n: 'Säen', f: () => { ton('nein'); this.hud.sag(s.feld ? 'Hier wächst schon etwas.' : 'Saat braucht Ackerboden. Den machst du mit einer Feldhacke aus Erde oder Wiese.', 3200); } }; } return null;
@@ -71,7 +71,7 @@ const M = {
   reitTier() { return this.p.reit ? this.herde.l.find(w => w.id === this.p.reit) : null; },
   aufsitzen(w) {
     const p = this.p, ab = s => { this.hud.sag(s); this.tier({ id: w.id, a: 'ab' }); }, g = { b: .4, hh: 2.3 }; if (p.tot || p.reit || p.sitz) return this.tier({ id: w.id, a: 'ab' }); let y = w.y; if (!passt(this.welt.hol, w.x, y + .02, w.z, g) && !passt(this.welt.hol, w.x, y += .55, w.z, g)) return ab('Hier ist zu wenig Platz über dem Tier.'); const q = this.herde.l.find(a => a.id === w.id); if (!q) return ab('Das ging nicht.');
-    this.reitY = WESEN[q.art].sattel[0] - .74; Object.assign(p, { ...g, x: w.x, y: y + .02, z: w.z, vx: 0, vy: 0, vz: 0, reit: w.id, flug: false }); this.blickY = -this.reitY; this.reitT = 0; if (this.ein.schleich) this.ein.schleich = false; document.querySelector('#kRunter').classList.remove('fest'); ton('landung'); this.tat('reiten'); this.hud.sag('Absteigen mit dem Pfeil nach unten.', 3000);
+    this.reitY = WESEN[q.art].sattel[0] - .74; Object.assign(p, { ...g, x: w.x, y: y + .02, z: w.z, vx: 0, vy: 0, vz: 0, reit: w.id, flug: false }); this.blickY = -this.reitY; this.reitT = 0; if (this.ein.schleich) this.ein.schleich = false; document.querySelector('#kRunter').classList.remove('fest'); ton('landung'); this.tat('reiten'); this.hud.sag(WESEN[q.art].flieger ? 'Springen steigt, der Pfeil nach unten sinkt. Am Boden steigst du damit ab.' : 'Absteigen mit dem Pfeil nach unten.', WESEN[q.art].flieger ? 6000 : 3000);
   },
   absitzen(still) {
     const p = this.p, w = this.reitTier(), id = p.reit; if (!id) return; const o = [p.x, p.y, p.z]; p.reit = 0; delete p.b; delete p.hh; this.reitY = 0; this.ein.schleich = false; document.querySelector('#kRunter').classList.remove('fest'); if (still) { if (w) w.reiter = null; return; }
@@ -79,7 +79,7 @@ const M = {
   },
   // Tempo und Sprungkraft aus Reittier und Gerichten; w sind die Wünsche für bewege()
   kraefte(w, e) {
-    const p = this.p, k = p.wirk || {}; if (p.reit) { const r = this.reitTier(); if (e.ab && r && !r.tot && this.aufLava && stoff(this.welt.hol(Math.floor(p.x), Math.floor(p.y - .1), Math.floor(p.z))) === ID.lava) { e.ab = 0; if (!(this.labT > this.zeit)) { this.labT = this.zeit + 3; this.hud.sag('Hier unten ist Lava. Reite erst ans Ufer.'); } } if (e.ab || !r || r.tot) { this.absitzen(!r || r.tot); return; } const g = WESEN[r.art].sattel; w.ab = false; this.sl = false; w.v = e.lauf ? g[1] : g[1] * .6; w.satz = g[2]; w.lauf = e.lauf; return; }
+    const p = this.p, k = p.wirk || {}; if (p.reit) { const r = this.reitTier(); if (e.ab && r && !r.tot && this.aufLava && stoff(this.welt.hol(Math.floor(p.x), Math.floor(p.y - .1), Math.floor(p.z))) === ID.lava) { e.ab = 0; if (!(this.labT > this.zeit)) { this.labT = this.zeit + 3; this.hud.sag('Hier unten ist Lava. Reite erst ans Ufer.'); } } if (r && WESEN[r.art].flieger && !r.tot) { /* in der Luft sinkt man mit dem Pfeil nach unten, erst am Boden steigt ein neuer Druck ab */ if (!e.ab) this.fliegSperre = 0; else if (!p.boden) this.fliegSperre = 1; if (!(e.ab && p.boden && !this.fliegSperre)) { const g = WESEN[r.art].sattel; this.sl = false; w.v = e.lauf ? g[1] : g[1] * .62; return; } } if (e.ab || !r || r.tot) { this.absitzen(!r || r.tot); return; } const g = WESEN[r.art].sattel; w.ab = false; this.sl = false; w.v = e.lauf ? g[1] : g[1] * .6; w.satz = g[2]; w.lauf = e.lauf; return; }
     if (k.flink && !p.flug && !p.nass && !e.ab) w.v = (w.lauf ? SP.lauf : SP.geh) * 1.35; if (k.sprung) w.satz = 10.4;
   },
   reitBild() {

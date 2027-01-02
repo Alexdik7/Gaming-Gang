@@ -2,7 +2,7 @@
 import { S, ID, BAUMART } from './blocks.js'; import { SCHMELZ } from './dinge.js';
 export const R7 = (l => Object.fromEntries(l.map(([a, b, n, t]) => [ID[a], [ID[b], n, t]])));
 const SPALT = R7([['kupfer_d', 'kupfer_g', 2, 4], ['eisen_d', 'eisen_g', 2, 5], ['gold_d', 'gold_g', 2, 5], ['kupfer', 'kupfer_g', 3, 5], ['eisen', 'eisen_g', 3, 6], ['gold', 'gold_g', 3, 6], ['stein', 'kies', 1, 2], ['tief', 'kies', 1, 2], ['mauer', 'kies', 1, 2], ['kies', 'sand', 1, 2], ['sandstein', 'sand', 2, 2], ['korn', 'mehl', 1, 2], ['schilf', 'zucker', 3, 2], ['kohle', 'kohle_d', 3, 3], ['azur', 'azur_d', 5, 5], ['sonnenquarz', 'quarz_d', 4, 5]]);
-const SAEGE = R7([...BAUMART.map(b => [b + '_st', b + '_br', 6, 2.5]), ...BAUMART.map(b => [b + '_br', 'stock', 3, 1.5]), ['pilz_st', 'faser', 3, 2], ['kohl_st', 'kohl_br', 6, 2.5], ['kohl_br', 'stock', 3, 1.5]]);
+const SAEGE = R7([...BAUMART.map(b => [b + '_st', b + '_br', 6, 2.5]), ...BAUMART.map(b => [b + '_br', 'stock', 3, 1.5]), ['pilz_st', 'faser', 3, 2], ['kohl_st', 'kohl_br', 6, 2.5], ['weide_st', 'weide_br', 6, 2.5], ['weide_br', 'stock', 3, 1.5], ['kohl_br', 'stock', 3, 1.5]]);
 const OFEN = Object.fromEntries(Object.entries(SCHMELZ).map(([a, b]) => [a, [b, 1, 2]]));
 // kraft = was sie braucht, rez = { hinein: [heraus, Anzahl, Sekunden] }
 export const MASCH = {

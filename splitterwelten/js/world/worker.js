@@ -35,8 +35,8 @@ onmessage = ({ data: d }) => {
   else if (d.t === 'setz') {
     const sofort = new Set();
     for (const [x, y, z, v] of d.l) {
-      const cx = x >> 4, cz = z >> 4, k = key(cx, cz), i = (x & 15) + (z & 15) * CH + y * 256; let e = edits.get(k); if (!e) edits.set(k, e = []); else if (!Array.isArray(e)) edits.set(k, e = [...e]);
-      e.push(i, v); const t = teile.get(k); if (t) t.v[i] = v;
+      const cx = x >> 4, cz = z >> 4, k = key(cx, cz), i = (x & 15) + (z & 15) * CH + y * 256; if (!d.fluechtig) { let e = edits.get(k); if (!e) edits.set(k, e = []); else if (!Array.isArray(e)) edits.set(k, e = [...e]); e.push(i, v); }
+      const t = teile.get(k); if (t) t.v[i] = v;
       sofort.add(k); if ((x & 15) === 0) sofort.add(key(cx - 1, cz)); if ((x & 15) === 15) sofort.add(key(cx + 1, cz)); if ((z & 15) === 0) sofort.add(key(cx, cz - 1)); if ((z & 15) === 15) sofort.add(key(cx, cz + 1));
       for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) spaeter.add(key(cx + a, cz + b));
     }

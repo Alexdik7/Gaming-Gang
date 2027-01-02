@@ -93,5 +93,18 @@ Ablauf: Wanderstab am Werktisch → Runentisch → Leere Rune → Zauber-Rune �
 - Prüfen: `tools/test8.mjs`, e2e `TEIL=o|p`, zu zweit `TEIL=g`.
 - Teile einzeln starten: `TEIL=jk` und zu zweit `TEIL=cd` in einem Lauf scheitern seit v0.8.0 je an einer Stelle (Wasserrad, Bett beim Gast), weil der zweite Teil den Spielstand des ersten erbt. Einzeln bestehen alle.
 
+## Himmelsinseln (v0.10.0)
+- Welt `HIMMEL` (x und z um 20480, `js/world/himmel.js`): schwebende Inseln, feste Wolkenbrücken vom Tor zum Sturmhorst, unten nur das Wolkenmeer (Bild `meerM`). Schlüssel `himmelsschluessel`. Das Fenster am Anker kennt jede Welt aus `WELTEN` (`schluessel`, `im`), Texte und Knöpfe entstehen daraus.
+- Fliegen steht in `js/himmel.js` und gilt in jeder Welt. Gleiter: `gleiterTipp()` beim zweiten Springen in der Luft, `this.gl` 1 oder 2. Aufwind: Stoff `windquell`, `this.wind`. `bewege()` versteht `e.hub` (gewünschte Steiggeschwindigkeit) und `e.fall`.
+- Flugtier: `flieger: 1` in `wesen.js`. Springen steigt, Ducken sinkt. Absteigen geht nur am Boden mit einem neuen Druck (`fliegSperre`).
+- Absturz: unter `HIMMEL.tief` trägt der Wind zum letzten festen Boden (`this.halt`, `windZurueck`, `tragTick`), kostet höchstens 4 Leben und nie das letzte. Nach dem Tod liegt das Bündel auch dort.
+- Hauchwolken lösen sich nur im eigenen Bild auf: `welt.nurBild()` ändert nichts am Spielstand und meldet nichts. Jeder Spieler hat also seine eigenen.
+- Angekündigte Einschläge: `herde.mal(w, x, y, z, { r, d, n, art })` zeichnet bei allen einen Kreis und trifft nach `d` Sekunden. Für neue Gegner wiederverwenden.
+- Aurun: `rufAurun`, Zustände erwacht, segelt, zielt, sturz, offen, blitze, boe, ruft. Ganz verwundbar nur bei `offen`. Opfer `w.opferH`. Säulen schützen vor Böen. Stärke messen: `node tools/kampf.mjs 12 .3 1 aurun` (etwa wie Vulkor). Am Ende fliegt er davon.
+- Mehr als 256 Bildlagen: Der Rest der Nummer steckt im Richtungsbyte (`mesh.js` und beide Stellen in `licht.js`).
+- Achtung: `this.auf`, `this.ziel` und `this.zu` sind im Spiel schon vergeben. Neue Felder vorher mit grep suchen, eine doppelte Verwendung von `auf` machte die Höhe zu NaN.
+- Milas Seiten zählen getrennt (`p.buch.h`, `HIMMELSEITEN`, Nummern ab 19).
+- Prüfen: `tools/test9.mjs`, e2e `TEIL=q|r`, zu zweit `TEIL=h`. Teil i („Nachts liegt er im Bett“) scheitert selten, weil der Bewohner zufällig läuft. Dann einmal wiederholen.
+
 ## Aussehen (v0.8.0)
 Alle Flächen kommen aus dem letzten Block von `css/style.css`: `--pa` Schieferfläche, `--ka` Messingkante, `--gold` Hauptknopf, `--fa` gemeißeltes Fach. Der Block ändert nur Farbe und Licht, keine Maße, darum bleiben die Fensterprüfungen gültig. Neue Bauteile damit bauen, keine eigenen Farben erfinden. Der Bau-Knopf zeigt Würfel, Hand oder Rune (`hud.knopf`). Beim Verlassen bekommt die Welt ein Bild (`w.bild`, `foto()` in main.js).

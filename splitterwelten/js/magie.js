@@ -69,7 +69,7 @@ const M = {
     else if (m.a === 'offen' || m.a === 'ruf') this.glutTun(wer, m);
     else if (m.a === 'tor' && w.tore[m.k]) { w.tore[m.k] = String(m.n).slice(0, 18) || 'Torstein'; this.toreMeld(); }
   },
-  magieDa(m) { if (m.was === 'zeig') this.zeige(m.m, 1); else if (m.was === 'regen') this.w.regen = m.bis; else if (m.was === 'glut') { this.w.welten = m.welten; this.w.opfer = m.opfer; if (this.menue.art === 'anker') this.fenster.anker(); } else if (m.was === 'tore') { this.w.tore = m.d; this.toreBild(); } },
+  magieDa(m) { if (m.was === 'zeig') this.zeige(m.m, 1); else if (m.was === 'regen') this.w.regen = m.bis; else if (m.was === 'glut') { this.w.welten = m.welten; this.w.opfer = m.opfer; this.w.opferH = m.opferH; if (this.menue.art === 'anker') this.fenster.anker(); } else if (m.was === 'tore') { this.w.tore = m.d; this.toreBild(); } },
   toreMeld() { this.alle({ t: 'zb', was: 'tore', d: this.w.tore }); this.toreBild(); },
   toreBild() { if (this.menue.art === 'tore' && document.activeElement?.tagName !== 'INPUT') this.fenster.tore(); },
   magieMerk(l) { const T = this.w?.tore; if (!T) return; let neu = 0; for (const [x, y, z, v] of l) { const k = key(x, y, z), da = stoff(v) === ID.torstein; if (da && !T[k]) { let n = 1; while (Object.values(T).includes('Torstein ' + n)) n++; T[k] = 'Torstein ' + n; neu = 1; } else if (!da && T[k]) { delete T[k]; neu = 1; } } if (neu) this.toreMeld(); },

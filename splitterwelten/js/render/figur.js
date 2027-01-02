@@ -29,12 +29,15 @@ export class Figur {
   }
   halte(o) { this.hand.clear(); if (o) { o.traverse(k => k.layers.enable(1)); this.hand.add(o); } }
   // z: { yaw, kopf, tempo, boden, nass, ab, schlag 0–1, baut 0–1 }
+  // Gleiter über den Händen, null = zugeklappt
+  gleit(g) { if (!g) { if (this.gm) this.gm.visible = false; return; } if (!this.gm) { this.gm = new THREE.Mesh(g, this.m); this.gm.userData.teil = 1; this.gm.layers.enable(1); this.o.add(this.gm); } this.gm.geometry = g; this.gm.visible = true; this.gm.position.set(0, 1.72, -.72); }
   update(dt, z) {
     const k = 1 - Math.exp(-dt * 12), w = (g, x, y = 0, zz = 0) => { g.rotation.x += (x - g.rotation.x) * k; g.rotation.y += (y - g.rotation.y) * k; g.rotation.z += (zz - g.rotation.z) * k; }, v = (g, x, y, q) => w(g, -x, y, q); /* Glieder: Minus = nach vorn */ this.zt = (this.zt || 0) + dt;
     this.s += (Math.min(1.3, z.tempo / 4.5) - this.s) * k; this.ph += dt * (4 + z.tempo * 1.75) * (z.tempo > .2 ? 1 : 0); const s = Math.sin(this.ph), c = Math.cos(this.ph), g = this.s, at = Math.sin(this.zt * 1.8);
     this.o.rotation.y = z.yaw; this.k.position.y = Math.abs(c) * .05 * g - (z.ab ? .12 : 0); this.k.rotation.x = -g * .07; w(this.kopf, z.kopf * .75, 0, 0);
     if (z.sitzt || z.reit) { v(this.bL, -1.45, 0, -.08); v(this.bR, -1.45, 0, .08); v(this.wL, 1.4); v(this.wR, 1.4); v(this.aL, -.5, .1, -.05); v(this.aR, -.5, -.1, .05); v(this.uL, -.5); v(this.uR, -.5); if (z.reit) { v(this.bL, -1.05, .35, -.55); v(this.bR, -1.05, -.35, .55); v(this.wL, .9); v(this.wR, .9); this.k.position.y = Math.abs(s) * .05 * Math.min(1, z.tempo / 5); this.k.rotation.x = -.05 * g; } }
     else if (z.nass && !z.boden) { const q = Math.sin(this.zt * 5); v(this.bL, .5 + q * .5); v(this.bR, .5 - q * .5); v(this.wL, .3); v(this.wR, .3); v(this.aL, -1.9 + q * .5, 0, -.5); v(this.aR, -1.9 - q * .5, 0, .5); this.k.rotation.x = -.5 * g; }
+    else if (z.gleitet) { const q = Math.sin(this.zt * 2.2) * .05; v(this.bL, .55 + q); v(this.bR, .7 - q); v(this.wL, .25); v(this.wR, .15); v(this.aL, -2.75, 0, -.25); v(this.aR, -2.75, 0, .25); v(this.uL, -.1); v(this.uR, -.1); this.k.rotation.x = -.75; this.k.position.y = .05 + q; }
     else if (!z.boden) { v(this.bL, -.55); v(this.bR, .35); v(this.wL, .9); v(this.wR, .5); v(this.aL, -.5, 0, -.5); v(this.aR, -.5, 0, .5); }
     else { v(this.bL, -s * .85 * g - (z.ab ? .5 : 0)); v(this.bR, s * .85 * g - (z.ab ? .5 : 0)); v(this.wL, Math.max(0, c) * 1.1 * g + (z.ab ? .8 : .03)); v(this.wR, Math.max(0, -c) * 1.1 * g + (z.ab ? .8 : .03)); v(this.aL, s * .7 * g + at * .03, 0, -.08 - at * .015); v(this.aR, -s * .7 * g - .12, 0, .08 + at * .015); v(this.uL, -.25 - g * .5); v(this.uR, -.35 - g * .4); }
     this.rumpf.rotation.y = s * .09 * g; this.rumpf.scale.y = 1 + at * .008;

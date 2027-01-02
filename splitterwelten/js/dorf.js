@@ -1,7 +1,7 @@
 // Das Dorf im Spiel: Betten freigeben, Einzug, Berufe, Arbeit in Kisten und auf Feldern, Handel. Dazu Ruinen, Seiten und das Aufgabenbuch.
 // w.dorf = { b: Bewohner[], p: freigegebene Betten { o: [x,y,z], z: ab wann }, nr, tat: es wurde schon gearbeitet }. Ändern darf nur der Gastgeber (dorfTun), Gäste bekommen jeden neuen Stand.
 import { S, ID, stoff, lage, pack, partner } from './data/blocks.js'; import { I } from './data/dinge.js'; import { WESEN } from './data/wesen.js'; import { FELD, GERICHTE } from './data/hof.js'; import { PLAENE } from './data/plaene.js';
-import { LEUTE, BERUFE, SPRUCH, MAX_BEWOHNER, angebote, fund } from './data/dorf.js'; import { AUFGABEN, AUFGABE, KAPITEL, SEITEN, GLUTSEITEN } from './data/buch.js'; import { weltVon, GLUTFUNDE } from './data/welten.js';
+import { LEUTE, BERUFE, SPRUCH, MAX_BEWOHNER, angebote, fund } from './data/dorf.js'; import { AUFGABEN, AUFGABE, KAPITEL, SEITEN, GLUTSEITEN, HIMMELSEITEN } from './data/buch.js'; import { weltVon, GLUTFUNDE, HIMMELFUNDE } from './data/welten.js';
 import { hausPruef, bettVon, kochWahl } from './sim/dorf.js'; import { steht } from './sim/wesen.js'; import { nimmWeg, gib, werke, habe } from './sim/regeln.js'; import { ton } from './audio.js';
 import * as THREE from 'three';
 const $ = s => document.querySelector(s), key = (x, y, z) => x + ',' + y + ',' + z, von = k => k.split(',').map(Number), fl = Math.floor, r01 = Math.random, gleich = (a, b) => !!a && !!b && a.join() === b.join(), istAcker = v => { const m = stoff(v); return m === ID.acker || m === ID.acker_n; };
@@ -82,10 +82,10 @@ const M = {
   },
   // ---- Ruinen und Seiten ----
   seiteLesen(t) {
-    const B = this.p.buch, R = this.gen.ruineBei(t.x, t.z), k = R?.k || key(t.x, t.y, t.z); if (B.r[k]) { this.fenster.buch('seiten', B.r[k] - 1); return; } if (R?.glut) { B.g ||= 0; if (B.g >= GLUTSEITEN.length) { B.r[k] = 1; this.hud.sag('Auf diesem Pult liegt nur noch Asche.', 3000); return; } B.r[k] = SEITEN.length + ++B.g; ton('seite'); this.fenster.buch('seiten', B.r[k] - 1); this.zieleTick(); return; } if (B.n >= SEITEN.length) { B.r[k] = SEITEN.length; this.hud.sag('Diese Seite hat der Regen leer gewaschen. Du kennst schon alles, was sie aufgeschrieben haben.', 5000); return; }
+    const B = this.p.buch, R = this.gen.ruineBei(t.x, t.z), k = R?.k || key(t.x, t.y, t.z); if (B.r[k]) { this.fenster.buch('seiten', B.r[k] - 1); return; } if (R?.glut) { B.g ||= 0; if (B.g >= GLUTSEITEN.length) { B.r[k] = 1; this.hud.sag('Auf diesem Pult liegt nur noch Asche.', 3000); return; } B.r[k] = SEITEN.length + ++B.g; ton('seite'); this.fenster.buch('seiten', B.r[k] - 1); this.zieleTick(); return; } if (R?.himmel) { B.h ||= 0; const vor = SEITEN.length + GLUTSEITEN.length; if (B.h >= HIMMELSEITEN.length) { B.r[k] = vor + HIMMELSEITEN.length; this.hud.sag('Diese Seite hat der Wind leer geblasen. Mehr hat sie nicht aufgeschrieben.', 4000); return; } B.r[k] = vor + ++B.h; ton('seite'); this.fenster.buch('seiten', B.r[k] - 1); this.zieleTick(); return; } if (B.n >= SEITEN.length) { B.r[k] = SEITEN.length; this.hud.sag('Diese Seite hat der Regen leer gewaschen. Du kennst schon alles, was sie aufgeschrieben haben.', 5000); return; }
     B.r[k] = ++B.n; ton('seite'); this.fenster.buch('seiten', B.n - 1); this.zieleTick();
   },
-  altTruhe(k, sicher) { const K = this.w.kisten ||= {}; if (K[k] || (!sicher && stoff(this.welt.wert(...von(k)) ?? 0) !== ID.truhe_alt)) return; K[k] = weltVon(von(k)[0], von(k)[2]) === 'glut' ? fund(Math.random, GLUTFUNDE) : fund(); },
+  altTruhe(k, sicher) { const K = this.w.kisten ||= {}; if (K[k] || (!sicher && stoff(this.welt.wert(...von(k)) ?? 0) !== ID.truhe_alt)) return; K[k] = weltVon(von(k)[0], von(k)[2]) === 'glut' ? fund(Math.random, GLUTFUNDE) : weltVon(von(k)[0], von(k)[2]) === 'himmel' ? fund(Math.random, HIMMELFUNDE) : fund(); },
   // ---- Aufgabenbuch ----
   zieleTick() {
     const e = $('#ziel'); if (this.frei || !this.w.id) { e.style.display = 'none'; return; } const B = this.p.buch, still = !B.t; if (still && GERICHTE.some(g => this.p.tat[ID[g[0]]])) this.p.tat.gekocht = 1; B.t ||= {}; const neu = []; for (const a of AUFGABEN) if (!B.t[a.k] && a.f(this)) { B.t[a.k] = 1; if (!still) neu.push(a); }

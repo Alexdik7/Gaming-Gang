@@ -17,6 +17,14 @@ export const WESEN = {
   aschgeist: { name: 'Aschgeist', boese: 1, b: .36, hh: 1.1, leben: 18, geh: 2.4, renn: 4.4, stoss: 4, beute: [['funken', 1, 3], ['schwefel_d', 0, 2]], fliegt: 3.4, glut: 1 },
   obsidianer: { name: 'Obsidianwächter', boese: 1, b: .56, hh: 2.5, leben: 44, geh: 1.5, renn: 2.3, stoss: 9, beute: [['obsidian', 2, 4], ['glut_b', 0, 1], ['glutkristall_d', 1, 1]], panzer: 1, schwer: 1, glut: 1 },
   vulkor: { name: 'Vulkor, der letzte Schmied', boese: 1, boss: 1, b: .95, hh: 4.2, leben: 420, geh: 2.2, renn: 3.4, stoss: 7, beute: [['glutherz', 1, 1], ['glut_b', 5, 8], ['obsidian', 8, 14], ['splitter_d', 2, 4]], panzer: 1, schwer: 0, glut: 1 },
+  // Himmelsinseln. flieger = trägt seinen Reiter durch die Luft, himmel = Tageslicht schadet nicht
+  wolkenrochen: { name: 'Wolkenrochen', b: .6, hh: .7, leben: 28, geh: 2, renn: 6.5, gruppe: [1, 2], wo: ['hwiese', 'silberhain', 'quell', 'goldsteppe'], beute: [['daune', 1, 3]], zahm: 5, mag: ['sternblume', 'windhalm'], sattel: [.72, 12.5, 0], fliegt: 2.2, flieger: 1, himmel: 1 },
+  flauschling: { name: 'Flauschling', b: .38, hh: .85, leben: 10, geh: 1.2, renn: 4.6, gruppe: [3, 5], wo: ['hwiese', 'silberhain', 'goldsteppe', 'htor', 'quell'], beute: [['daune', 1, 2], ['fleisch', 0, 1]], zahm: 3, mag: ['windhalm', 'korn'], gibt: ['daune', 1, 3, .4], himmel: 1 },
+  silberschwalbe: { name: 'Silberschwalbe', b: .18, hh: .3, leben: 2, geh: 3.4, renn: 6, gruppe: [3, 6], wo: ['hwiese', 'silberhain', 'goldsteppe', 'quell', 'kristallgrat', 'htor'], beute: [['faser', 0, 1]], fliegt: 4, himmel: 1 },
+  boeenfalke: { name: 'Böenfalke', boese: 1, b: .36, hh: .8, leben: 18, geh: 3, renn: 5.5, stoss: 4, beute: [['daune', 1, 2], ['silber_d', 0, 1]], fliegt: 5, himmel: 1 },
+  gewitterling: { name: 'Gewitterling', boese: 1, b: .46, hh: .9, leben: 22, geh: 2.2, renn: 3.8, stoss: 5, beute: [['windkristall_d', 1, 2], ['sturmperle_d', 0, 1]], fliegt: 3.2, himmel: 1 },
+  saeulenwaechter: { name: 'Säulenwächter', boese: 1, b: .56, hh: 2.5, leben: 44, geh: 1.4, renn: 2.2, stoss: 5, beute: [['hstein_gold', 2, 4], ['silber_b', 0, 1], ['sturmperle_d', 1, 1]], panzer: 1, schwer: 1, himmel: 1 },
+  aurun: { name: 'Aurun, der Sturmvogel', boese: 1, boss: 1, b: 1.1, hh: 2.8, leben: 400, geh: 6, renn: 11, stoss: 7, beute: [['himmelsherz', 1, 1], ['silber_b', 5, 8], ['daune', 8, 14], ['splitter_d', 2, 4]], panzer: 1, schwer: 0, fliegt: 8, himmel: 1 },
   bewohner: { name: 'Bewohner', mensch: 1, b: .28, hh: 1.75, leben: 20, geh: 2, renn: 4.7, beute: [] },
 };
 // Hof: zahm = so oft füttern, mag = Futter, gibt = [Ding, von, bis, Welttage, Hilfsmittel im Beutel], sattel = [Sitzhöhe über dem Boden, Tempo im Galopp, Sprungkraft]

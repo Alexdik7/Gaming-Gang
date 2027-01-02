@@ -37,7 +37,7 @@ export class Puffer {
     const s = lic[0][2] + lic[2][2] < lic[1][2] + lic[3][2] ? 1 : 0;
     for (let j = 0; j < 4; j++, o += 4) { const k = j + s & 3, e = P[k], l = lic[k];
       this.p[o] = e[0] * FEIN; this.p[o + 1] = e[1] * FEIN; this.p[o + 2] = e[2] * FEIN;
-      this.i[o] = tex; this.i[o + 1] = nr; this.i[o + 2] = l[2] * 85; this.i[o + 3] = wi ? wi[k] : 0;
+      this.i[o] = tex & 255; this.i[o + 1] = nr + (tex >> 8) * 64; /* mehr als 256 Bilder: der Rest reist bei der Richtung mit */ this.i[o + 2] = l[2] * 85; this.i[o + 3] = wi ? wi[k] : 0;
       this.l[o] = l[0] * 17; this.l[o + 1] = l[1] * 17; this.l[o + 2] = e[3] * FEIN; this.l[o + 3] = e[4] * FEIN;
       this.c[o] = farbe[0]; this.c[o + 1] = farbe[1]; this.c[o + 2] = farbe[2]; this.c[o + 3] = glut; }
   }
