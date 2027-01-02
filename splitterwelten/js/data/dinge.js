@@ -16,7 +16,7 @@ E('beere', 'Dornbeeren', 2, 0); E('apfel', 'Lindenapfel', 4, 0); E('dattel', 'Da
 
 // ---- Abbauen ----
 const BRAUCHT = { kohle: 1, kupfer: 2, eisen: 2, gold: 3, sonnenquarz: 3, azur: 4, splitter: 4 };
-export function werkArt(s) { if (s.ton === 'holz') return 'axt'; if (s.art !== 'voll') return ''; if (s.gr === 'natur' && s.k !== 'eis') return 'schaufel'; return s.ton === 'stein' || s.k === 'eis' ? 'hacke' : ''; }
+export function werkArt(s) { if (s.ton === 'holz') return 'axt'; if (s.art === 'modell' && s.ton === 'stein') return 'hacke'; if (s.art !== 'voll') return ''; if (s.gr === 'natur' && s.k !== 'eis') return 'schaufel'; return s.ton === 'stein' || s.k === 'eis' ? 'hacke' : ''; }
 export const braucht = s => BRAUCHT[s.k] || (s.gr === 'stein' ? 1 : 0);
 // Sekunden zum Abbauen mit Werkzeug w (oder nichts)
 export function dauer(s, w) { const a = werkArt(s), passt = w && w.wz === a, n = braucht(s); return s.hart * 1.35 * (n && !(passt && w.stufe >= n) ? 2.4 : 1) / (passt ? STUFEN[w.stufe].tempo : 1); }
@@ -43,7 +43,27 @@ rz('bau', 'tisch', 'mauer', 4, ['stein', 4]); rz('bau', 'tisch', 'ziegel', 4, ['
 rz('bau', 'tisch', 'schindel', 6, ['backstein', 4]); rz('bau', 'tisch', 'schindel_b', 6, ['schindel', 6], ['azur_d', 1]); rz('bau', 'tisch', 'schindel_b', 6, ['schindel', 6], ['glocke', 2]); rz('bau', 'tisch', 'stroh', 3, ['faser', 6]); rz('bau', 'tisch', 'fachwerk', 4, ['#br', 2], ['ton', 2]); rz('bau', 'tisch', 'laterne', 2, ['glas', 4], ['#glut', 1]);
 rz('farbe', 'tisch', 'putz_weiss', 8, ['sand', 4], ['ton', 2]);
 for (const [k, ...m] of [['grau', 'stein'], ['schwarz', '#kohle'], ['rot', 'mohn'], ['orange', 'mohn', 'stern'], ['gelb', 'stern'], ['gruen', 'farn'], ['tuerkis', 'glocke', 'farn'], ['blau', 'glocke'], ['lila', 'mohn', 'glocke'], ['rosa', 'mohn', 'sand'], ['braun', 'erde']]) rz('farbe', 'tisch', 'putz_' + k, 8, ['putz_weiss', 8], ...m.map(q => [q, 1]));
-export const RGRUPPEN = { grund: 'Grundlagen', werk: 'Werkzeug', roh: 'Material', bau: 'Bauen', farbe: 'Farben', essen: 'Essen' };
+// ---- v0.4 Bau-Paket ----
+const bauR = (k, n, ...a) => rz('bau', 'tisch', k, n, ...a), moe = (k, n, ...a) => rz('moebel', 'tisch', k, n, ...a), tuchV = k => 'tuch_' + k;
+bauR('glatt', 4, ['ziegel', 4]); bauR('zier', 4, ['glatt', 4]); bauR('pflaster', 4, ['kies', 2], ['stein', 2]); bauR('moosziegel', 4, ['ziegel', 4], ['farn', 1]); bauR('rissziegel', 4, ['ziegel', 4], ['kies', 1]);
+bauR('schiefer', 6, ['tief', 4], ['ton', 2]); bauR('granit', 6, ['stein', 4], ['backstein', 2]); bauR('basalt', 6, ['tief', 4], ['#kohle', 1]); bauR('kalk', 6, ['stein', 4], ['sand', 2]); for (const k of ['schiefer', 'granit', 'basalt', 'kalk']) bauR(k + '_z', 4, [k, 4]);
+bauR('kassette', 4, ['marmor', 4]); bauR('kannelur', 4, ['marmor', 4]); bauR('terrakotta', 4, ['backstein', 2], ['ton', 2]); bauR('mosaik', 8, ['marmor', 8], ['azur_d', 2]);
+bauR('kupfer_bl', 8, ['kupfer_b', 2]); bauR('kupfer_gr', 8, ['kupfer_bl', 8], ['farn', 1]); bauR('eisen_bl', 8, ['eisen_b', 2]); bauR('gold_bl', 8, ['gold_b', 2]); bauR('gitter', 8, ['eisen_b', 1]);
+for (const b of ['linde', 'bernstein', 'tanne', 'bluete', 'palme']) bauR(b + '_pk', 4, [b + '_br', 4]); bauR('mooreiche', 8, ['#br', 8], ['#kohle', 1]); bauR('weissholz', 8, ['#br', 8], ['putz_weiss', 1]); bauR('balken', 4, ['#st', 4]);
+bauR('fachwerk_x', 4, ['fachwerk', 4]); bauR('fachwerk_i', 4, ['fachwerk', 4]); bauR('schindel_g', 6, ['schindel', 6], ['farn', 1]); bauR('schindel_s', 6, ['schiefer', 4]); bauR('schindel_h', 6, ['#br', 4]);
+bauR('glas_s', 4, ['glas', 4], ['stock', 2]); bauR('glas_r', 4, ['glas', 4], ['stein', 1]); for (const [k, f] of [['rot', 'mohn'], ['gelb', 'stern'], ['gruen', 'farn'], ['blau', 'glocke']]) bauR('bunt_' + k, 4, ['glas', 4], [f, 1]); bauR('bunt_lila', 4, ['glas', 4], ['mohn', 1], ['glocke', 1]);
+bauR('papier', 2, ['faser', 4], ['stock', 2], ['fackel', 1]); bauR('hecke', 4, ['farn', 2], ['stock', 2]);
+for (const [k, br] of [['moor', 'mooreiche'], ['weiss', 'weissholz']]) bauR(`tuer_${k}_u`, 1, [br, 6]); bauR('tuer_glas_u', 1, ['#br', 2], ['glas', 4]); bauR('tuer_eisen_u', 1, ['eisen_b', 3]);
+rz('farbe', 'tisch', 'tuch_weiss', 4, ['faser', 4]); rz('farbe', 'tisch', 'tuch_weiss', 8, ['fell', 2]); for (const [k, ...z] of [['grau', 'stein'], ['schwarz', '#kohle'], ['rot', 'mohn'], ['orange', 'mohn', 'stern'], ['gelb', 'stern'], ['gruen', 'farn'], ['tuerkis', 'glocke', 'farn'], ['blau', 'glocke'], ['lila', 'mohn', 'glocke'], ['rosa', 'mohn', 'sand'], ['braun', 'erde']]) rz('farbe', 'tisch', tuchV(k), 8, ['tuch_weiss', 8], ...z.map(q => [q, 1]));
+moe('stuhl', 2, ['#br', 3], ['stock', 2]); moe('hocker', 2, ['#br', 2], ['stock', 2]); moe('bank', 2, ['#br', 4], ['eisen_b', 1]); moe('tisch', 2, ['#br', 4], ['stock', 2]); moe('tisch_d', 2, ['mooreiche', 4], ['stock', 2]); moe('tisch_m', 2, ['marmor', 4], ['eisen_b', 1]);
+for (const k of ['rot', 'gruen', 'blau']) { moe('sessel_' + k, 1, ['#br', 2], [tuchV(k), 3]); moe(`bett_${k}_f`, 1, ['#br', 4], [tuchV(k), 2], ['tuch_weiss', 1]); }
+moe('buecher', 1, ['#br', 4], ['faser', 3]); moe('wandbrett', 2, ['#br', 3], ['ton', 1]); moe('schrank', 1, ['#br', 8], ['gold_d', 1]); moe('schrank', 1, ['#br', 8], ['kupfer_b', 1]); moe('fass', 1, ['#br', 6], ['eisen_b', 1]); moe('theke', 2, ['weissholz', 4], ['glatt', 2]); moe('spuele', 1, ['weissholz', 3], ['glatt', 2], ['eisen_b', 1]);
+for (const k of ['mohn', 'glocke', 'stern']) moe('topf_' + k, 1, ['terrakotta', 1], [k, 1]); moe('palme_topf', 1, ['terrakotta', 1], ['hecke', 1], ['stock', 1]); moe('kasten', 1, ['#br', 2], ['mohn', 1], ['stern', 1]);
+moe('haengelampe', 2, ['eisen_b', 1], ['fackel', 2]); moe('wandlampe', 2, ['stock', 2], ['fackel', 2], ['faser', 2]); moe('stehlampe', 1, ['kupfer_b', 1], ['fackel', 1]); moe('kronleuchter', 1, ['gold_b', 2], ['fackel', 4]); moe('kerzen', 2, ['fell', 1], ['faser', 1]); moe('kamin', 1, ['backstein', 6], ['#st', 1], ['#kohle', 1]);
+moe('leiter', 4, ['stock', 7]); moe('falltuer', 2, ['#br', 4]); moe('tor', 1, ['#br', 2], ['stock', 4]); for (const [k, f] of [['gruen', 'farn'], ['blau', 'glocke'], ['holz', 'erde']]) moe('laden_' + k, 2, ['#br', 3], [f, 1]);
+for (const k of ['rot', 'blau', 'weiss']) moe('vorhang_' + k, 2, [tuchV(k), 2], ['stock', 1]); for (const k of ['rot', 'blau', 'gelb']) moe('fahne_' + k, 1, [tuchV(k), 2], ['stock', 2]); moe('teppich', 2, ['tuch_rot', 1], ['tuch_gelb', 1], ['tuch_blau', 1]);
+moe('bild1', 1, ['tuch_weiss', 1], ['stock', 4], ['farn', 1]); moe('bild2', 1, ['tuch_weiss', 1], ['stock', 4], ['glocke', 1]); moe('bild3', 1, ['tuch_weiss', 1], ['stock', 4], ['mohn', 1]); moe('uhr', 1, ['#br', 2], ['kupfer_b', 1]); moe('bueste', 1, ['marmor', 3]);
+export const RGRUPPEN = { grund: 'Grundlagen', werk: 'Werkzeug', roh: 'Material', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', essen: 'Essen' };
 // ---- Ofen ----
 export const SCHMELZ = {}; for (const [a, b] of [['kupfer_d', 'kupfer_b'], ['kupfer', 'kupfer_b'], ['eisen_d', 'eisen_b'], ['eisen', 'eisen_b'], ['gold_d', 'gold_b'], ['gold', 'gold_b'], ['sand', 'glas'], ['ton', 'backstein'], ['stein', 'marmor'], ['fleisch', 'braten'], ['kappe', 'pilz'], ['apfel', 'bratapfel'], ...GR['#st'].map(k => [k, 'kohle_d'])]) SCHMELZ[ID[a]] = ID[b];
 export const GARZEIT = 6, BRENN = { [ID.kohle_d]: 48, [ID.kohle]: 48, [ID.stock]: 3 }; for (const k of GR['#br']) BRENN[ID[k]] = 6; for (const k of GR['#st']) BRENN[ID[k]] = 12;

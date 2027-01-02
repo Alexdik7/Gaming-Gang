@@ -3,12 +3,12 @@ import { S, FORMEN, GRUPPEN, koerper, pack, TEX } from '../data/blocks.js';
 import { I, AB } from '../data/dinge.js';
 import { bild, G } from '../render/texturen.js';
 import { dingBild } from '../render/dinge.js';
-import { ton } from '../audio.js';
+import { ton } from '../audio.js'; import { blockBild } from '../render/planbild.js';
 const $ = s => document.querySelector(s), cache = {};
 // Bildchen: schräg gezeichneter Block in der gewählten Form
 let R; export const bildVon = (id, f = 0) => id >= AB ? dingBild(R, id) : symbol(id, f);
 export function symbol(m, f = 0) {
-  f = S[m].nurForm || f; const k = m + ':' + f; if (cache[k]) return cache[k]; const s = S[m], c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  f = S[m].nurForm || f; if (S[m].modell || f > 6) return blockBild(m, S[m].modell ? 0 : f); const k = m + ':' + f; if (cache[k]) return cache[k]; const s = S[m], c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   const flach = (t, h) => { const q = document.createElement('canvas'); q.width = q.height = G; const y = q.getContext('2d'), d = y.createImageData(G, G), b = bild(TEX[t]); for (let i = 0; i < b.length; i += 4) { const g = b[i + 3] > 100 && b[i + 3] < 230, W = g ? [.5, .7, .36] : [1, 1, 1]; for (let j = 0; j < 3; j++) d.data[i + j] = b[i + j] * W[j] * h; d.data[i + 3] = b[i + 3] > 90 ? 255 : 0; } y.putImageData(d, 0, 0); return q; };
   if (s.art === 'kraut') { x.drawImage(flach(s.t[1], 1), 12, 10, 72, 76); return cache[k] = c.toDataURL(); }
   const P = (a, b, d) => [48 + (a - d) * 2.55, 46 + (a + d) * 1.32 - (b - 8) * 2.85 - 20], T = [flach(s.t[0], 1.08), flach(s.t[1], .9), flach(s.t[1], .7)];
@@ -31,6 +31,8 @@ export class Hud {
   // Neues wandert in einen freien Platz; die leere Hand bleibt leer, solange anderswo Platz ist
   nimm(m, n = 1) { const p = this.s.p; if (this.s.frei) return; p.beutel[m] = (p.beutel[m] || 0) + n; this.s.tat(m); if (!p.guertel.includes(m) && I(m).gr !== 'roh') { let i = p.guertel.findIndex((q, j) => j !== this.platz && !q); if (i < 0) i = p.guertel.findIndex((q, j) => j !== this.platz && !p.beutel[q]); if (i >= 0) p.guertel[i] = m; } this.zeig(m); this.s.handNeu(); }
   waehl(i, fest) { this.platz = i === this.platz && !fest ? -1 : i; ton('tipp'); this.zeig(); this.s.handNeu(); const m = this.wahl; this.name(m ? I(m).name : this.platz < 0 ? 'Leere Hand' : ''); }
+  // etwas in die Hand nehmen; ist es nicht im Gürtel, kommt es an den gewählten oder einen freien Platz
+  greif(id) { const p = this.s.p; let j = p.guertel.indexOf(id); if (j < 0) { j = this.platz >= 0 ? this.platz : p.guertel.findIndex(q => !q || !this.menge(q)); if (j < 0) j = 0; p.guertel[j] = id; } this.waehl(j, 1); }
   weiter(d) { this.waehl((this.platz + d + 7) % 7, 1); }
   name(t) { const n = $('#name'); n.textContent = t; n.classList.remove('an'); void n.offsetWidth; n.classList.add('an'); }
   sag(t, lang = 3200) { const m = $('#meldung'); m.textContent = t; m.classList.add('an'); clearTimeout(this.mt); this.mt = setTimeout(() => m.classList.remove('an'), lang); }

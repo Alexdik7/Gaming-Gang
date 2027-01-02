@@ -1,11 +1,12 @@
 // Licht und Netz eines Teilstücks. Eingang: 3×3 Teilstücke, Ausgang: fertige Puffer. Ohne three.js.
 import { CH, H } from '../config.js';
-import { S, koerper, form, lage } from '../data/blocks.js';
+import { S, koerperAn, teile, arme, ecke, kennt, form, lage, EINZEL, NULL } from '../data/blocks.js';
+export const FEIN = 8; // Netze rechnen in 1/128 Block (Kästen in Sechzehnteln × FEIN), damit auch dünne Möbelteile stimmen
 const W = 48, F = W * W, N = F * H;
 const R = new Uint16Array(N), SL = new Uint8Array(N), BL = new Uint8Array(N), Q = new Int32Array(1 << 20);
 // je Zahl: 1 dicht, 2 bekommt Licht, gibt aber keins weiter (Dächer aus Platten, Schrägen, Treppen)
 const ART = new Uint8Array(65536), KOST = new Uint8Array(65536);
-for (let v = 1; v < 65536; v++) { const s = S[v & 511]; if (!s) continue; const f = form(v); ART[v] = s.art === 'voll' && f === 0 ? 1 : s.art === 'voll' && f < 4 ? 2 : 0; KOST[v] = s.art === 'wasser' ? 2 : s.art === 'laub' ? 1 : 0; }
+for (let v = 1; v < 65536; v++) { const s = S[v & 511]; if (!s) continue; const f = form(v); ART[v] = s.art === 'voll' && f === 0 ? 1 : s.art === 'voll' && (f < 4 || f === 12 || f === 14) ? 2 : 0; KOST[v] = s.art === 'wasser' ? 2 : s.art === 'laub' ? 1 : 0; }
 const NB = [1, -1, W, -W, F, -F];
 function fluten(L, n) {
   for (let i = 0; i < n; i++) {
@@ -35,16 +36,17 @@ export class Puffer {
     if (this.n === this.q) this.gross(this.q * 2); let o = this.n++ * 16;
     const s = lic[0][2] + lic[2][2] < lic[1][2] + lic[3][2] ? 1 : 0;
     for (let j = 0; j < 4; j++, o += 4) { const k = j + s & 3, e = P[k], l = lic[k];
-      this.p[o] = e[0]; this.p[o + 1] = e[1]; this.p[o + 2] = e[2];
+      this.p[o] = e[0] * FEIN; this.p[o + 1] = e[1] * FEIN; this.p[o + 2] = e[2] * FEIN;
       this.i[o] = tex; this.i[o + 1] = nr; this.i[o + 2] = l[2] * 85; this.i[o + 3] = wi ? wi[k] : 0;
-      this.l[o] = l[0] * 17; this.l[o + 1] = l[1] * 17; this.l[o + 2] = e[3]; this.l[o + 3] = e[4];
+      this.l[o] = l[0] * 17; this.l[o + 1] = l[1] * 17; this.l[o + 2] = e[3] * FEIN; this.l[o + 3] = e[4] * FEIN;
       this.c[o] = farbe[0]; this.c[o + 1] = farbe[1]; this.c[o + 2] = farbe[2]; this.c[o + 3] = glut; }
   }
   fertig() { const e = this.n * 16; return { n: this.n, p: this.p.slice(0, e), i: this.i.slice(0, e), l: this.l.slice(0, e), c: this.c.slice(0, e) }; }
 }
 // Seiten: Richtung, zwei Achsen, Ecken gegen den Uhrzeigersinn von außen; Normalen-Nummer = Reihenfolge
 export const NORM = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-{ const q = Math.SQRT1_2; for (const y of [q, -q]) for (const [x, z] of [[-q, 0], [0, -q], [q, 0], [0, q]]) NORM.push([x, y, z]); } // 6–9 Schräge oben, 10–13 unten
+{ const q = Math.SQRT1_2; for (const y of [q, -q]) for (const [x, z] of [[-q, 0], [0, -q], [q, 0], [0, q]]) NORM.push([x, y, z]); // 6–9 Schräge oben, 10–13 unten
+  for (const [x, z] of [[q, q], [-q, q], [-q, -q], [q, -q]]) NORM.push([x, 0, z]); const a = 1 / Math.sqrt(5); for (const [x, z] of [[-a, 0], [0, -a], [a, 0], [0, a]]) NORM.push([x, 2 * a, z]); } // 14–17 Rundsäule, 18–21 Flachschräge
 const SEITE = [
   { d: [1, 0, 0], e: [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]] }, { d: [-1, 0, 0], e: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]] },
   { d: [0, 1, 0], e: [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]] }, { d: [0, -1, 0], e: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]] },
@@ -52,26 +54,41 @@ const SEITE = [
 for (const s of SEITE) s.o = s.d[0] + s.d[2] * W + s.d[1] * F;
 const uv = (f, x, y, z) => f === 0 ? [16 - z, 16 - y] : f === 1 ? [z, 16 - y] : f === 2 ? [x, z] : f === 3 ? [x, 16 - z] : f === 4 ? [x, 16 - y] : [16 - x, 16 - y];
 const WEISS = [255, 255, 255], VOLL = [[15, 0, 3], [15, 0, 3], [15, 0, 3], [15, 0, 3]];
-const texVon = (s, f) => s.t[f === 2 ? 0 : f === 3 ? 2 : 1];
+const texVon = (s, f, l = 0) => s.achse && l ? s.t[f >> 1 === (l === 1 ? 0 : 2) ? 0 : 1] : s.t[f === 2 ? 0 : f === 3 ? 2 : 1];
+const uvL = (s, l, f, x, y, z) => { const w = uv(f, x, y, z); return s.achse && l && (l === 1 ? f > 1 : f < 2) ? [w[1], w[0]] : w; }; // liegende Stämme: Maserung läuft mit
 // Sonderform (alles außer vollem Block). zu(f) = Seite liegt an dichtem Nachbarn, lic(ecke) = Licht
-function sonder(pf, v, X, Y, Z, zu, lic, farbe) {
+function sonder(pf, v, X, Y, Z, zu, lic, farbe, n = NULL) {
   const s = S[v & 511], f = form(v), g = s.licht ? s.glut ?? 255 : 0;
-  if (f === 2) {
-    const l = lage(v), r = l & 3, um = l & 4, T = (x, y, z) => { if (um) y = 16 - y; for (let i = 0; i < r; i++) [x, z] = [16 - z, x]; return [x, y, z]; };
-    const vier = (P, nr, tex, uvs) => { const Pw = P.map((p, i) => { const q = T(...p), w = uvs ? uvs[i] : uv(nr, ...q); return [X + q[0], Y + q[1], Z + q[2], w[0], w[1], q]; });
-      const n = NORM[nr], a = Pw[0], b = Pw[1], c = Pw[2], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-      if ((uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] < 0) Pw.reverse(); pf.viereck(Pw, tex, nr, Pw.map(p => lic(p[5][0], p[5][1], p[5][2])), farbe, g); };
-    const flanke = s.gr === 'natur' ? s.t[0] : s.t[1], H4 = [0, 4, 1, 5], dr = k => H4[k + r & 3];
-    vier([[0, 0, 0], [0, 0, 16], [16, 16, 16], [16, 16, 0]], (um ? 10 : 6) + r, s.t[um ? 2 : 0], [[0, 16], [16, 16], [16, 0], [0, 0]]);
-    if (!zu(dr(0))) vier([[16, 0, 0], [16, 0, 16], [16, 16, 16], [16, 16, 0]], dr(0), flanke);
-    for (const [k, z] of [[1, 16], [3, 0]]) if (!zu(dr(k))) vier([[0, 0, z], [16, 0, z], [16, 16, z], [16, 16, z]], dr(k), flanke);
-    const u = um ? 2 : 3; if (!zu(u)) vier([[0, 0, 0], [16, 0, 0], [16, 0, 16], [0, 0, 16]], u, s.t[um ? 0 : 2]);
-    return;
+  const l = lage(v), r = f === 2 || f === 12 ? l & 3 : 0, um = f === 2 && l & 4, T = (x, y, z) => { if (um) y = 16 - y; for (let i = 0; i < r; i++) [x, z] = [16 - z, x]; return [x, y, z]; };
+  const vier = (P, nr, tex, uvs) => { const Pw = P.map((p, i) => { const q = T(...p), w = uvs ? uvs[i] : uv(nr, ...q); return [X + q[0], Y + q[1], Z + q[2], w[0], w[1], q]; });
+    const N = NORM[nr], a = Pw[0], b = Pw[1], c = Pw[2], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    if ((uy * vz - uz * vy) * N[0] + (uz * vx - ux * vz) * N[1] + (ux * vy - uy * vx) * N[2] < 0) Pw.reverse(); pf.viereck(Pw, tex, nr, Pw.map(p => lic(p[5][0], p[5][1], p[5][2])), farbe, g); };
+  const flanke = s.gr === 'natur' ? s.t[0] : s.t[1], SN = [0, 4, 1, 5];
+  if (f === 2 || f === 12) { // Dachflächen, auch um Ecken: Höhe = kleinere (außen) oder größere (innen) zweier Schrägen
+    const ec = ecke(v, n), h = f === 2 ? 16 : 8, b0 = f === 12 && l & 4 ? 8 : 0, NR = f === 2 ? (um ? 10 : 6) : 18, dr = k => SN[k + r & 3], dach = s.t[um ? 2 : 0], e = ec ? ec[0] - r & 3 : -1, hz = z => e === 1 ? z : 16 - z;
+    const H1 = (x, z) => b0 + (e < 0 ? x : ec[1] ? Math.max(x, hz(z)) : Math.min(x, hz(z))) / 16 * h, E = (x, z) => [x, H1(x, z), z];
+    if (e < 0) vier([E(0, 0), E(0, 16), E(16, 16), E(16, 0)], NR + r, dach, [[0, 16], [16, 16], [16, 0], [0, 0]]);
+    else { const z0 = e === 1 ? 0 : 16, z1 = 16 - z0, a = E(0, z0), c = E(16, z1), p = ec[1] ? E(16, z0) : E(0, z1), q = ec[1] ? E(0, z1) : E(16, z0), ua = P => P.map(w => [w[2], 16 - w[0]]), ub = P => P.map(w => [w[0], 16 - hz(w[2])]); let P = [a, c, p, p]; vier(P, NR + r, dach, ua(P)); P = [a, c, q, q]; vier(P, NR + ec[0], dach, ub(P)); }
+    for (const [k, p, q] of [[0, [16, 0], [16, 16]], [1, [0, 16], [16, 16]], [2, [0, 0], [0, 16]], [3, [0, 0], [16, 0]]]) { const a = H1(...p), b = H1(...q); if (!(a || b) || zu(dr(k))) continue; vier([[p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], b, q[1]], [p[0], a, p[1]]], dr(k), flanke); }
+    const u = um ? 2 : 3; if (!zu(u)) vier([[0, 0, 0], [16, 0, 0], [16, 0, 16], [0, 0, 16]], u, s.t[um ? 0 : 2]); return;
   }
-  for (const b of koerper(v)) for (let i = 0; i < 6; i++) {
+  if (f === 11) { // Achteck
+    const O = [[5, 2], [11, 2], [14, 5], [14, 11], [11, 14], [5, 14], [2, 11], [2, 5]], um3 = (a, h, b) => l === 1 ? [h, a, b] : l === 2 ? [a, b, h] : [a, h, b];
+    const nor = (a, b) => { const q = um3(a, 0, b), m = Math.hypot(...q); let best = 0, d = -9; NORM.forEach((w, i) => { const e = (w[0] * q[0] + w[1] * q[1] + w[2] * q[2]) / m; if (e > d + 1e-6) { d = e; best = i; } }); return best; }; let u = 0;
+    for (let i = 0; i < 8; i++) { const [a, b] = O[i], [c, d] = O[(i + 1) % 8], w = i % 2 ? 4.24 : 6; vier([um3(a, 0, b), um3(c, 0, d), um3(c, 16, d), um3(a, 16, b)], nor((a + c) / 2 - 8, (b + d) / 2 - 8), s.t[1], [[u, 16], [u + w, 16], [u + w, 0], [u, 0]]); u = (u + w) % 11; }
+    for (const h of [0, 16]) { const nr = [h ? 2 : 3, h ? 0 : 1, h ? 4 : 5][l] ?? (h ? 2 : 3); if (zu(nr)) continue; for (const [a, b, c, d] of [[0, 1, 4, 5], [1, 2, 3, 4], [5, 6, 7, 0]]) vier([O[a], O[b], O[c], O[d]].map(p => um3(p[0], h, p[1])), nr, s.t[0]); } return;
+  }
+  if (f === 14) { // First: verbindet sich mit Nachbarn zur Linie, sonst Spitze
+    const a = arme(v, (x, z) => { const w = n(x, z); return form(w) === 14 ? w : 0; }), M = [8, 8, 8], K = [[16, 0, 0], [16, 0, 16], [0, 0, 16], [0, 0, 0]], t = s.t[0];
+    for (let d = 0; d < 4; d++) { const A = K[d], B = K[(d + 1) % 4], uf = (P, k) => P.map(w => [k & 1 ? w[0] : w[2], 16 - w[1] * 1.4]); // d zeigt nach außen, die Fläche steigt nach d+2
+      if (!a[d]) { const P = [A, B, M, M]; vier(P, 6 + (d + 2 & 3), t, uf(P, d)); } else { const m = [[16, 8, 8], [8, 8, 16], [0, 8, 8], [8, 8, 0]][d]; for (const [C, k] of [[A, d + 1 & 3], [B, d + 3 & 3]]) { const P = [C, m, M, M]; vier(P, 6 + k, t, uf(P, k)); } if (!kennt(n(...[[1, 0], [0, 1], [-1, 0], [0, -1]][d]))) vier([A, B, m, m], SN[d], flanke); } }
+    if (!zu(3)) vier([[0, 0, 0], [16, 0, 0], [16, 0, 16], [0, 0, 16]], 3, s.t[2]); return;
+  }
+  const mo = !!s.modell, li = f === EINZEL ? l : 0;
+  for (const b of mo ? teile(v, n) : koerperAn(v, n)) for (let i = 0; i < 6; i++) {
     const S6 = SEITE[i], ax = i >> 1 === 0 ? 0 : i >> 1 === 1 ? 1 : 2, plus = !(i & 1), rand = b[ax + (plus ? 3 : 0)]; if (rand === (plus ? 16 : 0) && zu(i)) continue;
-    const P = S6.e.map(e => { const x = b[e[0] * 3], y = b[1 + e[1] * 3], z = b[2 + e[2] * 3], w = uv(i, x, y, z); return [X + x, Y + y, Z + z, w[0], w[1], x, y, z]; });
-    pf.viereck(P, texVon(s, i), i, P.map(p => lic(p[5], p[6], p[7])), farbe, g);
+    const P = S6.e.map(e => { const x = b[e[0] * 3], y = b[1 + e[1] * 3], z = b[2 + e[2] * 3], w = uvL(s, li, i, x, y, z); return [X + x, Y + y, Z + z, w[0], w[1], x, y, z]; });
+    pf.viereck(P, mo ? b[6] : texVon(s, i, li), i, P.map(p => lic(p[5], p[6], p[7])), farbe, mo ? (b[7] ? g : 0) : g);
   }
 }
 const kraut = (pf, v, X, Y, Z, l, farbe, hash = 0) => {
@@ -79,16 +96,23 @@ const kraut = (pf, v, X, Y, Z, l, farbe, hash = 0) => {
   for (const [a, b] of [[[2, 2], [14, 14]], [[2, 14], [14, 2]]]) for (const k of [0, 1]) { const [p, r] = k ? [b, a] : [a, b]; pf.viereck([[X + p[0] + o, Y, Z + p[1] + q, 0, 16], [X + r[0] + o, Y, Z + r[1] + q, 16, 16], [X + r[0] + o, Y + 16, Z + r[1] + q, 16, 0], [X + p[0] + o, Y + 16, Z + p[1] + q, 0, 0]], s.t[1], 2, li, farbe, g, w); }
 };
 // Einzelner Block für Hand, Vorschau und Bildchen
-export function einzel(v, farbe = [118, 168, 84]) {
+export function einzel(v, farbe = [118, 168, 84], n = form(v) === 7 || form(v) === 8 ? (a, b) => b ? 0 : v : NULL) {
   const pf = new Puffer(64), s = S[v & 511];
   if (s.art === 'kraut') kraut(pf, v, 0, 0, 0, [15, 0, 3], farbe);
-  else sonder(pf, form(v) ? v : s.nurForm ? v | s.nurForm << 9 : v | 7 << 9, 0, 0, 0, () => false, () => [15, 0, 3], farbe);
+  else sonder(pf, form(v) || s.modell ? v : s.nurForm ? v | s.nurForm << 9 : v | EINZEL << 9, 0, 0, 0, () => false, () => [15, 0, 3], farbe, n);
+  return pf.fertig();
+}
+// Ganzer Bauplan als ein Netz (Vorschau, Bildchen). l: [[x, y, z, Wert]…]
+export function planNetz(l, farbe = [118, 168, 84]) {
+  const pf = new Puffer(1024), m = new Map(l.map(([x, y, z, v]) => [x + ',' + y + ',' + z, v])), hol = (x, y, z) => m.get(x + ',' + y + ',' + z) || 0, L = [15, 0, 3];
+  for (const [x, y, z, v] of l) { const s = S[v & 511]; if (!s) continue; const X = x * 16, Y = y * 16, Z = z * 16; if (s.art === 'kraut') { kraut(pf, v, X, Y, Z, L, farbe); continue; } const gl = s.art !== 'voll';
+    sonder(pf, form(v) || s.modell ? v : v | EINZEL << 9, X, Y, Z, f => { const d = SEITE[f].d, w = hol(x + d[0], y + d[1], z + d[2]); return ART[w] === 1 || (gl && w === v); }, () => L, farbe, (a, b) => hol(x + a, y, z + b)); }
   return pf.fertig();
 }
 // teile: 9 Felder (z außen, x innen), farbe: Wiesenfarbe der Mitte
-export function netz(teile, farbe) {
+export function netz(nachbarn, farbe) {
   let oben = 1;
-  for (let tz = 0; tz < 3; tz++) for (let tx = 0; tx < 3; tx++) { const t = teile[tz * 3 + tx]; for (let y = 0; y < H; y++) for (let z = 0; z < CH; z++) { const a = z * CH + y * 256; R.set(t.subarray(a, a + CH), tx * CH + (tz * CH + z) * W + y * F); } }
+  for (let tz = 0; tz < 3; tz++) for (let tx = 0; tx < 3; tx++) { const t = nachbarn[tz * 3 + tx]; for (let y = 0; y < H; y++) for (let z = 0; z < CH; z++) { const a = z * CH + y * 256; R.set(t.subarray(a, a + CH), tx * CH + (tz * CH + z) * W + y * F); } }
   for (let a = N - 1; a >= 0; a--) if (R[a]) { oben = Math.min(H, (a / F | 0) + 2); break; }
   licht(oben);
   const hell = new Puffer(4096), dunkel = new Puffer(2048), wasser = new Puffer(256), lc = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
@@ -107,23 +131,23 @@ export function netz(teile, farbe) {
         wasser.viereck(P, 0, f, P.map(() => [SL[b < N ? b : a], BL[b < N ? b : a], 3]), [Math.min(255, t * 28), 0, 0], 0, ufer); }
       continue;
     }
-    if (form(v)) {
+    if (form(v) || s.modell) {
       const hi = a + F < N ? a + F : a, sl = Math.max(SL[a], ART[R[hi]] === 1 ? 0 : SL[hi] - 1), bl = Math.max(BL[a], BL[hi] - 1, s.licht), L = [sl, bl, 3];
       const unten = [sl, bl, 2];
-      sonder(sl ? hell : dunkel, v, X, Y, Z, f => { const b = a + SEITE[f].o; return b >= 0 && b < N && ART[R[b]] === 1; }, (ex, ey) => ey < 4 ? unten : L, fa); continue;
+      sonder(sl ? hell : dunkel, v, X, Y, Z, f => { const b = a + SEITE[f].o; return b >= 0 && b < N && ART[R[b]] === 1; }, (ex, ey) => ey < 4 ? unten : L, fa, (p, q) => R[a + p + q * W]); continue;
     }
     for (let f = 0; f < 6; f++) {
       const S6 = SEITE[f], b = a + S6.o; if (b < 0) continue; const w = b < N ? R[b] : 0; if (ART[w] === 1 || (w === v && s.art !== 'laub') || (w === v && s.art === 'laub' && f & 1)) continue;
       const P = [], n = b < N; let summe = 0;
       for (let k = 0; k < 4; k++) {
-        const e = S6.e[k], t = uv(f, e[0] * 16, e[1] * 16, e[2] * 16); P.push([X + e[0] * 16, Y + e[1] * 16, Z + e[2] * 16, t[0], t[1]]);
+        const e = S6.e[k], t = uvL(s, lage(v), f, e[0] * 16, e[1] * 16, e[2] * 16); P.push([X + e[0] * 16, Y + e[1] * 16, Z + e[2] * 16, t[0], t[1]]);
         const ach = f < 2 ? [[1, F], [2, W]] : f < 4 ? [[0, 1], [2, W]] : [[0, 1], [1, F]], o1 = (e[ach[0][0]] ? 1 : -1) * ach[0][1], o2 = (e[ach[1][0]] ? 1 : -1) * ach[1][1];
         if (!n) { lc[k] = [15, 0, 3]; summe += 15; continue; }
         const c1 = dichtAt(b + o1), c2 = dichtAt(b + o2), c3 = (c1 && c2) || dichtAt(b + o1 + o2); let sl = SL[b], bl = BL[b], m = 1;
         for (const [c, i] of [[c1, b + o1], [c2, b + o2], [c3, b + o1 + o2]]) if (!c && i >= 0 && i < N) { sl += SL[i]; bl += BL[i]; m++; }
         lc[k] = [sl / m, Math.max(bl / m, s.licht), 3 - c1 - c2 - c3]; summe += sl;
       }
-      (summe ? hell : dunkel).viereck(P, texVon(s, f), f, lc, fa, s.licht ? s.glut ?? 255 : 0, s.art === 'laub' ? [60, 60, 60, 60] : null);
+      (summe ? hell : dunkel).viereck(P, texVon(s, f, lage(v)), f, lc, fa, s.licht ? s.glut ?? 255 : 0, s.art === 'laub' ? [60, 60, 60, 60] : null);
     }
   }
   const nh = hell.n; for (let i = 0; i < dunkel.n; i++) { if (hell.n === hell.q) hell.gross(hell.q * 2); const o = hell.n++ * 16, k = i * 16; for (const t of ['p', 'i', 'l', 'c']) hell[t].set(dunkel[t].subarray(k, k + 16), o); }

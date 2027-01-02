@@ -5,7 +5,7 @@ import { S, ID, stoff, lage as lageVon, fest } from '../data/blocks.js';
 import { WESEN, MAX_TIERE, MAX_BOESE } from '../data/wesen.js';
 import { bewege, strahl, passt } from './koerper.js';
 const boden = Math.floor, abst = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), drehZu = (a, b, k) => { let d = (b - a + Math.PI) % (Math.PI * 2); if (d < 0) d += Math.PI * 2; d -= Math.PI; return a + Math.max(-k, Math.min(k, d)); };
-const offenTuer = v => (stoff(v) === ID.tuer_u || stoff(v) === ID.tuer_o) && (lageVon(v) & 4), zu = v => fest(v) && !offenTuer(v), nass = v => S[stoff(v)]?.art === 'wasser';
+const offenTuer = v => /^(tuer|klappe)$/.test(S[stoff(v)]?.nutz) && (lageVon(v) & 4), zu = v => fest(v) && !offenTuer(v), nass = v => S[stoff(v)]?.art === 'wasser';
 // kann hier jemand mit Höhe h stehen?
 export const steht = (hol, x, y, z, h = 2) => { const u = hol(x, y - 1, z); if (!fest(u)) return false; for (let i = 0; i < h; i++) { const v = hol(x, y + i, z); if (zu(v) || nass(v)) return false; } return true; };
 // Weg über Blöcke (A*): ein Feld hoch, drei hinunter, um Mauern herum. Liefert Wegpunkte oder null

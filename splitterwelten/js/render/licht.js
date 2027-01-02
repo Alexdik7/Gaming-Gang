@@ -21,12 +21,12 @@ export function bildlagen() {
   const t = new THREE.DataArrayTexture(alle(), G, G, TEX.length); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
-const kopf = `attribute vec4 aI,aL,aC; varying vec3 vW,vN,vF; varying vec2 vU; varying float vT,vS,vB,vA,vG; uniform vec3 uN[14];`;
+const kopf = `attribute vec4 aI,aL,aC; varying vec3 vW,vN,vF; varying vec2 vU; varying float vT,vS,vB,vA,vG; uniform vec3 uN[${NORM.length}];`;
 export function blockMaterial(tex) {
   return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.FrontSide, uniforms: { ...U, uTex: { value: tex }, uN: { value: NORM.map(n => V3(...n)) }, uDeck: { value: 1 }, uEigen: { value: new THREE.Vector2(-1, 0) } },
     vertexShader: `${kopf} uniform float uZeit; uniform mat3 normalMatrix2;
     void main(){ vec4 w=modelMatrix*vec4(position,1.); float s=aI.w/255.; if(s>0.){ float p=uZeit*1.7+w.x*.6+w.z*.45; w.xz+=vec2(sin(p)+sin(p*2.3+1.)*.4,cos(p*.8))*.075*s; }
-      vW=w.xyz; vN=normalize(mat3(modelMatrix)*uN[int(aI.y+.5)]); vT=aI.x; vA=.4+.6*aI.z/255.; vS=aL.x/255.; vB=aL.y/255.; vU=aL.zw/16.; vF=aC.rgb/255.; vG=aC.a/255.; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      vW=w.xyz; vN=normalize(mat3(modelMatrix)*uN[int(aI.y+.5)]); vT=aI.x; vA=.4+.6*aI.z/255.; vS=aL.x/255.; vB=aL.y/255.; vU=aL.zw/128.; vF=aC.rgb/255.; vG=aC.a/255.; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `precision highp sampler2DArray; out vec4 o; uniform sampler2DArray uTex; uniform float uDeck; uniform vec2 uEigen; varying vec3 vW,vN,vF; varying vec2 vU; varying float vT,vS,vB,vA,vG; ${GL}
     void main(){ vec4 t=texture(uTex,vec3(vU,floor(vT+.5))); if(t.a<.36) discard; vec3 c=t.rgb*mix(vF*1.12,vec3(1.),smoothstep(.8,.97,t.a)); c*=c; float s=uEigen.x<0.?vS:uEigen.x,b=uEigen.x<0.?vB:uEigen.y;
       vec3 l=beleuchte(c,vN,vW,s,b,vA); float h=dot(t.rgb,vec3(.333)); l+=c*vG*smoothstep(.45,.95,h)*1.5; o=aus(nebel(l,vW,s),uDeck); }` });

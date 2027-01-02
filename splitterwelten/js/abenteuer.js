@@ -1,7 +1,7 @@
 // Alles, was Abenteuer ausmacht: Leben, Hunger, Kampf, Tod, Wesen im Bild, Öfen, Kisten, Türen, Schlaf, Ziele
 import * as THREE from 'three';
 import { SP } from './config.js';
-import { S, ID, stoff, lage, pack } from './data/blocks.js';
+import { partner, S, ID, stoff, lage, pack } from './data/blocks.js';
 import { I, GR } from './data/dinge.js'; import { WESEN } from './data/wesen.js';
 import { besteWaffe, abnutzen, leibTick, fallSchaden, ofenTick, neuerOfen, nimmWeg, gib } from './sim/regeln.js';
 import { strahl, passt } from './sim/koerper.js';
@@ -52,16 +52,16 @@ const M = {
     const d = this.waffe, n = this.frei ? 20 : d ? d.wucht : 1; this.triff(w, n); this.ruck = .5; if (d && abnutzen(this.p, d, d.wz === 'klinge' ? 1 : 2)) { ton('bruch', 'holz'); this.hud.sag(d.name + ' ist zerbrochen.'); this.wkz = 0; this.zeigHand(); } this.hud.zeig();
   },
   schaden(n, von, wucht = 0, grund = '') {
-    const p = this.p; if (this.frei || p.tot || this.schlafT || (von && this.unv > 0) || n <= 0) return; p.leben = Math.max(0, p.leben - n); p.ht = 0; if (von) { this.unv = .6; const d = Math.hypot(p.x - von[0], p.z - von[1]) || 1; p.vx = (p.x - von[0]) / d * wucht; p.vz = (p.z - von[1]) / d * wucht; p.vy = Math.max(p.vy, 4); p.boden = false; }
+    const p = this.p; if (this.frei || p.tot || this.schlafT || (von && this.unv > 0) || n <= 0) return; p.leben = Math.max(0, p.leben - n); p.ht = 0; p.sitz = null; if (von) { this.unv = .6; const d = Math.hypot(p.x - von[0], p.z - von[1]) || 1; p.vx = (p.x - von[0]) / d * wucht; p.vz = (p.z - von[1]) / d * wucht; p.vy = Math.max(p.vy, 4); p.boden = false; }
     ton('au'); this.ruck = 1.4; const r = $('#rot'); r.className = ''; void r.offsetWidth; r.className = 'an'; this.essT = 0; this.hud.leib(); if (p.leben <= 0) this.stirb(grund);
   },
   sturz(v) { if (!this.p.nass) this.schaden(fallSchaden(v), null, 0, 'Der Sturz war zu tief.'); },
   stirb(grund) {
-    const p = this.p; p.tot = 1; ton('tod'); this.abbau = null; this.hiebT = 0; const d = { ...p.beutel }; if (Object.keys(d).length) { let y = Math.max(1, p.y); (this.w.buendel ||= []).push({ id: Date.now().toString(36), x: p.x, y, z: p.z, d, a: p.abnutz }); p.beutel = {}; p.abnutz = {}; } this.hud.zeig(); this.hk = ''; this.handNeu(); this.sichern();
+    const p = this.p; p.tot = 1; p.sitz = null; this.hilfe(null); ton('tod'); this.abbau = null; this.hiebT = 0; const d = { ...p.beutel }; if (Object.keys(d).length) { let y = Math.max(1, p.y); (this.w.buendel ||= []).push({ id: Date.now().toString(36), x: p.x, y, z: p.z, d, a: p.abnutz }); p.beutel = {}; p.abnutz = {}; } this.hud.zeig(); this.hk = ''; this.handNeu(); this.sichern();
     this.menue.fenster('tod', `<h2>Du bist gefallen</h2><p>${grund || 'Die Wesen waren stärker.'} Deine Sachen liegen in einem Bündel an dieser Stelle. Es wartet dort auf dich, ein Zeichen führt dich hin.</p><button class="gr" data-zu>Aufwachen</button>`, () => { }, () => { this.menue.zu(); this.aufwachen(); });
   },
   aufwachen() {
-    const p = this.p, b = this.w.bett, t = b && (!this.welt.t.get((b[0] >> 4) + ',' + (b[2] >> 4)) || stoff(this.welt.hol(...b)) === ID.matte), o = t ? [b[0] + .5, b[1] + .6, b[2] + .5] : this.w.start ? [this.w.start.x, this.w.start.y, this.w.start.z] : [p.x, 90, p.z]; if (b && !t) this.hud.sag('Deine Schlafmatte ist weg. Du wachst am Anfang auf.');
+    const p = this.p, b = this.w.bett, t = b && (!this.welt.t.get((b[0] >> 4) + ',' + (b[2] >> 4)) || S[stoff(this.welt.hol(...b))]?.nutz === 'matte'), o = t ? [b[0] + .5, b[1] + .6, b[2] + .5] : this.w.start ? [this.w.start.x, this.w.start.y, this.w.start.z] : [p.x, 90, p.z]; if (b && !t) this.hud.sag('Dein Schlafplatz ist weg. Du wachst am Anfang auf.');
     Object.assign(p, { x: o[0], y: o[1], z: o[2], vx: 0, vy: 0, vz: 0, leben: 20, satt: Math.max(12, p.satt), luft: 1, tot: 0, landung: 0 }); this.unv = 3; if (!this.ko) this.herde.l = this.herde.l.filter(w => !WESEN[w.art].boese); this.welt.mitte(p.x, p.z); this.wacht = 1; this.hud.leib(); this.sichern();
   },
   essen() { const d = this.hud.ding, p = this.p; if (this.essT || !d?.satt) return; if (p.satt > 19 && !(d.heil && p.leben < 20)) { this.hud.sag('Du bist satt.', 1400); return; } this.essT = 1.1; this.essId = d.id; },
@@ -69,7 +69,8 @@ const M = {
   nutze(t) {
     const a = S[stoff(t.v)].nutz, k = key(t); ton('tipp'); this.baut = .6;
     if (a === 'tisch') this.fenster.werken('tisch'); else if (a === 'ofen') { (this.w.oefen ||= {})[k] ||= neuerOfen(); this.fenster.ofen(k); } else if (a === 'kiste') { (this.w.kisten ||= {})[k] ||= {}; this.fenster.kiste(k); }
-    else if (a === 'tuer') { const l = lage(t.v), auf = l & 4, n = auf ? (l & 3) + 3 & 3 : (l & 3) + 1 & 3 | 4, unten = stoff(t.v) === ID.tuer_u, y = unten ? t.y : t.y - 1; this.aendere([[t.x, y, t.z, pack(ID.tuer_u, 5, n)], [t.x, y + 1, t.z, pack(ID.tuer_o, 5, n)]]); ton('tuer'); }
+    else if (a === 'sitz') this.setzDich(t); else if (a === 'klappe') this.klappe(t);
+    else if (a === 'tuer') { const l = lage(t.v), n = l & 4 ? (l & 3) + 3 & 3 : (l & 3) + 1 & 3 | 4, v = pack(stoff(t.v), 5, n), w = partner(v); this.aendere([[t.x, t.y, t.z, v], [t.x, t.y + w[1], t.z, w[3]]]); ton('tuer'); }
     else if (a === 'matte') { this.w.bett = [t.x, t.y, t.z]; if (this.tag > .3) this.hud.sag('Hier wachst du künftig auf. Schlafen kannst du, wenn es dunkel ist.'); else if (this.herde.l.some(w => WESEN[w.art].boese && Math.hypot(w.x - t.x, w.z - t.z) < 12 && Math.abs(w.y - t.y) < 5)) this.hud.sag('Du hörst etwas in der Nähe. So kannst du nicht schlafen.'); else { this.schlafT = .001; $('#schlaf').classList.add(this.ko ? 'warte' : 'an'); } }
   },
   ausraeumen(t, wer = 0) { const k = key(t), o = this.w.oefen?.[k], c = this.w.kisten?.[k], raus = (m, n) => this.frei || this.gibAn(wer, [[+m, n]], [t.x + .5, t.y + .5, t.z + .5]); if (o) { for (const q of [o.e, o.b, o.a]) if (q) raus(...q); delete this.w.oefen[k]; } if (c) { for (const m in c) raus(m, c[m]); delete this.w.kisten[k]; } if (this.w.bett?.join() === k) this.w.bett = null; },
@@ -85,7 +86,7 @@ const M = {
     this.laut = (e.lauf && Math.hypot(p.vx, p.vz) > 3) || !!this.abbau; if (this.ko?.gast) this.spiegeln(dt); else this.wesenTick(dt);
     for (const b of this.w.buendel || []) if (!p.tot && Math.hypot(b.x - p.x, b.z - p.z) < 1.4 && Math.abs(b.y - p.y) < 2.2) { for (const m in b.d) { gib(p.beutel, +m, b.d[m]); } for (const m in b.a) p.abnutz[m] = Math.min(p.abnutz[m] ?? 1e9, b.a[m]); this.w.buendel = this.w.buendel.filter(q => q !== b); ton('fertig'); this.hud.sag('Du hast deine Sachen wieder.'); this.hud.zeig(); this.hk = ''; this.handNeu(); this.sichern(); break; }
     if (this.tag < .3 && !p.tat.nacht && !this.frei && p.y > 34) { p.tat.nacht = 1; this.hud.sag(opt.gefahr ? 'Es wird Nacht. Im Dunkeln erwachen andere Wesen. Bleib im Licht oder bau dir einen Unterschlupf.' : 'Es wird Nacht.', 7000); }
-    this.zieleTick(); const z = this.z, nu = z && !this.sl && S[stoff(z.v)].nutz; this.hud.knopf(nu ? { tisch: 'Werken', ofen: 'Öffnen', kiste: 'Öffnen', tuer: 'Tür', matte: 'Schlafen' }[nu] : this.hud.ding?.satt ? 'Essen' : 'Bauen', this.zt ? 'Angreifen' : 'Abbauen');
+    this.zieleTick(); const z = this.z, nu = z && !this.sl && S[stoff(z.v)].nutz; this.hud.knopf(this.bh ? { drehen: 'Drehen', plan: 'Hierhin' }[this.bh.art] || 'Ecke' : nu ? { tisch: 'Werken', ofen: 'Öffnen', kiste: 'Öffnen', tuer: 'Tür', matte: 'Schlafen', sitz: 'Hinsetzen', klappe: lage(z.v) & 4 ? 'Schließen' : 'Öffnen' }[nu] : this.hud.ding?.satt ? 'Essen' : 'Bauen', this.zt ? 'Angreifen' : 'Abbauen');
   },
   morgen() { const p = this.p, war = this.schlafT; this.schlafT = 0; if (!this.ko?.gast) { this.w.zeit = Math.floor(this.w.zeit - .02) + 1.03; this.herde.l = this.herde.l.filter(q => !WESEN[q.art].boese); } if (war) { p.leben = Math.min(20, p.leben + 8); p.satt = Math.max(3, p.satt - 3); } $('#schlaf').classList.remove('an', 'warte'); this.hud.sag('Guten Morgen.'); this.sichern(); },
   aufstehen() { this.schlafT = 0; $('#schlaf').classList.remove('an', 'warte'); this.hud.sag('Du bist aufgestanden.', 1400); },

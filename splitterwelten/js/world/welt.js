@@ -15,7 +15,7 @@ export class Welt {
     if (d.lauf !== this.lauf) return;
     if (d.t === 'teil') { const o = this.t.get(d.k); if (o) { o.v = d.v; return; } const e = this.edits.get(d.k); if (e) for (const [i, v] of e) d.v[i] = v; this.t.set(d.k, { x: d.x, z: d.z, v: d.v }); return; }
     const t = this.t.get(d.k); if (!t) return; if (d.t === 'licht') { t.L = d.L; t.netz ||= 1; return; } this.weg(t); t.L = d.L; if (!t.netz) { t.netz = 1; t.auf = 0; this.fertig++; }
-    for (const [k, mat, q] of [['fest', this.mf, d.m.fest], ['wasser', this.mw, d.m.wasser]]) { if (!q.n) continue; const m = new THREE.Mesh(netzGeo(q), mat); m.scale.setScalar(1 / 16); m.position.set(d.x * CH, 0, d.z * CH); m.matrixAutoUpdate = false; m.updateMatrix(); const h = d.m.oben * 8; m.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(128, h, 128), Math.hypot(182, h) + 16); if (k === 'fest') m.layers.enable(1); else m.renderOrder = 5; t[k] = m; this.g.add(m); }
+    for (const [k, mat, q] of [['fest', this.mf, d.m.fest], ['wasser', this.mw, d.m.wasser]]) { if (!q.n) continue; const m = new THREE.Mesh(netzGeo(q), mat); m.scale.setScalar(1 / 128); m.position.set(d.x * CH, 0, d.z * CH); m.matrixAutoUpdate = false; m.updateMatrix(); const h = d.m.oben * 8; m.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(1024, h * 8, 1024), (Math.hypot(182, h) + 16) * 8); if (k === 'fest') m.layers.enable(1); else m.renderOrder = 5; t[k] = m; this.g.add(m); }
     t.hell = d.m.hell; t.n = d.m.fest.n;
   }
   // Höhlenflächen nur zeichnen, wenn man nah dran oder selbst unten ist

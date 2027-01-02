@@ -1,4 +1,4 @@
-# Splitterwelten v0.3.0
+# Splitterwelten v0.4.0
 
 3D-Blockwelt fürs iPhone im Querformat. Plan und Entscheidungen: `docs/PLAN.md`.
 
@@ -14,8 +14,8 @@
 - `js/ui/`: `eingabe.js` Finger, `hud.js` Gürtel/Beutel/Formen, `menue.js` Fenster. `js/save.js`: IndexedDB `splitterwelten` (`welten`, `teile` = nur Änderungen).
 
 ## Prüfen
-- `node --test splitterwelten/tools/test.mjs splitterwelten/tools/test2.mjs`
-- `TEIL=a|b|c|d|e node splitterwelten/tools/e2e.cjs [Bildordner]` gleichzeitig starten (je unter 1 min, eigener Server)
+- `node --test splitterwelten/tools/test*.mjs`
+- `TEIL=a|b|c|d|e|f node splitterwelten/tools/e2e.cjs [Bildordner]` gleichzeitig starten (je unter 1 min, eigener Server)
 - `TEIL=a|b node splitterwelten/tools/e2e-mit.cjs [Bildordner]`: zwei bis drei Spieler im selben Browser (`?net=local&als=Name`). Mit `PEER=9100` läuft dasselbe über echtes WebRTC; dafür in einem Hilfsordner `npm i peer` und `npx peerjs --port 9100 --host 127.0.0.1`. Nach Änderungen an der Leitung IMMER auch so prüfen.
 - Adresse mit `?test` hält die Zeit an, `SPW.schritt(.05)` rechnet weiter. Am Rechner: WASD, Maus, 1–7, E Beutel, F Form, V Blick.
 
@@ -33,4 +33,12 @@
 - Glieder der Figur: nach vorn ist positives `rotation.x`.
 
 ## Bekannte Grenzen
-v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 und v0.3.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
+v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.4.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
+
+## Bau-Paket (v0.4.0)
+- Eine Zelle ist weiter EINE Zahl (Stoff | Form | Lage). 15 Formen in `FORMEN`, Möbel sind Stoffe mit `art: 'modell'`: Kästen `modell`, Halt `an` ('wand', 'decke', 'boden'), Benutzen `nutz` ('sitz', 'kiste', 'matte', 'klappe', 'tuer'), zweite Hälfte `paar`. Zweiteiliges immer über `partner(v)` setzen, räumen und prüfen, nie mit festen Kennungen.
+- Ecken, Zäune und Firste richten sich nach den Nachbarn: `einzel`, `griff` und `koerperAn` brauchen dafür `n(dx, dy, dz)`. Netze rechnen in 1/128 Block.
+- `js/sim/bauplan.js` ist reine Rechnung (Zeichenhilfen, Kopieren, Drehen, Spiegeln, Bedarf), `js/data/plaene.js` die mitgelieferten Pläne, `js/bauen.js` der Ablauf im Spiel (`bh` = aktive Hilfe, `bq` = laufender Auftrag, `zur` = Rückgängig, `sp` = Spiegel), `js/ui/bau.js` die Fenster, `js/render/planbild.js` die Bildchen.
+- Große Aufträge laufen in Happen über `aendere()`. Im Abenteuer ersetzt die Bauhilfe nur Luft, Wasser und Kraut und nimmt jeden Stein aus dem Beutel. Räumen und gespiegeltes Abbauen gibt es nur beim freien Bauen.
+- Eigene Baupläne liegen in IndexedDB (`plaene`, Fassung 2) und gelten für alle Welten auf dem Gerät.
+- Ansehen: `tools/bau-galerie.html?w=stoffe|moebel|formen|dach|plaene`.

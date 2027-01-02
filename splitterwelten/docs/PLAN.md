@@ -25,7 +25,7 @@ Maschinen (schneller Ofen, Erzspalter, der mehr aus Erz holt), Aufgabenbuch mit 
 1. ✅ v0.1.0 Welt, Steuerung, Abbauen, Bauen, Speichern
 2. ✅ v0.2.0 Werktisch, Werkzeugstufen, Ofen, Leben und Hunger, erste Wesen mit eigenem Verhalten, Kampf, Tod
 3. ✅ v0.3.0 Zu viert über Raumcode (Gastgeber hat die Welt, Kampf untereinander schaltbar, Schlafen gemeinsam)
-4. Großes Bau-Paket: mehr Formen und Stoffe, Möbel, Türen, Kopieren, Spiegeln, Baupläne
+4. ✅ v0.4.0 Großes Bau-Paket: mehr Formen und Stoffe, Möbel, Türen, Kopieren, Spiegeln, Baupläne
 5. Farmen, Tiere, Zucht, Kochen mit Wirkung
 6. Aufgabenbuch und Story, Dorfbewohner, die in passende Häuser einziehen
 7. Maschinen und Energie: Wasserrad, Windrad, Dampf, Förderbänder, schneller Ofen, Erzspalter
