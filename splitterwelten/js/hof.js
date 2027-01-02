@@ -2,14 +2,14 @@
 // Tiere ändert nur der Gastgeber (tierTun), Felder wachsen nur bei ihm (w.felder: "x,y,z" → [Fortschritt, letzte Weltzeit]).
 import { SP } from './config.js';
 import { S, ID, stoff, lage, pack, ersetzbar } from './data/blocks.js'; import { I, beute } from './data/dinge.js'; import { WESEN } from './data/wesen.js'; import { FELD, WIRK, NAMEN } from './data/hof.js';
-import { nimmWeg, abnutzen } from './sim/regeln.js'; import { nassBei, scheucheBei, waechst, stufe } from './sim/hof.js'; import { passt } from './sim/koerper.js'; import { ton } from './audio.js';
+import { nimmWeg, abnutzen } from './sim/regeln.js'; import { nassBei, scheucheBei, waechst, stufe } from './sim/hof.js'; import { passt } from './sim/koerper.js'; import { ton } from './audio.js'; import { LEUTE } from './data/dorf.js';
 const key = (x, y, z) => x + ',' + y + ',' + z, istAcker = m => m === ID.acker || m === ID.acker_n, r01 = Math.random;
 const weich = v => { const s = S[stoff(v)]; return !!s && (s.k === 'gras' || s.k === 'erde' || s.k === 'moor' || s.gibt === 'erde') && !istAcker(stoff(v)) && v < 512; };
-export const nameVon = w => w.nm != null ? NAMEN[w.nm] : '';
+export const nameVon = w => w.bw ? LEUTE[w.bw.n % LEUTE.length] : w.nm != null ? NAMEN[w.nm] : '';
 const M = {
   // ---- Was der Bau-Knopf hier am Hof täte: { n: Aufschrift, f: tun } oder null ----
   hofTat(t, zt) {
-    const p = this.p, d = this.hud.ding, b = p.beutel; if (zt && !zt.mensch && !WESEN[zt.art].boese) return this.tierTat(zt, d, b); if (zt) return null; if (!t) return p.reit ? { n: 'Absteigen', f: () => this.absitzen() } : null;
+    const p = this.p, d = this.hud.ding, b = p.beutel; if (zt?.bw) return { n: 'Reden', f: () => this.reden(zt) }; if (zt && !zt.mensch && !WESEN[zt.art].boese) return this.tierTat(zt, d, b); if (zt) return null; if (!t) return p.reit ? { n: 'Absteigen', f: () => this.absitzen() } : null;
     const s = S[stoff(t.v)]; if (s.feld && (lage(t.v) & 3) === 3) return { n: 'Ernten', f: () => this.ernten(t) };
     if (d?.wz === 'harke') { const k = this.feldBoden(t, weich); if (k) return { n: 'Pflügen', f: () => this.pfluegen(k, d) }; }
     if (d?.saat) { const k = this.feldBoden(t, v => istAcker(stoff(v))); if (k && !s.feld) return { n: 'Säen', f: () => this.saeen(k, d) }; if (!d.satt) return { n: 'Säen', f: () => { ton('nein'); this.hud.sag(s.feld ? 'Hier wächst schon etwas.' : 'Saat braucht Ackerboden. Den machst du mit einer Feldhacke aus Erde oder Wiese.', 3200); } }; } return null;
@@ -57,7 +57,7 @@ const M = {
     else if (m.a === 'ab' && w.reiter === wer) { w.reiter = null; w.vx = w.vz = 0; if (m.o) [w.x, w.y, w.z] = m.o; w.heim = [w.x, w.z]; w.zu = 'ruht'; w.t = 3; }
   },
   tierStand(w) { const a = WESEN[w.art], n = nameVon(w), g = a.gibt; return w.kind ? `${n} ist noch klein.` : w.satt <= 0 ? `${n} hat Hunger. Mag ${a.mag.map(k => I(ID[k]).name).join(', ')}.` : g && w.gut >= 1 ? { schere: `${n} hat ein dickes Fell, bereit zum Scheren.`, krug: `${n} gibt Milch.` }[g[4]] || `${n} hat etwas für dich.` : `${n} geht es gut.`; },
-  tierZeile(w) { const a = WESEN[w.art]; return a.name + (w.kind ? ' · noch klein' : w.satt <= 0 ? ' · hungrig' : w.liebe > 0 ? ' · verliebt' : a.gibt && w.gut >= 1 ? { schere: ' · dickes Fell', krug: ' · gibt Milch' }[a.gibt[4]] || ' · hat etwas für dich' : ''); },
+  tierZeile(w) { if (w.bw) return this.leuteZeile(w.bw); const a = WESEN[w.art]; return a.name + (w.kind ? ' · noch klein' : w.satt <= 0 ? ' · hungrig' : w.liebe > 0 ? ' · verliebt' : a.gibt && w.gut >= 1 ? { schere: ' · dickes Fell', krug: ' · gibt Milch' }[a.gibt[4]] || ' · hat etwas für dich' : ''); },
   // Hungrige zahme Tiere fressen aus dem Futtertrog
   trogTick(dt) {
     if (this.ko?.gast || (this.tt = (this.tt || 0) - dt) > 0) return; this.tt = 4; const K = this.w.kisten || {}, T = Object.keys(K).map(k => [k, k.split(',').map(Number)]).filter(([k, [x, y, z]]) => stoff(this.welt.hol(x, y, z)) === ID.trog); if (!T.length) return;

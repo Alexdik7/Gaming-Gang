@@ -1,0 +1,63 @@
+// Das Aufgabenbuch: Kapitel, Aufgaben und die Seiten aus den Ruinen.
+// Aufgabe: k = Kennung (nie ändern, steht im Spielstand), t = Titel, h = Hilfe, f(s) = erledigt?, z(s) = [Stand, Ziel] für die Anzeige, l = Lohn
+import { ID } from './blocks.js'; import { GR } from './dinge.js'; 
+const hat = (...k) => s => k.some(q => s.p.tat[ID[q]]), st = n => s => [1, 2, 3, 4, 5].slice(n - 1).some(i => s.p.tat[ID['hacke' + i]]), tat = k => s => !!s.p.tat[k], bau = k => s => !!s.p.tat['bau' + ID[k]];
+const leute = (s, n = 1) => (s.w.dorf?.b.length || 0) >= n, beruf = (s, k) => !!s.w.dorf?.b.some(r => k ? r.beruf === k : r.beruf), ruinen = s => Object.keys(s.p.buch.r).length, zahl = (f, n) => ({ f: s => f(s) >= n, z: s => [Math.min(n, f(s)), n] });
+export const KAPITEL = [
+  { n: 'Auf festem Boden', t: 'Du bist auf einer Wiese aufgewacht, und der Himmel ist voller Bruchstücke. Niemand ist da, der dir etwas erklärt. Also fängst du mit dem an, was vor dir steht: einem Baum.', a: [
+    { k: 'baum', t: 'Fälle einen Baum', h: 'Geh zu einem Baum und halte „Abbauen“ auf den Stamm. Das geht auch mit der leeren Hand.', f: hat(...GR['#st']) },
+    { k: 'bretter', t: 'Mach Bretter', h: 'Öffne unten den Beutel und wechsle oben zu „Werken“.', f: hat(...GR['#br']) },
+    { k: 'tisch', t: 'Baue einen Werktisch', h: 'Werken → Werktisch, kostet 4 Bretter. Dann unten auswählen und hinstellen.', f: bau('werktisch') },
+    { k: 'hacke1', t: 'Werke eine Hacke', h: 'Tippe den Werktisch an. Du brauchst 3 Bretter und 2 Stöcke.', f: st(1) },
+    { k: 'stein', t: 'Sammle Stein', h: 'Mit der Hacke bekommst du Stein. Sie kommt beim Abbauen von selbst in die Hand.', f: hat('stein', 'tief') },
+    { k: 'hacke2', t: 'Werke eine Steinhacke', h: 'Mit ihr kannst du Kupfer und Eisen abbauen.', f: st(2), l: [['apfel', 3]] },
+    { k: 'ofen', t: 'Stell einen Ofen auf', h: 'Acht Steine am Werktisch. Er schmilzt Erz und brät Essen.', f: bau('ofen') },
+    { k: 'licht', t: 'Mach Licht', h: 'Kohle und Stöcke ergeben Fackeln. Wo es hell ist, tauchen keine Nachtwesen auf.', f: hat('fackel') },
+    { k: 'braten', t: 'Brate etwas', h: 'Fleisch oder Äpfel in den Ofen, dazu Holz oder Kohle.', f: hat('braten', 'bratapfel', 'pilz') },
+    { k: 'lager', t: 'Bau dir ein Nachtlager', h: 'Eine Schlafmatte überspringt die Nacht. Dort wachst du auch wieder auf.', f: bau('matte'), l: [['glas', 6], ['fackel', 4]] }] },
+  { n: 'Was die Erde gibt', t: 'Die Erde trägt noch, obwohl ihr so viel fehlt. Wer sät, bleibt an einem Ort. Und wer bleibt, fängt an, sich zu Hause zu fühlen.', a: [
+    { k: 'acker', t: 'Mach einen Acker', h: 'Werke am Werktisch eine Feldhacke. Nimm sie in die Hand und tippe auf Wiese oder Erde, am besten nah am Wasser.', f: tat('acker'), l: [['saat_korn', 3]] },
+    { k: 'saat', t: 'Säe etwas aus', h: 'Hohes Gras lässt oft Kornsaat fallen. Nimm sie in die Hand und tippe auf den Acker.', f: tat('saat') },
+    { k: 'ernte', t: 'Ernte deinen Acker ab', h: 'Reife Pflanzen antippen. Sie wachsen danach von selbst wieder.', f: s => !!(s.p.tat.ernte && s.p.tat.acker), l: [['ruebe', 2], ['saat_kohl', 2]] },
+    { k: 'zahm', t: 'Zähme ein Tier', h: 'Nimm Goldkorn oder Glutrüben in die Hand und füttere ein friedliches Tier mehrmals. Zahme Tiere geben Wolle, Milch und Eier.', f: tat('zahm') },
+    { k: 'gericht', t: 'Koche ein Gericht', h: 'Die Kochstelle entsteht am Werktisch. Gute Gerichte machen dich eine Weile stärker, schneller oder zäher.', f: tat('gekocht'), l: [['mehl', 3], ['ei', 1]] },
+    { k: 'reiten', t: 'Reite auf einem Tier', h: 'Zähme einen Windläufer oder Steinkeiler und lege ihm einen Sattel vom Werktisch an.', f: tat('reiten'), l: [['apfel', 6]] }] },
+  { n: 'Nicht mehr allein', t: 'Andere laufen auch umher zwischen den Bruchstücken. Sie suchen kein Gold. Sie suchen eine Tür, die zugeht, und ein Licht im Fenster.', a: [
+    { k: 'zimmer', t: 'Richte ein Haus für jemanden ein', h: 'Ein dichtes Haus mit Tür, Licht und einem eigenen Bett darin. Tippe tagsüber auf dieses zweite Bett und gib es frei. Den Bauplan „Bewohnerhaus“ findest du im Zirkel oben.', f: s => leute(s) || !!s.w.dorf?.p.length },
+    { k: 'einzug', t: 'Jemand zieht ein', h: 'Ist das Haus dicht und hell, kommt am Tag bald jemand vorbei und bleibt.', f: s => leute(s), l: [['brot', 4], ['kiste', 1]] },
+    { k: 'arbeit', t: 'Gib jemandem Arbeit', h: 'Tippe einen Bewohner an und such ihm einen Beruf aus. Wechseln darf er jederzeit.', f: s => beruf(s), l: [['korn', 8]] },
+    { k: 'handel', t: 'Tausche beim Händler', h: 'Gib einem Bewohner den Beruf Händler. Seine Waren wechseln jeden Morgen.', f: tat('handel'), l: [['kupfer_b', 3]] },
+    { k: 'mitarbeit', t: 'Lass für dich arbeiten', h: 'Bauer, Hirte oder Koch brauchen eine Kiste beim Haus. Warte, bis das Erste darin liegt.', f: s => !!s.w.dorf?.tat, l: [['saat_tomate', 3], ['saat_schote', 2]] },
+    { k: 'wache', t: 'Stell eine Wache auf', h: 'Sie geht nachts ums Dorf. Die anderen verstecken sich bei Gefahr im Haus, sterben kann niemand.', f: s => beruf(s, 'wache'), l: [['fackel', 12]] },
+    { k: 'dorf3', t: 'Ein kleines Dorf', h: 'Drei Bewohner brauchen drei Betten. Zwei dürfen sich ein Haus teilen.', ...zahl(s => s.w.dorf?.b.length || 0, 3), l: [['gold_b', 2], ['laterne', 4]] }] },
+  { n: 'Spuren im Stein', t: 'Die Bewohner erzählen von alten Mauern draußen im Land. In manchen steht ein Lesestein, auf dem noch eine Seite liegt. Jemand hat sie dort gelassen, damit man sie findet.', a: [
+    { k: 'ruine', t: 'Finde eine Ruine', h: 'Der Pfeil am Bildrand zeigt zur nächsten. Nimm Essen und Fackeln mit.', f: s => ruinen(s) > 0, weg: 1, l: [['brot', 2]] },
+    { k: 'seite3', t: 'Lies drei Seiten', h: 'Jede Ruine birgt eine Seite auf einem Lesestein und eine alte Truhe. Deine Seiten stehen hier im Buch.', ...zahl(s => s.p.buch.n, 3), weg: 1, l: [['quarz_d', 3]] },
+    { k: 'seite6', t: 'Lies sechs Seiten', h: 'Reiten spart viel Zeit. Ein Windläufer ist doppelt so schnell wie du.', ...zahl(s => s.p.buch.n, 6), weg: 1, l: [['gold_b', 2]] },
+    { k: 'seite9', t: 'Lies neun Seiten', h: 'Folge dem Pfeil zur nächsten Ruine, die du noch nicht kennst.', ...zahl(s => s.p.buch.n, 9), weg: 1, l: [['splitter_d', 1]] }] },
+  { n: 'In die Tiefe', t: 'Was zerbrochen ist, ist nicht verschwunden. Das meiste ist nach unten gefallen. Wer wissen will, woraus die Welt gemacht war, muss graben.', a: [
+    { k: 'hacke3', t: 'Werke eine Kupferhacke', h: 'Rohkupfer im Ofen zu Barren schmelzen. Damit kommst du an Gold und Sonnenquarz.', f: st(3) },
+    { k: 'hacke4', t: 'Werke eine Eisenhacke', h: 'Eisen liegt tiefer. Nimm Fackeln und Essen mit.', f: st(4), l: [['eisen_b', 2]] },
+    { k: 'splitter', t: 'Finde einen Weltensplitter', h: 'Ganz unten im Tiefenstein leuchten Splitterkristalle. Nur eine Eisenhacke löst sie.', f: hat('splitter_d') },
+    { k: 'hacke5', t: 'Werke eine Splitterhacke', h: 'Drei Weltensplitter und zwei Stöcke.', f: st(5), l: [['splitter_d', 1]] }] },
+  { n: 'Was zusammenhält', t: 'Ysa, Brandur und Olm haben aufgeschrieben, was sie wussten. Jetzt weißt du es auch. Vielleicht lässt sich die Welt nicht heilen. Aber ein Stück von ihr schon.', a: [
+    { k: 'seite12', t: 'Lies alle zwölf Seiten', h: 'Die letzten drei Seiten gehören zusammen.', ...zahl(s => s.p.buch.n, 12), weg: 1, l: [['splitter_d', 2]] },
+    { k: 'dorf5', t: 'Fünf Bewohner', h: 'Ein Gasthof hat Platz für mehrere. Den Bauplan gibt es beim Händler.', ...zahl(s => s.w.dorf?.b.length || 0, 5), l: [['festmahl', 1]] },
+    { k: 'herz', t: 'Stell einen Herzstein auf', h: 'Vier Weltensplitter, zwei Goldbarren, zwei Sonnenquarz und vier glatte Steine am Werktisch. In seinem Umkreis tauchen keine Nachtwesen mehr auf.', f: bau('herzstein'), l: [['harfe', 1]] }] },
+];
+export const AUFGABEN = KAPITEL.flatMap((k, i) => k.a.map(a => ({ ...a, kap: i }))), AUFGABE = Object.fromEntries(AUFGABEN.map(a => [a.k, a]));
+// ---- Die Seiten: [wer, Text]. Gefunden werden sie immer in dieser Reihenfolge, egal in welcher Ruine ----
+export const SEITEN = [
+  ['Ysa, Glöcknerin', 'Falls jemand das liest: Hier stand eine Stadt. Ich habe ihre Glocke geläutet, morgens und abends, dreißig Jahre lang. Ich schreibe auf, was geschehen ist, und lege jede Seite an einen anderen Ort. Sie sollen nicht alle auf einmal verloren gehen.'],
+  ['Ysa, Glöcknerin', 'Unter uns lag das Herz. So nannten wir es, weil es schlug, langsam, einmal am Tag. Es war ein Kristall, groß wie ein Berg, und er hielt das Land zusammen wie eine Hand voller Sand. Niemand hat das damals so gesagt. Wir fanden ihn nur schön.'],
+  ['Brandur, Steiger', 'Im Winter, als das Öl ausging, schlug ich das erste Stück heraus. Es war nicht größer als mein Daumen. Es leuchtete die ganze Nacht, und meine Tochter hatte keine Angst mehr im Dunkeln. Ich würde es wieder tun. Das ist das Schlimme daran.'],
+  ['Brandur, Steiger', 'Dann wollten die Nachbarn eines. Dann die ganze Straße. Wir waren keine gierigen Leute. Jedes Haus bekam ein Licht, keines mehr. Aber es gab sehr viele Häuser.'],
+  ['Olm, neun Jahre', 'Papa sagt ich soll schreiben üben. Heute hat die Glocke von alleine geläutet. Ysa war gar nicht oben. Sie hat gesagt der Turm wackelt. Ich habe ein Licht in meinem Zimmer. Es brummt wenn ich das Ohr dranhalte. Es klingt traurig finde ich.'],
+  ['Ysa, Glöcknerin', 'Das Herz schlug nur noch jeden dritten Tag. Ich ging mit der Nachricht von Tür zu Tür. Alle hörten zu, alle nickten. Und alle sagten: Ein einzelnes Licht macht doch keinen Unterschied. Sie hatten recht. Jeder für sich hatte recht.'],
+  ['Brandur, Steiger', 'Wir wollten sie zurückbringen. In der letzten Nacht trugen wir die Lichter hinunter, hunderte, in Körben und Schürzen. Aber ein Stein wächst nicht wieder an, nur weil es einem leidtut.'],
+  ['Olm, neun Jahre', 'Es war gar nicht laut. Das Land ist einfach auseinander gegangen wie Brot. Unser Haus ist auf einem Stück geblieben und die Schule auf einem anderen. Ich habe Mila gewunken. Ihr Stück ist nach oben geflogen.'],
+  ['Brandur, Steiger', 'Nachts kommen kleine Wesen mit Kristallen auf dem Rücken. Ich habe sie lange beobachtet. Sie laufen im Kreis, immer im Kreis. Ich glaube, es sind Splitter, die sich suchen. Sie springen uns an, weil sie in uns etwas Warmes spüren. Die Hohlen aber, das waren unsere Laternenträger.'],
+  ['Ysa, Glöcknerin', 'Vier große Stücke des Herzens sind weit fortgeflogen. Eines fiel dorthin, wo der Stein brennt. Eines stieg zu den Inseln am Himmel. Eines liegt so tief, dass dort eigene Sterne leuchten. Und eines versank mit der Hafenstadt im Meer. Ich bin zu alt, um sie zu holen.'],
+  ['Olm, jetzt siebzig', 'Ich habe Ysas Seiten gefunden und meine eigenen dazugelegt. Mein Leben lang dachte ich, man müsste das Herz wieder zusammensetzen. Dann zog eine Familie neben mir ein, und dann noch eine. An dem Abend hörte mein altes Licht auf zu brummen. Zum ersten Mal.'],
+  ['Olm, jetzt siebzig', 'Ein Herz ist kein Stein. Es ist das, was die Dinge beieinanderhält. Bau ein Dorf. Stell ein Licht in seine Mitte, eines für alle, nicht eines für jeden. Und wenn du so weit bist, dann geh und such die vier. Ich glaube, sie warten darauf, dass jemand sie nach Hause bringt.'],
+];

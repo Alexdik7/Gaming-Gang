@@ -20,6 +20,10 @@ Spielgefühl einer Blockwelt, aber eigener Name, eigene Wesen, Texturen, Figuren
 | Reiten | ja, mit Sattel: schneller und höher springen, kein Gepäck |
 | Pflege | entspannt: nichts stirbt, trockenes Feld wächst langsamer, hungrige Tiere liefern nur nichts |
 | Kochen | starke Wirkungen: einige Minuten Kraft, Tempo, schneller abbauen, Nachtsicht, Goldherzen |
+| Dorfbewohner | ziehen in selbst gebaute Häuser ein (Tür, Bett, Licht), keine fertigen Dörfer |
+| Aufgaben der Bewohner | handeln, mitarbeiten, Dorf bewachen; keine kleinen Bitten |
+| Gefahr im Dorf | Bewohner verstecken sich und sterben nie, schlimmstenfalls ruht am nächsten Tag die Arbeit |
+| Geschichte | Kapitel im Aufgabenbuch, dazu Seiten als Fundstücke in Ruinen |
 
 Aus dem ersten Auftrag: Bauen soll sehr groß werden (Architekten sollen sich austoben), viel Farmen und Kochen, ein Werktisch für alles,
 Maschinen (schneller Ofen, Erzspalter, der mehr aus Erz holt), Aufgabenbuch mit Story, realistische Animationen beim Kämpfen, Bauen, Abbauen.
@@ -30,7 +34,7 @@ Maschinen (schneller Ofen, Erzspalter, der mehr aus Erz holt), Aufgabenbuch mit 
 3. ✅ v0.3.0 Zu viert über Raumcode (Gastgeber hat die Welt, Kampf untereinander schaltbar, Schlafen gemeinsam)
 4. ✅ v0.4.0 Großes Bau-Paket: mehr Formen und Stoffe, Möbel, Türen, Kopieren, Spiegeln, Baupläne
 5. ✅ v0.5.0 Farmen, Tiere, Zucht, Reiten, Kochen mit Wirkung
-6. Aufgabenbuch und Story, Dorfbewohner, die in passende Häuser einziehen
+6. ✅ v0.6.0 Aufgabenbuch mit Kapiteln, Ruinen mit Seiten, Bewohner mit Berufen, Handel, Wache
 7. Maschinen und Energie: Wasserrad, Windrad, Dampf, Förderbänder, schneller Ofen, Erzspalter
 8. Magie und die vier anderen Welten, je mit Erzen, Wesen, Lebensräumen und Boss
 

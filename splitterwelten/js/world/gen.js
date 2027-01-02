@@ -12,7 +12,8 @@ const KRAUT = { wiese: [.34, ['halm', 'halm', 'halm', 'mohn', 'stern', 'glocke']
 export const ERZE = [ // Stoff, Adern je Teilstück, tiefste/höchste Lage, Größe
   ['kohle', 9, 6, 72, 9], ['kupfer', 7, 4, 52, 7], ['eisen', 6, 3, 40, 6], ['gold', 2.4, 3, 20, 5], ['sonnenquarz', 2.2, 4, 30, 4], ['azur', 1.6, 2, 16, 5], ['splitter', .7, 2, 12, 3]];
 
-export function generator(saat) {
+const RG = 8; // je Feld aus 8 × 8 Teilstücken höchstens eine Ruine
+export function generator(saat, ohne = []) {
   const A = rauschen(saat), C = rauschen(saat ^ 0x5bd1e995), D = rauschen(saat + 77123);
   function saeule(x, z) {                          // Klima und Höhe einer Spalte
     const t = C.fbm(x / 380, z / 380, 3) * 2.1, f = C.fbm(x / 330 + 400, z / 330, 3) * 2.1;
@@ -70,6 +71,37 @@ export function generator(saat) {
     const x = cx * CH + 8, z = cz * CH + 8, c = saeule(x, z); if (c.h > 56) return null;
     return { x, z, y: Math.max(66, c.h + 20), R: 4.5 + r() * 3.5, b: c.b };
   }
+  // ---- Ruinen der alten Stadt. ohne = Felder, in denen schon gebaut wurde (Welten von vor v0.6) ----
+  const RM = new Map(), nie = new Set(ohne); let anfang;
+  function ruine(gx, gz) {
+    const k = gx + ',' + gz; if (RM.has(k)) return RM.get(k); let R = null; anfang ||= start(); if (!nie.has(k)) for (let i = 0; i < 5 && !R; i++) {
+      const r = zufall(misch(saat, gx, gz, 31 + i)), x = (gx * RG + 1) * CH + (r() * (RG - 2) * CH | 0), z = (gz * RG + 1) * CH + (r() * (RG - 2) * CH | 0), c = saeule(x, z); if (c.h <= SEE + 1 || c.h > 62 || Math.hypot(x - anfang.x, z - anfang.z) < 52) continue;
+      const E = [[-6, -6], [6, -6], [-6, 6], [6, 6], [0, 6], [0, -6], [6, 0], [-6, 0]].map(([a, b]) => saeule(x + a, z + b).h); if (Math.max(...E, c.h) - Math.min(...E, c.h) > 5 || Math.min(...E) <= SEE) continue; R = { k, x, z, y: [...E, c.h].sort((a, b) => a - b)[5], b: c.b, art: r() * 4 | 0, s: r() * 1e9 | 0, R: 7 };
+    } RM.set(k, R); return R;
+  }
+  const feldVon = (x, z) => [Math.floor(x / CH / RG), Math.floor(z / CH / RG)];
+  function ruineBei(x, z) { const R = ruine(...feldVon(x, z)); return R && Math.hypot(R.x - x, R.z - z) < 13 ? R : null; }
+  // nächste Ruine, die nicht in der Liste steht
+  function ruineNah(x, z, kennt = {}) { const [a, b] = feldVon(x, z); let n = null, nd = 1e9; for (let r = 0; r < 5; r++) { for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const R = ruine(a + i, b + j); if (!R || kennt[R.k]) continue; const d = Math.hypot(R.x - x, R.z - z); if (d < nd) { nd = d; n = R; } } if (n && nd < r * RG * CH) break; } return n; }
+  function ruineBau(R, setze) {
+    const r = zufall(R.s), { x: X, y: Y, z: Z } = R, heiss = R.b === 'duene' || R.b === 'strand', W = () => { const q = r(); return heiss ? (q < .7 ? B.sandstein : B.rissziegel) : q < .4 ? B.moosziegel : q < .75 ? B.rissziegel : B.ziegel; }, P = (a, y, c, m) => setze(X + a, Y + y, Z + c, m), innen = (a, c) => a * a + c * c <= 49;
+    for (let a = -7; a <= 7; a++) for (let c = -7; c <= 7; c++) if (innen(a, c)) { for (let y = 1; y < 10; y++) P(a, y, c, 0); const h = saeule(X + a, Z + c).h; for (let y = Math.min(h, Y) - (h < Y ? 0 : 1); y < Y; y++) P(a, y - Y, c, B.stein); const q = r(); P(a, 0, c, a * a + c * c > 36 && q < .5 ? deck(R.b, 50) : q < .55 ? B.pflaster : q < .7 ? B.moosziegel : q < .85 ? (heiss ? B.sand : B.gras) : B.kies); }
+    const streu = n => { for (let i = 0; i < n; i++) { const a = (r() * 13 | 0) - 6, c = (r() * 13 | 0) - 6, q = r(), f = r() * 4 | 0, m = W(); if (innen(a, c) && Math.hypot(a, c) > 4.6) P(a, 1, c, q < .4 ? m : q < .6 ? pack(m, 1) : q < .8 ? pack(m, 3, f) : B.farn); } }; let pu, tr;
+    if (R.art === 0) {                             // Rundturm, aufgebrochen
+      streu(9); const o = r() * 6; for (let a = -4; a <= 4; a++) for (let c = -4; c <= 4; c++) { const d = Math.hypot(a, c), u = r(), m = W(); if (d > 4.4 || d < 3.4) continue; const h = a === 4 && Math.abs(c) < 1 ? 0 : Math.round(3.5 + 3 * Math.sin(Math.atan2(c, a) + o) + u * 1.6); for (let y = 1; y <= h; y++) P(a, y, c, y === 3 && Math.abs(a * c) < 1 ? pack(m, 8) : m); if (u < .2 && h > 1) P(a, h + 1, c, pack(m, 3, r() * 4 | 0)); } pu = [-2, 1, 0]; tr = [0, 1, -2]; P(0, 1, 2, B.leucht);
+    } else if (R.art === 1) {                      // Halle mit Säulen
+      for (let a = -5; a <= 5; a++) for (let c = -4; c <= 4; c++) { const m = W(), u = r(), rand = Math.abs(a) === 5 || Math.abs(c) === 4; if (!rand) { P(a, 0, c, (a + c) & 1 ? B.kalk : B.glatt); continue; } const h = a === 5 && Math.abs(c) < 2 ? 0 : 1 + Math.round(u * 1.4 + (Math.abs(a) === 5 && Math.abs(c) === 4 ? 4 : (5 - a) * .32)); for (let y = 1; y <= h; y++) P(a, y, c, m); }
+      for (const a of [-2, 1, 3]) for (const c of [-2, 2]) { const h = 1 + (r() * 5 | 0); for (let y = 1; y <= h; y++) P(a, y, c, pack(B.kannelur, 11)); if (h > 4) P(a, h + 1, c, B.kassette); } for (let c = -1; c < 2; c++) P(-4, 1, c, pack(B.glatt, 1)); pu = [-3, 1, 0]; tr = [-4, 1, 3]; P(-4, 2, 0, B.leucht);
+    } else if (R.art === 2) {                      // Steinkreis um einen Splitter
+      streu(5); for (let i = 0; i < 8; i++) { const a = Math.round(Math.cos(i * .785) * 5), c = Math.round(Math.sin(i * .785) * 5), h = i % 3 ? 4 : 2 + (r() * 2 | 0); for (let y = 1; y <= h; y++) P(a, y, c, W()); if (h === 4) P(a, 5, c, B.zier); } for (const [a, c] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) P(a, 0, c, B.glatt); P(0, 1, 0, B.glatt); P(0, 2, 0, B.splitter); pu = [2, 1, 0]; tr = [-2, 1, 2];
+    } else {                                       // Haus mit Keller
+      for (let a = -4; a <= 4; a++) for (let c = -4; c <= 4; c++) { const m = W(), u = r(); if (Math.max(Math.abs(a), Math.abs(c)) < 4) { P(a, 0, c, B.mooreiche); continue; } const h = c === 4 && Math.abs(a) < 1 ? 0 : 1 + Math.round(u * 2 + (a < 0 ? 2 : 0)); for (let y = 1; y <= h; y++) P(a, y, c, m); }
+      for (let a = -4; a <= 4; a++) for (let c = -4; c <= 4; c++) for (let y = -6; y < 0; y++) { const rand = Math.max(Math.abs(a), Math.abs(c)) === 4 || y === -6 || y === -1; P(a, y, c, rand ? W() : 0); } for (let i = 0; i < 6; i++) { P(-3 + i, -i, 3, pack(B.glatt, 3, 2)); for (let y = 1; y < 4 && y - i <= 0; y++) P(-3 + i, y - i, 3, 0); if (i) for (let y = -i - 1; y > -6; y--) P(-3 + i, y, 3, B.ziegel); }
+      P(-3, 0, 3, pack(B.glatt, 3, 2)); for (const [a, c] of [[-3, -3], [3, -3], [0, -3]]) P(a, -5, c, B.leucht); pu = [0, -5, -2]; tr = [3, -5, -1]; P(3, 1, -3, B.laterne);
+    }
+    for (const [q, v] of [[pu, pack(B.pult, 0, 0)], [tr, pack(B.truhe_alt, 0, 0)]]) { if (!fest(q)) P(q[0], q[1] - 1, q[2], B.glatt); P(...q, v); }
+    function fest(q) { return R.art === 1 || q[1] < 0; }
+  }
   function stueck(cx, cz) {
     const v = new Uint16Array(CH * CH * H), farbe = new Uint8Array(CH * CH * 3), X0 = cx * CH, Z0 = cz * CH, at = (x, y, z) => x + z * CH + y * 256;
     const K = [], sp = (x, z) => K[x + 1 + (z + 1) * 18]; for (let z = -1; z <= CH; z++) for (let x = -1; x <= CH; x++) K.push(saeule(X0 + x, Z0 + z));
@@ -112,7 +144,7 @@ export function generator(saat) {
       for (let i = 0; i < 7; i++) {
         const x = nx * CH + (q() * CH | 0), z = nz * CH + (q() * CH | 0), p = q(), s = zufall(q() * 1e9), c = saeule(x, z), d = BAUM[c.b];
         if (!d || p * 7 > d[0] || c.h > 64 || c.h <= SEE || alt.some(a => Math.hypot(a[0] - x, a[1] - z) < 4)) continue;
-        if (hohl(x, c.h, z)) continue;
+        if (hohl(x, c.h, z)) continue; const R = ruineBei(x, z); if (R && Math.hypot(R.x - x, R.z - z) < 10.5) continue;
         alt.push([x, z]); baum(d[1], setze, x, c.h + 1, z, s);
       }
       const I = splitterinsel(nx, nz);
@@ -121,11 +153,12 @@ export function generator(saat) {
         const tief = Math.ceil((1 - d / I.R) * I.R * 1.5) + 1; for (let y = 0; y < tief; y++) setze(I.x + a, I.y - y, I.z + c, y === 0 ? D2 : y < 3 ? B.erde : d < 1.6 && y > tief - 4 ? B.splitter : B.stein);
       } const s = zufall(misch(saat, nx, nz, 3)); baum(BAUM[I.b]?.[1] || 'linde', setze, I.x, I.y + 1, I.z, s); }
     }
+    for (const k of new Set([[-8, -8], [24, -8], [-8, 24], [24, 24]].map(([a, b]) => feldVon(X0 + a, Z0 + b).join()))) { const R = ruine(...k.split(',').map(Number)); if (R && R.x > X0 - 8 && R.x < X0 + 24 && R.z > Z0 - 8 && R.z < Z0 + 24) ruineBau(R, setze); }
     return { v, farbe };
   }
   function start() {                               // schöner Startplatz: trocken, flach, grün
     for (let i = 0; i < 4000; i++) { const a = i * .7, d = 4 * Math.sqrt(i), x = Math.round(Math.cos(a) * d), z = Math.round(Math.sin(a) * d), c = saeule(x, z); if (c.h > SEE + 2 && c.h < 54 && (c.b === 'wiese' || i > 1500) && !hohl(x, c.h, z)) return { x: x + .5, y: c.h + 2, z: z + .5 }; }
     return { x: .5, y: H - 4, z: .5 };
   }
-  return { saeule, stueck, start };
+  return { saeule, stueck, start, ruine, ruineBei, ruineNah, feldVon };
 }

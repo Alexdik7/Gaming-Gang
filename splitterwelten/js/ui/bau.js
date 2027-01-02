@@ -16,7 +16,7 @@ export class Bauhilfe {
   spiegeln() {
     const s = this.s, quer = Math.abs(Math.sin(s.p.yaw)) > .7, zu = k => k === 'lr' ? (quer ? 'z' : 'x') : k === 'vh' ? (quer ? 'x' : 'z') : k; this.fenster('bauh', `<p class="klein">Was du baust, entsteht gleichzeitig gespiegelt. Die Spiegelachse läuft durch die Stelle, an der du gerade stehst.${s.frei ? '' : ' Jeder gespiegelte Block kostet einen Baustein.'}</p><div class="gitter gross4">${SPG.map(([k, n, p]) => `<button data-p="${k}" class="${zu(k) === s.sp.art ? 'an' : ''}">${svg(p)}<small>${n}</small></button>`).join('')}</div>`, e => { const b = e.target.closest('[data-p]'); if (!b) return; ton('tipp'); s.spiegelBau(zu(b.dataset.p)); s.menue.zu(); s.hud.sag(s.sp.art ? 'Spiegelbau ist an.' : 'Spiegelbau ist aus.', 1800); });
   }
-  alle() { return [...(this.eigen || []), ...PLAENE]; }
+  alle() { return [...(this.eigen || []), ...PLAENE.filter(q => !q.kauf || this.s.frei || this.s.p.tat['plan' + q.id])]; }
   bild(p, N = 96) { return planBild('p' + p.id, p.l, N); }
   stoffe(p) { const s = this.s; return bedarf(p.l).map(([k, n]) => { const h = s.p.beutel[k] || 0; return `<li class="${s.frei || h >= n ? '' : 'rot'}"><img src="${bildVon(k)}" alt=""><span>${I(k).name}</span><b>${s.frei ? n : h + '/' + n}</b></li>`; }).join(''); }
   plaene() {

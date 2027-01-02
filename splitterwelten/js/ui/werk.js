@@ -2,13 +2,13 @@
 import { S, ID, GRUPPEN } from '../data/blocks.js';
 import { I, D, REZEPTE, RGRUPPEN, GR, GRN, SCHMELZ, BRENN, GARZEIT } from '../data/dinge.js';
 import { habe, wieOft, werke, nimmWeg } from '../sim/regeln.js';
-import { bildVon } from './hud.js'; import { WIRK } from '../data/hof.js'; import { ton } from '../audio.js';
+import { bildVon } from './hud.js'; import { WIRK } from '../data/hof.js'; import { ton } from '../audio.js'; import { DorfFenster } from './dorf.js';
 const $ = s => document.querySelector(s), img = (id, t = '') => `<img src="${bildVon(id)}" alt="${t}">`, erste = k => ID[k[0] === '#' ? GR[k][0] : k];
 export class Fenster {
   constructor(spiel) { this.s = spiel; this.gr = 'alle'; this.rg = 'alle'; this.r = null; }
   reiter(l, an, d) { return `<div class="reiter">${l.map(([k, n]) => `<button data-${d}="${k}" class="${k === an ? 'an' : ''}">${n}</button>`).join('')}</div>`; }
-  kopf(an) { return this.s.frei ? '<h2>Beutel</h2>' : `<div class="seg kopfz"><button data-seite="beutel" class="${an === 'beutel' ? 'an' : ''}">Beutel</button><button data-seite="werken" class="${an === 'werken' ? 'an' : ''}">Werken</button></div>`; }
-  seite(e) { const b = e.target.closest('[data-seite]'); if (!b) return false; ton('tipp'); b.dataset.seite === 'beutel' ? this.beutel() : this.werken(''); return true; }
+  kopf(an) { return `<div class="seg kopfz">${[['beutel', 'Beutel'], ...(this.s.frei ? [] : [['werken', 'Werken']]), ['buch', 'Buch']].map(([k, n]) => `<button data-seite="${k}" class="${an === k ? 'an' : ''}">${n}</button>`).join('')}</div>`; }
+  seite(e) { const b = e.target.closest('[data-seite]'); if (!b) return false; ton('tipp'); const k = b.dataset.seite; k === 'beutel' ? this.beutel() : k === 'buch' ? this.buch() : this.werken(''); return true; }
   kachel(id, n, mehr = '', art = 'm') { return `<button data-${art}="${id}" class="${mehr}">${img(id)}<small>${I(id).name}</small>${n === null || n === Infinity ? '' : `<b>${n}</b>`}${this.s.hud.haelt(id)}</button>`; }
   beutel() {
     const s = this.s, p = s.p, H = s.hud; H.formen(false); const frei = s.frei, gg = q => q.gr || (frei && (q.feld || q.k === 'acker') ? 'pflanze' : ''), alle = [...(frei ? [] : D), ...S.slice(1)].filter(q => gg(q) && (frei || p.beutel[q.id] > 0)), gr = Object.entries(GRUPPEN).filter(([k]) => alle.some(q => gg(q) === k)); if (this.gr !== 'alle' && !gr.some(g => g[0] === this.gr)) this.gr = 'alle';
@@ -22,7 +22,7 @@ export class Fenster {
     const z = l.filter(r => this.rg === 'alle' || r.gr === this.rg).map(r => [r, wieOft(b, r)]).sort((x, y) => (y[1] > 0) - (x[1] > 0) || x[0].i - y[0].i); if (!this.r || !z.some(q => q[0] === this.r)) this.r = z[0]?.[0]; const r = this.r, n = r ? wieOft(b, r) : 0, d = r && I(r.gibt);
     s.menue.fenster('werk', `${ort ? `<h2>${koch ? 'Kochstelle' : 'Werktisch'}</h2>` : this.kopf('werken')}${this.reiter([['alle', 'Alle'], ...gr], this.rg, 'g')}<div class="zwei"><div class="gitter">${z.map(([q, k]) => `<button data-r="${q.i}" class="${q === r ? 'an' : ''}${k ? '' : ' fehlt'}">${img(q.gibt)}<small>${I(q.gibt).name}</small>${q.n > 1 ? `<b>${q.n}</b>` : ''}</button>`).join('')}</div>${r ? `<div class="detail"><div class="dk">${img(r.gibt)}<span><b>${d.name}${r.n > 1 ? ' × ' + r.n : ''}</b><small>${d.text || (d.nutz ? { tisch: 'Hier entsteht fast alles', ofen: 'Schmilzt Erz, brät Essen', kiste: 'Bewahrt deine Sachen auf', matte: 'Schlafen und aufwachen', tuer: 'Wesen können sie nicht öffnen', sitz: 'Zum Hinsetzen', klappe: 'Lässt sich öffnen und schließen' }[d.nutz] : d.k === 'fackel' ? 'Hält Nachtwesen fern' : d.leiter ? 'Hinauf, indem du dagegen läufst' : d.modell ? (d.licht ? 'Macht Licht' : 'Möbelstück') : 'Baustoff' + (d.form ? ' in 15 Formen' : ''))}${d.wz ? `. Stärke ${d.wucht}, hält ${d.haelt} Mal` : ''}</small></span></div>${d.wirk && Object.keys(d.wirk).length ? `<div class="wk">${Object.entries(d.wirk).map(([k, t]) => `<span style="--c:${WIRK[k][2]}"><svg viewBox="0 0 24 24"><path d="${WIRK[k][3]}"/></svg>${WIRK[k][0]} ${t / 60} min</span>`).join('')}</div>` : ''}<ul>${r.aus.map(([k, m]) => { const h = habe(b, k); return `<li class="${h >= m ? '' : 'rot'}">${img(erste(k))}<span>${GRN[k] || I(ID[k]).name}</span><b>${h}/${m}</b></li>`; }).join('')}</ul><div class="mach"><button class="gr" data-x="1" ${n ? '' : 'disabled'}>${koch ? 'Kochen' : 'Werken'}</button>${n > 1 ? `<button data-x="${Math.min(n, 16)}">${Math.min(n, 16)}×</button>` : ''}</div>${ort ? '' : '<small class="hin">Mehr gibt es am Werktisch.</small>'}</div>` : ''}</div>`, e => {
       if (e.type === 'input' || this.seite(e)) return; const g = e.target.closest('[data-g]'), q = e.target.closest('[data-r]'), x = e.target.closest('[data-x]'); if (g) { this.rg = g.dataset.g; this.r = null; ton('tipp'); this.werken(); } if (q) { this.r = REZEPTE[+q.dataset.r]; ton('tipp'); this.werken(); }
-      if (x) { const k = werke(b, r, +x.dataset.x); if (k) { nimmWeg(b, r.gibt, k); s.hud.nimm(r.gibt, k); ton(koch ? 'koch' : 'fertig'); s.hk = ''; s.handNeu(); s.zieleTick(); this.werken(); } } });
+      if (x) { const k = werke(b, r, +x.dataset.x); if (k) { nimmWeg(b, r.gibt, k); s.hud.nimm(r.gibt, k); if (koch && r.gr !== 'zutat') s.tat('gekocht'); ton(koch ? 'koch' : 'fertig'); s.hk = ''; s.handNeu(); s.zieleTick(); this.werken(); } } });
   }
   // ---- Ofen ----
   // k = Ort des Ofens. Inhalt ändern nur über spiel.lager(), damit zu mehreren nichts doppelt herauskommt
@@ -42,3 +42,4 @@ export class Fenster {
       if (e.type === 'input') return; const r = e.target.closest('[data-raus]'), q = e.target.closest('[data-rein]'); if (r) { s.lager({ a: 'raus', k, id: +r.dataset.raus }); } else if (q) { const id = +q.dataset.rein; s.lager({ a: 'rein', k, id, n: nimmWeg(b, id, Infinity) }); } else return; ton('nimm'); this.neu(); this.kiste(); });
   }
 }
+for (const k in DorfFenster) { if (k in Fenster.prototype) throw Error('Name doppelt: ' + k); Fenster.prototype[k] = DorfFenster[k]; }

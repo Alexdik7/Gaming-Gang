@@ -13,9 +13,12 @@ export const TRACHT = [{ m: 0x2f6f73, s: 0xf0a03c }, { m: 0x8a3f4e, s: 0xf1d9a0 
 const HAUT = 0xe0ab86, DUNK = 0x3a2f38, LEDER = 0x7a5238;
 export class Figur {
   constructor(nr = 0) {
-    const T = TRACHT[nr % 4], m = this.m = figurMaterial(), o = this.o = new THREE.Group(), teil = (l, x, y, z, in_ = o) => { const g = new THREE.Group(), n = new THREE.Mesh(zusammen(l), m); n.layers.enable(1); g.position.set(x, y, z); g.add(n); in_.add(g); return g; };
-    this.k = new THREE.Group(); o.add(this.k);
-    const Q = quader;
+    const m = this.m = figurMaterial(), o = this.o = new THREE.Group(), teil = (l, x, y, z, in_ = o) => { const g = new THREE.Group(), n = new THREE.Mesh(zusammen(l), m); n.layers.enable(1); g.position.set(x, y, z); g.add(n); in_.add(g); return g; };
+    this.k = new THREE.Group(); o.add(this.k); this.bau(nr, teil);
+    this.hand = new THREE.Group(); this.hand.position.set(0, -.24, -.03); this.uR.add(this.hand); this.ph = 0; this.s = 0;
+  }
+  bau(nr, teil) {
+    const Q = quader, T = TRACHT[nr % 4];
     this.rumpf = teil([Q(.46, .5, .28, T.m, .09, { y: .27 }), Q(.5, .2, .33, T.m, .07, { y: .02, oben: .86 }), Q(.48, .06, .31, LEDER, .02, { y: .13 }), Q(.09, .08, .04, 0xf0c860, .015, { y: .13, z: -.16 }), Q(.44, .13, .36, T.s, .06, { y: .53 }), Q(.11, .3, .05, T.s, .02, { x: -.13, y: .38, z: -.17 }),
       Q(.3, .32, .14, LEDER, .04, { y: .3, z: .2 }), Q(.2, .05, .16, 0x5b3c2a, .02, { y: .48, z: .2 }), Q(.13, .17, .11, 0xffd27a, .03, { x: .1, y: .3, z: .32, glut: 1 }), Q(.15, .03, .13, DUNK, .01, { x: .1, y: .4, z: .32 }), Q(.15, .03, .13, DUNK, .01, { x: .1, y: .2, z: .32 })], 0, .66, 0, this.k);
     this.kopf = teil([Q(.4, .38, .38, HAUT, .12, { y: .2 }), Q(.5, .5, .4, T.m, .15, { y: .22, z: .09 }), Q(.5, .16, .5, T.m, .08, { y: .41, z: .02 }), Q(.08, .4, .16, T.m, .035, { x: -.21, y: .2, z: -.13 }), Q(.08, .4, .16, T.m, .035, { x: .21, y: .2, z: -.13 }), Q(.22, .24, .16, T.m, .07, { y: .24, z: .29 }), Q(.44, .035, .05, T.s, .015, { y: .385, z: -.22 }),
@@ -23,7 +26,6 @@ export class Figur {
     const arm = s => { const a = teil([Q(.17, .3, .19, T.m, .06, { y: -.1 })], s * .31, 1.14, 0, this.k), b = teil([Q(.15, .2, .16, T.m, .05, { y: -.07 }), Q(.17, .06, .18, T.s, .02, { y: -.15 }), Q(.14, .13, .15, LEDER, .05, { y: -.23 })], 0, -.22, 0, a); return [a, b]; };
     const bein = s => { const a = teil([Q(.19, .34, .21, DUNK, .06, { y: -.13 })], s * .12, .66, 0, this.k), b = teil([Q(.17, .24, .19, DUNK, .05, { y: -.08 }), Q(.2, .17, .28, LEDER, .05, { y: -.26, z: -.03 })], 0, -.3, 0, a); return [a, b]; };
     [this.aL, this.uL] = arm(-1); [this.aR, this.uR] = arm(1); [this.bL, this.wL] = bein(-1); [this.bR, this.wR] = bein(1);
-    this.hand = new THREE.Group(); this.hand.position.set(0, -.24, -.03); this.uR.add(this.hand); this.ph = 0; this.s = 0;
   }
   halte(o) { this.hand.clear(); if (o) { o.traverse(k => k.layers.enable(1)); this.hand.add(o); } }
   // z: { yaw, kopf, tempo, boden, nass, ab, schlag 0–1, baut 0–1 }

@@ -30,7 +30,7 @@ function schritt() {
 }
 kanal.port1.onmessage = schritt;
 onmessage = ({ data: d }) => {
-  if (d.t === 'start') { G = generator(d.saat); lauf = d.lauf; teile.clear(); gemacht.clear(); eilig = []; spaeter.clear(); edits = new Map(d.edits); mitte = d.mitte; r = d.r; neben = []; }
+  if (d.t === 'start') { G = generator(d.saat, d.ohne); lauf = d.lauf; teile.clear(); gemacht.clear(); eilig = []; spaeter.clear(); edits = new Map(d.edits); mitte = d.mitte; r = d.r; neben = []; }
   else if (d.t === 'mitte') { mitte = d.mitte; r = d.r; neben = d.neben || []; for (const k of teile.keys()) { const [x, z] = k.split(',').map(Number); if (abst(x, z, mitte) > r + 3) { if (neben.some(m => abst(x, z, m) < 6)) { if (gemacht.get(k) === 1) gemacht.set(k, 2); } else { teile.delete(k); gemacht.delete(k); } } } }
   else if (d.t === 'setz') {
     const sofort = new Set();

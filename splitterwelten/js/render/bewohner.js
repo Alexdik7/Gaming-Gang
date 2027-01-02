@@ -1,0 +1,35 @@
+// Dorfbewohner im Bild: gleicher Körperbau und gleiche Bewegungen wie die Hauptfigur, aber eigenes Gesicht, Haar und Arbeitskleidung
+import * as THREE from 'three';
+import { Figur, quader as Q } from './figur.js'; import { dingGeo } from './dinge.js'; import { ID } from '../data/blocks.js';
+const HAUT = [0xf0c4a0, 0xe0ab86, 0xc58a62, 0x9c6844, 0x74492f], HAAR = [0x3a2418, 0x6b4226, 0xa8713a, 0xd9b25e, 0xb04a26, 0x8f9098, 0x231e26], KLEID = [0x6f8fae, 0xa8584e, 0x7d8f4c, 0x9a77a8, 0xc08a44, 0x4f8a80], HOSE = [0x4a3a34, 0x3b4252, 0x5b4a36, 0x39463a], LEDER = 0x7a5238, DUNK = 0x2a1f2a;
+// beruf → Oberteil, Schürze, Kopfbedeckung, Werkzeug
+const A = { haendler: [0x6a3f6e, 0xe2b04a], bauer: [0xc7a35a, 0x5f7d3c], hirte: [0x8a7a5e, 0xe6dcc4], koch: [0xe9e4d8, 0xf6f2e8], wache: [0x4d6178, 0x9aa7b4] }, HAND = { bauer: 'harke1', koch: 'eintopf', wache: 'klinge4', hirte: 'stock' };
+export class Mensch extends Figur {
+  constructor(r) { super(r); }
+  bau(r, teil) {
+    const s = r.s >>> 0, w = (n, l) => l[(s >>> n) % l.length], ha = w(0, HAUT), hr = w(3, HAAR), [ob, sch] = A[r.beruf] || [w(7, KLEID), 0xe8dcc0], ho = w(11, HOSE), lang = (s >>> 14) % 3, bart = lang === 0 && (s >>> 17) % 2, kl = (s >>> 19) % 2, b = r.beruf, hut = [];
+    this.rumpf = teil([Q(.44, .5, .27, ob, .09, { y: .27 }), Q(.46, .16, .29, ob, .06, { y: .04 }), Q(.47, .06, .3, LEDER, .02, { y: .11 }), Q(.3, .1, .3, sch, .04, { y: .51 }), ...(b === 'koch' || b === 'bauer' ? [Q(.34, .5, .04, sch, .015, { y: .16, z: -.15 })] : []), ...(b === 'wache' ? [Q(.48, .34, .32, sch, .08, { y: .33 }), Q(.16, .14, .04, 0xf0c860, .02, { y: .36, z: -.17 })] : []), ...(b === 'haendler' ? [Q(.36, .4, .2, LEDER, .05, { y: .3, z: .23 }), Q(.4, .1, .12, 0xb85b4a, .04, { y: .54, z: .24 }), Q(.12, .22, .06, 0xf0c860, .03, { y: .3, z: -.15 })] : []), ...(b === 'hirte' ? [Q(.54, .2, .36, sch, .08, { y: .44 }), Q(.3, .1, .14, LEDER, .04, { x: .2, y: .1, z: .1 })] : []), ...(kl && !b ? [Q(.46, .3, .3, ob, .07, { y: -.1 })] : [])], 0, .66, 0, this.k);
+    if (b === 'haendler') hut.push(Q(.5, .06, .48, 0x4a2c50, .025, { y: .39 }), Q(.34, .16, .34, 0x5a3560, .06, { y: .47 }), Q(.05, .2, .1, 0xf0a03c, .02, { x: .18, y: .52, z: .05 })); else if (b === 'bauer') hut.push(Q(.64, .04, .62, 0xe0c070, .018, { y: .38 }), Q(.34, .15, .34, 0xd8b45f, .06, { y: .45 }), Q(.36, .04, .36, 0xa8503c, .015, { y: .41 }));
+    else if (b === 'koch') hut.push(Q(.38, .1, .36, 0xffffff, .03, { y: .41 }), Q(.46, .2, .44, 0xffffff, .09, { y: .54 })); else if (b === 'wache') hut.push(Q(.46, .2, .44, 0x9aa7b4, .09, { y: .37, z: .02 }), Q(.5, .05, .48, 0x7d8a98, .02, { y: .29, z: .02 }), Q(.05, .12, .34, 0xc0503c, .02, { y: .5, z: .02 }), Q(.05, .14, .03, 0x7d8a98, .012, { y: .2, z: -.21 })); else if (b === 'hirte') hut.push(Q(.46, .12, .44, 0x6f7f4a, .05, { y: .39 }), Q(.4, .05, .2, 0x5f6e3e, .02, { y: .35, z: -.22 }));
+    const haare = b === 'wache' ? [] : [Q(.43, .14, .41, hr, .06, { y: .36, z: .015 }), Q(.43, .26, .14, hr, .06, { y: .25, z: .14 }), Q(.06, .16, .2, hr, .025, { x: -.2, y: .27, z: .03 }), Q(.06, .16, .2, hr, .025, { x: .2, y: .27, z: .03 }), Q(.34, .07, .06, hr, .025, { y: .36, z: -.18 })]; if (lang === 1) haare.push(Q(.4, .34, .12, hr, .05, { y: .06, z: .16 })); if (lang === 2) haare.push(Q(.2, .2, .18, hr, .08, { y: b ? .26 : .5, z: b ? .28 : .1 }));
+    this.kopf = teil([Q(.4, .38, .37, ha, .12, { y: .2 }), ...haare, ...hut, Q(.055, .08, .03, DUNK, .012, { x: -.09, y: .2, z: -.185 }), Q(.055, .08, .03, DUNK, .012, { x: .09, y: .2, z: -.185 }), Q(.02, .025, .02, 0xffffff, .005, { x: -.08, y: .22, z: -.2, glut: .4 }), Q(.02, .025, .02, 0xffffff, .005, { x: .1, y: .22, z: -.2, glut: .4 }), Q(.07, .02, .02, hr, .008, { x: -.09, y: .27, z: -.19 }), Q(.07, .02, .02, hr, .008, { x: .09, y: .27, z: -.19 }), Q(.06, .06, .06, ha, .02, { y: .14, z: -.2 }), ...(bart ? [Q(.3, .13, .1, hr, .05, { y: .045, z: -.16 }), Q(.16, .035, .04, hr, .015, { y: .105, z: -.2 })] : [Q(.1, .02, .02, 0x9a4a44, .008, { y: .075, z: -.185 })])], 0, 1.22, 0, this.k);
+    const arm = q => { const a = teil([Q(.16, .28, .18, ob, .06, { y: -.1 })], q * .3, 1.14, 0, this.k), u = teil([Q(.14, .18, .15, b === 'wache' ? sch : ob, .05, { y: -.06 }), Q(.12, .15, .13, ha, .05, { y: -.2 })], 0, -.22, 0, a); return [a, u]; }, bein = q => { const a = teil([Q(.18, .34, .2, ho, .06, { y: -.13 })], q * .11, .66, 0, this.k), u = teil([Q(.16, .24, .18, ho, .05, { y: -.08 }), Q(.19, .17, .27, LEDER, .05, { y: -.26, z: -.03 })], 0, -.3, 0, a); return [a, u]; };
+    [this.aL, this.uL] = arm(-1); [this.aR, this.uR] = arm(1); [this.bL, this.wL] = bein(-1); [this.bR, this.wR] = bein(1);
+  }
+}
+// Gleiche Schnittstelle wie Tier: o, update(), weg()
+export class Bewohner {
+  constructor(r) { this.o = new THREE.Group(); this.hell = [1, 0]; this.neu(r); }
+  neu(r) { if (this.f) { this.o.remove(this.f.o); this.leer(); } this.beruf = r.beruf; this.f = new Mensch(r); this.f.o.rotation.order = 'YXZ'; this.o.add(this.f.o); this.hier = null; this.schlag = this.hieb = 0; }
+  leer() { const G = this.griff?.geometry; this.f.o.traverse(o => { if (o.isMesh && o.geometry !== G) o.geometry.dispose(); }); this.f.m.dispose(); this.griff = null; }
+  weg() { this.leer(); }
+  werkzeug(k) { if (k === this.hier) return; this.hier = k; if (!k) { this.griff = null; return this.f.halte(null); } const g = this.griff = new THREE.Mesh(dingGeo(ID[k]), this.f.m); if (k === 'eintopf') { g.scale.setScalar(.6); g.position.set(0, -.08, -.1); } else g.rotation.set(-1.5, Math.PI / 2, 0); this.f.halte(g); }
+  update(dt, w, licht) {
+    const r = w.bw, z = w.zu, p = this.o.position, f = this.f; if (!r) return; if (r.beruf !== this.beruf) this.neu(r); if (Math.abs(p.x - w.x) + Math.abs(p.z - w.z) > 3 || z === 'schlaeft') p.set(w.x, w.y, w.z); else { const q = 1 - Math.exp(-dt * 20); p.x += (w.x - p.x) * q; p.z += (w.z - p.z) * q; p.y += (w.y - p.y) * q; }
+    const wk = z === 'werkt' || z === 'haut' || (r.beruf === 'wache' && z !== 'schlaeft') || (r.beruf === 'hirte' && z !== 'schlaeft') ? HAND[r.beruf] : null; this.werkzeug(wk || null); this.schlag = z === 'werkt' ? (this.schlag + dt * 1.5) % 1 : 0; if (z === 'haut') this.hieb = (this.hieb + dt / .6) % 1; else this.hieb = 0;
+    this.yaw ??= w.yaw; let d = (w.yaw - this.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; this.yaw += d * (z === 'schlaeft' ? 1 : 1 - Math.exp(-dt * 10)); const red = z === 'redet';
+    f.update(dt, { yaw: this.yaw, kopf: red ? Math.sin(f.zt * 3.1) * .12 : 0, tempo: z === 'schlaeft' ? 0 : w.tempo || 0, boden: z === 'schlaeft' || w.boden !== false, ab: z === 'versteckt', schlag: this.schlag && (this.schlag || .01), hieb: this.hieb || (z === 'haut' ? .01 : 0), baut: 0 });
+    if (red) { const q = Math.sin(f.zt * 2.3 + (r.id || 0) * 2); f.aR.rotation.x = .25 + Math.max(0, q) * .8; f.uR.rotation.x = .6 + Math.max(0, q) * .5; } f.o.rotation.x = z === 'schlaeft' ? Math.PI / 2 : 0;
+    const l = licht(w.x, w.y + 1, w.z), k = 1 - Math.exp(-dt * 10); this.hell = this.hell.map((a, i) => a + (l[i] - a) * k); f.m.uniforms.uOrt.value.set(...this.hell); this.o.rotation.y = 0;
+  }
+}

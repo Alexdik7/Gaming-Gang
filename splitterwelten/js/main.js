@@ -11,10 +11,10 @@ import { U, bildlagen, blockMaterial, wasserMaterial, figurMaterial, Himmel } fr
 import { Figur, ichHand, quader } from './render/figur.js';
 import { Hud } from './ui/hud.js'; import { Menue } from './ui/menue.js'; import { Eingabe } from './ui/eingabe.js';
 import { Herde } from './sim/wesen.js'; import { besteWahl, abnutzen } from './sim/regeln.js'; import { I, AB, dauer, beute, braucht, werkArt } from './data/dinge.js'; import { dingGeo } from './render/dinge.js';
-import { Fenster } from './ui/werk.js'; import { abenteuer } from './abenteuer.js'; import { zusammen } from './netz/zusammen.js'; import { bauen } from './bauen.js'; import { hof } from './hof.js'; import { Bauhilfe } from './ui/bau.js'; import { planStart, planBild, blockBild } from './render/planbild.js'; import { planNetz } from './world/mesh.js';
+import { Fenster } from './ui/werk.js'; import { abenteuer } from './abenteuer.js'; import { zusammen } from './netz/zusammen.js'; import { bauen } from './bauen.js'; import { hof } from './hof.js'; import { dorf } from './dorf.js'; import { Bauhilfe } from './ui/bau.js'; import { planStart, planBild, blockBild } from './render/planbild.js'; import { planNetz } from './world/mesh.js';
 import * as DB from './save.js'; import { ton, musik } from './audio.js';
 const $ = s => document.querySelector(s), opt = DB.opt, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lerp = (a, b, k) => a + (b - a) * k;
-const neuP = () => ({ x: 0, y: 60, z: 0, vx: 0, vy: 0, vz: 0, yaw: .6, pitch: -.1, boden: false, flug: false, beutel: {}, guertel: [0, 0, 0, 0, 0, 0, 0], leben: 20, satt: 20, luft: 1, abnutz: {}, tat: {}, wirk: {}, gold: 0 }), MERK = ['x', 'y', 'z', 'yaw', 'pitch', 'flug', 'beutel', 'guertel', 'leben', 'satt', 'luft', 'abnutz', 'tat', 'wirk', 'gold'];
+const neuP = () => ({ x: 0, y: 60, z: 0, vx: 0, vy: 0, vz: 0, yaw: .6, pitch: -.1, boden: false, flug: false, beutel: {}, guertel: [0, 0, 0, 0, 0, 0, 0], leben: 20, satt: 20, luft: 1, abnutz: {}, tat: {}, wirk: {}, gold: 0, buch: { r: {}, n: 0, z: null } }), MERK = ['x', 'y', 'z', 'yaw', 'pitch', 'flug', 'beutel', 'guertel', 'leben', 'satt', 'luft', 'abnutz', 'tat', 'wirk', 'gold', 'buch'];
 
 class Spiel {
   constructor() {
@@ -48,11 +48,11 @@ class Spiel {
   optNeu() { U.uSchAn.value = opt.schatten ? 1 : 0; const r = SICHT[opt.sicht]; U.uWeit.value = (r + .2) * 16; if (this.welt.m) this.welt.mitte(this.p.x, this.p.z, r); document.body.classList.toggle('kreuz', opt.kreuz); }
   // ---- Welten ----
   kulisse() { this.koEnde(); this.bauWeg(); this.tracht(0); this.an = false; this.w = { saat: 90210, zeit: .07, art: '' }; this.raeumAuf(); this.gen = generator(90210); const s = this.gen.start(); Object.assign(this.p = neuP(), { x: s.x, y: s.y, z: s.z }); this.optNeu(); this.welt.start(90210, [], s.x | 0, s.z | 0, SICHT[opt.sicht]); this.hud.zeig(); this.menue.start(); }
-  erschaffe(name, saat, art) { const s = saat ? (/^\d{1,9}$/.test(saat) ? +saat : textSaat(saat)) : Math.random() * 1e9 | 0, p = neuP(), g = generator(s).start(); Object.assign(p, g); if (art === 'frei') p.guertel = ['ziegel', 'fachwerk', 'schindel', 'linde_br', 'glas', 'laterne', 'marmor'].map(k => ID[k]); return this.laden({ id: 'w' + Date.now().toString(36) + (Math.random() * 1e4 | 0), name, saat: s, art, zeit: .06, p, start: g, zuletzt: Date.now(), tipp: 0 }); }
+  erschaffe(name, saat, art) { const s = saat ? (/^\d{1,9}$/.test(saat) ? +saat : textSaat(saat)) : Math.random() * 1e9 | 0, p = neuP(), g = generator(s).start(); Object.assign(p, g); if (art === 'frei') p.guertel = ['ziegel', 'fachwerk', 'schindel', 'linde_br', 'glas', 'laterne', 'marmor'].map(k => ID[k]); return this.laden({ id: 'w' + Date.now().toString(36) + (Math.random() * 1e4 | 0), name, saat: s, art, zeit: .06, p, start: g, zuletzt: Date.now(), tipp: 0, ohneR: [] }); }
   // e = Änderungen an der Welt; fehlt es, kommen sie aus dem Speicher
   async laden(w, e) {
     $('#start').classList.remove('an'); $('#lade').classList.add('an'); if (!e) { e = []; try { e = await DB.teile(w.id); } catch (f) { console.error(f); } }
-    this.bauWeg(); this.w = w; this.p = { ...neuP(), ...w.p, vx: 0, vy: 0, vz: 0 }; this.gen = generator(w.saat); this.optNeu(); this.welt.start(w.saat, e, Math.floor(this.p.x), Math.floor(this.p.z), SICHT[opt.sicht]); this.camP = null; this.biom = ''; this.teil = []; this.raeumAuf(); this.herde.laden(w.wesen); this.hud.platz = this.frei ? 0 : -1; this.hud.form = 0; this.hud.zeig(); this.handNeu(); this.wartet = true;
+    this.bauWeg(); this.w = w; this.p = { ...neuP(), ...w.p, vx: 0, vy: 0, vz: 0 }; this.gen = generator(w.saat); this.ohneRuinen(w, e); this.gen = generator(w.saat, w.ohneR); this.optNeu(); this.welt.start(w.saat, e, Math.floor(this.p.x), Math.floor(this.p.z), SICHT[opt.sicht], w.ohneR); this.camP = null; this.biom = ''; this.teil = []; this.raeumAuf(); this.herde.laden(w.wesen); this.dorfStart(); this.hud.platz = this.frei ? 0 : -1; this.hud.form = 0; this.hud.zeig(); this.handNeu(); this.wartet = true;
   }
   bereit() { this.wartet = false; $('#lade').classList.remove('an'); document.body.classList.add('spielt'); this.an = true; this.ein.leer(); this.sichern(); this.ab10 = 10; for (const k in this.p.beutel) this.tat(k); if (this.p.leben <= 0) this.aufwachen(); this.tipps(); this.vormalen(); }
   // Bildchen der Möbel nach und nach zeichnen, damit der Beutel sofort aufgeht
@@ -158,5 +158,5 @@ class Spiel {
     const f = t => { requestAnimationFrame(f); if (this.manuell || document.hidden) return; const dt = Math.min(.1, this.letzt ? (t - this.letzt) / 1000 : .016); this.letzt = t; this.zs = (this.zs || 0) + dt; this.zn = (this.zn || 0) + 1; if (this.zs > 1.5) { this.bps = Math.round(this.zn / this.zs); this.zs = this.zn = 0; this.lahm = this.an && this.bps < 42 ? (this.lahm || 0) + 1 : 0; if (this.lahm > 2 && this.mal > .55) { this.mal -= .15; this.lahm = 0; this.groesse(); } } this.schritt(dt); }; requestAnimationFrame(f);
   }
 }
-abenteuer(Spiel); zusammen(Spiel); bauen(Spiel); hof(Spiel); const s = window.SPW = new Spiel(); s.I = I; s.DB = DB; s.ID = ID; s.S = S; s.pack = pack; s.planBild = planBild; s.kulisse(); if (new URLSearchParams(location.search).has('test')) s.manuell = true; s.lauf();
+abenteuer(Spiel); zusammen(Spiel); bauen(Spiel); hof(Spiel); dorf(Spiel); const s = window.SPW = new Spiel(); s.I = I; s.DB = DB; s.ID = ID; s.S = S; s.pack = pack; s.planBild = planBild; s.kulisse(); if (new URLSearchParams(location.search).has('test')) s.manuell = true; s.lauf();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

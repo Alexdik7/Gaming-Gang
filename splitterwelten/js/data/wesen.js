@@ -10,6 +10,7 @@ export const WESEN = {
   splitterling: { name: 'Splitterling', boese: 1, b: .3, hh: .8, leben: 10, geh: 2.4, renn: 4.9, stoss: 3, beute: [['staub', 1, 3]] },
   hohlgaenger: { name: 'Hohlgänger', boese: 1, b: .34, hh: 2.3, leben: 26, geh: 1.5, renn: 3.1, stoss: 6, beute: [['kohle_d', 1, 3], ['eisen_d', 0, 1]] },
   speiling: { name: 'Speiling', boese: 1, b: .36, hh: 1, leben: 14, geh: 2, renn: 3.6, stoss: 3, beute: [['quarz_d', 0, 2], ['staub', 1, 2]] },
+  bewohner: { name: 'Bewohner', mensch: 1, b: .28, hh: 1.75, leben: 20, geh: 2, renn: 4.7, beute: [] },
 };
 // Hof: zahm = so oft füttern, mag = Futter, gibt = [Ding, von, bis, Welttage, Hilfsmittel im Beutel], sattel = [Sitzhöhe über dem Boden, Tempo im Galopp, Sprungkraft]
 export const MAX_TIERE = 12, MAX_BOESE = 7, MAX_ZAHM = 36;

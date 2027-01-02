@@ -40,6 +40,7 @@ export function ton(k, art = 'stein') {
   else if (k === 'krug') for (let i = 0; i < 4; i++) pling(420 + i * 60, .12, .07, 'sine', 620 + i * 60, aus, c.currentTime + i * .13);
   else if (k === 'koch') { for (let i = 0; i < 6; i++) pling(240 + r() * 260, .09, .08, 'sine', 420 + r() * 200, aus, c.currentTime + i * .08); pling(880, .35, .08, 'triangle', 880, hall, c.currentTime + .5); }
   else if (k === 'wirkt') for (const [i, f] of [392, 523, 659, 784].entries()) pling(f, .4, .06, 'sine', f, hall, c.currentTime + i * .07);
+  else if (k === 'seite') { puff(3200 * z, .7, .18, .22, 'bandpass', 1400); setTimeout(() => puff(2400 * z, .8, .1, .14, 'bandpass', 1100), 110); }
   else if (k === 'nein') pling(190, .12, .1, 'triangle', 140);
 }
 let warte = 6, akk = 0; const LAGE = [[0, 7, 14, 16], [-4, 3, 8, 15], [-2, 5, 12, 14], [-7, 0, 9, 16]], LEITER = [0, 2, 4, 7, 9, 12, 14, 16];

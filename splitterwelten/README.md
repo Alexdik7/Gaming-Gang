@@ -1,4 +1,4 @@
-# Splitterwelten v0.5.0
+# Splitterwelten v0.6.0
 
 3D-Blockwelt fürs iPhone im Querformat. Plan und Entscheidungen: `docs/PLAN.md`.
 
@@ -9,14 +9,14 @@
 - `js/render/`: `texturen.js` malt alle Oberflächen, `licht.js` Shader, Himmel, Wasser, Schatten, `figur.js` Hauptfigur, `dinge.js` Modelle und Bildchen aller Dinge, `tiere.js` Aussehen und Bewegung der Wesen (Galerie: `tools/galerie.html`).
 - `js/data/dinge.js`: Dinge ab Nummer 1000, Rezepte, Ofen, Beute, Abbauzeiten. `I(id)` liefert Block oder Ding. `js/data/wesen.js`: Werte der Wesen.
 - `js/sim/regeln.js` Werken, Ofen, Hunger, Abnutzung. `js/sim/wesen.js` `Herde`: Verhalten, Wegsuche, Auftauchen, meldet alles über `ev`. Beides ohne Bild.
-- `js/abenteuer.js`: Methoden fürs Spiel (Leben, Kampf, Tod, Bündel, Türen, Schlaf, `ZIELE`). `js/ui/werk.js`: Beutel, Werken, Ofen, Kiste.
+- `js/abenteuer.js`: Methoden fürs Spiel (Leben, Kampf, Tod, Bündel, Türen, Schlaf). `js/ui/werk.js`: Beutel, Werken, Ofen, Kiste.
 - `js/netz/`: `netz.js` Leitung (PeerJS, Vorsatz `spw-`), `zusammen.js` Zusammenspiel. Der Gastgeber hat die Welt: prüft Blöcke, rechnet Wesen und Öfen, teilt Kisteninhalte aus. Körper, Beutel und Hunger rechnet jeder selbst und gibt den Stand alle 3 s ab (`w.gaeste[gid]`). `this.ko` = null heißt allein. Gäste speichern nichts. `w.code` = fester Raumcode der Welt.
 - `js/ui/`: `eingabe.js` Finger, `hud.js` Gürtel/Beutel/Formen, `menue.js` Fenster. `js/save.js`: IndexedDB `splitterwelten` (`welten`, `teile` = nur Änderungen).
 
 ## Prüfen
 - `node --test splitterwelten/tools/test*.mjs`
-- `TEIL=a|b|c|d|e|f|g|h node splitterwelten/tools/e2e.cjs [Bildordner]` höchstens drei gleichzeitig starten (je unter 1 min, eigener Server)
-- `TEIL=a|b|c node splitterwelten/tools/e2e-mit.cjs [Bildordner]`: zwei bis drei Spieler im selben Browser (`?net=local&als=Name`). Mit `PEER=9100` läuft dasselbe über echtes WebRTC; dafür in einem Hilfsordner `npm i peer` und `npx peerjs --port 9100 --host 127.0.0.1`. Nach Änderungen an der Leitung IMMER auch so prüfen.
+- `TEIL=a|b|c|d|e|f|g|h|i|j node splitterwelten/tools/e2e.cjs [Bildordner]` höchstens drei gleichzeitig starten (je unter 1 min, eigener Server)
+- `TEIL=a|b|c|d node splitterwelten/tools/e2e-mit.cjs [Bildordner]`: zwei bis drei Spieler im selben Browser (`?net=local&als=Name`). Mit `PEER=9100` läuft dasselbe über echtes WebRTC; dafür in einem Hilfsordner `npm i peer` und `npx peerjs --port 9100 --host 127.0.0.1`. Nach Änderungen an der Leitung IMMER auch so prüfen.
 - Adresse mit `?test` hält die Zeit an, `SPW.schritt(.05)` rechnet weiter. Am Rechner: WASD, Maus, 1–7, E Beutel, F Form, V Blick.
 
 ## Stolperfallen
@@ -33,7 +33,7 @@
 - Glieder der Figur: nach vorn ist positives `rotation.x`.
 
 ## Bekannte Grenzen
-v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.5.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
+v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.6.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
 
 ## Bau-Paket (v0.4.0)
 - Eine Zelle ist weiter EINE Zahl (Stoff | Form | Lage). 15 Formen in `FORMEN`, Möbel sind Stoffe mit `art: 'modell'`: Kästen `modell`, Halt `an` ('wand', 'decke', 'boden'), Benutzen `nutz` ('sitz', 'kiste', 'matte', 'klappe', 'tuer'), zweite Hälfte `paar`. Zweiteiliges immer über `partner(v)` setzen, räumen und prüfen, nie mit festen Kennungen.
@@ -52,3 +52,12 @@ v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.5.0 dort noch u
 - Wirkungen `p.wirk` (Sekunden je Art) und `p.gold` stehen an drei Stellen: `neuP`, `MERK`, `koMein`.
 - Bilder, die nur in Möbelkästen vorkommen, meldet `blocks.js` am Ende an, sonst zeigt die Karte ein falsches Bild.
 - Der Tipp, der ein Fenster öffnet, darf es nicht gleich schließen: `menue.drauf` zählt erst ab der nächsten Berührung.
+
+## Dorf und Buch (v0.6.0)
+- Aufgaben, Kapitel und Seiten stehen in `js/data/buch.js`, Leute, Berufe, Sprüche, Waren und Funde in `js/data/dorf.js`. Regeln ohne Bild `js/sim/dorf.js` (`hausPruef`, `DorfLeute` als Teil der `Herde`), Ablauf `js/dorf.js`, Fenster `js/ui/dorf.js`, Aussehen `js/render/bewohner.js`, Prüfung `tools/test5.mjs`, e2e `TEIL=i` (Dorf) und `j` (Buch, Ruinen), zu zweit `TEIL=d`.
+- Ein Haus zählt, wenn es dicht ist, Tür, Licht und Platz hat (`hausPruef`). Das Bett wird am Tag freigegeben, danach zieht jemand ein. Höchstens zehn Bewohner.
+- Dorf nur über `spiel.dorf(m)` ändern, der Gastgeber prüft in `dorfTun` und meldet mit `dorfMeld`. Arbeit landet immer in der Kiste am Haus (`inKiste`). `w.dorf = { b: Bewohner, p: freie Betten, nr }`, am Wesen heißt der Eintrag `w.bw`.
+- Bewohner sterben nie (`treffer` lässt sie weglaufen), Nicht-Wachen verstecken sich im Haus. Herzsteine (`w.herz`) halten Nachtwesen 29 Felder weit ab.
+- **Ereignisse der `Herde` und Nachrichten im Netz teilen sich das Feld `t`:** Neue Ereignisse dürfen nie heißen wie eine Nachricht (`dorf`, `leute`, `tier`, `plan`, `b`, `w` …). „dorf“ hatte beim Gast den ganzen Dorfstand gelöscht.
+- Ruinen: `gen.ruine(gx, gz)` im Raster von acht Kartenteilen, vier Arten. In bestehenden Welten bleiben bebaute Gegenden frei (`w.ohneR`, einmal beim ersten Laden ermittelt).
+- Jeder Spieler hat sein eigenes Buch (`p.buch`: `t` erledigt, `n` Seiten, `z` angeheftet). Alte Spielstände bekommen Erledigtes still abgehakt, ohne Lohn.
