@@ -1,11 +1,14 @@
 // Anzeige im Spiel: Gürtel, Beutel, Bauform-Wahl, Meldungen
 import { S, FORMEN, GRUPPEN, koerper, pack, TEX } from '../data/blocks.js';
+import { I, AB } from '../data/dinge.js';
 import { bild, G } from '../render/texturen.js';
+import { dingBild } from '../render/dinge.js';
 import { ton } from '../audio.js';
 const $ = s => document.querySelector(s), cache = {};
 // Bildchen: schräg gezeichneter Block in der gewählten Form
+let R; export const bildVon = (id, f = 0) => id >= AB ? dingBild(R, id) : symbol(id, f);
 export function symbol(m, f = 0) {
-  const k = m + ':' + f; if (cache[k]) return cache[k]; const s = S[m], c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  f = S[m].nurForm || f; const k = m + ':' + f; if (cache[k]) return cache[k]; const s = S[m], c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   const flach = (t, h) => { const q = document.createElement('canvas'); q.width = q.height = G; const y = q.getContext('2d'), d = y.createImageData(G, G), b = bild(TEX[t]); for (let i = 0; i < b.length; i += 4) { const g = b[i + 3] > 100 && b[i + 3] < 230, W = g ? [.5, .7, .36] : [1, 1, 1]; for (let j = 0; j < 3; j++) d.data[i + j] = b[i + j] * W[j] * h; d.data[i + 3] = b[i + 3] > 90 ? 255 : 0; } y.putImageData(d, 0, 0); return q; };
   if (s.art === 'kraut') { x.drawImage(flach(s.t[1], 1), 12, 10, 72, 76); return cache[k] = c.toDataURL(); }
   const P = (a, b, d) => [48 + (a - d) * 2.55, 46 + (a + d) * 1.32 - (b - 8) * 2.85 - 20], T = [flach(s.t[0], 1.08), flach(s.t[1], .9), flach(s.t[1], .7)];
@@ -17,27 +20,29 @@ export function symbol(m, f = 0) {
 }
 export class Hud {
   constructor(spiel) {
-    this.s = spiel; this.platz = 0; this.form = 0; this.gr = 'alle';
-    $('#guertel').addEventListener('pointerdown', e => { const b = e.target.closest('[data-i]'); if (b) this.waehl(+b.dataset.i); }); $('#kBeutel').onclick = () => this.beutel(); $('#kForm').onclick = () => this.formen(); $('#kBlick').onclick = () => spiel.blick(); $('#kPause').onclick = () => spiel.menue.pause();
+    R = spiel.r; this.s = spiel; this.platz = -1; this.form = 0; this.gr = 'alle';
+    $('#guertel').addEventListener('pointerdown', e => { const b = e.target.closest('[data-i]'); if (b) this.waehl(+b.dataset.i); }); $('#kBeutel').onclick = () => spiel.fenster.beutel(); $('#ziel').onclick = () => spiel.zielTipp(); $('#kForm').onclick = () => this.formen(); $('#kBlick').onclick = () => spiel.blick(); $('#kPause').onclick = () => spiel.menue.pause();
     $('#formen').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { this.form = +b.dataset.f; ton('tipp'); this.formen(false); this.zeig(); spiel.formNeu(); } });
   }
-  get stoff() { return this.s.p.guertel[this.platz] || 0; }
+  get wahl() { const id = this.s.p.guertel[this.platz] || 0; return id && this.menge(id) ? id : 0; } // was wirklich in der Hand liegt, 0 = leere Hand
+  get stoff() { const id = this.s.p.guertel[this.platz] || 0; return id < AB ? id : 0; }
+  get ding() { const id = this.wahl; return id >= AB ? I(id) : null; }
   menge(m) { return this.s.frei ? Infinity : this.s.p.beutel[m] || 0; }
-  nimm(m) { const p = this.s.p; if (this.s.frei) return; p.beutel[m] = (p.beutel[m] || 0) + 1; if (!p.guertel.includes(m)) { const i = p.guertel.findIndex(q => !q || !p.beutel[q]); if (i >= 0) p.guertel[i] = m; } this.zeig(m); this.s.handNeu(); }
-  waehl(i) { this.platz = i; ton('tipp'); this.zeig(); this.s.handNeu(); const m = this.stoff; if (m) this.name(S[m].name); }
-  weiter(d) { this.waehl((this.platz + d + 7) % 7); }
+  // Neues wandert in einen freien Platz; die leere Hand bleibt leer, solange anderswo Platz ist
+  nimm(m, n = 1) { const p = this.s.p; if (this.s.frei) return; p.beutel[m] = (p.beutel[m] || 0) + n; this.s.tat(m); if (!p.guertel.includes(m) && I(m).gr !== 'roh') { let i = p.guertel.findIndex((q, j) => j !== this.platz && !q); if (i < 0) i = p.guertel.findIndex((q, j) => j !== this.platz && !p.beutel[q]); if (i >= 0) p.guertel[i] = m; } this.zeig(m); this.s.handNeu(); }
+  waehl(i, fest) { this.platz = i === this.platz && !fest ? -1 : i; ton('tipp'); this.zeig(); this.s.handNeu(); const m = this.wahl; this.name(m ? I(m).name : this.platz < 0 ? 'Leere Hand' : ''); }
+  weiter(d) { this.waehl((this.platz + d + 7) % 7, 1); }
   name(t) { const n = $('#name'); n.textContent = t; n.classList.remove('an'); void n.offsetWidth; n.classList.add('an'); }
   sag(t, lang = 3200) { const m = $('#meldung'); m.textContent = t; m.classList.add('an'); clearTimeout(this.mt); this.mt = setTimeout(() => m.classList.remove('an'), lang); }
   ort(n) { const o = $('#ort'); o.textContent = n; o.classList.remove('an'); void o.offsetWidth; o.classList.add('an'); }
   zeig(puls) {
-    const p = this.s.p; $('#guertel').innerHTML = p.guertel.map((m, i) => { const n = m ? this.menge(m) : 0; return `<button class="pl${i === this.platz ? ' an' : ''}${m && m === puls ? ' puls' : ''}${m && !n ? ' leer' : ''}" data-i="${i}" aria-label="${m ? S[m].name : 'leer'}">${m ? `<img src="${symbol(m, S[m].form && i === this.platz ? this.form : 0)}" alt="">${n === Infinity ? '' : `<b>${n}</b>`}` : ''}</button>`; }).join('');
-    const m = this.stoff && S[this.stoff].form ? this.stoff : 2; $('#kForm').innerHTML = `<img src="${symbol(m, this.form)}" alt=""><small>${FORMEN[this.form][1]}</small>`; $('#kBau').classList.toggle('matt', !this.stoff || !this.menge(this.stoff));
+    const p = this.s.p; $('#guertel').innerHTML = p.guertel.map((m, i) => { const n = m ? this.menge(m) : 0; return `<button class="pl${i === this.platz ? ' an' : ''}${m && m === puls ? ' puls' : ''}${m && !n ? ' leer' : ''}" data-i="${i}" aria-label="${m ? I(m).name : 'leer'}">${m ? `<img src="${bildVon(m, I(m).form && i === this.platz ? this.form : 0)}" alt="">${n === Infinity || I(m).wz ? '' : `<b>${n}</b>`}${this.haelt(m)}` : ''}</button>`; }).join('');
+    const m = this.stoff && S[this.stoff].form ? this.stoff : 2; $('#kForm').innerHTML = `<img src="${symbol(m, this.form)}" alt=""><small>${FORMEN[this.form][1]}</small>`; $('#kForm').classList.toggle('matt', !(this.stoff && S[this.stoff].form));
   }
   formen(an = !$('#formen').classList.contains('an')) { const e = $('#formen'); e.classList.toggle('an', an); if (an) { const m = this.stoff && S[this.stoff].form ? this.stoff : 2; e.innerHTML = FORMEN.map(([, n], f) => `<button data-f="${f}" class="${f === this.form ? 'an' : ''}"><img src="${symbol(m, f)}" alt=""><small>${n}</small></button>`).join(''); } }
-  beutel() {
-    this.formen(false); const p = this.s.p, M = this.s.menue, frei = this.s.frei, alle = S.slice(1).filter(s => s.gr && (frei || p.beutel[s.id] > 0)), gr = Object.entries(GRUPPEN).filter(([k]) => alle.some(s => s.gr === k)); if (this.gr !== 'alle' && !gr.some(g => g[0] === this.gr)) this.gr = 'alle';
-    M.fenster('beutel', `<h2>Beutel</h2><p class="klein">${alle.length ? 'Antippen legt den Baustoff auf den markierten Platz im Gürtel.' : 'Noch leer. Bau etwas ab, dann landet es hier.'}</p><div class="reiter">${[['alle', 'Alle'], ...gr].map(([k, n]) => `<button data-g="${k}" class="${k === this.gr ? 'an' : ''}">${n}</button>`).join('')}</div><div class="gitter">${alle.filter(s => this.gr === 'alle' || s.gr === this.gr).map(s => `<button data-m="${s.id}" class="${p.guertel.includes(s.id) ? 'im' : ''}"><img src="${symbol(s.id)}" alt=""><small>${s.name}</small>${frei ? '' : `<b>${p.beutel[s.id]}</b>`}</button>`).join('')}</div>`, e => {
-      const g = e.target.closest('[data-g]'), m = e.target.closest('[data-m]'); if (g) { this.gr = g.dataset.g; ton('tipp'); this.beutel(); } if (m) { const id = +m.dataset.m, j = p.guertel.indexOf(id); if (j >= 0) p.guertel[j] = p.guertel[this.platz]; p.guertel[this.platz] = id; this.waehl(this.platz); M.zu(); }
-    });
-  }
+  haelt(m) { const d = I(m), a = this.s.p.abnutz?.[m]; return d.wz && a != null ? `<i class="ab" style="--v:${Math.round(a / d.haelt * 100)}%"></i>` : ''; }
+  // Herzen, Hunger, Luft
+  leib() { const p = this.s.p, k = [Math.ceil(p.leben), Math.ceil(p.satt), Math.ceil(p.luft * 10), this.s.frei].join(); if (k === this.lk) return; this.lk = k; $('#leib').style.display = this.s.frei ? 'none' : ''; for (const [n, v] of [['herz', p.leben], ['satt', p.satt], ['luft', p.luft * 20]]) { const e = $('#' + n); e.style.setProperty('--v', Math.ceil(v) * 5 + '%'); e.setAttribute('aria-label', `${{ herz: 'Leben', satt: 'Hunger', luft: 'Luft' }[n]} ${Math.ceil(v)} von 20`); } $('#luft').classList.toggle('an', p.luft < .97); $('#herz').classList.toggle('knapp', p.leben <= 6); $('#satt').classList.toggle('knapp', p.satt <= 4); }
+  gegner(w, name, voll) { const g = $('#gegner'); g.classList.add('an'); g.innerHTML = `<b>${name}</b><i style="--v:${Math.max(0, w.leben / voll * 100)}%"></i>`; clearTimeout(this.gt); this.gt = setTimeout(() => g.classList.remove('an'), 2600); }
+  knopf(bau, ab) { const k = bau + '|' + ab; if (k === this.kk) return; this.kk = k; $('#kBau small').textContent = bau; $('#kAb small').textContent = ab; $('#kBau').classList.toggle('matt', !bau || (bau === 'Bauen' && !(this.stoff && this.menge(this.stoff)))); $('#kBau').setAttribute('aria-label', bau); $('#kAb').setAttribute('aria-label', ab); $('#kAb').classList.toggle('kampf', ab === 'Angreifen'); }
 }

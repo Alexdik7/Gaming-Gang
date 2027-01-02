@@ -11,11 +11,6 @@ export function quader(w, h, d, f, r = .03, { x = 0, y = 0, z = 0, glut = 0, obe
 export function zusammen(l) { const g = new THREE.BufferGeometry(); for (const [k, s] of [['position', 3], ['normal', 3], ['farbe', 3], ['glut', 1]]) { const a = new Float32Array(l.reduce((n, q) => n + q.attributes[k].array.length, 0)); let o = 0; for (const q of l) { a.set(q.attributes[k].array, o); o += q.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, s)); } return g; }
 export const TRACHT = [{ m: 0x2f6f73, s: 0xf0a03c }, { m: 0x8a3f4e, s: 0xf1d9a0 }, { m: 0x4d5a9c, s: 0x8fe0d0 }, { m: 0x6a7a3a, s: 0xe8724a }];
 const HAUT = 0xe0ab86, DUNK = 0x3a2f38, LEDER = 0x7a5238;
-export function werkzeug() { // Splitterhacke: gebogener Stiel, Kristallklinge
-  const t = []; for (let i = 0; i < 6; i++) t.push(quader(.05, .14, .05, i === 1 || i === 2 ? 0x4b3a5c : 0x8b6238, .02, { y: -.12 + i * .125, x: Math.sin(i * .5) * .025 }));
-  for (const [x, y, w, h, f] of [[0, .6, .13, .12, 0x4a4658], [.13, .6, .17, .1, 0x7ff0e6], [.26, .565, .13, .075, 0xa9f8f0], [.35, .51, .08, .06, 0xe6fbff], [-.12, .62, .13, .13, 0x8f7bff], [-.2, .6, .07, .09, 0xb9adff]]) t.push(quader(w, h, .07, f, .02, { x, y, glut: f > 0x700000 ? .22 : 0 }));
-  return zusammen(t);
-}
 export class Figur {
   constructor(nr = 0) {
     const T = TRACHT[nr % 4], m = this.m = figurMaterial(), o = this.o = new THREE.Group(), teil = (l, x, y, z, in_ = o) => { const g = new THREE.Group(), n = new THREE.Mesh(zusammen(l), m); n.layers.enable(1); g.position.set(x, y, z); g.add(n); in_.add(g); return g; };
@@ -41,6 +36,7 @@ export class Figur {
     else { v(this.bL, -s * .85 * g - (z.ab ? .5 : 0)); v(this.bR, s * .85 * g - (z.ab ? .5 : 0)); v(this.wL, Math.max(0, c) * 1.1 * g + (z.ab ? .8 : .03)); v(this.wR, Math.max(0, -c) * 1.1 * g + (z.ab ? .8 : .03)); v(this.aL, s * .7 * g + at * .03, 0, -.08 - at * .015); v(this.aR, -s * .7 * g - .12, 0, .08 + at * .015); v(this.uL, -.25 - g * .5); v(this.uR, -.35 - g * .4); }
     this.rumpf.rotation.y = s * .09 * g; this.rumpf.scale.y = 1 + at * .008;
     if (z.schlag > 0) { const t = z.schlag, a = t < .38 ? -2.5 * (t / .38) : -2.5 + 2.1 * Math.min(1, (t - .38) / .2); this.aR.rotation.set(.2 - a, .25, .1); this.uR.rotation.x = .5 + (t < .38 ? .5 * t : -.1); this.rumpf.rotation.y = .28 * (t < .38 ? t / .38 : 1 - (t - .38) * 2.4); this.k.rotation.x -= t > .38 ? .1 : -.04; }
+    if (z.hieb > 0) { const t = z.hieb, q = t < .3 ? t / .3 : 1 - Math.min(1, (t - .3) / .25), n = t < .3 ? 0 : Math.min(1, (t - .3) / .25) * (1 - Math.max(0, t - .7) / .3); this.aR.rotation.set(2.3 * q + 1.1 * n, .5 * q - .9 * n, .7 * q - .5 * n); this.uR.rotation.x = .5 * q + .15; this.rumpf.rotation.y = -.45 * q + .5 * n; this.k.rotation.x -= n * .12; }
     if (z.baut > 0) { const q = Math.sin(z.baut * Math.PI); this.aR.rotation.x = .3 + q * 1.2; this.uR.rotation.x = .2; this.rumpf.rotation.y = q * .2; }
   }
 }

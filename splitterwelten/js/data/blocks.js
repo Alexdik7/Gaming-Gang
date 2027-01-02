@@ -59,7 +59,17 @@ neu('laterne', 'Laternenblock', 'laterne', { hart: .6, ton: 'glas', licht: 15, g
 for (const [k, n] of [['weiss', 'Weißer'], ['grau', 'Grauer'], ['schwarz', 'Schwarzer'], ['rot', 'Roter'], ['orange', 'Oranger'], ['gelb', 'Gelber'], ['gruen', 'Grüner'], ['tuerkis', 'Türkiser'], ['blau', 'Blauer'], ['lila', 'Lila'], ['rosa', 'Rosa'], ['braun', 'Brauner']])
   neu('putz_' + k, n + ' Putz', 'putz_' + k, { hart: 1.1, gr: 'farbe' });
 
-export const GRUPPEN = { natur: 'Natur', stein: 'Stein', holz: 'Holz', erz: 'Erze', pflanze: 'Pflanzen', bau: 'Bauen', farbe: 'Farben' };
+// Benutzbares (v0.2): nurForm = feste Bauform, nutz = was beim Antippen geschieht, bleibt = wird beim Bauen nicht ersetzt
+neu('werktisch', 'Werktisch', 'werk_o werk_s br_linde', { ...holz, gr: 'bau', form: 0, nutz: 'tisch' });
+neu('ofen', 'Ofen', 'ofen_o ofen_s ofen_o', { hart: 1.7, gr: 'bau', form: 0, nutz: 'ofen' });
+neu('ofen_an', 'Ofen', 'ofen_o ofen_h ofen_o', { hart: 1.7, gr: '', form: 0, nutz: 'ofen', gibt: 'ofen', licht: 12, glut: 90 });
+neu('kiste', 'Kiste', 'kiste_o kiste_s kiste_o', { ...holz, gr: 'bau', form: 0, nutz: 'kiste' });
+neu('fackel', 'Fackel', 'k_fackel', { ...kraut, ton: 'holz', gr: 'bau', licht: 14, bleibt: 1, starr: 1 });
+neu('matte', 'Schlafmatte', 'matte matte_s br_linde', { ...holz, ton: 'laub', hart: .5, gr: 'bau', form: 0, nurForm: 1, nutz: 'matte' });
+neu('tuer_u', 'Holztür', 'br_linde tuer_u br_linde', { ...holz, gr: 'bau', form: 0, nurForm: 5, nutz: 'tuer' });
+neu('tuer_o', 'Holztür', 'br_linde tuer_o br_linde', { ...holz, gr: '', form: 0, nurForm: 5, nutz: 'tuer', gibt: 'tuer_u' });
+
+export const GRUPPEN = { natur: 'Natur', stein: 'Stein', holz: 'Holz', erz: 'Erze', pflanze: 'Pflanzen', bau: 'Bauen', farbe: 'Farben', werk: 'Werkzeug', roh: 'Material', essen: 'Essen' };
 // Bauformen: jeder Baustoff kann jede Form
 export const FORMEN = [
   ['block', 'Block'], ['platte', 'Platte'], ['schraege', 'Schräge'], ['treppe', 'Treppe'], ['saeule', 'Säule'], ['wand', 'Wandplatte'], ['klein', 'Kleiner Würfel'],
@@ -83,4 +93,4 @@ const KRAUT = [[3, 0, 3, 13, 12, 13]];
 export const griff = v => S[stoff(v)].art === 'kraut' ? KRAUT : koerper(v);   // was man antippen kann
 export const fest = v => { const m = v & 511; return m > 0 && S[m].art !== 'kraut' && S[m].art !== 'wasser'; };
 export const dicht = v => v > 0 && v < 512 && S[v].art === 'voll';           // lässt kein Licht durch
-export const ersetzbar = v => v === 0 || S[v & 511].art === 'kraut' || S[v & 511].art === 'wasser';
+export const ersetzbar = v => v === 0 || (S[v & 511].art === 'kraut' && !S[v & 511].bleibt) || S[v & 511].art === 'wasser';

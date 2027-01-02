@@ -1,29 +1,30 @@
 // Bewegung, Zusammenstöße, Zielen und Bauplatz – reine Rechnung, ohne Bild
 import { SP, H } from '../config.js';
 import { koerper, griff, fest, pack, stoff, form, lage, ersetzbar, S, ID } from '../data/blocks.js';
-const E = 1e-4;
+const E = 1e-4; let KB = SP.b, KH = SP.h; const mass = p => { KB = p.b || SP.b; KH = p.hh || SP.h; }; // Maße dessen, der sich gerade bewegt
 function kisten(hol, x0, y0, z0, x1, y1, z1, aus) {
   aus.length = 0;
   for (let y = Math.floor(y0); y <= Math.floor(y1); y++) for (let z = Math.floor(z0); z <= Math.floor(z1); z++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) { const v = hol(x, y, z); if (fest(v)) for (const b of koerper(v)) aus.push([x + b[0] / 16, y + b[1] / 16, z + b[2] / 16, x + b[3] / 16, y + b[4] / 16, z + b[5] / 16]); }
   return aus;
 }
 const tmp = [];
-const trifft = (hol, x, y, z) => { const b = SP.b - E; for (const k of kisten(hol, x - b, y, z - b, x + b, y + SP.h, z + b, tmp)) if (x + b > k[0] && x - b < k[3] && y + SP.h > k[1] + E && y < k[4] - E && z + b > k[2] && z - b < k[5]) return true; return false; };
+const trifft = (hol, x, y, z) => { const b = KB - E; for (const k of kisten(hol, x - b, y, z - b, x + b, y + KH, z + b, tmp)) if (x + b > k[0] && x - b < k[3] && y + KH > k[1] + E && y < k[4] - E && z + b > k[2] && z - b < k[5]) return true; return false; };
 function schieb(hol, p, a, d) {                    // eine Achse bewegen, liefert true bei Anstoß
-  const b = SP.b, lo = [p.x - b, p.y, p.z - b], hi = [p.x + b, p.y + SP.h, p.z + b], l = lo.slice(), h = hi.slice(); if (d < 0) l[a] += d; else h[a] += d;
+  const b = KB, lo = [p.x - b, p.y, p.z - b], hi = [p.x + b, p.y + KH, p.z + b], l = lo.slice(), h = hi.slice(); if (d < 0) l[a] += d; else h[a] += d;
   let w = d; for (const k of kisten(hol, ...l, ...h, tmp)) { let ok = true; for (let i = 0; i < 3; i++) if (i !== a && (hi[i] <= k[i] + E || lo[i] >= k[i + 3] - E)) { ok = false; break; } if (!ok) continue;
     if (d > 0 && k[a] >= hi[a] - E * 2) w = Math.min(w, k[a] - hi[a]); else if (d < 0 && k[a + 3] <= lo[a] + E * 2) w = Math.max(w, k[a + 3] - lo[a]); }
   p['xyz'[a]] += w; return Math.abs(w - d) > 1e-7;
 }
-export const passt = (hol, x, y, z) => !trifft(hol, x, y, z);
+export const passt = (hol, x, y, z, k = {}) => { mass(k); return !trifft(hol, x, y, z); };
 // p: x y z vx vy vz boden, e: { x, z } Wunschrichtung (Welt), sprung, ab, flug, lauf, auto
 export function bewege(hol, p, e, dt) {
+  mass(p);
   const inW = S[stoff(hol(Math.floor(p.x), Math.floor(p.y + .7), Math.floor(p.z)))]?.art === 'wasser'; p.nass = inW;
-  const n = Math.hypot(e.x, e.z), v = p.flug ? SP.flug * (e.lauf ? 1.7 : 1) : inW ? SP.schwimm : e.ab && p.boden ? SP.schleich : e.lauf ? SP.lauf : SP.geh;
+  const n = Math.hypot(e.x, e.z), v = e.v ? (inW ? Math.min(e.v, 2) : e.v) : p.flug ? SP.flug * (e.lauf ? 1.7 : 1) : inW ? SP.schwimm : e.ab && p.boden ? SP.schleich : e.lauf ? SP.lauf : SP.geh;
   const zx = n ? e.x * v : 0, zz = n ? e.z * v : 0, k = 1 - Math.exp(-dt * (p.flug ? 7 : p.boden ? 14 : inW ? 5 : 4)); p.vx += (zx - p.vx) * k; p.vz += (zz - p.vz) * k;
   if (p.flug) p.vy += ((e.sprung ? 8 : e.ab ? -8 : 0) - p.vy) * (1 - Math.exp(-dt * 9));
   else if (inW) { p.vy += ((e.sprung ? 3.6 : e.ab ? -3.2 : -.9) - p.vy) * (1 - Math.exp(-dt * 5)); }
-  else { p.vy = Math.max(-42, p.vy - SP.g * dt); if (e.sprung && p.boden) { p.vy = SP.sprung; p.boden = false; p.sprang = 1; } }
+  else { p.vy = Math.max(-42, p.vy - SP.g * dt); if (e.sprung && p.boden) { p.vy = e.satz || SP.sprung; p.boden = false; p.sprang = 1; } }
   const war = p.boden, vy0 = p.vy, x0 = p.x, z0 = p.z, y0 = p.y;
   // Schleichen: nicht über Kanten fallen (wichtig beim Bauen)
   const kante = e.ab && war && !p.flug && !inW;
@@ -54,15 +55,16 @@ export function strahl(hol, o, d, max) {
 }
 // Wohin und in welcher Lage der Block kommt. blick: 0 +x, 1 +z, 2 −x, 3 −z
 export function bauplatz(hol, t, m, f, blick) {
-  if (!t) return null; let { x, y, z, n, p } = t; const s = S[m]; if (!s.form) f = 0;
-  if (f === 1 && stoff(t.v) === m && form(t.v) === 1 && ((n[1] === 1 && lage(t.v) === 0) || (n[1] === -1 && lage(t.v) === 1))) return { x, y, z, v: m }; // zwei Platten = voller Block
+  if (!t) return null; let { x, y, z, n, p } = t; const s = S[m]; if (!s.form) f = s.nurForm || 0;
+  if (f === 1 && s.form && stoff(t.v) === m && form(t.v) === 1 && ((n[1] === 1 && lage(t.v) === 0) || (n[1] === -1 && lage(t.v) === 1))) return { x, y, z, v: m }; // zwei Platten = voller Block
   if (!(ersetzbar(t.v) && t.v)) { x += n[0]; y += n[1]; z += n[2]; } if (y < 1 || y >= H) return null; if (!ersetzbar(hol(x, y, z))) return null;
   const q = p.map((a, i) => Math.min(.999, Math.max(0, n[i] ? (n[i] > 0 ? 0 : .999) : a))), oben = n[1] < 0 || (n[1] === 0 && q[1] > .5);
   let l = 0;
   if (f === 1) l = oben ? 1 : 0; else if (f === 2 || f === 3) l = blick | (oben ? 4 : 0); else if (f === 4) l = n[0] ? 1 : n[2] ? 2 : 0;
   else if (f === 5) { if (n[0]) l = n[0] > 0 ? 2 : 0; else if (n[2]) l = n[2] > 0 ? 3 : 1; else { const a = [1 - q[0], 1 - q[2], q[0], q[2]]; l = a.indexOf(Math.min(...a)); } }
   else if (f === 6) l = (q[0] > .5 ? 1 : 0) | (q[1] > .5 ? 2 : 0) | (q[2] > .5 ? 4 : 0);
-  if (s.art === 'kraut' && !fest(hol(x, y - 1, z))) return null;
+  if ((s.art === 'kraut' || s.nurForm) && !fest(hol(x, y - 1, z))) return null; if (s.nurForm === 1) l = 0;
+  if (s.nurForm === 5) { if (y + 1 >= H || !ersetzbar(hol(x, y + 1, z))) return null; l = blick + 2 & 3; }
   return { x, y, z, v: pack(m, f, l) };
 }
 export const imWeg = (p, b) => fest(b.v) && koerper(b.v).some(k => p.x + SP.b > b.x + k[0] / 16 && p.x - SP.b < b.x + k[3] / 16 && p.z + SP.b > b.z + k[2] / 16 && p.z - SP.b < b.z + k[5] / 16 && p.y + SP.h > b.y + k[1] / 16 && p.y < b.y + k[4] / 16 - .01);

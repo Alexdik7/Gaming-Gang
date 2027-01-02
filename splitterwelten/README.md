@@ -1,4 +1,4 @@
-# Splitterwelten v0.1.0
+# Splitterwelten v0.2.0
 
 3D-Blockwelt fürs iPhone im Querformat. Plan und Entscheidungen: `docs/PLAN.md`.
 
@@ -6,15 +6,21 @@
 - `js/data/blocks.js`: Baustoffe (`neu(...)`) und Bauformen. Ein Feld ist EINE Zahl: Stoff (9 Bit), Form (4), Lage (3). Jeder Stoff kann jede Form. Neue Stoffe nur ans ENDE hängen, sonst stimmen gespeicherte Welten nicht mehr.
 - `js/world/`: `gen.js` Gelände aus dem Startwert, `mesh.js` Licht und Netz, `worker.js` rechnet beides nebenher, `welt.js` Kopie im Spiel. Ändern nur über `welt.setz([[x, y, z, wert]])` (später der Befehl fürs Zusammenspiel).
 - `js/sim/koerper.js`: Laufen, Zielen, Bauplatz, Folgen – ohne Bild, daher testbar.
-- `js/render/`: `texturen.js` malt alle Oberflächen, `licht.js` Shader, Himmel, Wasser, Schatten, `figur.js` Hauptfigur und Hacke.
+- `js/render/`: `texturen.js` malt alle Oberflächen, `licht.js` Shader, Himmel, Wasser, Schatten, `figur.js` Hauptfigur, `dinge.js` Modelle und Bildchen aller Dinge, `tiere.js` Aussehen und Bewegung der Wesen (Galerie: `tools/galerie.html`).
+- `js/data/dinge.js`: Dinge ab Nummer 1000, Rezepte, Ofen, Beute, Abbauzeiten. `I(id)` liefert Block oder Ding. `js/data/wesen.js`: Werte der Wesen.
+- `js/sim/regeln.js` Werken, Ofen, Hunger, Abnutzung. `js/sim/wesen.js` `Herde`: Verhalten, Wegsuche, Auftauchen, meldet alles über `ev`. Beides ohne Bild.
+- `js/abenteuer.js`: Methoden fürs Spiel (Leben, Kampf, Tod, Bündel, Türen, Schlaf, `ZIELE`). `js/ui/werk.js`: Beutel, Werken, Ofen, Kiste.
 - `js/ui/`: `eingabe.js` Finger, `hud.js` Gürtel/Beutel/Formen, `menue.js` Fenster. `js/save.js`: IndexedDB `splitterwelten` (`welten`, `teile` = nur Änderungen).
 
 ## Prüfen
-- `node --test splitterwelten/tools/test.mjs`
-- `TEIL=a|b|c node splitterwelten/tools/e2e.cjs [Bildordner]` gleichzeitig starten (je unter 1 min, eigener Server)
+- `node --test splitterwelten/tools/test.mjs splitterwelten/tools/test2.mjs`
+- `TEIL=a|b|c|d|e node splitterwelten/tools/e2e.cjs [Bildordner]` gleichzeitig starten (je unter 1 min, eigener Server)
 - Adresse mit `?test` hält die Zeit an, `SPW.schritt(.05)` rechnet weiter. Am Rechner: WASD, Maus, 1–7, E Beutel, F Form, V Blick.
 
 ## Stolperfallen
+- In der Hand liegt nur, was gewählt ist (`hud.platz = -1` = leere Hand, Wunsch des Nutzers). Werkzeug erscheint nur während der Arbeit von selbst.
+- Dinge in `D` nur ans ENDE hängen, `p.weg` gehört dem Körper (Wegsuche heißt `w.pfad`).
+- Türen sind zwei Felder (`tuer_u`, `tuer_o`), offen = Lage mit Bit 4.
 - `CACHE` in `sw.js` bei jeder Änderung erhöhen, neue Dateien in `FILES`.
 - Änderungen am Generator verändern auch bestehende Welten an unberührten Stellen.
 - Zielen nie mit der wackelnden Kamera rechnen (`ziel()`), sonst springt das Ziel beim Abbauen.
@@ -22,4 +28,4 @@
 - Glieder der Figur: nach vorn ist positives `rotation.x`.
 
 ## Bekannte Grenzen
-Nie auf einem echten iPhone gemessen. Wasser fließt nur einfach nach. Noch kein Werktisch, keine Wesen, kein Schaden.
+v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 mit Wesen dort noch ungetestet. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.

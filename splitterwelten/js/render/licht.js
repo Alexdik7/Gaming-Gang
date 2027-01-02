@@ -43,8 +43,8 @@ export function wasserMaterial() {
 }
 // Figuren und lose Dinge: Farbe je Ecke, Licht des Standorts
 export function figurMaterial() {
-  return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...U, uOrt: { value: new THREE.Vector2(1, 0) } }, vertexShader: `attribute vec3 farbe; attribute float glut; varying vec3 vW,vN,vF; varying float vG; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vF=farbe; vG=glut; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `out vec4 o; uniform vec2 uOrt; varying vec3 vW,vN,vF; varying float vG; ${GL} void main(){ vec3 n=normalize(vN); vec3 c=vF*vF; vec3 l=beleuchte(c,n,vW,uOrt.x,uOrt.y,.85+.15*n.y); vec3 v=normalize(cameraPosition-vW); l+=c*pow(1.-max(dot(n,v),0.),3.)*.35*uUmgeb*uOrt.x; l+=c*vG*2.2; o=aus(nebel(l,vW,uOrt.x),1.); }` });
+  return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...U, uOrt: { value: new THREE.Vector2(1, 0) }, uRot: { value: 0 } }, vertexShader: `attribute vec3 farbe; attribute float glut; varying vec3 vW,vN,vF; varying float vG; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vF=farbe; vG=glut; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `out vec4 o; uniform vec2 uOrt; uniform float uRot; varying vec3 vW,vN,vF; varying float vG; ${GL} void main(){ vec3 n=normalize(vN); vec3 c=vF*vF; vec3 l=beleuchte(c,n,vW,uOrt.x,uOrt.y,.85+.15*n.y); vec3 v=normalize(cameraPosition-vW); l+=c*pow(1.-max(dot(n,v),0.),3.)*.35*uUmgeb*uOrt.x; l+=c*vG*2.2; l=mix(l,vec3(1.1,.16,.1),uRot*.6); o=aus(nebel(l,vW,uOrt.x),1.); }` });
 }
 export class Himmel {
   constructor() {

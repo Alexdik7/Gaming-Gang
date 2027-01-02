@@ -19,6 +19,19 @@ export function ton(k, art = 'stein') {
   else if (k === 'wasser') puff(700, .8, .35, .3, 'lowpass', 250);
   else if (k === 'landung') puff(200, .7, .14, .5, 'lowpass', 80);
   else if (k === 'tipp') pling(700, .05, .07, 'triangle', 900);
+  else if (k === 'schwung') puff(900 * z, .9, .16, .2, 'bandpass', 2600);
+  else if (k === 'treffer') { puff(520 * z, 1.1, .1, .6, 'bandpass', 180); pling(150 * z, .1, .3, 'triangle', 70); }
+  else if (k === 'prallt') { pling(1400 * z, .2, .12, 'triangle', 900); puff(2600, 3, .06, .3); }
+  else if (k === 'au') { pling(240 * z, .22, .25, 'sawtooth', 110); puff(300, .8, .14, .4, 'lowpass', 90); }
+  else if (k === 'tod') for (const [i, f] of [220, 185, 147, 110].entries()) pling(f, .9, .14, 'triangle', f * .97, hall, c.currentTime + i * .22);
+  else if (k === 'essen') puff(1300 * z, 1.4, .09, .35, 'bandpass', 500);
+  else if (k === 'fertig') { pling(520, .12, .12, 'triangle'); pling(780, .3, .12, 'triangle', 780, hall, c.currentTime + .09); }
+  else if (k === 'tuer') { puff(500 * z, 3, .16, .3, 'bandpass', 260); pling(120, .1, .2, 'triangle', 80); }
+  else if (k === 'spuck') pling(300 * z, .2, .14, 'square', 90);
+  else if (k === 'platsch') puff(900, .9, .18, .3, 'bandpass', 240);
+  else if (k === 'rums') puff(140, .7, .35, .7, 'lowpass', 50);
+  else if (k === 'splitter') for (let i = 0; i < 4; i++) pling(1500 + r() * 1600, .22, .04, 'triangle', 900, hall);
+  else if (k === 'ruf') { if (art === 'hohlgaenger') { pling(74 * z, 1.1, .2, 'sawtooth', 52, hall); } else if (art === 'splitterling') { pling(1900 * z, .14, .06, 'square', 2700); pling(2400 * z, .1, .05, 'square', 1500, aus, c.currentTime + .12); } else if (art === 'speiling') pling(170 * z, .3, .14, 'square', 300); else if (art === 'steinkeiler') pling(120 * z, .4, .2, 'sawtooth', 190); else if (art === 'wollhorn') { pling(330 * z, .4, .07, 'sawtooth', 250, hall); } }
   else if (k === 'nein') pling(190, .12, .1, 'triangle', 140);
 }
 let warte = 6, akk = 0; const LAGE = [[0, 7, 14, 16], [-4, 3, 8, 15], [-2, 5, 12, 14], [-7, 0, 9, 16]], LEITER = [0, 2, 4, 7, 9, 12, 14, 16];

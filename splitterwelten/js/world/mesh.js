@@ -55,7 +55,7 @@ const WEISS = [255, 255, 255], VOLL = [[15, 0, 3], [15, 0, 3], [15, 0, 3], [15, 
 const texVon = (s, f) => s.t[f === 2 ? 0 : f === 3 ? 2 : 1];
 // Sonderform (alles außer vollem Block). zu(f) = Seite liegt an dichtem Nachbarn, lic(ecke) = Licht
 function sonder(pf, v, X, Y, Z, zu, lic, farbe) {
-  const s = S[v & 511], f = form(v), g = s.licht ? 255 : 0;
+  const s = S[v & 511], f = form(v), g = s.licht ? s.glut ?? 255 : 0;
   if (f === 2) {
     const l = lage(v), r = l & 3, um = l & 4, T = (x, y, z) => { if (um) y = 16 - y; for (let i = 0; i < r; i++) [x, z] = [16 - z, x]; return [x, y, z]; };
     const vier = (P, nr, tex, uvs) => { const Pw = P.map((p, i) => { const q = T(...p), w = uvs ? uvs[i] : uv(nr, ...q); return [X + q[0], Y + q[1], Z + q[2], w[0], w[1], q]; });
@@ -75,14 +75,14 @@ function sonder(pf, v, X, Y, Z, zu, lic, farbe) {
   }
 }
 const kraut = (pf, v, X, Y, Z, l, farbe, hash = 0) => {
-  const s = S[v & 511], o = (hash % 5) - 2, q = (hash >> 3) % 5 - 2, li = [l, l, l, l], g = s.licht ? 255 : 0, w = [0, 0, 255, 255];
+  const s = S[v & 511], o = s.starr ? 0 : (hash % 5) - 2, q = s.starr ? 0 : (hash >> 3) % 5 - 2, li = [l, l, l, l], g = s.licht ? s.glut ?? 255 : 0, w = s.starr ? null : [0, 0, 255, 255];
   for (const [a, b] of [[[2, 2], [14, 14]], [[2, 14], [14, 2]]]) for (const k of [0, 1]) { const [p, r] = k ? [b, a] : [a, b]; pf.viereck([[X + p[0] + o, Y, Z + p[1] + q, 0, 16], [X + r[0] + o, Y, Z + r[1] + q, 16, 16], [X + r[0] + o, Y + 16, Z + r[1] + q, 16, 0], [X + p[0] + o, Y + 16, Z + p[1] + q, 0, 0]], s.t[1], 2, li, farbe, g, w); }
 };
 // Einzelner Block für Hand, Vorschau und Bildchen
 export function einzel(v, farbe = [118, 168, 84]) {
   const pf = new Puffer(64), s = S[v & 511];
   if (s.art === 'kraut') kraut(pf, v, 0, 0, 0, [15, 0, 3], farbe);
-  else sonder(pf, form(v) ? v : v | 7 << 9, 0, 0, 0, () => false, () => [15, 0, 3], farbe);
+  else sonder(pf, form(v) ? v : s.nurForm ? v | s.nurForm << 9 : v | 7 << 9, 0, 0, 0, () => false, () => [15, 0, 3], farbe);
   return pf.fertig();
 }
 // teile: 9 Felder (z außen, x innen), farbe: Wiesenfarbe der Mitte
@@ -123,7 +123,7 @@ export function netz(teile, farbe) {
         for (const [c, i] of [[c1, b + o1], [c2, b + o2], [c3, b + o1 + o2]]) if (!c && i >= 0 && i < N) { sl += SL[i]; bl += BL[i]; m++; }
         lc[k] = [sl / m, Math.max(bl / m, s.licht), 3 - c1 - c2 - c3]; summe += sl;
       }
-      (summe ? hell : dunkel).viereck(P, texVon(s, f), f, lc, fa, s.licht ? 255 : 0, s.art === 'laub' ? [60, 60, 60, 60] : null);
+      (summe ? hell : dunkel).viereck(P, texVon(s, f), f, lc, fa, s.licht ? s.glut ?? 255 : 0, s.art === 'laub' ? [60, 60, 60, 60] : null);
     }
   }
   const nh = hell.n; for (let i = 0; i < dunkel.n; i++) { if (hell.n === hell.q) hell.gross(hell.q * 2); const o = hell.n++ * 16, k = i * 16; for (const t of ['p', 'i', 'l', 'c']) hell[t].set(dunkel[t].subarray(k, k + 16), o); }
