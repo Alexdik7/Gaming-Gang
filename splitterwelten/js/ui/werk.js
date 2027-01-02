@@ -1,7 +1,7 @@
 // Fenster: Beutel, Werken, Ofen, Kiste
 import { S, ID, GRUPPEN } from '../data/blocks.js';
 import { I, D, REZEPTE, RGRUPPEN, GR, GRN, SCHMELZ, BRENN, GARZEIT } from '../data/dinge.js';
-import { habe, wieOft, werke, nimmWeg, gib } from '../sim/regeln.js';
+import { habe, wieOft, werke, nimmWeg } from '../sim/regeln.js';
 import { bildVon } from './hud.js'; import { ton } from '../audio.js';
 const $ = s => document.querySelector(s), img = (id, t = '') => `<img src="${bildVon(id)}" alt="${t}">`, erste = k => ID[k[0] === '#' ? GR[k][0] : k];
 export class Fenster {
@@ -25,20 +25,20 @@ export class Fenster {
       if (x) { const k = werke(b, r, +x.dataset.x); if (k) { nimmWeg(b, r.gibt, k); s.hud.nimm(r.gibt, k); ton('fertig'); s.hk = ''; s.handNeu(); s.zieleTick(); this.werken(); } } });
   }
   // ---- Ofen ----
-  ofen(o = this.o) {
-    this.o = o; const s = this.s, b = s.p.beutel, hab = id => s.frei || b[id] > 0, f = (q, k, t) => `<button class="fach" data-aus="${k}" aria-label="${t}">${q ? `${img(q[0], I(q[0]).name)}<b>${q[1]}</b>` : `<small>${t}</small>`}</button>`, sch = Object.keys(SCHMELZ).map(Number).filter(hab), br = Object.keys(BRENN).map(Number).filter(hab);
+  // k = Ort des Ofens. Inhalt ändern nur über spiel.lager(), damit zu mehreren nichts doppelt herauskommt
+  ofen(k = this.k) {
+    this.k = k; const o = this.s.w.oefen?.[k]; if (!o) return this.s.menue.zu(); const s = this.s, b = s.p.beutel, hab = id => s.frei || b[id] > 0, f = (q, k, t) => `<button class="fach" data-aus="${k}" aria-label="${t}">${q ? `${img(q[0], I(q[0]).name)}<b>${q[1]}</b>` : `<small>${t}</small>`}</button>`, sch = Object.keys(SCHMELZ).map(Number).filter(hab), br = Object.keys(BRENN).map(Number).filter(hab);
     s.menue.fenster('ofen', `<h2>Ofen</h2><div class="of">${f(o.e, 'e', 'Was hinein soll')}${f(o.b, 'b', 'Brennstoff')}<div class="glut"><i id="oG"></i></div><div class="fort"><i id="oF"></i></div>${f(o.a, 'a', 'Fertig')}</div><div class="zwei gleich"><div><b>Schmelzen und braten</b><div class="gitter klg">${sch.map(id => this.kachel(id, s.frei ? null : b[id], '', 'e')).join('') || '<p class="klein">Nichts dabei. Geeignet sind Erz, Sand, Lehm, Stein, Stämme, Fleisch und Äpfel.</p>'}</div></div><div><b>Heizen</b><div class="gitter klg">${br.map(id => this.kachel(id, s.frei ? null : b[id], '', 'b')).join('') || '<p class="klein">Holz oder Kohle brennt.</p>'}</div></div></div>`, e => {
-      if (e.type === 'input') return; for (const k of ['e', 'b']) { const q = e.target.closest(`[data-${k}]`); if (q) { const id = +q.dataset[k]; if (o[k] && o[k][0] !== id) this.zurueck(o, k); const n = s.frei ? 16 : nimmWeg(b, id, 64); o[k] ? o[k][1] += n : o[k] = [id, n]; ton('setz', 'holz'); this.neu(); return this.ofen(); } }
-      const a = e.target.closest('[data-aus]')?.dataset.aus; if (a && o[a]) { this.zurueck(o, a); ton('nimm'); this.neu(); this.ofen(); } }); this.ok = this.stand(o); this.ofenTick();
+      if (e.type === 'input') return; for (const k of ['e', 'b']) { const q = e.target.closest(`[data-${k}]`); if (q) { const id = +q.dataset[k]; const n = s.frei ? 16 : nimmWeg(b, id, 64); ton('setz', 'holz'); this.neu(); s.lager({ a: 'ein', k: this.k, f: k, id, n }); return this.ofen(); } }
+      const a = e.target.closest('[data-aus]')?.dataset.aus; if (a && o[a]) { ton('nimm'); s.lager({ a: 'aus', k: this.k, f: a }); this.ofen(); } }); this.ok = this.stand(o); this.ofenTick();
   }
-  zurueck(o, k) { const [id, n] = o[k]; o[k] = null; this.s.hud.nimm(id, n); this.s.zieleTick(); }
   neu() { this.s.hud.zeig(); this.s.hk = ''; this.s.handNeu(); }
   stand(o) { return JSON.stringify([o.e, o.b, o.a]); }
-  ofenTick() { const o = this.o, k = this.stand(o); if (k !== this.ok) { this.ok = k; return this.ofen(); } const f = $('#oF'), g = $('#oG'); if (f) { f.style.width = o.f / GARZEIT * 100 + '%'; g.style.height = Math.max(0, o.g / o.gv * 100) + '%'; } }
+  ofenTick() { const o = this.s.w.oefen?.[this.k]; if (!o) return this.s.menue.zu(); const k = this.stand(o); if (k !== this.ok) { this.ok = k; return this.ofen(); } const f = $('#oF'), g = $('#oG'); if (f) { f.style.width = o.f / GARZEIT * 100 + '%'; g.style.height = Math.max(0, o.g / o.gv * 100) + '%'; } }
   // ---- Kiste: antippen wandert ganz hinüber ----
-  kiste(c = this.c) {
-    this.c = c; const s = this.s, b = s.p.beutel, l = (o, a) => Object.keys(o).map(Number).sort((x, y) => x - y).map(id => this.kachel(id, o[id], '', a)).join('');
+  kiste(k = this.k) {
+    this.k = k; const s = this.s, c = s.w.kisten?.[k]; if (!c) return s.menue.zu(); const b = s.p.beutel, l = (o, a) => Object.keys(o).map(Number).sort((x, y) => x - y).map(id => this.kachel(id, o[id], '', a)).join('');
     s.menue.fenster('kiste', `<h2>Kiste</h2><div class="zwei gleich"><div><b>In der Kiste</b><div class="gitter klg">${l(c, 'raus') || '<p class="klein">Leer</p>'}</div></div><div><b>Dein Beutel</b><div class="gitter klg">${s.frei ? '<p class="klein">Beim freien Bauen hast du alles ohne Grenze.</p>' : l(b, 'rein') || '<p class="klein">Leer</p>'}</div></div></div>`, e => {
-      if (e.type === 'input') return; const r = e.target.closest('[data-raus]'), q = e.target.closest('[data-rein]'); if (r) { const id = +r.dataset.raus, n = c[id]; delete c[id]; s.hud.nimm(id, n); } else if (q) { const id = +q.dataset.rein; gib(c, id, nimmWeg(b, id, Infinity)); } else return; ton('nimm'); this.neu(); this.kiste(); });
+      if (e.type === 'input') return; const r = e.target.closest('[data-raus]'), q = e.target.closest('[data-rein]'); if (r) { s.lager({ a: 'raus', k, id: +r.dataset.raus }); } else if (q) { const id = +q.dataset.rein; s.lager({ a: 'rein', k, id, n: nimmWeg(b, id, Infinity) }); } else return; ton('nimm'); this.neu(); this.kiste(); });
   }
 }

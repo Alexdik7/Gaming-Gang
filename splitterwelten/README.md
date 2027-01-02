@@ -1,23 +1,28 @@
-# Splitterwelten v0.2.0
+# Splitterwelten v0.3.0
 
 3D-Blockwelt fürs iPhone im Querformat. Plan und Entscheidungen: `docs/PLAN.md`.
 
 ## Aufbau
 - `js/data/blocks.js`: Baustoffe (`neu(...)`) und Bauformen. Ein Feld ist EINE Zahl: Stoff (9 Bit), Form (4), Lage (3). Jeder Stoff kann jede Form. Neue Stoffe nur ans ENDE hängen, sonst stimmen gespeicherte Welten nicht mehr.
-- `js/world/`: `gen.js` Gelände aus dem Startwert, `mesh.js` Licht und Netz, `worker.js` rechnet beides nebenher, `welt.js` Kopie im Spiel. Ändern nur über `welt.setz([[x, y, z, wert]])` (später der Befehl fürs Zusammenspiel).
+- `js/world/`: `gen.js` Gelände aus dem Startwert, `mesh.js` Licht und Netz, `worker.js` rechnet beides nebenher, `welt.js` Kopie im Spiel. Ändern im Spiel nur über `spiel.aendere([[x, y, z, wert]], ja, nein)`, das prüft und verteilt; `welt.setz` allein sehen Mitspieler nicht. `welt.mitte(…, neben)` hält beim Gastgeber die Gegend der Mitspieler bereit (ohne Netz).
 - `js/sim/koerper.js`: Laufen, Zielen, Bauplatz, Folgen – ohne Bild, daher testbar.
 - `js/render/`: `texturen.js` malt alle Oberflächen, `licht.js` Shader, Himmel, Wasser, Schatten, `figur.js` Hauptfigur, `dinge.js` Modelle und Bildchen aller Dinge, `tiere.js` Aussehen und Bewegung der Wesen (Galerie: `tools/galerie.html`).
 - `js/data/dinge.js`: Dinge ab Nummer 1000, Rezepte, Ofen, Beute, Abbauzeiten. `I(id)` liefert Block oder Ding. `js/data/wesen.js`: Werte der Wesen.
 - `js/sim/regeln.js` Werken, Ofen, Hunger, Abnutzung. `js/sim/wesen.js` `Herde`: Verhalten, Wegsuche, Auftauchen, meldet alles über `ev`. Beides ohne Bild.
 - `js/abenteuer.js`: Methoden fürs Spiel (Leben, Kampf, Tod, Bündel, Türen, Schlaf, `ZIELE`). `js/ui/werk.js`: Beutel, Werken, Ofen, Kiste.
+- `js/netz/`: `netz.js` Leitung (PeerJS, Vorsatz `spw-`), `zusammen.js` Zusammenspiel. Der Gastgeber hat die Welt: prüft Blöcke, rechnet Wesen und Öfen, teilt Kisteninhalte aus. Körper, Beutel und Hunger rechnet jeder selbst und gibt den Stand alle 3 s ab (`w.gaeste[gid]`). `this.ko` = null heißt allein. Gäste speichern nichts. `w.code` = fester Raumcode der Welt.
 - `js/ui/`: `eingabe.js` Finger, `hud.js` Gürtel/Beutel/Formen, `menue.js` Fenster. `js/save.js`: IndexedDB `splitterwelten` (`welten`, `teile` = nur Änderungen).
 
 ## Prüfen
 - `node --test splitterwelten/tools/test.mjs splitterwelten/tools/test2.mjs`
 - `TEIL=a|b|c|d|e node splitterwelten/tools/e2e.cjs [Bildordner]` gleichzeitig starten (je unter 1 min, eigener Server)
+- `TEIL=a|b node splitterwelten/tools/e2e-mit.cjs [Bildordner]`: zwei bis drei Spieler im selben Browser (`?net=local&als=Name`). Mit `PEER=9100` läuft dasselbe über echtes WebRTC; dafür in einem Hilfsordner `npm i peer` und `npx peerjs --port 9100 --host 127.0.0.1`. Nach Änderungen an der Leitung IMMER auch so prüfen.
 - Adresse mit `?test` hält die Zeit an, `SPW.schritt(.05)` rechnet weiter. Am Rechner: WASD, Maus, 1–7, E Beutel, F Form, V Blick.
 
 ## Stolperfallen
+- Inhalt von Öfen und Kisten nur über `spiel.lager({ a, k, … })` ändern, sonst verdoppeln sich Dinge. Neue Ereignisse der `Herde` brauchen `w` oder `wen`, dann gehen sie von selbst an die Gäste. Neue Spielerfelder auch in `koMein()` eintragen.
+- `SPW.lager`/`aendere` antworten beim Gast erst nach einer Runde übers Netz. Zu mehreren hält kein Fenster die Welt an.
+- `peer.destroy()` löst `disconnected` aus: dort nicht neu verbinden, wenn die Leitung zu ist (sonst bleibt der Raumcode belegt).
 - In der Hand liegt nur, was gewählt ist (`hud.platz = -1` = leere Hand, Wunsch des Nutzers). Werkzeug erscheint nur während der Arbeit von selbst.
 - Dinge in `D` nur ans ENDE hängen, `p.weg` gehört dem Körper (Wegsuche heißt `w.pfad`).
 - Türen sind zwei Felder (`tuer_u`, `tuer_o`), offen = Lage mit Bit 4.
@@ -28,4 +33,4 @@
 - Glieder der Figur: nach vorn ist positives `rotation.x`.
 
 ## Bekannte Grenzen
-v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 mit Wesen dort noch ungetestet. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
+v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 und v0.3.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
