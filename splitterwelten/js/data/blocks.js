@@ -1,4 +1,5 @@
 // Baustoffe und Bauformen. Ein Feld der Welt ist EINE Zahl: Stoff (9 Bit) | Form (4 Bit) | Lage (3 Bit).
+import { FELD } from './hof.js';
 export const pack = (m, form = 0, lage = 0) => m | form << 9 | lage << 13;
 export const stoff = v => v & 511, form = v => v >> 9 & 15, lage = v => v >> 13 & 7;
 
@@ -125,7 +126,20 @@ m('teppich', 'Bunter Teppich', 'teppich', () => [q(0, 0, 0, 16, 1, 16, 'teppich'
 for (const [k, n, br] of [['moor', 'Dunkle Tür', 'br_moor'], ['weiss', 'Weiße Tür', 'br_weiss'], ['glas', 'Glastür', 'br_linde'], ['eisen', 'Eisentür', 'eisen_bl']]) { const o = { ...holz, ton: k === 'eisen' ? 'stein' : 'holz', form: 0, nurForm: 5, nutz: 'tuer' }; neu(`tuer_${k}_u`, n, `${br} tuer_${k}_u ${br}`, { ...o, gr: 'bau', paar: [0, 1, 0, `tuer_${k}_o`] }); neu(`tuer_${k}_o`, n, `${br} tuer_${k}_o ${br}`, { ...o, gr: '', gibt: `tuer_${k}_u`, oben: 1, paar: [0, -1, 0, `tuer_${k}_u`] }); }
 S[ID.tuer_u].paar = [0, 1, 0, 'tuer_o']; Object.assign(S[ID.tuer_o], { paar: [0, -1, 0, 'tuer_u'], oben: 1 });
 
-export const GRUPPEN = { natur: 'Natur', stein: 'Stein', holz: 'Holz', erz: 'Erze', pflanze: 'Pflanzen', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', werk: 'Werkzeug', roh: 'Material', essen: 'Essen' };
+// ---- v0.5 Hof: Pflanzen stehen auf Ackerboden, ihre Wachstumsstufe ist die Lage (0–3) ----
+for (const k in FELD) { neu('f_' + k, FELD[k].name, `p_${k}3`, { ...kraut, gr: '', bleibt: 1, feld: k }); S[ID['f_' + k]].stufen = [0, 1, 2, 3].map(i => T(`p_${k}${i}`)); }
+neu('acker', 'Ackerboden', 'acker erde erde', { ...erde, gr: '', gibt: 'erde' }); neu('acker_n', 'Feuchter Ackerboden', 'acker_n erde erde', { ...erde, gr: '', gibt: 'erde' });
+B('kuerbis', 'Laternenkürbis', 'kuerbis_o kuerbis_s kuerbis_o', { ...holz, hart: .6, gr: 'bau' }); B('kuerbis_l', 'Kürbislaterne', 'kuerbis_o kuerbis_g kuerbis_o', { ...holz, hart: .6, gr: 'bau', licht: 14, glut: 200 }); B('heu', 'Strohballen', 'heu_o heu_s heu_o', { hart: .4, ton: 'laub', achse: 1 });
+m('herd', 'Kochstelle', 'mauer', () => [q(1, 0, 1, 15, 4, 15, 'mauer'), q(3, 4, 3, 13, 4.5, 13, 'basalt'), q(4, 4, 7, 12, 5.500, 9, 'st_linde'), q(7, 4, 4, 9, 5.500, 12, 'st_linde'), q(6, 4.5, 6, 10, 7, 10, 'feuer', 1), q(0, 0, 6.500, 1.500, 15, 9.500, 'eisen_bl'), q(14.500, 0, 6.500, 16, 15, 9.500, 'eisen_bl'), q(0, 14, 7.300, 16, 15, 8.700, 'eisen_bl'), q(7.500, 12, 7.500, 8.500, 14, 8.500, 'eisen_bl'), q(4, 7, 4, 12, 11, 12, 'topf'), q(3.500, 11, 3.500, 12.500, 12, 5, 'topf'), q(3.500, 11, 11, 12.500, 12, 12.500, 'topf'), q(3.500, 11, 5, 5, 12, 11, 'topf'), q(11, 11, 5, 12.500, 12, 11, 'topf'), q(5, 11, 5, 11, 11.400, 11, 'suppe')], { nutz: 'topf', ton: 'stein', hart: 1.4, licht: 10, glut: 200, gr: 'bau' });
+m('brunnen', 'Brunnen', 'mauer', () => [q(1, 0, 1, 15, 2, 15, 'mauer'), q(1, 2, 1, 4, 9, 15, 'mauer'), q(12, 2, 1, 15, 9, 15, 'mauer'), q(4, 2, 1, 12, 9, 4, 'mauer'), q(4, 2, 12, 12, 9, 15, 'mauer'), q(4, 2, 4, 12, 7, 12, 'wasser'), q(7, 9, 1.5, 9, 14, 3.5, 'balken'), q(7, 9, 12.5, 9, 14, 14.5, 'balken'), q(7.3, 11.500, 3.5, 8.7, 12.7, 12.5, 'br_linde'), q(7.7, 9.5, 7.7, 8.3, 11.5, 8.3, 'balken'), q(2, 14, 0, 14, 15, 16, 'schindel'), q(5, 15, 0, 11, 16, 16, 'schindel')], { ton: 'stein', hart: 1.4, gr: 'bau' });
+m('trog', 'Futtertrog', 'br_moor', () => [q(3, 0, 1, 13, 3, 3, 'balken'), q(3, 0, 13, 13, 3, 15, 'balken'), q(2, 3, 0, 14, 4, 16, 'br_moor'), q(2, 4, 0, 3.500, 9, 16, 'br_moor'), q(12.500, 4, 0, 14, 9, 16, 'br_moor'), q(3.500, 4, 0, 12.500, 9, 1.500, 'br_moor'), q(3.500, 4, 14.500, 12.500, 9, 16, 'br_moor'), q(3.500, 4, 1.500, 12.500, 7, 14.500, 'heu_o')], { nutz: 'kiste', gr: 'bau' });
+m('scheuche_u', 'Vogelscheuche', 'heu_s', () => [q(7.200, 0, 7.200, 8.800, 16, 8.800, 'br_linde'), q(4.500, 7, 4, 11.500, 16, 12, 'tuch_rot'), q(4.200, 6, 3.700, 11.800, 8, 12.300, 'heu_s')], { gr: 'bau', hart: .5, paar: [0, 1, 0, 'scheuche_o'] });
+m('scheuche_o', 'Vogelscheuche', 'heu_s', () => [q(4.500, 0, 4, 11.500, 3, 12, 'tuch_rot'), q(6, 0, 1.5, 10, 3, 4, 'tuch_rot'), q(6, 0, 12, 10, 3, 14.5, 'tuch_rot'), q(6.500, .2, 0, 9.500, 2.600, 1.5, 'heu_s'), q(6.500, .2, 14.5, 9.500, 2.600, 16, 'heu_s'), q(4.500, 3, 4.500, 11.500, 10, 11.500, 'kuerbis_s'), q(4.200, 6.500, 5.800, 4.600, 8, 7, 'papier', 1), q(4.200, 6.500, 9, 4.600, 8, 10.200, 'papier', 1), q(4.200, 4.400, 6, 4.600, 5.200, 10, 'papier', 1), q(2.500, 10, 2.500, 13.500, 11, 13.500, 'heu_o'), q(5, 11, 5, 11, 14, 11, 'heu_o'), q(4.900, 11, 4.900, 11.100, 12, 11.100, 'tuch_blau')], { gr: '', gibt: 'scheuche_u', hart: .5, licht: 0, glut: 160, oben: 1, paar: [0, -1, 0, 'scheuche_u'] });
+
+// Bilder, die nur in Möbeln vorkommen, gleich anmelden, sonst fehlen sie in den fertigen Bildlagen
+for (const s of S) if (s?.modell) for (const o of [false, true]) s.modell(o, () => 0);
+
+export const GRUPPEN = { natur: 'Natur', stein: 'Stein', holz: 'Holz', erz: 'Erze', pflanze: 'Pflanzen', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', werk: 'Werkzeug', roh: 'Material', hof: 'Hof', essen: 'Essen' };
 // Bauformen: jeder Baustoff kann jede Form
 export const FORMEN = [
   ['block', 'Block'], ['platte', 'Platte'], ['schraege', 'Schräge'], ['treppe', 'Treppe'], ['saeule', 'Säule'], ['wand', 'Wandplatte'], ['klein', 'Kleiner Würfel'],

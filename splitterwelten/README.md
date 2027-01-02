@@ -1,4 +1,4 @@
-# Splitterwelten v0.4.0
+# Splitterwelten v0.5.0
 
 3D-Blockwelt fürs iPhone im Querformat. Plan und Entscheidungen: `docs/PLAN.md`.
 
@@ -15,8 +15,8 @@
 
 ## Prüfen
 - `node --test splitterwelten/tools/test*.mjs`
-- `TEIL=a|b|c|d|e|f node splitterwelten/tools/e2e.cjs [Bildordner]` gleichzeitig starten (je unter 1 min, eigener Server)
-- `TEIL=a|b node splitterwelten/tools/e2e-mit.cjs [Bildordner]`: zwei bis drei Spieler im selben Browser (`?net=local&als=Name`). Mit `PEER=9100` läuft dasselbe über echtes WebRTC; dafür in einem Hilfsordner `npm i peer` und `npx peerjs --port 9100 --host 127.0.0.1`. Nach Änderungen an der Leitung IMMER auch so prüfen.
+- `TEIL=a|b|c|d|e|f|g|h node splitterwelten/tools/e2e.cjs [Bildordner]` höchstens drei gleichzeitig starten (je unter 1 min, eigener Server)
+- `TEIL=a|b|c node splitterwelten/tools/e2e-mit.cjs [Bildordner]`: zwei bis drei Spieler im selben Browser (`?net=local&als=Name`). Mit `PEER=9100` läuft dasselbe über echtes WebRTC; dafür in einem Hilfsordner `npm i peer` und `npx peerjs --port 9100 --host 127.0.0.1`. Nach Änderungen an der Leitung IMMER auch so prüfen.
 - Adresse mit `?test` hält die Zeit an, `SPW.schritt(.05)` rechnet weiter. Am Rechner: WASD, Maus, 1–7, E Beutel, F Form, V Blick.
 
 ## Stolperfallen
@@ -33,7 +33,7 @@
 - Glieder der Figur: nach vorn ist positives `rotation.x`.
 
 ## Bekannte Grenzen
-v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.4.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
+v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.5.0 dort noch ungetestet, ebenso die Verbindung zwischen echten Handys (WebRTC nur auf einem Rechner geprüft). Liegt das Handy des Gastgebers im Hintergrund, steht die Welt für alle. Klänge nie angehört. Schwierigkeit der Nacht nur in der Simulation geprüft. Wasser fließt nur einfach nach.
 
 ## Bau-Paket (v0.4.0)
 - Eine Zelle ist weiter EINE Zahl (Stoff | Form | Lage). 15 Formen in `FORMEN`, Möbel sind Stoffe mit `art: 'modell'`: Kästen `modell`, Halt `an` ('wand', 'decke', 'boden'), Benutzen `nutz` ('sitz', 'kiste', 'matte', 'klappe', 'tuer'), zweite Hälfte `paar`. Zweiteiliges immer über `partner(v)` setzen, räumen und prüfen, nie mit festen Kennungen.
@@ -42,3 +42,13 @@ v0.1.0 läuft beim Nutzer auf dem iPhone flüssig, v0.2.0 bis v0.4.0 dort noch u
 - Große Aufträge laufen in Happen über `aendere()`. Im Abenteuer ersetzt die Bauhilfe nur Luft, Wasser und Kraut und nimmt jeden Stein aus dem Beutel. Räumen und gespiegeltes Abbauen gibt es nur beim freien Bauen.
 - Eigene Baupläne liegen in IndexedDB (`plaene`, Fassung 2) und gelten für alle Welten auf dem Gerät.
 - Ansehen: `tools/bau-galerie.html?w=stoffe|moebel|formen|dach|plaene`.
+
+## Hof (v0.5.0)
+- Inhalte in `js/data/hof.js` (`FELD` Feldfrüchte, `WILD` wilde Pflanzen, `WIRK` Wirkungen, `GERICHTE`, Tiernamen), Zähmen, Futter und Ertrag je Tier in `js/data/wesen.js` (`mag`, `gibt`, `sattel`). Regeln `js/sim/hof.js`, Ablauf im Spiel `js/hof.js`, Prüfung `tools/test4.mjs`.
+- `hofTat(z, tier)` liefert Beschriftung UND Handlung des Bauen-Knopfs (Pflügen, Säen, Ernten, Füttern, Melken, Scheren, Satteln, Aufsteigen). Neue Handgriffe nur dort.
+- Felder stehen in `w.felder` (`"x,y,z"` → Fortschritt, letzte Zeit, Frucht) und wachsen nur beim Gastgeber (`feldTick`). Angemeldet wird in `setzKern` über `feldMerk`.
+- Tiere nur über `spiel.tier(m)` ändern, der Gastgeber prüft in `tierTun`. Zahm = `w.nm` (Nummer des Namens), Reiter = `w.reiter` (Nummer des Spielers). Der Reiter bewegt das Tier, beim Abbruch der Leitung wird es frei.
+- Es stirbt nichts: trockener Boden wächst langsamer, hungrige Tiere liefern nur nichts (Wunsch des Nutzers). Zahme Tiere trifft man nur beim Schleichen.
+- Wirkungen `p.wirk` (Sekunden je Art) und `p.gold` stehen an drei Stellen: `neuP`, `MERK`, `koMein`.
+- Bilder, die nur in Möbelkästen vorkommen, meldet `blocks.js` am Ende an, sonst zeigt die Karte ein falsches Bild.
+- Der Tipp, der ein Fenster öffnet, darf es nicht gleich schließen: `menue.drauf` zählt erst ab der nächsten Berührung.

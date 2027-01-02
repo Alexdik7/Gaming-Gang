@@ -17,6 +17,9 @@ Spielgefühl einer Blockwelt, aber eigener Name, eigene Wesen, Texturen, Figuren
 | Andere Welten | Glutwelt, Himmelsinseln, Kristalltiefe, Versunkene Welt |
 | Mitspieler angreifen | aus, vom Gastgeber einschaltbar |
 | Nach dem Grundspiel | zuerst zu viert spielen |
+| Reiten | ja, mit Sattel: schneller und höher springen, kein Gepäck |
+| Pflege | entspannt: nichts stirbt, trockenes Feld wächst langsamer, hungrige Tiere liefern nur nichts |
+| Kochen | starke Wirkungen: einige Minuten Kraft, Tempo, schneller abbauen, Nachtsicht, Goldherzen |
 
 Aus dem ersten Auftrag: Bauen soll sehr groß werden (Architekten sollen sich austoben), viel Farmen und Kochen, ein Werktisch für alles,
 Maschinen (schneller Ofen, Erzspalter, der mehr aus Erz holt), Aufgabenbuch mit Story, realistische Animationen beim Kämpfen, Bauen, Abbauen.
@@ -26,9 +29,9 @@ Maschinen (schneller Ofen, Erzspalter, der mehr aus Erz holt), Aufgabenbuch mit 
 2. ✅ v0.2.0 Werktisch, Werkzeugstufen, Ofen, Leben und Hunger, erste Wesen mit eigenem Verhalten, Kampf, Tod
 3. ✅ v0.3.0 Zu viert über Raumcode (Gastgeber hat die Welt, Kampf untereinander schaltbar, Schlafen gemeinsam)
 4. ✅ v0.4.0 Großes Bau-Paket: mehr Formen und Stoffe, Möbel, Türen, Kopieren, Spiegeln, Baupläne
-5. Farmen, Tiere, Zucht, Kochen mit Wirkung
+5. ✅ v0.5.0 Farmen, Tiere, Zucht, Reiten, Kochen mit Wirkung
 6. Aufgabenbuch und Story, Dorfbewohner, die in passende Häuser einziehen
 7. Maschinen und Energie: Wasserrad, Windrad, Dampf, Förderbänder, schneller Ofen, Erzspalter
 8. Magie und die vier anderen Welten, je mit Erzen, Wesen, Lebensräumen und Boss
 
-Vom Nutzer nicht ausdrücklich bestätigt (Vorschläge): Reittiere, Dorfbewohner, Energie. Vor dem Bau kurz per Auswahlfenster fragen.
+Vom Nutzer nicht ausdrücklich bestätigt (Vorschläge): Dorfbewohner, Energie. Vor dem Bau kurz per Auswahlfenster fragen.

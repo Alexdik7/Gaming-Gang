@@ -31,7 +31,15 @@ export function ton(k, art = 'stein') {
   else if (k === 'platsch') puff(900, .9, .18, .3, 'bandpass', 240);
   else if (k === 'rums') puff(140, .7, .35, .7, 'lowpass', 50);
   else if (k === 'splitter') for (let i = 0; i < 4; i++) pling(1500 + r() * 1600, .22, .04, 'triangle', 900, hall);
-  else if (k === 'ruf') { if (art === 'hohlgaenger') { pling(74 * z, 1.1, .2, 'sawtooth', 52, hall); } else if (art === 'splitterling') { pling(1900 * z, .14, .06, 'square', 2700); pling(2400 * z, .1, .05, 'square', 1500, aus, c.currentTime + .12); } else if (art === 'speiling') pling(170 * z, .3, .14, 'square', 300); else if (art === 'steinkeiler') pling(120 * z, .4, .2, 'sawtooth', 190); else if (art === 'wollhorn') { pling(330 * z, .4, .07, 'sawtooth', 250, hall); } }
+  else if (k === 'ruf') { if (art === 'hohlgaenger') { pling(74 * z, 1.1, .2, 'sawtooth', 52, hall); } else if (art === 'splitterling') { pling(1900 * z, .14, .06, 'square', 2700); pling(2400 * z, .1, .05, 'square', 1500, aus, c.currentTime + .12); } else if (art === 'speiling') pling(170 * z, .3, .14, 'square', 300); else if (art === 'steinkeiler') pling(120 * z, .4, .2, 'sawtooth', 190); else if (art === 'wollhorn') { pling(330 * z, .4, .07, 'sawtooth', 250, hall); } else if (art === 'glockler') { pling(1180, .7, .05, 'sine', 1180, hall); pling(1770, .5, .03, 'sine', 1770, hall); pling(190 * z, .5, .09, 'sawtooth', 150, hall); } else if (art === 'pluster') for (let i = 0; i < 3; i++) pling(980 * z, .07, .07, 'triangle', 1400, aus, c.currentTime + i * .11); else if (art === 'windlaeufer') { pling(620 * z, .5, .06, 'sawtooth', 380, hall); } else if (art === 'sprungohr') pling(1300 * z, .1, .05, 'sine', 1700); }
+  else if (k === 'pflug') { puff(380 * z, .9, .22, .5, 'bandpass', 180); puff(900 * z, 1.5, .1, .2); }
+  else if (k === 'saat') for (let i = 0; i < 4; i++) setTimeout(() => puff(2400 + r() * 900, 2, .04, .14), i * 45);
+  else if (k === 'ernte') { puff(2200 * z, .8, .16, .35, 'bandpass', 900); pling(540 * z, .12, .08, 'triangle', 760); }
+  else if (k === 'lieb') { pling(660, .18, .07, 'sine', 880); pling(880, .25, .06, 'sine', 990, hall, c.currentTime + .1); }
+  else if (k === 'schere') for (let i = 0; i < 3; i++) pling(3000 + i * 200, .05, .05, 'square', 1800, aus, c.currentTime + i * .1);
+  else if (k === 'krug') for (let i = 0; i < 4; i++) pling(420 + i * 60, .12, .07, 'sine', 620 + i * 60, aus, c.currentTime + i * .13);
+  else if (k === 'koch') { for (let i = 0; i < 6; i++) pling(240 + r() * 260, .09, .08, 'sine', 420 + r() * 200, aus, c.currentTime + i * .08); pling(880, .35, .08, 'triangle', 880, hall, c.currentTime + .5); }
+  else if (k === 'wirkt') for (const [i, f] of [392, 523, 659, 784].entries()) pling(f, .4, .06, 'sine', f, hall, c.currentTime + i * .07);
   else if (k === 'nein') pling(190, .12, .1, 'triangle', 140);
 }
 let warte = 6, akk = 0; const LAGE = [[0, 7, 14, 16], [-4, 3, 8, 15], [-2, 5, 12, 14], [-7, 0, 9, 16]], LEITER = [0, 2, 4, 7, 9, 12, 14, 16];

@@ -1,5 +1,5 @@
 // Alles, was kein Baustoff ist: Werkzeuge, Rohstoffe, Essen. Dazu Rezepte, Schmelzen, Beute. Nummern ab 1000, nur hinten anhängen.
-import { S, ID, stoff } from './blocks.js';
+import { S, ID, stoff, lage } from './blocks.js'; import { FELD, GERICHTE } from './hof.js';
 export const D = [], AB = 1000;
 const neu = (k, name, o) => { const d = { k, name, ding: 1, ...o }; d.id = D.push(d) - 1 + AB; ID[k] = d.id; };
 export const I = id => id >= AB ? D[id - AB] : S[id];
@@ -14,6 +14,17 @@ R('quarz_d', 'Sonnenquarz', 'Leuchtet von innen'); R('azur_d', 'Azurstein', 'Tie
 const E = (k, n, satt, heil, t) => neu(k, n, { gr: 'essen', satt, heil, text: t || `Macht ${satt} satt` + (heil ? `, heilt ${heil}` : '') });
 E('beere', 'Dornbeeren', 2, 0); E('apfel', 'Lindenapfel', 4, 0); E('dattel', 'Datteln', 3, 0); E('fleisch', 'Rohes Fleisch', 2, 0, 'Besser erst braten'); E('braten', 'Braten', 9, 2); E('pilz', 'Gebratener Pilz', 5, 1); E('bratapfel', 'Bratapfel', 6, 2); E('eintopf', 'Wandereintopf', 14, 6);
 
+// v0.5 Hof
+neu('harke1', 'Feldhacke', { gr: 'werk', wz: 'harke', stufe: 1, haelt: 90, wucht: 2, text: 'Macht aus Erde einen Acker' }); neu('harke3', 'Kupferfeldhacke', { gr: 'werk', wz: 'harke', stufe: 3, haelt: 320, wucht: 3, text: 'Pflügt, sät und erntet drei mal drei Felder, solange du sie dabeihast' });
+neu('schere', 'Schere', { gr: 'werk', wz: 'schere', stufe: 3, haelt: 160, wucht: 2, text: 'Zum Scheren zahmer Wollhörner' }); const Ho = (k, n, text, o) => neu(k, n, { gr: 'hof', text, ...o });
+Ho('krug', 'Milchkrug', 'Zum Melken, einer reicht für immer'); Ho('sattel', 'Sattel', 'Für zahme Windläufer und Steinkeiler');
+for (const [k, n] of [['korn', 'Kornsaat'], ['kohl', 'Kohlsaat'], ['tomate', 'Tomatensaat'], ['schote', 'Schotensaat'], ['kuerbis', 'Kürbiskerne'], ['mond', 'Mondbeersaat']]) Ho('saat_' + k, n, 'Auf Ackerboden säen', { saat: k === 'mond' ? 'mondbeere' : k });
+Ho('korn', 'Goldkorn', 'Für Mehl, und viele Tiere mögen es'); Ho('mehl', 'Mehl', 'Zum Backen'); Ho('zucker', 'Schilfzucker', 'Zum Backen und für Getränke'); Ho('milch', 'Milch', 'Vom zahmen Glockler'); Ho('ei', 'Plusterei', 'Vom zahmen Pluster'); Ho('butter', 'Butter', 'Aus Milch'); Ho('kaese', 'Käse', 'Aus viel Milch'); Ho('wolle', 'Wolle', 'Wird zu Tuch');
+const Er = (k, n, satt, o) => neu(k, n, { gr: 'essen', satt, heil: 0, text: `Macht ${satt} satt, gekocht viel besser`, ...o });
+Er('ruebe', 'Glutrübe', 3, { saat: 'ruebe', text: 'Essen oder wieder einpflanzen' }); Er('knolle', 'Erdknolle', 1, { saat: 'knolle', text: 'Einpflanzen oder kochen' }); Er('kohl', 'Blaukohl', 3); Er('tomate', 'Sonnentomate', 3); Er('schote', 'Feuerschote', 1); Er('mondbeere', 'Mondbeere', 2);
+for (const [k, n, , satt, heil, wirk] of GERICHTE) neu(k, n, { gr: 'essen', satt, heil, wirk, text: `Macht ${satt} satt` + (heil ? `, heilt ${heil}` : '') });
+
+for (const [k, t] of [['herd', 'Hier kochst du alles vom Hof'], ['trog', 'Futter hinein, zahme Tiere bedienen sich'], ['brunnen', 'Macht Ackerboden ringsum feucht'], ['scheuche_u', 'Pflanzen in der Nähe wachsen schneller'], ['heu', 'Baustoff vom Feld']]) S[ID[k]].text = t;
 // ---- Abbauen ----
 const BRAUCHT = { kohle: 1, kupfer: 2, eisen: 2, gold: 3, sonnenquarz: 3, azur: 4, splitter: 4 };
 export function werkArt(s) { if (s.ton === 'holz') return 'axt'; if (s.art === 'modell' && s.ton === 'stein') return 'hacke'; if (s.art !== 'voll') return ''; if (s.gr === 'natur' && s.k !== 'eis') return 'schaufel'; return s.ton === 'stein' || s.k === 'eis' ? 'hacke' : ''; }
@@ -23,9 +34,9 @@ export function dauer(s, w) { const a = werkArt(s), passt = w && w.wz === a, n =
 // Was fällt heraus? [[Nummer, Anzahl]…]
 const ERZ = { kohle: ['kohle_d', 1, 2], kupfer: ['kupfer_d', 1, 2], eisen: ['eisen_d', 1, 1], gold: ['gold_d', 1, 1], sonnenquarz: ['quarz_d', 1, 3], azur: ['azur_d', 2, 4], splitter: ['splitter_d', 1, 1] };
 export function beute(v, w, r = Math.random) {
-  const s = S[stoff(v)], n = braucht(s); if (!s.gr && !s.gibt) return []; if (n && !(w?.wz === 'hacke' && w.stufe >= n)) return [];
+  const s = S[stoff(v)], n = braucht(s); if (s.feld) { const F = FELD[s.feld], reif = (lage(v) & 3) === 3; return F.saat === F.frucht ? [[ID[F.saat], reif ? F.n[0] + (r() * (F.n[1] - F.n[0] + 1) | 0) : 1]] : [...(reif ? [[ID[F.frucht], F.n[0] + (r() * (F.n[1] - F.n[0] + 1) | 0)]] : []), [ID[F.saat], reif && r() < .6 ? 2 : 1]]; } if (!s.gr && !s.gibt) return []; if (n && !(w?.wz === 'hacke' && w.stufe >= n)) return [];
   const e = ERZ[s.k]; if (e) return [[ID[e[0]], e[1] + (r() * (e[2] - e[1] + 1) | 0)]];
-  if (s.k === 'halm') { const q = r(); return q < .5 ? [[ID.faser, 1]] : q > .88 ? [[s.id, 1]] : []; } if (s.k === 'farn') return [[ID.farn, 1], ...(r() < .5 ? [[ID.faser, 1]] : [])];
+  if (s.k === 'halm') { const q = r(); return q < .5 ? [[ID.faser, 1]] : q < .68 ? [[ID.saat_korn, 1]] : q > .88 ? [[s.id, 1]] : []; } if (s.k === 'farn') return [[ID.farn, 1], ...(r() < .5 ? [[ID.faser, 1]] : [])];
   if (s.k === 'dorn') return [[ID.beere, 1 + (r() * 3 | 0)], ...(r() < .4 ? [[ID.stock, 1]] : []), ...(r() < .15 ? [[s.id, 1]] : [])];
   const l = [[s.gibt ? ID[s.gibt] : s.id, 1]]; if (s.art === 'laub') { const q = r(); if (q < .12 && s.k !== 'tanne_la') l.push([s.k === 'palme_la' ? ID.dattel : ID.apfel, 1]); else if (q > .9) l.push([ID.stock, 1]); } return l;
 }
@@ -63,7 +74,11 @@ moe('haengelampe', 2, ['eisen_b', 1], ['fackel', 2]); moe('wandlampe', 2, ['stoc
 moe('leiter', 4, ['stock', 7]); moe('falltuer', 2, ['#br', 4]); moe('tor', 1, ['#br', 2], ['stock', 4]); for (const [k, f] of [['gruen', 'farn'], ['blau', 'glocke'], ['holz', 'erde']]) moe('laden_' + k, 2, ['#br', 3], [f, 1]);
 for (const k of ['rot', 'blau', 'weiss']) moe('vorhang_' + k, 2, [tuchV(k), 2], ['stock', 1]); for (const k of ['rot', 'blau', 'gelb']) moe('fahne_' + k, 1, [tuchV(k), 2], ['stock', 2]); moe('teppich', 2, ['tuch_rot', 1], ['tuch_gelb', 1], ['tuch_blau', 1]);
 moe('bild1', 1, ['tuch_weiss', 1], ['stock', 4], ['farn', 1]); moe('bild2', 1, ['tuch_weiss', 1], ['stock', 4], ['glocke', 1]); moe('bild3', 1, ['tuch_weiss', 1], ['stock', 4], ['mohn', 1]); moe('uhr', 1, ['#br', 2], ['kupfer_b', 1]); moe('bueste', 1, ['marmor', 3]);
-export const RGRUPPEN = { grund: 'Grundlagen', werk: 'Werkzeug', roh: 'Material', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', essen: 'Essen' };
+// ---- v0.5 Hof und Küche ('topf' = an der Kochstelle) ----
+const hof = (k, n, ...a) => rz('hof', 'tisch', k, n, ...a); hof('harke1', 1, ['#br', 2], ['stock', 2]); hof('harke3', 1, ['kupfer_b', 2], ['stock', 2]); hof('herd', 1, ['#stein', 6], ['#st', 1], ['#kohle', 1]); hof('schere', 1, ['kupfer_b', 2]); hof('krug', 1, ['ton', 3]); hof('sattel', 1, ['fell', 3], ['faser', 4], ['kupfer_b', 1]);
+hof('trog', 1, ['#br', 4], ['faser', 2]); hof('brunnen', 1, ['mauer', 6], ['#br', 2], ['kupfer_b', 1]); hof('heu', 2, ['korn', 2], ['faser', 2]); hof('scheuche_u', 1, ['kuerbis', 1], ['stock', 3], ['heu', 1]); hof('kuerbis_l', 1, ['kuerbis', 1], ['fackel', 1]); hof('saat_kuerbis', 3, ['kuerbis', 1]); rz('farbe', 'tisch', 'tuch_weiss', 4, ['wolle', 1]); rz('grund', 'tisch', 'matte', 1, ['wolle', 2], ['#br', 2]);
+const zut = (k, n, ...a) => rz('zutat', 'topf', k, n, ...a); zut('mehl', 1, ['korn', 2]); zut('zucker', 2, ['schilf', 1]); zut('butter', 1, ['milch', 1]); zut('kaese', 1, ['milch', 2]); rz('topf', 'topf', 'eintopf', 1, ['braten', 1], ['pilz', 1], ['beere', 2]); for (const [k, , gr, , , , aus] of GERICHTE) rz(gr, 'topf', k, 1, ...aus);
+export const RGRUPPEN = { zutat: 'Zutaten', topf: 'Herzhaft', back: 'Gebackenes', trunk: 'Getränke', grund: 'Grundlagen', werk: 'Werkzeug', hof: 'Hof', roh: 'Material', bau: 'Bauen', moebel: 'Möbel', farbe: 'Farben', essen: 'Essen' };
 // ---- Ofen ----
 export const SCHMELZ = {}; for (const [a, b] of [['kupfer_d', 'kupfer_b'], ['kupfer', 'kupfer_b'], ['eisen_d', 'eisen_b'], ['eisen', 'eisen_b'], ['gold_d', 'gold_b'], ['gold', 'gold_b'], ['sand', 'glas'], ['ton', 'backstein'], ['stein', 'marmor'], ['fleisch', 'braten'], ['kappe', 'pilz'], ['apfel', 'bratapfel'], ...GR['#st'].map(k => [k, 'kohle_d'])]) SCHMELZ[ID[a]] = ID[b];
 export const GARZEIT = 6, BRENN = { [ID.kohle_d]: 48, [ID.kohle]: 48, [ID.stock]: 3 }; for (const k of GR['#br']) BRENN[ID[k]] = 6; for (const k of GR['#st']) BRENN[ID[k]] = 12;

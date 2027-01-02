@@ -23,13 +23,13 @@ const masse = l => [0, 1, 2].map(i => 1 + l.reduce((m, c) => Math.max(m, c[i]), 
 export const plan = (name, l) => { const m = [0, 1, 2].map(i => l.reduce((a, c) => Math.min(a, c[i]), 1e9)); l = l.map(([x, y, z, v]) => [x - m[0], y - m[1], z - m[2], v]); return { name, gr: masse(l), l }; };
 // Wasser, Luft und halbe Türen oder Betten bleiben draußen
 export function kopiere(hol, a, b, h) {
-  const l = []; for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) for (let z = Math.min(a[2], b[2]); z <= Math.max(a[2], b[2]); z++) for (let y = a[1]; y < Math.min(H, a[1] + h); y++) { const v = hol(x, y, z), s = S[stoff(v)]; if (s && s.art !== 'wasser' && s.hart !== Infinity) l.push([x, y, z, s.k === 'ofen_an' ? pack(ID.ofen, 0, lage(v)) : v]); }
+  const l = []; for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) for (let z = Math.min(a[2], b[2]); z <= Math.max(a[2], b[2]); z++) for (let y = a[1]; y < Math.min(H, a[1] + h); y++) { const v = hol(x, y, z), s = S[stoff(v)]; if (s && s.art !== 'wasser' && s.hart !== Infinity && !s.feld) l.push([x, y, z, s.k === 'ofen_an' ? pack(ID.ofen, 0, lage(v)) : s.gibt === 'erde' ? ID.erde : v]); }
   const da = new Map(l.map(c => [c[0] + ',' + c[1] + ',' + c[2], c[3]])), g = l.filter(c => { const w = partner(c[3]); return !w || stoff(da.get((c[0] + w[0]) + ',' + (c[1] + w[1]) + ',' + (c[2] + w[2])) || 0) === stoff(w[3]); }); return g.length ? plan('', g) : null;
 }
 export const drehP = p => ({ ...p, gr: [p.gr[2], p.gr[1], p.gr[0]], l: p.l.map(([x, y, z, v]) => [p.gr[2] - 1 - z, y, x, drehV(v, 1)]) });
 export const spiegelP = p => ({ ...p, l: p.l.map(([x, y, z, v]) => [p.gr[0] - 1 - x, y, z, spiegelV(v, 'x')]) });
 // Was eine Zelle im Abenteuer kostet: Nummer oder 0 (zweite Hälfte von Tür und Bett ist schon bezahlt)
-export const kostet = v => { const s = S[stoff(v)]; return !s ? 0 : s.paar && !s.gr ? 0 : s.k === 'gras' ? ID.erde : s.k === 'ofen_an' ? ID.ofen : s.id; };
+export const kostet = v => { const s = S[stoff(v)]; return !s ? 0 : s.paar && !s.gr ? 0 : s.feld ? 0 : s.gibt === 'erde' ? ID.erde : s.k === 'ofen_an' ? ID.ofen : s.id; };
 export const bedarf = l => { const m = new Map(); for (const c of l) { const k = kostet(c[3]); if (k) m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
 // Was an der Stelle wirklich noch zu tun ist. frei: ersetzt auch Festes
 export function offen(hol, l, frei) { const aus = [], zu = []; for (const c of l) { const a = hol(c[0], c[1], c[2]); if (a === c[3] || c[1] < 1 || c[1] >= H || (stoff(a) === ID.gras && c[3] === ID.erde)) continue; if (S[stoff(a)]?.hart === Infinity || !(frei || ersetzbar(a))) { zu.push(c); continue; } aus.push(c); } return [aus, zu]; }

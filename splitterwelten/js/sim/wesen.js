@@ -1,9 +1,9 @@
 // Verhalten der Wesen – reine Rechnung ohne Bild. Der Gastgeber rechnet sie später für alle.
 // Herde.schritt(dt, lage): lage = { spieler: [{ x, y, z, leise, laut, tot }], tag 0–1 }. Ereignisse landen in ev.
 import { H } from '../config.js';
-import { S, ID, stoff, lage as lageVon, fest } from '../data/blocks.js';
+import { S, ID, stoff, form, lage as lageVon, fest } from '../data/blocks.js';
 import { WESEN, MAX_TIERE, MAX_BOESE } from '../data/wesen.js';
-import { bewege, strahl, passt } from './koerper.js';
+import { bewege, strahl, passt } from './koerper.js'; import { HofTiere } from './hof.js';
 const boden = Math.floor, abst = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), drehZu = (a, b, k) => { let d = (b - a + Math.PI) % (Math.PI * 2); if (d < 0) d += Math.PI * 2; d -= Math.PI; return a + Math.max(-k, Math.min(k, d)); };
 const offenTuer = v => /^(tuer|klappe)$/.test(S[stoff(v)]?.nutz) && (lageVon(v) & 4), zu = v => fest(v) && !offenTuer(v), nass = v => S[stoff(v)]?.art === 'wasser';
 // kann hier jemand mit Höhe h stehen?
@@ -28,16 +28,16 @@ export class Herde {
   setz(w, z, t = 1) { w.zu = z; w.t = t; w.pfad = null; }
   // ---- Einen Schritt für alle ----
   schritt(dt, L) {
-    this.dt = dt; this.uhr += dt; this.tag = L.tag; this.sp = L.spieler; if (this.angriff && (this.uhr > this.angriff.bis || !this.l.includes(this.angriff.w))) this.angriff = null;
-    for (const w of this.l) { if (w.tot) { w.tot += dt; continue; } if (!this.da(w.x, w.z)) continue; this.denke(w, dt); }
+    this.dt = dt; this.uhr += dt; this.tag = L.tag; this.sp = L.spieler; this.dz = Math.max(0, Math.min(1, (L.zeit ?? 0) - (this.zeitWar ?? L.zeit ?? 0))); this.zeitWar = L.zeit; if (this.angriff && (this.uhr > this.angriff.bis || !this.l.includes(this.angriff.w))) this.angriff = null;
+    for (const w of this.l) { if (w.tot) { w.tot += dt; continue; } if (w.nm != null) { this.hofUhr(w, dt); if (w.reiter != null) continue; } if (!this.da(w.x, w.z)) continue; this.denke(w, dt); }
     this.stossen(); this.fliegen(dt);
-    this.l = this.l.filter(w => { if (w.tot) return w.tot < 1.1; const d = Math.min(...this.sp.map(s => abst(w, s))), b = WESEN[w.art].boese; if (d > (b ? 58 : 110) || w.y < 1) return false; return true; });
+    this.l = this.l.filter(w => { if (w.tot) return w.tot < 1.1; if (w.nm != null) { if (w.y < 1) { w.y = H; w.vy = 0; } return true; } const d = Math.min(...this.sp.map(s => abst(w, s))), b = WESEN[w.art].boese; if (d > (b ? 58 : 110) || w.y < 1) return false; return true; });
   }
   denke(w, dt) {
     const a = WESEN[w.art]; w.hau = Math.max(0, w.hau - dt); w.wund = Math.max(0, (w.wund || 0) - dt); w.t -= dt; w.nahS = this.sp.filter(s => !s.tot).sort((p, q) => abst(w, p) - abst(w, q))[0] || null; w.nd = w.nahS ? Math.hypot(w.nahS.x - w.x, w.nahS.y - w.y, w.nahS.z - w.z) : 99;
     if (!w.nahS) { w.siehtS = false; if (['duckt', 'springt', 'holt', 'lauscht', 'scharrt', 'schaut', 'droht'].includes(w.zu)) this.setz(w, 'ruht', 1); }
     if ((w.sicht -= dt) < 0) { w.sicht = .25 + this.r() * .15; const s = w.nahS, leise = s?.leise && !w.wut ? .5 : 1; w.siehtS = !!s && this.sieht(w, s, (a.boese ? 20 : 11) * leise); if (w.siehtS) w.zuletzt = { x: s.x, y: s.y, z: s.z, uhr: this.uhr }; else if (s?.laut && w.nd < 16 && a.boese) w.zuletzt = { x: s.x, y: s.y, z: s.z, uhr: this.uhr }; }
-    w.e = { x: 0, z: 0, auto: 1, v: 0 }; this[w.art](w, a, dt);
+    w.e = { x: 0, z: 0, auto: 1, v: 0 }; if (a.boese || !this.hofDenke(w, a, dt)) this[w.art](w, a, dt); if (!a.boese && this.zaunVor(w)) w.e.auto = 0;
     if (a.boese) { const [h] = this.licht(w.x, w.y + .5, w.z); if (h > .7 && this.tag > .55) { w.brennt = (w.brennt || 0) + dt; if (w.brennt > .5) { w.brennt = 0; this.treffer(w, 2, null, 'licht'); if (w.tot) return; } } }
     // Abgründe und Wasser meiden
     const e = w.e, n = Math.hypot(e.x, e.z); if (n > .01 && w.boden && !e.mutig) { const x = w.x + e.x / n * (w.b + .55), z = w.z + e.z / n * (w.b + .55), y = boden(w.y + .1); let t = 0; while (t < 5 && !fest(this.hol(boden(x), y - t - 1, boden(z))) && !fest(this.hol(boden(x), y - t, boden(z)))) t++; if (t > 3 || nass(this.hol(boden(x), y - t, boden(z))) || nass(this.hol(boden(x), y - 1, boden(z)))) { e.x = e.z = 0; w.kante = 1; } else w.kante = 0; }
@@ -45,6 +45,8 @@ export class Herde {
     const l = Math.hypot(e.x, e.z); if (l > .05 && !e.blick) w.yaw = drehZu(w.yaw, Math.atan2(-e.x, -e.z), dt * 7); else if (e.blick) w.yaw = drehZu(w.yaw, Math.atan2(-e.blick[0], -e.blick[1]), dt * 7);
     w.tempo = Math.hypot(w.x - x0, w.z - z0) / dt; if (l > .3 && w.tempo < .35 && !w.kante) w.fest = (w.fest || 0) + dt; else w.fest = Math.max(0, (w.fest || 0) - dt * 2);
   }
+  // Zäune und Tore halten Tiere auf, sonst sprängen sie einfach darüber
+  zaunVor(w) { const e = w.e, y = boden(w.y + .1), r = w.b + .45, X = Math.sign(e.x) * r, Z = Math.sign(e.z) * r; for (const [a, b] of [[X, 0], [0, Z], [X, Z]]) for (const c of [0, 1]) { const v = this.hol(boden(w.x + a), y + c, boden(w.z + b)); if (v && (form(v) === 7 || S[stoff(v)]?.k === 'tor')) return true; } return false; }
   geh(w, x, z, v) { const d = Math.hypot(x - w.x, z - w.z) || 1; w.e.x = (x - w.x) / d; w.e.z = (z - w.z) / d; w.e.v = v; return d; }
   // Ziel verfolgen: gerade, wenn frei, sonst über die Wegsuche
   folge(w, z, v) {
@@ -106,23 +108,24 @@ export class Herde {
   haue(w, s, n, wucht) { this.ev.push({ t: 'hieb', wen: this.sp.indexOf(s), n, wucht, von: [w.x, w.z], art: w.art }); }
   // ein Wesen wird getroffen. von = { x, z } des Angreifers
   treffer(w, n, von, grund = '') {
-    if (w.tot) return 0; if (w.zu === 'panzer') { n = 0; w.t = 3.5; this.ev.push({ t: 'prallt', x: w.x, y: w.y, z: w.z }); return 0; } w.leben -= n; w.wund = .3; w.wut = Math.max(w.wut, 3); const a = WESEN[w.art]; this.ev.push({ t: 'getroffen', w, n, grund });
+    if (w.tot) return 0; if (w.zu === 'panzer') { n = 0; w.t = 3.5; this.ev.push({ t: 'prallt', x: w.x, y: w.y, z: w.z }); return 0; } w.leben -= n; w.wund = .3; if (w.nm == null) w.wut = Math.max(w.wut, 3); const a = WESEN[w.art]; this.ev.push({ t: 'getroffen', w, n, grund });
     if (von) { const d = Math.hypot(w.x - von.x, w.z - von.z) || 1, k = w.art === 'hohlgaenger' || w.art === 'steinkeiler' ? 3 : 6.5; w.vx = (w.x - von.x) / d * k; w.vz = (w.z - von.z) / d * k; w.vy = 3.4; w.boden = false; w.zuletzt = { x: von.x, y: von.y ?? w.y, z: von.z, uhr: this.uhr }; }
     if (w.leben <= 0) { w.tot = .001; if (this.angriff?.w === w) this.angriff = null; this.ev.push({ t: 'tot', w, grund, beute: grund === 'licht' ? [] : a.beute.map(([k, x, y]) => [ID[k], x + (this.r() * (y - x + 1) | 0)]).filter(q => q[1] > 0) }); }
-    else if (!von) return n; else if (w.art === 'wollhorn') for (const q of this.l) { if (q.art === w.art && !q.tot && abst(q, w) < 13) { q.vor = { ...von }; this.setz(q, 'flieht', 4 + this.r() * 2); } } else if (w.art === 'sprungohr') { w.vor = { ...von }; this.setz(w, 'flieht', 4); } else if (w.art === 'moosruecken') this.setz(w, 'panzer', 4); else if (w.art === 'steinkeiler') { if (w.zu !== 'rennt' && w.zu !== 'taumelt') this.setz(w, 'scharrt', .7); } else if (w.art === 'splitterling' && w.leben < a.leben * .35 && w.zu !== 'springt') { w.vor = { ...von }; this.setz(w, 'flieht', 3); }
+    else if (!von) return n; else if (w.nm != null) { w.vor = { ...von }; this.setz(w, 'flieht', 2); } else if (/^(wollhorn|glockler|windlaeufer|pluster)$/.test(w.art)) for (const q of this.l) { if (q.art === w.art && q.nm == null && !q.tot && abst(q, w) < 13) { q.vor = { ...von }; this.setz(q, 'flieht', 4 + this.r() * 2); } } else if (w.art === 'sprungohr') { w.vor = { ...von }; this.setz(w, 'flieht', 4); } else if (w.art === 'moosruecken') this.setz(w, 'panzer', 4); else if (w.art === 'steinkeiler') { if (w.zu !== 'rennt' && w.zu !== 'taumelt') this.setz(w, 'scharrt', .7); } else if (w.art === 'splitterling' && w.leben < a.leben * .35 && w.zu !== 'springt') { w.vor = { ...von }; this.setz(w, 'flieht', 3); }
     return n;
   }
-  stossen() { const l = this.l; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j], d = abst(a, b), m = a.b + b.b; if (d < m && d > .001 && Math.abs(a.y - b.y) < 1 && !a.tot && !b.tot) { const k = (m - d) * 2, x = (b.x - a.x) / d * k, z = (b.z - a.z) / d * k; a.vx -= x; a.vz -= z; b.vx += x; b.vz += z; } } }
+  stossen() { const l = this.l; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j], d = abst(a, b), m = a.b + b.b; if (d < m && d > .001 && Math.abs(a.y - b.y) < 1 && !a.tot && !b.tot && a.reiter == null && b.reiter == null) { const k = (m - d) * 2, x = (b.x - a.x) / d * k, z = (b.z - a.z) / d * k; a.vx -= x; a.vz -= z; b.vx += x; b.vz += z; } } }
   // ---- Auftauchen ----
   platz(x, z, y0, tief) { const a = tief ? y0 + 7 : H - 2, e = tief ? y0 - 9 : 30; for (let y = Math.min(H - 2, boden(a)); y > e && y > 2; y--) if (steht(this.hol, x, y, z, 3)) { const u = S[stoff(this.hol(x, y - 1, z))]; return u.art === 'laub' || u.nutz ? null : y; } return null; }
   auftauchen(L, gefahr = true) {
-    const s = L.spieler[this.r() * L.spieler.length | 0]; if (!s) return; const tiere = this.l.filter(w => !WESEN[w.art].boese).length, boese = this.l.length - tiere, a = this.r() * 6.28, d = 21 + this.r() * 20, x = boden(s.x + Math.cos(a) * d), z = boden(s.z + Math.sin(a) * d); if (!this.da(x, z) || L.spieler.some(q => Math.hypot(q.x - x, q.z - z) < 18)) return;
+    const s = L.spieler[this.r() * L.spieler.length | 0]; if (!s) return; const boese = this.l.filter(w => WESEN[w.art].boese).length, tiere = this.l.length - boese - this.zahme(), a = this.r() * 6.28, d = 21 + this.r() * 20, x = boden(s.x + Math.cos(a) * d), z = boden(s.z + Math.sin(a) * d); if (!this.da(x, z) || L.spieler.some(q => Math.hypot(q.x - x, q.z - z) < 18)) return;
     const unten = this.licht(s.x, s.y + 1, s.z)[0] < .25;
     if (gefahr && boese < (L.hoechstens ?? MAX_BOESE)) { const tief = unten || this.r() < .15, y = this.platz(x, z, s.y, tief); if (y !== null && (tief ? this.licht(x, y, z)[0] < .2 : L.tag < .22) && this.hell(x, y, z, L.tag) < .34) { const q = this.r(), art = tief ? (q < .45 ? 'speiling' : q < .85 ? 'splitterling' : 'hohlgaenger') : q < .6 ? 'splitterling' : q < .9 ? 'hohlgaenger' : 'speiling'; const n = art === 'splitterling' ? 2 + (this.r() * 2 | 0) : 1; for (let i = 0; i < n; i++) this.hin(art, x, y, z); return; } }
     if (!unten && L.tag > .3 && tiere < (L.tiere ?? MAX_TIERE)) { const y = this.platz(x, z, 0, false), b = this.biom(x, z); if (y === null || this.licht(x, y, z)[0] < .6) return; const u = S[stoff(this.hol(x, y - 1, z))]; if (u.gr !== 'natur' && u.gr !== 'stein') return; const k = Object.keys(WESEN).filter(q => WESEN[q].wo?.includes(b)); if (!k.length) return; const art = k[this.r() * k.length | 0], g = WESEN[art].gruppe, n = g[0] + (this.r() * (g[1] - g[0] + 1) | 0); for (let i = 0; i < n; i++) this.hin(art, x, y, z); }
   }
   hin(art, x, y, z) { for (let i = 0; i < 12; i++) { const a = x + (i ? this.r() * 6 - 3 | 0 : 0), b = z + (i ? this.r() * 6 - 3 | 0 : 0); for (const q of [y, y + 1, y - 1]) if (steht(this.hol, a, q, b, Math.ceil(WESEN[art].hh)) && !this.l.some(w => boden(w.x) === a && boden(w.z) === b)) return this.neu(art, a + .5, q, b + .5); } return null; }
-  sichern() { return this.l.filter(w => !w.tot && !WESEN[w.art].boese).map(w => [w.art, +w.x.toFixed(1), +w.y.toFixed(2), +w.z.toFixed(1), w.leben]); }
-  laden(l = []) { this.l = []; this.schuss = []; this.ev = []; this.angriff = null; for (const [a, x, y, z, n] of l) if (WESEN[a]) this.neu(a, x, y, z).leben = n; }
+  sichern() { return this.l.filter(w => !w.tot && !WESEN[w.art].boese).map(w => [w.art, +w.x.toFixed(1), +w.y.toFixed(2), +w.z.toFixed(1), w.leben, ...this.hofSichern(w)]); }
+  laden(l = []) { this.l = []; this.schuss = []; this.ev = []; this.angriff = null; for (const [a, x, y, z, n, h] of l) if (WESEN[a]) { const w = this.neu(a, x, y, z); w.leben = n; this.hofLaden(w, h); } this.zeitWar = null; }
 }
+for (const k in HofTiere) { if (k in Herde.prototype) throw Error('Name doppelt: ' + k); Herde.prototype[k] = HofTiere[k]; }
 export { passt };

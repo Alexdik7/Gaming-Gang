@@ -91,9 +91,11 @@ function sonder(pf, v, X, Y, Z, zu, lic, farbe, n = NULL) {
     pf.viereck(P, mo ? b[6] : texVon(s, i, li), i, P.map(p => lic(p[5], p[6], p[7])), farbe, mo ? (b[7] ? g : 0) : g);
   }
 }
+const REIHEN = [[[0, 4], [16, 4]], [[0, 12], [16, 12]], [[4, 0], [4, 16]], [[12, 0], [12, 16]]]; // Feldfrüchte stehen dicht in Reihen
 const kraut = (pf, v, X, Y, Z, l, farbe, hash = 0) => {
-  const s = S[v & 511], o = s.starr ? 0 : (hash % 5) - 2, q = s.starr ? 0 : (hash >> 3) % 5 - 2, li = [l, l, l, l], g = s.licht ? s.glut ?? 255 : 0, w = s.starr ? null : [0, 0, 255, 255];
-  for (const [a, b] of [[[2, 2], [14, 14]], [[2, 14], [14, 2]]]) for (const k of [0, 1]) { const [p, r] = k ? [b, a] : [a, b]; pf.viereck([[X + p[0] + o, Y, Z + p[1] + q, 0, 16], [X + r[0] + o, Y, Z + r[1] + q, 16, 16], [X + r[0] + o, Y + 16, Z + r[1] + q, 16, 0], [X + p[0] + o, Y + 16, Z + p[1] + q, 0, 0]], s.t[1], 2, li, farbe, g, w); }
+  const s = S[v & 511], o = s.starr || s.stufen ? 0 : (hash % 5) - 2, q = s.starr || s.stufen ? 0 : (hash >> 3) % 5 - 2, li = [l, l, l, l], g = s.licht ? s.glut ?? 255 : 0, w = s.starr ? null : [0, 0, 255, 255];
+  const T = s.stufen ? s.stufen[lage(v) & 3] : s.t[1];
+  for (const [a, b] of s.stufen ? REIHEN : [[[2, 2], [14, 14]], [[2, 14], [14, 2]]]) for (const k of [0, 1]) { const [p, r] = k ? [b, a] : [a, b]; pf.viereck([[X + p[0] + o, Y, Z + p[1] + q, 0, 16], [X + r[0] + o, Y, Z + r[1] + q, 16, 16], [X + r[0] + o, Y + 16, Z + r[1] + q, 16, 0], [X + p[0] + o, Y + 16, Z + p[1] + q, 0, 0]], T, 2, li, farbe, g, w); }
 };
 // Einzelner Block für Hand, Vorschau und Bildchen
 export function einzel(v, farbe = [118, 168, 84], n = form(v) === 7 || form(v) === 8 ? (a, b) => b ? 0 : v : NULL) {

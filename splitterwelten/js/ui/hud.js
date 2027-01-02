@@ -3,7 +3,7 @@ import { S, FORMEN, GRUPPEN, koerper, pack, TEX } from '../data/blocks.js';
 import { I, AB } from '../data/dinge.js';
 import { bild, G } from '../render/texturen.js';
 import { dingBild } from '../render/dinge.js';
-import { ton } from '../audio.js'; import { blockBild } from '../render/planbild.js';
+import { ton } from '../audio.js'; import { WIRK } from '../data/hof.js'; import { nameVon } from '../hof.js'; import { blockBild } from '../render/planbild.js';
 const $ = s => document.querySelector(s), cache = {};
 // Bildchen: schräg gezeichneter Block in der gewählten Form
 let R; export const bildVon = (id, f = 0) => id >= AB ? dingBild(R, id) : symbol(id, f);
@@ -29,7 +29,7 @@ export class Hud {
   get ding() { const id = this.wahl; return id >= AB ? I(id) : null; }
   menge(m) { return this.s.frei ? Infinity : this.s.p.beutel[m] || 0; }
   // Neues wandert in einen freien Platz; die leere Hand bleibt leer, solange anderswo Platz ist
-  nimm(m, n = 1) { const p = this.s.p; if (this.s.frei) return; p.beutel[m] = (p.beutel[m] || 0) + n; this.s.tat(m); if (!p.guertel.includes(m) && I(m).gr !== 'roh') { let i = p.guertel.findIndex((q, j) => j !== this.platz && !q); if (i < 0) i = p.guertel.findIndex((q, j) => j !== this.platz && !p.beutel[q]); if (i >= 0) p.guertel[i] = m; } this.zeig(m); this.s.handNeu(); }
+  nimm(m, n = 1) { const p = this.s.p; if (this.s.frei) return; p.beutel[m] = (p.beutel[m] || 0) + n; this.s.tat(m); if (!p.guertel.includes(m) && I(m).gr !== 'roh' && !(I(m).gr === 'hof' && !I(m).saat && I(m).k !== 'sattel')) { let i = p.guertel.findIndex((q, j) => j !== this.platz && !q); if (i < 0) i = p.guertel.findIndex((q, j) => j !== this.platz && !p.beutel[q]); if (i >= 0) p.guertel[i] = m; } this.zeig(m); this.s.handNeu(); }
   waehl(i, fest) { this.platz = i === this.platz && !fest ? -1 : i; ton('tipp'); this.zeig(); this.s.handNeu(); const m = this.wahl; this.name(m ? I(m).name : this.platz < 0 ? 'Leere Hand' : ''); }
   // etwas in die Hand nehmen; ist es nicht im Gürtel, kommt es an den gewählten oder einen freien Platz
   greif(id) { const p = this.s.p; let j = p.guertel.indexOf(id); if (j < 0) { j = this.platz >= 0 ? this.platz : p.guertel.findIndex(q => !q || !this.menge(q)); if (j < 0) j = 0; p.guertel[j] = id; } this.waehl(j, 1); }
@@ -44,7 +44,10 @@ export class Hud {
   formen(an = !$('#formen').classList.contains('an')) { const e = $('#formen'); e.classList.toggle('an', an); if (an) { const m = this.stoff && S[this.stoff].form ? this.stoff : 2; e.innerHTML = FORMEN.map(([, n], f) => `<button data-f="${f}" class="${f === this.form ? 'an' : ''}"><img src="${symbol(m, f)}" alt=""><small>${n}</small></button>`).join(''); } }
   haelt(m) { const d = I(m), a = this.s.p.abnutz?.[m]; return d.wz && a != null ? `<i class="ab" style="--v:${Math.round(a / d.haelt * 100)}%"></i>` : ''; }
   // Herzen, Hunger, Luft
-  leib() { const p = this.s.p, k = [Math.ceil(p.leben), Math.ceil(p.satt), Math.ceil(p.luft * 10), this.s.frei].join(); if (k === this.lk) return; this.lk = k; $('#leib').style.display = this.s.frei ? 'none' : ''; for (const [n, v] of [['herz', p.leben], ['satt', p.satt], ['luft', p.luft * 20]]) { const e = $('#' + n); e.style.setProperty('--v', Math.ceil(v) * 5 + '%'); e.setAttribute('aria-label', `${{ herz: 'Leben', satt: 'Hunger', luft: 'Luft' }[n]} ${Math.ceil(v)} von 20`); } $('#luft').classList.toggle('an', p.luft < .97); $('#herz').classList.toggle('knapp', p.leben <= 6); $('#satt').classList.toggle('knapp', p.satt <= 4); }
-  gegner(w, name, voll) { const g = $('#gegner'); g.classList.add('an'); g.innerHTML = `<b>${name}</b><i style="--v:${Math.max(0, w.leben / voll * 100)}%"></i>`; clearTimeout(this.gt); this.gt = setTimeout(() => g.classList.remove('an'), 2600); }
+  wirkt() { const k = this.s.p.wirk || {}, l = this.s.frei ? [] : Object.keys(k).filter(q => WIRK[q]), t = l.map(q => q + (k[q] > 60 ? Math.ceil(k[q] / 60) + 'm' : Math.ceil(k[q]))).join(); if (t === this.wt) return; this.wt = t; $('#wirkt').innerHTML = l.map(q => `<span style="--c:${WIRK[q][2]}" aria-label="${WIRK[q][0]}"><svg viewBox="0 0 24 24"><path d="${WIRK[q][3]}"/></svg>${k[q] > 60 ? Math.ceil(k[q] / 60) + ' min' : Math.ceil(k[q]) + ' s'}</span>`).join(''); }
+  // Name und Befinden eines zahmen Tiers, solange man es ansieht
+  tier(w) { const t = w ? w.id + this.s.tierZeile(w) : ''; if (t === this.tz) return; this.tz = t; const g = $('#gegner'); if (!w) { if (g.classList.contains('hof')) g.classList.remove('an', 'hof'); return; } clearTimeout(this.gt); g.classList.add('an', 'hof'); g.innerHTML = `<b>${nameVon(w)}</b><small>${this.s.tierZeile(w)}</small>`; }
+  leib() { this.wirkt(); const p = this.s.p, k = [Math.ceil(p.leben), Math.ceil(p.satt), Math.ceil(p.luft * 10), Math.ceil(p.gold || 0), this.s.frei].join(); if (k === this.lk) return; this.lk = k; $('#leib').style.display = this.s.frei ? 'none' : ''; for (const [n, v] of [['herz', p.leben], ['satt', p.satt], ['luft', p.luft * 20]]) { const e = $('#' + n); e.style.setProperty('--v', Math.ceil(v) * 5 + '%'); e.setAttribute('aria-label', `${{ herz: 'Leben', satt: 'Hunger', luft: 'Luft' }[n]} ${Math.ceil(v)} von 20`); } $('#gold').style.width = Math.ceil(p.gold || 0) * 5 + '%'; $('#luft').classList.toggle('an', p.luft < .97); $('#herz').classList.toggle('knapp', p.leben <= 6); $('#satt').classList.toggle('knapp', p.satt <= 4); }
+  gegner(w, name, voll) { const g = $('#gegner'); this.tz = ''; g.classList.remove('hof'); g.classList.add('an'); g.innerHTML = `<b>${name}</b><i style="--v:${Math.max(0, w.leben / voll * 100)}%"></i>`; clearTimeout(this.gt); this.gt = setTimeout(() => g.classList.remove('an'), 2600); }
   knopf(bau, ab) { const k = bau + '|' + ab; if (k === this.kk) return; this.kk = k; $('#kBau small').textContent = bau; $('#kAb small').textContent = ab; $('#kBau').classList.toggle('matt', !bau || (bau === 'Bauen' && !(this.stoff && this.menge(this.stoff)))); $('#kBau').setAttribute('aria-label', bau); $('#kAb').setAttribute('aria-label', ab); $('#kAb').classList.toggle('kampf', ab === 'Angreifen'); }
 }

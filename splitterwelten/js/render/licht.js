@@ -4,16 +4,16 @@ import { TEX } from '../data/blocks.js';
 import { NORM } from '../world/mesh.js';
 import { alle, G } from './texturen.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-export const U = { uZeit: { value: 0 }, uSonne: { value: V3(0, 1, 0) }, uSonnFarbe: { value: V3(1, 1, 1) }, uHimmel: { value: V3() }, uRand: { value: V3() }, uUmgeb: { value: V3() }, uWeit: { value: 80 }, uSch: { value: null }, uSchM: { value: new THREE.Matrix4() }, uSchAn: { value: 1 }, uSchPix: { value: 1 / 1024 }, uTief: { value: 0 }, uTag: { value: 1 }, uUnter: { value: 0 } };
+export const U = { uZeit: { value: 0 }, uSonne: { value: V3(0, 1, 0) }, uSonnFarbe: { value: V3(1, 1, 1) }, uHimmel: { value: V3() }, uRand: { value: V3() }, uUmgeb: { value: V3() }, uWeit: { value: 80 }, uSch: { value: null }, uSchM: { value: new THREE.Matrix4() }, uSchAn: { value: 1 }, uSchPix: { value: 1 / 1024 }, uTief: { value: 0 }, uTag: { value: 1 }, uUnter: { value: 0 }, uNacht: { value: 0 } };
 export const GL = `
-uniform float uZeit,uWeit,uSchAn,uSchPix,uTief,uTag,uUnter; uniform vec3 uSonne,uSonnFarbe,uHimmel,uRand,uUmgeb; uniform sampler2D uSch; uniform mat4 uSchM;
+uniform float uZeit,uWeit,uSchAn,uSchPix,uTief,uTag,uUnter,uNacht; uniform vec3 uSonne,uSonnFarbe,uHimmel,uRand,uUmgeb; uniform sampler2D uSch; uniform mat4 uSchM;
 vec3 himmel(vec3 d){ float h=clamp(d.y,0.,1.); vec3 c=mix(uRand,uHimmel,1.-pow(1.-h,3.)); float s=max(dot(d,uSonne),0.); return c+uSonnFarbe*(pow(s,7.)*.11+pow(s,48.)*.16)*step(-.1,uSonne.y); }
 float schatten(vec3 w,vec3 n){ if(uSchAn<.5) return 1.; vec4 q=uSchM*vec4(w+n*.07,1.); vec3 p=q.xyz*.5+.5; vec2 r=abs(p.xy-.5)*2.; float rand=max(r.x,r.y); if(rand>.98||p.z>1.) return 1.;
   float s=0.; vec2 f=fract(p.xy/uSchPix-.5); vec2 b=(floor(p.xy/uSchPix-.5)+.5)*uSchPix; float z=p.z-.0009;
   float a=step(z,texture2D(uSch,b).r),c=step(z,texture2D(uSch,b+vec2(uSchPix,0.)).r),d=step(z,texture2D(uSch,b+vec2(0.,uSchPix)).r),e=step(z,texture2D(uSch,b+vec2(uSchPix)).r);
   s=mix(mix(a,c,f.x),mix(d,e,f.x),f.y); return mix(s,1.,smoothstep(.8,.98,rand)); }
 vec3 beleuchte(vec3 f,vec3 n,vec3 w,float sky,float feuer,float ao){ float s=sky*sky*(.35+.65*sky); float d=max(dot(n,uSonne),0.);
-  vec3 l=uUmgeb*s*(.74+.26*n.y)*ao; l+=uSonnFarbe*d*smoothstep(.55,.95,sky)*schatten(w,n); l+=vec3(1.5,.86,.42)*pow(feuer,2.2)*1.25*mix(1.,ao,.6); l+=vec3(.019,.022,.034)*ao; return f*l; }
+  vec3 l=uUmgeb*s*(.74+.26*n.y)*ao; l+=uSonnFarbe*d*smoothstep(.55,.95,sky)*schatten(w,n); l+=vec3(1.5,.86,.42)*pow(feuer,2.2)*1.25*mix(1.,ao,.6); l+=mix(vec3(.019,.022,.034),vec3(.52,.62,.8)*(.8+.2*n.y),uNacht*(1.-uTag*.8))*ao; return f*l; }
 vec3 nebel(vec3 c,vec3 w,float sky){ vec3 v=w-cameraPosition; float d=length(v); vec3 r=v/max(d,.001); float k=smoothstep(uWeit*.5,uWeit,length(v.xz)); k=1.-(1.-k)*exp(-d*.0022); vec3 h=himmel(vec3(r.x,max(r.y,.02),r.z)); h=mix(h,vec3(.012,.014,.024),uTief);
   if(uUnter>.5){ k=1.-exp(-d*.085); h=vec3(.02,.13,.19)*(uTag*.9+.1); } return mix(c,h,k); }
 vec4 aus(vec3 c,float a){ c=c*(1.+c*.16)/(1.+c*.62)*1.28; return vec4(sqrt(max(c,0.)),a); }`;

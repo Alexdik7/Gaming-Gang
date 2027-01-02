@@ -1,6 +1,6 @@
 // Weltgenerator: gleicher Startwert = gleiche Welt. Ohne Grafik, läuft im Worker und im Test.
 import { CH, H, SEE } from '../config.js';
-import { ID, pack, S } from '../data/blocks.js';
+import { ID, pack, S } from '../data/blocks.js'; import { WILD } from '../data/hof.js';
 import { rauschen, zufall, misch } from './noise.js';
 const B = ID, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mi = (a, b, t) => a + (b - a) * t;
 export const BIOME = {
@@ -104,7 +104,7 @@ export function generator(saat) {
     for (let z = 0; z < CH; z++) for (let x = 0; x < CH; x++) {
       const { h, b } = sp(x, z), k = KRAUT[b]; if (!k || v[at(x, h + 1, z)] || v[at(x, h, z)] !== deck(b, h)) continue;
       const dichte = k[0] * (.4 + 1.2 * sm(-.3, .4, D.n2((X0 + x) / 11, (Z0 + z) / 11)));
-      if (r() < dichte) v[at(x, h + 1, z)] = B[k[1][r() * k[1].length | 0]];
+      if (r() < dichte) { let m = B[k[1][r() * k[1].length | 0]]; const q = WILD[b], w = q && misch(saat, X0 + x, Z0 + z, 12); if (q && w % q[0] === 0) m = pack(B['f_' + q[1][(w >>> 9) % q[1].length]], 0, 3); v[at(x, h + 1, z)] = m; } // manche Pflanze ist eine wilde Feldfrucht
     }
     const setze = (x, y, z, m, weich) => { x -= X0; z -= Z0; if (x < 0 || z < 0 || x >= CH || z >= CH || y < 1 || y >= H) return; const a = at(x, y, z), w = v[a]; if (weich && w && S[w & 511].art !== 'kraut') return; v[a] = m; };
     for (let nz = cz - 1; nz <= cz + 1; nz++) for (let nx = cx - 1; nx <= cx + 1; nx++) {

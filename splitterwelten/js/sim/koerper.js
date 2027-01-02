@@ -67,7 +67,7 @@ export function bauplatz(hol, t, m, f, blick) {
   else if (f === 9 || f === 10 || f === 12) l = (f < 12 && wand >= 0 ? wand : blick) | ((f === 10 ? !oben && !n[1] : oben) ? 4 : 0); else if (f === 11) l = n[0] ? 1 : n[2] ? 2 : 0; else if (f === 13) l = n[1] ? (oben ? 1 : 0) : q[1] > .66 ? 1 : q[1] < .33 ? 0 : 2;
   else if (f === 0 && s.achse) l = n[0] ? 1 : n[2] ? 2 : 0;
   else if (f === 6) l = (q[0] > .5 ? 1 : 0) | (q[1] > .5 ? 2 : 0) | (q[2] > .5 ? 4 : 0);
-  if ((s.art === 'kraut' || s.nurForm) && !fest(hol(x, y - 1, z))) return null; if (s.nurForm === 1) l = 0;
+  if ((s.art === 'kraut' || s.nurForm) && !fest(hol(x, y - 1, z))) return null; if (s.nurForm === 1) l = 0; if (s.feld) l = 3; /* nur beim freien Bauen in der Hand: gleich ausgewachsen */
   if (s.nurForm === 5) { if (y + 1 >= H || !ersetzbar(hol(x, y + 1, z))) return null; l = blick + 2 & 3; }
   if (s.modell) {
     l = haengt === 'wand' ? (wand < 0 ? blick : wand) : blick; if (haengt === 'boden' && !fest(hol(x, y - 1, z))) return null; if (haengt === 'decke' && !fest(hol(x, y + 1, z))) return null;
